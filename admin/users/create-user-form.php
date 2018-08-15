@@ -258,7 +258,7 @@ $ft ='';*/
 
 //print_r($selectFormInput);
 
-// Zum zählen von Feld Reihenfolge
+// Zum zï¿½hlen von Feld Reihenfolge
 $i = 1;
 
 if ($selectFormInput) {
@@ -279,7 +279,7 @@ if ($selectFormInput) {
 		
 		// Anfang des Formularteils
 		echo "<div id='$bhCount' class='formField'  style='width:855px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' name='upload[]' value='bh'>";
-		// Primäre ID in der Datenbank
+		// Primï¿½re ID in der Datenbank
 		//echo "<input type='hidden' name='upload[]' value='$fieldOrder' class='changeUploadFieldOrder'>";
 		//SWAP Values
 		//echo "<input type='hidden' name='changeFieldRow[$fieldOrder]' value='$fieldOrder' class='changeFieldOrderUsersEntries'>";
@@ -295,7 +295,7 @@ if ($selectFormInput) {
 					// 1 = Feldtitel
 					if($key=='titel'){ 
 					echo "<input type='hidden'/>";  
-					echo "<input type='text' name='upload[]' value='$value' size='30'><br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					echo "<input type='text' name='upload[]' value='$value' size='30'><br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					
 					echo "<input type='file' id='bh' disabled /><input type='submit' value='Upload' disabled /><br/>";
 					echo "Necessary <input type='checkbox' checked disabled /><br/><br/>"; // Bildupload ist so oder so immer notwendig
@@ -326,14 +326,14 @@ if ($selectFormInput) {
 		
 		// Anfang des Formularteils
 		echo "<div id='$cbCount'  class='formField' style='width:855px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' name='upload[]' value='cb'>";
-		// Primäre ID in der Datenbank
+		// Primï¿½re ID in der Datenbank
 		//echo "<input type='hidden' name='upload[]' value='$fieldOrder' class='changeUploadFieldOrder'>";
 		//SWAP Values
 		//echo "<input type='hidden' name='changeFieldRow[$fieldOrder]' value='$fieldOrder' class='changeFieldOrderUsersEntries'>";
 		
 		echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 		
-		// Feld löschen Möglichkeit
+		// Feld lï¿½schen Mï¿½glichkeit
 		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$cbCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 		
 
@@ -349,7 +349,7 @@ if ($selectFormInput) {
 					// 2. Feldtitel
 					if($key=='titel'){ 
 					echo "<input type='hidden'/>";
-					echo "<input type='text' name='upload[]' value='$value' maxlength='100' size='30'>$deleteField<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					echo "<input type='text' name='upload[]' value='$value' maxlength='100' size='30'>$deleteField<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					}				
 			
 					// 2. Feldinhalt
@@ -417,10 +417,10 @@ if ($selectFormInput) {
 		
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order'>";
 				
-		// Aktuelle Feld ID mitschicken. $i Aufzählung ist hier nicht notwendig. Wird für update entries verwendet.
+		// Aktuelle Feld ID mitschicken. $i Aufzï¿½hlung ist hier nicht notwendig. Wird fï¿½r update entries verwendet.
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user mail: Wordpress-Profile-Field)<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user mail: Wordpress-Profile-Field)<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' id='main-mail' maxlength='1000' style='width:855px;'><br/>";
 										
@@ -462,7 +462,7 @@ if ($selectFormInput) {
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' id='password' maxlength='1000' style='width:855px;'><br/>";
 										
@@ -506,7 +506,7 @@ if ($selectFormInput) {
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' name='Field_Name[$i]' class='Field_Name'  value='$Field_Name'  size='30' maxlength='100'> (Confirm login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					echo "<input type='text' name='Field_Name[$i]' class='Field_Name'  value='$Field_Name'  size='30' maxlength='100'> (Confirm login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' id='password-confirm' maxlength='1000' style='width:855px;'><br/>";
 										
@@ -553,7 +553,7 @@ if ($selectFormInput) {
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user name: Wordpress-Profile-Field)<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde 
+					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user name: Wordpress-Profile-Field)<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde 
 					
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' id='main-user-name' maxlength='1000' style='width:855px;'><br/>";
 										
@@ -596,13 +596,13 @@ if ($selectFormInput) {
 		// Anfang des Formularteils
 		echo "<div id='$nfCount'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
 		
-		echo "<input type='hidden' class='cg_Field_Text_Type' >"; // Zum Zählen von Text Feldern
+		echo "<input type='hidden' class='cg_Field_Text_Type' >"; // Zum Zï¿½hlen von Text Feldern
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";
 				
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'><br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'><br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' id='main-user-name' maxlength='1000' style='width:855px;'><br/>";
 										
@@ -651,13 +651,13 @@ if ($selectFormInput) {
 		// Anfang des Formularteils
 		echo "<div id='$kfCount'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
 		
-		echo "<input type='hidden' class='cg_Field_Comment_Type' >"; // Zum Zählen von Text Feldern
+		echo "<input type='hidden' class='cg_Field_Comment_Type' >"; // Zum Zï¿½hlen von Text Feldern
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";
 				
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'><br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'><br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					
 					echo "<textarea class='Field_Content' name='Field_Content[$i]' maxlength='10000' style='width:856px;' rows='10'>$Field_Content</textarea><br/>";
 										
@@ -700,14 +700,14 @@ if ($selectFormInput) {
 		
 		// Anfang des Formularteils
 		echo "<div id='$nfCount'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' name='upload[]' value='nf'>";
-		// Primäre ID in der Datenbank
+		// Primï¿½re ID in der Datenbank
 		//echo "<input type='hidden' name='upload[]' value='$fieldOrder' class='changeUploadFieldOrder'>";
 		//SWAP Values
 		//echo "<input type='hidden' name='changeFieldRow[$fieldOrder]' value='$fieldOrder' class='changeFieldOrderUsersEntries'>";
 		
 		echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 		
-		// Feld löschen Möglichkeit
+		// Feld lï¿½schen Mï¿½glichkeit
 		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 		
 		if($id==@$Field1IdGalleryView){$checked='checked';}
@@ -738,9 +738,9 @@ if ($selectFormInput) {
 		echo "</div>";
 		
 		// Das Feld soll als URL agieren 
-		echo "<div style='width:210px;float:right;text-align:right;margin-right:10px;'>Use this field as images url: &nbsp;";
+/*		echo "<div style='width:210px;float:right;text-align:right;margin-right:10px;'>Use this field as images url: &nbsp;";
 		echo "<input type='checkbox' class='Use_as_URL' style='margin-top:0px;' name='Use_as_URL[$id]' $checkedURL>";
-		echo "</div>";
+		echo "</div>";*/
 		// Das Feld soll als URL agieren --- ENDE	
 		
 		
@@ -754,8 +754,8 @@ if ($selectFormInput) {
 			
 					if($key=='titel'){ 
 					echo "<input type='hidden'/>";
-					//ID wird dazu mitgegeben als compareID für später
-					echo "<input type='text' name='upload[][$id]' value='$value'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					//ID wird dazu mitgegeben als compareID fï¿½r spï¿½ter
+					echo "<input type='text' name='upload[][$id]' value='$value'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					}					
 					
 					if($key=='content'){ 
@@ -804,14 +804,14 @@ if ($selectFormInput) {
 		
 		// Anfang des Formularteils
 		echo "<div id='$efCount'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' name='upload[]' value='ef'>";
-		// Primäre ID in der Datenbank
+		// Primï¿½re ID in der Datenbank
 		//echo "<input type='hidden' name='upload[]' value='$fieldOrder' class='changeUploadFieldOrder'>";
 		//SWAP Values
 		//echo "<input type='hidden' name='changeFieldRow[$fieldOrder]' value='$fieldOrder' class='changeFieldOrderUsersEntries'>";
 		
 		echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 		
-		// Feld löschen Möglichkeit
+		// Feld lï¿½schen Mï¿½glichkeit
 		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$efCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 		
 		if($id==@$Field1IdGalleryView){$checked='checked';}
@@ -848,8 +848,8 @@ if ($selectFormInput) {
 					// 1 = Feldtitel
 					if($key=='titel'){ 
 					echo "<input  type='hidden'/>";
-					//ID wird dazu mitgegeben als compareID für später
-					echo "<input type='text' name='upload[][$id]' value='$value' size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					//ID wird dazu mitgegeben als compareID fï¿½r spï¿½ter
+					echo "<input type='text' name='upload[][$id]' value='$value' size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					}
 					
 					// 2 = Feldinhalt
@@ -895,14 +895,14 @@ if ($selectFormInput) {
 		
 		// Anfang des Formularteils
 		echo "<div id='$kfCount'  class='formField' style='width:718px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' name='upload[]' value='kf'>";
-		// Primäre ID in der Datenbank
+		// Primï¿½re ID in der Datenbank
 		//echo "<input type='hidden' name='upload[]' value='$fieldOrder' class='changeUploadFieldOrder'>";
 		//SWAP Values
 		//echo "<input type='hidden' name='changeFieldRow[$fieldOrder]' value='$fieldOrder' class='changeFieldOrderUsersEntries'>";// Neuer Wert in der Datebank
 		
 		echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 		
-		// Feld löschen Möglichkeit
+		// Feld lï¿½schen Mï¿½glichkeit
 		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$kfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 		
 		
@@ -946,8 +946,8 @@ if ($selectFormInput) {
 			
 					if($key=='titel'){ 
 					echo "<input type='hidden'/>";
-					//ID wird dazu mitgegeben als compareID für später
-					echo "<input type='text' name='upload[][$id]' value='$value' size='30' maxlength='1000'/>$deleteField<br/>";// Titel und Delete Möglichkeit die oben bestimmt wurde
+					//ID wird dazu mitgegeben als compareID fï¿½r spï¿½ter
+					echo "<input type='text' name='upload[][$id]' value='$value' size='30' maxlength='1000'/>$deleteField<br/>";// Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
 					}					
 					
 					if($key=='content'){ 
@@ -980,7 +980,7 @@ if ($selectFormInput) {
 		
 		}
 		
-		// Zum zählen von Feld Reihenfolge
+		// Zum zï¿½hlen von Feld Reihenfolge
 		$i++;
 		
 	}

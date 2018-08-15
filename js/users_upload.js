@@ -1,9 +1,23 @@
 jQuery(document).ready(function($){
-	
-	 var countChildren = $('#cg_upload_form_container').children().size()+1;
+
+	// Scroll Function here
+    $.fn.cgGoTo = function() {
+        $('html, body').animate({
+            scrollTop: $(this).offset().top - 40+'px'
+        }, 'fast');
+        return this; // for chaining...
+    }
+
+	// var countChildren = $('#cg_upload_form_container').children().size()+1;
 	 
 	  $("#cg_upload_form_container").css('visibility','visible');   // Document is ready
 
+
+	/*I am not a robot captcha here*/
+
+    // Prüfen der Wordpress Session id
+    var check = $("#cg_check").val();
+    $("#cg_captcha_not_a_robot_field").prepend("<input type='checkbox' id='cg_"+check+"' >");
 
 
 /*
@@ -31,6 +45,8 @@ Notwendige Formularprüfung
 
 function checkPic(e) {
 
+    $('.cg_form_div').removeClass('.cg_form_div_error');
+
 
 var cg_ContestEnd = $("#cg_ContestEnd").val();
 
@@ -45,12 +61,36 @@ if(cg_ContestEnd==1 && cg_ContestEndTime != 0){
 	
 	if(ActualTimeSeconds>cg_ContestEndTime){
 		
-		var cg_photo_contest_over = $("#cg_photo_contest_over").val();	
-		alert(cg_photo_contest_over);
+	//	var cg_photo_contest_over = $("#cg_photo_contest_over").val();
+	//	alert(cg_photo_contest_over);
+
+        $( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+            appendTo: "#cg_upload_form_container",
+            closeText: "X",
+            minHeight: 0,
+            title: null
+        });
+
 		e.preventDefault();
 		
-	} 
+	}
 	
+}
+
+if(cg_ContestEnd==2){
+
+//	var cg_photo_contest_over = $("#cg_photo_contest_over").val();
+//	alert(cg_photo_contest_over);
+
+    $( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+        appendTo: "#cg_upload_form_container",
+        closeText: "X",
+        minHeight: 0,
+        title: null
+    });
+
+	e.preventDefault();
+
 }
 
 
@@ -68,13 +108,16 @@ if(!filename){
 
 	var cg_no_picture_is_choosed = $("#cg_no_picture_is_choosed").val();
 	$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_no_picture_is_choosed+'');
+    $("#cg_upload_form_e_prevent_default").val(1);
+    $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 	 e.preventDefault();
 	 
 }
 else{
+	
+	$('.cg_input_error_image_upload').empty();
 	 
 	var fileType = document.getElementById('cg_input_image_upload_id').files[0].type;
-
 
 	var testcheck = 1;
 
@@ -88,10 +131,12 @@ else{
 	if (restrictGif==1) {var MaxResGIFwidth = $("#MaxResGIFwidth").val();var MaxResGIFheight = $("#MaxResGIFheight").val();}
 
 
-			if (fileType != 'image/jpeg' && fileType != 'image/png' && fileType != 'image/gif') 
+			if (fileType != 'image/jpeg' && fileType != 'image/png' && fileType != 'image/gif')
 			{
 				var cg_file_not_allowed = $("#cg_file_not_allowed").val();
 				$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_file_not_allowed+'');
+                $("#cg_upload_form_e_prevent_default").val(1);
+                $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 				e.preventDefault();
 			}
 		
@@ -145,6 +190,8 @@ else{
 				//var cg_post_size = $("#cg_post_size").val();
 				
 				$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_file_size_to_big+': '+post_max_size+'MB');
+                    $("#cg_upload_form_e_prevent_default").val(1);
+                    $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 				
 				}
@@ -176,6 +223,8 @@ else{
 				
 				var cg_language_BulkUploadQuantityIs = $("#cg_language_BulkUploadQuantityIs").val();
 				$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_language_BulkUploadQuantityIs+': '+BulkUploadQuantity+'');
+                    $("#cg_upload_form_e_prevent_default").val(1);
+                    $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 					
 				}
@@ -184,6 +233,8 @@ else{
 				
 				var cg_language_BulkUploadLowQuantityIs = $("#cg_language_BulkUploadLowQuantityIs").val();
 				$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_language_BulkUploadLowQuantityIs+': '+BulkUploadMinQuantity+'');
+                    $("#cg_upload_form_e_prevent_default").val(1);
+                    $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 					
 				}
@@ -198,7 +249,7 @@ else{
 
 	// überprüfen auflösung für jpg
 	// Check the resolution of a pic
-		
+
 		if (fileType == 'image/jpeg' && restrictJpg == 1) {
 		
 		 //alert('test');
@@ -212,7 +263,7 @@ else{
 			img.onload = function () {
 			//    alert("testRES"+this.width + " " + this.height);	
 
-				 
+
 			if (this.width > MaxResJPGwidth && MaxResJPGwidth!=0) {
 		
 			//var cg_to_high_resolution = $("#cg_to_high_resolution").val();
@@ -221,7 +272,7 @@ else{
 			//alert(cg_max_allowed_width_jpg);
 			$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_max_allowed_width_jpg+' '+MaxResJPGwidth+'px.');
 			 $("#cg_upload_form_e_prevent_default").val(1);
-
+                $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 			 e.preventDefault();
 			
 			 // alert('geklappt!res');	
@@ -234,7 +285,7 @@ else{
 			//alert(cg_max_allowed_height_jpg);
 			$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_max_allowed_height_jpg+' '+MaxResJPGheight+'px.');
 			 $("#cg_upload_form_e_prevent_default").val(1);
-
+                  $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 			 e.preventDefault();
 			
 			 // alert('geklappt!res');	
@@ -265,6 +316,7 @@ else{
 				var cg_max_allowed_width_png = $("#cg_max_allowed_width_png").val();
 				$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_max_allowed_width_png+' '+MaxResPNGwidth+'px.');
 				$("#cg_upload_form_e_prevent_default").val(1);
+                $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 				//alert('geklappt!res');
 				
@@ -277,6 +329,7 @@ else{
 				var cg_max_allowed_height_png = $("#cg_max_allowed_height_png").val();
 				$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_max_allowed_height_png+' '+MaxResPNGheight+'px.');
 				$("#cg_upload_form_e_prevent_default").val(1);
+                    $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 				//alert('geklappt!res');			
 			
@@ -307,6 +360,7 @@ else{
 				var cg_max_allowed_width_gif = $("#cg_max_allowed_width_gif").val();
 				$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_max_allowed_width_gif+' '+MaxResGIFwidth+'px.');
 				$("#cg_upload_form_e_prevent_default").val(1);
+                    $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 				//alert('geklappt!res');
 				
@@ -319,6 +373,7 @@ else{
 				var cg_max_allowed_height_gif = $("#cg_max_allowed_height_gif").val();
 				$("#cg_input_image_upload_id").parent().find('.cg_input_error').text(''+cg_max_allowed_height_gif+' '+MaxResGIFheight+'px.');
 				$("#cg_upload_form_e_prevent_default").val(1);
+                    $("#cg_input_image_upload_id").closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 				//alert('geklappt!res');
 				
@@ -348,9 +403,7 @@ else{
 
    	$('INPUT[type="file"]').change(function (e) {
 	
-
 	checkPic(e);
-
 
 
 });
@@ -363,14 +416,18 @@ else{
 	
 	 $(document).on('click', '#cg_users_upload_submit', function(e){
 	
+		$('.cg_form_div').removeClass('cg_form_div_error');
 		$('.cg_input_error').empty();
-	
+
 	
 	
 
 	
 
-  var emailRegex = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;  
+ // var emailRegex = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;  
+ 
+ // new regEx RFC 5322
+  var emailRegex = /^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@[a-zA-Z0-9.-]+$/;  
   
   
   
@@ -379,7 +436,9 @@ else{
 			  
 				if(!$(this).prop('checked')){
 
-					$( this ).parent().find('.cg_input_error').text(''+$("#cg_check_agreement").val()+'');	
+					$( this ).parent().find('.cg_input_error').text(''+$("#cg_check_agreement").val()+'');
+                    $("#cg_upload_form_e_prevent_default").val(1);
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
 				
 				}
@@ -405,6 +464,8 @@ else{
 			  if(email.length == 0){
 				  
 				   $( this ).parent().find('.cg_input_error').text(''+$('#cg_language_PleaseFillOut').val()+'');
+                  $("#cg_upload_form_e_prevent_default").val(1);
+                  $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 				   e.preventDefault();
 				  
 			  }	
@@ -413,7 +474,9 @@ else{
 				  
 					  if (!emailRegex.test(email)){
 						  
-						  $( this ).parent().find('.cg_input_error').text(''+$("#cg_check_email_upload").val()+'');						  
+						  $( this ).parent().find('.cg_input_error').text(''+$("#cg_check_email_upload").val()+'');
+                          $("#cg_upload_form_e_prevent_default").val(1);
+                          $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 						  e.preventDefault();
 						  
 					  }				  
@@ -446,19 +509,19 @@ else{
 		 var cg_max_characters_text = $("#cg_max_characters_text").val();				 
 		 if (checkIfNeed == 'on') {
 			 
-			 		// 	  alert('nf 1');
-		 
-	 
+
 		 		 if (realsize<minsize) {
 				 
 			 
 				 $( this ).parent().find('.cg_input_error').empty();
-	
 
 				 $( this ).parent().find('.cg_input_error').text(''+cg_min_characters_text+': '+minsize+'');
-				// $( this ).parent().find('.cg_input_error').empty().text(''+cg_min_characters_text+': '+minsize+'');
+
 				 
-		//		alert("check: "+check);
+                     $("#cg_upload_form_e_prevent_default").val(1);
+
+                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+
 				e.preventDefault();
 						}
 						
@@ -470,8 +533,13 @@ else{
 	
 
 				 $( this ).parent().find('.cg_input_error').text(''+cg_max_characters_text+': '+maxsize+'');
-				 
-		//		alert("check: "+check);
+
+
+
+                     $("#cg_upload_form_e_prevent_default").val(1);
+
+                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+
 				e.preventDefault();
 						}
 		 
@@ -480,7 +548,73 @@ else{
 
 
    
-		   }); 
+		   });
+
+		  // Überprüft ob URL verlangt ist und richtig geschrieben wird
+		  $( "#cg_upload_form_container .cg_input_url_class" ).each(function( i ) {
+
+             	 var cg_language_URLnotValid = $("#cg_language_URLnotValid").val();
+
+				 var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
+				 if (checkIfNeed == 'on') {
+                     var value = $( this ).val();
+
+                     if(value.length==0){
+                        $( this ).parent().find('.cg_input_error').text(''+$('#cg_language_PleaseFillOut').val()+'');
+                        $("#cg_upload_form_e_prevent_default").val(1);
+                        $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                        e.preventDefault();
+					}
+					else{
+                        var result = value.match(/(http(s)?:\/\/.)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)/g);
+                        if(result == null){
+                            $( this ).parent().find('.cg_input_error').empty();
+                            $( this ).parent().find('.cg_input_error').text(''+cg_language_URLnotValid+'');
+                            $("#cg_upload_form_e_prevent_default").val(1);
+                            $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+
+                            e.preventDefault();
+
+                        }
+					}
+
+
+				 }
+
+		   });
+
+		// Überprüfen ob leeres select field gewählt wurde
+
+		  $( "#cg_upload_form_container .cg_input_select_class" ).each(function( i ) {
+		   // $(this).attr( "width", "200px" );
+
+		 var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
+		 var cg_language_youHaveNotSelected = $("#cg_language_youHaveNotSelected").val();
+
+
+		 if (checkIfNeed == 'on') {
+
+		 		$(this).val();
+
+		 		 if ($(this).val()=='') {
+
+					 $( this ).parent().find('.cg_input_error').empty();
+					 $( this ).parent().find('.cg_input_error').text(''+cg_language_youHaveNotSelected+'');
+
+						 $("#cg_upload_form_e_prevent_default").val(1);
+
+						 $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+
+						e.preventDefault();
+
+				}
+
+		 }
+
+
+
+
+		   });
 		   
 		   
 // Überprüfen ob die Anzahl der Buchstaben in den Kommentar-Feldern stimmt
@@ -504,6 +638,8 @@ else{
 				if(realsize == 0){
 				  
 				   $( this ).parent().find('.cg_input_error').text(''+$('#cg_language_PleaseFillOut').val()+'');
+                    $("#cg_upload_form_e_prevent_default").val(1);
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 				   e.preventDefault();
 				  
 				}
@@ -511,6 +647,8 @@ else{
 		 		else if (realsize<minsize) {
 		 
 					 $( this ).parent().find('.cg_input_error').text(''+cg_min_characters_text+': '+minsize+'');
+                    $("#cg_upload_form_e_prevent_default").val(1);
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					 e.preventDefault();
 
 				}
@@ -518,6 +656,8 @@ else{
 				else if (realsize>maxsize) {
 
 					 $( this ).parent().find('.cg_input_error').text(''+cg_max_characters_text+': '+maxsize+'');
+                    $("#cg_upload_form_e_prevent_default").val(1);
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					 e.preventDefault();
 
 				}
@@ -529,6 +669,16 @@ else{
 		 
   
 		   });
+
+		  // Check captcha I am not a robot
+         if($( "#cg_captcha_not_a_robot_field  input[type='checkbox']" ).length >= 1 && $( "#cg_captcha_not_a_robot_field  input[type='checkbox']" ).is(':checked')===false){
+             e.preventDefault();
+             var cg_language_pleaseConfirm = $("#cg_language_pleaseConfirm").val();
+             $("#cg_captcha_not_a_robot_field").find('.cg_input_error').text(cg_language_pleaseConfirm);
+
+		 }
+
+
 		   
 		   			//alert("check: "+check);
 		   
@@ -540,8 +690,20 @@ else{
 		// Falls das Bild in der Funktion nicht zugelassen wird, wird da der Wert für prevent default auf 1 gesetzt.
 		 var cg_upload_form_e_prevent_default = $("#cg_upload_form_e_prevent_default").val();
 
+
+
 		 if(cg_upload_form_e_prevent_default==1){
-		 e.preventDefault(); 
+
+/*             $("#cg_form_upload_submit_div .cg_input_error").text($("#cg_language_sendSubmitError").val());
+			setTimeout(function(){
+                $("#cg_form_upload_submit_div .cg_input_error").empty();
+			},10000);*/
+
+             //location.href = "#cg_input_image_upload_id";
+
+             $(".cg_form_div_error").cgGoTo();
+
+		 	e.preventDefault();
 		 }
 		   
 // Überprüfen ob die Anzahl der Buchstaben in den Feldern stimmt --- ENDE 

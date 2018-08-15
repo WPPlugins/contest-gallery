@@ -1,5 +1,15 @@
 jQuery(document).ready(function($){
 
+    // Scroll Function here
+    $.fn.cgGoTo = function() {
+        $('html, body').animate({
+            scrollTop: $(this).offset().top - 40+'px'
+        }, 'fast');
+        return this; // for chaining...
+    }
+
+    // Scroll Function here --- ENDE
+
 		  $("#cg_user_registry_div").show();  // Document is ready
 		  
 		  // Objekt wird so festgelegt um später angezielt zu werden
@@ -10,6 +20,11 @@ jQuery(document).ready(function($){
 			$mail.val( this.value );
 		});
 
+    /*I am not a robot captcha here*/
+
+    // Prüfen der Wordpress Session id
+    var check = $("#cg_check").val();
+    $("#cg_captcha_not_a_robot_registry_field").prepend("<input type='checkbox' id='cg_"+check+"_registry' >");
 
 	
 $(document).on('click', '#cg_users_registry_check', function(e){
@@ -19,7 +34,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 		
 
 			//alert(cg_main_mail);
-
+    $('.cg_form_div').removeClass('cg_form_div_error');
 	 
 	var check = 0;
 	
@@ -28,7 +43,10 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 
 	
 
-  var emailRegex = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;   
+//  var emailRegex = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;   
+  
+  // new regEx RFC 5322
+  var emailRegex = /^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@[a-zA-Z0-9.-]+$/;
   
   		  $( ".cg_check_f_checkbox" ).each(function( i ) {
 			  //	alert(2);
@@ -39,6 +57,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 					//alert(cg_check_agreement);
 					$( this ).parent().find('.cg_input_error').append(cg_check_agreement);	
 					check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
 				}
 		  
@@ -55,6 +74,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 				if(realsize == 0){		  
 				   $( this ).parent().find('.cg_input_error').text(''+$('#cg_language_PleaseFillOut').val()+'');
 				   check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 				   e.preventDefault();			  
 				}	
 
@@ -66,6 +86,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 						  $( this ).parent().find('.cg_input_error').append(cg_check_email_upload);
 						  
 						  check = 1;
+                            $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 						  e.preventDefault();			  
 					  
 					  }	
@@ -78,6 +99,18 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 		  }); 
 		  
 // Validate Emailadress --- ENDE
+
+		// Validiere please confirm
+
+		// Check captcha I am not a robot
+		if($( "#cg_captcha_not_a_robot_registry_field  input[type='checkbox']" ).length >= 1 && $( "#cg_captcha_not_a_robot_registry_field  input[type='checkbox']" ).is(':checked')===false){
+			e.preventDefault();
+			var cg_language_pleaseConfirm = $("#cg_language_pleaseConfirm").val();
+			$("#cg_captcha_not_a_robot_registry_field").find('.cg_input_error').text(cg_language_pleaseConfirm);
+
+		}
+
+    // Validiere please confirm --- ENDE
 
 
 
@@ -97,6 +130,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 				  
 				   $( this ).parent().find('.cg_input_error').text(''+$('#cg_language_PleaseFillOut').val()+'');
 					check = 1;
+                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 				   e.preventDefault();
 				  
 				}
@@ -108,7 +142,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 					 $( this ).parent().find('.cg_input_error').append(cg_min_characters_text+': '+cg_Min_Char);
 					 
 					check = 1;
-
+                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
 						
 				}						
@@ -120,7 +154,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 					$( this ).parent().find('.cg_input_error').append(cg_max_characters_text+': '+cg_Max_Char);
 					 
 					check = 1;
-
+                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
 						
 				}
@@ -152,6 +186,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 					if(cg_Real_Size == 0){		  
 					   $( this ).parent().find('.cg_input_error').text(''+$('#cg_language_PleaseFillOut').val()+'');
 					   check = 1;
+                        $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					   e.preventDefault();			  
 					}	
 
@@ -162,7 +197,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 						 $( this ).parent().find('.cg_input_error').append(cg_min_characters_text+': '+cg_Min_Char);
 						 
 						check = 1;
-
+                        $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 						e.preventDefault();
 							
 					}						
@@ -174,7 +209,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 						$( this ).parent().find('.cg_input_error').append(cg_max_characters_text+': '+cg_Max_Char);
 						 
 						check = 1;
-
+                        $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 						e.preventDefault();
 							
 					}
@@ -186,6 +221,39 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 				 }
 
 		   });
+
+
+		// Überprüfen ob leeres select field gewählt wurde
+
+		$( ".cg-user-select-field" ).each(function( i ) {
+			// $(this).attr( "width", "200px" );
+
+			var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
+			var cg_language_youHaveNotSelected = $("#cg_language_youHaveNotSelected").val();
+
+			if (checkIfNeed == '1') {
+
+				$(this).val();
+
+				if ($(this).val()=='') {
+
+					$( this ).parent().find('.cg_input_error').empty();
+					$( this ).parent().find('.cg_input_error').text(''+cg_language_youHaveNotSelected+'');
+
+					$("#cg_upload_form_e_prevent_default").val(1);
+
+					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
+
+					e.preventDefault();
+
+				}
+
+			}
+
+
+
+
+		});
 		   
 		   
 		$( ".cg-user-text-field" ).each(function( i ) {		 
@@ -204,6 +272,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 				if(cg_Real_Size == 0){
 				   $( this ).parent().find('.cg_input_error').text(''+$('#cg_language_PleaseFillOut').val()+'');
 				   check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 				   e.preventDefault();			  
 				}
 
@@ -214,7 +283,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 					 $( this ).parent().find('.cg_input_error').append(cg_min_characters_text+': '+cg_Min_Char);
 					 
 					check = 1;
-
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
 						
 				}					
@@ -226,7 +295,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 					$( this ).parent().find('.cg_input_error').append(cg_max_characters_text+': '+cg_Max_Char);
 					 
 					check = 1;
-
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
 						
 				}
@@ -280,6 +349,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 					
 				  $( this ).parent().find('.cg_input_error').text(''+$('#cg_language_PleaseFillOut').val()+'');
 				   check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 				   e.preventDefault();					
 					
 				}
@@ -293,6 +363,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 
 				// alert("check: "+check);
 				check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 				
 				}
@@ -308,6 +379,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 				 
 				// alert("check: "+check);
 				check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 				 e.preventDefault();
 
 				}
@@ -324,7 +396,11 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 					}
 				}			
 			
-			 });	   
+			 });
+
+		if(check==1){
+            $(".cg_form_div_error").cgGoTo();
+		}
 		   
 
 		// AJAX Action   
@@ -360,7 +436,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 
 				//url : cg_site_url+"/wp-admin/admin-ajax.php",
 				url : post_cg_registry_wordpress_ajax_script_function_name.cg_registry_ajax_url,
-				type : 'post',				
+				type : 'post',
 				data : {
 					action : 'post_cg_registry',
 					action1 : cg_main_mail,

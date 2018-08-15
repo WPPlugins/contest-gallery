@@ -1,5 +1,13 @@
 jQuery(document).ready(function($){
 
+    // Scroll Function here
+    $.fn.cgGoTo = function() {
+        $('html, body').animate({
+            scrollTop: $(this).offset().top - 30+'px'
+        }, 'fast');
+        return this; // for chaining...
+    }
+
 		  $("#cg_user_login_div").show();  // Document is ready
 		  
 		  // Objekt wird so festgelegt um später angezielt zu werden
@@ -13,6 +21,8 @@ jQuery(document).ready(function($){
 
 	
 $(document).on('click', '#cg_user_login_check', function(e){
+
+    $('.cg_form_div').removeClass('cg_form_div_error');
 
 	
 	$('#cg_append_login_name_mail_fail').empty();
@@ -30,6 +40,7 @@ $(document).on('click', '#cg_user_login_check', function(e){
 				
 					$(this).parent().find('#cg_append_login_name_mail_fail').append(cg_language_UsernameOrEmailRequired);					
 					check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
 				}
 			 
@@ -44,10 +55,15 @@ $(document).on('click', '#cg_user_login_check', function(e){
 				
 					$(this).parent().find('#cg_append_login_password_fail').append(cg_language_PasswordRequired);					
 					check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
 				}
 			 
 		});
+
+		if(check==1){
+			$(".cg_form_div_error").cgGoTo();
+		}
 
 
 		// AJAX Action   
@@ -102,6 +118,7 @@ $(document).on('click', '#cg_user_login_check', function(e){
 				else{
 					var cg_ForwardAfterLoginUrlCheck = $("#cg_ForwardAfterLoginUrlCheck").val();
 					if(cg_ForwardAfterLoginUrlCheck==1){
+						e.preventDefault();
 						var cg_ForwardAfterLoginUrl = $("#cg_ForwardAfterLoginUrl").val();
 						window.location.href = cg_ForwardAfterLoginUrl;
 					}

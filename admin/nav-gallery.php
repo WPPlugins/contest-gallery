@@ -8,7 +8,7 @@
 		add_option( "p_cgal1ery_reminder_time", time() );
 	}
 	
-	if($proUploads > 200 && (strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=3281329700)
+/*	if($proUploads > 200 && (strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=3281329700)
 		 && intval(get_option("p_cgal1ery_reminder_time"))+300 > time()){
 		echo "<table style='border: 1px solid #DFDFDF;background-color:#ffffff;' width='937px;'>";
 		echo "<tr><td align='center' width='937px;><div style='text-align:center;width:180px;' ><strong>Congratulations!</strong> More then 200 images were added with Contest Gallery.
@@ -18,7 +18,7 @@
 		<br/><br/>This message will disappear in 5 minutes after you saw it first time</td><tr>";
 		echo "</table>";
 		echo "<br>";
-	}
+	}*/
 	
 	echo "<table style='border: 1px solid #DFDFDF;background-color:#ffffff;' width='937px;'>";
 	
@@ -31,14 +31,37 @@
 //	else{
 	//	$versionColor = "#c2c2c2";		
 //	}
+
+// Check start von hier:
+$p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
+$p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
+
+$arrayNew = array(
+    '824f6b8e4d606614588aa97eb8860b7e',
+    'add4012c56f21126ba5a58c9d3cffcd7',
+    'bfc5247f508f427b8099d17281ecd0f6',
+    'a29de784fb7699c11bf21e901be66f4e',
+    'e5a8cb2f536861778aaa2f5064579e29',
+    '36d317c7fef770852b4ccf420855b07b'
+);
+
+$p_c1_k_g_r_8 = md5($p_c1_k_g_r_8);
+
+if((strpos(floatval($p_cgal1ery_reg_code)/44,".") == false
+        && floatval($p_cgal1ery_reg_code)!=0
+        && floatval($p_cgal1ery_reg_code)>=3281329700)
+    or in_array($p_c1_k_g_r_8, $arrayNew)
+){
+    echo "<h4 style='margin-left:345px;'>Like this plugin? <a href='https://wordpress.org/support/plugin/contest-gallery/reviews/' target='_blank'>Rate it if you enjoy it...</a></h4>";
+}
 	
-	echo "<tr><td align='center'><div style='text-align:center;width:180px;' ><br/>$GalleryName<br/><b>Shortcodes</b><br/><br/></div></td>";
-	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/>Gallery shortcode:<br/><strong>[cg_gallery id=\"$GalleryID\"]</strong><br/><br/></div></td>";
-	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/>Upload form shortcode: <strong>[cg_users_upload id=\"$GalleryID\"]</strong><br/><br/></div></td>";
+	echo "<tr><td align='center'><div style='text-align:center;width:180px;' ><br/><strong>$GalleryName</strong><br/>Shortcodes<br/><br/></div></td>";
+	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Gallery shortcode:</strong><br/>[cg_gallery id=\"$GalleryID\"]<br/><br/></div></td>";
+	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Upload form shortcode:</strong><br/>[cg_users_upload id=\"$GalleryID\"]<br/><br/></div></td>";
 	if(file_exists(plugin_dir_path( __FILE__ )."users/admin/registry/create-user-form.php")){
 		
 	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/>";
-	echo "Users registration form: <strong><span style='color:$versionColor;'>[cg_users_reg id=\"$GalleryID\"]</span></strong><br/><br/></div></td>";
+	echo "<strong>Users registration/login form:</strong><br/>[cg_users_reg id=\"$GalleryID\"]<br/>[cg_users_login id=\"$GalleryID\"]<br/><br/></div></td>";
 		
 	}
 	else{

@@ -1,4 +1,5 @@
 <?php
+if(!defined('ABSPATH')){exit;}
 // If uninstall not called from WordPress exit
 if( !defined( 'WP_UNINSTALL_PLUGIN' ) )
 exit ();
@@ -92,7 +93,6 @@ function cgDropTables($i){
 global $wpdb;
 
 
-
 	$tablename = $wpdb->prefix . "$i"."contest_gal1ery";
 	$tablename_ip = $wpdb->prefix . "$i"."contest_gal1ery_ip";
 	$tablename_comments = $wpdb->prefix . "$i"."contest_gal1ery_comments";
@@ -108,8 +108,13 @@ global $wpdb;
 	$tablename_contest_gal1ery_create_user_entries = $wpdb->prefix . "$i"."contest_gal1ery_create_user_entries";
 	$tablename_contest_gal1ery_create_user_form = $wpdb->prefix . "$i"."contest_gal1ery_create_user_form";
 	$tablename_contest_gal1ery_pro_options = $wpdb->prefix . "$i"."contest_gal1ery_pro_options";
+    $tablename_mail_gallery = $wpdb->prefix . "$i"."contest_gal1ery_mail_gallery";
+    $tablename_mail_confirmation = $wpdb->prefix . "$i"."contest_gal1ery_mail_confirmation";
+    $tablename_mails_collected = $wpdb->prefix . "$i"."contest_gal1ery_mails_collected";
+    $tablename_categories = $wpdb->prefix . "$i"."contest_gal1ery_categories";
 
-	$sqlWpOptionsDelete = 'DELETE FROM ' . $wpOptions . ' WHERE';
+
+    $sqlWpOptionsDelete = 'DELETE FROM ' . $wpOptions . ' WHERE';
 	$sqlWpOptionsDelete .= ' option_name = %s';
 
 	$wpdb->query( $wpdb->prepare(
@@ -133,12 +138,15 @@ $sql11 = "DROP TABLE $tablename_email_admin";
 $sql12 = "DROP TABLE $tablename_contest_gal1ery_create_user_entries";
 $sql13 = "DROP TABLE $tablename_contest_gal1ery_create_user_form";
 $sql14 = "DROP TABLE $tablename_contest_gal1ery_pro_options";
+$sql15 = "DROP TABLE $tablename_mail_gallery";
+$sql16 = "DROP TABLE $tablename_mail_confirmation";
+$sql17 = "DROP TABLE $tablename_mails_collected";
+$sql18 = "DROP TABLE $tablename_categories";
 
 
 $wpdb->query($sql);
 $wpdb->query($sql1);
 $wpdb->query($sql2);
-$wpdb->query($sql3);
 $wpdb->query($sql4);
 $wpdb->query($sql5);
 $wpdb->query($sql6);
@@ -150,6 +158,10 @@ $wpdb->query($sql11);
 $wpdb->query($sql12);
 $wpdb->query($sql13);
 $wpdb->query($sql14);
+$wpdb->query($sql15);
+$wpdb->query($sql16);
+$wpdb->query($sql17);
+$wpdb->query($sql18);
 
 }
 

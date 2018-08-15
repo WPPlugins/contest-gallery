@@ -1,5 +1,5 @@
 <?php
-
+if(!defined('ABSPATH')){exit;}
 // SQL zum Ermitteln von allen Komments mit gesendeter picture id
 
 
@@ -50,9 +50,8 @@
 		
 		
 ?>
-<script>
+<script type="text/javascript">
 
-//alert("test");
 
 var getTimestamp = <?php echo json_encode($timestamp);?>;
 var id = <?php echo json_encode($id);?>;
@@ -83,7 +82,7 @@ var monthUS = month;
 	
 	commentDate = commentDate.getFullYear()+"/"+monthUS+"/"+commentDate.getDate()+" "+hours+":"+minutes;
 	
-	//alert(id);
+//	alert(id);
 	
 	var div = document.getElementById("cg-comment-slider-"+id);
 	

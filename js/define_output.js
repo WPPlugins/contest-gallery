@@ -4,10 +4,10 @@ jQuery(document).ready(function($){
 	
 	
 	  $(function() {
-    $( "#ausgabe1" ).sortable({cursor: "move",placeholder: "ui-state-highlight"});
+    $( "#ausgabe1" ).sortable({cursor: "move",handle: ".cg_drag_area",placeholder: "ui-state-highlight"});
+
     //$( "#ausgabe1" ).disableSelection();
-	$('#ausgabe1').css('cursor', 'move');
-	
+
 	$( "#fuckoff" ).change(function () {
 $( "#ausgabe1" ).append("<input type='text' id='testl'>");
 });
@@ -49,17 +49,19 @@ $( "#ausgabe1" ).append("<input type='text' id='testl'>");
 	var form_input_id = $(this).parent().find(".form_input_id").val();
 	//alert(form_input_id);
 	
-		$(this).parent().remove();
+		$(this).closest('.cg-output').remove();
 		
-		$("#cg_define_output").append("<option class='"+fieldType+"' value='"+fieldTitel+"' id='"+form_input_id+"'>"+fieldTitel+"</option>");
+		$("#cg_define_output").prepend("<option class='"+fieldType+"' value='"+fieldTitel+"' id='"+form_input_id+"' selected>"+fieldTitel+"</option>");
 		
 		//alert(1);
 //<option id='$id' name='$i' value='$formvalue' class='nf'>$formvalue</option>
 			if ($("#cg_define_output").length == 0) {
 			//alert('works');
 			$("#options").append("<select name='cg_define_output' id='cg_define_output' style='font-size:16px;width:100px;'><option value='"+fieldTitel+"' class='"+fieldType+"' id='"+form_input_id+"'>"+fieldTitel+"</option></select>");
-			$("#plus").append("<input id='submit_define_output' type='button' name='plus' value='+' style='width:20px;'>");
+			$(".plus").append("<input id='submit_define_output' type='button' name='plus' value='+' style='width:20px;'>");
 			}
+
+			location.href = "#defineUpload";
 
 });
 	
@@ -130,10 +132,10 @@ $( "#"+arg ).append("<input type='hidden' name='upload[]' class='"+arg+"' value=
 	
 // NORMALES FELD
 
-	if($('#cg_define_output .nf').is(':selected')) {
+	if($('#cg_define_output .se').is(':selected')) {
 	
 		//var nfIdCount = 100+$('input.nf').size();
-		var fieldtype = "nf";
+		var fieldtype = "se";
 		var fieldtitelShow = $( "#cg_define_output option:selected" ).val();
 		fieldtitel = '"'+fieldtitelShow+'"';
 		
@@ -146,12 +148,75 @@ $( "#"+arg ).append("<input type='hidden' name='upload[]' class='"+arg+"' value=
 		// alert(id);
 
 		
-		$("#ausgabe1").append("<div style='border: 1px solid #DFDFDF;padding:10px;margin-top:20px;margin-bottom:20px;' id='"+id+"'><div style='display:inline;float:left;margin-top:15px;font-size:16px;'>"+fieldtitelShow+":</div>"+
-		"<input type='hidden' name='output[]' class='nf' value='nf'><input type='hidden' name='output[]' class='form_input_id' value='"+id+"'><input class='cg-delete' type='button' value='-' alt='"+fieldtype+"' titel='"+fieldtitelShow+"' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>"+
-		"<input type='hidden' name='output[]' value='"+fieldtitelShow+"'><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div>");
-  
+		$("#ausgabe1").prepend("<div class='cg-output' id='cg"+id+"'>" +
+		"<div class='cg_drag_area'></div>"+
+		"<div class='formFieldInnerDiv'>"+
+		"<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>"+fieldtitelShow+":</div>"+
+		"<input type='hidden' name='output[]' class='se' value='se'><input type='hidden' name='output[]' class='form_input_id' value='"+id+"'><input class='cg-delete' type='button' value='-' alt='"+fieldtype+"' titel='"+fieldtitelShow+"' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>"+
+		"<input type='hidden' name='output[]' value='"+fieldtitelShow+"'><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div></div>");
+     //   location.href = "#cg"+id+"";
+        location.href = "#cg_define_output";
+
  
 	};
+
+	if($('#cg_define_output .nf').is(':selected')) {
+
+		//var nfIdCount = 100+$('input.nf').size();
+		var fieldtype = "nf";
+		var fieldtitelShow = $( "#cg_define_output option:selected" ).val();
+		fieldtitel = '"'+fieldtitelShow+'"';
+
+		n++;
+
+		var id = $( "#cg_define_output option:selected" ).attr("id");
+
+		// alert(fieldtype);
+		// alert(fieldtitel);
+		// alert(id);
+
+
+		$("#ausgabe1").prepend("<div class='cg-output' id='cg"+id+"'>" +
+		"<div class='cg_drag_area'></div>"+
+		"<div class='formFieldInnerDiv'>"+
+		"<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>"+fieldtitelShow+":</div>"+
+		"<input type='hidden' name='output[]' class='nf' value='nf'><input type='hidden' name='output[]' class='form_input_id' value='"+id+"'><input class='cg-delete' type='button' value='-' alt='"+fieldtype+"' titel='"+fieldtitelShow+"' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>"+
+		"<input type='hidden' name='output[]' value='"+fieldtitelShow+"'><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div></div>");
+       // location.href = "#cg"+id+"";
+        location.href = "#cg_define_output";
+
+
+    };
+
+
+	if($('#cg_define_output .url').is(':selected')) {
+
+		//var nfIdCount = 100+$('input.nf').size();
+		var fieldtype = "url";
+		var fieldtitelShow = $( "#cg_define_output option:selected" ).val();
+		fieldtitel = '"'+fieldtitelShow+'"';
+
+		n++;
+
+		var id = $( "#cg_define_output option:selected" ).attr("id");
+
+		// alert(fieldtype);
+		// alert(fieldtitel);
+		// alert(id);
+
+
+		$("#ausgabe1").prepend("<div class='cg-output' id='cg"+id+"'>" +
+		"<div class='cg_drag_area'></div>"+
+		"<div class='formFieldInnerDiv'>"+
+		"<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>"+fieldtitelShow+":</div>"+
+		"<input type='hidden' name='output[]' class='url' value='url'><input type='hidden' name='output[]' class='form_input_id' value='"+id+"'><input class='cg-delete' type='button' value='-' alt='"+fieldtype+"' titel='"+fieldtitelShow+"' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>"+
+		"<input type='hidden' name='output[]' value='"+fieldtitelShow+"'><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div></div>");
+       // location.href = "#cg"+id+"";
+        location.href = "#cg_define_output";
+
+
+
+    };
 
   
  
@@ -172,12 +237,18 @@ $( "#"+arg ).append("<input type='hidden' name='upload[]' class='"+arg+"' value=
 	// 	alert(fieldtitel);
 	// 	alert(id);
 		
-		$("#ausgabe1").append("<div id='"+id+"' style='border: 1px solid #DFDFDF;padding:10px;margin-top:20px;margin-bottom:20px;'><div style='display:inline;float:left;margin-top:15px;font-size:16px;'>"+fieldtitelShow+":</div>"+
+		$("#ausgabe1").prepend("<div class='cg-output' id='cg"+id+"'>" +
+            "<div class='cg_drag_area'></div>"+
+            "<div class='formFieldInnerDiv'>"+
+			"<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>"+fieldtitelShow+":</div>"+
 			"<input type='hidden' name='output[]' class='kf' value='kf'><input type='hidden' class='form_input_id' name='output[]' value='"+id+"'><input class='cg-delete' type='button' value='-' alt='"+fieldtype+"' titel='"+fieldtitelShow+"' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>"+
-			"<input type='hidden' name='output[]' value='"+fieldtitelShow+"'><textarea maxlength='1000' style='width:855px;' rows='10' disabled style='background-color: white;'></textarea><br/><br/></div>");
+			"<input type='hidden' name='output[]' value='"+fieldtitelShow+"'><textarea maxlength='1000' style='width:855px;' rows='10' disabled style='background-color: white;'></textarea><br/><br/></div></div>");
+   //   location.href = "#cg"+id+"";
+      location.href = "#cg_define_output";
 
-			 
- };
+
+
+  };
  
 // E-Mail
  
@@ -191,18 +262,27 @@ $( "#"+arg ).append("<input type='hidden' name='upload[]' class='"+arg+"' value=
 		n++;
 		
 		var id = $( "#cg_define_output option:selected" ).attr("id");
-		
+		console.log(id);
 	// 	alert(fieldtype);
 	// 	alert(fieldtitel);
 	// 	alert(id); 	
-	
-		$("#ausgabe1").append("<div id='"+id+"' style='border: 1px solid #DFDFDF;padding:10px;margin-top:20px;margin-bottom:20px;'><div style='display:inline;float:left;margin-top:15px;font-size:16px;'>"+fieldtitelShow+":</div>"+
+		$("#ausgabe1").prepend("<div class='cg-output' id='cg"+id+"' >" +
+            "<div class='cg_drag_area'></div>"+
+            "<div class='formFieldInnerDiv'>"+
+			"<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>"+fieldtitelShow+":</div>"+
 		"<input type='hidden' name='output[]' class='ef' value='ef'><input type='hidden' name='output[]' class='form_input_id' value='"+id+"'><input class='cg-delete' type='button' value='-' alt='"+fieldtype+"' titel='"+fieldtitelShow+"' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>"+
-		"<input type='hidden' name='output[]' value='"+fieldtitelShow+"'><input type='text' value='' style='width:855px;' size='85' maxlength='110' disabled style='background-color: white;'><br/><br/></div>");
+		"<input type='hidden' name='output[]' value='"+fieldtitelShow+"'><input type='text' value='' style='width:855px;' size='85' maxlength='110' disabled style='background-color: white;'><br/><br/></div></div>");
 
-	 
-	}
-  
+     //   location.href = "#cg"+id+"";
+        location.href = "#cg_define_output";
+
+
+
+
+
+
+    }
+
 
  
 	

@@ -4,7 +4,7 @@
 </div>
 </noscript>
 <?php
-
+if(!defined('ABSPATH')){exit;}
 	extract( shortcode_atts( array(
 			'id' => ''
 		), $atts ) );
@@ -14,7 +14,7 @@
 session_start();
 //echo @$_SESSION["cg_login_count"];
 if(@$_SESSION["cg_login_count"]==false){
-	//Achtung! Mit 1 anfangen ansonsten wird als false gezählt wenn es mit 0 anfängt.
+	//Achtung! Mit 1 anfangen ansonsten wird als false gezï¿½hlt wenn es mit 0 anfï¿½ngt.
 	$_SESSION["cg_login_count"]=1;
 }
 //unset($_SESSION["cg_login_count"]);
@@ -57,7 +57,7 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 
 if(@$_POST['cg_login_check']){
 	
-	$ForwardAfterLoginText = $wpdb->get_var("SELECT ForwardAfterLoginText FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
+	$ForwardAfterLoginText = nl2br(html_entity_decode(stripslashes($wpdb->get_var("SELECT ForwardAfterLoginText FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'"))));
 		
 	
 							echo "<div id='cg_login' style='padding-top:50px;'>";
@@ -125,7 +125,7 @@ else{
 
 
 				echo "<div>";
-				echo '<input type="submit" name="submit" id="cg_user_login_check" >';
+				echo '<input type="submit" name="submit" id="cg_user_login_check" value="'.$language_sendLogin.'">';
 				echo "</div>";
 				echo '</form>';
 			echo "</div>";
@@ -142,23 +142,41 @@ else{
 			if(!get_option("p_cgal1ery_count_users")){
 				add_option( "p_cgal1ery_count_users", 10 );
 			}
-						
-			if(get_option("p_cgal1ery_reg_code") == true
-				&& strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=3281329700){		
-				echo @$formOutput;	
+
+// Check start von hier:
+        $p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
+        $p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
+
+        $arrayNew = array(
+            '824f6b8e4d606614588aa97eb8860b7e',
+            'add4012c56f21126ba5a58c9d3cffcd7',
+            'bfc5247f508f427b8099d17281ecd0f6',
+            'a29de784fb7699c11bf21e901be66f4e',
+            'e5a8cb2f536861778aaa2f5064579e29',
+            '36d317c7fef770852b4ccf420855b07b'
+        );
+
+        $p_c1_k_g_r_8 = md5($p_c1_k_g_r_8);
+
+        if((strpos(floatval($p_cgal1ery_reg_code)/44,".") == false
+                && floatval($p_cgal1ery_reg_code)!=0
+                && floatval($p_cgal1ery_reg_code)>=3281329700)
+            or in_array($p_c1_k_g_r_8, $arrayNew)
+        ){
+				echo $formOutput;
 			}
 
-			else if(get_option("p_cgal1ery_count_users")>=1){
+			else if(get_option("p_cgal1ery_count_users")>=1 && get_option("p_cgal1ery_count_users")<=10){
 
-				echo @$formOutput;
+				echo $formOutput;
 			 
 			}
 			else if(get_option("p_cgal1ery_count_users")<1){
 				echo "<a href='https://www.contest-gallery.com/pro-version/' title='Get PRO version for unlimited registrations' target='_blank'>Get PRO version for unlimited registrations</a>";
 			}
-			else{				
-				echo "";				
-			}		
+			else{
+                echo "<u><a href='https://www.contest-gallery.com/pro-version/' title='Get PRO version for unlimited uploads and registrations' target='_blank'>Get PRO version to upload unlimited amount of images</a></u>";
+			}
 
 	}
 	else{

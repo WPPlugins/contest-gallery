@@ -1,12 +1,5 @@
 <?php
-
-
-	// Aufrufen von Daten
-	include_once("get-data.php");
-	include("check-language.php");	
-	
-
-
+if(!defined('ABSPATH')){exit;}
 //------------------------------------------------------------
 // ----------------------------------------------------------- Einzelnes Userbild Kommentare ----------------------------------------------------------
 //------------------------------------------------------------
@@ -14,6 +7,7 @@
 
 
 if(@$_GET['picture_id']==true AND $AllowGalleryScript != 1){
+
 
 	include('show-image.php');
 

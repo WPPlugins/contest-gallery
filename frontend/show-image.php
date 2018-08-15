@@ -1,14 +1,33 @@
 <?php
+if(!defined('ABSPATH')){exit;}
 
 
 echo "<div id='main-cg-content-div' style='visibiity:hidden;margin:0px auto;'>";
 
+echo "<input type='hidden' id='cgWidthOriginalImg' value='$widthOriginalImg' >";
+echo "<input type='hidden' id='cgHeightOriginalImg' value='$heightOriginalImg'>";
+echo "<input type='hidden' id='cg_img_rotation' value='$rThumb'>";
 
-if ($countR!=0){
-	$averageStars = $rating/$countR;
-	@$averageStarsRounded = round($averageStars,0);
-	//echo "<br>averageStars: $averageStars<br>";
+if($idDoesNotExists==1){
+    echo "<br>";
+    echo "<br>";
+    return false;
 }
+
+/*if ($countR!=0){
+
+    if($Manipulate==1){
+        $ratingCummulated = $rating+$addCountR1*1+$addCountR2*2+$addCountR3*3+$addCountR4*4+$addCountR5*5;
+        $averageStars = $ratingCummulated/$countR;
+        $averageStarsRounded = round($averageStars,0);
+        echo $averageStarsRounded;
+    }
+    else{
+        $averageStars = $rating/$countR;
+        @$averageStarsRounded = round($averageStars,0);
+    }
+
+}*/
  
 
  // echo "<br>averageStarsRounded: $averageStarsRounded<br>";
@@ -38,11 +57,19 @@ if($AllowRating==1){
 
 
 	if($HideUntilVote==1){
-		
+
 		if ($countRhideUntilVote!=0){
-			$averageStars = $ratingHideUntilVote/$countRhideUntilVote;
-			$averageStarsRounded = round($averageStars,0);
-			//echo "<br>averageStars: $averageStars<br>";			
+
+            if($ShowOnlyUsersVotes!=1 && $Manipulate==1){
+                $countR = $countR+$addCountR1+$addCountR2+$addCountR3+$addCountR4+$addCountR5;
+                $ratingCummulated = $rating+$addCountR1*1+$addCountR2*2+$addCountR3*3+$addCountR4*4+$addCountR5*5;
+                $averageStars = $ratingCummulated/$countR;
+                $averageStarsRounded = round($averageStars,0);
+            }
+            else{
+                $averageStars = $ratingHideUntilVote/$countRhideUntilVote;
+                $averageStarsRounded = round($averageStars,0);
+            }
 		}
 		else{$countRhideUntilVote=0; $averageStarsRounded = 0;}
 		 
@@ -60,12 +87,21 @@ if($AllowRating==1){
 	}
 	
 	else{
-		
-		if ($countR!=0){
-			$averageStars = $rating/$countR;
-			$averageStarsRounded = round($averageStars,0);
-		}
-		else{$countR=0; $averageStarsRounded = 0;}
+
+        if ($countR!=0){
+
+            if($ShowOnlyUsersVotes!=1 && $Manipulate==1){
+                $ratingCummulated = $rating+$addCountR1*1+$addCountR2*2+$addCountR3*3+$addCountR4*4+$addCountR5*5;
+                $averageStars = $ratingCummulated/$countR;
+                $averageStarsRounded = round($averageStars,0);
+            }
+            else{
+                $averageStars = $rating/$countR;
+                $averageStarsRounded = round($averageStars,0);
+            }
+
+        }
+        else{$countR=0; $averageStarsRounded = 0;}
 		 
 		if(@$averageStarsRounded>=1){$star1 = "cgin$pictureID-1"; $star1img = $starON;}
 		else{$star1 = "cgio$pictureID-1"; $star1img = $starOFF;}
@@ -97,16 +133,33 @@ if($AllowRating==2){
 }
 
 
-
 		// Dynamic configs of pictures showing kind 
 		$scriptOnOff = ($AllowGalleryScript==1) ? 'data-lightbox="roadtrip1"' : '';
+
+
+
+
+if($cgVersion>=7){
+
+    if((@$widthScaledGalery>1400 || @$WidthGalery>1400)){
+        $urlGallerySrc = $sourceOriginalImgUrl;
+    }
+    else{
+        $urlGallerySrc = wp_get_attachment_image_src($WpUpload, 'large');
+        $urlGallerySrc = $urlGallerySrc[0];
+    }
+}
+else{
+    if($WpUpload!=0 && (@$widthScaledGalery>1920 || @$WidthGalery>1920)){
+        $urlGallerySrc = $sourceOriginalImgUrl;
+    }
+    else{
+        $urlGallerySrc = $uploads.'/'.$imageGalery;
+    }
+}
+
 		
-		if($WpUpload!=0 && (@$widthScaledGalery>1920 || @$WidthGalery>1920)){
-			$urlGallerySrc = $sourceOriginalImgUrl;		
-		}
-		else{
-			$urlGallerySrc = $uploads.'/'.$imageGalery;
-		}
+
 		
 		 
 		
@@ -133,10 +186,10 @@ if($AllowRating==2){
 //print_r($picsSQL);
 
 
-		// bestimmte Files öffnen		
+		// bestimmte Files ï¿½ffnen		
 		
 		
-				/*			// Verschlüsselung der ID
+				/*			// Verschlï¿½sselung der ID
 					$idCoded = ($pictureID+8)*2+100000;
 					
 							$cachefilesSites = dirname(__FILE__).'/../../../uploads/contest-gallery/gallery-id-'.$galeryID.'/cache/sites/id-100680*';
@@ -194,7 +247,7 @@ $marginBottomArrow = $HeightGalery - ($HeightGalery/2+62);
 $marginBottomArrow .= "px";
 
 
-// Erkenne die nächste ID, die nach der aktuellen kommt
+// Erkenne die nï¿½chste ID, die nach der aktuellen kommt
 
 // echo "<br>sendOrder: $sendOrder<br>";
 
@@ -229,7 +282,7 @@ if ($sendOrder=='random-sort'){
 		  reset($cgImageIdSArray);
 		  $c = 0;
 		  $l = count($cgImageIdSArray);
-		  while(key($cgImageIdSArray) !== $cgImageIdArrayKey){ // jeden Key überprüfen
+		  while(key($cgImageIdSArray) !== $cgImageIdArrayKey){ // jeden Key ï¿½berprï¿½fen
 			if(++$c >= $l) return false; // Array-Ende erreicht
 			next($cgImageIdSArray); // Pointer um 1 verschieben
 		  }
@@ -252,8 +305,7 @@ if ($sendOrder=='random-sort'){
 	$arrowRightPic = "<div class='cg_arrow_show_random_image' id='cg_arrow_random'>
 		<div id='cg_arrow_random_container' class='cg_arrow_show_random_image_container'>
 			<a href='$siteURL&picture_id=$nextPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=0#cg-begin'>
-				<div>
-				</div>
+				  <div></div>  
 			</a>
 		</div>
 	</div>";	
@@ -262,9 +314,7 @@ if ($sendOrder=='random-sort'){
 
 	
 if ($sendOrder=='date-desc' OR $sendOrder=='date-asc'){
-		
 
-	
 	
 		$picsSQL = $wpdb->get_results( "SELECT id FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY rowid $order LIMIT $getStart, $getStep ");
 		//$countPicsSQL = $wpdb->get_var( "SELECT COUNT(1) FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY rowid $order");
@@ -322,7 +372,7 @@ if ($sendOrder=='date-desc' OR $sendOrder=='date-asc'){
 	// 	echo "<br>priorCount: $priorCount<br>";
 	// 	echo "<br>priorCountPic: $priorCountPic<br>";
 		
-		//Achtung! Zählung fängt von 0 an!
+		//Achtung! Zï¿½hlung fï¿½ngt von 0 an!
 		//$nextPossibleId = $wpdb->get_var( "SELECT id FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY rowid $order LIMIT $nextCount, 1 ");
 		
 		$nextPossibleId = $wpdb->get_var( $wpdb->prepare( 
@@ -346,7 +396,7 @@ if ($sendOrder=='date-desc' OR $sendOrder=='date-asc'){
 		) );
 		
 		
-		// Prüfen ob das nächste Bilder ein Step Übergang ist
+		// Prï¿½fen ob das nï¿½chste Bilder ein Step ï¿½bergang ist
 		
 		if(@$positionStart % $getStep == 0 or $nextCount > $getStart){
 		
@@ -381,18 +431,17 @@ if ($sendOrder=='date-desc' OR $sendOrder=='date-asc'){
 		
 		$nextPossibleIdcoded = ($nextPossibleId+8)*2+100000;
 		$priorPossibleIdcoded = ($priorPossibleId+8)*2+100000;
-		
 
-		
-		
+
+
+
 		// Weitergabe des Counts bei der ersten (date-desc/asc) variante. Nicht notwend
 		if(@$positionStart==1 and $sendGetStart==0){ $arrowLeftPic =''; }
 		else{//$arrowLeftPic = "<div id='cg-arrow-left-second-div'><a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."&4=".$getStep."#cg-begin' ><img id='cg-arrow-left-image' style='cursor: pointer;' src='$arrowPngLeft'></a></div>"; 
 		// $arrowLeftPic = "<div id='cg_arrow_left' style='position:absolute;z-index:100;top:0;left:0;margin-top:50px;'><a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."#cg-begin' ><img style='cursor: pointer;' src='$arrowPngLeft'></a></div>"; 
 			$arrowLeftPic = "<div id='cg_arrow_left' class='cg_arrow_show_prev_image' >
 				<a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."#cg-begin' >
-					<div>
-					</div>
+                    <img src='$arrowPngLeft' />
 				</a>
 			</div>";
 		}
@@ -401,11 +450,10 @@ if ($sendOrder=='date-desc' OR $sendOrder=='date-asc'){
 		else{ 
 		$arrowRightPic = "<div id='cg_arrow_right' class='cg_arrow_show_next_image' >
 			<a href='$siteURL&picture_id=$nextPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartRight."#cg-begin' >
-				<div>
-				</div>
+                <img src='$arrowPngRight' />
 			</a>
 		</div>";
-		}		
+		}
 
 }
 
@@ -484,7 +532,7 @@ if ($sendOrder=='rating-desc' OR $sendOrder=='rating-asc') {
 // 		echo "<br>priorCount: $priorCount<br>";
 	// 	echo "<br>priorCountPic: $priorCountPic<br>";
 		
-		//Achtung! Zählung fängt von 0 an!
+		//Achtung! Zï¿½hlung fï¿½ngt von 0 an!
 		//$nextPossibleId = $wpdb->get_var( "SELECT id FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountR $order, rowid $order LIMIT $nextCount, 1 ");
 		
 		if($AllowRating==1){
@@ -535,7 +583,7 @@ if ($sendOrder=='rating-desc' OR $sendOrder=='rating-asc') {
 		
 		
 		
-		// Prüfen ob das nächste Bilder ein Step Übergang ist
+		// Prï¿½fen ob das nï¿½chste Bilder ein Step ï¿½bergang ist
 		
 		if($positionStart % $getStep == 0 or $nextCount > $getStart){
 		
@@ -569,20 +617,19 @@ if ($sendOrder=='rating-desc' OR $sendOrder=='rating-asc') {
 		
 		
 
-		// Prüfen ob das vorherige Bid das aller erste ist
+		// Prï¿½fen ob das vorherige Bid das aller erste ist
 		
 
 		$nextPossibleIdcoded = ($nextPossibleId+8)*2+100000;
-		$priorPossibleIdcoded = ($priorPossibleId+8)*2+100000;		
-		
-		
+		$priorPossibleIdcoded = ($priorPossibleId+8)*2+100000;
+
+
 		// Weitergabe des Counts bei der ersten (date-desc/asc) variante. Nicht notwend
 		if($positionStart==1 and $sendGetStart==0){ $arrowLeftPic =''; }
 		else{//$arrowLeftPic = "<div id='cg-arrow-left-second-div'><a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."&4=".$getStep."#cg-begin' ><img id='cg-arrow-left-image' style='cursor: pointer;' src='$arrowPngLeft'></a></div>"; 
 			$arrowLeftPic = "<div id='cg_arrow_left' class='cg_arrow_show_prev_image' >
 				<a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."#cg-begin' >
-					<div>
-					</div>
+                    <img src='$arrowPngLeft' />
 				</a>
 			</div>";
 		}
@@ -590,12 +637,11 @@ if ($sendOrder=='rating-desc' OR $sendOrder=='rating-asc') {
 		if($nextCount==$countPicsSQL){ $arrowRightPic ='<div id="cg_arrow_right">&nbsp;</div>'; }
 		else{ 		$arrowRightPic = "<div id='cg_arrow_right' class='cg_arrow_show_next_image' >
 			<a href='$siteURL&picture_id=$nextPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartRight."#cg-begin' >
-				<div>
-				</div>
+                <img src='$arrowPngRight' />
 			</a>
 		</div>";
 		}
-		
+
 	
 }
 
@@ -660,7 +706,7 @@ if ($sendOrder=='comment-desc' OR $sendOrder=='comment-asc') {
 // 		echo "<br>priorCount: $priorCount<br>";
 	// 	echo "<br>priorCountPic: $priorCountPic<br>";
 		
-		//Achtung! Zählung fängt von 0 an!
+		//Achtung! Zï¿½hlung fï¿½ngt von 0 an!
 		//$nextPossibleId = $wpdb->get_var( "SELECT id FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountC $order, rowid $order LIMIT $nextCount, 1 ");
 		
 		$nextPossibleId = $wpdb->get_var( $wpdb->prepare( 
@@ -686,7 +732,7 @@ if ($sendOrder=='comment-desc' OR $sendOrder=='comment-asc') {
 		) );
 		
 		
-		// Prüfen ob das nächste Bilder ein Step Übergang ist
+		// Prï¿½fen ob das nï¿½chste Bilder ein Step ï¿½bergang ist
 		
 		if($positionStart % $getStep == 0 or $nextCount > $getStart){
 		
@@ -720,7 +766,7 @@ if ($sendOrder=='comment-desc' OR $sendOrder=='comment-asc') {
 		
 		
 
-		// Prüfen ob das vorherige Bid das aller erste ist
+		// Prï¿½fen ob das vorherige Bid das aller erste ist
 		
 		/*$checkStart = $getStart/$getStep;
 		
@@ -732,13 +778,13 @@ if ($sendOrder=='comment-desc' OR $sendOrder=='comment-asc') {
 		
 	
 /*
-		// ermitteln der vorherigen erstmöglichen ID
+		// ermitteln der vorherigen erstmï¿½glichen ID
 		foreach($priorPossibleIdQuery  as $value){
 		$priorPossibleRowId = $value->rowid;
 		$priorPossibleId = $value->id;
 		}
 		
-		// ermitteln der nächsten erstmöglichen ID
+		// ermitteln der nï¿½chsten erstmï¿½glichen ID
 		foreach($nextPossibleIdQuery  as $value){
 		$nextPossibleRowId = $value->rowid;
 		$nextPossibleId = $value->id;
@@ -760,15 +806,14 @@ if ($sendOrder=='comment-desc' OR $sendOrder=='comment-asc') {
 		
 		$nextPossibleIdcoded = ($nextPossibleId+8)*2+100000;
 		$priorPossibleIdcoded = ($priorPossibleId+8)*2+100000;
-		
+
 
 				// Weitergabe des Counts bei der ersten (date-desc/asc) variante. Nicht notwend
 		if($positionStart==1 and $sendGetStart==0){ $arrowLeftPic =''; }
 		else{//$arrowLeftPic = "<div id='cg-arrow-left-second-div'><a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."&4=".$getStep."#cg-begin' ><img id='cg-arrow-left-image' style='cursor: pointer;' src='$arrowPngLeft'></a></div>"; 
 			$arrowLeftPic = "<div id='cg_arrow_left' class='cg_arrow_show_prev_image' >
 				<a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."#cg-begin' >
-					<div>
-					</div>
+                    <img src='$arrowPngLeft' />
 				</a>
 			</div>";
 		}
@@ -776,8 +821,7 @@ if ($sendOrder=='comment-desc' OR $sendOrder=='comment-asc') {
 		if($nextCount==$countPicsSQL){ $arrowRightPic ='<div id="cg_arrow_right">&nbsp;</div>'; }
 		else{ 		$arrowRightPic = "<div id='cg_arrow_right' class='cg_arrow_show_next_image' >
 			<a href='$siteURL&picture_id=$nextPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartRight."#cg-begin' >
-				<div>
-				</div>
+                <img src='$arrowPngRight' />
 			</a>
 		</div>";
 		}
@@ -785,9 +829,9 @@ if ($sendOrder=='comment-desc' OR $sendOrder=='comment-asc') {
 		// Weitergabe des Counts bei der ersten (date-desc/asc) variante. Nicht notwend
 		if($positionStart==1 and $sendGetStart==0){ $arrowLeftPic ='<div id="cg-arrow-left-second-div">&nbsp;</div>'; }
 		else{ $arrowLeftPic = "<div id='cg-arrow-left-second-div'><a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."#cg-begin' ><img id='cg-arrow-left-image' style='cursor: pointer;' src='$arrowPngLeft'></a></div>"; 	}
-		
+
 		if($nextCount==$countPicsSQL){ $arrowRightPic ='<div id="cg-arrow-left-second-div">&nbsp;</div>'; }
-		else{ $arrowRightPic = "<div id='cg-arrow-right-second-div'><a href='$siteURL&picture_id=$nextPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartRight."#cg-begin' ><img id='cg-arrow-right-image' style='cursor: pointer;' src='$arrowPngRight'></a></div>"; }	
+		else{ $arrowRightPic = "<div id='cg-arrow-right-second-div'><a href='$siteURL&picture_id=$nextPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartRight."#cg-begin' ><img id='cg-arrow-right-image' style='cursor: pointer;' src='$arrowPngRight'></a></div>"; }
 		*/
 		
 }
@@ -796,54 +840,85 @@ if ($sendOrder=='comment-desc' OR $sendOrder=='comment-asc') {
 // Bestimmung von DefineOutput
 
 // 1 = Feldtyp
-// 2 = Feldnummer // 0 ist für Bild hochladen reserviert
+// 2 = Feldnummer // 0 ist fï¿½r Bild hochladen reserviert
 // 3 = Feldname // 
 
 $i3 = 3;
 $fieldnumber = array();
 
 
-
 if($countSelectFormOutput>1){
 
 	echo "<div id='cg-start' style='position:relative;margin-left: auto;margin-right: auto;width: $WidthGalery;'>";
-	echo "<h3><a name='cg-begin'></a></h3>";
-	echo "<p class='cg_back_to_gallery'><u><a href='$siteURL&1=".$getLook."&2=".$getOrder."&3=".$getStart."#cg-begin' >$language_BackToGallery</a></u></p><br/>";
-	echo "</div>";	
-	
+	echo "<h3><a id='cg-begin'></a></h3>";
+	echo "<p class='cg_back_to_gallery'><a href='$siteURL&1=".$getLook."&2=".$getOrder."&3=".$getStart."#cg-begin' >$language_BackToGallery</a></p>";
+	echo "</div>";
 
+    if(empty($picSQL)){
+        echo "<div id='cgShowImageNotActivated'>$language_imageIsNotActivated</div>";
+        return false;
+    }
+	
 	foreach ($selectFormOutput as $value){
-		
-			if($value->Field_Type == 'text-f' or $value->Field_Type == 'email-f'){
+
+			if($value->Field_Type == 'text-f' or $value->Field_Type == 'email-f' or $value->Field_Type == 'select-f' or $value->Field_Type == 'url-f'){
 			
 				$f_input_id = $value->f_input_id;
 			
-				$getSQL = new sql_selects($tablenameEntries,$galeryID,$f_input_id,$start,$step,$pictureID);
-				$select_f_field_short = $getSQL->select_f_field_short();
-				
-				
-					if($select_f_field_short){ 
+				//$getSQL = new sql_selects($tablenameEntries,$galeryID,$f_input_id,$start,$step,$pictureID);
+				//$select_f_field_short = $getSQL->select_f_field_short();
+
+
+
+                $select_f_field_short = $wpdb->get_var( $wpdb->prepare(
+					"
+						SELECT Short_Text 
+						FROM $tablenameEntries 
+						WHERE pid = %d AND f_input_id = %d
+					", 
+					$pictureID,$f_input_id
+				) );
+
+					if(!empty($select_f_field_short)){
+
+                        echo "<div style='margin-left: auto;margin-right: auto;display:block;'>";
+                            if($value->Field_Type == 'url-f'){
+                                echo "<a href='".html_entity_decode(stripslashes($select_f_field_short))."' target='_blank' class='cg_show_image_url'>
+                                        <p><b>".$value->Field_Content."</b></p></a>";
+                            }
+                            else{
+
+                                echo "<p><b>".$value->Field_Content."</b><br>";
+
+                                echo html_entity_decode(stripslashes($select_f_field_short));
+                                //echo $select_f_field_short;
+
+                               echo "</p>";
+                            }
+                        echo "</div>";
+
+
 					
-						echo "<div style='margin-left: auto;margin-right: auto;width: $WidthGalery;display:block;'>";
-						
-						echo "<p><b>".$value->Field_Content.":</b><br>";
-						
-						echo html_entity_decode(stripslashes($select_f_field_short));
-						//echo $select_f_field_short;
-						
-						echo "</p>";
-						
-						echo "</div>";
+
 						
 					}
 				
-			} // hier aufgehört
+			} // hier aufgehï¿½rt
 			if($value->Field_Type == 'comment-f'){
 						
 				$f_input_id = $value->f_input_id;
 				
-				$getSQL = new sql_selects($tablenameEntries,$galeryID,$f_input_id,$start,$step,$pictureID);
-				$select_f_field_long = $getSQL->select_f_field_long();
+				//$getSQL = new sql_selects($tablenameEntries,$galeryID,$f_input_id,$start,$step,$pictureID);
+				//$select_f_field_long = $getSQL->select_f_field_long();
+				
+				$select_f_field_long = $wpdb->get_var( $wpdb->prepare( 
+					"
+						SELECT Long_Text 
+						FROM $tablenameEntries 
+						WHERE pid = %d AND f_input_id = %d
+					", 
+					$pictureID,$f_input_id
+				) );
 				
 						if($select_f_field_long){ 
 					
@@ -864,17 +939,21 @@ if($countSelectFormOutput>1){
 					
 			if($value->Field_Type == 'image-f'){
 					
-					echo "<div id='cg_main_div' style='position:relative;margin-left: auto;margin-right: auto;width: $WidthGalery;'>";
-					echo "<div id='cg_img_div' style='position:relative !important;width:$WidthGalery; height: $HeightGalery;overflow:hidden;'>";
-					echo "<img id='cg_img_gallery' src='$urlGallerySrc' ".@$styleCenterImage.">";
-					echo "</div>";	
-					echo $arrowLeftPic;				
-					echo $arrowRightPic;
+					echo "<div id='cg_main_div' style='width: $WidthGalery;'>";
+                echo "<div id='cg-arrows-div'>";
+
+                echo $arrowLeftPic;
+                echo $arrowRightPic;
+                echo "</div>";
+					echo "<div id='cg_img_div' style='position:relative !important;width:$WidthGalery;overflow:hidden;'>";
+					echo "<img id='cg_img_gallery' class='$cgSingleImageThumbRotation' src='$urlGallerySrc' ".@$styleCenterImage.">";
 					echo "</div>";
-					
+
+					echo "</div>";
+
 					//echo "http://" . $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'];
 					
-					echo "<div id='rating-div' style='margin-left: auto;margin-right: auto;width: $WidthGalery;margin-bottom:50px;padding-top:10px;'>";
+					echo "<div id='rating-div' style='width: $WidthGalery;'>";
 
 					//pngUrlIconImg
 					
@@ -885,7 +964,7 @@ if($countSelectFormOutput>1){
 						@$cg_img_url = $wpdb->get_var("SELECT Short_Text FROM $tablenameEntries, $tablename_f_input WHERE $tablenameEntries.f_input_id = $tablename_f_input.id
 						AND $tablename_f_input.Use_as_URL = '1' AND  $tablenameEntries.pid='$pictureID'");
 
-						//hier mit PHP überprüfen ob Zeichen enthalten sind
+						//hier mit PHP ï¿½berprï¿½fen ob Zeichen enthalten sind
 						@$cg_img_url = trim(@$cg_img_url);
 						
 						if(@$cg_img_url){
@@ -916,7 +995,7 @@ if($countSelectFormOutput>1){
 					
 					if ($FullSize==1) {
 						
-						echo "<div id='show-pic-full-size' style='float:right;width:230px;font-size:18px;text-align:right;line-height:18px;'><p><a href='$fullSizeLink' style='text-decoration:underline !important;' target='_blank' id='cg_full_size'>$language_FullSize</a></p></div>";	
+						echo "<div id='cg-show-pic-full-size' ><p><a href='$fullSizeLink' target='_blank' id='cg_full_size'>$language_FullSize</a></p></div>";
 
 					}
 					
@@ -924,12 +1003,12 @@ if($countSelectFormOutput>1){
 					if($AllowRating==1 && $HideUntilVote!=1){
 
 								echo "<div style='width:160px !important;display:inline;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star1img' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star2img' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star3img' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star4img' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star5img' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
-								  echo "<div style='display:inline-block;float:left;font-size:21px;vertical-align: middle;line-height: 21px;height: 21px;color:#000;' class='rating_cg'><b>&nbsp;($countR)</b></div>";	
+								  echo "<div class='cg_show_image_div_rating'><img src='$star1img' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star2img' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star3img' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star4img' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star5img' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
+								  echo "<div class='rating_cg cg_show_image_div_count'>$countR</div>";
 								  echo "</div>";
 						
 					}					
@@ -941,12 +1020,12 @@ if($countSelectFormOutput>1){
 							if($countR>=1){
 							
 								echo "<div style='width:160px !important;display:inline;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star1img' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star2img' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star3img' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star4img' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star5img' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
-								  echo "<div style='display:inline-block;float:left;font-size:21px;vertical-align: middle;line-height: 21px;height: 21px;color:#000;' class='rating_cg'><b>&nbsp;($countRhideUntilVote)</b></div>";	
+								  echo "<div class='cg_show_image_div_rating'><img src='$star1img' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star2img' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star3img' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star4img' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star5img' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
+								  echo "<div class='rating_cg cg_show_image_div_count'>$countRhideUntilVote</div>";
 								  echo "</div>";
 								  
 							}
@@ -954,11 +1033,11 @@ if($countSelectFormOutput>1){
 							else{
 
 								echo "<div style='width:160px !important;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
 								  echo "</div>";
 
 							}
@@ -968,8 +1047,8 @@ if($countSelectFormOutput>1){
 					if($AllowRating==2 and $HideUntilVote!=1){
 						
 						  echo "<div style='width:160px !important;display:inline;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-						  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star6img' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
-						  echo "<div style='display:inline-block;float:left;font-size:21px;vertical-align: middle;line-height: 21px;height: 21px;color:#000;' class='rating_cg'><b>&nbsp;($countS)</b></div>";	
+						  echo "<div class='cg_show_image_div_rating'><img src='$star6img' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
+						  echo "<div class='rating_cg cg_show_image_div_count'>$countS</div>";
 						  echo "</div>";
 
 					}
@@ -979,8 +1058,8 @@ if($countSelectFormOutput>1){
 						if($countS>=1){
 							
 							  echo "<div style='width:160px !important;display:inline;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-							  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star6img' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
-							  echo "<div style='display:inline-block;float:left;font-size:21px;vertical-align: middle;line-height: 21px;height: 21px;color:#000;' class='rating_cg'><b>&nbsp;($countShideUntilVote)</b></div>";	
+							  echo "<div class='cg_show_image_div_rating'><img src='$star6img' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
+							  echo "<div class='rating_cg cg_show_image_div_count'>$countShideUntilVote</div>";
 							  echo "</div>";
 								  
 						}
@@ -990,7 +1069,7 @@ if($countSelectFormOutput>1){
 							//echo "<div style='width:160px !important;float:left;vertical-align:bottom;display:none;' id='cg_rate_stars_image_hidden'>";
 							echo "<div style='width:160px !important;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
 							//echo "<p style='font-size:18px;text-align:left;line-height:18px;display:inline;'><a href='#cg_div_rate_stars_image'><u>Vote:</u></a></p>";
-							echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
+							echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
 							echo "</div>";
 					  
 						}
@@ -1010,7 +1089,7 @@ if($countSelectFormOutput>1){
 					//echo '<div class="fb-like" data-href="'.$originSiteURL.'picture_id='.$sendPictureID.'" data-layout="button_count" data-action="like" data-show-faces="true" data-share="false" data-share="true" style="float:right;display:inline;margin-right:'.$marginRightFB.';width:76px;ertical-align: middle;"></div>';
 					//echo "</div>"; 
 					
-									echo "<div style='height:20px;line-height:18px;vertical-align:top;margin-top:5px;margin-bottom:4px;overflow:hidden;'>";
+									echo "<div id='cg_single_image_facebook_div'>";
 									
 									echo "<div style='border:none;margin: 0;padding 0;overflow:hidden;height:50px;'>";
 									echo "<iframe src='".$urlForFacebook."'  style='border: none;width:180px;height:50px;overflow:hidden;' scrolling='no'></iframe>";
@@ -1040,18 +1119,32 @@ if($countSelectFormOutput>1){
 else{
 
 					echo "<div id='cg-start' style='position:relative;margin-left: auto;margin-right: auto;width: $WidthGalery;'>";
-					echo "<h3><a name='cg-begin'></a></h3>";
-					echo "<p style='font-size:21px;'><u><a href='$siteURL&1=".$getLook."&2=".$getOrder."&3=".$getStart."' id='cg_back_to_gallery'>$language_BackToGallery</a></u></p><br/>";
-					echo "</div>";	
-					echo "<div id='cg_main_div' style='position:relative;margin-left: auto;margin-right: auto;width: $WidthGalery;'>";
-					echo "<div id='cg_img_div' style='position:relative !important;width:$WidthGalery; height: $HeightGalery;overflow:hidden;'>";
-					echo "<img id='cg_img_gallery' src='$urlGallerySrc' ".@$styleCenterImage.">";
-					echo "</div>";	
-					echo $arrowLeftPic;		
-					echo $arrowRightPic;
+					echo "<h3><a id='cg-begin'></a></h3>";
+					echo "<p style='font-size:21px;'><a href='$siteURL&1=".$getLook."&2=".$getOrder."&3=".$getStart."' id='cg_back_to_gallery'>$language_BackToGallery</a></p>";
 					echo "</div>";
+
+
+                    if(empty($picSQL)){
+                        echo "<div id='cgShowImageNotActivated'>$language_imageIsNotActivated</div>";
+                        return false;
+                    }
+
+					echo "<div id='cg_main_div' style='width: $WidthGalery;'>";
+    echo "<div id='cg-arrows-div'>";
+
+    echo $arrowLeftPic;
+    echo $arrowRightPic;
+    echo "</div>";
+    echo "</div>";
+
+					echo "<div id='cg_img_div' style='position:relative !important;width:$WidthGalery;overflow:hidden;'>";
+
+					echo "<img id='cg_img_gallery' class='$cgSingleImageThumbRotation' src='$urlGallerySrc' ".@$styleCenterImage.">";
+
+					echo "</div>";
+
 					
-					echo "<div id='rating-div' style='margin-left: auto;margin-right: auto;width: $WidthGalery;margin-bottom:50px;padding-top:10px;'>";
+					echo "<div id='rating-div' style='width: $WidthGalery;'>";
 					
 					if($ForwardToURL==1 AND $cg_Use_as_URL==1){
 						
@@ -1059,12 +1152,12 @@ else{
 						@$cg_img_url = $wpdb->get_var("SELECT Short_Text FROM $tablenameEntries, $tablename_f_input WHERE $tablenameEntries.f_input_id = $tablename_f_input.id
 						AND $tablename_f_input.Use_as_URL = '1' AND  $tablenameEntries.pid='$pictureID'");
 						
-						//hier mit PHP überprüfen ob Zeichen enthalten sind
+						//hier mit PHP ï¿½berprï¿½fen ob Zeichen enthalten sind
 						@$cg_img_url = trim(@$cg_img_url);
 						
 						if(@$cg_img_url){
 
-							//hier mit PHP überprüfen ob Zeichen enthalten sind
+							//hier mit PHP ï¿½berprï¿½fen ob Zeichen enthalten sind
 							if (strstr($cg_img_url, 'http')) {
 								$cg_img_url = $cg_img_url ;
 							}
@@ -1091,7 +1184,7 @@ else{
 					
 					if ($FullSize==1) {
 						
-						echo "<div id='show-pic-full-size' style='float:right;width:230px;font-size:18px;text-align:right;line-height:18px;'><p><a href='$fullSizeLink' style='text-decoration:underline !important;' target='_blank' id='cg_full_size'>$language_FullSize</a></p></div>";	
+						echo "<div id='cg-show-pic-full-size'><p><a href='$fullSizeLink' target='_blank' id='cg_full_size'>$language_FullSize</a></p></div>";
 
 					}		
 								
@@ -1099,12 +1192,12 @@ else{
 					if($AllowRating==1 && $HideUntilVote!=1){
 
 								echo "<div style='width:160px !important;display:inline;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star1img' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star2img' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star3img' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star4img' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star5img' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
-								  echo "<div style='display:inline-block;float:left;font-size:21px;vertical-align: middle;line-height: 21px;height: 21px;color:#000;' class='rating_cg'><b>&nbsp;($countR)</b></div>";	
+								  echo "<div class='cg_show_image_div_rating'><img src='$star1img' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star2img' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star3img' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star4img' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star5img' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
+								  echo "<div class='rating_cg cg_show_image_div_count'>$countR</div>";
 								  echo "</div>";
 						
 					}					
@@ -1114,12 +1207,12 @@ else{
 							if($countR>=1){
 							
 								echo "<div style='width:160px !important;display:inline;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star1img' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star2img' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star3img' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star4img' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star5img' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
-								  echo "<div style='display:inline-block;float:left;font-size:21px;vertical-align: middle;line-height: 21px;height: 21px;color:#000;' class='rating_cg'><b>&nbsp;($countRhideUntilVote)</b></div>";	
+								  echo "<div class='cg_show_image_div_rating'><img src='$star1img' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star2img' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star3img' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star4img' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$star5img' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
+								  echo "<div class='rating_cg cg_show_image_div_count'>$countRhideUntilVote</div>";
 								  echo "</div>";
 								  
 							}
@@ -1127,11 +1220,11 @@ else{
 							else{
 
 								echo "<div style='width:160px !important;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
-								  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star1'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star2'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star3'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star4'></div>";
+								  echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star5'></div>";
 								  echo "</div>";
 
 							}
@@ -1141,8 +1234,8 @@ else{
 					if($AllowRating==2 and $HideUntilVote!=1){
 						
 						  echo "<div style='width:160px !important;display:inline;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-						  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star6img' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
-						  echo "<div style='display:inline-block;float:left;font-size:21px;vertical-align: middle;line-height: 21px;height: 21px;color:#000;' class='rating_cg'><b>&nbsp;($countS)</b></div>";	
+						  echo "<div class='cg_show_image_div_rating'><img src='$star6img' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
+						  echo "<div class='rating_cg cg_show_image_div_count'>$countS</div>";
 						  echo "</div>";
 
 					}
@@ -1152,8 +1245,8 @@ else{
 						if($countS>=1){
 							
 							  echo "<div style='width:160px !important;display:inline;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
-							  echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$star6img' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
-							  echo "<div style='display:inline-block;float:left;font-size:21px;vertical-align: middle;line-height: 21px;height: 21px;color:#000;' class='rating_cg'><b>&nbsp;($countShideUntilVote)</b></div>";	
+							  echo "<div class='cg_show_image_div_rating'><img src='$star6img' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
+							  echo "<div class='rating_cg cg_show_image_div_count'>$countShideUntilVote</div>";
 							  echo "</div>";
 								  
 						}
@@ -1163,7 +1256,7 @@ else{
 							//echo "<div style='width:160px !important;float:left;vertical-align:bottom;display:none;' id='cg_rate_stars_image_hidden'>";
 							echo "<div style='width:160px !important;float:left;vertical-align:bottom;' id='cg_div_rate_stars_image'>";
 							//echo "<p style='font-size:18px;text-align:left;line-height:18px;display:inline;'><a href='#cg_div_rate_stars_image'><u>Vote:</u></a></p>";
-							echo "<div style='display:inline-block;float:left;width:21px;height:21px;vertical-align: middle;'><img src='$starOFF' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
+							echo "<div class='cg_show_image_div_rating'><img src='$starOFF' class='$star6' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star6'></div>";
 							echo "</div>";
 					  
 						}
@@ -1186,7 +1279,7 @@ else{
 					//echo '<div class="fb-like" data-href="'.$originSiteURL.'picture_id='.$sendPictureID.'" data-layout="button_count" data-action="like" data-show-faces="true" data-share="false" data-share="true" style="float:right;display:inline;margin-right:'.$marginRightFB.';width:76px;ertical-align: middle;"></div>';
 					//echo "</div>"; 
 					
-									echo "<div style='height:20px;line-height:18px;vertical-align:top;margin-top:5px;margin-bottom:4px;overflow:hidden;'>";
+									echo "<div id='cg_single_image_facebook_div'>";
 									
 									echo "<div style='border:none;margin: 0;padding 0;overflow:hidden;height:50px;'>";
 									echo "<iframe src='".$urlForFacebook."'  style='border: none;width:180px;height:50px;overflow:hidden;' scrolling='no'></iframe>";
@@ -1240,8 +1333,6 @@ else{
 
 // --------------- Kommentarbereich
 
-echo "<br/>";
-echo "<br/>";
 //echo $AllowComments;
 
 
@@ -1260,11 +1351,12 @@ if($AllowComments==1){
 		
 		
 		$select_comments = $wpdb->get_results( "SELECT * FROM $tablenameComments WHERE pid='$pictureID' ORDER BY Timestamp DESC" );
+
+	//	var_dump($select_comments);
 		
 		
-		
-		echo "<div id='cg-main-comments-div' style='margin-left: auto;margin-right: auto;width: $WidthGalery;border: 1px solid;padding-bottom:30px;'>";
-		echo "<p style='text-align:center;font-size:22px;padding-top:30px;' id='cg_picture_comments_single_view'>Picture comments</p>";
+		echo "<div id='cg-main-comments-div' style='margin-left: auto;margin-right: auto;width: $WidthGalery;border: 1px solid;padding-bottom:15px;'>";
+		echo "<p style='' id='cg_picture_comments_single_view'>Picture comments</p>";
 		echo "<div id='cg-comments-div' style='padding-left:30px;padding-right:30px;'>";
 		
 		//print_r($select_comments);
@@ -1277,7 +1369,7 @@ if($AllowComments==1){
 
 			echo "<div id='show_comments'>";
 
-			require_once("show-comments.php");
+			require("show-comments.php");
 
 		echo "</div>";
 		
@@ -1314,17 +1406,18 @@ if($AllowComments==1){
 
 
 $unix = time();
+$cg_check = wp_create_nonce("check");
 echo <<<HEREDOC
-<br/>
-<p style='padding-top:30px;' id='cg_your_comment_single_view'><strong>Your comment:</strong></p>
-<input type="hidden" name="Timestamp" value="$unix" id="timestamp">
-<div id='cg_your_comment_name_single_view'>Name:</div>
-<p><input type="text" name="Name" maxlength="35" id="cg_name"></p>
-<div id='cg_your_comment_comment_single_view'>Comment:</div>
-<p><textarea style="width:$widthCommentArea;padding:0px;" rows="5" name="Comment" id="cg_comment">
-</textarea></p>
-<div id="cg_i_am_not_a_robot">
 
+<p id='cg_your_comment_single_view'>$language_YourComment:</p>
+<input type="hidden" name="Timestamp" value="$unix" id="timestamp">
+<label for='cg_your_comment_name_single_view'>$language_Name:</label>
+<input id="cg_your_comment_name_single_view" type="text" name="Name" >
+<label for='cg_your_comment_comment_single_view'>$language_Comment:</label>
+<textarea id="cg_your_comment_comment_single_view" rows="5" name="Comment" >
+</textarea>
+<div id="cg_i_am_not_a_robot_single_page_image">
+    <label for='$cg_check' id='cg_i_am_not_a_robot_label'>$language_IamNotArobot:</label>
 </div>
 
 <div style='visibility:hidden;margin:0;padding:0;height:0px !important;'>
@@ -1332,7 +1425,7 @@ echo <<<HEREDOC
   <input id="email" name="Email" size="60" value="" />
 </div>
 
-<input type="submit" value="Send" name="Submit" id="cg_submit" style='font-size:18px;padding-left:15px;padding-right:15px;'>
+<input type="submit" value="$language_Send" name="Submit" id="cg_submit" >
 
 HEREDOC;
 
@@ -1428,15 +1521,19 @@ echo "<input type='hidden' id='cg_show_image_file' value='cg_show_image_file'>";
 // Erkennen ob es show show-image Datei ist oder nicht --- ENDE
 echo "<input type='hidden' id='cg_allow_comments' value='$AllowComments'>";
 echo "<input type='hidden' id='cg_width_gallery' value='$WidthGaleryWithoutPx'>";
-echo "<input type='hidden' id='cg_height_image' value='$HeightThumbWithoutPx'>"; // Achtung! Jquery überschreibt das Feld mit der Wert der eigentlichen dargestellten Bild-Höhe. Scale and Cut ist oft ausgeschaltet.
+echo "<input type='hidden' id='cg_PicsPerSite' value='$PicsPerSite'>";
+echo "<input type='hidden' id='cg_categoriesCheck' value='$categoriesCheck'>";
+echo "<input type='hidden' id='cg_ScaleAndCut' value='$ScaleAndCut'>";
+echo "<input type='hidden' id='cg_height_image' value='$HeightThumbWithoutPx'>"; // Achtung! Jquery ï¿½berschreibt das Feld mit der Wert der eigentlichen dargestellten Bild-Hï¿½he. Scale and Cut ist oft ausgeschaltet.
 echo "<input type='hidden' id='cg_IpBlock' value='".@$IpBlock."'>";
 echo "<input type='hidden' id='cg_loadingGifSource' value='$loadingGifSource'>";
 echo "<input type='hidden' id='cg_galeryID' value='$galeryID'>";
 echo "<input type='hidden' id='cg_picture_id' value='$pictureID'>";
+echo "<input type='hidden' id='cg_picture_id_coded' value='$codedPictureId'>";
 echo "<input type='hidden' id='widthCommentArea' value='".@$widthCommentArea."'>";
 
-// Einmaliger Wert, ähnlich dem Session Wert. Ähnlich wie User-Id. Wird von Seite zur Seite bei Wordpress weitergegeben. Generiert in frontend/get-data.php
-echo "<input type='hidden' id='cg_check' value='".wp_create_nonce("check")."'>";
+// Einmaliger Wert, ï¿½hnlich dem Session Wert. ï¿½hnlich wie User-Id. Wird von Seite zur Seite bei Wordpress weitergegeben. Generiert in frontend/get-data.php
+echo "<input type='hidden' id='cg_check' value='$cg_check'>";
 echo "<input type='hidden' id='ip_check' value='".@$IPcheck."'>";
 echo "<input type='hidden' id='cg_ContestEndTime' value='".@$ContestEndTime."'>";
 echo "<input type='hidden' id='cg_ContestEnd' value='".@$ContestEnd."'>";
@@ -1445,12 +1542,14 @@ echo "<input type='hidden' id='cg_checkUserIP' value='".@$checkUserIP."'>";
 echo "<input type='hidden' id='cg_HideUntilVote' value='".@$HideUntilVote."'>";
 echo "<input type='hidden' id='cg_CheckLogin' value='".@$CheckLogin."'>";
 echo "<input type='hidden' id='cg_UserLoginCheck' value='".@$UserLoginCheck."'>";
+echo "<input type='hidden' id='cg_show_image_check' value='1'>";
 echo "<input type='hidden' id='cg_AlreadyRated' value='$language_YouHaveAlreadyVotedThisPicture.'>";
 echo "<input type='hidden' id='cg_AllVotesUsed' value='$language_AllVotesUsed.'>";
 echo "<input type='hidden' id='cg_OnlyRegisteredUsersCanVote' value='$language_OnlyRegisteredUsersCanVote.'>";
 echo "<input type='hidden' id='cg_user_login_check' value='".@$UserLoginCheck."'>";
 echo "<input type='hidden' id='cg_check_login' value='".@$CheckLogin."'>";
 echo "<input type='hidden' id='cg_ThankYouComment' value='$language_ThankYouForYourComment'>";
+echo "<input type='hidden' id='cg_language_i_am_not_a_robot' value='$language_IamNotArobot'>";
 echo "<input type='hidden' id='cg_show_image' value='1'>";
 echo "<input type='hidden' id='cg_comment_name_characters' value='$language_TheNameFieldMustContainTwoCharactersOrMore.'>";
 echo "<input type='hidden' id='cg_comment_comment_characters' value='$language_TheCommentFieldMustContainThreeCharactersOrMore.'>";
@@ -1459,6 +1558,14 @@ echo "<input type='hidden' id='cg_photo_contest_over' value='$language_ThePhotoC
 echo "<input type='hidden' id='cg_show_single_image_view' value='1'>";// Zum erkennen dass man sich gerade in der show image datei befindet
 
 echo "<input type='hidden' id='cg_VotesPerUser' value='$VotesPerUser' >";
+
+echo "<div id='cg_ThePhotoContestIsOver_dialog' style='display:none;' class='cg_show_dialog'><p>$language_ThePhotoContestIsOver</p></div>";
+echo "<div id='cg_AlreadyRated_dialog' style='display:none;' class='cg_show_dialog'><p>$language_YouHaveAlreadyVotedThisPicture</p></div>";
+echo "<div id='cg_AllVotesUsed_dialog' style='display:none;' class='cg_show_dialog'><p>$language_AllVotesUsed</p></div>";
+
+echo "<input type='hidden' id='cg_photo_contest_is_over_ajax_request' value='0'>";
+
+
 
 	// echo "<input type='hidden' id='arrowLeftPic' value='$arrowLeftPic'>";
 	// echo "<input type='hidden' id='arrowRightPic' value=".$arrowRightPic.">";

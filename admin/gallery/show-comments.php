@@ -12,26 +12,32 @@ $deleteComments=@$_POST['delete-comment'];
 
 
 		echo "<table style='border: 1px solid #DFDFDF;background-color:#ffffff;' width='937px;'>";
-	echo "<tr><td align='center'><div style='text-align:center;width:180px;' ><br/>Contest Galery<br/><b>Shortcodes</b><br/><br/></div></td>";
-	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/>Gallery shortcode:<br/><strong>[cg_gallery id=\"$galeryNR\"]</strong><br/><br/></div></td>";
-	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/>Upload form shortcode: <strong>[cg_users_upload id=\"$galeryNR\"]</strong><br/><br/></div></td>";
-	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/>Galery snippet: <strong>[cg_gallery_snippet id=\"$galeryNR\"]</strong><br/><br/></div></td>"; 
+	echo "<tr><td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Contest Galery</strong><br/>Shortcodes<br/><br/></div></td>";
+	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Gallery shortcode:</strong><br/>[cg_gallery id=\"$galeryNR\"]<br/><br/></div></td>";
+	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Upload form shortcode:</strong><br/>[cg_users_upload id=\"$galeryNR\"]<br/><br/></div></td>";
+    echo "<td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Users registration form:</strong><br/>[cg_users_reg id=\"$galeryNR\"]<br/><br/></div></td>";
 	echo "</tr>";
 	echo "</table>";
-	
+
 	echo "<br/>";
-	
+
 	echo "<table style='border: 1px solid #DFDFDF;background-color:#ffffff;' width='937px;'>";
 	echo "<tr>";
 	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&edit_gallery=true&option_id=$galeryNR' ><input type='submit' value='&nbsp;<<< &nbsp;&nbsp;Back to gallery' style='text-align:left;width:180px;background:linear-gradient(0deg, #fef050 5%, #fce129 70%);'></form><br/></div></td>";
 	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&edit_options=true&option_id=$galeryNR' ><input type='hidden' name='option_id' value=''><input type='submit' value='Edit options' style='text-align:center;width:180px;background:linear-gradient(0deg, #bbe0ef 5%, #90d4f0 70%);' /></form><br/></div></td>";
-	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&define_upload=true&option_id=$galeryNR'><input type='hidden' name='option_id' value='$galeryNR'><input type='submit' value='Edit upload form' style='text-align:center;width:180px;background:linear-gradient(0deg, #bbe0ef 5%, #90d4f0 70%);' /></form><br/></div></td>"; 
-	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&inform_user=true&option_id=$galeryNR'><input type='hidden' name='option_id' value='$galeryNR'><input type='submit' value='Edit e-mail text' style='text-align:center;width:180px;background:linear-gradient(0deg, #bbe0ef 5%, #90d4f0 70%);' /></form><br/></div></td>"; 
+	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&define_upload=true&option_id=$galeryNR'><input type='hidden' name='option_id' value='$galeryNR'><input type='submit' value='Edit upload form' style='text-align:center;width:180px;background:linear-gradient(0deg, #bbe0ef 5%, #90d4f0 70%);' /></form><br/></div></td>";
+	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&inform_user=true&option_id=$galeryNR'><input type='hidden' name='option_id' value='$galeryNR'><input type='submit' value='Edit registration form' style='text-align:center;width:180px;background:linear-gradient(0deg, #bbe0ef 5%, #90d4f0 70%);' /></form><br/></div></td>";
 	echo "</tr>";
-	
+
 	echo "</table>";
 
-	echo "<br/>";
+echo "<br/>";
+if(file_exists(plugin_dir_path( __FILE__ )."../users/admin/registry/create-user-form.php")){
+    echo "<div style='width:937px;'><div style='margin: 0 auto;width:180px;'>";
+    echo "<form method='POST' action='?page=contest-gallery/index.php&users_management=true&option_id=$galeryNR'><input type='hidden' name='option_id' value='$galeryNR'>
+<input type='submit' value='Users management' style='text-align:center;width:180px;background:linear-gradient(0deg, #ffbe4e 5%, #ffac1c 70%);' /></form><br/>";
+    echo "</div></div>";
+}
 
 
 
@@ -118,7 +124,7 @@ $deleteComments=@$_POST['delete-comment'];
 
 		$select_comments = $wpdb->get_results( "SELECT * FROM $tablename_comments WHERE pid='$pid' ORDER BY Timestamp DESC" );
 
-		echo "<br>";
+
 		
 		if($select_comments){  
 		

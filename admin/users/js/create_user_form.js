@@ -14,6 +14,42 @@ jQuery(document).ready(function($){
     }
    });
 
+  cgSortOrder = function () {
+      var v = 0;
+//var total = $('.formField').length;
+
+
+
+      $( ".formField" ).each(function( i ) {
+
+          v++;
+
+          //$(this).find('.fieldnumber').val(v);
+          $(this).find('.Field_Type').attr("name","Field_Type["+v+"]");
+          $(this).find('.Field_Order').attr("name","Field_Order["+v+"]");
+          $(this).find('.Field_Name').attr("name","Field_Name["+v+"]");
+          $(this).find('.Field_Id').attr("name","Field_Id["+v+"]");
+          $(this).find('.cg_actualID').attr("name","actualID["+v+"]");
+          $(this).find('.Field_Content').attr("name","Field_Content["+v+"]");
+          $(this).find('.Min_Char').attr("name","Min_Char["+v+"]");
+          $(this).find('.Max_Char').attr("name","Max_Char["+v+"]");
+          $(this).find('.necessary-check').attr("name","Necessary["+v+"]");
+          $(this).find('.necessary-hidden').attr("name","Necessary["+v+"]");
+
+
+          //$(this).find('.changeFieldOrderUsersEntries').val(v);
+
+          // alert(v);
+
+
+
+      });
+
+      v = 0;
+
+
+  }
+
 
 // Allow only to press numbers as keys in input boxes --- END
 	
@@ -21,41 +57,11 @@ jQuery(document).ready(function($){
 	  
 	   
 	  
-    $( "#ausgabe1" ).sortable({ cursor: "move", placeholder: "ui-state-highlight", stop:  function( event, ui ) {
+    $( "#ausgabe1" ).sortable({ cursor: "auto", placeholder: "ui-state-highlight", stop:  function( event, ui ) {
 
 if(document.readyState === "complete"){
 
-var v = 0;
-//var total = $('.formField').length;
-
-
-
-		  $( ".formField" ).each(function( i ) {
-		  
-		v++;
-
-		//$(this).find('.fieldnumber').val(v); 
-		$(this).find('.Field_Type').attr("name","Field_Type["+v+"]");
-		$(this).find('.Field_Order').attr("name","Field_Order["+v+"]");
-		$(this).find('.Field_Name').attr("name","Field_Name["+v+"]");		
-		$(this).find('.Field_Id').attr("name","Field_Id["+v+"]");		
-		$(this).find('.cg_actualID').attr("name","actualID["+v+"]");
-		$(this).find('.Field_Content').attr("name","Field_Content["+v+"]");
-		$(this).find('.Min_Char').attr("name","Min_Char["+v+"]");
-		$(this).find('.Max_Char').attr("name","Max_Char["+v+"]");
-		$(this).find('.necessary-check').attr("name","Necessary["+v+"]");
-		$(this).find('.necessary-hidden').attr("name","Necessary["+v+"]");
-
-
-		//$(this).find('.changeFieldOrderUsersEntries').val(v); 
-
-		// alert(v);
-		
-
-				  
-		   });  
-		   
-		   v = 0;
+    cgSortOrder();
 		   
 		   }
   
@@ -63,8 +69,7 @@ var v = 0;
 
 
 	});
-	$('#ausgabe1').css('cursor', 'move');
-	
+
 	$( "#fuckoff" ).change(function () {
 $( "#ausgabe1" ).append("<input type='text' id='testl'>");
 });
@@ -199,39 +204,28 @@ else{
 
   // Show info in gallery -- ENDE
   
-  
-  
-  
-  
-  
-  
-  
- 
+
  
  $(document).on('click', '.cg_delete_form_field', function(e){
-
 	
-//var del = arg;
-//var del1 = arg1;
-
-
- 
  	var del = $(this).attr("alt");
 	var del1 = $(this).attr("titel");
 
-    if (confirm("Delete field? All user information connected to this field will be deleted.")) {
+	var confirmText = "Delete field? All Contest Gallery user information connected to this field will be deleted.";
+
+	if($(this).parent().find('.cg_Field_Robot_Type').length || $(this).parent().find('.cg_Field_HTML_Type').length){
+        var confirmText = "Delete field?";
+	}
+
+
+    if (confirm(confirmText)) {
        // alert("Clicked Ok");
 		//confirmForm();
 		fDeleteFieldAndData(del,del1);
 	    return true;
     } else {
-        //alert("Field not deleted.");
-		
+
 		var test = $("#"+del).find('.fieldValue').val();
-		
-		// alert(test);  
-		
-		//alert("This option is not available in the Lite Version.");
 		
         return false;
     }
@@ -253,7 +247,14 @@ else{
 
  var arg = $(this).attr("alt");
 	
-$("#"+arg).remove();
+
+
+     if($(this).hasClass('deleteHTMLfield')){
+         $(this).closest('.formField').css('display','none').appendTo('#cgTinymceCollection');
+     }
+     else{
+         $("#cg"+arg).remove();
+     }
 
 
 });
@@ -410,13 +411,6 @@ $(document).on('click', '.necessary-check', function(e){
 
 
 $(document).ready(function(){
-	
-	// Bestimmung der Anzahl der existierenden Div Felder in #ausgabe1 zur Bestiummung der Feldnummer in der Datenbank
-
-
-    var i = $('.formField').length;
-	
-	// Bestimmung der Anzahl der existierenden Div Felder in #ausgabe1 zur Bestiummung der Feldnummer in der Datenbank  ---- ENDE
 
 // Check Box
 
@@ -426,40 +420,47 @@ $(document).ready(function(){
 // 4 = Feldinhalt
 // 5 = Felderfordernis
 
-  $("#cg_create_upload_add_field").click(function(){  
+  $("#cg_create_upload_add_field").click(function(){
+
+      var i = $('.formField').length;
+      i++;
   
   
 	if($('#dauswahl').val() == "cb") {
-	
-	i++;
+
 	
 	// alert(i);
 	
-	var cbCount = 10+$('input#cb').size();
-	var cbHiddenCount = 100+$('input#cb').size();
+	var cbCount = 60+$('.cg_Field_Check_Agreement_Type').length;
+	var cbHiddenCount = 600+$('.cg_Field_Check_Agreement_Type').length;
 	
 	//alert(nfCount);
 	
-	if($('input#cb').size() == 3){
+	if($('.cg_Field_Check_Agreement_Type').length == 3){
      alert("This field can be produced maximum 3 times.");
 	}
-	else{$("#ausgabe1").append("<div id='cg"+ cbCount +"' class='formField' style='width:855px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-check-agreement-field'>"+
-	"<input type='hidden' class='cg_Field_Text_Type' >"+ // Zum Zählen von Text Feldern
+	else{$("#ausgabe1").prepend("<div id='cg"+ cbCount +"' class='formField'>"+
+        "<div class='cg_drag_area'></div>"+
+        "<div class='formFieldInnerDiv'>"+
+		"<input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-check-agreement-field'>"+
+	"<input type='hidden' class='cg_Field_Check_Agreement_Type' >"+ // Zum Zählen von Text Feldern
 	"<input type='hidden' class='Field_Order' name='Field_Order["+i+"]' >"+ // Nummer des neuen Feldes wird extra versendet
+    "<strong>Check agreement</strong><br/>"+
 	//"<input type='hidden' name='upload[]' class='fieldnumber' value='"+ i +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank
 	//"<input type='hidden' class='fieldnumber' value='"+ i +"'>"+
 	//"<input type='hidden' name='upload[]' value='"+ i +"' size='30' class='changeUploadFieldOrder' >"+// Feldreihenfolge
 	"<input type='text' class='Field_Name' name='Field_Name["+i+"]' value='Check agreement' maxlength='200' size='30'>"+
-	"<input id='submit1' class='cg_delete_form_field_new' type='button' onClick='fDeleteFieldOnly("+cbCount+")' value='-' style='width:20px;' alt='"+ cbCount +"' ><br>"+
+	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ cbCount +"' ><br>"+
 	"<input type='checkbox' disabled >"+
 	"<input type='text' name='Field_Content["+i+"]' placeholder='HTML tags allowed' id='cb'  maxlength='1000' placeholder='HTML tags allowed' style='width:832px;'>"+
 	"Required <input type='checkbox' class='necessary-check' name='upload[]' disabled checked >"+
-	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/><br/></div>");}
+	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/><br/></div></div><div>");}
 	
-	location.href = "#cg"+cbCount+"";
+	//location.href = "#cg"+cbCount+"";
+	location.href = "#dauswahl";
+
 	
-	
- }});
+ }
 
 
 
@@ -473,39 +474,40 @@ $(document).ready(function(){
 // 5 = Feldkrieterium1
 // 6 = Feldkrieterium2
 // 7 = Felderfordernis
-
-  $("#cg_create_upload_add_field").click(function(){  
-  
   
 	if($('#dauswahl').val() == "nf") {
-	
-	i++;
+
+
 	
 	// alert(i);
 	
-	var nfCount = 10+$('.cg_Field_Text_Type').size();
-	var nfHiddenCount = 100+$('.cg_Field_Text_Type').size();
+	var nfCount = 10+$('.cg_Field_Text_Type').length;
+	var nfHiddenCount = 100+$('.cg_Field_Text_Type').length;
 	
 
 	
 	//alert(nfCount);
 	
-	if($('input#nf').size() == 20){
+	if($('.cg_Field_Text_Type').length == 20){
      alert("This field can be produced maximum 20 times.");
 	}
-	else{$("#ausgabe1").append("<div id='cg"+nfCount+"' class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-text-field'>"+
+	else{$("#ausgabe1").prepend("<div id='cg"+nfCount+"' class='formField'>" +
+        "<div class='cg_drag_area'></div>"+
+        "<div class='formFieldInnerDiv'>"+
+		"<input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-text-field'>"+
 	"<input type='hidden' class='cg_Field_Text_Type' >"+ // Zum Zählen von Text Feldern
 	"<input type='hidden' class='Field_Order' name='Field_Order["+i+"]' >"+ // Nummer des neuen Feldes wird extra versendet
+    "<strong>Input</strong><br>"+
 	//"<input type='hidden' name='upload[]' class='fieldnumber' value='"+ i +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank 
 	//"<input type='hidden' class='fieldnumber' value='"+ i +"'>"+
 	//"<input type='hidden' name='upload[]' value='"+ i +"' size='30' class='changeUploadFieldOrder'>"+// Feldreihenfolge
 	"<input type='text' class='Field_Name' name='Field_Name["+i+"]' value='Name' maxlength='100' size='30'>"+	
-	"<input id='submit1' class='cg_delete_form_field_new' type='button' onClick='fDeleteFieldOnly("+nfCount+")' value='-' style='width:20px;' alt='"+ nfCount +"'><br/>"+
+	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ nfCount +"'><br/>"+
 	"<input type='text' class='Field_Content' name='Field_Content["+i+"]'  placeholder='Placeholder' maxlength='1000' value='' style='width:855px;'><br/>"+
 	"Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char["+i+"]' value='3' size='7' maxlength='3'><br/>"+
 	"Max. number of characters: <input type='text' class='Max_Char' name='Max_Char["+i+"]' value='100' size='7' maxlength='3' ><br/>"+
 	"Necessary <input type='checkbox' class='necessary-check' name='Necessary["+i+"]' >"+
-	"<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/><br/></div>");}
+	"<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/><br/></div></div>");}
 	
 	//alert(nfCount);
 	/*
@@ -514,95 +516,212 @@ $(document).ready(function(){
     }, 400);
 	$("html, body").animate({ scrollTop: $("#12").scrollTop() }, 1000);*/
 	
-	location.href = "#cg"+nfCount+"";
-	
- }});
- 
-// KOMMENTARFELD
-  
-  $("#cg_create_upload_add_field").click(function(){
-  
-	var kfCount = 20+$('.cg_Field_Comment_Type').size();
-	var kfHiddenCount = 200+$('.cg_Field_Comment_Type').size();
+	//location.href = "#cg"+nfCount+"";
+        location.href = "#dauswahl";
+
+
+    }
+
+
   
 	if($('#dauswahl').val() == "kf") {
+
+
+
+        var kfCount = 20+$('.cg_Field_Comment_Type').length;
+        var kfHiddenCount = 200+$('.cg_Field_Comment_Type').length;
 	
-		i++;
+
 	
 		// alert(i);
 	
 	
-	if($('textarea#kf').size() == 10){
+	if($('.cg_Field_Comment_Type').size() == 10){
      alert("This field can be produced maximum 10 times.");
 	}
 	
 	 
-	else{$("#ausgabe1").append("<div id='cg"+kfCount+"' class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-comment-field'>"+
-	"<input type='hidden' class='cg_Field_Comment_Type' >"+ // Zum Zählen von Text Feldern
+	else{$("#ausgabe1").prepend("<div id='cg"+kfCount+"' class='formField'>" +
+        "<div class='cg_drag_area'></div>"+
+        "<div class='formFieldInnerDiv'>"+
+		"<input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-comment-field'>"+
+		"<input type='hidden' class='cg_Field_Comment_Type' >"+ // Zum Zählen von Text Feldern
 	"<input type='hidden' class='Field_Order' name='Field_Order["+i+"]' >"+ // Nummer des neuen Feldes wird extra versendet
+    "<strong>Textarea</strong><br>"+
 	//"<input type='hidden' name='upload[]' class='fieldnumber' value='"+ i +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank 
 	//"<input type='hidden' class='fieldnumber' value='"+ i +"'>"+
 	//"<input type='hidden' name='upload[]' value='"+ i +"' size='30' class='changeUploadFieldOrder'>"+// Feldreihenfolge
 	"<input type='text' class='Field_Name' name='Field_Name["+i+"]' value='Comment' maxlength='100' size='30'>"+
 	
-	"<input id='submit1' class='cg_delete_form_field_new' type='button' onClick='fDeleteFieldOnly("+kfCount+")' value='-' style='width:20px;' alt='"+ kfCount +"'><br/>"+
+	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ kfCount +"'><br/>"+
 	"<textarea class='Field_Content' name='Field_Content["+i+"]' placeholder='Placeholder' maxlength='10000' style='width:856px;' rows='10'></textarea><br/>"+
 	"Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char["+i+"]' value='3' size='7' maxlength='3'><br/>"+
 	"Max. number of characters: <input type='text' class='Max_Char' name='Max_Char["+i+"]' value='100' size='7' maxlength='4' ><br/>"+
 	"Necessary <input type='checkbox' class='necessary-check' name='Necessary["+i+"]' >"+
-	"<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/><br/></div>");}
+	"<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/><br/></div></div>");}
 	
-	location.href = "#cg"+kfCount+"";
+	//location.href = "#cg"+kfCount+"";
+        location.href = "#dauswahl";
+
+
+    }
+
+  	if($('#dauswahl').val() == "ht") {
+		
+			// 1 = Feldtyp
+			// 2 = Feldtitel
+			// 3 = Feldinhalt
+
 	
- }});
- 
- // E-Mail
- 
-   $("#cg_create_upload_add_field").click(function(){
-  
-	if($('#dauswahl').val() == "ef") {
+	// alert(countChildren);
 	
-		i++;
-	
-		// alert(i);
-	
-	var efCount = 30+$('input#ef').size();
-	var efHiddenCount = 300+$('input#ef').size();
+	var htCount = 50+$('.cg_Field_HTML_Type').length;
+	var htHiddenCount = 500+$('.cg_Field_HTML_Type').length;
 	
 	//alert(nfCount);
 	
-	if($('input#ef').size() == 1){
-     alert("This field can be produced only 1 time");
+	if($('.cg_Field_HTML_Type').length >= 10){
+     alert("This field can be produced maximum 10 times.");
 	}
-	else{$("#ausgabe1").append("<div id='cg"+ efCount +"' class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'><br/><input type='hidden' name='upload[]' value='ef'>"+
-	"<input type='hidden' value='"+ i +"' name='addField[]' class='fieldValue'>"+ // Nummer des neuen Feldes wird extra versendet
-	"<input type='hidden' value='ef' name='addField[]'>"+
-	//"<input type='hidden' name='upload[]' class='fieldnumber' value='"+ i +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank
-	//"<input type='hidden' class='fieldnumber' value='"+ i +"' class='changeUploadFieldOrder'>"+
-	//"<input type='hidden' name='upload[]' value='"+ i +"' size='30'>"+// Feldreihenfolge
-	"<input type='hidden' name='actualID[]' value='placeholder' >"+// Platzhalter statt aktueller Feld ID
-	"<input type='text' name='upload[]["+efCount+"]' value='E-Mail' maxlength='100' size='30'>"+
+	else{
+		
+		$("#ausgabe1").prepend("<div id='cg"+ htCount +"' class='formField cg_ht_field'>"+
+            "<div class='cg_drag_area'></div>"+
+            "<div class='formFieldInnerDiv'>"+
+        "<strong>HTML</strong><br/>"+
+		"<input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-html-field'>"+
+		"<input type='hidden' class='cg_Field_HTML_Type' >"+ // Zum Zählen von Text Feldern
+		"<input type='hidden' class='Field_Order' name='Field_Order["+i+"]' >"+ // Nummer des neuen Feldes wird extra versendet
+		//"<input type='hidden' value='"+ i +"' name='addField[]' class='fieldValue'>"+ // Nummer des neuen Feldes wird extra versendet
+	//	"<input type='hidden' value='ht' name='addField[]'>"+
+		//"<input type='hidden' name='upload[]' class='fieldnumber' value='"+ countChildren +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank
+		//"<input type='hidden' class='fieldnumber' value='"+ countChildren +"'>"+
+		//"<input type='hidden' name='upload[]' value='"+ countChildren +"' size='30' class='changeUploadFieldOrder'>"+// Feldreihenfolge
+		"<input type='text' class='Field_Name' name='Field_Name["+i+"]' value='Title' maxlength='100' size='30'>"+
+		"<input class='cg_delete_form_field_new deleteHTMLfield' type='button' value='-' style='width:20px;' alt='"+htCount +"'> &nbsp; (HTML Field - Title is invisible)<br/>"+
+            "<hr>"+
+		"</div></div>");
+
+        $(".htmlEditorTemplateDiv").first().find('.wp-editor-area').attr('name','Field_Content['+i+']');
+        $(".htmlEditorTemplateDiv").first().appendTo("#cg"+ htCount +"");
+        $(".htmlEditorTemplateDiv").last().css('display','block');
+        $("#cg"+ htCount +"").append("<br>");
+
+       // location.href = "#cg"+htCount+"";
+        location.href = "#dauswahl";
+
+
+
+    }
 	
-	// Show input in gallery Bereich 
-	"<div style='width:160px;float:right;text-align:right;'>Show info in gallery: &nbsp;"+
-	"<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0px;' name='Field1IdGalleryView["+efCount+"]' $checked>"+
-	"</div>"+
-	// Show input in gallery Bereich --- ENDE	
+	//alert(nfCount);
+	/*
+	$('html, body').animate({
+	scrollTop: $("#'"+nfCount+"'").offset().top
+    }, 400);
+	$("html, body").animate({ scrollTop: $("#12").scrollTop() }, 1000);*/	
 	
-	// Show input in Slider Bereich 
-	"<div style='width:160px;float:right;text-align:right;margin-right:12px;'>Show info in slider: &nbsp;"+
-	"<input type='checkbox' class='cg_info_show_slider' style='margin-top:0px;' name='cg_f_input_id_show_slider["+efCount+"]' $checked>"+
-	"</div>"+
-	// Show input in Slider Bereich --- ENDE
+	location.href = "#"+htCount+"";
 	
-	"<input id='submit1' class='cg_delete_form_field_new' type='button' onClick='fDeleteFieldOnly("+efCount+")' value='-' style='width:20px;' alt='"+ efCount +"'><br/>"+
-	"<input type='text' name='upload[]' value='' id='ef' maxlength='100' style='width:855px;'><br/>"+
-	"Necessary <input type='checkbox' class='necessary-check' name='upload[]' >"+
-	"<input type='hidden' name='upload[]' class='necessary-hidden' ><br/><br/></div>");}
-	
-	location.href = "#cg"+efCount+"";
-	
- }});
+ }
+
+
+  	if($('#dauswahl').val() == "se") {
+
+			// 1 = Feldtyp
+			// 2 = Feldtitel
+			// 3 = Feldinhalt
+
+
+
+	// alert(countChildren);
+
+	var seCount = 70+$('.cg_Field_Select_Type').length;
+	var seHiddenCount = 70+$('.cg_Field_Select_Type').length;
+
+	//alert(nfCount);
+
+        if($('.cg_Field_Select_Type').length == 10){
+            alert("This field can be produced maximum 10 times.");
+        }
+
+        else{$("#ausgabe1").prepend("<div id='cg"+ seCount +"' class='formField cg_se_field'>" +
+            "<div class='cg_drag_area'></div>"+
+            "<div class='formFieldInnerDiv'>"+
+			"<input type='hidden' name='upload[]' value='se'>"+
+            "<input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-select-field'>"+
+			"<input type='hidden' class='cg_Field_Select_Type' >"+ // Zum Zählen von Text Feldern
+            "<strong>Select</strong><br>"+
+            "<input type='hidden' class='Field_Order' name='Field_Order["+i+"]' >"+ // Nummer des neuen Feldes wird extra versendet
+            "<input type='text' class='Field_Name' name='Field_Name["+i+"]' size='30' maxlength='100' placeholder='Title of your select box'>"+
+
+
+            "<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ seCount +"'><br/>"+
+            "<textarea class='Field_Content' name='Field_Content["+i+"]' maxlength='10000' rows='10' value='' style='width:857px;' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6' ></textarea><br/>"+
+            "<br/>"+
+            "Required <input type='checkbox' class='necessary-check' name='Necessary["+i+"]' >"+
+            "<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/><br/></div></div>");}
+
+	//location.href = "#cg"+seCount+"";
+
+        location.href = "#dauswahl";
+
+
+    }
+
+      if($('#dauswahl').val() == "caRo") {
+
+          // 1 = Feldtyp
+          // 2 = Feldtitel
+          // 3 = Feldinhalt
+
+          // alert(countChildren);
+
+          var caRoCount = 80+$('.cg_Field_Robot_Type').length;
+          var caRoHiddenCount = 800+$('.cg_Field_Robot_Type').length;
+
+          //alert(nfCount);
+
+          if($('.captchaRoField').length >= 1){
+              alert("This field can be produced maximum 1 time.");
+          }
+          else{
+
+              $("#ausgabe1").prepend("<div id='cg"+ caRoCount +"' class='formField captchaRoField'>"+
+                  "<div class='cg_drag_area'></div>"+
+                  "<div class='formFieldInnerDiv'>"+
+                  "<input type='hidden' class='Field_Type' name='Field_Type["+i+"]' value='user-robot-field'>"+
+                  "<input type='hidden' class='cg_Field_Robot_Type' >"+ // Zum Zählen von Text Feldern
+                  "<input type='hidden' class='Field_Order' name='Field_Order["+i+"]' >"+ // Nummer des neuen Feldes wird extra versendet
+                  "<strong>Captcha (I am not a robot)</strong><br/>"+
+                  "<input type='checkbox' disabled> "+
+                  "<input type='text' class='Field_Name' name='Field_Name["+i+"]' size='30' maxlength='100' value='I am not a robot'>"+
+                  "<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ caRoCount +"'><br/>"+
+                  "Required <input type='checkbox' class='necessary-check' disabled checked >"+
+                  "<br/><br/></div></div>");
+
+
+            //  location.href = "#cg"+caRoCount+"";
+              location.href = "#dauswahl";
+
+
+          }
+
+          //alert(nfCount);
+          /*
+          $('html, body').animate({
+          scrollTop: $("#'"+nfCount+"'").offset().top
+          }, 400);
+          $("html, body").animate({ scrollTop: $("#12").scrollTop() }, 1000);*/
+
+
+
+      }
+
+	cgSortOrder();
+
+
+ });
  
 	
 	

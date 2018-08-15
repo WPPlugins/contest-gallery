@@ -1,5 +1,5 @@
-<?php		
-
+<?php
+if(!defined('ABSPATH')){exit;}
 //$idtest = 1;
 
 					

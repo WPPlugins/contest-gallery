@@ -4,7 +4,7 @@
 </div>
 </noscript>
 <?php
-
+if(!defined('ABSPATH')){exit;}
 
 if(@$_GET["cg_upload"]){
 	
@@ -17,7 +17,7 @@ if(@$_GET["cg_upload"]){
 			$inputOptionsSQL = $wpdb->get_row( "SELECT * FROM $contest_gal1ery_options_input WHERE GalleryID='$galeryID'"); 
 
 			$Confirmation_Text = $inputOptionsSQL->Confirmation_Text;
-			$Confirmation_Text = html_entity_decode(stripslashes($Confirmation_Text));
+			$Confirmation_Text = nl2br(html_entity_decode(stripslashes($Confirmation_Text)));
 			echo "<div id='cg_success' style='padding-top:50px;'>";	
 			echo $Confirmation_Text;	
 			echo "</div>";
@@ -48,17 +48,10 @@ include('users-upload-check.php');
  
 
 // Ermitteln der maximalen UploadSize
-$get_max_post = (int)(ini_get('post_max_size'));
-
-//echo "<br>get_max_post: $get_max_post<br>";
-
-$upload_max_filesize = ini_get('upload_max_filesize');
-
-
+//$get_max_post = (int)(ini_get('post_max_size'));
+$get_max_post = (int)(ini_get('upload_max_filesize'));
 
 $post_max_sizeMB = $get_max_post.'MB';
-
-
 
 $max_post = $get_max_post.'m';
 
@@ -96,7 +89,7 @@ $galeryID = $atts['id'];
 	$picsSQL1 = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id='$galeryID'");
 	
 	if($picsSQL1==NULL){
-		echo "No gallery under this id";		
+        echo "Please check your shortcode. The id does not exists.<br>";
 	}
 	
 	else{
@@ -168,7 +161,7 @@ $galeryID = $atts['id'];
 						
 						$maxMemory = $MemoryLimit-$MemoryLimit/100*16-$memoryPeak;
 						
-						// Ermitteln der maximalen Auflösung der einzelnen Formate
+						// Ermitteln der maximalen Auflï¿½sung der einzelnen Formate
 						
 						
 						//print_r($MaxRes);
@@ -304,7 +297,7 @@ $galeryID = $atts['id'];
 						
 						/*
 						
-						// Maximaler mögliche Auflösung für JPG Bilder  
+						// Maximaler mï¿½gliche Auflï¿½sung fï¿½r JPG Bilder  
 						
 						if ($maxMemory < 34) {$maxResJPG = 1000000; }
 						elseif ($maxMemory < 38) {$maxResJPG = 2000000; }
@@ -315,7 +308,7 @@ $galeryID = $atts['id'];
 						elseif ($maxMemory < 59) {$maxResJPG = 6250000; }
 						elseif ($maxMemory < 62) {$maxResJPG = 7000000; }
 						
-						// Maximaler mögliche Auflösung für PNG Bilder
+						// Maximaler mï¿½gliche Auflï¿½sung fï¿½r PNG Bilder
 						
 						if ($maxMemory < 37) {$maxResPNG = 1000000; }
 						elseif ($maxMemory < 44) {$maxResPNG = 2000000; }
@@ -354,16 +347,19 @@ $galeryID = $atts['id'];
 			echo "<div id='cg_upload_form_container' style='visibility:hidden; text-align:left;color:#000;'>";
 
 
-					// User ID Überprüfung ob es die selbe ist
+					// User ID ï¿½berprï¿½fung ob es die selbe ist
 					$check = wp_create_nonce("check");
 					
 					
 			echo "<input type='hidden' id='cg_upload_form_e_prevent_default' value=''>";
 
-			$path = $_SERVER['REQUEST_URI'];
+			//$path = $_SERVER['REQUEST_URI'];
+			
+		//	echo get_page_link(NULL,false,NULL);
 			echo "<div>";
-			echo '<form action="'.$path.'" method="post" id="cg_upload_form" enctype="multipart/form-data" novalidate >';
+			echo '<form action="" method="post" id="cg_upload_form" enctype="multipart/form-data" novalidate >';
 
+			echo "<input type='hidden' id='cg_check' value='$check'>";
 			echo "<input type='hidden' name='check' value='$check'>";
 
 			echo "<input type='hidden' name='GalleryID' value='$galeryID'>";	
@@ -392,13 +388,13 @@ $galeryID = $atts['id'];
 						$Field_Order = $value->Field_Order;
 						$Field_Content = $value->Field_Content;
 						$Field_Content = unserialize($Field_Content);
-						foreach($Field_Content as $key => $value){if($key=='titel'){ $titel = $value; break;} }				
+						foreach($Field_Content as $key => $value){if($key=='titel'){ $titel = html_entity_decode(stripslashes($value)); break;} }				
 
 								echo "<div class='cg_form_div'>";
 								echo "<label for='cg_input_image_upload_id'>$titel *</label>";
 								echo "<input type='file' id='cg_input_image_upload_id' $SingleBulkUploadConfiguration />";// Content Feld
 								//echo "<input type='submit' value='Upload' />";
-								echo "<p class='cg_input_error'></p>";// Fehlermeldung erscheint hier
+								echo "<p class='cg_input_error cg_input_error_image_upload'></p>";// Fehlermeldung erscheint hier
 								echo "</div>";
 
 				
@@ -411,7 +407,7 @@ $galeryID = $atts['id'];
 						$Field_Content = $value->Field_Content;
 						$Field_Content = unserialize($Field_Content);
 						foreach($Field_Content as $key => $value){
-							if($key=='titel'){ $titel = $value; }
+							if($key=='titel'){ $titel = html_entity_decode(stripslashes($value)); }
 							if($key=='content'){ $content = html_entity_decode(stripslashes($value)); }
 							
 							if($key=='min-char'){ $minsize = ($value) ? "$value" : "" ;}
@@ -427,10 +423,10 @@ $galeryID = $atts['id'];
 						echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
 						echo "<input type='hidden' name='form_input[]' value='nf'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
 						echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
-						echo "<input type='text' placeholder='$content' class='cg_input_text_class' id='cg_upload_form_field$id' value='' name='form_input[]'>";// Content Feld, länge wird überprüft
-						echo "<input type='hidden' class='minsize' value='$minsize'>"; // Prüfen minimale Anzahl zeichen
-						echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Prüfen maximale Anzahl zeichen
-						echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Prüfen ob Pflichteingabe
+						echo "<input type='text' placeholder='$content' class='cg_input_text_class' id='cg_upload_form_field$id' value='' name='form_input[]'>";// Content Feld, lï¿½nge wird ï¿½berprï¿½ft
+						echo "<input type='hidden' class='minsize' value='$minsize'>"; // Prï¿½fen minimale Anzahl zeichen
+						echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Prï¿½fen maximale Anzahl zeichen
+						echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Prï¿½fen ob Pflichteingabe
 						echo "<p class='cg_input_error'></p>";// Fehlermeldung erscheint hier
 						echo "</div>";
 									
@@ -445,7 +441,7 @@ $galeryID = $atts['id'];
 							$Field_Content = $value->Field_Content;
 							$Field_Content = unserialize($Field_Content);
 							foreach($Field_Content as $key => $value){
-								if($key=='titel'){ $titel = $value; }
+								if($key=='titel'){ $titel = html_entity_decode(stripslashes($value)); }
 								if($key=='content'){ $content = html_entity_decode(stripslashes($value)); }
 								if($key=='mandatory'){ 
 								$necessary = ($value=='on') ? '*' : '' ;
@@ -456,8 +452,8 @@ $galeryID = $atts['id'];
 							echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
 							echo "<input type='hidden' name='form_input[]'  value='ef'><input type='hidden' name='form_input[]' value='$id'>";//Formart und FormfeldID hidden
 							echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
-							echo "<input type='text' placeholder='$content' value='' class='cg_input_email_class' id='cg_upload_form_field$id' name='form_input[]'>";// Content Feld, länge wird überprüft
-							echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Prüfen ob Pflichteingabe
+							echo "<input type='text' placeholder='$content' value='' class='cg_input_email_class' id='cg_upload_form_field$id' name='form_input[]'>";// Content Feld, lï¿½nge wird ï¿½berprï¿½ft
+							echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Prï¿½fen ob Pflichteingabe
 							echo "<p class='cg_input_error'></p>";// Fehlermeldung erscheint hier
 							echo "</div>";
 
@@ -472,13 +468,13 @@ $galeryID = $atts['id'];
 						$Field_Content = $value->Field_Content;
 						$Field_Content = unserialize($Field_Content);
 						foreach($Field_Content as $key => $value){
-							if($key=='titel'){ $titel = $value; }
+							if($key=='titel'){ $titel = html_entity_decode(stripslashes($value)); }
 							if($key=='content'){ $content = html_entity_decode(stripslashes($value)); }
 							
 							if($key=='min-char'){ $minsize = ($value) ? "$value" : "";}
 							if($key=='max-char'){ $maxsize = ($value) ? "$value" : "";}
-							
-							if($key=='mandatory'){ 
+
+							if($key=='mandatory'){
 							$necessary = ($value=='on') ? '*' : '' ;
 							$checkIfNeed = ($value=='on') ? 'on' : '' ;
 							}
@@ -488,10 +484,10 @@ $galeryID = $atts['id'];
 						echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
 						echo "<input type='hidden' name='form_input[]'  value='kf'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
 						echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
-						echo "<textarea maxlength='$maxsize' class='cg_textarea_class' id='cg_upload_form_field$id' placeholder='$content' name='form_input[]'  rows='10' ></textarea>";// Content Feld, länge wird überprüft
-						echo "<input type='hidden' class='minsize' value='$minsize'>"; // Prüfen minimale Anzahl zeichen
-						echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Prüfen maximale Anzahl zeichen
-						echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Prüfen ob Pflichteingabe
+						echo "<textarea maxlength='$maxsize' class='cg_textarea_class' id='cg_upload_form_field$id' placeholder='$content' name='form_input[]'  rows='10' ></textarea>";// Content Feld, lï¿½nge wird ï¿½berprï¿½ft
+						echo "<input type='hidden' class='minsize' value='$minsize'>"; // Prï¿½fen minimale Anzahl zeichen
+						echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Prï¿½fen maximale Anzahl zeichen
+						echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Prï¿½fen ob Pflichteingabe
 						echo "<p class='cg_input_error'></p>";// Fehlermeldung erscheint hier
 						echo "</div>";
 						
@@ -505,7 +501,7 @@ $galeryID = $atts['id'];
 						$Field_Content = $value->Field_Content;
 						$Field_Content = unserialize($Field_Content);
 						foreach($Field_Content as $key => $value){
-							if($key=='titel'){ $titel = $value; }
+							if($key=='titel'){ $titel = html_entity_decode(stripslashes($value)); }
 							if($key=='content'){ $content = html_entity_decode(stripslashes($value)); }
 							}
 
@@ -516,6 +512,84 @@ $galeryID = $atts['id'];
 						echo "</div>";
 						
 					}
+
+                    if (@$value->Field_Type=='select-f'){
+
+                        $id = $value->id;
+                        $Field_Order = $value->Field_Order;
+                        $Field_Content = $value->Field_Content;
+                        $Field_Content = unserialize($Field_Content);
+                        foreach($Field_Content as $key => $value){
+                            if($key=='titel'){ $titel = html_entity_decode(stripslashes($value)); }
+                            if($key=='content'){ $content = html_entity_decode(stripslashes($value)); }
+
+                            if($key=='mandatory'){
+                                $necessary = ($value=='on') ? '*' : '' ;
+                                $checkIfNeed = ($value=='on') ? 'on' : '' ;
+                            }
+                        }
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                        echo "<input type='hidden' name='form_input[]'  value='se'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+
+                        $textAr = explode("\n", $content);
+
+                        echo "<select name='form_input[]' class='cg_input_select_class'>";
+
+                            echo "<option value=''>$language_pleaseSelect</option>";
+
+                            foreach($textAr as $key => $value){
+
+                                echo "<option value='$value'>$value</option>";
+
+                            }
+
+                        echo "</select>";
+
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Prï¿½fen ob Pflichteingabe
+                        echo "<p class='cg_input_error'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+
+                    }
+
+
+					if (@$value->Field_Type=='html-f'){
+					
+						$id = $value->id;				
+						$Field_Order = $value->Field_Order;
+						$Field_Content = $value->Field_Content;
+						$Field_Content = unserialize($Field_Content);
+						foreach($Field_Content as $key => $value){
+							if($key=='titel'){ $titel = html_entity_decode(stripslashes($value)); }
+							if($key=='content'){ $content = nl2br(html_entity_decode(stripslashes($value))); }
+						}
+
+						echo "<div class='cg_form_div cg_html_field_class'>";
+						echo $content;
+						echo "</div>";
+						
+					}
+
+					if (@$value->Field_Type=='caRo-f'){
+
+						$id = $value->id;
+						$Field_Order = $value->Field_Order;
+						$Field_Content = $value->Field_Content;
+						$Field_Content = unserialize($Field_Content);
+						foreach($Field_Content as $key => $value){
+							if($key=='titel'){ $titel = html_entity_decode(stripslashes($value)); }
+						}
+
+						echo "<div class='cg_form_div' id='cg_captcha_not_a_robot_field'>";
+						echo "<label for='cg_$check' >$titel</label>";
+                        echo "<p class='cg_input_error'></p>";
+						echo "</div>";
+
+					}
+
+
 					
 				}
 				
@@ -525,13 +599,14 @@ $galeryID = $atts['id'];
 
 
 			//echo "<div style='display:inline;width:100%;float:left;text-align:left;'>";
-			echo "<div>";
-			echo '<input type="submit" name="cg_form_submit" id="cg_users_upload_submit">';
+			echo "<div class='cg_form_div' id='cg_form_upload_submit_div'>";
+			echo '<input type="submit" name="cg_form_submit" id="cg_users_upload_submit" value="'.$language_sendUpload.'">';
+            echo "<p class='cg_input_error'></p>";
 			echo "</div>";
 			//echo "</div>";
 			echo '</form>';
 			echo "</div>";
-			echo "</div>";// Zum schließen des obersten Divs #ausgabe1, ist auf hidden wegen javascript
+			echo "</div>";// Zum schlieï¿½en des obersten Divs #ausgabe1, ist auf hidden wegen javascript
 
 			echo "<br/>";
 
@@ -542,21 +617,38 @@ $galeryID = $atts['id'];
 			$formOutput = ob_get_clean();
 
 				if(@$proOptions->RegUserUploadOnly==1 && is_user_logged_in()==false){
-					echo @$proOptions->RegUserUploadOnlyText;		
+					echo nl2br(@$proOptions->RegUserUploadOnlyText);		
 				}
 				else{
 					
 						if(!get_option("p_cgal1ery_count_uploads")){
 							add_option( "p_cgal1ery_count_uploads", 50 );
 						}
-									
-						if(get_option("p_cgal1ery_reg_code") == true
-				&& strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=3281329700){		
+
+// Check start von hier:
+                    $p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
+                    $p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
+
+                    $arrayNew = array(
+                        '824f6b8e4d606614588aa97eb8860b7e',
+                        'add4012c56f21126ba5a58c9d3cffcd7',
+                        'bfc5247f508f427b8099d17281ecd0f6',
+                        'a29de784fb7699c11bf21e901be66f4e',
+                        'e5a8cb2f536861778aaa2f5064579e29',
+                        '36d317c7fef770852b4ccf420855b07b'
+                    );
+
+                    $p_c1_k_g_r_8 = md5($p_c1_k_g_r_8);
+
+                    if((strpos(floatval($p_cgal1ery_reg_code)/44,".") == false
+                            && floatval($p_cgal1ery_reg_code)!=0
+                            && floatval($p_cgal1ery_reg_code)>=3281329700)
+                        or in_array($p_c1_k_g_r_8, $arrayNew)
+                    ){
 							echo @$formOutput;	
 						}
 
-
-						else if(get_option("p_cgal1ery_count_uploads")>=1){
+						else if(get_option("p_cgal1ery_count_uploads")>=1 && get_option("p_cgal1ery_count_uploads")<=50){
 
 							echo @$formOutput;
 						 
@@ -601,17 +693,13 @@ $galeryID = $atts['id'];
 			echo "<input type='hidden' id='cg_max_characters_text' value='$language_MaxAmountOfCharacters'>";
 			echo "<input type='hidden' id='cg_no_picture_is_choosed' value='$language_ChooseYourImage'>";
 
-
 			echo "<input type='hidden' id='cg_language_BulkUploadQuantityIs' value='$language_BulkUploadQuantityIs'>";
 			echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='$language_BulkUploadLowQuantityIs'>";
 			
-			
 			echo "<input type='hidden' id='cg_language_PleaseFillOut' value='$language_PleaseFillOut'>";
+			echo "<input type='hidden' id='cg_language_youHaveNotSelected' value='$language_youHaveNotSelected'>";
 
-
-
-			
-
+			echo "<input type='hidden' id='cg_language_pleaseConfirm' value='$language_pleaseConfirm'>";
 
 			}
 

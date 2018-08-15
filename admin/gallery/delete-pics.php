@@ -5,18 +5,18 @@
 	$step =10;
 
 	if (isset($_GET["start"])) {
-	  $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+	  $muster = "/^[0-9]+$/"; // reg. Ausdruck fï¿½r Zahlen
 	  if (preg_match($muster, @$_GET["start"]) == 0) {
-		$start = 0; // Bei Rückfall auf 0
+		$start = 0; // Bei Rï¿½ckfall auf 0
 	  } else {
 		$start = intval(@$_GET["start"]);
 	  }
 	}
 	
 	if (isset($_GET["step"])) {
-	  $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+	  $muster = "/^[0-9]+$/"; // reg. Ausdruck fï¿½r Zahlen
 	  if (preg_match($muster, @$_GET["start"]) == 0) {
-		$step = 10; // Bei Manipulation Rückfall auf 0
+		$step = 10; // Bei Manipulation Rï¿½ckfall auf 0
 	  } else {
 		$step = intval(@$_GET["step"]);
 	  }
@@ -35,20 +35,20 @@
 	
 	// Set table names --- END
 	
-	$imageUnlinkOrigin = @$_POST['imageUnlinkOrigin'];
+/*	$imageUnlinkOrigin = @$_POST['imageUnlinkOrigin'];
 	$imageUnlink300 = @$_POST['imageUnlink300'];
 	$imageUnlink624 = @$_POST['imageUnlink624'];
 	$imageUnlink1024 = @$_POST['imageUnlink1024'];
 	$imageUnlink1600 = @$_POST['imageUnlink1600'];
 	$imageUnlink1920 = @$_POST['imageUnlink1920'];
-	$imageFbHTMLUnlink = @$_POST['imageFbHTMLUnlink'];
+	$imageFbHTMLUnlink = @$_POST['imageFbHTMLUnlink'];*/
 	
 
 	
 	
-// Pics vom Server löschen
+// Pics vom Server lï¿½schen
 
-   // Wordpress Uploadordner bestimmen. Array wird zurück gegeben.
+   // Wordpress Uploadordner bestimmen. Array wird zurï¿½ck gegeben.
 		$upload_dir = wp_upload_dir();	
 
 
@@ -69,35 +69,35 @@
 			@$imageData = $wpdb->get_row( "SELECT * FROM $tablename WHERE id = '$value' ");		
 					
 			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".".$imageData->ImgType."")){
-				unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".".$imageData->ImgType."");
 			}
 						
 			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-300width.".$imageData->ImgType."")){
-				unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-300width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-300width.".$imageData->ImgType."");
 			}
 						
 			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-624width.".$imageData->ImgType."")){
-				unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-624width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-624width.".$imageData->ImgType."");
 			}
 						
 			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1024width.".$imageData->ImgType."")){
-				unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1024width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1024width.".$imageData->ImgType."");
 			}
 						
 			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1600width.".$imageData->ImgType."")){
-				unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1600width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1600width.".$imageData->ImgType."");
 			}
 			
 			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1920width.".$imageData->ImgType."")){
-				unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1920width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1920width.".$imageData->ImgType."");
 			}
 			
-			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".html")){
-				unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".html");
-			}
+/*			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".html")){
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".html");
+			}*/
 			
 			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."413.html")){
-				unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."413.html");
+				@unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."413.html");
 			}
 			
 			
@@ -155,6 +155,6 @@
 
 	
 	
-// DATEN Löschen und exit ENDE	
+// DATEN Lï¿½schen und exit ENDE	
 
 ?>

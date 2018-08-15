@@ -1,19 +1,81 @@
 jQuery(document).ready(function($){
-	
-	
-	
+
+    $(document).on('click', '.cg_move_view_to_top', function(e){
+    	var sortableView = $(this).closest('.cg_options_sortableContainer');
+        sortableView.insertBefore(sortableView.prev('.cg_options_sortableContainer'));
+        sortableView.next().find('.cg_move_view_to_top').removeClass('cg_hide');
+        $('.cg_options_sortableContainer:first-child .cg_move_view_to_bottom, .cg_options_sortableContainer:nth-child(2) .cg_move_view_to_bottom').removeClass('cg_hide');
+        $('.cg_options_sortableContainer:nth-child(3) .cg_move_view_to_bottom').addClass('cg_hide');
+
+        $('.cg_options_sortableContainer:first-child .cg_move_view_to_top').addClass('cg_hide');
+        $('.cg_options_sortableContainer:nth-child(2) .cg_move_view_to_top').removeClass('cg_hide');
+        $('.cg_options_sortableContainer:nth-child(3) .cg_move_view_to_top').removeClass('cg_hide');
+
+        v = 0;
+
+        $( ".cg_options_order" ).each(function( i ) {
+            v++;
+            $(this).empty();
+            $(this).append('<u>'+v+'. Order</u>');
+            $(this).fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
+            $(this).attr('id','cg_options_order'+v+'');
+
+
+        });
+
+        var sortableViewIndex = sortableView.index()+1;
+        console.log(sortableViewIndex);
+        //location.href = '#cg_options_order'+sortableViewIndex+'';
+		var scrollTop = $('#cg_options_order'+sortableViewIndex+'').offset().top-50;
+        $(window).scrollTop(scrollTop);
+      //  $(window).scrollTop(50);
+
+
+    });
+
+    $(document).on('click', '.cg_move_view_to_bottom', function(e){
+    	var sortableView = $(this).closest('.cg_options_sortableContainer');
+        sortableView.insertAfter(sortableView.next('.cg_options_sortableContainer'));
+        $('.cg_options_sortableContainer:first-child .cg_move_view_to_bottom, .cg_options_sortableContainer:nth-child(2) .cg_move_view_to_bottom').removeClass('cg_hide');
+        $('.cg_options_sortableContainer:nth-child(3) .cg_move_view_to_bottom').addClass('cg_hide');
+
+        $('.cg_options_sortableContainer:first-child .cg_move_view_to_top').addClass('cg_hide');
+        $('.cg_options_sortableContainer:nth-child(2) .cg_move_view_to_top').removeClass('cg_hide');
+        $('.cg_options_sortableContainer:nth-child(3) .cg_move_view_to_top').removeClass('cg_hide');
+
+        v = 0;
+
+        $( ".cg_options_order" ).each(function( i ) {
+            v++;
+            $(this).empty();
+            $(this).append('<u>'+v+'. Order</u>');
+            $(this).fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
+            $(this).attr('id','cg_options_order'+v+'');
+
+
+        });
+
+        var sortableViewIndex = sortableView.index()+1;
+        console.log(sortableViewIndex);
+        //location.href = '#cg_options_order'+sortableViewIndex+'';
+        var scrollTop = $('#cg_options_order'+sortableViewIndex+'').offset().top-50;
+        $(window).scrollTop(scrollTop);
+        //  $(window).scrollTop(50);
+
+
+    });
+
 	// Visual form options here
 	
-	
 	$(document).on('click', '#FormInputWidth', function(e){
-		
-		if($("#FormInputWidth").is( ":checked" )){		
+
+		if($("#FormInputWidth").is( ":checked" )){
 			$(".FormInputWidthExample").css("width","100%");
 		}
 		else{
 			$(".FormInputWidthExample").css("width","auto");
 		}
-	
+
 	});
 	
 	$(document).on('click', '#FormButtonWidth', function(e){
@@ -98,12 +160,7 @@ jQuery(document).ready(function($){
 	$("#cg_changes_saved").fadeOut(3000);
 	
 	
-	$("#insert-media-button").css('display','none');
-	$(".button.thickbox").css('display','none');
-	$("#ngg-media-button").css('display','none');
-	$(".insert-media.add_media").css('display','none');
-	$(".ngg-add-gallery").css('display','none');
-	$(".wp-switch-editor.switch-tmce").css('display','none');
+
 	
 	
 	// Changes saved fade out --- ENDE 
@@ -615,35 +672,39 @@ $("#AllowGalleryScript").click(function(){
 
 	if($("#AllowGalleryScript").is( ":checked" )){
 	
-$( "#ShowAlwaysInfoSlider" ).prop("checked",false);
-$("#ShowAlwaysInfoSlider").prop("disabled",false);
-$( "#ShowAlwaysInfoSlider" ).css({ 'background': '#ffffff' });
-$( "#OnlyGalleryView" ).prop("checked",false);
-$("#OnlyGalleryView").prop("disabled",false);
-$( "#OnlyGalleryView" ).css({ 'background': '#ffffff' });
-$( "#FullSizeImageOutGallery" ).attr("disabled",false);
-$( "#FullSizeImageOutGallery" ).prop("checked",false);
-$( "#FullSizeImageOutGallery" ).css({ 'background': '#ffffff' });
-$( "#SinglePicView" ).attr("disabled",false);
-$( "#SinglePicView" ).prop("checked",false);
-$( "#SinglePicView" ).css({ 'background': '#ffffff' });
-$( "#HideInfo" ).prop("disabled",false);
-$( "#HideInfo" ).css({ 'background': '#ffffff' });
+		$( "#ShowAlwaysInfoSlider" ).prop("checked",false);
+		$("#ShowAlwaysInfoSlider").prop("disabled",false);
+		$( "#ShowAlwaysInfoSlider" ).css({ 'background': '#ffffff' });
+		$( "#OnlyGalleryView" ).prop("checked",false);
+		$("#OnlyGalleryView").prop("disabled",false);
+		$( "#OnlyGalleryView" ).css({ 'background': '#ffffff' });
+		$( "#FullSizeImageOutGallery" ).attr("disabled",false);
+		$( "#FullSizeImageOutGallery" ).prop("checked",false);
+		$( "#FullSizeImageOutGallery" ).css({ 'background': '#ffffff' });
+		$( "#SinglePicView" ).attr("disabled",false);
+		$( "#SinglePicView" ).prop("checked",false);
+		$( "#SinglePicView" ).css({ 'background': '#ffffff' });
+		$( "#HideInfo" ).prop("disabled",false);
+		$( "#HideInfo" ).css({ 'background': '#ffffff' });
 
 
-$( "#ScaleWidthGalery" ).attr("disabled",true);
-$( "#ScaleWidthGalery" ).css({ 'background': '#e0e0e0' });
-$( "#FullSizeImageOutGalleryNewTab" ).attr("disabled",true);
-$( "#FullSizeImageOutGalleryNewTab" ).css({ 'background': '#e0e0e0' });
-$( "#ScaleSizesGalery" ).attr("disabled",true);
-$( "#ScaleSizesGalery" ).css({ 'background': '#e0e0e0' });
-$( "#ScaleSizesGalery1" ).attr("disabled",true);
-$( "#ScaleSizesGalery1" ).css({ 'background': '#e0e0e0' });
-$( "#ScaleSizesGalery2" ).attr("disabled",true);
-$( "#ScaleSizesGalery2" ).css({ 'background': '#e0e0e0' });
-$( "#FullSize" ).attr("disabled",true);
-$( "#FullSize" ).css({ 'background': '#e0e0e0' });
+		$( "#ScaleWidthGalery" ).attr("disabled",true);
+		$( "#ScaleWidthGalery" ).css({ 'background': '#e0e0e0' });
+		$( "#FullSizeImageOutGalleryNewTab" ).attr("disabled",true);
+		$( "#FullSizeImageOutGalleryNewTab" ).css({ 'background': '#e0e0e0' });
+		$( "#ScaleSizesGalery" ).attr("disabled",true);
+		$( "#ScaleSizesGalery" ).css({ 'background': '#e0e0e0' });
+		$( "#ScaleSizesGalery1" ).attr("disabled",true);
+		$( "#ScaleSizesGalery1" ).css({ 'background': '#e0e0e0' });
+		$( "#ScaleSizesGalery2" ).attr("disabled",true);
+		$( "#ScaleSizesGalery2" ).css({ 'background': '#e0e0e0' });
+		$( "#FullSize" ).attr("disabled",true);
+		$( "#FullSize" ).css({ 'background': '#e0e0e0' });
 
+		$("#OriginalSourceLinkInSlider").prop("disabled",false);
+		$( "#OriginalSourceLinkInSlider" ).css({ 'background': '#ffffff' });
+		$("#PreviewInSlider").prop("disabled",false);
+		$( "#PreviewInSlider" ).css({ 'background': '#ffffff' });
 	
 	}
 	
@@ -711,6 +772,11 @@ $( "#ScaleSizesGalery2" ).css({ 'background': '#e0e0e0' });
 $("#FullSize").prop("disabled",true);
 $( "#FullSize" ).css({ 'background': '#e0e0e0' });
 
+$("#OriginalSourceLinkInSlider").prop("disabled",true);
+$( "#OriginalSourceLinkInSlider" ).css({ 'background': '#e0e0e0' });
+$("#PreviewInSlider").prop("disabled",true);
+$( "#PreviewInSlider" ).css({ 'background': '#e0e0e0' });
+
 
 
 }
@@ -754,6 +820,11 @@ $( "#ScaleSizesGalery2" ).attr("disabled",true);
 $( "#ScaleSizesGalery2" ).css({ 'background': '#e0e0e0' });
 $( "#FullSize" ).attr("disabled",true);
 $( "#FullSize" ).css({ 'background': '#e0e0e0' });
+
+        $("#OriginalSourceLinkInSlider").prop("disabled",true);
+        $( "#OriginalSourceLinkInSlider" ).css({ 'background': '#e0e0e0' });
+        $("#PreviewInSlider").prop("disabled",true);
+        $( "#PreviewInSlider" ).css({ 'background': '#e0e0e0' });
 
 	
 	}
@@ -827,6 +898,11 @@ $( "#ScaleSizesGalery2" ).css({ 'background': '#ffffff' });
 $("#FullSize").prop("disabled",false);
 $( "#FullSize" ).css({ 'background': '#ffffff' });
 
+    $("#OriginalSourceLinkInSlider").prop("disabled",true);
+    $( "#OriginalSourceLinkInSlider" ).css({ 'background': '#e0e0e0' });
+    $("#PreviewInSlider").prop("disabled",true);
+    $( "#PreviewInSlider" ).css({ 'background': '#e0e0e0' });
+
 
 
 }
@@ -886,6 +962,11 @@ $("#ShowAlwaysInfoSlider").prop("disabled",true);
 $( "#ShowAlwaysInfoSlider" ).css({ 'background': '#e0e0e0' });
 $("#FullSizeImageOutGalleryNewTab").prop("disabled",true);
 $( "#FullSizeImageOutGalleryNewTab" ).css({ 'background': '#e0e0e0' });
+
+$("#OriginalSourceLinkInSlider").prop("disabled",true);
+$( "#OriginalSourceLinkInSlider" ).css({ 'background': '#e0e0e0' });
+$("#PreviewInSlider").prop("disabled",true);
+$( "#PreviewInSlider" ).css({ 'background': '#e0e0e0' });
 
 
 
@@ -1052,7 +1133,7 @@ $( "#FullSize" ).css({ 'background': '#e0e0e0' });
 
 
 $(function() {
-		$( "#cg_options_sortable" ).sortable({cursor: "move", placeholder: "ui-state-highlight", stop: function( event, ui ) {
+/*		$( "#cg_options_sortable" ).sortable({cursor: "move", placeholder: "ui-state-highlight", stop: function( event, ui ) {
 
 	if(document.readyState === "complete"){
 
@@ -1074,8 +1155,8 @@ $(function() {
 			   
 	   }	
 		
-		});
-$('#cg_options_sortable').css('cursor', 'move');
+		});*/
+//$('#cg_options_sortable').css('cursor', 'move');
 });
 
 
@@ -1239,7 +1320,7 @@ $("#ScaleSizesGalery").click(function(){
 $("#ScaleWidthGalery").click(function(){
 
 	if($("#ScaleWidthGalery").is( ":checked" )){
-	
+	return;
 	$("#ScaleSizesGalery").prop("checked",false);
 	$("#ScaleSizesGalery1").prop("disabled",false);
 	$("#ScaleSizesGalery2").prop("disabled",true);
@@ -1250,6 +1331,10 @@ $("#ScaleWidthGalery").click(function(){
 	}
 	
 	else{
+        $("#ScaleWidthGalery").prop("checked",true);
+
+
+        return;
 
 	$( "#ScaleSizesGalery" ).prop("checked",true);
 	$("#ScaleSizesGalery").prop("disabled",false);

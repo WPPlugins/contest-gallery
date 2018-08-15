@@ -1,7 +1,5 @@
 <?php
-
-//$start1 = microtime(true);
-
+if(!defined('ABSPATH')){exit;}
 /*
 AUFBAU
 
@@ -14,11 +12,12 @@ AUFBAU
 
 
 */
-//echo "test";
 
-	// Tabellennamen ermitteln, GalleryID wurde als Shortcode bereits übermittelt.
-	//global $wpdb; <<< wurde bereits in der frontend-gallery.php bestimmt
-	
+
+
+
+	// Tabellennamen ermitteln, GalleryID wurde als Shortcode bereits ï¿½bermittelt.
+
 		extract( shortcode_atts( array(
 		'id' => ''
 	), $atts ) );
@@ -28,267 +27,63 @@ $galeryID = $atts['id'];
 global $wpdb;
 
 
-	
-	$tablename = $wpdb->prefix . "contest_gal1ery";	
+
+	$tablename = $wpdb->prefix . "contest_gal1ery";
 	$tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 	$tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
 	$tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
 	$tablename_f_output = $wpdb->prefix . "contest_gal1ery_f_output";
+    $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 	$tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 	$tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
 	$tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
 	$table_posts = $wpdb->prefix ."posts";
-	
-	
-	// Wird schon hier bestimmt, damit weniger wenn single image view gewählt ist
-	$AllowGalleryScript = $wpdb->get_var( $wpdb->prepare( 
+    $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+
+
+
+// Wird schon hier bestimmt, damit weniger wenn single image view gewï¿½hlt ist
+/*	$AllowGalleryScript = $wpdb->get_var( $wpdb->prepare(
 	"
 		SELECT AllowGalleryScript
 		FROM $tablenameOptions 
 		WHERE id = %d
-	", 
+	",
 	$galeryID
-	) );
-	
-		// SQL Klassen
-	
-	class sql_selects
-	{
-	
-		public $tablename;
-		public $galeryID;
-		public $order;
-		public $start;
-		public $step;		
-		public $pictureID;		
-		
-		
-		  function __construct($tablename,$galeryID,$order,$start,$step,$pictureID)
-		  {
-			$this->tablename = $tablename;
-			$this->galeryID = $galeryID;
-			$this->order = $order;
-			$this->start = $start;
-			$this->step = $step;
-			$this->pictureID = $pictureID;
-		  }
-		
-		
-		// Klassen – Methode 
-		
-		public function pic_sql()
-		{
-		global $wpdb;
-		$picSQL = $wpdb->get_results( "SELECT * FROM $this->tablename WHERE id='$this->pictureID'" );
-		return $picSQL;
-		}	
-		
-		public function pics_sql_date_order()
-		{
-		global $wpdb;
-		$picsSQL = $wpdb->get_results( "SELECT * FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Active='1' ORDER BY rowid $this->order LIMIT $this->start, $this->step ");
-		return $picsSQL;
-		}
-		
-		public function pics_sql_rating_order()
-		{
-		global $wpdb;
-		$picsSQL = $wpdb->get_results( "SELECT * FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Active='1' ORDER BY CountR $this->order, rowid $this->order LIMIT $this->start, $this->step ");
-		return $picsSQL;
-		}
-
-		public function pics_sql_rating_order_one_star()
-		{
-		global $wpdb;
-		$picsSQL = $wpdb->get_results( "SELECT * FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Active='1' ORDER BY CountS $this->order, rowid $this->order LIMIT $this->start, $this->step ");
-		return $picsSQL;
-		}		
-		
-		public function pics_sql_comment_order()
-		{
-		global $wpdb;
-		$picsSQL = $wpdb->get_results( "SELECT * FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Active='1' ORDER BY CountC $this->order, rowid $this->order LIMIT $this->start, $this->step ");
-		return $picsSQL;
-		}
-
-		
-		public function pics_sql_select_all_acitvated_ids()
-		{
-		global $wpdb;
-		$picsSQL = $wpdb->get_results( "SELECT id FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Active='1' ORDER BY rowid $this->order");
-		return $picsSQL;
-		}
-		
-		public function options_sql()
-		{
-		global $wpdb;
-		$optionsSQL = $wpdb->get_row( "SELECT * FROM $this->tablename WHERE id='$this->galeryID'"); // hier aufgehört. Die Gallery ID wird nicht übertragen, muss her geholt werden aus dem Jquery Post vorher oder aus dem Wordpress-PHP
-		return $optionsSQL;
-		}
-		
-		// Ermittelt ob form output vorhanden ist und wählt diesen aus
-		public function select_f_output()
-		{
-		global $wpdb;
-		$selectFormOutput = $wpdb->get_results( "SELECT * FROM $this->tablename WHERE GalleryID='$this->galeryID' ORDER BY Field_Order ASC");
-		return $selectFormOutput;		
-		}
-		
-		// Ermittelt den Titel eines Form Output Feldes
-		/*public function select_f_output_field_titel()
-		{
-		global $wpdb;
-		$select_f_output_field_titel = $wpdb->get_var( "SELECT Field_Content FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Field_Order = '$this->order'");
-		return $select_f_output_field_titel;		
-		}*/
-		
-		// Ermittelt den Content der eingegebenen Felder
-		public function select_f_field_short()
-		{
-		global $wpdb;
-		//$selectFormOutputFieldShort = $wpdb->get_var( "SELECT Short_Text FROM $this->tablename WHERE pid='$this->pictureID' AND f_input_id = '$this->order'");
-		
-		$selectFormOutputFieldShort = $wpdb->get_var( $wpdb->prepare( 
-			"
-				SELECT Short_Text 
-				FROM $this->tablename 
-				WHERE pid = %d AND f_input_id = %d
-			", 
-			$this->pictureID,$this->order
-		) );
-		
-		return $selectFormOutputFieldShort;		
-		}
-		
-		
-		// Ermittelt den Content der eingegebenen Felder
-		public function select_f_field_long()
-		{
-		global $wpdb;
-		//$selectFormOutputFieldLong = $wpdb->get_var( "SELECT Long_Text FROM $this->tablename WHERE pid='$this->pictureID' AND f_input_id = '$this->order'" );
-		
-		$selectFormOutputFieldLong = $wpdb->get_var( $wpdb->prepare( 
-			"
-				SELECT Long_Text 
-				FROM $this->tablename 
-				WHERE pid = %d AND f_input_id = %d
-			", 
-			$this->pictureID,$this->order
-		) );
-		
-		return $selectFormOutputFieldLong;		
-		}
-		
-		
-		public function pic_names_sql()
-		{
-		global $wpdb;
-		$selectPicNames = $wpdb->get_results($wpdb->prepare("SELECT NamePic, ImgType, rowid FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Active='1' ORDER BY rowid $this->order LIMIT $this->start, $this->step ",$str));
-		}
-		
-		/*public function rowsAnzahlB()
-		{
-		global $wpdb;
-		$rowsAnzahlB = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Active='1' AND AnzahlB>'0'");
-		
-		}*/
-		
-		public function count_pics()
-		{
-		global $wpdb;
-		//$count_pics = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $this->tablename WHERE GalleryID='$this->galeryID' AND Active='1' ");
-		
-		$count_pics = $wpdb->get_var( $wpdb->prepare( 
-			"
-				SELECT COUNT(*) AS NumberOfRows 
-				FROM $this->tablename 
-				WHERE GalleryID = %d AND Active = %d
-			", 
-			$this->galeryID,1
-		) );
-		
-		return $count_pics;
-		}
-		
-		public function select_comments()
-		{
-		global $wpdb;
-		$select_comments = $wpdb->get_results( "SELECT * FROM $this->tablename WHERE pid='$this->pictureID' ORDER BY Timestamp DESC" );
-		return $select_comments;
-		}
-		
-		// Ermittelt wie viele aktive Bilder in der Galerie noch vor dem aktuellen Bild sind
-		public function pics_before_start()
-		{
-		global $wpdb;
-		//$picsBeforeStart = $wpdb->get_var( "SELECT COUNT(1) FROM $this->tablename WHERE rowid='$this->pictureID' AND Active=1");
-		$picsBeforeStart = $wpdb->get_var( $wpdb->prepare( 
-			"
-				SELECT COUNT(1)
-				FROM $this->tablename 
-				WHERE rowid = %d AND Active = %d
-			", 
-			$this->pictureID,1
-		) );
-		return $picsBeforeStart;
-		
-		//$GLOBALS['picsBeforeStart'] = $picsBeforeStart;
-		//return $GLOBALS['picsBeforeStart'];
-		}
-		
-	
-	}
-	
-	// SQL KLassen --------------------------------- END
-	
-	
-	// ------------------------------------------- KOMMENTAR BEREICH -------------------------------------------------------
-
-/*
-
-// Auswertung und Einfügen des Kommentares
-
-		if(@$_POST['SendComment']){
-
-		require_once("set-comment.php");
-
-		} 
-
-// Auswertung und Einfügen des Kommentares ---- ENDE
+	) );*/
 
 
-// Dank für erfolgreiche Kommentarübermittlung
-
-		if(@$_GET['SendComment']){
-
-		require_once("set-comment.php");
-
-		} 
-
-// Dank für erfolgreiche Kommentarübermittlung ---- ENDE */
-
-
-// ------------------------------------------- KOMMENTAR BEREICH ------------------------------------------------------- ENDE
 
 
 		// ------------ Ermitteln der Options-Daten (Show-Image und Show-Gallery)
+
+        $optionsSQL = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id='$galeryID'");
+        $idDoesNotExists = 0;
+        if(empty($optionsSQL)){
+            $idDoesNotExists = 1;
+            echo "Please check your shortcode. The id does not exists.<br>";
+            return false;
+        }
 		
 		
-		//Prüfen ob bei Klick auf images weitergelitet werden soll
+		//Prï¿½fen ob bei Klick auf images weitergelitet werden soll
 		@$Use_as_URL = $wpdb->get_var( "SELECT Use_as_URL FROM $tablename_f_input WHERE GalleryID='$galeryID' AND Use_as_URL='1'");
 		
-		//Prüfung ob es ein input Feld gibt welches als url bestimmt wurde
+		//Prï¿½fung ob es ein input Feld gibt welches als url bestimmt wurde
 		if(@$Use_as_URL==true){@$cg_Use_as_URL=1;}
 		else{@$cg_Use_as_URL=0;}
 		
-		@$getSQL = new sql_selects($tablenameOptions,$galeryID,$order,$start,$step,$pictureID);
+		//@$getSQL = new sql_selects($tablenameOptions,$galeryID,$order,$start,$step,$pictureID);
 		
-		$optionsSQL = $getSQL->options_sql();
-		
-	
-		//print_r($optionsSQL);
-		
-		$RowLook = $optionsSQL->RowLook; // Bilder in einer Reiehe nacheinander anzeigen oder nicht 
+	//	$optionsSQL = $getSQL->options_sql();
+
+        $proOptions = $wpdb->get_row( "SELECT ShowOther, Manipulate, CatWidget FROM $tablename_pro_options WHERE GalleryID = '$galeryID'" );
+        $Manipulate = $proOptions->Manipulate;
+        $ShowOther = $proOptions->ShowOther;
+        $CatWidget = $proOptions->CatWidget;
+
+
+        $RowLook = $optionsSQL->RowLook; // Bilder in einer Reiehe nacheinander anzeigen oder nicht
 		$LastRow = $optionsSQL->LastRow; // Wenn $RowLook an dann wie viele Bilder sollen in letzter Spalte gezeigt werden
 		$PicsPerSite = $optionsSQL->PicsPerSite; // Wie viele Bilder sollen insgesamt  gezeigt werden --- UPDATE: Wird bereits weiter oben oder bei get-data-1.php ermittelt
 		$PicsInRow = $optionsSQL->PicsInRow; // Wie viele Bilder in einer Reiehe sollen gezeigt werden 
@@ -314,7 +109,7 @@ global $wpdb;
 		$RowLook = $optionsSQL->RowLook;
 		$HeightLook = $optionsSQL->HeightLook;
 		$WidthThumb = $optionsSQL->WidthThumb; // Breite der ThumbBilder (Normale Ansicht mit Bewertung etc.) 
-		$HeightThumb = $optionsSQL->HeightThumb;  // Höhe der ThumbBilder (Normale Ansicht mit Bewertung etc.)
+		$HeightThumb = $optionsSQL->HeightThumb;  // Hï¿½he der ThumbBilder (Normale Ansicht mit Bewertung etc.)
 		$LastRow = $optionsSQL->LastRow;
 		$FullSize = $optionsSQL->FullSize;
 		$IpBlock = $optionsSQL->IpBlock;
@@ -328,12 +123,15 @@ global $wpdb;
 		$ForwardFrom = $optionsSQL->ForwardFrom;
 		$ForwardType = $optionsSQL->ForwardType;
 		$RatingOutGallery = $optionsSQL->RatingOutGallery;
-		
+		$cgVersion = $optionsSQL->Version;
 		
 		//echo $ForwardFrom;
 		
-		// Notwendig um später die star Icons anzuzeigen
+		// Notwendig um spï¿½ter die star Icons anzuzeigen
 		$iconsURL = content_url().'/plugins/contest-gallery/css';
+
+        $starOn = $iconsURL.'/star_48_reduced.png';
+        $starOff = $iconsURL.'/star_off_48_reduced.png';
 
 		if(@$CheckLogin==1 and ($AllowRating==1 or $AllowRating==2)){
 			if(is_user_logged_in()){@$UserLoginCheck = 1;} // Allow only registered users to vote (Wordpress profile) wird dadurch aktiviert			
@@ -343,7 +141,7 @@ global $wpdb;
 		
 		//echo $AllowGalleryScript;
 		
-		// Einmaliger Wert, ähnlich dem Session Wert. Ähnlich wie User-Id. Wird von Seite zur Seite bei Wordpress weitergegeben.
+		// Einmaliger Wert, ï¿½hnlich dem Session Wert. ï¿½hnlich wie User-Id. Wird von Seite zur Seite bei Wordpress weitergegeben.
 		if($AllowComments==1){$check = wp_create_nonce("check");}
 
 	
@@ -370,17 +168,17 @@ global $wpdb;
 		$WidthThumbWithoutPx = $optionsSQL->WidthThumb; // Breite der ThumbBilder (Normale Ansicht mit Bewertung etc.)
 		$HeightThumbWithoutPx = $optionsSQL->HeightThumb;
 		
-		$WidthThumbPx = $WidthThumb.'px';// Breite Thumb mit px für Heredoc
-		$HeightThumbPx = $HeightThumb.'px';// Höhe Thumb mit px für Heredoc
-		$DistancePicsPx = $DistancePics.'px'; // Abstand der Thumbs Breite mit px für Heredoc
-		$DistancePicsOriginalPx = $DistancePicsOriginal.'px'; // Abstand der Thumbs Breite mit px für Heredoc
+		$WidthThumbPx = $WidthThumb.'px';// Breite Thumb mit px fï¿½r Heredoc
+		$HeightThumbPx = $HeightThumb.'px';// Hï¿½he Thumb mit px fï¿½r Heredoc
+		$DistancePicsPx = $DistancePics.'px'; // Abstand der Thumbs Breite mit px fï¿½r Heredoc
+		$DistancePicsOriginalPx = $DistancePicsOriginal.'px'; // Abstand der Thumbs Breite mit px fï¿½r Heredoc
 		$DistancePicsVtopBlock = $DistancePicsV+12;
 		$DistancePicsVtopBlock = $DistancePicsVtopBlock."px";
-		$DistancePicsV = $DistancePicsV.'px'; // Abstand der Thumbs Höhe mit px für Heredoc
+		$DistancePicsV = $DistancePicsV.'px'; // Abstand der Thumbs Hï¿½he mit px fï¿½r Heredoc
 		
 		//echo "<br>IpBlock: $IpBlock <br>";
 		
-		//Für Facebook Iframe
+		//Fï¿½r Facebook Iframe
 		$urlSource = site_url();
 
 
@@ -404,8 +202,13 @@ global $wpdb;
 	
 	if (!@$_GET['picture_id']  OR $AllowGalleryScript == 1) {
 
-	
-	// Reihenfolge des Galerien wird ermittelt
+
+    $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$galeryID' ORDER BY Field_Order" );
+
+
+
+
+        // Reihenfolge des Galerien wird ermittelt
 	$selectGalleryLookOrder = $wpdb->get_results( "SELECT ThumbLookOrder, HeightLookOrder, RowLookOrder  FROM $tablenameOptions WHERE id = '$galeryID'" );
 		
 	// Reihenfolge der Gallerien wird ermittelt
@@ -424,21 +227,25 @@ global $wpdb;
 	//$arrowPngRight = content_url().'/plugins/contest-gallery/css/arrow_right.png';
 	$arrowPngRight = plugins_url( 'css/arrow_right.png', __FILE__ );
 
-		//$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.jpg';
-		$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.jpg', __FILE__ );
-		//$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.jpg';
-		$selected_look_height = plugins_url( '/../css/height-cg-view-off.jpg', __FILE__ );
-		//$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.jpg';
-		$selected_look_row = plugins_url( '/../css/row-cg-view-off.jpg', __FILE__ );
+	    $cssFolderUrl = plugins_url( '/../css/', __FILE__ );
+
+	    //echo $cssFolderUrl;
+
+		//$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.png';
+		$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.png', __FILE__ );
+		//$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.png';
+		$selected_look_height = plugins_url( '/../css/height-cg-view-off.png', __FILE__ );
+		//$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.png';
+		$selected_look_row = plugins_url( '/../css/row-cg-view-off.png', __FILE__ );
 	
 		foreach($orderGalleries as $key => $value){
 		
-			//if($value=='ThumbLookOrder' AND $ThumbLook==1){$configuredLook = 'thumb'; $getLook = 1; $selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-on.jpg'; break;}
-			if($value=='ThumbLookOrder' AND $ThumbLook==1){$configuredLook = 'thumb'; $getLook = 1; $selected_look_thumb = plugins_url( '/../css/thumb-cg-view-on.jpg', __FILE__ ); break;}
-			//if($value=='HeightLookOrder' AND $HeightLook==1){$configuredLook = 'height'; $getLook = 2; $selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-on.jpg'; break;}
-			if($value=='HeightLookOrder' AND $HeightLook==1){$configuredLook = 'height'; $getLook = 2; $selected_look_height = plugins_url( '/../css/height-cg-view-on.jpg', __FILE__ ); break;}
-			//if($value=='RowLookOrder'  AND $RowLook==1){$configuredLook = 'row'; $getLook = 3; $selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-on.jpg'; break;}
-			if($value=='RowLookOrder'  AND $RowLook==1){$configuredLook = 'row'; $getLook = 3; $selected_look_row = plugins_url( '/../css/row-cg-view-on.jpg', __FILE__ ); break;}
+			//if($value=='ThumbLookOrder' AND $ThumbLook==1){$configuredLook = 'thumb'; $getLook = 1; $selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-on.png'; break;}
+			if($value=='ThumbLookOrder' AND $ThumbLook==1){$configuredLook = 'thumb'; $getLook = 1; $selected_look_thumb = plugins_url( '/../css/thumb-cg-view-on.png', __FILE__ ); break;}
+			//if($value=='HeightLookOrder' AND $HeightLook==1){$configuredLook = 'height'; $getLook = 2; $selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-on.png'; break;}
+			if($value=='HeightLookOrder' AND $HeightLook==1){$configuredLook = 'height'; $getLook = 2; $selected_look_height = plugins_url( '/../css/height-cg-view-on.png', __FILE__ ); break;}
+			//if($value=='RowLookOrder'  AND $RowLook==1){$configuredLook = 'row'; $getLook = 3; $selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-on.png'; break;}
+			if($value=='RowLookOrder'  AND $RowLook==1){$configuredLook = 'row'; $getLook = 3; $selected_look_row = plugins_url( '/../css/row-cg-view-on.png', __FILE__ ); break;}
 		
 		
 		}
@@ -447,36 +254,35 @@ global $wpdb;
 		//1. Look:
 		if((@$_GET['1']==1 AND $ThumbLook==1) or (@$_GET['1']==2  AND $HeightLook==1) or (@$_GET['1']==3  AND $RowLook==1)){
 			if(@$_GET['1']==1){$look = 'thumb'; $getLook = 1;
-			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-on.jpg';
-			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-on.jpg', __FILE__ );
-			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.jpg';
-			$selected_look_height = plugins_url( '/../css/height-cg-view-off.jpg', __FILE__ );
-			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.jpg';
-			$selected_look_row = plugins_url( '/../css/row-cg-view-off.jpg', __FILE__ );
+			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-on.png';
+			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-on.png', __FILE__ );
+			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.png';
+			$selected_look_height = plugins_url( '/../css/height-cg-view-off.png', __FILE__ );
+			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.png';
+			$selected_look_row = plugins_url( '/../css/row-cg-view-off.png', __FILE__ );
 			}
 			if(@$_GET['1']==2){$look = 'height'; $getLook = 2; 
-			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.jpg';
-			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.jpg', __FILE__ );
-			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-on.jpg';
-			$selected_look_height = plugins_url( '/../css/height-cg-view-on.jpg', __FILE__ );
-			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.jpg';
-			$selected_look_row = plugins_url( '/../css/row-cg-view-off.jpg', __FILE__ );
+			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.png';
+			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.png', __FILE__ );
+			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-on.png';
+			$selected_look_height = plugins_url( '/../css/height-cg-view-on.png', __FILE__ );
+			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.png';
+			$selected_look_row = plugins_url( '/../css/row-cg-view-off.png', __FILE__ );
 			}
 			if(@$_GET['1']==3){$look = 'row'; $getLook = 3; 
-			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.jpg';
-			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.jpg', __FILE__ );
-			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.jpg';
-			$selected_look_height = plugins_url( '/../css/height-cg-view-off.jpg', __FILE__ );
-			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-on.jpg';
-			$selected_look_row = plugins_url( '/../css/row-cg-view-on.jpg', __FILE__ );
+			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.png';
+			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.png', __FILE__ );
+			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.png';
+			$selected_look_height = plugins_url( '/../css/height-cg-view-off.png', __FILE__ );
+			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-on.png';
+			$selected_look_row = plugins_url( '/../css/row-cg-view-on.png', __FILE__ );
 			}
 		}
 		else{$look = $configuredLook; } // GetLook wurde oben ermittelt
-		 	//echo "<br>look: $look<br>";
+
 		
-						// 2. Order (wird bei formularen übergeben und bei bild auswahl) (1=date-desc, 2=date-asc, 3=rating-desc, 4=rating-asc, 5=comment-desc, 6=comment-asc)
-			//$sendOrder = (@$_GET['1']) ? @$_GET['1'] : "date-desc";		
-			
+						// 2. Order (wird bei formularen ï¿½bergeben und bei bild auswahl) (1=date-desc, 2=date-asc, 3=rating-desc, 4=rating-asc, 5=comment-desc, 6=comment-asc)
+
 			
 		if($AllowSort==1 AND (@$_GET['2']==1 or @$_GET['2']==2 or @$_GET['2']==3 or @$_GET['2']==4 or @$_GET['2']==5 or @$_GET['2']==6 or @$_GET['2']==7)){	
 			if(@$_GET['2']=='1'){ $order='date-desc';  $getOrder = 1; }
@@ -487,7 +293,7 @@ global $wpdb;
 			else if(@$_GET['2']=='6'){$order='rating-asc';  $getOrder = 6;}
 			else if(@$_GET['2']=='7'){$order='random-sort';  $getOrder = 7;}
 		}
-		else{			
+		else{
 			if($RandomSort == 1){
 				 $order = 'random-sort';
 				 $getOrder=7;
@@ -501,10 +307,7 @@ global $wpdb;
 	
 	
 	// Ermittelt die gesendeten Daten
-		//$look = (@$_GET['1']) ? @$_POST['look'] : $configuredLook;
-		//$order = (@$_GET['2']) ? @$_POST['order'] : 'date-desc';
-		
-		//$checkPicsPerSite = @$_GET['4']-@$_GET['3'];
+
 		
 		// Sollte irgendwie der Wert Null gespeichert worden sein. Wird der Wert auf 10 gesetzt und in die Datenbank gespeichert!
 		if($PicsPerSite == 0){
@@ -546,16 +349,7 @@ global $wpdb;
 		}
 		
 		
-		
-	//echo "<br>start: $start<br>";
-	//echo "<br>step: $step<br>";
-	// echo "<br>order: $order<br>";
-	// echo "<br>look: $look<br>";
-	// echo "<br>start: $start<br>";
-	// echo "<br>step: $step<br>";
-	// echo "<br>getLook: $getLook<br>";
 
-	
 	
 		// Es wird ermittelt wie viele Bilder auf einmal auf einer Seite dargestellt werden
 		$count_pics = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ");
@@ -565,50 +359,26 @@ global $wpdb;
 			
 	
 
-// generate SiteURL
-
 		$permalinkURL = get_permalink();
 		
-	// 	echo "<br>$permalinkURL<br>";
-		
+
 		$checkPermalinkURL = explode('?',$permalinkURL);
 		
-		//$siteURL = ($checkPermalinkURL) ?  : "?";
-		
-	// 	echo "<br>checkPermalinkURL:".$checkPermalinkURL[0]; 
-	
-	// <input type="hidden" name="page_id" value="<?php echo "204"; 
-		
+
 		if(@$checkPermalinkURL[1]){
 			$siteURL = $checkPermalinkURL[0]."?".$checkPermalinkURL[1];
 			
-			// echo "<br>";
-			// echo $checkPermalinkURL[1];
-			// echo "<br>";
-			
+
 			$pageIDname = explode('=',$checkPermalinkURL[1]);
 			
-			// echo "<br>";
-		// 	echo $pageIDname[0];
-		// 	echo "<br>";
-			
-			
+
 			$pageIDvalue = explode('&',$pageIDname[1]);
-			
-			
-		// 	echo "<br>";
-		// 	echo $pageIDvalue[0];
-		// 	echo "<br>";
-			
-			
-			
-			
-			//$siteURLsort = $checkPermalinkURL[0]."?".$checkPermalinkURL[1];			
+
+
 			$siteURLsort = $checkPermalinkURL[0];			
 			}
 		else{@$siteURL = @$permalinkURL."?";@$siteURLsort = @$permalinkURL;}
 
-	//echo "<br>siteURL: $permalinkURL"; 
 // generate SiteURL --- ENDE
 
 
@@ -616,7 +386,7 @@ global $wpdb;
 		
 		// 2. Reihenfolge
 		
-		// wird bei formularen übergeben und bei bild auswahl
+		// wird bei formularen ï¿½bergeben und bei bild auswahl
 		$sendOrder = $order;
 		
 		$selected_date_desc = '';
@@ -627,11 +397,7 @@ global $wpdb;
 		$selected_rating_asc = '';
 		$selected_random_sort = '';
 		
-		//echo "<br>look: $look<br>";
-		//echo "<br>order: $order<br>";
-		//echo "<br>start: $start<br>";
-		//echo "<br>step: $step<br>";
-		
+
 
 			if($order=='date-desc' ){$order='desc'; $getOrder=1; $sendOrder='date-desc'; $selected_date_desc = 'selected';}
 			else if($order=='date-asc' ){$order='asc'; $getOrder=2; $sendOrder='date-asc'; $selected_date_asc = 'selected';}
@@ -641,27 +407,9 @@ global $wpdb;
 			else if($order=='rating-desc' ){$order='desc';$getOrder=5; $sendOrder='rating-desc'; $selected_rating_desc = 'selected';}
 			else if($order=='random-sort' ){$order='desc';$getOrder=7; $sendOrder='random-sort'; $selected_random_sort = 'selected';}
 		
-		
-		
 
 		
 
-	// 1. Order (wird bei formularen übergeben und bei bild auswahl) (1=date-desc, 2=date-asc, 3=rating-desc, 4=rating-asc, 5=comment-desc, 6=comment-asc)
-	//$sendOrder = (@$_GET['1']) ? @$_GET['1'] : "date-desc";
-	/*
-	echo $order;
-	
-	
-		if($order[3]=='date-desc'){}
-		else if($dataArray[3]=='date-asc'){}
-		else if($dataArray[3]=='comment-desc'){ }
-		else if($dataArray[3]=='comment-asc'){}
-		else if($dataArray[3]=='rating-desc'){}
-		else if($dataArray[3]=='rating-asc'){}
-		else{$getOrder = 1;}*/
-		
-			//echo "<br>getOrder: $getOrder<br>";
-	
 	//2. Start:
 	
 	$getStart = $start;
@@ -669,16 +417,12 @@ global $wpdb;
 	// 3. Step
 	$getStep = $step;
 	
-	//4. Look (Thumb=1, Height=2, Row=3)
-		/*if($look=='thumb'){$getLook = 1;}
-		if($look=='height'){$getLook = 2;}
-		if($look=='row'){$getLook = 3;}
-		else{$getLook = 1;}*/
+
 		
 	//5.Count >>> siehe Gallerieverarbeitung
 
 	
-	// Prüfen ob Form Feld geladen werden soll und prüfen Visual Options
+	// Prï¿½fen ob Form Feld geladen werden soll und prï¿½fen Visual Options
 	
 	
 	
@@ -700,23 +444,16 @@ global $wpdb;
 	if($AllowGalleryScript==1){
 		
 		
-		// Prüfung ob bestimmte Felder im Slider zu sehen sein sollten. Erstmal prüfen ob AllowGalleryScript (Slider) aktiviert ist.
-				@$selectFormInput = $wpdb->get_results( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND Show_Slider = '1' ");
+		// Prï¿½fung ob bestimmte Felder im Slider zu sehen sein sollten. Erstmal prï¿½fen ob AllowGalleryScript (Slider) aktiviert ist.
+				$selectFormInput = $wpdb->get_results( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND Show_Slider = '1' ");
 	
-//		print_r($selectFormInput);	
-		//@$ShowSliderInputID = array();
-//		echo "<br>";
-	//	$ShowSliderInputID[] = 0;
-	
-		if(@$selectFormInput){
+
+		if(!empty($selectFormInput)){
 	
 				$f_input_id_collection = "";
 				
 					foreach (@$selectFormInput as $value) {
-				
-				//$ShowSlider = 	$value->Show_Slider;
-				//@$ShowSliderInputID[] = $value->id;
-				
+
 					$f_input_id	= $value->id;
 					
 					$f_input_id_collection .= "id = $f_input_id or ";	
@@ -724,13 +461,9 @@ global $wpdb;
 					}
 				//	print_r($f_input_id_collection);
 					@$f_input_id_collection = substr($f_input_id_collection,0,-4);
-					
-				//	echo $f_input_id_collection;
-				//	echo "<br>";
-				//	echo "1";
 
 				
-						$selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND ($f_input_id_collection) AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f') ORDER BY Field_Order ASC" );
+						$selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND ($f_input_id_collection) AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='selectc-f' OR Field_Type ='url-f') ORDER BY Field_Order ASC" );
 
 						$selectContentFieldArray = array();
 						
@@ -744,7 +477,7 @@ global $wpdb;
 							// 4. Feld Content
 
 							$selectFieldType = 	$value->Field_Type;
-							$id = $value->id;// primäre unique id der form wird auch gespeichert und später in entries inserted zur erkennung des verwendeten formular feldes
+							$id = $value->id;// primï¿½re unique id der form wird auch gespeichert und spï¿½ter in entries inserted zur erkennung des verwendeten formular feldes
 							$fieldOrder = $value->Field_Order;// Die originale Field order in f_input Tabelle. Zwecks Vereinheitlichung.
 							$selectContentFieldArray[] = $selectFieldType;
 							$selectContentFieldArray[] = $id;
@@ -757,15 +490,7 @@ global $wpdb;
 		}				
 	
 	}
-	//print_r($selectContentFieldArray);
-			// NEU! Auswahl des Contents falls Gallerie Slider an ist und Eintragungen vorgenommen wurden --- ENDE
-	
 
-
-	//echo "Visual Options <br>";
-		//print_r($visualOptionsSQL);
-			
-				
 		// Ermitteln visual Options
 		
 				
@@ -791,7 +516,9 @@ global $wpdb;
 		$ActivateGalleryBackgroundColor = $visualOptionsSQL->ActivateGalleryBackgroundColor;
 		$GalleryBackgroundColor = $visualOptionsSQL->GalleryBackgroundColor;
 		$GalleryBackgroundOpacity = $visualOptionsSQL->GalleryBackgroundOpacity;
-		
+        $OriginalSourceLinkInSlider = $visualOptionsSQL->OriginalSourceLinkInSlider;
+        $PreviewInSlider = $visualOptionsSQL->PreviewInSlider;
+
 				
 		// Ermitteln visual Options --- ENDE
 	
@@ -800,12 +527,22 @@ global $wpdb;
 	$cg_slider_button = plugins_url( '/../css/close_button.png', __FILE__ );
 	
 	
-	//Pfeile für Slider URLs
+	//Pfeile fï¿½r Slider URLs
 	
 	$cg_slider_arrow_left = plugins_url( '/../css/cg_slider_arrow_left_mobile.png', __FILE__ );
 	$cg_slider_arrow_right = plugins_url( '/../css/cg_slider_arrow_right_mobile.png', __FILE__ );
-	
-	//Star on star off für Slider
+    $cg_slider_arrow_left_next_page = plugins_url( '/../css/next_page_arrows_left.png', __FILE__ );
+	$cg_slider_arrow_right_next_page = plugins_url( '/../css/next_page_arrows_right.png', __FILE__ );
+	$cg_slider_arrow_fade_in_user_input = plugins_url( '/../css/arrow_fade_in_user_input.png', __FILE__ );
+	$cg_slider_arrow_fade_out_user_input = plugins_url( '/../css/arrow_fade_out_user_input.png', __FILE__ );
+	$cg_slider_arrow_fade_out_user_input = plugins_url( '/../css/arrow_fade_out_user_input.png', __FILE__ );
+	$cg_slider_full_size_view_icon = plugins_url( '/../css/slider_full_size_view_icon.png', __FILE__ );
+	$cg_slider_exit_full_size_view_icon = plugins_url( '/../css/slider_exit_full_size_view_icon.png', __FILE__ );
+	$cg_slider_download_full_size_icon = plugins_url( '/../css/slider_download_full_size_icon.png', __FILE__ );
+    $cg_slider_full_screen_icon = plugins_url( '/../css/cg_slider_full_screen_icon.png', __FILE__ );
+    $cg_slider_exit_full_screen_icon = plugins_url( '/../css/cg_slider_exit_full_screen_icon.png', __FILE__ );
+
+	//Star on star off fï¿½r Slider
 	
 	$cg_star_on_slider = plugins_url( '/../css/star_48.png', __FILE__ );
 	$cg_star_off_slider = plugins_url( '/../css/star_off_48.png', __FILE__ );
@@ -816,15 +553,9 @@ global $wpdb;
 	
 	// Auswahl aller aktviierten IDs
 	
-		@$getSQL = new sql_selects($tablename,$galeryID,$order,$start,$step,$pictureID);
+		$pics_sql_select_all_acitvated_ids = $wpdb->get_results( "SELECT id, Category FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY rowid DESC");
 		
-		$pics_sql_select_all_acitvated_ids = $getSQL->pics_sql_select_all_acitvated_ids();
-		
-		//print_r($pics_sql_select_all_acitvated_ids);
-		
-		
-	
-	
+
 	// Auswahl aller aktviierten IDs --- ENDE
 	
 
@@ -844,8 +575,18 @@ global $wpdb;
 	
 	else if (@$_GET['picture_id'] AND  $AllowGalleryScript != 1) {
 
-	
-	// Sammeln von Daten von Get zur Weitergabe
+        $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$galeryID' ORDER BY Field_Order" );
+        $categoriesCheck = 0;
+
+        foreach($categories as $category){
+            if($category->Active==1 && $CatWidget==1){
+                $categoriesCheck = 1;
+            }
+        }
+
+      //  var_dump($categoriesCheck);die;
+
+        // Sammeln von Daten von Get zur Weitergabe
 
 			
 		//1. Look:
@@ -857,7 +598,7 @@ global $wpdb;
 		}
 		else{$look = 'thumb'; $getLook = 1;}
 		
-						// 2. Order (wird bei formularen übergeben und bei bild auswahl) (1=date-desc, 2=date-asc, 3=rating-desc, 4=rating-asc, 5=comment-desc, 6=comment-asc)
+						// 2. Order (wird bei formularen ï¿½bergeben und bei bild auswahl) (1=date-desc, 2=date-asc, 3=rating-desc, 4=rating-asc, 5=comment-desc, 6=comment-asc)
 			//$sendOrder = (@$_GET['1']) ? @$_GET['1'] : "date-desc";	
 
 		// 	echo @$_GET['2'];
@@ -926,23 +667,33 @@ global $wpdb;
 	
 	$sendPictureID = @$_GET['picture_id'];
 	
-	// ID entschlüsseln
+	// ID entschlï¿½sseln
 	$pictureID = (@$_GET['picture_id']-100000)/2-8;
 
 		
 // Wenn Form Output definiert ist, dann wird die Reihenfolge der Text-Bild-Anordnung ermittelt
 
-		$getSQL = new sql_selects($tablename_f_output,$galeryID,$order,$start,$step,$pictureID);
-		$selectFormOutput = $getSQL->select_f_output();
+		//$getSQL = new sql_selects($tablename_f_output,$galeryID,$order,$start,$step,$pictureID);
+		//$selectFormOutput = $getSQL->select_f_output();
 		
+		$selectFormOutput = $wpdb->get_results( "SELECT * FROM $tablename_f_output WHERE GalleryID='$galeryID' ORDER BY Field_Order ASC");
 		$countSelectFormOutput = count($selectFormOutput);		
 
 
 // Wenn Form Output definiert ist, dann wird die Reihenfolge der Text-Bild-Anordnung ermittelt --- ENDE	
 	
 	// Ermittelt wie viele aktive Bilder in der Galerie noch vor dem aktuellen Bild sind
-		$getSQL = new sql_selects($tablename,$galeryID,$order,$start,$step,$pictureID);
-		$picsBeforeStart = $getSQL->pics_before_start();
+		//$getSQL = new sql_selects($tablename,$galeryID,$order,$start,$step,$pictureID);
+		//$picsBeforeStart = $getSQL->pics_before_start();
+		
+		$picsBeforeStart = $wpdb->get_var( $wpdb->prepare( 
+			"
+				SELECT COUNT(1)
+				FROM $tablename 
+				WHERE rowid = %d AND Active = %d
+			", 
+			$pictureID,1
+		) );
 
 		if ($picsBeforeStart < $PicsPerSite) {$start=0;}
 		else{$start=floor($picsBeforeStart/$PicsPerSite*$PicsPerSite);}	
@@ -955,69 +706,21 @@ global $wpdb;
 		
 		
 		// check IP if hide images before rated look
-		
-		@$userIP = $_SERVER['REMOTE_ADDR'];
-		
-		/*
-		if(@$IPcheck == 1){		
-	
 
-			if($AllowRating==1){		
-			
-					@$selectRatedImages = $wpdb->get_results( "SELECT pid FROM $tablenameIP WHERE IP = '".@$userIP."' AND Rating>='1' AND GalleryID='$galeryID'" );
-					
-				//	echo $userIP;
-						
-					//print_r($selectRatedImages);
-					
-						@$simpleRatedImagesArray = array();
-						
-						$simpleRatedImagesArray[] = 0;
-						
-							foreach(@$selectRatedImages as $key => $value1){
-										
-									foreach(@$value1 as $key => $value2){
+			if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+				$userIP = $_SERVER['HTTP_CLIENT_IP'];
 
-									@$simpleRatedImagesArray[]=$value2;
 
-									}
-							
-							}
-					
-			}
-			
-			if($AllowRating==2){
-				
-					@$selectRatedImagesOneStar = $wpdb->get_results( "SELECT pid FROM $tablenameIP WHERE IP = '".@$userIP."' AND RatingS>='1' AND GalleryID='$galeryID'" );
-					
-					@$selectRatedImagesOneStarArray = array();
-					
-					$selectRatedImagesOneStarArray[] = 0;
-					
-						foreach(@$selectRatedImagesOneStar as $key => $value3){
-									
-								foreach(@$value3 as $key => $value4){
+            } else if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+				$userIP = $_SERVER['HTTP_X_FORWARDED_FOR'];
 
-								@$selectRatedImagesOneStarArray[]=$value4;
+            }
+			else{
+				$userIP = $_SERVER['REMOTE_ADDR'];
 
-								}
-						
-						}						
-						
-					
-			}
-			
-		
-		}*/
-		
+            }
 
-		
-		
-		
-	
-		//print_r($simpleRatedImagesArray);
 
-			
 		// check IP if hide images before rated look --- END
 		
 		
@@ -1045,7 +748,7 @@ ksort($orderGalleries);
 		
 		if (!@$_GET['picture_id'] OR  $AllowGalleryScript == 1) {
 		
-			@$getSQL = new sql_selects($tablename,$galeryID,$order,$start,$step,$pictureID);
+			//@$getSQL = new sql_selects($tablename,$galeryID,$order,$start,$step,$pictureID);
 			
 			if($RandomSort == 1 && $sendOrder =='random-sort'){
 				
@@ -1054,42 +757,59 @@ ksort($orderGalleries);
 			}
 			
 			else if($sendOrder =='date-desc' or $sendOrder=='date-asc' or $sendOrder=='desc'){
-			
-				//$picsSQL = $getSQL->pics_sql_date_order();
-				$picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY rowid $order LIMIT $start, $step ");
-			
+
+                include(plugin_dir_path(__FILE__)."data/pics-select-prev.php");
+
+                $picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY rowid $order LIMIT $start, $step ");
+
+                include(plugin_dir_path(__FILE__)."data/pics-select-then.php");
+
+
 			}
 			
 			else if($sendOrder=='rating-desc' or $sendOrder=='rating-asc'){
 					
 					if($AllowRating==1){
-						$picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountR $order, rowid $order LIMIT $start, $step ");
-					//$picsSQL = $getSQL->pics_sql_rating_order();
-					}
+
+                        include(plugin_dir_path(__FILE__)."data/pics-select-prev.php");
+
+                        $picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountR $order, rowid $order LIMIT $start, $step ");
+                        include(plugin_dir_path(__FILE__)."data/pics-select-then.php");
+
+                    }
 					if($AllowRating==2){
-						$picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountS $order, rowid $order LIMIT $start, $step ");
-					//$picsSQL = $getSQL->pics_sql_rating_order_one_star();
-					}					
+
+                        include(plugin_dir_path(__FILE__)."data/pics-select-prev.php");
+
+                        $picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY (CountS+addCountS) $order, rowid $order LIMIT $start, $step ");
+                        include(plugin_dir_path(__FILE__)."data/pics-select-then.php");
+
+                    }
 			
 			}
 
 			else if($sendOrder=='comment-desc' or $sendOrder=='comment-asc'){
-				$picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountC $order, rowid $order LIMIT $start, $step ");
-		//	$picsSQL = $getSQL->pics_sql_comment_order();			
-			}	
+
+                include(plugin_dir_path(__FILE__)."data/pics-select-prev.php");
+
+                $picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountC $order, rowid $order LIMIT $start, $step ");
+                include(plugin_dir_path(__FILE__)."data/pics-select-then.php");
+
+
+            }
 
 			else{
 				
 			}
-			
-			// Ermittelt Anzahl der Bilder die angzeigt werden können
-			$rows = $getSQL->count_pics();		
+
+
+			$rows = $count_pics;	
 			
 		}
 		
-		//print_r($picsSQL);
 
-		// Ermitteln aller Bilder die angezeigt werden sollen und die Anzahl der Bilder die angezeigt werden können --- ENDE
+
+		// Ermitteln aller Bilder die angezeigt werden sollen und die Anzahl der Bilder die angezeigt werden kï¿½nnen --- ENDE
 
 
 	
@@ -1110,54 +830,84 @@ ksort($orderGalleries);
 		
 		if(@$_GET['picture_id']  AND $AllowGalleryScript != 1){
 		
-			// Einmaliger Wert, ähnlich dem Session Wert. Ähnlich wie User-Id. Wird von Seite zur Seite bei Wordpress weitergegeben.
+			// Einmaliger Wert, ï¿½hnlich dem Session Wert. ï¿½hnlich wie User-Id. Wird von Seite zur Seite bei Wordpress weitergegeben.
 			if($AllowComments==1){$check = wp_create_nonce("check");}
 		
-			// Objekt – Erzeugung 
-			$getSQL = new sql_selects($tablename,$galeryID,$order,$start,$step,$pictureID);
-			$picSQL = $getSQL->pic_sql();
-			
-			foreach($picSQL as $value){
-			
-				$id = $value->id;
-				$rowid = $value->rowid;
-				$Timestamp = $value->Timestamp.'_';
-				$NamePic = $value->NamePic;
-				$ImgType = $value->ImgType;
-				$rating = $value->Rating;
-				$countR = $value->CountR;
-				$countS = $value->CountS;
-				$widthOriginalImg = $value->Width;
-				$heightOriginalImg = $value->Height;
-				$WpUpload = $value->WpUpload;
-				
-				$countR = ($countR) ? $countR : 0;
-				
-				$cg_uploadFolder_dir = wp_upload_dir();	  
-				$cg_upload_dir = $cg_uploadFolder_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'';
-				
-				
-				//$urlForFacebook=$urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$galeryID.'/'.$Timestamp.$NamePic.".html";
-				
-				if(file_exists("$cg_upload_dir/".$Timestamp."".$NamePic."413.html")){
-				//	echo '<input type="hidden" id="cg_fb_reload'.$realId.'" value="413">';
-					$urlForFacebook=$urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$galeryID.'/'.$Timestamp.$NamePic."413.html";
-				}
-				else{
-					echo '<input type="hidden" id="cg_fb_reload'.$realId.'" value="1">';	
-				//	$urlForFacebook=$urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$galeryID.'/'.$Timestamp.$NamePic.".html";
-					//echo '<input type="hidden" id="test" value="'.$cg_upload_dir.'/'.$Timestamp.'_'.$NamePic.'413.html">';		
-				}		
-			
-			
-			}
-			
-			@$userIP = $_SERVER['REMOTE_ADDR'];
-	
+			// Objekt ï¿½ Erzeugung 
+
+			$picSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE id='$pictureID' and Active = '1'" );
+
+			if(!empty($picSQL)){
+
+                foreach($picSQL as $value){
+
+                    $id = $value->id;
+                    $rowid = $value->rowid;
+                    $Timestamp = $value->Timestamp.'_';
+                    $NamePic = $value->NamePic;
+                    $ImgType = $value->ImgType;
+                    $rating = $value->Rating;
+                    $countR = $value->CountR;
+                    $countS = $value->CountS;
+                    $addCountS = $value->addCountS;
+                    $addCountR1 = $value->addCountR1;
+                    $addCountR2 = $value->addCountR2;
+                    $addCountR3 = $value->addCountR3;
+                    $addCountR4 = $value->addCountR4;
+                    $addCountR5 = $value->addCountR5;
+                    $widthOriginalImg = $value->Width;
+                    $heightOriginalImg = $value->Height;
+                    $WpUpload = $value->WpUpload;
+                    $rThumb = $value->rThumb;
+
+                    if($Manipulate==1){
+                        $countS = $countS+$addCountS;
+                    }
+
+                    $cgSingleImageThumbRotation = "cg".$rThumb."degree";
+
+                    if($Manipulate==1){
+                        $countR = $countR+$addCountR1+$addCountR2+$addCountR3+$addCountR4+$addCountR5;
+                    }
+                    else{
+                        $countR = ($countR) ? $countR : 0;
+                    }
+
+                    $cg_uploadFolder_dir = wp_upload_dir();
+                    $cg_upload_dir = $cg_uploadFolder_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'';
+
+                    if(file_exists("$cg_upload_dir/".$Timestamp."".$NamePic."413.html")){
+                        $urlForFacebook=$urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$galeryID.'/'.$Timestamp.$NamePic."413.html";
+                    }
+                    else{
+                        echo '<input type="hidden" id="cg_fb_reload'.$realId.'" value="1">';
+
+                    }
+
+
+                }
+
+            }
+
+
+
+            if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+                $userIP = $_SERVER['HTTP_CLIENT_IP'];
+
+
+            } else if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+                $userIP = $_SERVER['HTTP_X_FORWARDED_FOR'];
+
+            }
+            else{
+                $userIP = $_SERVER['REMOTE_ADDR'];
+
+            }
+
+
+					// 4 Varianten hier mï¿½glich wenn andere Einstellungen getroffen wurden als standard					
 					
-					// 4 Varianten hier möglich wenn andere Einstellungen getroffen wurden als standard					
-					
-					// Prüfen für Rating mit einem Stern und nicht eingeloggtem User
+					// Prï¿½fen fï¿½r Rating mit einem Stern und nicht eingeloggtem User
 					if($ShowOnlyUsersVotes==1 && $CheckLogin!=1 && $AllowRating==2 || $HideUntilVote==1 && $CheckLogin!=1 && $AllowRating==2){
 						
 						//Achtung! Reihenfolge wichtig! $countShideUntilVote muss in diesem Fall den Gesamtwert zugewiesen bekommen
@@ -1174,7 +924,7 @@ ksort($orderGalleries);
 							$galeryID,$userIP,1,$id
 							) );
 							
-							echo $countS;
+							//echo $countS;
 						
 						if($HideUntilVote==1 && $ShowOnlyUsersVotes==1){
 							$countShideUntilVote = $countS;
@@ -1182,7 +932,7 @@ ksort($orderGalleries);
 					
 					}		
 					
-					// Prüfen für Rating mit einem Stern und eingeloggtem User
+					// Prï¿½fen fï¿½r Rating mit einem Stern und eingeloggtem User
 					if($ShowOnlyUsersVotes==1 && $CheckLogin==1 && $AllowRating==2 || $HideUntilVote==1 && $CheckLogin==1 && $AllowRating==2){
 						
 						if(is_user_logged_in()){
@@ -1206,7 +956,7 @@ ksort($orderGalleries);
 							}
 						}
 						
-						// Extra Condition für HideUntilVote
+						// Extra Condition fï¿½r HideUntilVote
 						if($HideUntilVote==1 && !is_user_logged_in()){
 							$countS = 0;
 						}
@@ -1214,7 +964,7 @@ ksort($orderGalleries);
 					}
 					
 					
-					// Prüfen für Rating mit fünf Sternen und nicht eingeloggtem User. countR und rating ist hier notwendig zu wissen
+					// Prï¿½fen fï¿½r Rating mit fï¿½nf Sternen und nicht eingeloggtem User. countR und rating ist hier notwendig zu wissen
 					if($ShowOnlyUsersVotes==1 && $CheckLogin!=1 && $AllowRating==1 || $HideUntilVote==1 && $CheckLogin!=1 && $AllowRating==1){
 						
 						//Achtung! Reihenfolge wichtig! $countRhideUntilVote und $ratingHideUntilVote muss in diesem Fall den Gesamtwert zugewiesen bekommen
@@ -1249,9 +999,9 @@ ksort($orderGalleries);
 					
 					}
 
-					// Prüfen für Rating mit fünf Sternen und nicht eingeloggtem User. countR und rating ist hier notwendig zu wissen --- ENDE
+					// Prï¿½fen fï¿½r Rating mit fï¿½nf Sternen und nicht eingeloggtem User. countR und rating ist hier notwendig zu wissen --- ENDE
 					
-					// Prüfen für Rating mit fünf Sternen und eingeloggtem User. countR und rating ist hier notwendig zu wissen
+					// Prï¿½fen fï¿½r Rating mit fï¿½nf Sternen und eingeloggtem User. countR und rating ist hier notwendig zu wissen
 					
 					if($ShowOnlyUsersVotes==1 && $CheckLogin==1 && $AllowRating==1 || $HideUntilVote==1 && $CheckLogin==1 && $AllowRating==1){
 						
@@ -1288,7 +1038,7 @@ ksort($orderGalleries);
 						
 						}
 						
-						// Extra Condition für HideUntilVote
+						// Extra Condition fï¿½r HideUntilVote
 						if($HideUntilVote==1 && !is_user_logged_in()){
 							$countR = 0;
 							$rating = 0;						
@@ -1296,7 +1046,7 @@ ksort($orderGalleries);
 					
 					}					
 
-					// Prüfen für Rating mit fünf Sternen und eingeloggtem User. countR und rating ist hier notwendig zu wissen --- ENDE
+					// Prï¿½fen fï¿½r Rating mit fï¿½nf Sternen und eingeloggtem User. countR und rating ist hier notwendig zu wissen --- ENDE
 
 			
 					
@@ -1309,15 +1059,15 @@ ksort($orderGalleries);
 		$sourceOriginalImgUrl = $wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '$WpUpload'");
 		$check = explode($uploads['baseurl'],$sourceOriginalImgUrl);
 		$sourceOriginalImg = $uploads['basedir'].$check[1];
-		list($widthOriginalImg, $heightOriginalImg) = getimagesize($sourceOriginalImg); // Breite und Höhe von original Image		
+		list($widthOriginalImg, $heightOriginalImg) = getimagesize($sourceOriginalImg); // Breite und Hï¿½he von original Image		
 		
 	}
-	//Rückwärtskompatiblität zu hochgeladenen Bildern aus versionen vor 5.00
+	//Rï¿½ckwï¿½rtskompatiblitï¿½t zu hochgeladenen Bildern aus versionen vor 5.00
 	else{
 		
 		// Feststellen der Quelle des Original Images		
 		$sourceOriginalImg = $uploads['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/'.$Timestamp.$NamePic.'.'.$ImgType; // Pfad zum Bilderordner angeben
-		list($widthOriginalImg, $heightOriginalImg) = getimagesize($sourceOriginalImg); // Breite und Höhe von original Image		
+		list($widthOriginalImg, $heightOriginalImg) = getimagesize($sourceOriginalImg); // Breite und Hï¿½he von original Image		
 
 	}
 
@@ -1328,7 +1078,7 @@ ksort($orderGalleries);
 		
 
 
-	// je nach Breite wird entsprechendes Bild gewählt
+	// je nach Breite wird entsprechendes Bild gewï¿½hlt
 		if($WidthGalery <= 300) {$imageGalery = $Timestamp.$NamePic."-300width.".$ImgType;}		
 		if($WidthGalery > 300 AND $WidthGalery <= 624) {$imageGalery = $Timestamp.$NamePic."-624width.".$ImgType;}		
 		if($WidthGalery > 624 AND $WidthGalery <= 1024) {$imageGalery = $Timestamp.$NamePic."-1024width.".$ImgType;}		
@@ -1356,7 +1106,7 @@ ksort($orderGalleries);
 		
 
 		
-		// Ermittlung der Höhe nach Skalierung. Falls unter der eingestellten Höhe, dann nächstgrößeres Bild nehmen.
+		// Ermittlung der Hï¿½he nach Skalierung. Falls unter der eingestellten Hï¿½he, dann nï¿½chstgrï¿½ï¿½eres Bild nehmen.
 		@$heightScaledGalery = @$WidthGalery*@$heightOriginalImg/@$widthOriginalImg;
 		
 		
@@ -1366,7 +1116,7 @@ ksort($orderGalleries);
 		
 	}	
 		
-							// Definition der Variablen, notwendig für die Ausgabe
+							// Definition der Variablen, notwendig fï¿½r die Ausgabe
 							
 	if($ScaleAndCut==1){
 	
@@ -1384,13 +1134,13 @@ ksort($orderGalleries);
 
 					
 
-					list($widthOriginalImg, $heightOriginalImg) = getimagesize($sourceOriginalImg); // Breite und Höhe von original Image
+					list($widthOriginalImg, $heightOriginalImg) = getimagesize($sourceOriginalImg); // Breite und Hï¿½he von original Image
 					
-					// Ermittlung der Höhe nach Skalierung. Falls unter der eingestellten Höhe, dann nächstgrößeres Bild nehmen.
+					// Ermittlung der Hï¿½he nach Skalierung. Falls unter der eingestellten Hï¿½he, dann nï¿½chstgrï¿½ï¿½eres Bild nehmen.
 					$heightScaledGalery = $WidthGalery*$heightOriginalImg/$widthOriginalImg;
 					
 					
-					// Falls unter der eingestellten Höhe, dann größeres Bild nehmen (normales Bild oder panorama Bild, kein Vertikalbild)
+					// Falls unter der eingestellten Hï¿½he, dann grï¿½ï¿½eres Bild nehmen (normales Bild oder panorama Bild, kein Vertikalbild)
 					
 					if ($heightScaledGalery <= $HeightGalery) {
 					
@@ -1424,7 +1174,7 @@ ksort($orderGalleries);
 					}
 					
 					
-					// Falls über der eingestellten Höhe, dann kleineres Bild nehmen (kein Vertikalbild)
+					// Falls ï¿½ber der eingestellten Hï¿½he, dann kleineres Bild nehmen (kein Vertikalbild)
 					if ($heightScaledGalery > $HeightGalery) {
 					if($WidthGalery <= 300) {$imageGalery = $Timestamp.$NamePic."-300width.".$ImgType;}		
 					if($WidthGalery > 300 AND $WidthGalery <= 624) {$imageGalery = $Timestamp.$NamePic."-624width.".$ImgType;}		
@@ -1452,14 +1202,14 @@ ksort($orderGalleries);
 					
 					}	
 					
-		 // Falls ScaleAndCut aktiviert ist wird der Div Box eingestellte Breite und Höhe vergeben
+		 // Falls ScaleAndCut aktiviert ist wird der Div Box eingestellte Breite und Hï¿½he vergeben
 		 
 		 $HeightThumbWithoutPx = $heightScaledGalery;
 		 
 		 $WidthGalery = $WidthGalery.'px';
 		 $HeightGalery = $HeightGalery.'px';
 		 
-		 $styleCenterImageDiv = "style='display:inline;width: $WidthGalery;height: $HeightGalery;overflow:hidden;position:relative;'";
+		 $styleCenterImageDiv = "style='display:inline;width: $WidthGalery;overflow:hidden;position:relative;'";
 		 
 		 $styleCenterImage = "style='z-index:1;$padding;position: relative !important;max-width:none !important;' width='$WidthGaleryPic'";
 		 
@@ -1504,9 +1254,8 @@ ksort($orderGalleries);
 		*/
 			if((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $_SERVER['SERVER_PORT'] == 443){				
 				if(substr($uploads,0,5)!='https'){
-					$uploads = substr($uploads,4);
-					$uploads = "https".$uploads;			
-				}			
+					@$uploads = @str_replace('http', "https", @$uploads );
+				}
 			}
 
 		//$urlTransparentPic = content_url().'/plugins/contest-gallery/css/transparent.png';
@@ -1564,7 +1313,7 @@ ksort($orderGalleries);
 		
 		//echo "<br>SiteUrl1: $siteURL<br>";
 		
-		// Wenn der zweite Teil des Explodes existiert, dann die URL wieder zurück machen
+		// Wenn der zweite Teil des Explodes existiert, dann die URL wieder zurï¿½ck machen
 		$siteURL = (strpos($siteURL,'&&')) ? str_replace("&&", "&","$siteURL") : $siteURL;
 		
 		//echo "<br>SiteUrl2: $siteURL<br>";

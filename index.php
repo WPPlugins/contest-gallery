@@ -2,172 +2,227 @@
 /*
 Plugin Name: Contest Gallery
 Description: Create a professional photo contest.
-Version: 5.20.4
+Version: 9.2.1
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
+Text Domain: contest-gallery
+Domain Path: /languages
 */
 
-/*
-error_reporting(E_ALL);
+
+/*error_reporting(E_ALL);
 ini_set('display_errors', 'On');
-ini_set('error_reporting', E_ALL);*/
-
-
-
-//Beim Update vorgehensweise:
-//$js_cg_version replace
-//$p_cgal1ery_db_new_version für die Datenbank
-//style.css version änderung
-// Delete table wenn neues kreiert wurde, nicht vergessen
-
-
-// JS File UPdates:
-/*
-20151108:
-show_gallery_jquery2.js
-edithttps://www.contest-gallery.com/test-cg-1/wp-admin/network/plugins.php?action=delete-selected&checked%5B0%5D=contest-gallery%2Findex.php&plugin_status=all&paged=1&s&_wpnonce=cd4d21a904_options2.js
-show_jquery_language2.js
-create_upload2.js
-cg_rate2.js
-
-
-
+ini_set('error_reporting', E_ALL);
+error_reporting(E_STRICT);
+define('WP_DEBUG',true);
 */
 
+if(!defined('ABSPATH')){exit;}
 
+if($_POST['contest_gal1ery_post_create_data_csv'] && $_GET['edit_gallery'] && $_GET['option_id'] && $_GET['page']=='contest-gallery/index.php'){
 
-// define the admin_head-<hook_suffix> callback 
-/*
-function action_admin_head_cg_action(  ) { 
-//echo '<meta name="description" content="Hello world. This meta description was created using my action hook example." />' . "\n";
-echo '<!DOCTYPE html><head><meta http-equiv="cache-control" content="max-age=0" />
-<meta http-equiv="cache-control" content="no-cache" />
-<meta http-equiv="expires" content="0" />
-<meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" />
-<meta http-equiv="pragma" content="no-cache" /></head>';
-}; 
-         
-// add the action 
-add_action( "admin_head", 'action_admin_head_cg_action', 0, 0 ); 
+    if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && $_GET['page']=='contest-gallery/index.php'){
+        include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+        if(is_plugin_active( 'contest-gallery/index.php' )==false){
+            echo "Please contact support@contest-gallery.com if you see this, code 856";die;
+        }
 
-do_action( 'admin_head' ); 
+        include('admin/export/user_data.php');
+        add_action('cg_user_data_csv_export','cg_user_data_csv_export');
+        do_action('cg_user_data_csv_export');
 
-add_action( 'wp_head', 'my_actionhook_example' );
-function my_actionhook_example() {
-echo '<meta name="description" content="Hello world. This meta description was created using my action hook example." />' . "\n";
-} // The end of my_actionhook_example()
+        include('admin/export/controller.php');
+        add_action('cg_remove_not_required_coded_csvs','cg_remove_not_required_coded_csvs');
+        do_action('cg_remove_not_required_coded_csvs');
 
-
-
-
-function contest_gal1ery_admin_header() {
-
-    header("Cache-Control: private, must-revalidate,max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0" );
+    }
 
 }
 
-add_action( 'send_headers', 'contest_gal1ery_admin_header' );
+if($_POST['cg_create_user_data_csv'] && $_GET['users_management'] && $_GET['option_id'] && $_GET['page']=='contest-gallery/index.php'){
+    if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && $_GET['page']=='contest-gallery/index.php'){
 
+        include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+        if(is_plugin_active( 'contest-gallery/index.php' )==false){
+            echo "Please contact support@contest-gallery.com if you see this, code 857";die;
+        }
 
+               include('admin/export/user_data_registry.php');
+               add_action('cg_user_data_registry_csv_export','cg_user_data_registry_csv_export');
+               do_action('cg_user_data_registry_csv_export');
 
+               include('admin/export/controller.php');
+               add_action('cg_remove_not_required_coded_csvs','cg_remove_not_required_coded_csvs');
+               do_action('cg_remove_not_required_coded_csvs');
 
-function my_custom_admin_head() {
-	 header("Cache-Control: private, must-revalidate,max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0" );
+    }
+
 }
-add_action( 'admin_head', 'my_custom_admin_head' );
 
 
-add_action('admin_head-HOOK_SUFFIX', 'myplugin_adminhead');
-function myplugin_adminhead() {
-     echo '<meta name="description" content="Hello world. This meta description was created using my action hook example." />' . "\n";
-}*/
 
 
 //Create MySQL WP Table
 
 // Register a new shortcode: [book]
-add_shortcode( 'cg_gallery', 'frontend_gallery' );
-add_shortcode( 'cg_users_upload', 'users_upload' );
+add_shortcode( 'cg_gallery', 'contest_gal1ery_frontend_gallery' );
+add_shortcode( 'cg_users_upload', 'contest_gal1ery_users_upload' );
+add_shortcode( 'cg_mail_confirm', 'contest_gal1ery_check_confirmation_link' );// Achtung !!! Mail Confirm wird schon verwendet in users-upload-check
 
-	
+function contest_gal1ery_check_confirmation_link($atts){
 
-function frontend_gallery($atts){
-	
+    // PLUGIN VERSION CHECK HERE
+    contest_gal1ery_db_check();
+
+    ob_start();
+    include('frontend/mail_confirm/mail_confirm.php');
+
+    $mail_confirm = ob_get_clean();
+
+    return $mail_confirm;
+
+}
+
+function contest_gal1ery_frontend_gallery($atts){
+
 	// PLUGIN VERSION CHECK HERE
-	
+
 	contest_gal1ery_db_check();
-	
+
 	// PLUGIN VERSION CHECK HERE --- END
-	
-	wp_enqueue_script( 'cg_check_back_button_click', plugins_url( '/js/cg_check_back_button_click.js', __FILE__ ), array('jquery'), '5.20.4');
-	
-		wp_enqueue_script( 'cg_rate', plugins_url( '/js/cg_rate.js', __FILE__ ), array('jquery'), '5.20.4' );
+
+	wp_enqueue_script( 'cg_check_back_button_click', plugins_url( '/js/cg_check_back_button_click.js', __FILE__ ), array('jquery'), '9.2.1');
+
+		wp_enqueue_script( 'cg_rate', plugins_url( '/js/cg_rate.js', __FILE__ ), array('jquery'), '9.2.1' );
 
 	wp_localize_script( 'cg_rate', 'post_cg_rate_wordpress_ajax_script_function_name', array(
 		'cg_rate_ajax_url' => admin_url( 'admin-ajax.php' )
 	));
-	
-		wp_enqueue_script( 'cg_comment', plugins_url( '/js/cg_comment.js', __FILE__ ), array('jquery'), '5.20.4' );
+
+		wp_enqueue_script( 'cg_comment', plugins_url( '/js/cg_comment.js', __FILE__ ), array('jquery'), '9.2.1' );
 
 	wp_localize_script( 'cg_comment', 'post_cg_comment_wordpress_ajax_script_function_name', array(
 		'cg_comment_ajax_url' => admin_url( 'admin-ajax.php' )
 	));
-	
-		wp_enqueue_script( 'cg_set_comment_slider', plugins_url( '/js/cg_set_comment_slider.js', __FILE__ ), array('jquery'), '5.20.4' );
+
+		wp_enqueue_script( 'cg_set_comment_slider', plugins_url( '/js/cg_set_comment_slider.js', __FILE__ ), array('jquery'), '9.2.1' );
 
 	wp_localize_script( 'cg_set_comment_slider', 'post_cg_set_comment_slider_wordpress_ajax_script_function_name', array(
 		'cg_set_comment_slider_ajax_url' => admin_url( 'admin-ajax.php' )
 	));
-	
-	
-	wp_enqueue_script( 'cg_show_comments_slider', plugins_url( '/js/cg_show_comments_slider.js', __FILE__ ), array('jquery'), '5.20.4' );
+
+
+	wp_enqueue_script( 'cg_show_comments_slider', plugins_url( '/js/cg_show_comments_slider.js', __FILE__ ), array('jquery'), '9.2.1' );
 
 	wp_localize_script( 'cg_show_comments_slider', 'post_cg_show_comments_slider_wordpress_ajax_script_function_name', array(
 		'cg_show_comments_slider_ajax_url' => admin_url( 'admin-ajax.php' )
 	));
-	
-	
-	wp_enqueue_style( 'cg_frontend_single_image_style', plugins_url('/css/cg_frontend_single_image_style.css', __FILE__), false, '5.20.4' );
-	wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '5.20.4' );
-		
 
-	wp_enqueue_script( 'show_gallery_jquery', plugins_url( '/js/show_gallery_jquery.js', __FILE__ ), array('jquery'), '5.20.4');
-	wp_enqueue_script( 'show_gallery_jquery_image_slider', plugins_url( '/js/show_gallery_jquery_image_slider.js', __FILE__ ), array('jquery'), '5.20.4' );
-	wp_enqueue_script( 'show_image_jquery', plugins_url( '/js/show_image_jquery.js', __FILE__ ), array('jquery'), '5.20.4' );
 
-	wp_enqueue_script( 'jquery-ui-draggable' );
+	wp_enqueue_style( 'cg_frontend_single_image_style', plugins_url('/css/cg_frontend_single_image_style.css', __FILE__), false, '9.2.1' );
+	wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.2.1' );
+
+
+	wp_enqueue_style( 'cg_frontend_single_image_style', plugins_url('/css/cg_frontend_single_image_style.css', __FILE__), false, '9.2.1' );
+
+
+	wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.2.1' );
+    wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.2.1' );
+
+
+    wp_enqueue_script( 'cg_show_gallery_jquery', plugins_url( '/js/show_gallery_jquery.js', __FILE__ ), array('jquery'), '9.2.1');
+    wp_enqueue_script( 'cg_show_gallery_jquery_new', plugins_url( '/js/gallery/show_gallery_jquery_new.js', __FILE__ ), array('jquery'), '9.2.1');
+
+
+    wp_enqueue_style( 'cg_contest_style_slider',  plugins_url('css/style_slider.css', __FILE__), false, '9.2.1' );
+    wp_enqueue_script( 'cg_show_gallery_jquery_image_slider', plugins_url( '/js/show_gallery_jquery_image_slider_new_slider.js', __FILE__ ), array('jquery'), '9.2.1' );
+    wp_enqueue_script( 'show_gallery_jquery_image_slider_control', plugins_url( '/js/show_gallery_jquery_image_slider_control.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_init', plugins_url( '/js/gallery/init.js', __FILE__ ), array('jquery'), '9.2.1');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_vars', plugins_url( '/js/gallery/vars.js', __FILE__ ), array('jquery'), '9.2.1');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_init', plugins_url( '/js/gallery/categories/init.js', __FILE__ ), array('jquery'), '9.2.1');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_storage', plugins_url( '/js/gallery/categories/storage.js', __FILE__ ), array('jquery'), '9.2.1');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_change', plugins_url( '/js/gallery/categories/change.js', __FILE__ ), array('jquery'), '9.2.1');
+
+    wp_enqueue_script( 'jquery-ui-dialog' );
+
+	// Slider development here
+    $AllowGalleryScript = 2;
+    if($AllowGalleryScript == 2){
+
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_init', plugins_url( '/js/slider/init.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_vars', plugins_url( '/js/slider/vars.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_open', plugins_url( '/js/slider/open.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_close', plugins_url( '/js/slider/close.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide', plugins_url( '/js/slider/slide.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_click', plugins_url( '/js/slider/click.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_touch', plugins_url( '/js/slider/touch.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_carrousel', plugins_url( '/js/slider/carrousel.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_new', plugins_url( '/js/slider/slide_new.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_values', plugins_url( '/js/slider/slide_values.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_objects', plugins_url( '/js/slider/slide_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_resize', plugins_url( '/js/slider/resize.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_fullScreen', plugins_url( '/js/slider/fullScreen.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+
+    }
+    else{
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider', plugins_url( '/js/show_gallery_jquery_image_slider.js', __FILE__ ), array('jquery'), '9.2.1' );
+    }
+
+    // Slider development here
+
+    wp_enqueue_script( 'cg_show_image_jquery', plugins_url( '/js/show_image_jquery.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+
+
+	//wp_enqueue_script( 'jquery-ui-draggable' );
+
+	include("frontend/get-data.php");
+	include("frontend/check-language.php");
 
 	@ob_start();
-	include_once 'frontend/frontend-gallery.php';
+	include('frontend/frontend-gallery.php');
 	$frontend_gallery = @ob_get_clean();
+
+	apply_filters( 'cg_filter_frontend_gallery', $frontend_gallery );
+
 	return $frontend_gallery;
 
 }
 
 
-	function users_upload($atts){
-		
+	function contest_gal1ery_users_upload($atts){
+
 	// PLUGIN VERSION CHECK HERE
-	
+
 	contest_gal1ery_db_check();
-	
-	// PLUGIN VERSION CHECK HERE --- END	
-		
-	
-	wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false , '5.20.4' );	
-	wp_enqueue_script( 'users_upload', plugins_url( '/js/users_upload.js', __FILE__ ), array('jquery'), '5.20.4' );
+
+	// PLUGIN VERSION CHECK HERE --- END
+     wp_enqueue_script( 'jquery-ui-dialog' );
+
+        wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.2.1' );
+
+	wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false , '9.2.1' );
+
+        wp_enqueue_script( 'users_upload', plugins_url( '/js/users_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
 	//wp_enqueue_script( 'show_jquery_language', plugins_url( '/js/show_jquery_language.js', __FILE__ ), array('jquery'), false, true );
 	ob_start();
-	include_once 'frontend/users-upload.php';
+	include('frontend/user_upload/users-upload.php');
 	$users_upload = ob_get_clean();
+
+	//apply_filters('cg_filter_users_upload', $users_upload);
+
 	return $users_upload;
 	}
 
 
 if(!function_exists('contest_gal1ery_create_table')){
 	function contest_gal1ery_create_table($i){
-		
-		
+
+
 	global $wpdb;
 
 
@@ -185,8 +240,26 @@ if(!function_exists('contest_gal1ery_create_table')){
 	$tablename_create_user_form = $wpdb->prefix . "$i"."contest_gal1ery_create_user_form";
 	$tablename_form_input = $wpdb->prefix . "$i"."contest_gal1ery_f_input";
 	$tablename_form_output = $wpdb->prefix . "$i"."contest_gal1ery_f_output";
-	
-				
+  //  $tablename_mail_gallery = $wpdb->prefix . "$i"."contest_gal1ery_mail_gallery";
+  //  $tablename_mail_gallery_users_history = $wpdb->prefix . "$i"."contest_gal1ery_mail_gallery_users_history";
+    $tablename_mails_collected = $wpdb->prefix . "$i"."contest_gal1ery_mails_collected";
+    $tablename_mail_confirmation = $wpdb->prefix . "$i"."contest_gal1ery_mail_confirmation";
+    $tablename_categories = $wpdb->prefix . "$i"."contest_gal1ery_categories";
+//    $tablename_mails_users_relations = $wpdb->prefix . "$i"."contest_gal1ery_mails_users_realations";
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_categories'") != $tablename_categories){
+            $sql = "CREATE TABLE $tablename_categories (
+		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (20),
+	    Name VARCHAR(1000),
+	    Field_Order INT(3),
+        Active TINYINT
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+        }
+
+
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename'") != $tablename){
 		$sql = "CREATE TABLE $tablename (
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -194,34 +267,43 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Timestamp INT(20),
 		NamePic VARCHAR(1000),
 		ImgType VARCHAR(5),
-		CountC VARCHAR(7),
-		CountR VARCHAR(7),
-		CountS VARCHAR(7),
-		Rating VARCHAR(13),
+		CountC INT(11),
+		CountR INT(11),
+		CountS INT(11),
+		Rating INT(17),
 		GalleryID INT(99),
 		Active INT(1),
 		Informed INT(1),
 		WpUpload INT(11),
 		Width INT (11),
 		Height INT (11),
-		WpUserId INT (11)
+		WpUserId INT (11),
+		rSource INT(11),
+		rThumb INT(11),
+		addCountS INT(20),
+		addCountR1 INT(20),
+		addCountR2 INT(20),
+		addCountR3 INT(20),
+		addCountR4 INT(20),
+		addCountR5 INT(20),
+		Category INT(20)
 		) DEFAULT CHARACTER SET utf8";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($sql);
 			}
-			
+
 		else{
-			
+
 		$sql = "ALTER TABLE $tablename MODIFY COLUMN NamePic VARCHAR(1000) NOT NULL";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 		dbDelta($sql);
-		}	
+		}
 
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_ip'") != $tablename_ip){
 		$sql = "CREATE TABLE $tablename_ip (
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
 		pid INT (99),
-		IP VARCHAR (40),
+		IP VARCHAR (99),
 		GalleryID INT (99),
 		Rating INT (1),
 		RatingS INT (1),
@@ -242,10 +324,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Timestamp VARCHAR(20)
 		) DEFAULT CHARACTER SET utf8";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-			dbDelta($sql);	
+			dbDelta($sql);
 		}
-		
-		//URL VARCHAR(2000) erst ab Version 3.06 vorhanden 
+
+		//URL VARCHAR(2000) erst ab Version 3.06 vorhanden
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_email'") != $tablename_email){
 		$sql = "CREATE TABLE $tablename_email (
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -259,79 +341,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Content VARCHAR (65535)
 		) DEFAULT CHARACTER SET utf8";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-			dbDelta($sql);		
+			dbDelta($sql);
 		}
-		
-				//URL VARCHAR(2000) erst ab Version 3.06 vorhanden 
-		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_email_admin'") != $tablename_email_admin){
-		$sql = "CREATE TABLE $tablename_email_admin (
-		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT (99),
-		Admin VARCHAR(200),
-		AdminMail VARCHAR(200),
-		Header VARCHAR(200),
-		Reply VARCHAR(200),
-		CC VARCHAR(200),
-		BCC VARCHAR(200),
-		URL VARCHAR(2000),
-		Content VARCHAR (65535)
-		) DEFAULT CHARACTER SET utf8";
-		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-			dbDelta($sql);		
-			
-			
-		// Options Admin Email erschaffen und Werte einfügen falls nicht vorhanden ist
-				$selectIDs = $wpdb->get_results( "SELECT id FROM $tablename_options" );
-				
-				$collectIDs = array();
-				
-				foreach ($selectIDs as $key => $value) {		
-					
-						foreach ($value as $key => $value1) {
-							$collectIDs[]= $value1;
-						}	
-				}
-				
-				
-		if(!function_exists('cg_create_table_email_admin')){
-		// Determine email of blog admin and variables for email table 	
-		$from = get_option('blogname');
-		$reply = get_option('admin_email');
-		$AdminMail = get_option('admin_email');
-		$Header = 'A new picture was published';
-		$ContentAdminMail = 'Dear Admin<br/><br/>A new picture was published<br/><br/><br/>$info$';
-		}
-	
- 
-		/*$wpdb->insert( $tablenameMail, array( 'id' => '', 'GalleryID' => $nextIDgallery, 'Admin' => "$from",
-			'Header' => "$Header", 'Reply' => "$reply", 'cc' => "$reply",
-			'bcc' => "$reply", 'Url' => '', 'Content' => "$Content"));*/
-			
-					foreach ($collectIDs as $key => $value) {
-					
-					
-					
-					$wpdb->query($wpdb->prepare(
-						"
-							INSERT INTO $tablename_email_admin
-							( id, GalleryID, Admin, AdminMail,
-							Header,Reply,cc,
-							bcc,Url,Content)
-							VALUES ( %s,%d,%s,%s,
-							%s,%s,%s,
-							%s,%s,%s)
-						", 
-							'',$value,$from,$AdminMail,
-							$Header,$reply,$reply,
-							$reply,'',$ContentAdminMail
-					 ));
-				
-				}			
-			
-		}
-		
-		
 
+        $tableOptionsHasToBeCreated = false;
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_options'") != $tablename_options){
 		$sql = "CREATE TABLE $tablename_options(
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -406,14 +419,81 @@ if(!function_exists('contest_gal1ery_create_table')){
 		BulkUploadQuantity INT(20),
 		BulkUploadMinQuantity INT(20),
 		ShowOnlyUsersVotes TINYINT,
-		FbLikeGoToGalleryLink VARCHAR(1000)
+		FbLikeGoToGalleryLink VARCHAR(1000),
+		Version TINYINT
 		) DEFAULT CHARACTER SET utf8";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($sql);
-			
+        $tableOptionsHasToBeCreated=true;
 		}
-		
-		
+
+		if($tableOptionsHasToBeCreated==false){
+
+            // Anlegen der absolut notwendigen User Form Feldern (Username, E-Mail, Password und Confirm Password)
+
+            $selectIDs = $wpdb->get_results( "SELECT id FROM $tablename_options" );
+
+            $collectIDs = array();
+
+            foreach ($selectIDs as $key => $value) {
+
+                foreach ($value as $key => $value1) {
+                    $collectIDs[]= $value1;
+                }
+            }
+        }
+
+
+        //URL VARCHAR(2000) erst ab Version 3.06 vorhanden
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_email_admin'") != $tablename_email_admin){
+            $sql = "CREATE TABLE $tablename_email_admin (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (99),
+		Admin VARCHAR(200),
+		AdminMail VARCHAR(200),
+		Header VARCHAR(200),
+		Reply VARCHAR(200),
+		CC VARCHAR(200),
+		BCC VARCHAR(200),
+		URL VARCHAR(2000),
+		Content VARCHAR (65535)
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+
+            if($tableOptionsHasToBeCreated==false){
+
+                // Determine email of blog admin and variables for email table
+                $from = get_option('blogname');
+                $reply = get_option('admin_email');
+                $AdminMail = get_option('admin_email');
+                $Header = 'A new picture was published';
+                $ContentAdminMail = 'Dear Admin<br/><br/>A new picture was published<br/><br/><br/>$info$';
+
+                foreach ($collectIDs as $key => $value) {
+
+
+                    $wpdb->query($wpdb->prepare(
+                        "
+                                INSERT INTO $tablename_email_admin
+                                ( id, GalleryID, Admin, AdminMail,
+                                Header,Reply,cc,
+                                bcc,Url,Content)
+                                VALUES ( %s,%d,%s,%s,
+                                %s,%s,%s,
+                                %s,%s,%s)
+                            ",
+                        '',$value,$from,$AdminMail,
+                        $Header,$reply,$reply,
+                        $reply,'',$ContentAdminMail
+                    ));
+
+                }
+
+            }
+        }
+
+
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_options_visual'") != $tablename_options_visual){
 		//IF(SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = "$tablename_options_visual" LIMIT 1){
 		$sql = "CREATE TABLE $tablename_options_visual(
@@ -453,29 +533,19 @@ if(!function_exists('contest_gal1ery_create_table')){
 		FormBorderColor VARCHAR(256),
 		FormButtonColor VARCHAR(256),
 		FormButtonWidth INT(11),
-		FormInputWidth INT(11)
-		) DEFAULT CHARACTER SET utf8";		
+		FormInputWidth INT(11),
+        OriginalSourceLinkInSlider TINYINT,
+        PreviewInSlider TINYINT
+		) DEFAULT CHARACTER SET utf8";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-		dbDelta($sql);	
-		
-		
-				// Options Visual erschaffen und Werte einfügen falls nicht vorhanden ist
-				// Muss bei allen Updates angewendet werden
-				$selectIDs = $wpdb->get_results( "SELECT id FROM $tablename_options" );		
-				
-				$collectIDs = array();
-				
-				foreach ($selectIDs as $key => $value) {		
-					
-						foreach ($value as $key => $value1) {
-							$collectIDs[]= $value1;
-						}	
-				}
-	
-				foreach ($collectIDs as $key => $value) {
-					
-						$wpdb->query( $wpdb->prepare(
-						"
+		dbDelta($sql);
+
+                if($tableOptionsHasToBeCreated==false){
+
+                    foreach ($collectIDs as $key => $value) {
+
+                        $wpdb->query( $wpdb->prepare(
+                            "
 							INSERT INTO $tablename_options_visual
 								( id, GalleryID, CommentsAlignGallery, RatingAlignGallery,
 								Field1IdGalleryView,Field1AlignGalleryView,Field2IdGalleryView,Field2AlignGalleryView,Field3IdGalleryView,Field3AlignGalleryView,
@@ -486,22 +556,22 @@ if(!function_exists('contest_gal1ery_create_table')){
 								%s,%s,%s,%s,%s,%s,
 								%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
 								%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d)
-							", 
-								'',$nextIDgallery,'left','left',
-								'','left','','left','','left',
-								0,0,'#000000',1,0,0,'#000000',1,0,0,
-								0,0,'#000000',1,0,0,1,1,1,0,'#000000',1
-					 ) );
-				
-				}
+							",
+                            '',$nextIDgallery,'left','left',
+                            '','left','','left','','left',
+                            0,0,'#000000',1,0,0,'#000000',1,0,0,
+                            0,0,'#000000',1,0,0,1,1,1,0,'#000000',1
+                        ) );
 
+                    }
 
-			
+                }
+
 		}
-		
+
 		//if($wpdb->get_var('SHOW TABLES LIKE ' . $tablename_options_visual) == $tablename_options_visual){}
-		
-		
+
+
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_options_input'") != $tablename_options_input){
 		$sql = "CREATE TABLE $tablename_options_input(
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -512,10 +582,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($sql);
-			
+
 		}
-		
-				
+
+
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_entries'") != $tablename_entries){
 		$sql = "CREATE TABLE $tablename_entries (
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -525,15 +595,16 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Field_Type VARCHAR(10),
 		Field_Order INT(3),
 		Short_Text VARCHAR(999),
-		Long_Text VARCHAR(65535)
+		Long_Text VARCHAR(65535),
+		ConfMailId INT (99)
 		) DEFAULT CHARACTER SET utf8";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-			dbDelta($sql);			
-		}		
-		
-		
+			dbDelta($sql);
+		}
+
+
 		if(file_exists(plugin_dir_path( __FILE__ )."admin/users/admin/registry/create-user-form.php")){
-			
+
 			add_role(
 				'contest_gallery_user',
 				__( 'Contest Gallery User' ),
@@ -541,7 +612,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 					'read' => false
 				)
 			);
-			
+
 			if($wpdb->get_var("SHOW TABLES LIKE '$tablename_pro_options'") != $tablename_pro_options){
 			$sql = "CREATE TABLE $tablename_pro_options (
 			id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -558,63 +629,60 @@ if(!function_exists('contest_gal1ery_create_table')){
 			RegMailReply VARCHAR(200),
 			RegMailSubject VARCHAR(200),
 			RegUserUploadOnly TINYINT,
-			RegUserUploadOnlyText VARCHAR(65535)
+			RegUserUploadOnlyText VARCHAR(65535),
+			Manipulate TINYINT,
+			ShowOther TINYINT DEFAULT 1,
+			CatWidget TINYINT DEFAULT 1
 			) DEFAULT CHARACTER SET utf8";
 			require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 				dbDelta($sql);
-				
-				// Anlegen der absolut notwendigen User Form Feldern (Username, E-Mail, Password und Confirm Password)
-		
-				$selectIDs = $wpdb->get_results( "SELECT id FROM $tablename_options" );	
-		
-				$collectIDs = array();
-				
-				foreach ($selectIDs as $key => $value) {		
-					
-						foreach ($value as $key => $value1) {
-							$collectIDs[]= $value1;
-						}
-				}
-				
-		
-				$ForwardAfterRegText = 'Thank you for your registration<br/>Check your email account to confirm your email and complete the registration. If you don\'t see any message then plz check also the spam folder.';
-				$ForwardAfterLoginText = 'You are now logged in. Have fun with photo contest.';
-				$TextEmailConfirmation = 'Thank you for your registration by clicking on the link below: <br/><br/> $regurl$';
-				$TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the photo contest.';
-				$RegUserUploadOnlyText = 'You have to be registered to upload your images.';
-				
-				// Determine email of blog admin and variables for email table
-				$RegMailAddressor = get_option('blogname');
-				$RegMailReply = get_option('admin_email');
-				$RegMailSubject = 'Please confirm your registration';
-				
-				foreach ($collectIDs as $key => $value) {
-						$wpdb->query( $wpdb->prepare(
-						"
-							INSERT INTO $tablename_pro_options
-							( id, GalleryID, ForwardAfterRegUrl, ForwardAfterRegText,
-							ForwardAfterLoginUrlCheck,ForwardAfterLoginUrl,
-							ForwardAfterLoginTextCheck,ForwardAfterLoginText,
-							TextEmailConfirmation,TextAfterEmailConfirmation,
-							RegMailAddressor,RegMailReply,RegMailSubject,RegUserUploadOnly,RegUserUploadOnlyText)
-							VALUES (%s,%d,%s,%s,
-							%d,%s,
-							%d,%s,
-							%s,%s,
-							%s,%s,%s,%d,%s)
-						",
-							'',$value,'',$ForwardAfterRegText,
-							0,'',
-							0,$ForwardAfterLoginText,
-							$TextEmailConfirmation,$TextAfterEmailConfirmation,
-							$RegMailAddressor,$RegMailReply,$RegMailSubject,0,$RegUserUploadOnlyText
-						) );		
-				}
+
+
+
+                if($tableOptionsHasToBeCreated==false){
+
+
+$ForwardAfterRegText = <<<HEREDOC
+Thank you for your registration<br/>Check your email account to confirm your email and complete the registration. If you don't see any message then plz check also the spam folder.
+HEREDOC;
+                    $ForwardAfterLoginText = 'You are now logged in. Have fun with photo contest.';
+                    $TextEmailConfirmation = 'Thank you for your registration by clicking on the link below: <br/><br/> $regurl$';
+                    $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the photo contest.';
+                    $RegUserUploadOnlyText = 'You have to be registered to upload your images.';
+
+                    // Determine email of blog admin and variables for email table
+                    $RegMailAddressor = get_option('blogname');
+                    $RegMailReply = get_option('admin_email');
+                    $RegMailSubject = 'Please confirm your registration';
+
+                    foreach ($collectIDs as $key => $value) {
+                            $wpdb->query( $wpdb->prepare(
+                            "
+                                INSERT INTO $tablename_pro_options
+                                ( id, GalleryID, ForwardAfterRegUrl, ForwardAfterRegText,
+                                ForwardAfterLoginUrlCheck,ForwardAfterLoginUrl,
+                                ForwardAfterLoginTextCheck,ForwardAfterLoginText,
+                                TextEmailConfirmation,TextAfterEmailConfirmation,
+                                RegMailAddressor,RegMailReply,RegMailSubject,RegUserUploadOnly,RegUserUploadOnlyText,Manipulate,ShowOther)
+                                VALUES (%s,%d,%s,%s,
+                                %d,%s,
+                                %d,%s,
+                                %s,%s,
+                                %s,%s,%s,%d,%s,%d,%d)
+                            ",
+                                '',$value,'',$ForwardAfterRegText,
+                                0,'',
+                                0,$ForwardAfterLoginText,
+                                $TextEmailConfirmation,$TextAfterEmailConfirmation,
+                                $RegMailAddressor,$RegMailReply,$RegMailSubject,0,$RegUserUploadOnlyText,0,1
+                            ) );
+                    }
+			    }
 			}
-			
-		
-			
-		
+
+
+
+
 			if($wpdb->get_var("SHOW TABLES LIKE '$tablename_create_user_entries'") != $tablename_create_user_entries){
 			$sql = "CREATE TABLE $tablename_create_user_entries (
 			id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -626,10 +694,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 			activation_key VARCHAR(200)
 			) DEFAULT CHARACTER SET utf8";
 			require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-				dbDelta($sql);			
+				dbDelta($sql);
 			}
-				
-				
+
+
 			if($wpdb->get_var("SHOW TABLES LIKE '$tablename_create_user_form'") != $tablename_create_user_form){
 			$sql = "CREATE TABLE $tablename_create_user_form (
 			id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -644,93 +712,87 @@ if(!function_exists('contest_gal1ery_create_table')){
 			) DEFAULT CHARACTER SET utf8";
 			require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($sql);
-			
-				// Anlegen der absolut notwendigen User Form Feldern (Username, E-Mail, Password und Confirm Password)
-		
-				$selectIDs = $wpdb->get_results( "SELECT id FROM $tablename_options" );	
-		
-				$collectIDs = array();
-				
-				foreach ($selectIDs as $key => $value) {		
-					
-						foreach ($value as $key => $value1) {
-							$collectIDs[]= $value1;
-						}	
-				}
-				
-				foreach ($collectIDs as $key => $value) {
-						
-						$wpdb->query( $wpdb->prepare(
-						"
-							INSERT INTO $tablename_create_user_form
-							( id, GalleryID, Field_Type, Field_Order,
-							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
-							VALUES ( %s,%d,%s,%s,
-							%s,%s,%d,%d,
-							%d)
-						", 
-							'',$value,'main-user-name','1',
-							'Username','',3,100,
-							1
-						) );
-						
-						$wpdb->query( $wpdb->prepare(
-						"
-							INSERT INTO $tablename_create_user_form
-							( id, GalleryID, Field_Type, Field_Order,
-							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
-							VALUES ( %s,%d,%s,%s,
-							%s,%s,%d,%d,
-							%d)
-						", 
-							'',$value,'main-mail','2',
-							'E-mail','','','',
-							1
-						) );
-						
-						$wpdb->query( $wpdb->prepare(
-						"
-							INSERT INTO $tablename_create_user_form
-							( id, GalleryID, Field_Type, Field_Order,
-							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
-							VALUES ( %s,%d,%s,%s,
-							%s,%s,%d,%d,
-							%d)
-						", 
-							'',$value,'password','3',
-							'Password','',6,100,
-							1
-						) );
-						
-						$wpdb->query( $wpdb->prepare(
-						"
-							INSERT INTO $tablename_create_user_form
-							( id, GalleryID, Field_Type, Field_Order,
-							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
-							VALUES ( %s,%d,%s,%s,
-							%s,%s,%d,%d,
-							%d)
-						", 
-							'',$value,'password-confirm','4',
-							'Confirm Password','',6,100,
-							1
-						) );
 
-					
-				}	
-				
-			// Anlegen der absolut notwendigen User Form Feldern (Username, E-Mail, Password und Confirm Password) --- ENDE	
-				
-			
+                if($tableOptionsHasToBeCreated==false){
+
+
+                    foreach ($collectIDs as $key => $value) {
+
+                            $wpdb->query( $wpdb->prepare(
+                            "
+                                INSERT INTO $tablename_create_user_form
+                                ( id, GalleryID, Field_Type, Field_Order,
+                                Field_Name,Field_Content,Min_Char,Max_Char,
+                                Required)
+                                VALUES ( %s,%d,%s,%s,
+                                %s,%s,%d,%d,
+                                %d)
+                            ",
+                                '',$value,'main-user-name','1',
+                                'Username','',3,100,
+                                1
+                            ) );
+
+                            $wpdb->query( $wpdb->prepare(
+                            "
+                                INSERT INTO $tablename_create_user_form
+                                ( id, GalleryID, Field_Type, Field_Order,
+                                Field_Name,Field_Content,Min_Char,Max_Char,
+                                Required)
+                                VALUES ( %s,%d,%s,%s,
+                                %s,%s,%d,%d,
+                                %d)
+                            ",
+                                '',$value,'main-mail','2',
+                                'E-mail','','','',
+                                1
+                            ) );
+
+                            $wpdb->query( $wpdb->prepare(
+                            "
+                                INSERT INTO $tablename_create_user_form
+                                ( id, GalleryID, Field_Type, Field_Order,
+                                Field_Name,Field_Content,Min_Char,Max_Char,
+                                Required)
+                                VALUES ( %s,%d,%s,%s,
+                                %s,%s,%d,%d,
+                                %d)
+                            ",
+                                '',$value,'password','3',
+                                'Password','',6,100,
+                                1
+                            ) );
+
+                            $wpdb->query( $wpdb->prepare(
+                            "
+                                INSERT INTO $tablename_create_user_form
+                                ( id, GalleryID, Field_Type, Field_Order,
+                                Field_Name,Field_Content,Min_Char,Max_Char,
+                                Required)
+                                VALUES ( %s,%d,%s,%s,
+                                %s,%s,%d,%d,
+                                %d)
+                            ",
+                                '',$value,'password-confirm','4',
+                                'Confirm Password','',6,100,
+                                1
+                            ) );
+
+
+                    }
+
+			// Anlegen der absolut notwendigen User Form Feldern (Username, E-Mail, Password und Confirm Password) --- ENDE
+
+
+			    }
 			}
-		
+
+
+
+
 		}
-		
-		
+
+
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_form_input'") != $tablename_form_input){
 		$sql = "CREATE TABLE $tablename_form_input (
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -744,8 +806,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($sql);
 		}
-				
-		
+
+
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_form_output'") != $tablename_form_output){
 		$sql = "CREATE TABLE $tablename_form_output (
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -758,21 +820,168 @@ if(!function_exists('contest_gal1ery_create_table')){
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($sql);
 		}
-		
 
-		//ADD first first Galery
-		
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mail_confirmation'") != $tablename_mail_confirmation){
+            $sql = "CREATE TABLE $tablename_mail_confirmation (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (99),
+		Admin VARCHAR(200),
+		Header VARCHAR(200),
+		Reply VARCHAR(200),
+		CC VARCHAR(200),
+		BCC VARCHAR(200),
+		Content VARCHAR (65535),
+		SendConfirm TINYINT,
+		ConfirmationText VARCHAR(65535),
+		URL VARCHAR(2000)
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+
+            if($tableOptionsHasToBeCreated==false){
+
+                // Determine email of blog admin and variables for email table
+                $from = get_option('blogname');
+                $reply = get_option('admin_email');
+                $HeaderConfirmationMail = 'Please confirm your e-mail address';
+                $ContentConfirmationMail = 'Dear Sir or Madam<br/>Please confirm your e-mail address to take part on photo contest<br/><br/><b>$url$</b>';
+                $ConfirmationTextConfirmationMail = 'Thank you for confirming your e-mail address.';
+
+                foreach ($collectIDs as $key => $value) {
+
+                     $wpdb->query($wpdb->prepare(
+                                "
+                        INSERT INTO $tablename_mail_confirmation
+                        ( id, GalleryID, Admin,
+                        Header,Reply,CC,
+                        BCC,Content,SendConfirm,
+                        ConfirmationText,URL)
+                        VALUES ( %s,%d,%s,
+                        %s,%s,%s,
+                        %s,%s,%d,
+                        %s,%s)
+                    ",
+                        '',$value,$from,
+                        $HeaderConfirmationMail,$reply,$reply,
+                        $reply,$ContentConfirmationMail,0,
+                        $ConfirmationTextConfirmationMail,''
+                    ));
+
+                }
+            }
+
+
+
+        }
+
+/*
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mail_gallery'") != $tablename_mail_gallery){
+            $sql = "CREATE TABLE $tablename_mail_gallery (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (11),
+		Admin VARCHAR(200),
+		Header VARCHAR(200),
+		Reply VARCHAR(200),
+		CC VARCHAR(200),
+		BCC VARCHAR(200),
+		Content VARCHAR (65535),
+		Blacklist VARCHAR (65535),
+		SendToImageOff TINYINT,
+		SendToNotConfirmedUsers TINYINT NULL DEFAULT 1
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+
+            if($tableOptionsHasToBeCreated==false){
+
+                // Determine email of blog admin and variables for email table
+                $from = get_option('blogname');
+                $reply = get_option('admin_email');
+
+                foreach ($collectIDs as $key => $value) {
+
+                    $wpdb->query($wpdb->prepare(
+                        "
+                            INSERT INTO $tablename_mail_gallery
+                            ( id, GalleryID, Admin,
+                            Header,Reply,CC,
+                            BCC,Content,
+                            Blacklist,SendToImageOff,
+                            SendToNotConfirmedUsers)
+                            VALUES ( %s,%d,%s,
+                            %s,%s,%s,
+                            %s,%s,
+                            %s,%d,
+                            %d)
+                        ",
+                        '',$value,$from,
+                        '',$reply,$reply,
+                        $reply,'',
+                        '',0,
+                        1
+                    ));
+
+                }
+            }
+
+        }
+
+
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mail_gallery_users_history'") != $tablename_mail_gallery_users_history){
+            $sql = "CREATE TABLE $tablename_mail_gallery_users_history (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (11),
+		Timestamp INT (11),
+		Date VARCHAR(100),
+		Content VARCHAR(65535)
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+        }
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mails_users_relations'") != $tablename_mails_users_relations){
+            $sql = "CREATE TABLE $tablename_mails_users_relations (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		WpMailUserID INT (11),
+		CgMailUserID INT (11),
+		CgSendedMailID INT(11)
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+        }
+
+*/
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mails_collected'") != $tablename_mails_collected){
+            $sql = "CREATE TABLE $tablename_mails_collected (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT(99),
+		Mail VARCHAR (200),
+		Hash VARCHAR (100),
+		Confirmed TINYINT,
+		Timestamp INT(11),		
+		Link VARCHAR(1000)
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+        }
+
+
+        //ADD first first Galery
+
 $uploads = wp_upload_dir();
 $checkUploads = $uploads['basedir'].'/contest-gallery';
 
 	if(!file_exists($checkUploads)){
 	mkdir($checkUploads,0777,true);
 	}
-	
-	
-// Update Tables if already created	
-	
-	
+
+
+// Update Tables if already created
+
+
 $row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'HideUntilVote'"  );
 
 if(empty($row)){
@@ -1008,7 +1217,7 @@ if(empty($row)){
    $wpdb->query("ALTER TABLE $tablename_options ADD ShowAlwaysInfoSlider TINYINT NULL");
 }
 
-// Update ab 26.04.2016 FullSizeImageOutGallery und FullSizeImageOutGalleryNewTab
+// Update ab 26.0.54.2016 FullSizeImageOutGallery und FullSizeImageOutGalleryNewTab
 
 $row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'FullSizeImageOutGallery'"  );
 
@@ -1040,7 +1249,7 @@ if(empty($row)){
 }
 
 
-// Update ab 26.05.2016 InfiniteScroll
+// Update ab 26.0.55.2016 InfiniteScroll
 
 $row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'InfiniteScroll'" );
 
@@ -1055,7 +1264,7 @@ $row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS W
 
 if(empty($row)){
 
-   $wpdb->query("ALTER TABLE $tablename ADD CountS VARCHAR(7) NULL");
+   $wpdb->query("ALTER TABLE $tablename ADD CountS INT(11) NULL");
 }
 
 $row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_ip' AND column_name = 'RatingS'" );
@@ -1066,69 +1275,72 @@ if(empty($row)){
 }
 
 
-// Update ab 26.03.2016 Facebook Like in Gallery
+// Update ab 26.0.53.2016 Facebook Like in Gallery
 
 // Spalte configuriert ob Facebook Like auch in der Galerie gezeigt werden soll
 $row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'FbLikeGallery'"  );
 
 if(empty($row)){
-	
+
 	$wpdb->query("ALTER TABLE $tablename_options ADD FbLikeGallery TINYINT NULL");
-	
-		
-		
-   
+
+
+
+
 				// Alle Gallery IDs auswählen um entsprechende Ordner auswählen zu können
-			
+
 				$getAllOptionIDs = $wpdb->get_results( "SELECT id FROM $tablename_options");
-			
+
 				foreach($getAllOptionIDs as $optionID){
-					
+
 						$GalleryID = $optionID->id;
-   
-						// Alle Bilder die Aktiv sind sollen für den Facebook button eine eigene HTML erhalten			
-						$picsSQL = $wpdb->get_results( "SELECT Timestamp, NamePic FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC");		
-								
+
+						// Alle Bilder die Aktiv sind sollen für den Facebook button eine eigene HTML erhalten
+						$picsSQL = $wpdb->get_results( "SELECT Timestamp, NamePic FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC");
+
 										// Größe der Bilder bei ThumbAnsicht (gewöhnliche Ansicht mit Bewertung)
 						$uploadFolder = wp_upload_dir();
-						$urlSource = site_url();							
-						$blog_title = get_bloginfo(); 			
+						$urlSource = site_url();
+						$blog_title = get_bloginfo();
 
-								
+
 						foreach($picsSQL as $value12){
-						
-							
+
+
 								//$id = $value12->id;
 								//$rowid = $value12->rowid;
 								$Timestamp = $value12->Timestamp;
 								$NamePic = $value12->NamePic;
 								$ImgType = $value12->ImgType;
+								$WpUpload = $value12->WpUpload;
 								//$rating = $value12->Rating;
 								//$countR = $value12->CountR;
 								//$countC = $value12->CountC;
 
+                            $fbImgSrc = wp_get_attachment_image_src($WpUpload, 'large');
+                            $fbImgSrc = $fbImgSrc[0];
+
 									$dirHTML = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."413.html";
-									
+
 									if(!file_exists($dirHTML)){
-																		
-											$scrImgMeta624 = $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."-624width.".$ImgType."";
-											$scrImgMeta1024 = $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."-1024width.".$ImgType."";
-											$scrImgMeta = $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic.".".$ImgType."";
-											
+
+											$scrImgMeta624 = $fbImgSrc;
+											$scrImgMeta1024 = $fbImgSrc;
+
 											$urlForFacebook= $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID."/".$Timestamp."_".$NamePic.".html";
 
-												
+
 											//$urlForFacebook= $urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$GalleryID."/".$Timestamp."_".$NamePic.".html";
 
-											
-											$fields = '<!DOCTYPE html>
+                                        $fields = <<<HEREDOC
+                                        <!DOCTYPE html>
 											<html lang="en">
 											<head>
-											<title>'.$blog_title.'</title>
-											<meta property="og:url"           content="'.$urlForFacebook.'" />
+											<title>$blog_title</title>
+											<meta property="og:url"           content="$urlForFacebook" />
 											<meta property="og:type"          content="website" />
-											<meta property="og:title"         content="'.$blog_title.'" />
-											<meta property="og:image"         content="'.$scrImgMeta624.'" />
+											<meta property="og:title"         content="$blog_title" />
+											<meta property="og:image"         content="$scrImgMeta624" />
 											<meta charset="utf-8">
 											<meta name="viewport" content="width=device-width, initial-scale=1.0">
 											 </head>
@@ -1148,7 +1360,7 @@ if(empty($row)){
 												
 												}
 												else{
-													document.getElementById("cgimg").innerHTML = "<img src=\''.$scrImgMeta1024.'\' width=\'800px\' />";
+													document.getElementById("cgimg").innerHTML = "<img src='$scrImgMeta1024' width='800px' />";
 												}
 											}
 									
@@ -1175,23 +1387,25 @@ if(empty($row)){
 											</script>
 											
 											<script src="backtogalleryurl.js"></script>
-											<div class="fb-like" data-href="'.$urlForFacebook.'" data-layout="button_count" data-action="like" data-share="true" style="float:left;display:inline;width:76px;vertical-align: middle;position:absolute;top:0px;height: 20px;width:400px;overflow:hidden;"></div>
+											<div class="fb-like" data-href="$urlForFacebook" data-layout="button_count" data-action="like" data-share="true" style="float:left;display:inline;width:76px;vertical-align: middle;position:absolute;top:0px;height: 30px;width:400px;overflow:hidden;"></div>
 											<div style="margin-top:40px;" id="cgimg"></div>
 											<div id="cgBackToGallery"></div>
 											  
 											  
 											</body>
-											</html>';
-											$fp = fopen($dirHTML, 'w');
+											</html>
+
+HEREDOC;
+                                        $fp = fopen($dirHTML, 'w');
 											fwrite($fp, $fields);
-											fclose($fp);	
+											fclose($fp);
 
 										}
-			
+
 						}
-   
+
 				}
-   
+
 }
 
 // Spalte configuriert ob Facebook Like in der Galerie gezeigt werden soll und man in der Gallerie auch voten kann
@@ -1312,7 +1526,7 @@ $p_cgal1ery_db_installed_ver = get_option( "p_cgal1ery_db_version" );
 $p_cgal1ery_db_installed_ver = floatval($p_cgal1ery_db_installed_ver);
 
 if($p_cgal1ery_db_installed_ver<4.10){
-	
+
 	$wpdb->query("ALTER TABLE $tablename MODIFY COLUMN CountC INT(7)");
 	$wpdb->query("ALTER TABLE $tablename MODIFY COLUMN CountR INT(7)");
 	$wpdb->query("ALTER TABLE $tablename MODIFY COLUMN CountS INT(7)");
@@ -1320,7 +1534,7 @@ if($p_cgal1ery_db_installed_ver<4.10){
 }
 
 
-// Update ab 08.12.2016 Prüfen ob das Bild über WP-Upload hochgeladen wurde
+// Update ab 09.2.12.2016 Prüfen ob das Bild über WP-Upload hochgeladen wurde
 
 $row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'WpUpload'" );
 
@@ -1328,7 +1542,7 @@ if(empty($row)){
    $wpdb->query("ALTER TABLE $tablename ADD WpUpload INT(11) NULL");
 }
 
-// Update ab 08.12.2016 Prüfen ob das Bild über WP-Upload hochgeladen wurde
+// Update ab 09.2.12.2016 Prüfen ob das Bild über WP-Upload hochgeladen wurde
 
 $row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Width'" );
 
@@ -1361,7 +1575,7 @@ if(empty($row)){
 	// Korrektur ab 11.05.2017, vorher TINYINT gewesen
 	$wpdb->query("ALTER TABLE $tablename CHANGE WpUserId WpUserId INT(11) NULL");
 
-// Hinzugefügt am 28.03.2017
+// Hinzugefügt am 29.2.13.2017
 
 $row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ShowOnlyUsersVotes'" );
 
@@ -1386,7 +1600,7 @@ if(empty($row)){
 	$wpdb->query("ALTER TABLE $tablename_ip CHANGE WpUserId WpUserId INT(11) NULL");
 
 
-// Hinzugefügt am 29.04.2017
+// Hinzugefügt am 29.2.14.2017
 
 $row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'FormRoundBorder'" );
 
@@ -1433,84 +1647,252 @@ if(empty($row)){
    $wpdb->query("ALTER TABLE $tablename_pro_options ADD ReminderOption TINYINT NULL");
 }*/
 
+// Update 24.12.2017
+
+$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'OriginalSourceLinkInSlider'" );
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename_options_visual ADD OriginalSourceLinkInSlider TINYINT DEFAULT 1");
+}
+
+$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'PreviewInSlider'" );
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename_options_visual ADD PreviewInSlider TINYINT DEFAULT 1");
+}
 
 
-// Update Tables if already created --- END 
+// Update 27.01.2018
+
+$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'Version'" );
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename_options ADD Version TINYINT DEFAULT 0");
+}
+
+
+// Update 29.2.11.2018
+
+$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'rSource'" );
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD rSource INT(11) DEFAULT 0");
+}
+
+
+$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'rThumb'" );
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD rThumb INT(11) DEFAULT 0");
+}
+
+// Update 04.03.2018
+
+$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_entries' AND column_name = 'ConfMailId'" );
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename_entries ADD ConfMailId INT(99) DEFAULT 0");
+}
+
+
+// Update 17.06.2018
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountS'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD addCountS INT(20) DEFAULT 0");
+}
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_pro_options' AND column_name = 'Manipulate'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename_pro_options ADD Manipulate TINYINT DEFAULT 0");
+}
+
+
+// Update 02.07.2018
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR1'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD addCountR1 INT(20) DEFAULT 0");
+}
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR2'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD addCountR2 INT(20) DEFAULT 0");
+}
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR3'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD addCountR3 INT(20) DEFAULT 0");
+}
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR4'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD addCountR4 INT(20) DEFAULT 0");
+}
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR5'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD addCountR5 INT(20) DEFAULT 0");
+}
+
+// Update 22.07.2018
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Category'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename ADD Category INT(20) DEFAULT 0");
+}
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_pro_options' AND column_name = 'ShowOther'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename_pro_options ADD ShowOther TINYINT DEFAULT 1");
+}
+
+// Update 6.08.2018
+$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'CountS'");
+if(strpos(strtolower($rowType),'varchar')>=0){
+    $wpdb->query("ALTER TABLE $tablename MODIFY CountS INT(11) DEFAULT 0");
+    $wpdb->update(
+        "$tablename",
+        array('CountS' => 0),
+        array('CountS' => NULL),
+        array('%d'),
+        array('%d')
+    );
+}
+
+$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'CountR'");
+if(strpos(strtolower($rowType),'varchar')>=0){
+    $wpdb->query("ALTER TABLE $tablename MODIFY CountR INT(11) DEFAULT 0");
+    $wpdb->update(
+        "$tablename",
+        array('CountR' => 0),
+        array('CountR' => NULL),
+        array('%d'),
+        array('%d')
+    );
+}
+
+$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'CountC'");
+if(strpos(strtolower($rowType),'varchar')>=0){
+    $wpdb->query("ALTER TABLE $tablename MODIFY CountC INT(11) DEFAULT 0");
+    $wpdb->update(
+        "$tablename",
+        array('CountC' => 0),
+        array('CountC' => NULL),
+        array('%d'),
+        array('%d')
+    );
+}
+
+$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Rating'");
+if(strpos(strtolower($rowType),'varchar')>=0){
+    $wpdb->query("ALTER TABLE $tablename MODIFY Rating INT(17) DEFAULT 0");
+    $wpdb->update(
+        "$tablename",
+        array('Rating' => 0),
+        array('Rating' => NULL),
+        array('%d'),
+        array('%d')
+    );
+}
+
+
+$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_pro_options' AND column_name = 'CatWidget'");
+
+if(empty($row)){
+    $wpdb->query("ALTER TABLE $tablename_pro_options ADD CatWidget TINYINT DEFAULT 1");
+}
+
+
+
+
+// Pauschal codes hinzufügen damit später alles glatt läuft:
+add_option("p_cgal1ery_reg_code",1);
+add_option("p_c1_k_g_r_9",1);
+
+
+// Update Tables if already created --- END
 
 
 // Update jquery files
-		
+
 		//$arrowPngLeft = plugins_url( 'css/arrow_left.png', __FILE__ );
-		
+
 		/*
 		$js_cg_version = '512';
-		
+
 		$dir = plugin_dir_path( __FILE__ );
-		
+
 		$getAllJsFiles = $dir."js/*.js";
 		// echo "<br>deleteCachedSiteFiles: $deleteCachedSiteFiles<br>";
-		
+
 		$getAllJsFiles = glob($getAllJsFiles); // get all file names
 		foreach($getAllJsFiles as $oldFile){ // iterate files
-		
+
 		$newFileName = substr($oldFile, 0, -6).$js_cg_version.".js";
-		
-		copy($oldFile, $newFileName); 
-		
+
+		copy($oldFile, $newFileName);
+
 		}
-		
+
 		$dir = plugin_dir_path( __FILE__ );
-		
+
 		$getAllJsFiles = $dir."admin/users/js/*.js";
 		// echo "<br>deleteCachedSiteFiles: $deleteCachedSiteFiles<br>";
-		
+
 		$getAllJsFiles = glob($getAllJsFiles); // get all file names
 		foreach($getAllJsFiles as $oldFile){ // iterate files
-		
+
 		$newFileName = substr($oldFile, 0, -6).$js_cg_version.".js";
-		
-		copy($oldFile, $newFileName); 
-		
-		
+
+		copy($oldFile, $newFileName);
+
+
 		//if(is_file($file1))
 		//unlink($file1); // delete file
-	
+
 		}*/
 
 
 // Update jquery files --- END
 
-		
+
 }
 }
 
 register_activation_hook( __FILE__, 'contest_gal1ery_db_check' );
 
-
 // Update DB
 
-
-	
 function contest_gal1ery_db_check() {
-	
+
 	global $p_cgal1ery_db_new_version;
-$p_cgal1ery_db_new_version = '5.125';
+$p_cgal1ery_db_new_version = '9.2';
 
 
 @$p_cgal1ery_db_installed_ver = get_option( "p_cgal1ery_db_version" );
 
 if ( @$p_cgal1ery_db_installed_ver != @$p_cgal1ery_db_new_version ) {
-	
-		if(function_exists('contest_gal1ery_create_table')){			
+
+		if(function_exists('contest_gal1ery_create_table')){
 			// Achtung! Bei einer Multisite kann Wordpress sowohl von einem Hauptbereich (network), wie auch von einem einzelnen Blog aus aktiviert werden
 			if (is_multisite()) {
-					
+
 					global $wpdb;
 
 					$wpBlogs = $wpdb->prefix . "blogs";
 
 					$getBlogIDs = $wpdb->get_results( "SELECT blog_id FROM $wpBlogs ORDER BY blog_id ASC" );
-					
+
 					if(strpos(@$_SERVER['REQUEST_URI'],"wp-admin/network")){
 
 						foreach($getBlogIDs as $key => $value){
@@ -1530,7 +1912,7 @@ if ( @$p_cgal1ery_db_installed_ver != @$p_cgal1ery_db_new_version ) {
 						$i="";
 						contest_gal1ery_create_table($i);
 					}
-					
+
 				}
 				// Wenn single Site dann ganz normalen Drop contest gallery Tables
 				else{
@@ -1538,19 +1920,19 @@ if ( @$p_cgal1ery_db_installed_ver != @$p_cgal1ery_db_new_version ) {
 					$i='';
 					contest_gal1ery_create_table($i);
 				}
-		
-	
+
+
 	// Löschen von Tabellen --- ENDE
 		}
-		
+
 		if($p_cgal1ery_db_installed_ver){update_option( "p_cgal1ery_db_version", $p_cgal1ery_db_new_version );}
-		
+
 		else{add_option( "p_cgal1ery_db_version", $p_cgal1ery_db_new_version );}
-	
+
 	}
-	
-}	
-	
+
+}
+
 // Update DB - END
 
 
@@ -1558,25 +1940,28 @@ if ( @$p_cgal1ery_db_installed_ver != @$p_cgal1ery_db_new_version ) {
 
 
 	function contest_gal1ery_users_registry($atts){
-		
+
 		// PLUGIN VERSION CHECK HERE
-		
+
 		contest_gal1ery_db_check();
-		
+
 		// PLUGIN VERSION CHECK HERE --- END
-		
-		
-		wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false , '5.20.4' );
-		wp_enqueue_script( 'cg_registry', plugins_url( '/admin/users/js/users_registry.js', __FILE__ ), array('jquery'), '5.20.4' );
-		
+
+
+		wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false , '9.2.1' );
+		wp_enqueue_script( 'cg_registry', plugins_url( '/admin/users/js/users_registry.js', __FILE__ ), array('jquery'), '9.2.1' );
+
 			wp_localize_script( 'cg_registry', 'post_cg_registry_wordpress_ajax_script_function_name', array(
 			'cg_registry_ajax_url' => admin_url( 'admin-ajax.php' )
 		));
 
 
 		ob_start();
-		include_once 'admin/users/frontend/users-registry.php';
+		include('admin/users/frontend/users-registry.php');
 		$contest_gal1ery_users_registry = ob_get_clean();
+
+		//apply_filters( 'cg_filter_users_registry', $contest_gal1ery_users_registry );
+
 		return $contest_gal1ery_users_registry;
 
 	}
@@ -1587,20 +1972,20 @@ if ( @$p_cgal1ery_db_installed_ver != @$p_cgal1ery_db_new_version ) {
 	add_action('wp_ajax_post_cg_registry','post_cg_registry');
 
 			function post_cg_registry(){
-				
+
 				global $wpdb;
 
 				if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
-			
+
 					require_once(dirname(__FILE__).'/admin/users/frontend/users-registry-check-name-mail-ajax.php');
 					die();
-					
+
 				}
 				else {
 
 					exit();
 				}
-			
+
 			}
 
 
@@ -1652,18 +2037,20 @@ function ajax_test_enqueue_scripts1() {
 }*/
 
 // Register CSS
-  
+
 
 function cg_options_tabcontent() {
        /* Register our stylesheet. */
-	   
+
 	   if (@$_GET['page']!='contest-gallery/index.php') {
         return;
        }
-	   
-       wp_enqueue_style( 'cg_options_tabcontent', plugins_url('/admin/options/cg_options_tabcontent.css', __FILE__), false , '5.20.4' );
-   }
-   
+
+       wp_enqueue_style( 'cg_options_tabcontent', plugins_url('/admin/options/cg_options_tabcontent.css', __FILE__), false , '9.2.1' );
+       wp_enqueue_style( 'cg_options_style', plugins_url('/css/cg_options_style.css', __FILE__), false , '9.2.1' );
+
+}
+
 add_action('admin_enqueue_scripts', 'cg_options_tabcontent' );
 
 
@@ -1671,8 +2058,8 @@ add_action( 'wp_ajax_nopriv_post_cg_rate', 'post_cg_rate' );
 add_action( 'wp_ajax_post_cg_rate', 'post_cg_rate' );
 
 function post_cg_rate() {
-	
-	
+
+
 	global $wpdb;
 
 $ip = $_SERVER['REMOTE_ADDR'];
@@ -1698,13 +2085,13 @@ add_action( 'wp_ajax_nopriv_post_cg_comment', 'post_cg_comment' );
 add_action( 'wp_ajax_post_cg_comment', 'post_cg_comment' );
 
 function post_cg_comment() {
-	
-	
+
+
 	global $wpdb;
 
 
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
-	
+
 		require_once('frontend/set-comment.php');
 		die();
 	}
@@ -1721,13 +2108,13 @@ add_action( 'wp_ajax_nopriv_post_cg_set_comment_slider', 'post_cg_set_comment_sl
 add_action( 'wp_ajax_post_cg_set_comment_slider', 'post_cg_set_comment_slider' );
 
 function post_cg_set_comment_slider() {
-	
-	
+
+
 	global $wpdb;
 
 
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
-	
+
 		require_once('frontend/set-comment-slider.php');
 		die();
 	}
@@ -1750,13 +2137,13 @@ add_action( 'wp_ajax_nopriv_post_cg_show_comments_slider', 'post_cg_show_comment
 add_action( 'wp_ajax_post_cg_show_comments_slider', 'post_cg_show_comments_slider' );
 
 function post_cg_show_comments_slider() {
-	
-	
+
+
 	global $wpdb;
 
 
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
-	
+
 		require_once('frontend/show-comments-slider.php');
 		die();
 	}
@@ -1778,11 +2165,11 @@ add_action( 'wp_ajax_nopriv_cg_check_wp_admin_upload', 'cg_check_wp_admin_upload
 add_action( 'wp_ajax_cg_check_wp_admin_upload', 'cg_check_wp_admin_upload' );
 
 function cg_check_wp_admin_upload() {
-	
+
 	global $wpdb;
 
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
-	
+
 		require_once('admin/gallery/wp-uploader.php');
 		die();
 	}
@@ -1794,11 +2181,20 @@ function cg_check_wp_admin_upload() {
 // AJAX Script für Check Admin Image Upload im Backend ---- ENDE
 
 
-// localize Scripts
+// init languages
+
+if(!function_exists('contest_gallery_init_languages')){
+	function contest_gallery_init_languages() {
+
+	  $folderName = (basename(dirname(__FILE__))=='trunk') ? 'contest-gallery' :  basename(dirname(__FILE__)); // check if offline development
+	  load_plugin_textdomain( 'contest-gallery', false, $folderName . '/languages/' );
+
+	}
+}
+add_action('plugins_loaded', 'contest_gallery_init_languages');
 
 
-// localize Scripts --- ENDE
-
+// init languages --- ENDE
 
 
 // localize Scripts --- ENDE
@@ -1807,7 +2203,7 @@ function cg_check_wp_admin_upload() {
 add_action('admin_menu', 'contest_gallery_add_page');
 if(!function_exists('contest_gallery_add_page')){
 	function contest_gallery_add_page() {
-		add_menu_page( 'Contest-Gallery uploads', 'Contest Gallery', 'edit_posts', __FILE__, 'contest_gallery_action', plugins_url('css/star_48_reduced.png', __FILE__ ));
+        add_menu_page( 'Contest-Gallery uploads', 'Contest Gallery', 'edit_posts', __FILE__, 'contest_gallery_action', plugins_url('css/star_48_reduced.png', __FILE__ ));
 	}
 }
 
@@ -1824,94 +2220,111 @@ if(!function_exists('contest_gallery_add_page')){
 // ----------------------------------------------------------- Pro Version Abschnitt ----------------------------------------------------------
 
 
-		
+
 
 
 	add_shortcode( 'cg_users_login', 'contest_gal1ery_users_login' );
-	function contest_gal1ery_users_login($atts){
-		
-		// PLUGIN VERSION CHECK HERE
-		
-		contest_gal1ery_db_check();
-		
-		// PLUGIN VERSION CHECK HERE --- END
-		
-		
-		wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false, '5.20.4' );
 
-		wp_enqueue_script( 'cg_login', plugins_url( '/admin/users/js/users_login.js', __FILE__ ), array('jquery'), '5.20.4' );
-		
-		wp_localize_script( 'cg_login', 'post_cg_login_wordpress_ajax_script_function_name', array(
-			'cg_login_ajax_url' => admin_url( 'admin-ajax.php' )
-		));
+	if(!function_exists('contest_gal1ery_users_login')){
+
+		function contest_gal1ery_users_login($atts){
+
+			// PLUGIN VERSION CHECK HERE
+
+			contest_gal1ery_db_check();
+
+			// PLUGIN VERSION CHECK HERE --- END
 
 
-		ob_start();
-		include_once 'admin/users/frontend/users-login.php';
-		$contest_gal1ery_users_login = ob_get_clean();
-		return $contest_gal1ery_users_login;
+			wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false, '9.2.1' );
+
+			wp_enqueue_script( 'cg_login', plugins_url( '/admin/users/js/users_login.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+			wp_localize_script( 'cg_login', 'post_cg_login_wordpress_ajax_script_function_name', array(
+				'cg_login_ajax_url' => admin_url( 'admin-ajax.php' )
+			));
+
+
+			ob_start();
+			include('admin/users/frontend/users-login.php');
+			$contest_gal1ery_users_login = ob_get_clean();
+
+			//apply_filters( 'cg_filter_users_login', $contest_gal1ery_users_login );
+
+			return $contest_gal1ery_users_login;
+
+		}
 
 	}
 
 	add_action( 'wp_ajax_nopriv_post_cg_login', 'post_cg_login' );
 	add_action( 'wp_ajax_post_cg_login', 'post_cg_login' );
 
-	function post_cg_login() {	
-		
-		global $wpdb;
+	if(!function_exists('post_cg_login')){
 
-		if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+		function post_cg_login(){
 
-			require_once(dirname(__FILE__).'/admin/users/frontend/users-login-check-ajax.php');
+			global $wpdb;
 
-			die();
+			if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+				require_once(dirname(__FILE__).'/admin/users/frontend/users-login-check-ajax.php');
+
+				die();
+			}
+			else {
+
+				exit();
+			}
 		}
-		else {
 
-			exit();
-		}
 	}
 
 
 
-	// Prüfen ob eingeloggt und welche Role 
+	// Prüfen ob eingeloggt und welche Role
+	if(!function_exists('cg_remove_admin_bar_links')){
 
+		function cg_remove_admin_bar_links() {
+			global $wp_admin_bar, $current_user;
 
-	function remove_admin_bar_links() {
-		global $wp_admin_bar, $current_user;
-	
-	   if(in_array("contest_gallery_user",$current_user->roles)==true){
-			$wp_admin_bar->remove_menu('wp-logo');          // Remove the WordPress logo
-			$wp_admin_bar->remove_menu('about');            // Remove the about WordPress link
-			$wp_admin_bar->remove_menu('wporg');            // Remove the WordPress.org link
-			$wp_admin_bar->remove_menu('documentation');    // Remove the WordPress documentation link
-			$wp_admin_bar->remove_menu('support-forums');   // Remove the support forums link
-			$wp_admin_bar->remove_menu('feedback');         // Remove the feedback link
-			$wp_admin_bar->remove_menu('site-name');        // Remove the site name menu
-			$wp_admin_bar->remove_menu('view-site');        // Remove the view site link
-			$wp_admin_bar->remove_menu('updates');          // Remove the updates link
-			$wp_admin_bar->remove_menu('comments');         // Remove the comments link
-			$wp_admin_bar->remove_menu('new-content');      // Remove the content link
-			$wp_admin_bar->remove_menu('w3tc');             // If you use w3 total cache remove the performance link
-			$wp_admin_bar->remove_menu('my-account');       // Remove the user details tab
-			$wp_admin_bar->remove_menu('search');       // Remove the user details tab
+		   if(in_array("contest_gallery_user",$current_user->roles)==true){
+				$wp_admin_bar->remove_menu('wp-logo');          // Remove the WordPress logo
+				$wp_admin_bar->remove_menu('about');            // Remove the about WordPress link
+				$wp_admin_bar->remove_menu('wporg');            // Remove the WordPress.org link
+				$wp_admin_bar->remove_menu('documentation');    // Remove the WordPress documentation link
+				$wp_admin_bar->remove_menu('support-forums');   // Remove the support forums link
+				$wp_admin_bar->remove_menu('feedback');         // Remove the feedback link
+				$wp_admin_bar->remove_menu('site-name');        // Remove the site name menu
+				$wp_admin_bar->remove_menu('view-site');        // Remove the view site link
+				$wp_admin_bar->remove_menu('updates');          // Remove the updates link
+				$wp_admin_bar->remove_menu('comments');         // Remove the comments link
+				$wp_admin_bar->remove_menu('new-content');      // Remove the content link
+				$wp_admin_bar->remove_menu('w3tc');             // If you use w3 total cache remove the performance link
+				$wp_admin_bar->remove_menu('my-account');       // Remove the user details tab
+				$wp_admin_bar->remove_menu('search');       // Remove the user details tab
 
-			$args = array(
-				'id'    => 'contest_gallery_user_bar',
-				'title' => "Account: $current_user->user_login",
-			);
-			$wp_admin_bar->add_node($args); 
-			
-			$args = array(
-				'id'    => 'contest_gallery_user_bar_logout',
-				'parent'    => 'contest_gallery_user_bar',
-				'title' => "Logout?",
-				'href' => wp_logout_url()
-			);
-			$wp_admin_bar->add_node($args);       // Remove the user details tab
+				$AccountTitle = __("Account","contest-gallery");
+				$LogoutTitle = __("Logout?","contest-gallery");
+
+				$args = array(
+					'id'    => 'contest_gallery_user_bar',
+					'title' => "$AccountTitle: $current_user->user_login",
+				);
+				$wp_admin_bar->add_node($args);
+
+				$args = array(
+					'id'    => 'contest_gallery_user_bar_logout',
+					'parent'    => 'contest_gallery_user_bar',
+					'title' => $LogoutTitle,
+					'href' => wp_logout_url(get_permalink())
+				);
+				$wp_admin_bar->add_node($args);       // Remove the user details tab
+			}
 		}
+
 	}
-	add_action( 'wp_before_admin_bar_render', 'remove_admin_bar_links' );
+	add_action( 'wp_before_admin_bar_render', 'cg_remove_admin_bar_links' );
 
 
 	// NOTE: Of course change 3 to the appropriate user ID
@@ -1932,34 +2345,34 @@ if(!function_exists('contest_gallery_add_page')){
 //------------------------------------------------------------
 
 if(!function_exists('contest_gallery_action')){
-function contest_gallery_action() {
-	
+
+    function contest_gallery_action() {
+
 	// PLUGIN VERSION CHECK HERE
-	
+
 	contest_gal1ery_db_check();
-	
+
 	// PLUGIN VERSION CHECK HERE --- END
-	
+
 
 //$path = dirname(__FILE__) . "/admin/gallery/license.txt";
 
 //$fh = fopen($path, 'r');
 //$contents = fread($fh,filesize($path));
 //echo "<br><br><b>You are using a $contents</b><br><br>";
-//fclose($fh);	
+//fclose($fh);
 //------------------------------------------------------------
 // ----------------------------------------------------------- Edit CSS file ----------------------------------------------------------
-//------------------------------------------------------------	
-	
+//------------------------------------------------------------
+
 /*if (@$_GET['editCSSsend'] == true) {
 
 require('admin/change-css.php');
 require_once('admin/gallery/gallery.php');
 
 exit('');
-	
+
 }		*/
-		
 
 
 if(@$_POST['changeSize']==true OR @$_GET['reset_users_votes'] == true OR @$_GET['reset_votes'] == true OR @$_GET['reset_votes2'] == true){
@@ -1970,59 +2383,71 @@ require_once('admin/options/change-options-and-sizes.php');
 
 
 //------------------------------------------------------------
-// ----------------------------------------------------------- Change options of gallery ---------------------------------------------------------- 
-//------------------------------------------------------------	
-	
+// ----------------------------------------------------------- Change options of gallery ----------------------------------------------------------
+//------------------------------------------------------------
+
 if (@$_GET['edit_options'] == true OR @$_POST['edit_options']==true OR @$_POST['changeSize']==true OR @$_GET['reset_users_votes'] == true ) {
 //wp_enqueue_script( 'jquery.minicolors', plugins_url( '/js/color-picker/jquery.minicolors.js', __FILE__ ), array('jquery'), false, true );
 //wp_enqueue_script( 'jquery.minicolors.min', plugins_url( '/js/color-picker/jquery.minicolors.min.js', __FILE__ ), array('jquery'), false, true );
 //wp_enqueue_script( 'jquery_frontend_color_picker', plugins_url( '/js/color-picker/jquery_frontend_color_picker.js', __FILE__ ), array('jquery'), false, true );
 
 
-wp_enqueue_script( 'cg_color_picker_js', plugins_url( '/admin/options/color-picker.js', __FILE__ ), array('jquery'), '5.20.4' );
-wp_enqueue_script( 'cg_options_tabcontent_js', plugins_url( '/admin/options/cg_options_tabcontent.js', __FILE__ ), array('jquery'), '5.20.4' );
-wp_enqueue_script( 'edit_options', plugins_url( '/js/edit_options.js', __FILE__ ), array('jquery'), '5.20.4' );
+wp_enqueue_script( 'cg_color_picker_js', plugins_url( '/admin/options/color-picker.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_script( 'cg_options_tabcontent_js', plugins_url( '/admin/options/cg_options_tabcontent.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_script( 'edit_options', plugins_url( '/js/edit_options.js', __FILE__ ), array('jquery'), '9.2.1' );
 wp_enqueue_script( 'jquery-ui-sortable' );
 wp_enqueue_script( 'jquery-ui-datepicker' );
-wp_register_style( 'contest-style-css', plugins_url('admin/options/datepicker.css', __FILE__), false, '5.20.4' );
-wp_enqueue_style( 'contest-style-css', plugins_url('admin/options/datepicker.css', __FILE__), false, '5.20.4' );
-wp_register_style( 'color-picker-css', plugins_url('admin/options/color-picker.css', __FILE__), false, '5.20.4' );
-wp_enqueue_style( 'color-picker-css', plugins_url('admin/options/color-picker.css', __FILE__), false, '5.20.4' );
+wp_register_style( 'contest-style-css', plugins_url('admin/options/datepicker.css', __FILE__), false, '9.2.1' );
+wp_enqueue_style( 'contest-style-css', plugins_url('admin/options/datepicker.css', __FILE__), false, '9.2.1' );
+wp_register_style( 'color-picker-css', plugins_url('admin/options/color-picker.css', __FILE__), false, '9.2.1' );
+wp_enqueue_style( 'color-picker-css', plugins_url('admin/options/color-picker.css', __FILE__), false, '9.2.1' );
 
 
 require_once('admin/options/edit-options.php');
-	
+
+}
+
+//------------------------------------------------------------
+// ----------------------------------------------------------- Rotate Image ----------------------------------------------------------
+//------------------------------------------------------------
+
+
+if (!empty($_GET['cg_image_rotate'])){
+wp_enqueue_script( 'cg_js_admin_gallery_rotate_image', plugins_url( '/js/admin/gallery/rotate_image.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.2.1' );
+require_once('admin/gallery/rotate-image.php');
 }
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- Create an Upload Form ----------------------------------------------------------
-//------------------------------------------------------------	
+//------------------------------------------------------------
 
-	
+
 if (@$_GET['define_upload'] == true) {
-wp_enqueue_script( 'create_upload', plugins_url( '/js/create_upload.js', __FILE__ ), array('jquery'), '5.20.4' );
+wp_enqueue_script( 'cg_admin_edit_upload_create_upload', plugins_url( '/js/admin/edit-upload/create_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_script( 'admin_edit_upload_tinymce', plugins_url( '/js/admin/edit-upload/tinymce.js', __FILE__ ), array('jquery'), '9.2.1' );
 wp_enqueue_script( 'jquery-ui-sortable' );
 require_once('admin/upload/create-upload.php');
-	
+
 }
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- Create an User reg Form ----------------------------------------------------------
-//------------------------------------------------------------	
+//------------------------------------------------------------
 
-	
+
 if (@$_GET['create_user_form'] == true) {
 
-wp_enqueue_script( 'create_user_form', plugins_url( '/admin/users/js/create_user_form.js', __FILE__ ), array('jquery'), '5.20.4' );
+wp_enqueue_script( 'create_user_form', plugins_url( '/admin/users/js/create_user_form.js', __FILE__ ), array('jquery'), '9.2.1' );
 wp_enqueue_script( 'jquery-ui-sortab le' );
 require_once('admin/users/admin/registry/create-user-form.php');
 }
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- Create an User reg Form ----------------------------------------------------------
-//------------------------------------------------------------	
+//------------------------------------------------------------
 
-	
+
 if (@$_GET['users_management'] == true) {
 
 require_once('admin/users/admin/users/management.php');
@@ -2032,62 +2457,74 @@ require_once('admin/users/admin/users/management.php');
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- Define an output of a pic ----------------------------------------------------------
-//------------------------------------------------------------	
-	
+//------------------------------------------------------------
+
 if (@$_GET['define_output'] == true) {
-wp_enqueue_script( 'define_output', plugins_url( '/js/define_output.js', __FILE__ ), array('jquery'), '5.20.4' );
+wp_enqueue_script( 'define_output', plugins_url( '/js/define_output.js', __FILE__ ), array('jquery'), '9.2.1' );
 wp_enqueue_script( 'jquery-ui-sortable' );
 require_once('admin/upload/define-output.php');
-	
-}			
-		
-		
-		
-//------------------------------------------------------------
-// ----------------------------------------------------------- Change email text for informing users ----------------------------------------------------------
-//------------------------------------------------------------	
-	
-if (@$_POST['inform_user'] == true OR @$_GET['inform_user'] == true) {
-wp_enqueue_script( 'change_text_inform_user', plugins_url( '/js/change_text_inform_user.js', __FILE__ ), array('jquery'), '5.20.4' );
-require_once('admin/email/change-text-inform-user.php');
-	
+
 }
 
-	
+
+
+//------------------------------------------------------------
+// ----------------------------------------------------------- Change email text for informing users ----------------------------------------------------------
+//------------------------------------------------------------
+
+if (@$_POST['inform_user'] == true OR @$_GET['inform_user'] == true) {
+wp_enqueue_script( 'change_text_inform_user', plugins_url( '/js/change_text_inform_user.js', __FILE__ ), array('jquery'), '9.2.1' );
+require_once('admin/email/change-text-inform-user.php');
+
+}
+
+
 //------------------------------------------------------------
 // ----------------------------------------------------------- Neue Galerie lÃ¶schen ----------------------------------------------------------
 //------------------------------------------------------------
 
 if(@$_GET['option_id']==true AND @$_GET['delete']==true){
 
+wp_enqueue_style( 'cg_main_menu_css', plugins_url('css/backend/cg_main_menu.css', __FILE__), false, '9.2.1' );
+
 require_once('admin/delete-gallery.php');
 require_once('admin/main-menu.php');
 
-}	
-	
+}
+
 //------------------------------------------------------------
 // ----------------------------------------------------------- AuswahlmenÃ¼ zum Anzeigen und Erstellen von Galerien ----------------------------------------------------------
-//------------------------------------------------------------		
-	
+//------------------------------------------------------------
+
 if(@$_GET['option_id']==false and @$_POST['option_id']==false){
 //require('css/style.php');
+    wp_enqueue_style( 'cg_main_menu_css', plugins_url('css/backend/cg_main_menu.css', __FILE__), false, '9.2.1' );
 
 
 	//add_action( 'plugins_loaded', 'contest_gal1ery_db_check' );
+
+
+
 	require_once('admin/main-menu.php');
-	
-	
+
+    include('admin/export/controller.php');
+    add_action('cg_remove_not_required_coded_csvs','cg_remove_not_required_coded_csvs');
+    do_action('cg_remove_not_required_coded_csvs');
+
+
+
+
 }
 
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- User per Email informieren oder nicht informieren Ã¤ndern/ SPEICHERN ----------------------------------------------------------
-//------------------------------------------------------------	
-	
+//------------------------------------------------------------
+
 //if (@$_POST['submit'] == true AND @$_POST['informId'] == true) {
 
 //require_once('admin/email/inform-user.php');
-	
+
 //}
 
 
@@ -2114,62 +2551,76 @@ require_once('admin/gallery/reset_all.php');
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- Edit certain galery ----------------------------------------------------------
-//------------------------------------------------------------	
-	
-if (@$_GET['edit_gallery'] == true) {
+//------------------------------------------------------------
 
+if (@$_GET['edit_gallery'] == true) {
+    wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.2.1' );
 
 		//------------------------------------------------------------
 		// ----------------------------------------------------------- Hochgeladene Bilder anzeigen oder nicht anzeigen Ã¤ndern und Comments Ã¤ndern oder Informieren oder Informierte reseten SPEICHERN ----------------------------------------------------------
-		//------------------------------------------------------------	
-			
-		if (@$_POST['submit'] == true AND @$_POST['changeGalery'] == true AND (@$_POST['chooseAction1'] == 1 OR @$_POST['chooseAction1'] == 3)) {
-		wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '5.20.4' );
-		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '5.20.4' );
+		//------------------------------------------------------------
+
+		if (@$_POST['submit'] == true AND @$_POST['changeGalery'] == true AND (@$_POST['chooseAction1'] == 1 OR @$_POST['chooseAction1'] == 2 OR @$_POST['chooseAction1'] == 4)) {
+            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+
+            wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		//echo "change";
 		require_once('admin/gallery/change-gallery.php');
 		require_once('admin/gallery/gallery.php');
-			
+
 		}
-		
+
 		//------------------------------------------------------------
 		// ----------------------------------------------------------- Delete pics of certain galery ----------------------------------------------------------
-		//------------------------------------------------------------	
-			
-		elseif (@$_POST['submit'] == true AND @$_POST['chooseAction1'] == 2) {
-		wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '5.20.4' );
-		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '5.20.4' );
+		//------------------------------------------------------------
+
+		elseif (@$_POST['submit'] == true AND @$_POST['chooseAction1'] == 3) {
+
+            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+
+            wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		//echo "DELETE PICS!<br>";
 		require_once('admin/gallery/delete-pics.php');
 		require_once('admin/gallery/gallery.php');
 
 		}
-		
+
 		//------------------------------------------------------------
 		// ----------------------------------------------------------- Neue Galerie kreieren ----------------------------------------------------------
 		//------------------------------------------------------------
 
 		//wpmadd =(Damit keine neue Galerie kreiert wird wenn eine gerade kreiert wurde und bilder sofort hochgeladen wurden)
-		elseif(@$_GET['option_id']==true AND @$_GET['create']==true AND @$_POST['cg_create']==true AND @$_GET['edit_gallery'] == true AND @$_GET['wpmadd'] != true ){
-		wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '5.20.4' );
-		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '5.20.4' );
+		elseif(@$_GET['option_id']==true AND (@$_GET['create']==true OR @$_GET['copy']==true) AND (@$_POST['cg_create']==true OR @$_POST['cg_copy']==true)  AND @$_GET['edit_gallery'] == true AND @$_GET['wpmadd'] != true ){
+
+            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+
+		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		require_once('admin/create-gallery.php');
 		require_once('admin/gallery/gallery.php');
 
 		}
-				
+
 		//------------------------------------------------------------
 		// ----------------------------------------------------------- Edit certain galery ----------------------------------------------------------
-		//------------------------------------------------------------	
+		//------------------------------------------------------------
 
-		
+
 		else{
-		wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '5.20.4' );
-		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '5.20.4' );
-		wp_enqueue_script( 'jquery-ui-sortable' );	
+            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
+
+            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.2.1' );
+		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
+		wp_enqueue_script( 'jquery-ui-sortable' );
 		require_once('admin/gallery/gallery.php');
 		}
 		

@@ -1,13 +1,15 @@
 jQuery(document).ready(function($){
 jQuery( document ).on( 'click', '#cg_submit', function() {
-	
-	
+
+
+
+
 	//alert("cg-comment");
-	
+
 	// var cg_given_rating=$(this).find('a').attr('alt');
-	
-		 var name = $("#cg_name").val();
-	 var comment = $("#cg_comment").val();
+
+		 var name = $("#cg_your_comment_name_single_view").val();
+	 var comment = $("#cg_your_comment_comment_single_view").val();
 	 var checkID = $("#cg_check").val();
 	 var email = $("#email").val();
 	 var timestamp = $("#timestamp").val();
@@ -33,8 +35,8 @@ jQuery( document ).on( 'click', '#cg_submit', function() {
 	     // your existing submit code here
     // requesting my data..
 	
-	var nameLength = $("#cg_name").val().length;
-	var commentLength = $("#cg_comment").val().length;
+	var nameLength = $("#cg_your_comment_name_single_view").val().length;
+	var commentLength = $("#cg_your_comment_comment_single_view").val().length;
 	
 
 
@@ -55,14 +57,14 @@ jQuery( document ).on( 'click', '#cg_submit', function() {
 	 $('#cg-hint-msg').empty();
 	 
 		if(nameLength<2){
-			$('#cg_name').val("");
+			$('#cg_your_comment_name_single_view').val("");
 
 		var cg_comment_name_characters = $('#cg_comment_name_characters').val();
 		$('#cg-hint-msg').append("<br/<br/>"+cg_comment_name_characters+"<br>");
 		}
 		
 		else if(commentLength<3){
-			$('#cg_comment').val("");
+			$('#cg_your_comment_comment_single_view').val("");
 		var cg_comment_comment_characters = $('#cg_comment_comment_characters').val();
 		$('#cg-hint-msg').append("<br/<br/>"+cg_comment_comment_characters+"<br>");
 		}
@@ -72,8 +74,8 @@ jQuery( document ).on( 'click', '#cg_submit', function() {
 			
 			
 			$('#show_comments').empty();
-			$('#cg_name').val("");
-			$('#cg_comment').val("");
+			$('#cg_your_comment_name_single_view').val("");
+			$('#cg_your_comment_comment_single_view').val("");
 			
 	$("#show_new_comments").empty();
 	 $("#show_new_comments").append("<img class='cg_loading_gif_img' src='"+loadingSource+"' width='19px' height='19px' style='display:hidden;'>");

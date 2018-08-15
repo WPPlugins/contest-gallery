@@ -35,7 +35,7 @@ add_action('wp_enqueue_scripts','cg_css_change_text_inform_user');
 	//Check all GET Variables
 	
 		if (isset($_GET["inform_user"])) {
-		  	$muster = "/^[a-zA-Z0-9-_.]+$/"; // reg. Ausdruck für Zahlen und Wörter
+		  	$muster = "/^[a-zA-Z0-9-_.]+$/"; // reg. Ausdruck fï¿½r Zahlen und Wï¿½rter
 		  if (preg_match($muster, @$_GET["inform_user"]) == 0 AND @$_GET["inform_user"] != 'true') {
 			die('Manipulieren Sie die URL nicht!');
 		  } else {
@@ -44,7 +44,7 @@ add_action('wp_enqueue_scripts','cg_css_change_text_inform_user');
 		}
 		
 		if (isset($_GET["option_id"])) {
-		  $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+		  $muster = "/^[0-9]+$/"; // reg. Ausdruck fï¿½r Zahlen
 		  if (preg_match($muster, @$_GET["option_id"]) == 0) {
 			die('Manipulieren Sie die URL nicht!');
 		  } else {
@@ -116,7 +116,7 @@ add_action('wp_enqueue_scripts','cg_css_change_text_inform_user');
 		
 		$content = @$_POST["editpost"];
 		
-		//Ganz wichtig, ansonsten werden bei vielen Servern immer / (Backslashes bei Anführungszeichen und aneren speziellen Sonderzeichen) hinzugefügt
+		//Ganz wichtig, ansonsten werden bei vielen Servern immer / (Backslashes bei Anfï¿½hrungszeichen und aneren speziellen Sonderzeichen) hinzugefï¿½gt
 		$content = preg_replace('/\\\\/', '', $content);
 		
 		//$content = htmlentities($content, ENT_QUOTES, 'UTF-8');
@@ -290,16 +290,8 @@ require_once(dirname(__FILE__) . "/../nav-menu.php");
 
 		$editor_id = 'editpost';
 
-		$mystyle = '<style type="text/css">
-				   body {margin-right:300px;padding-right:200px;width:1110px;}
-				   #editpost-tmce {display:none;}
-				   </style>';  
-				   
-		$settings = array(
-			'editor_css' => $mystyle
-		);
 
-		wp_editor( $content, $editor_id, $settings);
+		wp_editor( $content, $editor_id, $settings = array("media_buttons"=>false,"teeny" => true));
 		echo "</div>";
 		
 		// Speichern Feld		

@@ -8,57 +8,75 @@ AUFBAU
 */
 
 
-
-
-
 	$start = 0; // Startwert setzen (0 = 1. Zeile)
 	$step =10;
 
 	if (isset($_GET["start"])) {
-	  $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+	  $muster = "/^[0-9]+$/"; // reg. Ausdruck fï¿½r Zahlen
 	  if (preg_match($muster, @$_GET["start"]) == 0) {
-		$start = 0; // Bei Manipulation Rückfall auf 0
+		$start = 0; // Bei Manipulation Rï¿½ckfall auf 0
 	  } else {
 		$start = @$_GET["start"];
 	  }
 	}
 	
 	if (isset($_GET["step"])) {
-	  $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+	  $muster = "/^[0-9]+$/"; // reg. Ausdruck fï¿½r Zahlen
 	  if (preg_match($muster, @$_GET["start"]) == 0) {
-		$step = 10; // Bei Manipulation Rückfall auf 0
+		$step = 10; // Bei Manipulation Rï¿½ckfall auf 0
 	  } else {
 		$step = @$_GET["step"];
 	  }
 	}
 
-	
-$GalleryID = @$_GET['option_id'];
-if(@$createdGallery){
-	
-	$GalleryID = @$nextIDgallery;	
-	
-};
+
+    $GalleryID = @$_GET['option_id'];
 
 
-//echo "<br>step: $step<br>";
-//echo "<br>start: $start<br>";
-
-
-
-
-
-	// Tabellennamen ermitteln, GalleryID wurde als Shortcode bereits übermittelt.
+	// Tabellennamen ermitteln, GalleryID wurde als Shortcode bereits ï¿½bermittelt.
 	global $wpdb;
 
 	$tablename = $wpdb->prefix . "contest_gal1ery";	
 	$tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
-	//$tablenameVisualOptions = $wpdb->prefix . "contest_gal1ery_options_visual";
+$tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+$pro_options = $wpdb->get_row( "SELECT Manipulate, ShowOther, CatWidget FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'" );
+$Manipulate = $pro_options->Manipulate;
+$ShowOther = $pro_options->ShowOther;
+$CatWidgetColor = ($pro_options->CatWidget==1) ? "background-color:#ffffff" : 'background-color:transparent';
+$CatWidgetChecked = ($pro_options->CatWidget==1) ? "checked='checked'" : '';
+
+//$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Rating'");
+//var_dump($rowType);
+
+//$tablenameVisualOptions = $wpdb->prefix . "contest_gal1ery_options_visual";
 	$tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
 	$tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
 	$tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
-	$table_posts = $wpdb->prefix."posts";
+	$tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+
+    $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order" );
+
+
+    $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
+    $table_posts = $wpdb->prefix."posts";
 	$wpUsers = $wpdb->base_prefix . "users";
+
+
+    if(!empty($_POST['cg_image_rotate_save_values'])){
+
+        $wpdb->update(
+            "$tablename",
+            array('rThumb' => $_POST['rThumb'],'rSource'=>$_POST['rSource']),
+            array(
+                'id' => $_POST['cg_image_rotate_id']
+            ),
+            array('%d','%d'),
+            array('%d')
+        );
+
+        echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
+    }
+
 	
 	// Reset Informed
 	
@@ -90,13 +108,13 @@ if(@$createdGallery){
 	
 	
 	//echo "$GalleryID";
-	
+
 	/*$selectSQL = $wpdb->get_results("SELECT $tablename.id,  $tablename.rowid,  $tablename.Timestamp,  $tablename.NamePic, $tablename.CountC,  $tablename.Rating,  $tablename.CountR,  $tablename.CountS,  $tablename.WpUpload,  $tablename.WpUserId
-		FROM $tablename, $wpUsers WHERE $tablename.WpUserId = $wpUsers.ID 
+		FROM $tablename, $wpUsers WHERE $tablename.WpUserId = $wpUsers.ID
 		AND ($wpUsers.user_login LIKE '%".@$_POST['cg-user-name']."%' or $wpUsers.user_email LIKE '%".@$_POST['cg-user-name']."%')";*/
 
 	$selectSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC LIMIT $start, $step " );
-	
+
 	$countSelectSQL = count($selectSQL);
 	
 	$optionsSQL = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$GalleryID'" );
@@ -115,7 +133,7 @@ if(@$createdGallery){
 	$GalleryID
 	) );
 	
-	// Prüfen ob ein bestimmtes input Feld als Forward URL dienen soll
+	// Prï¿½fen ob ein bestimmtes input Feld als Forward URL dienen soll
 	
 	
 	
@@ -123,18 +141,18 @@ if(@$createdGallery){
 	
 	
 	
-	// Prüfen ob ein bestimmtes input Feld als Forward URL dienen soll --- ENDE
+	// Prï¿½fen ob ein bestimmtes input Feld als Forward URL dienen soll --- ENDE
 	
 	
 	
 	
-	@$selectFormInput = $wpdb->get_results( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND Show_Slider = '1' ");
+//	@$selectFormInput = $wpdb->get_results( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND Show_Slider = '1' ");
 	
 	
 	// Selected Slider Fields bestimmen
 	
 	
-	//@$selectFormInput = $wpdb->get_results( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND Show_Slider = '1' ");
+	@$selectFormInput = $wpdb->get_results( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND Show_Slider = '1' ");
 	
 			
 		@$ShowSliderInputID = array();
@@ -156,12 +174,11 @@ if(@$createdGallery){
 	
 	//$optionsSQL = $wpdb->get_row( "SELECT * FROM $tablename_f_input WHERE id = '$GalleryID'" );
 	
-	$selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f') ORDER BY Field_Order ASC" );
+	$selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f'  OR Field_Type ='selectc-f' OR Field_Type ='url-f') ORDER BY Field_Order ASC" );
 	
 	$checkInformed = $wpdb->get_results("SELECT 1 FROM $tablename WHERE GalleryID = '$GalleryID' AND Informed = '1' LIMIT 1");
 	
 	// Die Field_Content Felder werden jetzt schon usnerialized und in einem Array gespeichert um weniger Load zu erzeugen
-	
 
 	$selectContentFieldArray = array();
 	
@@ -173,13 +190,20 @@ if(@$createdGallery){
 	// 4. Feld Content
 
 	$selectFieldType = 	$value->Field_Type;
-	$id = $value->id;// primäre unique id der form wird auch gespeichert und später in entries inserted zur erkennung des verwendeten formular feldes
+	$id = $value->id;// primï¿½re unique id der form wird auch gespeichert und spï¿½ter in entries inserted zur erkennung des verwendeten formular feldes
 	$fieldOrder = $value->Field_Order;// Die originale Field order in f_input Tabelle. Zwecks Vereinheitlichung.
 	$selectContentFieldArray[] = $selectFieldType;
 	$selectContentFieldArray[] = $id;
 	$selectContentFieldArray[] = $fieldOrder;
 	$selectContentField = unserialize($value->Field_Content);
 	$selectContentFieldArray[] = $selectContentField["titel"];
+
+/*        if($value->Field_Type=='selectc-f'){
+
+            $selectCategoriesArray = html_entity_decode($selectContentField["content"]);
+            $selectCategoriesArray = preg_split('/\r\n|\r|\n/', $selectCategoriesArray);
+
+        }*/
 	
 	}
 	
@@ -205,7 +229,7 @@ if(@$createdGallery){
 		$ThumbsInRow = $optionsSQL->ThumbsInRow; // Anzahl der Bilder in einer Reihe bei Auswahl von ReihenAnsicht (Semi-Flickr-Ansicht)
 		$ThumbLook = $optionsSQL->ThumbLook;
 		$WidthThumb = $optionsSQL->WidthThumb; // Breite der ThumbBilder (Normale Ansicht mit Bewertung etc.)
-		$HeightThumb = $optionsSQL->HeightThumb;  // Höhe der ThumbBilder (Normale Ansicht mit Bewertung etc.)
+		$HeightThumb = $optionsSQL->HeightThumb;  // Hï¿½he der ThumbBilder (Normale Ansicht mit Bewertung etc.)
 		$LastRow = $optionsSQL->LastRow;
 		$FullSize = $optionsSQL->FullSize;
 		$IpBlock = $optionsSQL->IpBlock;
@@ -215,14 +239,22 @@ if(@$createdGallery){
 		$Inform = $optionsSQL->Inform;
 		$ForwardToURL = $optionsSQL->ForwardToURL;
 		$ForwardType = $optionsSQL->ForwardType;
-	
-		// Notwendig um später die star Icons anzuzeigen
+		$cgVersion = $optionsSQL->Version;
+
+		// Notwendig um spï¿½ter die star Icons anzuzeigen
 		$iconsURL = content_url().'/plugins/contest-gallery/css';
-		
-		$WidthThumb = $WidthThumb.'px';// Breite Thumb mit px für Heredoc
-		$HeightThumb = $HeightThumb.'px';// Höhe Thumb mit px für Heredoc
-		$DistancePics = $DistancePics.'px'; // Abstand der Thumbs Breite mit px für Heredoc
-		$DistancePicsV = $DistancePicsV.'px'; // Abstand der Thumbs Höhe mit px für Heredoc
+
+        $starOn = $iconsURL.'/star_48_reduced.png';
+        $starOff = $iconsURL.'/star_off_48_reduced.png';
+
+        $titleIcon = $iconsURL.'/backend/img-title-icon.png';
+		$descriptionIcon = $iconsURL.'/backend/img-description-icon.png';
+		$excerptIcon = $iconsURL.'/backend/img-excerpt-icon.png';
+
+		$WidthThumb = $WidthThumb.'px';// Breite Thumb mit px fï¿½r Heredoc
+		$HeightThumb = $HeightThumb.'px';// Hï¿½he Thumb mit px fï¿½r Heredoc
+		$DistancePics = $DistancePics.'px'; // Abstand der Thumbs Breite mit px fï¿½r Heredoc
+		$DistancePicsV = $DistancePicsV.'px'; // Abstand der Thumbs Hï¿½he mit px fï¿½r Heredoc
 		
 				// Ermitteln ob checked oder nicht
 				
@@ -320,7 +352,7 @@ if(@$createdGallery){
 	
 	//echo $siteURL;
 	
-	// Wenn der zweite Teil des Explodes existiert, dann die URL wieder zurück machen
+	// Wenn der zweite Teil des Explodes existiert, dann die URL wieder zurï¿½ck machen
 	
 	$siteURL = (strpos($siteURL,'&&')) ? str_replace("&&", "&","$siteURL") : $siteURL;
 	
@@ -423,6 +455,12 @@ if(@$createdGallery){
 			/* creates a compressed zip file */
 			if(!function_exists('cg_action_create_zip')){	
 function cg_action_create_zip($files = array(),$destination = '',$overwrite = false) {
+	
+	if(!class_exists('ZipArchive')){
+		echo "The Zip extension for php is not installed on your server. Please contact your server provider in order to install you the Zip extension for php.";
+		return false;
+	}
+	
 	//if the zip file already exists and overwrite is false, return false
 	if(file_exists($destination) && !$overwrite) { return false; }
 	//vars
@@ -446,11 +484,13 @@ function cg_action_create_zip($files = array(),$destination = '',$overwrite = fa
 		}
 		//add the files
 		foreach($valid_files as $file) {
-			$zip->addFile($file,$file);
+
+            if (file_exists($file) && is_file($file)){
+                $zip->addFile($file, $file);
+            }
 		}
 		//debug
 		//echo 'The zip archive contains ',$zip->numFiles,' files with a status of ',$zip->status;
-		
 		//close the zip -- done!
 		$zip->close();
 		
@@ -467,7 +507,7 @@ function cg_action_create_zip($files = array(),$destination = '',$overwrite = fa
 
 //echo $rows;
 
-			// rausfinden wie viel Mega-/Kilobyte hochgeladen werden können und es anzeigen lassen
+			// rausfinden wie viel Mega-/Kilobyte hochgeladen werden kï¿½nnen und es anzeigen lassen
 
 				
 			/*	function return_bytes1($val) {
@@ -516,13 +556,13 @@ function cg_action_create_zip($files = array(),$destination = '',$overwrite = fa
 			
 			echo "<br/>";*/
 
-			// rausfinden wie viel Mega-/Kilobyte hochgeladen werden können und es anzeigen lassen ---- ENDE
+			// rausfinden wie viel Mega-/Kilobyte hochgeladen werden kï¿½nnen und es anzeigen lassen ---- ENDE
 	
-	// Maximal möglich eingestellter Upload wird ermittelt
+	// Maximal mï¿½glich eingestellter Upload wird ermittelt
 	$max_post = (int)(ini_get('upload_max_filesize'));
 	$memory_limit = (int)(ini_get('memory_limit'));
-	
-	
+
+
 
 	
 	

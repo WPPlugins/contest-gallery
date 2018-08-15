@@ -69,7 +69,7 @@ if (@$_POST['submit-form-output']) {
 			// Form Upload ID ermitteln
 			if($a==2){ $f_input_id = intval($value); }					
 			// Feldcontent
-			if($a==3){ 
+			if($a==3){
 
 					$value = sanitize_text_field($value);
 
@@ -89,7 +89,7 @@ if (@$_POST['submit-form-output']) {
 				$a=0; @$actualStage = ' ';			
 				
 			}
-		}	
+		}
 	
 
 		if ($value=='nf' or $actualStage=='nf'){
@@ -122,7 +122,70 @@ if (@$_POST['submit-form-output']) {
 				
 			}
 		}
-		
+
+
+		if ($value=='url' or $actualStage=='url'){
+
+		$a++;
+
+		// Feldtyp
+		// Feldcontent
+
+
+			// Variable werden gesetzt
+			if($a==1){ $actualStage = 'url'; $i++; }
+			// Form Upload ID ermitteln
+			if($a==2){ $f_input_id = intval($value); }
+			// Feldcontent
+			if($a==3){
+
+				$value = sanitize_text_field($value);
+
+				//$wpdb->insert( $tablename_form_output, array( 'id' => '', 'f_input_id' => $f_input_id, 'GalleryID' => $GalleryID, 'Field_Type' => 'text-f', "Field_Order" => $i, "Field_Content" => $value ) );
+				$wpdb->query( $wpdb->prepare(
+				"
+					INSERT INTO $tablename_form_output
+					( id, f_input_id, GalleryID, Field_Type, Field_Order, Field_Content)
+					VALUES ( %s,%d,%d,%s,%d,%s )
+				",
+					'',$f_input_id,$GalleryID,'url-f',$i,$value
+			 ) );
+				$a=0;$actualStage = ' ';
+
+			}
+		}
+
+		if ($value=='se' or $actualStage=='se'){
+
+		$a++;
+
+		// Feldtyp
+		// Feldcontent
+
+
+			// Variable werden gesetzt
+			if($a==1){ $actualStage = 'se'; $i++; }
+			// Form Upload ID ermitteln
+			if($a==2){ $f_input_id = intval($value); }
+			// Feldcontent
+			if($a==3){
+
+				$value = sanitize_text_field($value);
+
+				//$wpdb->insert( $tablename_form_output, array( 'id' => '', 'f_input_id' => $f_input_id, 'GalleryID' => $GalleryID, 'Field_Type' => 'text-f', "Field_Order" => $i, "Field_Content" => $value ) );
+				$wpdb->query( $wpdb->prepare(
+				"
+					INSERT INTO $tablename_form_output
+					( id, f_input_id, GalleryID, Field_Type, Field_Order, Field_Content)
+					VALUES ( %s,%d,%d,%s,%d,%s )
+				",
+					'',$f_input_id,$GalleryID,'select-f',$i,$value
+			 ) );
+				$a=0;$actualStage = ' ';
+
+			}
+		}
+
 		
 		if ($value=='ef' or $actualStage=='ef'){
 		
@@ -215,7 +278,6 @@ if (@$_POST['submit-form-output']) {
 	
 	// notwendig um rauszufinden ob nicht alle upload felder auch in output eingefügt wurden
 	$onlyInputIDs = array();
-	
 	foreach ($selectFormInput as $value) {
 		
 		$id = 	$value->id;
@@ -228,8 +290,7 @@ if (@$_POST['submit-form-output']) {
 		$onlyInputIDs[] = $id;
 	
 	}
-	
-	//echo "<br><br>";
+//echo "<br><br>";
 	//print_r($selectUserFormIDs);
 	
 	// Die Field_Content Felder werden jetzt schon usnerialized und in einem Array gespeichert um weniger Load zu erzeugen ----- ENDE
@@ -237,15 +298,16 @@ if (@$_POST['submit-form-output']) {
 	// Die IDs werden in einem einfachen Array zusammengefasst für späteren Array Search
 	
 	$selectUserFormIDsArray = array();
-	
-		foreach ($selectUserFormIDs as $value) {
+//var_dump($selectUserFormIDs);
+
+foreach ($selectUserFormIDs as $value) {
 		
 			$id = 	$value->f_input_id;
 			$selectUserFormIDsArray[] = $id;
 
 		}
-		
-		//echo "<br>";
+
+//echo "<br>";
 		
 		//print_r($selectUserFormIDsArray);
 		
@@ -256,7 +318,18 @@ if (@$_POST['submit-form-output']) {
 		//print_r($onlyInputIDs);
 		
 		//echo "<br>";
-		
+
+        $freeOutputFields = false;
+
+/*var_dump($onlyInputIDs);
+echo "<br>";
+echo "<br>";
+echo "<br>";
+var_dump($selectUserFormIDsArray);
+echo "<br>";
+echo "<br>";
+var_dump($selectContentFieldArray);*/
+
 		// notwendig um rauszufinden ob nicht alle upload felder auch in output eingefügt wurden
 		foreach ($onlyInputIDs as $key => $value) {
 		

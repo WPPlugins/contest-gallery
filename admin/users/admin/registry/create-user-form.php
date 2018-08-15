@@ -4,6 +4,51 @@ require_once('get-data-create-user-form.php');
 
 require_once(dirname(__FILE__) . "/../../../nav-menu.php");
 
+function cg_cg_set_default_editor() {
+    $r = 'html';
+    return $r;
+}
+add_filter( 'wp_default_editor', 'cg_cg_set_default_editor' );
+
+$tinymceStyle = '<style type="text/css">
+				   .switch-tmce {display:none;}
+				   .wp-editor-area{height:200px;}
+				   </style>';
+
+/*$timymceSettings = array(
+    'plugins' => "preview",
+    'menubar' => "view",
+    'toolbar' => "preview",
+    'plugin_preview_width'=> 650,
+    'selector' => "textarea"
+);*/
+
+$settingsHTMLarea = array(
+    "media_buttons"=>false,
+    'editor_class' => 'html-active Field_Content',
+    'default_post_edit_rows'=> 10,
+   // "textarea_name"=>'upload[]',
+    "teeny" => true,
+    "dfw" => true,
+    'editor_css' => $tinymceStyle
+);
+echo "<div id='cgTinymceCollection'>";
+for($i=0;$i<=10;$i++){
+
+    // TinyMCE Editor to take as copy for template
+    echo "<div id='htmlEditorTemplateDiv$i' class='htmlEditorTemplateDiv' style='display:none;'>";
+
+    $editor_id = "htmlFieldTemplate$i";
+
+    $testVal = "";
+
+    wp_editor($testVal, $editor_id, $settingsHTMLarea);
+
+    echo "</div>";
+
+}
+echo "</div>";
+
 
 
 	//<div style="display:block;padding:20px;padding-bottom:10px;background-color:white;width:897px;text-align:right;margin-top:10px;border: 1px solid #DFDFDF;height:40px;">
@@ -19,11 +64,18 @@ echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$Gal
 
 $heredoc = <<<HEREDOC
 	<select name="dauswahl" id="dauswahl">
-		<option  value="nf">Text</option>
-		<option value="kf">Comment</option>
-		<option value="cb">Check agreement</option>
+		<optgroup label="User fields">
+			<option  value="nf">Input</option>
+			<option value="kf">Textarea</option>
+			<option value="se">Select</option>
+			<option value="cb">Check agreement</option>
+		</optgroup>
+		<optgroup label="Admin fields">
+			<option  value="ht">HTML</option>
+			<option  value="caRo">Captcha (I am not a robot)</option>
+		 </optgroup>
 	</select>
-	<input id="cg_create_upload_add_field" type="button" name="plus" value="+" style='width:20px;'>
+	<input id="cg_create_upload_add_field" type="button" name="plus" value="+" >
 	</div>
 HEREDOC;
 
@@ -71,14 +123,19 @@ $ft ='';*/
 @$bhCount = 40;
 @$htCount = 50;
 @$cbCount = 60;
+@$seCount = 70;
+@$caRoCount = 80;
 
-// Further IDs of the div boxes   
+// Further IDs of the div boxes
 @$nfHiddenCount = 100;
 @$kfHiddenCount = 200;
 @$efHiddenCount = 300;
 @$bhHiddenCount = 400;
-@$htCount = 500;
+@$htHiddenCount = 500;
 @$cbHiddenCount = 600;
+@$seHiddenCount = 700;
+@$caRoHiddenCount = 800;
+
 
 // FELDBENENNUNGEN
 
@@ -88,12 +145,11 @@ $ft ='';*/
 // 4 = Feldinhalt
 // 5 = Feldkrieterium1
 // 6 = Feldkrieterium2
-// 7 = Felderfordernis 
-
+// 7 = Felderfordernis
 
 //print_r($selectFormInput);
 
-// Zum zählen von Feld Reihenfolge
+// Zum zï¿½hlen von Feld Reihenfolge
 $i = 1;
 
 if ($selectFormInput) {
@@ -115,8 +171,8 @@ if ($selectFormInput) {
 		$fieldOrder = $value->Field_Order;
 		$Min_Char = $value->Min_Char;
 		$Max_Char = $value->Max_Char;
-		$Field_Name = $value->Field_Name;
-		$Field_Content = $value->Field_Content;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
 		$Field_Order = $value->Field_Order;
 		$Field_Type = $value->Field_Type;
 		$fieldOrderKey = "$fieldOrder";
@@ -125,24 +181,31 @@ if ($selectFormInput) {
 		
 	
 		// Anfang des Formularteils
-		echo "<div id='cg_main-mail'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'>
-		<br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+		echo "<div id='cg_main-mail'  class='formField'>";
+            echo "<div class='cg_drag_area'></div>";
+
+
+            echo "<div class='formFieldInnerDiv'>";
+            echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+
+            echo "<strong>WP-Email</strong><br/>";
 		
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order'>";
 		
 				
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 				
-		// Aktuelle Feld ID mitschicken. $i Aufzählung ist hier nicht notwendig. Wird für update entries verwendet.
+		// Aktuelle Feld ID mitschicken. $i Aufzï¿½hlung ist hier nicht notwendig. Wird fï¿½r update entries verwendet.
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user mail: Wordpress-Profile-Field)<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
-					$Field_Content = html_entity_decode(stripslashes($Field_Content)); 
+					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user mail: Wordpress-Profile-Field)<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
+
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='main-mail' maxlength='1000' style='width:855px;'><br/>";
 										
 					
 					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled ><br/><br/>";					
 					
+					echo "</div>";
 					echo "</div>";
 
 		}	
@@ -162,8 +225,8 @@ if ($selectFormInput) {
 		$fieldOrder = $value->Field_Order;
 		$Min_Char = $value->Min_Char;
 		$Max_Char = $value->Max_Char;
-		$Field_Name = $value->Field_Name;
-		$Field_Content = $value->Field_Content;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
 		$Field_Order = $value->Field_Order;
 		$Field_Type = $value->Field_Type;
 		$fieldOrderKey = "$fieldOrder";
@@ -171,8 +234,14 @@ if ($selectFormInput) {
 		$idKey = "$id";
 		
 		// Anfang des Formularteils
-		echo "<div id='cg_password'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'>
-		<br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+		echo "<div id='cg_password'  class='formField'>";
+		echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+
+            echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+
+            echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+        echo "<strong>WP-Password</strong><br/>";
 		
 		echo "<input type='hidden' class='cg_actualID' class='Field_Order' value='$Field_Order'>";
 		
@@ -182,8 +251,8 @@ if ($selectFormInput) {
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
-					$Field_Content = html_entity_decode(stripslashes($Field_Content)); 
+					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
+
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='password' maxlength='1000' style='width:855px;'><br/>";
 										
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
@@ -192,7 +261,7 @@ if ($selectFormInput) {
 					
 					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled ><br/><br/>";					
 					
-					echo "</div>";
+					echo "</div></div>";
 	
 		}
 		
@@ -210,8 +279,8 @@ if ($selectFormInput) {
 		$fieldOrder = $value->Field_Order;
 		$Min_Char = $value->Min_Char;
 		$Max_Char = $value->Max_Char;
-		$Field_Name = $value->Field_Name;
-		$Field_Content = $value->Field_Content;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
 		$Field_Order = $value->Field_Order;
 		$Field_Type = $value->Field_Type;
 		$fieldOrderKey = "$fieldOrder";
@@ -219,9 +288,12 @@ if ($selectFormInput) {
 		$idKey = "$id";
 		
 		// Anfang des Formularteils
-		echo "<div id='cg_password-confirm'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'>
-		<br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
-		
+		echo "<div id='cg_password-confirm'  class='formField'>";
+				echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+
+		echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+        echo "<strong>WP-Password-Confirm</strong><br/>";
 		echo "<input type='hidden' class='cg_actualID' class='Field_Order' value='$Field_Order' >";
 		
 				
@@ -230,8 +302,8 @@ if ($selectFormInput) {
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' name='Field_Name[$i]' class='Field_Name'  value='$Field_Name'  size='30' maxlength='100'> (Confirm login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
-					$Field_Content = html_entity_decode(stripslashes($Field_Content)); 
+					echo "<input type='text' name='Field_Name[$i]' class='Field_Name'  value='$Field_Name'  size='30' maxlength='100'> (Confirm login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
+
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='password-confirm' maxlength='1000' style='width:855px;'><br/>";
 										
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
@@ -240,7 +312,7 @@ if ($selectFormInput) {
 					
 					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled ><br/><br/>";
 					
-					echo "</div>"; 
+					echo "</div></div>";
 
 
 		}
@@ -261,8 +333,8 @@ if ($selectFormInput) {
 		$fieldOrder = $value->Field_Order;
 		$Min_Char = $value->Min_Char;
 		$Max_Char = $value->Max_Char;
-		$Field_Name = $value->Field_Name;		
-		$Field_Content = $value->Field_Content;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
 		$Field_Order = $value->Field_Order;
 		$Field_Type = $value->Field_Type;
 		$fieldOrderKey = "$fieldOrder";
@@ -270,9 +342,11 @@ if ($selectFormInput) {
 		$idKey = "$id";
 		
 		// Anfang des Formularteils
-		echo "<div id='cg_main-user-name'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'>
-		<br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
-		
+		echo "<div id='cg_main-user-name'  class='formField'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+		echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+        echo "<strong>WP-Username</strong><br/>";
 				
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 		
@@ -281,8 +355,8 @@ if ($selectFormInput) {
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user name: Wordpress-Profile-Field)<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde 
-					$Field_Content = html_entity_decode(stripslashes($Field_Content)); 
+					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user name: Wordpress-Profile-Field)<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde 
+
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='main-user-name' maxlength='1000' style='width:855px;'><br/>";
 										
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
@@ -292,7 +366,7 @@ if ($selectFormInput) {
 					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled ><br/><br/>";					
 
 					
-					echo "</div>"; 
+					echo "</div></div>";
 	
 	
 		}
@@ -312,8 +386,8 @@ if ($selectFormInput) {
 		$fieldOrder = $value->Field_Order;
 		$Min_Char = $value->Min_Char;
 		$Max_Char = $value->Max_Char;
-		$Field_Name = $value->Field_Name;		
-		$Field_Content = $value->Field_Content;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
 		$Field_Order = $value->Field_Order;
 		$Field_Type = $value->Field_Type;
 		$cg_Necessary = $value->Required;
@@ -322,23 +396,25 @@ if ($selectFormInput) {
 		$idKey = "$id";
 		
 		// Anfang des Formularteils
-		echo "<div id='cg$nfCount'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'>
-		<br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
-		
-		echo "<input type='hidden' class='cg_Field_Text_Type' >"; // Zum Zählen von Text Feldern
+		echo "<div id='cg$nfCount'  class='formField'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+		echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+        echo "<strong>Input</strong><br>";
+		echo "<input type='hidden' class='cg_Field_Text_Type' >"; // Zum Zï¿½hlen von Text Feldern
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";
 		
 				
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 		
-		// Feld löschen Möglichkeit
+		// Feld lï¿½schen Mï¿½glichkeit
 		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 				
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
-					$Field_Content = html_entity_decode(stripslashes($Field_Content));
+					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
+
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='main-user-name' maxlength='1000' style='width:855px;'><br/>";
 										
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
@@ -351,17 +427,80 @@ if ($selectFormInput) {
 					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked ><br/><br/>";					
 
 					
-					echo "</div>"; 
+					echo "</div></div>";
 
 					$nfCount++;
 					$nfHiddenCount++;			
 	
 		}
-		
-		
-		
+
+
 		if(@$value->Field_Type == 'user-comment-field'){
+
+		// Feldtyp
+		// Feldreihenfolge
+		// 1 = Feldtitel
+		// 2 = Feldinhalt
+		// 3 = Feldkrieterium1
+		// 4 = Feldkrieterium2
+		// 5 = Felderfordernis
+
+		//ermitteln der Feldnummer
+		$fieldOrder = $value->Field_Order;
+		$Min_Char = $value->Min_Char;
+		$Max_Char = $value->Max_Char;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
+		$Field_Order = $value->Field_Order;
+		$Field_Type = $value->Field_Type;
+		$cg_Necessary = $value->Required;
+		$fieldOrderKey = "$fieldOrder";
+		$id = $value->id; // Unique ID des Form Feldes
+		$idKey = "$id";
+
+		// Anfang des Formularteils
+		echo "<div id='cg$nfCount'  class='formField'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+		echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+        echo "<strong>Textarea</strong><br>";
+
+		echo "<input type='hidden' class='cg_Field_Comment_Type' >"; // Zum Zï¿½hlen von Text Feldern
+		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";
+
+
+		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
+
+		// Feld lï¿½schen Mï¿½glichkeit
+		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+
+		// Aktuelle Feld ID mitschicken
+		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";
+
+					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
+
+					echo "<textarea class='Field_Content' name='Field_Content[$i]' placeholder='Placeholder' maxlength='10000' style='width:856px;' rows='10' >$Field_Content</textarea><br/>";
+
+					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
+
+					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/>";
+
+					if($cg_Necessary==1){$cg_Necessary_checked="checked";}
+					else{$cg_Necessary_checked="";}
+
+					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked ><br/><br/>";
+
+
+					echo "</div></div>";
+
+					$nfCount++;
+					$nfHiddenCount++;
+
+		}
 		
+		
+		if(@$value->Field_Type == 'user-select-field'){
+
 		// Feldtyp
 		// Feldreihenfolge 
 		// 1 = Feldtitel
@@ -374,8 +513,8 @@ if ($selectFormInput) {
 		$fieldOrder = $value->Field_Order;
 		$Min_Char = $value->Min_Char;
 		$Max_Char = $value->Max_Char;
-		$Field_Name = $value->Field_Name;		
-		$Field_Content = $value->Field_Content;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
 		$Field_Order = $value->Field_Order;
 		$Field_Type = $value->Field_Type;
 		$cg_Necessary = $value->Required;
@@ -384,38 +523,37 @@ if ($selectFormInput) {
 		$idKey = "$id";
 		
 		// Anfang des Formularteils
-		echo "<div id='cg$kfCount'  class='formField' style='width:840px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'>
-		<br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+		echo "<div id='cg$kfCount'  class='formField cg_se_field'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+		echo "<strong>Select</strong><br>";
+		echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
 		
-		echo "<input type='hidden' class='cg_Field_Comment_Type' >"; // Zum Zählen von Text Feldern
+		echo "<input type='hidden' class='cg_Field_Select_Type' >"; // Zum Zï¿½hlen von Text Feldern
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";		
 		
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 		
-		// Feld löschen Möglichkeit
+		// Feld lï¿½schen Mï¿½glichkeit
 		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$kfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 				
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
-					$Field_Content = html_entity_decode(stripslashes($Field_Content));
-					echo "<textarea class='Field_Content' name='Field_Content[$i]' placeholder='Placeholder' maxlength='10000' style='width:856px;' rows='10'>$Field_Content</textarea><br/>";
-										
-					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
-										
-					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/>";
-					
+					echo "<input type='text' class='Field_Name' name='Field_Name[$i]'  value='$Field_Name' placeholder='Title of your select box' size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
+
+					echo "<textarea class='Field_Content' name='Field_Content[$i]' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6' maxlength='10000' style='width:856px;' rows='10'>$Field_Content</textarea><br/>";
+
 					if($cg_Necessary==1){$cg_Necessary_checked="checked";}
 					else{$cg_Necessary_checked="";}
 					
 					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked ><br/><br/>";					
 
 					
-					echo "</div>"; 
+					echo "</div></div>";
 
-					$kfCount++;
-					$kfHiddenCount++;			
+					$seCount++;
+					$seHiddenCount++;
 	
 		}
 		
@@ -434,7 +572,7 @@ if ($selectFormInput) {
 		$fieldOrder = $value->Field_Order;
 		$Min_Char = $value->Min_Char;
 		$Max_Char = $value->Max_Char;
-		$Field_Name = $value->Field_Name;	
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
 		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
 		$Field_Order = $value->Field_Order;
 		$Field_Type = $value->Field_Type;
@@ -444,36 +582,161 @@ if ($selectFormInput) {
 		$idKey = "$id";
 		
 		// Anfang des Formularteils
-		echo "<div id='cg$cbCount'  class='formField' style='width:855px;margin-bottom:20px;border: 1px solid #DFDFDF;padding-top:7px;padding-bottom:10px;display:table;padding:10px;'>
-		<br/><input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+		echo "<div id='cg$cbCount'  class='formField'>";
+        echo "<div class='cg_drag_area'></div>";
+        echo "<div class='formFieldInnerDiv'>";
+		echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
 		
-		echo "<input type='hidden' class='cg_Field_Check_Agreement_Type' >"; // Zum Zählen von Text Feldern
+		echo "<input type='hidden' class='cg_Field_Check_Agreement_Type' >"; // Zum Zï¿½hlen von Text Feldern
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";
 		
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 		
-		// Feld löschen Möglichkeit
+		// Feld lï¿½schen Mï¿½glichkeit
 		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$cbCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 				
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete MÃ¶glichkeit die oben bestimmt wurde
 				
 					echo "<input type='checkbox' disabled><input type='text' class='Field_Content' name='Field_Content[$i]' placeholder='HTML tags allowed' value='$Field_Content' id='user-check-agreement-field' maxlength='1000' style='width:832px;'><br/>";
 
 					echo "Required <input type='checkbox' class='necessary-check' checked disabled><br/><br/>";					
 
 					
-					echo "</div>"; 
+					echo "</div></div>";
 
 					$cbCount++;
 					$cbHiddenCount++;			
 	
 		}
+
+
+        if(@$value->Field_Type == 'user-robot-field'){
+
+            // Feldtyp
+            // Feldreihenfolge
+            // 1 = Feldtitel
+            // 2 = Feldinhalt
+            // 3 = Feldkrieterium1
+            // 4 = Feldkrieterium2
+            // 5 = Felderfordernis
+
+            //ermitteln der Feldnummer
+            $fieldOrder = $value->Field_Order;
+            $Min_Char = $value->Min_Char;
+            $Max_Char = $value->Max_Char;
+            $Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+            $Field_Content = html_entity_decode(stripslashes($value->Field_Content));
+            $Field_Order = $value->Field_Order;
+            $Field_Type = $value->Field_Type;
+            $cg_Necessary = $value->Required;
+            $fieldOrderKey = "$fieldOrder";
+            $id = $value->id; // Unique ID des Form Feldes
+            $idKey = "$id";
+
+            // Anfang des Formularteils
+            echo "<div id='cg$caRoCount'  class='formField captchaRoField'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+		    echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+
+            echo "<input type='hidden' class='cg_Field_Robot_Type' >"; // Zum Zï¿½hlen von Text Feldern
+            echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";
+
+            echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
+
+            // Feld lï¿½schen Mï¿½glichkeit
+            @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$caRoCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+
+            // Aktuelle Feld ID mitschicken
+            echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";
+            echo "<strong>Captcha (I am not a robot)</strong><br/>";
+            echo "<input type='checkbox' disabled>";
+            echo "<input type='text' class='Field_Name' placeholder='I am not a robot' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete MÃ¶glichkeit die oben bestimmt wurde
+
+            echo "Required <input type='checkbox' class='necessary-check' checked disabled><br/><br/>";
+
+            echo "</div></div>";
+
+            $caRoCount++;
+            $caRoHiddenCount++;
+
+        }
+
 		
+		if(@$value->Field_Type == 'user-html-field'){
 		
-		// Zum zählen von Feld Reihenfolge
+		// Feldtyp
+		// Feldreihenfolge 
+		// 1 = Feldtitel
+		// 2 = Feldinhalt
+		// 3 = Feldkrieterium1
+		// 4 = Feldkrieterium2
+		// 5 = Felderfordernis 
+		
+		//ermitteln der Feldnummer
+		$fieldOrder = $value->Field_Order;
+		$Min_Char = $value->Min_Char;
+		$Max_Char = $value->Max_Char;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
+		$Field_Order = $value->Field_Order;
+		$Field_Type = $value->Field_Type;
+		$cg_Necessary = $value->Required;
+		$fieldOrderKey = "$fieldOrder";
+		$id = $value->id; // Unique ID des Form Feldes
+		$idKey = "$id";
+		
+		// Anfang des Formularteils
+		echo "<div id='cg$htCount'  class='formField'>";
+        echo "<div class='cg_drag_area'></div>";
+        echo "<div class='formFieldInnerDiv'>";
+		echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+        echo "<strong>HTML</strong><br/>";
+		
+		echo "<input type='hidden' class='cg_Field_HTML_Type' >"; // Zum Zï¿½hlen von Text Feldern
+		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";		
+		
+		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
+		
+		// Feld lï¿½schen Mï¿½glichkeit
+		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$htfCount' titel='$id'> &nbsp; (HTML Field - Title is invisible)<input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+				
+		// Aktuelle Feld ID mitschicken
+		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
+		
+		echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Mï¿½glichkeit die oben bestimmt wurde
+        echo "<hr>";
+            // TinyMCE Editor
+            echo "<div>";
+
+            $editor_id = "htmlField$htCount";
+
+            $settingsHTMLarea = array(
+                "media_buttons"=>false,
+                'editor_class' => 'html-active Field_Content',
+                'default_post_edit_rows'=> 10,
+                "textarea_name"=>"Field_Content[$i]",
+                "teeny" => true,
+                "dfw" => true,
+                'editor_css' => $tinymceStyle
+            );
+
+            wp_editor( $Field_Content, $editor_id, $settingsHTMLarea);
+            echo "</div>";
+
+		echo "</div></div>";
+
+		$htCount++;
+		$htHiddenCount++;
+	
+		}
+
+
+
+		// Zum zï¿½hlen von Feld Reihenfolge
 		$i++;
 		
 	}

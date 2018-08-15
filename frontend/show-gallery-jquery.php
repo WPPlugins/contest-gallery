@@ -1,6 +1,8 @@
 <!-- <script src="//code.jquery.com/jquery-1.11.2.min.js"></script>-->
 <!-- <script src="//code.jquery.com/jquery-migrate-1.2.1.min.js"></script>--> 
 <?php
+if(!defined('ABSPATH')){exit;}
+
 
 
 if($ActivateGalleryBackgroundColor==1){
@@ -8,22 +10,43 @@ if($ActivateGalleryBackgroundColor==1){
 }
 else{$GalleryBackgroundColorStyle = '';}
 
-	echo "<div id='mainCGdiv' style='padding:0px !important;$GalleryBackgroundColorStyle'>";
+	echo "<div id='mainCGdiv' style='position:relative;padding:0px !important;$GalleryBackgroundColorStyle'>";
+
+echo "<a id='cg-begin'></a>";
 
 
 // Alle aktivierten IDs werden zur Prüfung hier angezeigt 
 	echo "<div id='cg_check_all_acitvated_ids_div' style='display: none !important;'>";
-foreach($pics_sql_select_all_acitvated_ids as $value){
-	
-	$id = $value->id;
-	
-	//echo "<br>$id<br>";
+?>
+<script>
+cg_check_all_acitvated_images_start_obj = {};
+cg_check_all_acitvated_images_cats_start_obj = {};
+<?php
+    foreach($pics_sql_select_all_acitvated_ids as $value){
+    $id = $value->id;
+    $catId = $value->Category;
 
-	echo "<input type='hidden' id='cg_check_all_acitvated_ids$id' value='$id' class='cg_check_all_acitvated_images'>";
-	
-	
-}
-echo "</div>";
+    ?>
+
+        var property = <?php echo json_encode($id);?>;
+        var cat = <?php echo json_encode($catId);?>;
+        cg_check_all_acitvated_images_start_obj[property] = true;
+        cg_check_all_acitvated_images_cats_start_obj[property] = cat;
+
+
+    <?php
+
+    }
+	//echo "<input type='hidden' id='cg_check_all_acitvated_ids$id' value='$id' class='cg_check_all_acitvated_images'>";
+    ?>
+
+
+    </script>
+
+    <?php
+
+
+    echo "</div>";
 
 // Alle aktivierten IDs werden zur Prüfung hier angezeigt --- ENDE 
 
@@ -108,6 +131,9 @@ echo "<input type='hidden' id='cg_row_configuration_pics_in_a_row' value='$PicsI
 echo "<input type='hidden' id='cg_star_on_slider' value='$cg_star_on_slider' >";
 echo "<input type='hidden' id='cg_star_off_slider' value='$cg_star_off_slider' >";
 
+
+echo "<input type='hidden' id='cg_css_folder_url' value='$cssFolderUrl' >";
+
 	//$cg_star_on_gallery = plugins_url( '/../css/star_48_reduced.png', __FILE__ );
 	//$cg_star_off_gallery = plugins_url( '/../css/star_off_48_reduced.png', __FILE__ );
 
@@ -151,7 +177,7 @@ echo "<input type='hidden' id='cg_OnlyGalleryView' value='".@$OnlyGalleryView."'
 
 
 // Update ab 13.08.2016 RandomSort + Viele viuselle Verbesserungen
-//echo "<input type='hidden' id='cg_RandomSort' value='$cg_RandomSort' >";
+echo "<input type='hidden' id='cg_RandomSort_variable' value='$RandomSort' >";
 echo "<input type='hidden' id='cg_AdjustThumbLook' value='$AdjustThumbLook' >";
 
 
@@ -165,17 +191,22 @@ echo "<input type='hidden' id='cg_RowViewBorderRadius' value='$RowViewBorderRadi
 echo "<input type='hidden' id='cg_RowViewSpaceWidth' value='$RowViewSpaceWidth' >";
 echo "<input type='hidden' id='cg_RowViewSpaceHeight' value='$RowViewSpaceHeight' >";
 
-
-
 echo "<input type='hidden' id='cg_TitlePositionGallery' value='$TitlePositionGallery' >";
 echo "<input type='hidden' id='cg_RatingPositionGallery' value='$RatingPositionGallery' >";
 echo "<input type='hidden' id='cg_CommentPositionGallery' value='$CommentPositionGallery' >";
 
-
-
 echo "<input type='hidden' id='cg_VotesPerUser' value='$VotesPerUser' >";
 
+echo "<input type='hidden' id='cg_OriginalSourceLinkInSlider' value='$OriginalSourceLinkInSlider' >";
+echo "<input type='hidden' id='cg_PreviewInSlider' value='$PreviewInSlider' >";
 
+
+echo "<input type='hidden' id='cg_PreviewInSlider' value='$PreviewInSlider' >";
+echo "<input type='hidden' id='cg_language_imageIsNotActivated' value='$language_imageIsNotActivated' >";
+
+
+// Actual gallery Version
+echo "<input type='hidden' id='contest_gal1ery_upload_version' value='$cgVersion'/>";
 
 
 // Update ab 13.08.2016 RandomSort + Viele viuselle Verbesserungen --- ENDE
@@ -200,7 +231,16 @@ echo "<input type='hidden' id='cg_VotesPerUser' value='$VotesPerUser' >";
 
 //print_r($picsSQL);
 //echo "<br>look111: $look<br>";
-include("show-gallery.php");
+
+if($cgVersion>=7){
+    include("gallery/show-gallery-new.php");
+}
+else{
+    include("show-gallery.php");
+}
+
+
+
 
 
 //$end1 = microtime(true);

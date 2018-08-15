@@ -2,7 +2,7 @@
 
 // 1. Delete Felder in Entries, F_Input, F_Output
 // 2. Swap Field_Order in Entries, F_Input, F_Output (bei post "done-upload" wird alles mitgegeben
-// 3. Neue Felder hinzufügen in F_Input, Entries
+// 3. Neue Felder hinzufï¿½gen in F_Input, Entries
 // 4. // Auswahl zum Anzeigen gespeicherter Felder
 
 // Empfangen von Galerie OptiOns ID 
@@ -20,25 +20,140 @@ $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablename_form_output = $wpdb->prefix . "contest_gal1ery_f_output";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
+$tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+$tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+
+
 
 $GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameoptions WHERE id = '$GalleryID'");
+
+if(@$_POST['deleteCategory']){
+
+    $deleteCategory = intval($_POST['deleteCategory']);
+
+    $wpdb->query( $wpdb->prepare(
+        "
+				DELETE FROM $tablename_categories WHERE id = %d
+			",
+        $deleteCategory
+    ));
+
+    $wpdb->update(
+        "$tablename",
+        array('Category' => 0),
+        array('Category' => $deleteCategory),
+        array('%d'),
+        array('%d')
+    );
+
+}
+
+
+if(@$_POST['cg_category']){
+    $order = 1;
+ //   print_r($_POST['cg_category']);
+  //  echo "<br>";
+
+    foreach($_POST['cg_category'] as $key => $value){
+  //      var_dump($key);
+    //    echo "<br>";
+     //   var_dump($value);
+    //    echo "<br>";
+
+
+        if($key=='id' && is_array($value)){
+
+            foreach($value as $id => $name){
+
+            //    var_dump($id);
+             //   echo "<br>";
+
+             //   var_dump($name);
+             //   echo "<br>";
+
+
+                $wpdb->update(
+                    "$tablename_categories",
+                    array('Name' => $name,'Field_Order' => $order),
+                    array('id' => $id),
+                    array('%s'),
+                    array('%d')
+                );
+                $order++;
+
+            }
+
+
+        }
+        else{
+
+         //   var_dump('insert');
+
+
+            $wpdb->query( $wpdb->prepare(
+                "
+						INSERT INTO $tablename_categories
+						( id, GalleryID, Name, Field_Order, Active)
+						VALUES ( %s,%s,%s,%s,%d )
+					",
+                '',$GalleryID,$value,$order,1
+            ) );
+
+            $order++;
+
+
+        }
+
+
+
+    }
+
+}
 
 // Check if certain fieldnumber should be deleted
 
 //
-// Vorgehen: Zuerst Feld löschen falls einz mitgeschickt wurde zum löschen. Dann prüfen welche IDs mitgeschickt wurden (beim erstellten Formular) und diese in f_output und f_entries eingügen. Die alten
+// Vorgehen: Zuerst Feld lï¿½schen falls einz mitgeschickt wurde zum lï¿½schen. Dann prï¿½fen welche IDs mitgeschickt wurden (beim erstellten Formular) und diese in f_output und f_entries eingï¿½gen. Die alten
 // die drin wahren durch die neuen ersetzten
-// Dann pauschal existierendes f_input löschen und die neuen mitgeschicktern werte komplett neu einfügen "INSERT"
+// Dann pauschal existierendes f_input lï¿½schen und die neuen mitgeschicktern werte komplett neu einfï¿½gen "INSERT"
 
-// Löschen Ddaten in Tablename entries
-// Löschen Ddaten in Tablename f_input
-// Löschen Ddaten in Tablename f_output
+// Lï¿½schen Ddaten in Tablename entries
+// Lï¿½schen Ddaten in Tablename f_input
+// Lï¿½schen Ddaten in Tablename f_output
+
 
 if(@$_POST['deleteFieldnumber']){
 	
+if(is_array($_POST['deleteFieldnumber'])){
+
+    if(!empty($_POST['deleteFieldnumber']['deleteCategoryFields'])){
+
+        $deleteFieldnumber = intval(reset($_POST['deleteFieldnumber']));
+
+        $wpdb->query( $wpdb->prepare(
+            "
+                    DELETE FROM $tablename_categories WHERE GalleryID = %d
+                ",
+            $GalleryID
+        ));
+
+        $wpdb->update(
+            "$tablename",
+            array('Category' => 0),
+            array('GalleryID' => $GalleryID),
+            array('%d'),
+            array('%d')
+        );
+
+    }
 
 
-$deleteFieldnumber = intval(@$_POST['deleteFieldnumber']);
+
+}
+else{
+    $deleteFieldnumber = intval(@$_POST['deleteFieldnumber']);
+}
+
 
 // echo "Delete IDs:<br>";
 //print_r($deleteFieldnumber);
@@ -85,7 +200,7 @@ $deleteFieldnumber = intval(@$_POST['deleteFieldnumber']);
 // Check if certain fieldnumber should be deleted --- ENDE
 
 
-// Update der aktuellen f_input_id id der aktuellen Define Output felder die genutzt werden. Gleich im nächsten Schrite, siehe unten, wird die actuaID durch neue ersetzt.
+// Update der aktuellen f_input_id id der aktuellen Define Output felder die genutzt werden. Gleich im nï¿½chsten Schrite, siehe unten, wird die actuaID durch neue ersetzt.
 
 		$lastFormInput = $wpdb->get_row("SHOW TABLE STATUS LIKE '$tablename_form_input'"); // Get the new id of the gallery options which will be created
 		$nextIDformInput = $lastFormInput->Auto_increment; // Get the new id of the gallery options which will be created
@@ -137,7 +252,7 @@ $deleteFieldnumber = intval(@$_POST['deleteFieldnumber']);
 		}
 		
 		
-// Update der aktuellen f_input_id id der aktuellen Define Output felder die genutzt werden. Gleich im nächsten Schrite, siehe unten, wird die actuaID durch neue ersetzt. --- ENDE
+// Update der aktuellen f_input_id id der aktuellen Define Output felder die genutzt werden. Gleich im nï¿½chsten Schrite, siehe unten, wird die actuaID durch neue ersetzt. --- ENDE
 
 
 
@@ -147,9 +262,7 @@ $deleteFieldnumber = intval(@$_POST['deleteFieldnumber']);
 
 if (@$_POST['submit']) {
 
-	// Alte Werte erstmal löschen
-	
-
+	// Alte Werte erstmal lï¿½schen
 		
 		$wpdb->query( $wpdb->prepare(
 			"
@@ -158,20 +271,20 @@ if (@$_POST['submit']) {
 				$GalleryID
 		 ));
 		
-	// Alte Werte erstmal löschen --- ENDE
+	// Alte Werte erstmal lï¿½schen --- ENDE
 
 
-$i=0; // Orientierungsvariable für den Gesamtdurchgang
-$a=0; // Orientierungsvariable für den Einzeltypdurchgang
+$i=0; // Orientierungsvariable fï¿½r den Gesamtdurchgang
+$a=0; // Orientierungsvariable fï¿½r den Einzeltypdurchgang
 
 
 	
 	
-// Alte Formularfelder werden überschrieben ---- ENDE
+// Alte Formularfelder werden ï¿½berschrieben ---- ENDE
 
 
 
-// Überprüfung ob neue Field1IdGalleryView mit geschickt wird, wenn nicht, dann die alte auf "Null" oder "Leer" setzten
+// ï¿½berprï¿½fung ob neue Field1IdGalleryView mit geschickt wird, wenn nicht, dann die alte auf "Null" oder "Leer" setzten
 if(@$_POST['Field1IdGalleryView']){
 $Field1IdGalleryView = @$_POST['Field1IdGalleryView'];
 
@@ -180,7 +293,7 @@ $Field1IdGalleryView = @$_POST['Field1IdGalleryView'];
 						// ID wird ermittelt vom input Feld welches in der Gallerie als URL dienen soll
 						// Es muss nicht unbedingt die existierende f_input_id mitgeschickt werden,
 						// es kann auch eine Zahl mitgeschickt die bei einem neuen Feld durch JavaScript (auf + Klicken) mitgegeben wurde.
-						// Wird später mit CompareID verglichen, die im Titel von jedem Formular-Feld-Block mitgegeben wurde 
+						// Wird spï¿½ter mit CompareID verglichen, die im Titel von jedem Formular-Feld-Block mitgegeben wurde 
 						// (Diese kann es eben schon geben oder die wurde neu vom Javascript mitgegeben, die ist dann eben
 						// beim Vergleichen egal)
 						@$showInputID = $key;
@@ -200,10 +313,10 @@ else{
 }
 
 
-// Überprüfung ob neue Field1IdGalleryView mit geschickt wird, wenn nicht, dann die alte auf "Null" oder "Leer" setzten --- ENDE
+// ï¿½berprï¿½fung ob neue Field1IdGalleryView mit geschickt wird, wenn nicht, dann die alte auf "Null" oder "Leer" setzten --- ENDE
 
 
-// Überprüfung ob neue Use_as_URL mit geschickt wird, wenn nicht, dann die alte auf "Null" oder "Leer" setzten
+// ï¿½berprï¿½fung ob neue Use_as_URL mit geschickt wird, wenn nicht, dann die alte auf "Null" oder "Leer" setzten
 if(@$_POST['Use_as_URL']){
 $Use_as_URL = @$_POST['Use_as_URL'];
 
@@ -213,7 +326,7 @@ $Use_as_URL = @$_POST['Use_as_URL'];
 						// ID wird ermittelt vom input Feld welches in der Gallerie als URL dienen soll
 						// Es muss nicht unbedingt die existierende f_input_id mitgeschickt werden,
 						// es kann auch eine Zahl mitgeschickt die bei einem neuen Feld durch JavaScript (auf + Klicken) mitgegeben wurde.
-						// Wird später mit CompareID verglichen, die im Titel von jedem Formular-Feld-Block mitgegeben wurde 
+						// Wird spï¿½ter mit CompareID verglichen, die im Titel von jedem Formular-Feld-Block mitgegeben wurde 
 						// (Diese kann es eben schon geben oder die wurde neu vom Javascript mitgegeben, die ist dann eben
 						// beim Vergleichen egal)
 						@$Use_as_URL = $key;
@@ -234,21 +347,22 @@ else{
 }
 
 
-// Überprüfung ob neue Use_as_URL mit geschickt wird, wenn nicht, dann die alte auf "Null" oder "Leer" setzten --- ENDE
+// ï¿½berprï¿½fung ob neue Use_as_URL mit geschickt wird, wenn nicht, dann die alte auf "Null" oder "Leer" setzten --- ENDE
 
 
-// Neue Formularfelder werden eingefügt
+// Neue Formularfelder werden eingefï¿½gt
 
 $newFormFields = @$_POST['upload'];
 
-// Zur Prüfung welche Felder im Slider gezeigt werden sollen
+// Zur Prï¿½fung welche Felder im Slider gezeigt werden sollen
 @$cg_f_input_id_show_slider = @$_POST[cg_f_input_id_show_slider];
 
 //print_r($newFormFields);
 
 $order=1;
 
-
+    $actualStage = '';
+  //  var_dump($newFormFields);
 
 	if($newFormFields){  
 
@@ -298,7 +412,7 @@ $order=1;
 				if($a==1){ $actualStage = 'bh'; $i++; }
 				
 				// 1. Feldtitel
-				if($a==2){ $bhFieldsArray = array(); $bhFieldsArray['titel']= sanitize_text_field($value); 
+				if($a==2){ $bhFieldsArray = array(); $bhFieldsArray['titel']= sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));
 			
 					$bhFieldsArray = serialize($bhFieldsArray);
 				
@@ -335,7 +449,7 @@ $order=1;
 				if($a==1){ $actualStage = 'cb'; $i++; }
 				
 				// 2. Feldinhalt
-				if($a==2){ $cbFieldsArray = array();  $cbFieldsArray['titel']=sanitize_text_field($value); }
+				if($a==2){ $cbFieldsArray = array();  $cbFieldsArray['titel']=sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8')); }
 				
 				// 2. Feldinhalt
 				if($a==3){ $cbFieldsArray['content'] = sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
@@ -382,7 +496,7 @@ $order=1;
 				if($a==2){ $nfFieldsArray = array();
 				//print_r($value);
 					foreach($value as $key1 => $value1){	
-					$nfFieldsArray['titel']=sanitize_text_field($value1);	
+					$nfFieldsArray['titel']=sanitize_text_field(htmlentities($value1, ENT_QUOTES, 'UTF-8'));
 					$compareID = $key1;
 					}
 					
@@ -412,7 +526,7 @@ $order=1;
 				 
 
 				 
-				 // Prüfen ob das Feld in der Galerie Ansicht gezeigt werden soll			
+				 // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll			
 
 					//	  echo "<br>showInputID: $showInputID<br>";
 						//  echo "<br>compareID: $compareID<br>";
@@ -432,10 +546,10 @@ $order=1;
 					
 					}
 					
-					// Prüfen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+					// Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
 					
 					
-		      // Prüfen ob das Feld in der Galerie Ansicht als URL dienen soll  
+		      // Prï¿½fen ob das Feld in der Galerie Ansicht als URL dienen soll  
 			  
 			  
 			//  echo "<br>Use_as_URL: $Use_as_URL<br>";
@@ -444,7 +558,7 @@ $order=1;
 				// Es wird verglichen ob parallel dazu Use_as_URL mitgeschickt wurde und dann eine 1 reingesetzt
 				 if(@$Use_as_URL==@$compareID){	
 				 
-				 // Ermitteln der letzten ID des Tables um in diese dann User_asURL = 1 einzufügen
+				 // Ermitteln der letzten ID des Tables um in diese dann User_asURL = 1 einzufï¿½gen
 				 $lastID = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1"); 
 
 
@@ -463,10 +577,10 @@ $order=1;
 					
 					}
 					
-				// Prüfen ob das Feld in der Galerie Ansicht als URL dienen soll --- ENDE
+				// Prï¿½fen ob das Feld in der Galerie Ansicht als URL dienen soll --- ENDE
 				
 				
-				// Prüfen ob das Feld im Slider als User Info dienen soll
+				// Prï¿½fen ob das Feld im Slider als User Info dienen soll
 				
 				if($cg_f_input_id_show_slider){
 					
@@ -493,18 +607,155 @@ $order=1;
 					
 				}	
 					
-				// Prüfen ob das Feld im Slider als User Info dienen soll--- ENDE		
+				// Prï¿½fen ob das Feld im Slider als User Info dienen soll--- ENDE		
 					
 					
 					
 					
 				}
 			}
+
+			if ($value=='url' or @$actualStage=='url'){
+            //    var_dump($value);
+
+                $a++;
+
+			// Feldtyp
+			// Feldreihenfolge
+			// 1 = Feldtitel
+			// 2 = Feldinhalt
+			// 3 = Feldkrieterium1
+			// 4 = Feldkrieterium2
+			// 5 = Felderfordernis
+
+				// Variable werden gesetzt
+				if($a==1){ @$actualStage = 'url'; $i++; }
+
+				// 1. Feldtitel
+				if($a==2){ $urlFieldsArray = array();
+				//print_r($value);
+					foreach($value as $key1 => $value1){
+					$urlFieldsArray['titel']=sanitize_text_field(htmlentities($value1, ENT_QUOTES, 'UTF-8'));
+                     //   var_dump($value1);
+
+                        $compareID = $key1;
+					}
+
+				}
+				// 2. Feldinhalt
+				if($a==3){ $urlFieldsArray['content'] = sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
+				// 5. Felderfordernis + Eingabe in die Datenbank
+				if($a==4){ $urlFieldsArray['mandatory']=sanitize_text_field($value);
+
+				$urlFieldsArray = serialize($urlFieldsArray);
+
+					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'text-f', "Field_Order" => $order, "Field_Content" => $nfFieldsArray ) );
+					$a=0;@$actualStage = ' ';$order++;
+
+					$wpdb->query( $wpdb->prepare(
+					"
+						INSERT INTO $tablename_form_input
+						( id, GalleryID, Field_Type, Field_Order, Field_Content)
+						VALUES ( %s,%d,%s,%d,%s )
+					",
+						'',$GalleryID,'url-f',$order,$urlFieldsArray
+				 ) );
+
+
+
+				 // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll
+
+					//	  echo "<br>showInputID: $showInputID<br>";
+						//  echo "<br>compareID: $compareID<br>";
+				// Es wird verglichen ob parallel dazu Field1IdGalleryView mitgeschickt wurde
+				 if(@$showInputID==@$compareID){
+
+				$last = $wpdb->get_row("SHOW TABLE STATUS LIKE '$tablename_form_input'"); // Get the new id of the gallery options which will be created
+				$nextIDgallery = $last->Auto_increment-1; // Get the new id of the gallery options which will be created
+				//echo "<br>nextIDgallery: $nextIDgallery<br>";
+								$wpdb->update(
+								"$tablename_options_visual",
+								array('Field1IdGalleryView' => $nextIDgallery),
+								array('GalleryID' => $GalleryID),
+								array('%d'),
+								array('%d')
+								);
+
+					}
+
+					// Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+
+
+		      // Prï¿½fen ob das Feld in der Galerie Ansicht als URL dienen soll
+
+
+			//  echo "<br>Use_as_URL: $Use_as_URL<br>";
+			//  echo "<br>compareID: $compareID<br>";
+			 // echo "<br>nextIDgallery: $compareID<br>";
+				// Es wird verglichen ob parallel dazu Use_as_URL mitgeschickt wurde und dann eine 1 reingesetzt
+				 if(@$Use_as_URL==@$compareID){
+
+				 // Ermitteln der letzten ID des Tables um in diese dann User_asURL = 1 einzufï¿½gen
+				 $lastID = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");
+
+
+				//$last = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1'"); // Get the new id of the gallery options which will be created
+				//$nextIDgallery = $last->Auto_increment-1; // Get the new id of the gallery options which will be created
+
+					  //echo "nextIDgallery: $last";
+
+								$wpdb->update(
+								"$tablename_form_input",
+								array('Use_as_URL' => 1),
+								array('id' => $lastID),
+								array('%d'),
+								array('%d')
+								);
+
+					}
+
+				// Prï¿½fen ob das Feld in der Galerie Ansicht als URL dienen soll --- ENDE
+
+
+				// Prï¿½fen ob das Feld im Slider als User Info dienen soll
+
+				if($cg_f_input_id_show_slider){
+
+					foreach($cg_f_input_id_show_slider as $userInfoSliderKey => $userInfoSliderValue){
+
+
+						if($userInfoSliderKey==@$compareID){
+
+
+						$lastID = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");
+
+									$wpdb->update(
+									"$tablename_form_input",
+									array('Show_Slider' => 1),
+									array('id' => $lastID),
+									array('%d'),
+									array('%d')
+									);
+
+						}
+
+
+					}
+
+				}
+
+				// Prï¿½fen ob das Feld im Slider als User Info dienen soll--- ENDE
+
+
+
+
+				}
+			}
 			
 			
 			if ($value=='ef' or @$actualStage=='ef'){
 			
-			//echo "EF SCHLEIFE LÖÄUFT";
+			//echo "EF SCHLEIFE Lï¿½ï¿½UFT";
 			
 			$a++;
 			
@@ -521,7 +772,7 @@ $order=1;
 				if($a==2){ $efFieldsArray = array(); 
 				
 					foreach($value as $key1 => $value1){	
-					$efFieldsArray['titel']=sanitize_text_field($value1);	
+					$efFieldsArray['titel']=sanitize_text_field(htmlentities($value1, ENT_QUOTES, 'UTF-8'));	
 					$compareID = $key1;
 					}
 					
@@ -546,7 +797,7 @@ $order=1;
 				 ) );
 				 
 				 
-				 				 // Prüfen ob das Feld in der Galerie Ansicht gezeigt werden soll				 
+				 				 // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll				 
 				// Es wird verglichen ob parallel dazu Field1IdGalleryView mitgeschickt wurde
 				 if(@$showInputID==@$compareID){	
 
@@ -563,9 +814,9 @@ $order=1;
 					
 					}
 					
-					// Prüfen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE		
+					// Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE		
 
-				// Prüfen ob das Feld im Slider als User Info dienen soll
+				// Prï¿½fen ob das Feld im Slider als User Info dienen soll
 				
 				if($cg_f_input_id_show_slider){
 					
@@ -592,7 +843,7 @@ $order=1;
 					
 				}	
 					
-				// Prüfen ob das Feld im Slider als User Info dienen soll--- ENDE						
+				// Prï¿½fen ob das Feld im Slider als User Info dienen soll--- ENDE						
 					
 					
 
@@ -610,9 +861,6 @@ $order=1;
 			// Feldreihenfolge
 			// 1 = Feldtitel
 			// 2 = Feldinhalt
-			// 3 = Feldkrieterium1
-			// 4 = Feldkrieterium2
-			// 5 = Felderfordernis
 			
 				// Variable werden gesetzt
 				if($a==1){ $actualStage = 'kf'; $i++; }
@@ -621,13 +869,13 @@ $order=1;
 				if($a==2){ $kfFieldsArray = array(); 
 				
 					foreach($value as $key1 => $value1){	
-					$kfFieldsArray['titel']=sanitize_text_field($value1);	
+					$kfFieldsArray['titel']=sanitize_text_field(htmlentities($value1, ENT_QUOTES, 'UTF-8'));
 					$compareID = $key1;
 					}
 					
 				}
 				// 2. Feldinhalt
-				if($a==3){ $kfFieldsArray['content'] = sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
+				if($a==3){ $kfFieldsArray['content'] = sanitize_textarea_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
 				// 3. Feldkriterium 1
 				if($a==4){ $kfFieldsArray['min-char']=intval($value); }
 				// 4. Feldkriterium 2
@@ -650,7 +898,7 @@ $order=1;
 				 ) );
 				 
 				 
-				 				 // Prüfen ob das Feld in der Galerie Ansicht gezeigt werden soll				 
+				 				 // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll				 
 				// Es wird verglichen ob parallel dazu Field1IdGalleryView mitgeschickt wurde
 				 if(@$showInputID==@$compareID){	
 
@@ -667,10 +915,10 @@ $order=1;
 					
 					}
 					
-					// Prüfen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+					// Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
 					
 					
-									// Prüfen ob das Feld im Slider als User Info dienen soll
+									// Prï¿½fen ob das Feld im Slider als User Info dienen soll
 				
 				if($cg_f_input_id_show_slider){
 					
@@ -697,15 +945,331 @@ $order=1;
 					
 				}	
 					
-				// Prüfen ob das Feld im Slider als User Info dienen soll--- ENDE	
+				// Prï¿½fen ob das Feld im Slider als User Info dienen soll--- ENDE	
 					
 				}
-			}		
+			}
+			
+			
+
+			
+			if ($value=='ht' or $actualStage=='ht'){
+
+
+			
+			$a++;
+			
+			// Feldtyp
+			// Feldreihenfolge
+			// 1 = Feldtyp
+			// 2 = Feldtitel
+			// 3 = Feldinhalt
+			
+				// Variable werden gesetzt
+				// 1 = Feldtyp
+				if($a==1){ $actualStage = 'ht'; $i++; }
+
+				// 2. Feldtitel
+				if($a==2){ $htFieldsArray = array(); $htFieldsArray['titel']=sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
+				// 3. Feldinhalt
+				if($a==3){ $htFieldsArray['content'] = sanitize_textarea_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));
+
+					$htFieldsArray = serialize($htFieldsArray);
+				
+					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'comment-f', "Field_Order" => $order, "Field_Content" => $kfFieldsArray ) ); 
+					$a=0;$actualStage = ' ';$order++;
+					
+					$wpdb->query( $wpdb->prepare(
+					"
+						INSERT INTO $tablename_form_input
+						( id, GalleryID, Field_Type, Field_Order, Field_Content)
+						VALUES ( %s,%d,%s,%d,%s )
+					", 
+						'',$GalleryID,'html-f',$order,$htFieldsArray
+					) );		 
+				 
+					
+				// Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+				
+				}
+				
+			}
+
+        //
+
+			if ($value=='caRo' or $actualStage=='caRo'){
+
+			$a++;
+
+			// Feldtyp
+			// Feldreihenfolge
+			// 1 = Feldtyp
+			// 2 = Feldtitel
+			// 3 = Feldinhalt
+
+				// Variable werden gesetzt
+				// 1 = Feldtyp
+
+				if($a==1){ $actualStage='caRo'; $i++; }
+
+				// 2. Feldtitel
+				if($a==2){ $caFieldsArray = array(); $caFieldsArray['titel']=sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));
+
+                    $caFieldsArray = serialize($caFieldsArray);
+
+                    $a=0;$actualStage = ' ';$order++;
+
+					$wpdb->query( $wpdb->prepare(
+					"
+						INSERT INTO $tablename_form_input
+						( id, GalleryID, Field_Type, Field_Order, Field_Content)
+						VALUES ( %s,%d,%s,%d,%s )
+					",
+						'',$GalleryID,'caRo-f',$order,$caFieldsArray
+					) );
+
+
+				// Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+
+				}
+
+			}
+
+
+
+			if ($value=='se' or $actualStage=='se'){
+
+
+			$a++;
+
+			// Feldtyp
+			// Feldreihenfolge
+			// 1 = Feldtyp
+			// 2 = Feldtitel
+			// 3 = Feldinhalt
+
+				// Variable werden gesetzt
+				// 1 = Feldtyp
+				if($a==1){ $actualStage = 'se'; $i++; }
+				// 2. Feldtitel
+				//if($a==2){ $seFieldsArray = array(); $seFieldsArray['titel']=sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
+
+                // 1. Feldtitel
+                if($a==2){ $seFieldsArray = array();
+
+                    foreach($value as $key1 => $value1){
+                        $seFieldsArray['titel']=sanitize_text_field(htmlentities($value1, ENT_QUOTES, 'UTF-8'));
+                        $compareID = $key1;
+                    }
+
+                }
+
+
+
+				// 3. Feldinhalt
+				if($a==3){ $seFieldsArray['content'] = sanitize_textarea_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
+                if($a==4){ $seFieldsArray['mandatory']=sanitize_text_field($value);
+
+                    $seFieldsArray = serialize($seFieldsArray);
+
+					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'comment-f', "Field_Order" => $order, "Field_Content" => $kfFieldsArray ) );
+					$a=0;$actualStage = ' ';$order++;
+
+					$wpdb->query( $wpdb->prepare(
+					"
+						INSERT INTO $tablename_form_input
+						( id, GalleryID, Field_Type, Field_Order, Field_Content)
+						VALUES ( %s,%d,%s,%d,%s )
+					",
+						'',$GalleryID,'select-f',$order,$seFieldsArray
+					) );
+
+				// Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+
+                    // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll
+                    // Es wird verglichen ob parallel dazu Field1IdGalleryView mitgeschickt wurde
+                    if(@$showInputID==@$compareID){
+
+                        $last = $wpdb->get_row("SHOW TABLE STATUS LIKE '$tablename_form_input'"); // Get the new id of the gallery options which will be created
+                        $nextIDgallery = $last->Auto_increment-1; // Get the new id of the gallery options which will be created
+
+                        $wpdb->update(
+                            "$tablename_options_visual",
+                            array('Field1IdGalleryView' => $nextIDgallery),
+                            array('GalleryID' => $GalleryID),
+                            array('%d'),
+                            array('%d')
+                        );
+
+                    }
+
+                    // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+
+
+                    // Prï¿½fen ob das Feld im Slider als User Info dienen soll
+
+                    if($cg_f_input_id_show_slider){
+
+                        foreach($cg_f_input_id_show_slider as $userInfoSliderKey => $userInfoSliderValue){
+
+
+                            if($userInfoSliderKey==@$compareID){
+
+
+                                $lastID = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");
+
+                                $wpdb->update(
+                                    "$tablename_form_input",
+                                    array('Show_Slider' => 1),
+                                    array('id' => $lastID),
+                                    array('%d'),
+                                    array('%d')
+                                );
+
+                            }
+
+
+                        }
+
+                    }
+
+                    // Prï¿½fen ob das Feld im Slider als User Info dienen soll--- ENDE
+
+
+
+				}
+
+			}
+
+
+
+            if ($value=='sec' or $actualStage=='sec'){
+
+                $a++;
+
+                // Feldtyp
+                // Feldreihenfolge
+                // 1 = Feldtyp
+                // 2 = Feldtitel
+
+                // Variable werden gesetzt
+                // 1 = Feldtyp
+                if($a==1){ $actualStage = 'sec'; $i++; }
+                // 2. Feldtitel
+                //if($a==2){ $seFieldsArray = array(); $seFieldsArray['titel']=sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
+
+                // 1. Feldtitel
+                if($a==2){ $seFieldsArray = array();
+
+                    foreach($value as $key1 => $value1){
+                        $seFieldsArray['titel']=sanitize_text_field(htmlentities($value1, ENT_QUOTES, 'UTF-8'));
+                        $compareID = $key1;
+                    }
+
+                }
+
+                // 3. Feldinhalt
+             //   if($a==3){ $seFieldsArray['content'] = sanitize_textarea_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));}
+                if($a==3){ $seFieldsArray['mandatory']=sanitize_text_field($value);
+
+                   // $selectCategoriesArray = html_entity_decode($selectContentField["content"]);
+                  //  $selectCategoriesArray = preg_split('/\r\n|\r|\n/', $selectCategoriesArray);
+
+                    $seFieldsArray = serialize($seFieldsArray);
+
+                    //$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'comment-f', "Field_Order" => $order, "Field_Content" => $kfFieldsArray ) );
+                    $a=0;$actualStage = ' ';$order++;
+
+                    $wpdb->query( $wpdb->prepare(
+                        "
+						INSERT INTO $tablename_form_input
+						( id, GalleryID, Field_Type, Field_Order, Field_Content)
+						VALUES ( %s,%d,%s,%d,%s )
+					",
+                        '',$GalleryID,'selectc-f',$order,$seFieldsArray
+                    ) );
+
+                    // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+
+                    // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll
+                    // Es wird verglichen ob parallel dazu Field1IdGalleryView mitgeschickt wurde
+                    if(@$showInputID==@$compareID){
+
+                        $last = $wpdb->get_row("SHOW TABLE STATUS LIKE '$tablename_form_input'"); // Get the new id of the gallery options which will be created
+                        $nextIDgallery = $last->Auto_increment-1; // Get the new id of the gallery options which will be created
+
+                        $wpdb->update(
+                            "$tablename_options_visual",
+                            array('Field1IdGalleryView' => $nextIDgallery),
+                            array('GalleryID' => $GalleryID),
+                            array('%d'),
+                            array('%d')
+                        );
+
+                    }
+
+                    // Prï¿½fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
+
+
+                    // Prï¿½fen ob das Feld im Slider als User Info dienen soll
+
+                    if($cg_f_input_id_show_slider){
+
+                        foreach($cg_f_input_id_show_slider as $userInfoSliderKey => $userInfoSliderValue){
+
+
+                            if($userInfoSliderKey==@$compareID){
+
+
+                                $lastID = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");
+
+                                $wpdb->update(
+                                    "$tablename_form_input",
+                                    array('Show_Slider' => 1),
+                                    array('id' => $lastID),
+                                    array('%d'),
+                                    array('%d')
+                                );
+
+                            }
+
+
+                        }
+
+                    }
+
+                    if($_POST['createNewCategories']){
+                        $wpdb->update(
+                            "$tablename_pro_options",
+                            array('ShowOther' => 1, 'CatWidget' => 1),
+                            array('GalleryID' => $GalleryID),
+                            array('%d','%d'),
+                            array('%s')
+                        );
+
+                    }
+
+                    // Prï¿½fen ob das Feld im Slider als User Info dienen soll--- ENDE
+
+
+
+                }
+
+            }
+
+
+
+
+
+            // Admin fields here --- ENDE
+			
+			
+			
 		}
 		
 	}
 	
-// Neue Formularfelder werden eingefügt ---- ENDE
+// Neue Formularfelder werden eingefï¿½gt ---- ENDE
 
 echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 	
@@ -757,7 +1321,7 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 @$Field1IdGalleryView = $rowVisualOptions->Field1IdGalleryView;
 
 
-// Prüfen ob es ein Feld gibt welches als Images URL genutzt werden soll
+// Prï¿½fen ob es ein Feld gibt welches als Images URL genutzt werden soll
 @$Use_as_URL = $wpdb->get_var("SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
 @$Use_as_URL_id = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
 
@@ -804,7 +1368,7 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 					$querySET = "UPDATE $tablename_form_input  SET Field_Order = '$newRowKey' WHERE GalleryID = '$GalleryID' AND Field_Order = '$oldFieldOrder' ";
 					$updateSQL = $wpdb->query($querySET);
 					
-					// Swap Field_Order in Form-Output-Tabelle..... wenn vorhanden! Überprüfung auf Existenz nicht notwendig.
+					// Swap Field_Order in Form-Output-Tabelle..... wenn vorhanden! ï¿½berprï¿½fung auf Existenz nicht notwendig.
 					$querySET = "UPDATE $tablename_form_output  SET Field_Order = '$newRowKey' WHERE GalleryID = '$GalleryID' AND Field_Order = '$oldFieldOrder' ";
 					$updateSQL = $wpdb->query($querySET);
 
@@ -825,7 +1389,7 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 						// Addition zu Wiedererkennung. Wird zwischengespeichert zur Differenzierng.
 						$newRowKey = $rowKey+10;
 						
-						// Überprüfng ob eines der urpsrünglichen Werte zwischengespeichert wurden, aufgrund Erkennungsnotwendigkeit 
+						// ï¿½berprï¿½fng ob eines der urpsrï¿½nglichen Werte zwischengespeichert wurden, aufgrund Erkennungsnotwendigkeit 
 						$newOriginKey = $originKey+10;
 						
 						//echo "<br/>";
@@ -838,7 +1402,7 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 					
 							if (array_search($newOriginKey, $proveValue)===false) {		
 							
-							// Zwischenspeicherung zur Differenzierung, wenn die Position nicht vorher gelöscht wurde
+							// Zwischenspeicherung zur Differenzierung, wenn die Position nicht vorher gelï¿½scht wurde
 							if ($deleteFieldnumber != $rowKey) {							
 							$querySET = "UPDATE $tablenameentries  SET Field_Order = '$newRowKey' WHERE GalleryID = '$GalleryID' AND Field_Order = '$rowKey' ";
 							$updateSQL = $wpdb->query($querySET);
@@ -849,11 +1413,11 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 							//echo "<br/>Originkey: <b>$originKey</b><br/>";
 							//echo "<br/>rowKey: <b>$rowKey</b><br/>";
 													
-							// Neuen Wert ändern in Alten (Wert der Reihenfolge)				
+							// Neuen Wert ï¿½ndern in Alten (Wert der Reihenfolge)				
 							$querySET = "UPDATE $tablenameentries  SET Field_Order = '$rowKey' WHERE GalleryID = '$GalleryID' AND Field_Order = '$originKey' ";
 							$updateSQL = $wpdb->query($querySET);
 							
-							// Speicherung des neuen Zwischenwertes in ein Array. Wenn die Position nicht vorher gelöscht wurde.
+							// Speicherung des neuen Zwischenwertes in ein Array. Wenn die Position nicht vorher gelï¿½scht wurde.
 							if ($deleteFieldnumber != $rowKey) {	
 							$proveValue[] = $newRowKey; 
 							}
@@ -864,9 +1428,9 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 							else{
 							
 							
-							// Zwischengespeicherte Werte neue Werte hinzufügen
+							// Zwischengespeicherte Werte neue Werte hinzufï¿½gen
 							
-							// Prüfen ob ein Eintrag existiert, nicht dass er doppelt vorkommt
+							// Prï¿½fen ob ein Eintrag existiert, nicht dass er doppelt vorkommt
 							$checkEntries = $wpdb->get_results("SELECT pid FROM $tablenameentries WHERE Field_Order = '$rowKey'");
 								if ($checkEntries) {
 								
@@ -907,7 +1471,7 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 								
 								else{
 								
-								// Doppelte können nicht existieren. Einfach Eintrag vornehmen.
+								// Doppelte kï¿½nnen nicht existieren. Einfach Eintrag vornehmen.
 								$querySET = "UPDATE $tablenameentries  SET Fieldnumber = '$rowKey' WHERE GalleryID = '$GalleryID' AND Fieldnumber = '$newOriginKey' ";
 								$updateSQL = $wpdb->query($querySET);
 								
@@ -966,7 +1530,7 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 		
 		if(@$_POST['addField']){
 		
-		//echo "<br>AddFieldFunktionLäuft: <br>";
+		//echo "<br>AddFieldFunktionLï¿½uft: <br>";
 		
 		$addField = @$_POST['addField'];
 		
@@ -990,7 +1554,7 @@ $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHER
 			//echo "<br>true</br>";
 			//echo "Zusammenfassung: NextID: $nextID; GalleryID: $GalleryID; Fieldtype: $ft; Fieldnumber: $fn; ShortText: ;LongText: ;<br/>";
 			
-			// Auswählen alle Bild IDs die in einer Galerie vorhanden sind
+			// Auswï¿½hlen alle Bild IDs die in einer Galerie vorhanden sind
 			$selectPicIds = $wpdb->get_results("SELECT id FROM $tablename WHERE GalleryID = '$GalleryID' GROUP BY id ASC");
 			
 			// Auswahl der Bildnummern (pid)

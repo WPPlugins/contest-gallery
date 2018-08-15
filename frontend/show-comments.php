@@ -1,5 +1,5 @@
 <?php
-
+if(!defined('ABSPATH')){exit;}
 // SQL zum Ermitteln von allen Komments mit gesendeter picture id
 
 
@@ -30,7 +30,8 @@
 
 
 		echo "<br>";
-		
+
+
 		//print_r($select_comments);
 		
 		if($select_comments){  
@@ -45,14 +46,14 @@
 		
 		
 
-		echo "<div style='margin-bottom:20px;margin-top:20px;color:$fontColor;font-weight:bold;font-size:18px;'>";
+		echo "<div>";
 		echo "<hr>";
 		echo "<div><b>$name</b> ";
 		echo "(<div id='cg-comment-$id' style='display:inline;'></div>):</div>";
 		
 		
 ?>
-<script>
+<script type="text/javascript">
 
 
 

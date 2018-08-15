@@ -1,12 +1,14 @@
 <?php
-		
+if(!defined('ABSPATH')){exit;}
 		
 		// 1 = Mail or Username
 		// 2 = Password
 		// 3 = Check	
 		// 4 = GalleryID
 
-		session_start();
+		if(session_id() == '') {
+			session_start();
+		}
 		
 		/*if(@$_SESSION["cg_login_count"]==false){
 			echo "Plz don't manipulate the registry Code:117";return false;
@@ -79,7 +81,7 @@ location.href = "#cg_user_registry_anchor";
 			
 			$cg_login_password = sanitize_text_field($_REQUEST['action2']);	
 			
-			$cgPwHash = $wpdb->get_var("SELECT user_pass FROM $tablenameWpUsers WHERE user_login = '".$cg_login_name_mail."'");
+			$cgPwHash = $wpdb->get_var("SELECT user_pass FROM $tablenameWpUsers WHERE user_login = '".$checkWpUserLogin."'");
 		
 			require_once(ABSPATH ."wp-load.php");
 			$cgCheckPw = (wp_check_password($cg_login_password, $cgPwHash));		
@@ -122,10 +124,14 @@ location.href = "#cg_user_registry_anchor";
 		
 		}
 		
-		else{		
-		
-			echo "Bitte nicht manipulieren :)";
-			die();		
+		else{
+
+            ?>
+            <script>
+                console.log("Login manipulation prevention code 341. Please contact Administrator if you have questions.");
+            </script>
+            <?php
+            die();
 		
 		}  
 

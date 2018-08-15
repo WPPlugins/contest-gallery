@@ -1,6 +1,6 @@
-<?php 
-
-if($_POST['cg_check']==wp_create_nonce("check") && @$_POST['cg_Fields']==true){
+<?php
+if(!defined('ABSPATH')){exit;}
+if($_POST['cg_check']==wp_create_nonce("check") && isset($_POST['cg_Fields'])){
 	
 		global $wpdb;
 		
@@ -56,7 +56,7 @@ if($_POST['cg_check']==wp_create_nonce("check") && @$_POST['cg_Fields']==true){
 			
 		// Validierung und Erstellung von Activation Key --- ENDE
 		
-		// Einfügen von Werten mit Kennzeichnung durch Activation Key zur späteren Wiederfindung
+		// Einfï¿½gen von Werten mit Kennzeichnung durch Activation Key zur spï¿½teren Wiederfindung
 		
 		foreach($cg_check as $key => $value){
 			
@@ -87,7 +87,7 @@ if($_POST['cg_check']==wp_create_nonce("check") && @$_POST['cg_Fields']==true){
 			
 		}
 		
-		// Einfügen von Werten mit Kennzeichnung durch Activation Key zur späteren Wiederfindung --- ENDE
+		// Einfï¿½gen von Werten mit Kennzeichnung durch Activation Key zur spï¿½teren Wiederfindung --- ENDE
 		
 			// Versand E-Mail mit confirmation Link
 		
@@ -112,24 +112,35 @@ if($_POST['cg_check']==wp_create_nonce("check") && @$_POST['cg_Fields']==true){
 			$headers[] = "MIME-Version: 1.0";
 			$headers[] = "Content-Type: text/html; charset=utf-8";
 			
-			@$TextEmailConfirmation = html_entity_decode(stripslashes(@$proOptions->TextEmailConfirmation));
-			@$ForwardAfterRegText = html_entity_decode(stripslashes(@$proOptions->ForwardAfterRegText));
+			@$TextEmailConfirmation = nl2br(html_entity_decode(stripslashes(@$proOptions->TextEmailConfirmation)));
+			@$ForwardAfterRegText = nl2br(html_entity_decode(stripslashes(@$proOptions->ForwardAfterRegText)));
 
 			@$posUrl = '$regurl$';
+			
+			
 			
 			@$urlCheck = (stripos(@$TextEmailConfirmation,@$posUrl)) ? 1 : 0;
 			
 			if($urlCheck!=1){echo "Confirmation URL can't be provided. Plz contact Administrator"; die();}
-			else{@$TextEmailConfirmation = str_replace(@$posUrl, get_permalink()."?cgkey=$activation_key#cg_activation", @$TextEmailConfirmation);}			
+			else{
+				@$currentPageUrl = get_permalink();
+				@$currentPageUrl = (strpos(@$currentPageUrl,'?')) ? @$currentPageUrl.'&' : @$currentPageUrl.'?';
+				@$TextEmailConfirmation = str_ireplace(@$posUrl, $currentPageUrl."cgkey=$activation_key#cg_activation", @$TextEmailConfirmation);
+			}			
+          //  var_dump($cg_main_mail);
+        //    var_dump($proOptions->RegMailSubject);
+          //  var_dump($TextEmailConfirmation);
+        //    var_dump($headers);
+			if(!wp_mail(@$cg_main_mail, @$proOptions->RegMailSubject, @$TextEmailConfirmation, @$headers)){
+			    echo "Failed sending mail, please contact administrator";die;
+            }
+
 			
-			@wp_mail(@$cg_main_mail, @$proOptions->RegMailSubject, @$TextEmailConfirmation, @$headers);
-			
-			
-							echo "<div id='cg_reg_confirm' style='padding-bottom:100px;'>";
-							echo "<p>";
-							echo "$ForwardAfterRegText";
-							echo "</p>";
-							echo "</div>";
+                    echo "<div id='cg_reg_confirm'>";
+                    echo "<p>";
+                    echo "$ForwardAfterRegText";
+                    echo "</p>";
+                    echo "</div>";
 							
 			
 			?>

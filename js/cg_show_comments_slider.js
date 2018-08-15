@@ -1,6 +1,8 @@
 jQuery(document).ready(function($){
 jQuery( document ).on( 'click', '[id*=cg_pngCommentsIcon]', function() {
 
+
+
 	
 	// Haupthidden Feld, dass aktuell geöffnete comment image id zeigt
 	//var cg_picture_id = $("#cg_slider_comment_picture_id").val();
@@ -31,10 +33,11 @@ if(countCommentsQuantity>=1){
 			action1 : cg_picture_id
 		},
 		success : function( response ) {
+
 			jQuery("#show_comments_slider").html( response );
 		}
 	});
-		
+
 }
 
 })

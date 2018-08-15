@@ -1,11 +1,12 @@
 <?php
+if(!defined('ABSPATH')){exit;}
 /*$start = 0; // Startwert setzen (0 = 1. Zeile)
-$step = 4; // Wie viele Einträge gleichzeitig?
-// Startwert verändern:
+$step = 4; // Wie viele Eintrï¿½ge gleichzeitig?
+// Startwert verï¿½ndern:
 if (isset(@$_GET["start"])) {
-  $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+  $muster = "/^[0-9]+$/"; // reg. Ausdruck fï¿½r Zahlen
   if (preg_match($muster, @$_GET["start"]) == 0) {
-    $start = 0; // Bei Manipulation Rückfall auf 0
+    $start = 0; // Bei Manipulation Rï¿½ckfall auf 0
   } else {
     $start = @$_GET["start"]; 
 }
@@ -45,7 +46,7 @@ $nr = $start + 1;*/
 		
 		//$widthCommentArea = $widthCommentArea.'px';
 
-		// User ID Überprüfung ob es die selbe ist
+		// User ID ï¿½berprï¿½fung ob es die selbe ist
 		$CheckCheck = wp_create_nonce("check");
 		//echo "<br>widthCommentArea: $widthCommentArea<br>";
 		/*
@@ -93,7 +94,7 @@ $nr = $start + 1;*/
    
   $error = false;
   $errortext = "<p>";
-  // Eingaben prüfen und errortext zusammensetzen
+  // Eingaben prï¿½fen und errortext zusammensetzen
   if (empty($Name)) {
     $error = true;
     $errortext .= "<br/<br/><b>Plz fill out the name field. It must contain two characters or more.</b><br>";
@@ -124,10 +125,10 @@ $nr = $start + 1;*/
     $errortext .= "<br/<br/><b>You have to check that you are not a robot</b><br>";
   }
   
-    else if ($CheckCheck!=$Check){
+/*    else if ($CheckCheck!=$Check){
     $error = true;
     $errortext .= "<br/<br/><b>You are recognized as robot. Plz fill out the form again.</b><br>";
-  }  
+  }  */
 
   
    if ($unix-5 < $Timestamp){
@@ -151,24 +152,15 @@ $nr = $start + 1;*/
 <?php
     
   } else {
-    // Eintrag in die Datenbanktabelle
-    //$date = date("d.m.Y, H:i") . " Uhr";
-    //$date = 5465464;
+
    
 global $wpdb;   
 $tablename = $wpdb->prefix . "contest_gal1ery";    
 $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";    
-   /*
-$dh =  date("H");
-$dh++;
-$dh++;
 
-$date .= "$dh";
-$date .= date(":i") . " Uhr";*/
 
 $date = date("Y/m/d, G:i");
 
-//$wpdb->insert( $tablenameComments, array( 'id' => '', 'pid' => $pictureID, 'GalleryID' => $galeryID, 'Name' => $Name, 'Date' => $date, 'Comment' => $Comment, 'Timestamp' => $unix)); 
 
 		$wpdb->query( $wpdb->prepare(
 			"
@@ -180,7 +172,7 @@ $date = date("Y/m/d, G:i");
 		 ) );
 
 
-//$countC = $wpdb->get_var("SELECT CountC FROM $tablename WHERE rowid='$pictureID'");
+
 
 $countC = $wpdb->get_var( $wpdb->prepare( 
 	"
@@ -193,9 +185,7 @@ $countC = $wpdb->get_var( $wpdb->prepare(
 
 $newCountC = $countC+1;
 
-//$querySETrow = "UPDATE $tablename SET CountC='$newCountC' WHERE rowid='$pictureID' ";
 
-//$updateSQL = $wpdb->query($querySETrow);
 
 				$wpdb->update( 
 				"$tablename",
@@ -206,91 +196,7 @@ $newCountC = $countC+1;
 				);
 
 
-/*
-// Gecachte Gallery Files werden aktualisiert
 
-
-
-			// ermitteln der alten Anzahl an Kommentaren
-			$oldVisualCountC = "c-$pictureID'><b>Comments($countC)";
-			
-			//echo "<br>";
-			//echo $oldVisualCountC;
-			//echo "<br>";
-			
-			// ermitteln der neuen Anzahl an Kommentaren
-			$newVisualCountC = "c-$pictureID'><b>Comments($newCountC)";
-			
-			//echo "<br>";
-			//echo $newVisualCountC;
-			//echo "<br>";
-
-			$cachefilesGallery = dirname(__FILE__).'/../../../uploads/contest-gallery/gallery-id-'.$galeryID.'/cache/gallery/';
-
-
-			$searchArray = array($oldVisualCountC);
-
-			$replaceArray = array($newVisualCountC);
-
-		// gesamten ordner öffnen
-		if($handle = opendir($cachefilesGallery)) {
-			
-			//echo 'works1';
-			
-			// loop through entries
-			while(false !== ($entry = readdir($handle))) {
-				if(is_dir($entry)) continue; // ignore entry if it's an directory
-				
-
-			
-			//echo 'works2';
-			//echo "<br>";
-
-				//echo 'opend4354';
-				
-				$content = file_get_contents($cachefilesGallery.$entry); // open file
-				
-				//print_r($content);
-				
-				$content = str_replace($searchArray, $replaceArray, $content); // modify contents
-
-				
-				file_put_contents($cachefilesGallery.$entry, $content); // save file
-			}
-		}
-		
-// Gecachte Gallery Files werden aktualisiert --- ENDE
-		
-
-// Gecachte Site Files werden gelöscht
-
-			$codedPictureId = ($pictureID+8)*2+100000; // Verschlüsselte ID ermitteln. Gecachte Sites sind mit verschlüsselter ID gespeichert.
-					
-			//$cachefilesGallery = dirname(__FILE__).'/../../../uploads/contest-gallery/gallery-id-'.$galeryID.'/cache/gallery/';
-			$cachefilesSites = dirname(__FILE__).'/../../../uploads/contest-gallery/gallery-id-'.$galeryID.'/cache/sites/id-'.$codedPictureId.'*';
-						
-			
-			// gecachte Seiten löschen
-			
-
-			
-					// bestimmte Files öffnen		
-
-			foreach (glob($cachefilesSites) as $filename) {
-				
-
-				
-				@unlink($filename);
-				
-
-			}
-			
-// Gecachte Site Files werden gelöscht --- ENDE
-			
-			
-*/			
-			
-			
 			
 ?>
 
@@ -307,7 +213,7 @@ $("#show-new-comments").css("margin-bottom","50px");*/
 <?php
 
 
-    echo "<div id='example' style='color:#fff;font-weight:bold;font-size:18px;'><a href='#example'></a>$cg_ThankYouComment</div>"; 
+    echo "<div id='cg_thank_you_for_your_comment_in_slider' style='color:#fff;font-weight:bold;font-size:18px;'>$cg_ThankYouComment</div>";
 	
 	
 	$setCommentSlider = 1;
@@ -329,16 +235,22 @@ echo "Laufzeit1: ".$laufzeit1." Sekunden!";*/
 <script>
 
 
-// hidden value in input field, in show-gallery.php für einzelnes Bild generiert, wird gesetzt
-var newCountC = <?php echo json_encode($newCountC);?>;	 
+// hidden value in input field, in show-gallery.php fï¿½r einzelnes Bild generiert, wird gesetzt
+//var newCountC = <?php echo json_encode($newCountC);?>;
 var pictureID = <?php echo json_encode($pictureID);?>;
 var tagID = 'countCommentsQuantity'+pictureID;
 
 // Klappt nicht. Erreicht nur die im AJAX call response tag kreierten elemente.
 var elem = document.getElementById(tagID);
-elem.innerHTML = "<b>&nbsp;("+newCountC+")</b>";
+elem.innerHTML = "+newCountC+";
+//alert(1234);
+//location.href = "#show_comments_slider";
 
-//Löschung der Werte in den Feldern beim erfolgreichen Ausfüllen des Formulars
+var element = document.getElementById("cg_thank_you_for_your_comment_in_slider");
+document.getElementById("cg_thank_you_for_your_comment_in_slider");
+element.scrollIntoView();
+
+//Lï¿½schung der Werte in den Feldern beim erfolgreichen Ausfï¿½llen des Formulars
 		/*$("#name").val("");
 		$("#comment").val("");
 		
@@ -346,7 +258,7 @@ elem.innerHTML = "<b>&nbsp;("+newCountC+")</b>";
         scrollTop: $("#cg-comments-div").offset().top
     }, 400);	*/
 		
-// Sprung zur Meldung ob Formulardaten erfolgreich übermittelt wurden oder nicht
+// Sprung zur Meldung ob Formulardaten erfolgreich ï¿½bermittelt wurden oder nicht
 		//$('#go-to-comment-success').click();
 		
 	
@@ -354,7 +266,7 @@ elem.innerHTML = "<b>&nbsp;("+newCountC+")</b>";
 
 	
 //location.href = "#";
-// Sprung zur Meldung ob Formulardaten erfolgreich übermittelt wurden oder nicht
+// Sprung zur Meldung ob Formulardaten erfolgreich ï¿½bermittelt wurden oder nicht
 //location.href = "#example";
 
 //alert("lala");

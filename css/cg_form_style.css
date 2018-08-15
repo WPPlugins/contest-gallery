@@ -1,19 +1,39 @@
+#cg_user_registry_div input[type="text"], #cg_user_registry_div select, #cg_user_registry_div textarea{
+	width:100%;
+	overflow: hidden;
+}
+
+#cg_user_registry_div .cg_input_error{
+	color: red;
+}
+
+#cg_upload_form_container .cg_input_error{
+	color: red;
+}
+
+#cg_user_login_div .cg_input_error{
+	color: red;
+}
+
 .cg_form_div label{
 	display: block;
 }
 
-#cg_upload_form_container input[type="text"], #cg_upload_form_container textarea{
+#cg_upload_form_container input[type="text"], #cg_upload_form_container textarea, #cg_upload_form_container select{
 	width:100%;
+	overflow: hidden;
 }
 
-.cg_input_error{
-	font-size: 14px;
+#cg_captcha_not_a_robot_registry_field label{
+	display: inline;
 }
+
+
+
 #cg_upload_form div{
 	display:block;
 	float:none;
 	clear:both;
-	font-size:18px;
 	width:96% !important;
 	text-align:left;
 	margin:0px;
@@ -26,9 +46,13 @@
 	clear:both;
 }
 
+#cg_upload_form #cg_captcha_not_a_robot_field label{
+	display: inline;
+	margin-left: 3px;
+}
+
 .cg_check_f_checkbox {
-	float:left;
-	display:inline;
+	display:inline-block;
 	vertical-align:middle;
 	margin-top:6px;
 }
@@ -39,8 +63,8 @@
 	margin-left:10px !important;
 }
 
-#cg_users_upload_submit {
-	min-width:150px;
+#cg_users_upload_submit, #cg_users_registry_check {
+	min-width:100px;
 	line-height:normal;
 }
 
@@ -85,3 +109,9 @@
 	top:1px;
 }
 
+#cg_reg_confirm{
+	padding-top:75px;
+}
+#cg_success{
+	padding-top:75px;
+}

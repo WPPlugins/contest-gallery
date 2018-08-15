@@ -1,5 +1,5 @@
 <?php
-		
+if(!defined('ABSPATH')){exit;}
 		
 		// 1 = Mail
 		// 2 = Name
@@ -68,10 +68,15 @@ location.href = "#cg_user_registry_anchor";
 
 		}
 		
-		else{		
-		
-			echo "Plz don't manipluate Code 331";
-			die();		
+		else{
+
+            ?>
+            <script>
+                console.log("Registration manipulation prevention code 331. Please contact Administrator if you have questions.");
+            </script>
+            <?php
+            die();
+
 		
 		}  
 

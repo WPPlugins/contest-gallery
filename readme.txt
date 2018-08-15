@@ -1,129 +1,112 @@
-=== Contest Gallery ===
+=== Contest Gallery - Photo Contest Plugin for WordPress  ===
 Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
-Tags: photo contest, contest, contest gallery, gallery, photo contest wordpress
+Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 5.20.4
-Tested up to: 4.8
+Stable tag: 9.2.1
+Tested up to: 4.9.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-100% responsive mobile optimized photo contest gallery with different options to rate pictures.
-Generate frontend upload forms!
+Professional photo contest gallery plugin for WordPress.
+Create image upload frontend forms.
+Create user registration frontend forms.
+Create 100% responsive galleries and allow to vote images.
 
-== Description ==
+== Plugin limitations ==
+* First 50 uploads via Contest Gallery plugin are for free
+* First 10 registrations via Contest Gallery plugin are for free
+* For unlimited uploads and registrations please purchase [PRO version](https://www.contest-gallery.com/pro-version/) for just 39$
 
-= Two voting options =
+== Amazing photo contest for your WordPress page ==
+
+https://www.youtube.com/watch?v=p8Sl4W4lGl8
+
+= Drag & Drop image upload form creator =
+* Add field types and arrange them
+* Add e-mail field and allow to send confirmation e-mail
+
+= Three voting options =
 * IP recognition
+* Login session based (create account registration and login)
 * Facebook like button
 
-= Select between 1 star or 5 star rating option =
+= 1 star or 5 star rating examples =
 * [1 star voting example](http://www.contest-gallery.com/mixed-photo-contest/)
-* [5 star voting example](http://www.contest-gallery.com/nature-photo-contest/)
+* [5 stars voting example](http://www.contest-gallery.com/nature-photo-contest/)
 
-= Infinite Scroll with Lazy Load =
-* Show an endless professional gallery on your site
-* [Click here for an example](http://www.contest-gallery.com/mixed-photo-contest/)
-* Total responsive and absolute easy to use on all mobile devices
+= Four E-Mail types =
+* Confirmation E-Mail of user E-Mail after image upload
+* Admin information E-Mail when new image is uploaded
+* Activation E-Mail to user when his image is activated
+* Registration confirmation E-Mail when user create a new account
 
-= Create own upload forms =
-* Choose field type and arrange them
-* Inform admin option when uploaded
-* Inform user option when activated
+= Drag & Drop account registration form creator =
+* Allows membership as "Contest Gallery User" WordPress role
+* Add login name and password fields
+* Add another field types and arrange them
+* Configure subscription E-Mail
 
-= Facebook Like button =
-* Add Facebook Like button and allow to vote directly out of gallery view.
-* Vote via Facebook Like button in the slider.
-* Vote via Facebook Like button in the single pic view.
+= Create login area =
+* Add login area to your website
+* Allow voting only for registered users
 
-= Add an external URL to every image =
-* Choose the source of forwarding. Forward from slider, from single pic view or directly from gallery.
-* Forward in a new tab (_blank) or in same window.
+== Available options ==
 
-= Rate and comment images on extra pages with own url =
-* [Click here for an example](http://www.contest-gallery.com/architecture-photo-contest/?picture_id=102040&1=1&2=1&3=0#cg-begin)
+= Upload options =
+* Automatically activate users images after front-end upload
+* Restrict front end upload size
+* Maximum upload size in MB
+* Activate bulk upload in front end
+* Maximum number of images for bulk upload
+* Minimum number of images for bulk upload
+* Restrict resolution uploaded images
+* Forward to another page after upload
+* Confirmation text after upload
+* Inform admin E-Mail after upload in frontend
 
-= Rate and comment images in a slider =
-* [Click here for an example](http://www.contest-gallery.com/mixed-photo-contest/#img102408)
+= Vote options =
+* Allow vote via 1 star rating
+* Allow vote via 5 star rating
+* Allow vote out of gallery
+* Hide voting until user voted
+* Configure votes amount per user
+* Show only users votes (user see only his votes not the whole rating)
+* Activate photo contest end time
+* Vote via Facebook like buttton
 
-= Rate and comment images directly in a gallery =
-* [Click here for an example](http://www.contest-gallery.com/nature-photo-contest/)
-       
-= Create image upload forms for frontend =
-* Add user information fields
-* Add check agreements
-* Manage images and data in backend
-       
-= Three different views with unlimited options =
+= Commenting options =
+* Allow comments
+* Allow comment out of gallery
+
+= Gallery view options =
+* Add categories widget when categories field in upload form is added
+* Number of pictures per screen (pagination)
+* Allow sort
+* Random sort
+* Switch between total different gallery views without site reloading
+* Three different views with unlimited options
 * Real justified Flickr look, customize height
 * Same amount of pictures in a row look
 * Thumb look, define size and margin between thumbs
 
-= Rate pictures =
-Allow to rate several times or only one time via ip block.
-          
-= Manage single picture view size =
-Scale images to certain width or customize same width and height of every image.
-          
-= Manage user picture information output =
-Uploaded user information can be changed in backend.
-           
-= Auto inform users via mail when picture is activated =
-If user added his mail you can decide if he should be informed and forwarded to his image when its activated.
-
-= Auto inform admin via mail when picture is uploaded =
-If user added an image over your frontend to your gallery, you receive an email with all user data and link to the image.
-
-= Only gallery view =
-Configure bigger image sizes and manange the whole gallery without necessity to view single images.
-Commenting, rating and Facebook liking can be all done directly out of gallery view.
-
-= Forwarding to full size images diretly out of gallery =
-By clicking out of gallery view a new tab opens with the full size image.
-This allows to see instantly the full resolution image, with highest quality.
-
-= Super fast slider =
-Extremely fast slider, which react on the lenght of your mouse movement.
-You can overleap till 4 images with one mouse movement.
-Of course everything with animation.
-
-= Hide until vote option =
-Hide votes until user votes. Only after user voted an image he sees the complete voting result.
-
-= Switch between views =
-Switch between total different gallery views without site reloading!
-If you done a vote in one view you see all vote results in other views.
-Everything live. All changes you done in one view you see also in other views.
-
-= Gallery image sizes =
-Configure images sizes of every view.
-
-= Height view =
-Configure the average height of an image. All image in a row will have same height.
-Own developed logic. All images will be shown in pretty same relation as they were uploaded.
-
-= Thumb view =
-All images have same height and width and same distance to each other.
-
-= Row view =
-Absolutely unique! Configure the amount of images per row.
-Every row has always same amount of images with same height.
-Every row can look totally different!
-
-= Commenting everywhere =
-Place your comment just outside the gallery or go inside slider view and place your comment there.
-
-            
-= Further highlights =
-* Totally responsive
-* Sort images in frontend
-* Every pictures has it's own url, share it!
+= Single image view options =
+* View images in a slider
+* View preview in slider
+* Link to original image source
+* Show image on a single page
+* Only gallery view
 
 = Supported languages in frontend =
 * English
 * German
 * Dutch
+* Spain
+* Norwegian
+* Swedish
 * Russian
+* Chinese
+* Slovakian
 
 
 == Screenshots ==
@@ -219,24 +202,320 @@ Yes. You can deactivate voting and comments and have same experience as with a c
 EVEN MORE! An enormous amount of options to configure the look of you gallery and awesome fast slider
 lift Contest Gallery off all another gallery plugins that are available today!
 
-
-== Other Notes ==
-Instant photo contest in 5 steps:
-1. Create a new gallery.
-2. Add images to gallery.
-3. Activate images after adding.
-4. Insert gallery shortocode in a page or blog. Watch your contest and vote!
-5. Insert upload shortocode in a page or blog.
-
-Optional steps:
-6. Configure addtional input fields to your upload form.
-7. Configure voting and look options.
-
-Contest Gallery was developed to provide you a fast images viewing, rating and commenting experience.
-Easy understandable for everyone! Use it as common gallery plugin with plenty of options or 
-create a professional photo contest with customized upload form and admin/user notifications!
-
 == Changelog ==
+
+= V9.2.1 =
+* NEW: Improved checkboxes look for categories in frontend.
+* FIXED: Categories written with spaces in their names were not recognized in frontend.
+
+= V9.2.0 =
+* NEW: Copy gallery with images.
+* NEW: New style of category buttons and step links in frontend.
+* FIXED: Adding new fields to registry form didn't work.
+
+= V9.0.5 =
+* NEW: When categories selected showing only category images when clicking through "Single pic view".
+* FIXED: Gallery was not resized after changing categories on mobile devices.
+
+= V9.0 =
+* NEW: Add categories field in upload form.
+* NEW: Switch categories in frontend.
+* NEW: Edit which categories can be switched.
+* FIXED: Sorting if manipulation is activated.
+
+= V8.3.5.1 =
+* FIXED: Wording improved backend.
+
+= V8.3.5 =
+* NEW: Improved drag and drop handling in backend.
+* FIXED: URL field in upload form can't be deleted.
+
+= V8.3.5 =
+* NEW: Improved drag and drop handling in backend.
+* FIXED: URL field in upload form can't be deleted.
+
+= V8.3.1 =
+* NEW: Direct CSV download instead of coded download link.
+
+= V8.3.0 =
+* NEW: 5 star rating manipulation.
+
+= V8.2.1 =
+* FIXED: Images keep low resolution if resizing from low resolution to high resolution.
+* FIXED: 1 star rating manipulation bugs.
+
+= V8.2.0.3 =
+* FIXED: Photo contest is over immediately when photo contest end time is activated.
+
+= V8.2.0.1 =
+* FIXED: Arrangement image items in backend when voting is deactivated.
+
+= V8.2.0 =
+* NEW: Allow manipulation for 1 star rating.
+* FIXED: Status info disappeared in slider when hiding and then showing carrousel again.
+
+= V8.1.9.1 =
+* FIXED: Undefined variables on certain PHP version.
+* FIXED: Same id of "I am not a robot" labels for upload and registry form.
+
+= V8.1.9 =
+* NEW: Photo contest end status in main menu.
+* FIXED: To low resolution of vertical images in slider carrousel.
+* FIXED: CSS of rating and comment information in slider carrousel is inline now.
+* FIXED: CSS of comment box when resizing in single image view.
+* FIXED: Unnecessary scale and cut option removed for single image view.
+
+= V8.1.7 =
+* NEW: End photo contest immediately option.
+* FIXED: Upload form was not shown in some cases.
+* FIXED: Links direct to the pictures did not work if lazy load was activated.
+* FIXED: Missing voting messages if "Single pic view" is activated.
+
+= V8.1.6 =
+* NEW: Description is added to images which were uploaded in frontend with info that image was added by Contest Gallery.
+* FIXED: Missing e-mail in e-mail field of CSV data in some cases.
+
+= V8.1.5 =
+* NEW: URL field can be added to upload form and gallery.
+* FIXED: Single image view CSS and responsiveness.
+
+= V8.1.4 =
+* FIXED: Registered user e-mail shows as unconfirmed when uploading image in frontend without beeing logged in but entering a registered e-mail.
+
+= V8.1.3 =
+* NEW: Jump to last image of slider in the gallery when closing slider.
+* FIXED: Buggy behavior on mobile devices. iOS and Android.
+
+= V8.1.1 =
+* NEW: Improved slider handling for IOS devices.
+
+= V8.1 =
+* NEW: Slider performance improved for desktop and mobile devices.
+* FIXED: Fade in button disappears when showing much information in slider for a picture on a desktop device.
+
+= V8.0 =
+* NEW: Position and handling of user information in slider improved.
+* NEW: Switching direct to next page out of slider when pagination is on.
+* NEW: Mobile handling of slider improved especially relating user information.
+* NEW: CSS of user comments out of gallery and in slider improved.
+
+= V7.4.0 =
+* FIXED: "Cannot redeclare" error when uploading in frontend can happen in some cases.
+
+= V7.3.9 =
+* FIXED: Because of conflict with another plugins slider image did not appear when clicking slider preview image.
+
+= V7.3.8 =
+* FIXED: "Only gallery view" in "Single pic options" didn't work properly
+
+= V7.3.7 =
+* FIXED: Select fields could not be added in "Define single pic info"
+
+= V7.3.6 =
+* FIXED: Comment and text field are not displayed in "Define single pic info"
+
+= V7.3.5 =
+* FIXED: Rotated images overlapping user information in slider.
+
+= V7.3.4 =
+* FIXED: Image upload failed in frontend in some cases.
+
+= V7.3.3 =
+* FIXED: Image upload failed in frontend.
+* FIXED: Input fields of deleted galleries were shown in users management.
+
+= V7.3.2 =
+* NEW: Improved information position in slider.
+
+= V7.3.1 =
+* FIXED: Closing slider button did not work in some cases.
+
+= V7.3.0 =
+* NEW: E-Mail confirmation e-mail when uploading an image and e-mail field is activated.
+* NEW: Sending to multiple recipients in CC and BCC possible.
+* NEW: Pics per site navigation also bottom now.
+* FIXED: Show original source when clicking on image in backend.
+
+= V7.1.7 =
+* NEW: Scrolling to image position in preview in slider when clicking images in slider or opening slider.
+
+= V7.1.6 =
+* FIXED: Code processing for older PHP versions.
+* FIXED: Slider arrows doesn't react if slider preview is on, in some cases.
+
+= V7.1.5 =
+* NEW: Rating and comments status of an image appears in slider preview now.
+
+= V7.1.3 =
+* FIXED: Image rotation for 90 and 270 degree was shown in wrong way in some cases. Now fixed for all galleries created since version 7.
+
+= V7.1.2 =
+* NEW: "I am not a robot" captcha also integrated in registration form.
+* FIXED: Comment field did not appear in registration form.
+* FIXED: Rotating images overlay in backend in some cases.
+
+= V7.1.0 =
+* NEW: Image rotation option.
+* FIXED: Thumb view appeared as height view in version 7.
+
+= V7.0.1 =
+* FIXED: Image disappeared in "Single pic view" in new version 7.
+
+= V7.0.0 =
+* NEW: Improved and faster image adding for new or copied galleries.
+
+= V6.1.9 =
+* FIXED: Code parsing errors for older PHP version.
+
+= V6.1.8 =
+* NEW: Fullscreen feature for Safari browser removed because missing API.
+
+= V6.1.7 =
+* FIXED: Unnecessary empty space in gallery when Contest Gallery is filtered by other plugins.
+* FIXED: Division by zero message when row view is activated.
+
+= V6.1.6 =
+* NEW: Detecting exit fullscreen slider on mobile devices and closing slider completly instead of showing not mobile version of slider.
+
+= V6.1.5 =
+* NEW: Fullscreen mode for slider on mobile or optional on desktop devices.
+* NEW: Styled alert messages appears now when all votes used or already voted an image.
+* FIXED: Options "View to original source" and "View preview in slider" couldn't be saved.
+
+= V6.1.1 =
+* NEW: Select users registered about a certain gallery in users management area.
+* FIXED: Empty CSV user data if no further registration fields were added.
+
+= V6.1.0 =
+* NEW: Simple "I am not a robot" captcha for "Edit upload form" area.
+* NEW: TinyMCE is used for HTML fields in "Edit upload form" area.
+* NEW: Changing view order is more simple.
+* FIXED: Responsiveness bugs in mobile view.
+
+= V6.0.8 =
+* NEW: Configuration option of link to original source and preview in slider.
+* FIXED: Wrong original source after clicking left arrow in slider.
+* FIXED: Wrong voting message, when creating a new gallery and using "One vote per picture option".
+
+= V6.0.7 =
+* FIXED: Images couldn't be added if exif library not exists.
+
+= V6.0.6 =
+* FIXED: Closing slider when 5 star rating is activated.
+* FIXED: Responsive behavior single pic view.
+* FIXED: Commenting single pic view.
+
+= V6.0.5 =
+* NEW: Select field can be added to upload form.
+
+= V6.0.3 =
+* FIXED: Multiple images upload in frontend broken.
+
+= V6.0.2 =
+* NEW: Exif image orientation will be checked. Wrong rotated images will be corrected during the upload.
+
+= V6.0.1 =
+* FIXED: Commenting area in frontend couldn't be opened on mobile devices.
+
+= V6.0 =
+* NEW: Improved slider
+* FIXED: CSV file data order wrong in some cases.
+* FIXED: Single pic info management in admin broken.
+* FIXED: Wrong conversion of non english caracters in file names.
+
+= V5.36.55 =
+* NEW: Scrolling to top error message in all forms.
+
+= V5.36.54 =
+* NEW: Buttons for instantly inserting of original WordPress title, description or excerpt in the image fields.
+* FIXED: Zip all pictures failed in some cases.
+* FIXED: Division by null error appeared in backend if original source was deleted.
+
+= V5.36.53 =
+* FIXED: Facebook buttons without sharing image appears when upload PNG and GIF images in frontend.
+
+= V5.36.52 =
+* FIXED: Registered users also get an e-mail when "Inform users when activate pictures" is activated.
+
+= V5.36.51 =
+* FIXED: Gallery view switch thumbs disappeared in some cases.
+
+= V5.36.50 =
+* NEW: Galleries can be copied now. Settings will be copied.
+* NEW: Translations for upload, regsitry and login form submit buttons added.
+
+= V5.36.14 =
+* FIXED: "Forward directly to full size image in a new tab" option did not work.
+
+= V5.36.13 =
+* NEW: Improved CSS for mobile and desktop.
+* NEW: Many user important CSS codes transferred from inline tags to a CSS file. User adjustments can be easier done now.
+* FIXED: Slider content displayed twice in some cases.
+* FIXED: Image information in slider disappeared by browser resizing.
+* FIXED: Allow commenting out of gallery was not working in 5.36.10.
+
+
+= V5.36.10 =
+* FIXED: Select photo contest end time broken.
+
+= V5.36.0 =
+* NEW: Clearer activating, deactivating and deleting management in backend.
+* FIXED: Unnecessary marking of images in a slider.
+
+* FIXED: Slider displayed in wrong way on mobiles vertical view.
+* FIXED: "Users management" button does not appear in backend comments area.
+
+= V5.35.9 =
+* FIXED: Login with e-mail doesn't work.
+
+= V5.35.8 =
+* FIXED: Option blocks disappeared.
+
+= V5.35.7 =
+* NEW: Highlighting activated and deactivated images in backend.
+* NEW: Highlighting target area of moving elements.
+
+= V5.35.6 =
+* NEW: Opened image slider overlay all other html elements.
+
+= V5.35.5 =
+* FIXED: Images were not shown on all sites with a https connection.
+
+= V5.35.4 =
+* NEW: HTML field can be added to registry form now.
+* FIXED: Apostrophe and quotes could not be used in registry form.
+* FIXED: Images with apostroph and quotes in name could not be added to gallery.
+
+= V5.35.3 =
+* FIXED: For some servers wrong form upload URL was configurated.
+
+= V5.35.2 =
+* FIXED: "Check agreement" form field: title disappears or wrong title will be shown
+
+= V5.35.1 =
+* FIXED: Broken "Row view" gallery output in 5.35.
+* FIXED: Apostrophe and quotes could not be used in all form fields.
+
+= V5.35 =
+* NEW: HTML field can be added to upload form now.
+* FIXED: Behavior form fields line breaks.
+* FIXED: URL to uploaded image in admin e-mail.
+* FIXED: Apostrophe and quotes could not be used in form fields.
+* FIXED: Content doesn't disappear anymore if WordPress content filters are used.
+
+= V5.30 =
+* NEW: PO/MO files are added for translation in "plugins/contest-gallery/languages/".
+* NEW: Logout URL changed if you are logged in as "Contest Gallery User".
+
+= V5.20.7 =
+* FIXED: "Undefined variable: averageStarsRounded" text appears in frontend if 5 stars rating is activated.
+
+= V5.20.6 =
+* FIXED: Forward to an URL after login.
+* FIXED: Naming of forward to an URL after upload and login were interchanged.
+
+= V5.20.5 =
+* FIXED: File size check when uploading images in frontend.
 
 = V5.20.4 =
 * FIXED: "Show only users votes" didn't work if "Allow only registered users to vote" was also activated.

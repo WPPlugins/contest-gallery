@@ -6,81 +6,22 @@ var cg_allow_rating = $("#cg_allow_rating").val();
 var cg_user_login_check = $("#cg_user_login_check").val();
 var cg_check_login = $("#cg_check_login").val();
 var cg_VotesPerUser = $("#cg_VotesPerUser").val();
+var cg_activate_gallery_slider = $('#cg_activate_gallery_slider').val();
 
-
-if(cg_hide_until_vote==1 && cg_vote_in_gallery==1){
-
-	/*$(document).on('click', '[class*=cg_hide_until_vote_rate]', function(e){
-				
-		if(cg_check_login==1 && cg_user_login_check==0){	
-			alert($("#cg_OnlyRegisteredUsersCanVote").val());
-			return false;
-		}		
-		else{				
-						   
-				//var cg_real_id = $(this).find(".cg_real_id").val(); 
-				var cg_real_id =  $(this).parent().attr("id"); 
-					cg_real_id =  parseInt(cg_real_id.substr(21));	
-
-				var cg_ShowAlways =  $("#cg_ShowAlways").val();			
-					
-				var	cg_real_row = $(this).attr("class");
-					cg_real_row = parseInt(cg_real_row.substr(23));	
-					//alert(cg_vote_in_gallery);
-					//alert(cg_real_row);
-					//Show always vote, comments and info in gallery view:
-					if(cg_ShowAlways!=1){
-					$("#cg_hide"+cg_real_row).hide();
-					}
-				//alert(cg_real_row);
-
-
-				
-					//var starOnUrl = $("#cg_star_on_slider").val();
-					var starOffUrl = $("#cg_star_off_slider").val();			
-					
-					// Achtung! Vorher diese Prüfung notwendig falls hide until vote und vote out gallery aktiviert sind! Der Klickevent von Children Element wird von der Jquery Bibliothek als erstes bearbeitet.
-				  // Auch wenn dieser weiter unten im Script passiert.  
-					$("#cg_hide_until_vote_actual").val(1);
-					
-					if(cg_allow_rating==1){
-					
-					var ratingBlock = "<input type='hidden' class='cg_check_voted' value='0' id='cg_check_voted"+cg_real_id+"'>"+
-					"<div style='display:inline-block;float:left;width:17px;height:17px;vertical-align: middle;'><img src='"+starOffUrl+"' class='cg_slider_star1' style='float:left;cursor:pointer;' alt='1' id='cg_rate_star"+cg_real_id+"'></div>"+
-					  "<div style='display:inline-block;float:left;width:17px;height:17px;vertical-align: middle;'><img src='"+starOffUrl+"' class='cg_slider_star2' style='float:left;cursor:pointer;' alt='2' id='cg_rate_star"+cg_real_id+"'></div>"+
-					  "<div style='display:inline-block;float:left;width:17px;height:17px;vertical-align: middle;'><img src='"+starOffUrl+"' class='cg_slider_star3' style='float:left;cursor:pointer;' alt='3' id='cg_rate_star"+cg_real_id+"'></div>"+
-					  "<div style='display:inline-block;float:left;width:17px;height:17px;vertical-align: middle;'><img src='"+starOffUrl+"' class='cg_slider_star4' style='float:left;cursor:pointer;' alt='4' id='cg_rate_star"+cg_real_id+"'></div>"+
-					   "<div style='display:inline-block;float:left;width:17px;height:17px;vertical-align: middle;'><img src='"+starOffUrl+"' class='cg_slider_star5' style='float:left;cursor:pointer;' alt='5' id='cg_rate_star"+cg_real_id+"'></div>";
-					   
-					  }
-					  
-					if(cg_allow_rating==2){
-					
-					var ratingBlock = "<input type='hidden' class='cg_check_voted' value='0' id='cg_check_voted"+cg_real_id+"'>"+
-					"<div style='display:inline-block;float:left;width:17px;height:17px;vertical-align: middle;'><img src='"+starOffUrl+"' class='cg_slider_star1' style='float:left;cursor:pointer;' alt='6' id='cg_rate_star"+cg_real_id+"'></div>";
-					   
-					 }
-					   
-				$("#cg_gallery_rating_div"+cg_real_id).empty();
-
-				 $("#cg_gallery_rating_div"+cg_real_id).append(ratingBlock);
-
-		}
-	});*/
-
-
-
+var cg_show_image_check = 0;
+if($("#cg_show_image_check").length >=1){
+    cg_show_image_check = 1;
 }
 
 
-
 jQuery( document ).on( 'click', 'img[id*=cg_rate]', function(e) {
-	
-	if(cg_check_login==1 && cg_user_login_check==0){	
+  //  console.log($("#cg_photo_contest_is_over_ajax_request").val());
+
+    if(cg_check_login==1 && cg_user_login_check==0){
 			alert($("#cg_OnlyRegisteredUsersCanVote").val());
 			return false;
-		}		
-		else{	
+		}
+		else{
 
 	// Für vote out of gallery sollen elemente wenn bewertet wird angezeigt werden sobald bewertung abgegen wurde
 	
@@ -97,17 +38,11 @@ jQuery( document ).on( 'click', 'img[id*=cg_rate]', function(e) {
 	}
 	
 	
-			var rateOutOfGallery = $('#cg_vote_in_gallery').val();
+		var rateOutOfGallery = $('#cg_vote_in_gallery').val();
 		var slider = $('#cg_vote_in_slider').val();
 
-	
-	
-//	alert(slider);
-	//alert(rateOutOfGallery);
-
 	 var cg_given_rating = $(this).attr('alt');
-	
-	//alert(cg_given_rating);  
+
 	
 	 var cg_galery_id = $('#cg_galeryID').val();
 	 var cg_picture_id = $('#cg_picture_id').val();
@@ -118,7 +53,8 @@ jQuery( document ).on( 'click', 'img[id*=cg_rate]', function(e) {
 	 var cg_ContestEndTime = $('#cg_ContestEndTime').val();
 	 var cg_ContestEnd = $('#cg_ContestEnd').val();
 	var cg_AlreadyRatedText = $('#cg_AlreadyRated').val();
-	 
+	//var cg_photo_contest_over = $('#cg_photo_contest_over').val();
+
 	 //Variante für Slider (cg_rate_value ist auch so vorhanden)
 	// alert(1); 
 	 //if (typeof cg_galery_id == 'undefined') {var cg_galery_id = $("#cg_galeryID").val();}
@@ -138,8 +74,46 @@ jQuery( document ).on( 'click', 'img[id*=cg_rate]', function(e) {
 	//alert(cg_ContestEndTime);
 	var ActualTimeSeconds = Math.round((new Date).getTime()/1000);
 	//alert(milliseconds);
+
+		//alert(cg_ContestEndTime);
 	 
-	 if((cg_ContestEndTime>ActualTimeSeconds && cg_ContestEnd == 1) || cg_ContestEnd != 1){
+	 if((cg_ContestEndTime>ActualTimeSeconds && cg_ContestEnd == 1) || (cg_ContestEnd != 1 && cg_ContestEnd != 2)){
+
+
+	 	if($("#cg_photo_contest_is_over_ajax_request").val()==1){
+
+            if(jQuery( "#cg_slider_main_div" ).is(':visible')){
+                jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                    appendTo: "#cg_slider_main_div",
+                    closeText: "X",
+                    minHeight: 0,
+                    title: null
+                });
+            }
+            else{
+                if(jQuery( "#cg_main_div" ).is(':visible')){//show-image.php
+                    jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                        appendTo: "#cg_main_div",
+                        closeText: "X",
+                        minHeight: 0,
+                        title: null
+                    });
+                }
+                else{
+                    jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                        appendTo: "#mainCGdiv",
+                        closeText: "X",
+                        minHeight: 0,
+                        title: null
+                    });
+                }
+            }
+
+            jQuery('#cg_slider_main_div .ui-button, #mainCGdiv .ui-button, #cg_main_div .ui-button').removeAttr('title');
+
+
+
+        }
 	 
 	 var loadingSource = $('#cg_loadingGifSource').val();
 	 
@@ -149,7 +123,9 @@ jQuery( document ).on( 'click', 'img[id*=cg_rate]', function(e) {
 	 if (slider==1) {
 		
 		var cg_picture_id =  parseInt(this.id.substr(12));
-$("#ratingCGslider"+cg_picture_id).empty();		
+var ratingElement = $("#ratingCGslider"+cg_picture_id).html();
+var ratingElementToAppend = $("#ratingCGslider"+cg_picture_id);
+$("#ratingCGslider"+cg_picture_id).empty();
 		//alert(2);
 	 $("#ratingCGslider"+cg_picture_id+"").append("<img class='cg_loading_gif_img' src='"+loadingSource+"' width='19px' height='19px' style='display:hidden;'>");
 	 $("#cg_loading_gif_img").load(function(){$(this).toggle();});
@@ -160,8 +136,10 @@ $("#ratingCGslider"+cg_picture_id).empty();
 		 
 	 // Out of Gallery Version
 	 else if (rateOutOfGallery==1) {
+         var ratingElement = $(this).parent().parent().html();
+         var ratingElementToAppend = $(this).parent().parent();
 		$(this).parent().parent().empty();
-		var cg_picture_id =  parseInt(this.id.substr(12));	
+		var cg_picture_id =  parseInt(this.id.substr(12));
 		//alert(2);
 	 $("#cg_gallery_rating_div_child"+cg_picture_id+"").append("<img class='cg_loading_gif_img' src='"+loadingSource+"' width='19px' height='19px' style='display:hidden;'>");
 	 $("#cg_loading_gif_img").load(function(){$(this).toggle();});
@@ -172,6 +150,8 @@ $("#ratingCGslider"+cg_picture_id).empty();
 		 
 	 // Normale Version
 	 else{
+         var ratingElement = $("#cg_div_rate_stars_image").html();
+         var ratingElementToAppend = $("#cg_div_rate_stars_image");
 $("#cg_div_rate_stars_image").empty();
 	 $("#cg_div_rate_stars_image").append("<img class='cg_loading_gif_img' src='"+loadingSource+"' width='19px' height='19px' style='display:hidden;'>");
 	 $("#rating_cg").empty();
@@ -197,6 +177,7 @@ $("#cg_div_rate_stars_image").empty();
 	
 	//alert(post_cg_rate_wordpress_ajax_script_function_name);
 	//alert(cg_rate_ajax_url);
+        // console.log('rate');
 	
 	jQuery.ajax({
 		url : post_cg_rate_wordpress_ajax_script_function_name.cg_rate_ajax_url,
@@ -207,29 +188,86 @@ $("#cg_div_rate_stars_image").empty();
 			action2 : cg_picture_id,
 			action3 : cg_rate_value,
 			action4 : typeVoting,
-			action5 : cg_AlreadyRatedText
+			action5 : cg_AlreadyRatedText,
+			action6 : cg_show_image_check
 		},
 		success : function( response ) {
-			
-			// Prüfen ob Rating geklickt wurde und AJAX call lädt		
-			$("#cg_rating_ajax_call").val(1);
-			//alert("call ajax");
-			 
-			if(typeVoting=="slider"){
-				
-			//	alert("go1");
-			//jQuery(this).parent().parent().html( response );
-			jQuery("#ratingCGslider"+cg_picture_id+"").html( response );
-			}
-			else if(typeVoting=="gallery"){
-			
-				//alert("go2");
-			//jQuery(this).parent().parent().html( response );
-			jQuery("#cg_gallery_rating_div_child"+cg_picture_id+"").html( response );
-			}		
+
+			//111 ist photo contest end
+            if($.trim(response)=='111'){
+                if(jQuery( "#cg_slider_main_div" ).is(':visible')){
+                    jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                        appendTo: "#cg_slider_main_div",
+                        closeText: "X",
+                        minHeight: 0,
+                        title: null
+                    });
+                }
+                else{
+                    if(jQuery( "#cg_main_div" ).is(':visible')){//show-image.php
+                        jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                            appendTo: "#cg_main_div",
+                            closeText: "X",
+                            minHeight: 0,
+                            title: null
+                        });
+                    }
+                    else{
+                        jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                            appendTo: "#mainCGdiv",
+                            closeText: "X",
+                            minHeight: 0,
+                            title: null
+                        });
+                    }
+                }
+                jQuery('#cg_slider_main_div .ui-button, #mainCGdiv .ui-button, #cg_main_div .ui-button').removeAttr('title');
+
+                $("#cg_photo_contest_is_over_ajax_request").val(1);
+                ratingElementToAppend.html(ratingElement);
+
+            }
 			else{
-				//alert("go3");
-				jQuery("#cg_div_rate_stars_image").html( response );}
+
+                $("#cg_photo_contest_is_over_ajax_request").val(0);
+
+
+                // Prüfen ob Rating geklickt wurde und AJAX call lädt
+                $("#cg_rating_ajax_call").val(1);
+
+
+                if(typeVoting=="slider" || typeVoting=="gallery"){
+                    jQuery("#ratingCGslider"+cg_picture_id+"").html( response );
+                    jQuery("#cg_gallery_rating_div_child"+cg_picture_id+"").html( response );
+                }
+                else{
+                    jQuery("#cg_div_rate_stars_image").html( response );
+                }
+
+                if(cg_activate_gallery_slider==1){
+
+                    var object = jQuery('#mainCGallery #cg_gallery_rating_div'+cg_picture_id+'').parent();
+                    var clonedObject = object.clone();
+                    clonedObject.find('input').remove();
+                    var carrouselId = 'carrousel-cg_image_id-'+object.attr('data-cg_image_id');
+                    jQuery("#carrousel-cg_image_id-"+cg_picture_id+"").remove();
+                    clonedObject.removeClass().removeAttr('id').removeAttr('style').removeAttr('data-cg_image_id')
+                        .attr('id',carrouselId).appendTo("#cg-carrousel-slider-content #cg-carrousel-container-id-"+cg_picture_id+"");
+                    clonedObject.addClass('cg-carrousel-img-status').find('div').removeClass().removeAttr('id');
+
+                    // Muss hier nochmal extra gemacht werde, da das CSS nicht greift. Zum letzten div durchtraversieren.
+                    clonedObject.children().children().children().last().prev().css('padding-left','3px');
+                    clonedObject.find('img').removeAttr('id');
+
+                }
+
+			}
+			
+
+
+
+
+
 		}
 	});
 
@@ -237,9 +275,41 @@ $("#cg_div_rate_stars_image").empty();
 	 }
 	else{
 		
-		var cg_photo_contest_over = $("#cg_photo_contest_over").val();
-		alert(cg_photo_contest_over);
-		return false;
+	//	var cg_photo_contest_over = $("#cg_photo_contest_over").val();
+	//	alert(cg_photo_contest_over);
+
+         if(jQuery( "#cg_slider_main_div" ).is(':visible')){
+             jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                 appendTo: "#cg_slider_main_div",
+                 closeText: "X",
+                 minHeight: 0,
+                 title: null
+             });
+         }
+         else{
+             if(jQuery( "#cg_main_div" ).is(':visible')){//show-image.php
+                 jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                     appendTo: "#cg_main_div",
+                     closeText: "X",
+                     minHeight: 0,
+                     title: null
+                 });
+             }
+             else{
+                 jQuery( "#cg_ThePhotoContestIsOver_dialog" ).dialog({
+                     appendTo: "#mainCGdiv",
+                     closeText: "X",
+                     minHeight: 0,
+                     title: null
+                 });
+             }
+         }
+
+         jQuery('#cg_slider_main_div .ui-button, #mainCGdiv .ui-button, #cg_main_div .ui-button').removeAttr('title');
+
+
+
+         return false;
 		
 	}
 }	

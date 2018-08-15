@@ -8,7 +8,7 @@
 		add_option( "p_cgal1ery_reminder_time", time() );
 	}
 	
-	if($proUploads > 200 && (strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=3281329700)
+/*	if($proUploads > 200 && (strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=3281329700)
 		 && intval(get_option("p_cgal1ery_reminder_time"))+300 > time()){
 		echo "<table style='border: 1px solid #DFDFDF;background-color:#ffffff;' width='937px;'>";
 		echo "<tr><td align='center' width='937px;><div style='text-align:center;width:180px;' ><strong>Congratulations!</strong> More then 200 images were added with Contest Gallery.
@@ -18,7 +18,7 @@
 		<br/><br/>This message will disappear in 5 minutes after you saw it first time.</td><tr>";
 		echo "</table>";
 		echo "<br>";
-	}
+	}*/
 
 	echo "<table style='border: 1px solid #DFDFDF;background-color:#ffffff;' width='937px;'>";
 	
@@ -32,13 +32,13 @@
 //		$versionColor = "#c2c2c2";		
 //	}
 	
-	echo "<tr><td align='center'><div style='width:180px;' ><br/>$GalleryName<br/><b>Shortcodes</b><br/><br/></div></td>";
-	echo "<td align='center'><div style='width:180px;' ><br/>Gallery shortcode:<br/><strong>[cg_gallery id=\"$GalleryID\"]</strong><br/><br/></div></td>";
-	echo "<td align='center'><div style='width:180px;' ><br/>Upload form shortcode: <strong>[cg_users_upload id=\"$GalleryID\"]</strong><br/><br/></div></td>";
+	echo "<tr><td align='center'><div style='width:180px;' ><br/><strong>$GalleryName</strong><br/>Shortcodes<br/><br/></div></td>";
+	echo "<td align='center'><div style='width:180px;' ><br/><strong>Gallery shortcode:</strong><br/>[cg_gallery id=\"$GalleryID\"]<br/><br/></div></td>";
+	echo "<td align='center'><div style='width:180px;' ><br/><strong>Upload form shortcode:</strong><br/>[cg_users_upload id=\"$GalleryID\"]<br/><br/></div></td>";
 	if(file_exists(plugin_dir_path( __FILE__ )."users/admin/registry/create-user-form.php")){
 		
 		echo "<td align='center'><div style='text-align:center;width:180px;' ><br/>";
-		echo "Users registration form: <strong><span style='color:$versionColor;'>[cg_users_reg id=\"$GalleryID\"]</span></strong><br/><br/></div></td>";
+		echo "<strong>Users registration/login form:</strong><br/>[cg_users_reg id=\"$GalleryID\"]<br/>[cg_users_login id=\"$GalleryID\"]<br/><br/></div></td>";
 		
 	}
 	else{

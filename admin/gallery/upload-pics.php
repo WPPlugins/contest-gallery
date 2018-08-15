@@ -8,21 +8,22 @@
 // ----------------------------------------------------------- Userbilder Galerie anzeigen !----------------------------------------------------------
 //------------------------------------------------------------
 
+if (!function_exists('return_bytes'))   {
+    function return_bytes($val) {
+        $val = trim($val);
+        $last = strtolower($val{strlen($val)-1});
+        switch($last) {
+            // The 'G' modifier is available since PHP 5.1.0
+            case 'g':
+                $val *= 1024;
+            case 'm':
+                $val *= 1024;
+            case 'k':
+                $val *= 1024;
+        }
 
-function return_bytes($val) {
-    $val = trim($val);
-    $last = strtolower($val{strlen($val)-1});
-    switch($last) {
-        // The 'G' modifier is available since PHP 5.1.0
-        case 'g':
-            $val *= 1024;
-        case 'm':
-            $val *= 1024;
-        case 'k':
-            $val *= 1024;
+        return $val;
     }
-
-    return $val;
 }
 
 $unix = time();
@@ -79,15 +80,15 @@ if (isset($_FILES['files']) && $_FILES['files']['size'] > 0) {
 		 
 		//$dateiname = str_replace($search,"_",$dateiname);
 		
-		// ö –> Ã¶, ü –> Ã¼, ä –> Ã¤, Ö –> Ã?, Ü –> Ã?, Ä –> Ã?
+		// ï¿½ ï¿½> Ã¶, ï¿½ ï¿½> Ã¼, ï¿½ ï¿½> Ã¤, ï¿½ ï¿½> ï¿½?, ï¿½ ï¿½> ï¿½?, ï¿½ ï¿½> ï¿½?
 		
 		$dateiname = str_replace("Ã¶","oe",$dateiname);
 		$dateiname = str_replace("Ã¶","oe",$dateiname);
 		$dateiname = str_replace("Ã¼","ue",$dateiname);
 		$dateiname = str_replace("Ã¤","ae",$dateiname);
-		$dateiname = str_replace("Ã?","Oe",$dateiname);
-		$dateiname = str_replace("Ã?","Ue",$dateiname);
-		$dateiname = str_replace("Ã","Ae",$dateiname);
+		$dateiname = str_replace("ï¿½?","Oe",$dateiname);
+		$dateiname = str_replace("ï¿½?","Ue",$dateiname);
+		$dateiname = str_replace("ï¿½","Ae",$dateiname);
 		
 		//print_r($dateiname);
   
@@ -104,7 +105,7 @@ if (isset($_FILES['files']) && $_FILES['files']['size'] > 0) {
   
   
   if ($dateityp[2] == 1 || $dateityp[2] == 2 || $dateityp[2] == 3) { // GIF o. JPG?
-    if ($dateigroesse <= $maxigroesse) { // Datei zu groß?
+    if ($dateigroesse <= $maxigroesse) { // Datei zu groï¿½?
 	
 		
 		$checkDataNameEnding = substr($dateiname, -4);	
@@ -144,7 +145,7 @@ if (isset($_FILES['files']) && $_FILES['files']['size'] > 0) {
 
       if (move_uploaded_file($tempname, $WPdestination . $unixadd . '_' . $dateiname.".".$imageType)) {
        // echo "<p>Datei wurde <b>erfolgreich</b> hochgeladen!
-//Dateigröße: <b>$dateigroesse</b> Byte, 
+//Dateigrï¿½ï¿½e: <b>$dateigroesse</b> Byte, 
 //Bildname: <b>$dateiname</b><br></p>";
 
 /*	extract( shortcode_atts( array(

@@ -12,7 +12,8 @@
 	if($memory_limit>=250){echo "<span style='color:green;font-weight:bold;'>$memory_limit MB</span>";}
 	if($memory_limit<250 && $memory_limit>=120){echo "<span style='color:yellow;font-weight:bold;'>$memory_limit MB</span>";}
 	if($memory_limit<120){echo "<span style='color:red;font-weight:bold;'>$memory_limit MB</span>";}
-	
+
+	if($cgVersion<7){
 	echo "&nbsp;&nbsp;<a id='cg_server_power_info'><b><u>INFO</u></b></a></b>";
 	?>
 	<div id="cg_answerPNG" style="position: absolute; margin-left: 135px; margin-top: 10px;width: 460px; background-color: white; border: 1px solid; padding: 5px; display: none;">
@@ -24,6 +25,7 @@
 	≈64 MB: poor <br></div>
 	
 	<?php
+    }
 	
 	/*echo <<<HEREDOC
 <form action="?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true" method="POST" enctype="multipart/form-data">
@@ -45,8 +47,32 @@ echo "<div style='margin-top: 7px; height:35px;'>";
 			if(!get_option("p_cgal1ery_count_uploads")){
 				add_option( "p_cgal1ery_count_uploads", 50 );
 			}
-			
-if(strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=3281329700){
+
+//update_option("p_cgal1ery_reg_code",1);
+//update_option("p_c1_k_g_r_9",1);
+
+// Check start von hier:
+$p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
+$p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
+
+
+$arrayNew = array(
+    '824f6b8e4d606614588aa97eb8860b7e',
+    'add4012c56f21126ba5a58c9d3cffcd7',
+    'bfc5247f508f427b8099d17281ecd0f6',
+    'a29de784fb7699c11bf21e901be66f4e',
+    'e5a8cb2f536861778aaa2f5064579e29',
+    '36d317c7fef770852b4ccf420855b07b'
+);
+
+$p_c1_k_g_r_8 = md5($p_c1_k_g_r_8);
+
+
+if((strpos(floatval($p_cgal1ery_reg_code)/44,".") == false
+        && floatval($p_cgal1ery_reg_code)!=0
+        && floatval($p_cgal1ery_reg_code)>=3281329700)
+    or in_array($p_c1_k_g_r_8, $arrayNew)
+){
 		?>
 
 		<!--<input type="number" value="" class="regular-text process_custom_images" id="process_custom_images" name="" max="10" min="1" step="10">-->
@@ -61,7 +87,7 @@ if(strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatv
 		
 }
 
-else if(get_option("p_cgal1ery_count_uploads")>=1){
+else if(get_option("p_cgal1ery_count_uploads")>=1 && get_option("p_cgal1ery_count_uploads")<=50){
 	
 ?>
 
@@ -70,8 +96,8 @@ else if(get_option("p_cgal1ery_count_uploads")>=1){
     
 <?php
 
-echo '<div style="display:inline;float:left;width:250px;padding-top:5px;"  id="cg_uploading_count"><b>Light version:</b> '.get_option("p_cgal1ery_count_uploads").' Uploads left <br>
-<a href="https://www.contest-gallery.com/pro-version/" title="Get PRO version for unlimited uploads" target="_blank">PRO version</a>
+echo '<div style="display:inline;float:left;width:250px;padding-top:5px;padding-left:20px;"  id="cg_uploading_count"><b>Light version:</b> '.get_option("p_cgal1ery_count_uploads").' Uploads left <br>
+<a href="https://www.contest-gallery.com/pro-version/" title="Get PRO version for unlimited uploads" target="_blank" style="font-size: 16px;">GET PRO VERSION HERE ...</a><br><br>
 </div>';
 
 $plugins_url = plugins_url();
@@ -80,11 +106,11 @@ echo "&nbsp;&nbsp;&nbsp;&nbsp;<img src='".$plugins_url."/contest-gallery/css/loa
 &nbsp;&nbsp;(adding images please wait)</div>";	
 }
 else if(get_option("p_cgal1ery_count_uploads")<1){
-	echo "<a href='https://www.contest-gallery.com/pro-version/' title='Get PRO and upload unlimited amount of images' target='_blank'>Get PRO version to upload unlimited amount of images</a>";
+    echo "<u><a href='https://www.contest-gallery.com/pro-version/' title='Get PRO version for unlimited uploads and registrations' target='_blank'>Get PRO version to upload unlimited amount of images</a></u>";
 }
 else{
-	
-	echo '';
+
+    echo "<u><a href='https://www.contest-gallery.com/pro-version/' title='Get PRO version for unlimited uploads and registrations' target='_blank'>Get PRO version to upload unlimited amount of images</a></u>";
 	
 }
 
@@ -93,16 +119,19 @@ echo "</div>";
 echo "<div style='display:none;' id='cg_wp_upload_ids'></div>";
 echo "<div id='cg_wp_upload_div'></div>";
 
-	echo "<div style='margin-bottom:15px;margin-top:15px;clear:both;'>What happens when adding images?&nbsp;<a id='cg_adding_images_info'><b><u>Read here...</u></b></a></b>";
-	?>
-	<div id="cg_adding_images_answer" style="position: absolute; margin-left: 40px; margin-top: 10px;width: 510px; background-color: white; border: 1px solid; padding: 5px; display: none;">
-	Every image will be converted to five different resolutions. From 300pixel to 1920pixel.
-	<br>Depending on screen width a suitable image will be selected by algorithm.
-	<br>It brings faster loading performance for frontend users viewing your gallery.
-	<br><br>Converting images can take some time, especially for images higher then 3MB.
-	<br>In general it is recommended not to add more then 10 images at one go. </div>
-	
-	<?php
+    if($cgVersion<7){
+        echo "<div style='margin-bottom:15px;margin-top:15px;clear:both;'>What happens when adding images?&nbsp;<a id='cg_adding_images_info'><u>Read here...</u></a></b>";
+        ?>
+        <div id="cg_adding_images_answer" style="position: absolute; margin-left: 40px; margin-top: 10px;width: 510px; background-color: white; border: 1px solid; padding: 5px; display: none;z-index:500;">
+        Every image will be converted to five different resolutions. From 300pixel to 1920pixel width.
+        <br>Depending on screen width a suitable image will be selected by algorithm.
+        <br>It brings faster loading performance for frontend users viewing your gallery.
+        <br><br>Converting images can take some time, especially for images higher then 3MB.
+        <br>In general it is recommended not to add more then 10 images at one go. </div>
+
+        <?php
+    }
+
 	echo "</div>";
 
 
@@ -110,25 +139,19 @@ echo "<div id='cg_wp_upload_div'></div>";
 	
 	echo "<td align='center'><div>";
 	
-//	print_r( @$_POST['informId']);
-	
-	//echo "teasdtfsdf";
-	
-		//print_r(@$_POST['create_data_csv']);
-		//echo @$_POST['create_data_csv'];
-		//echo @$_POST['create_zip'];
+
 	
 	
-	//echo "works0";	
-	
-	
-	
-if(@$_POST['create_data_csv']  or (@$_POST['chooseAction1'] == 4 and (@$_POST['informId']==true or @$_POST['resetInformId']==true))){
-	//echo "works";	
+if(@$_POST['contest_gal1ery_post_create_data_csv']  or (@$_POST['chooseAction1'] == 4 and (@$_POST['informId']==true or @$_POST['resetInformId']==true))){
+	//echo "works";
+
+    die('please contact support@contest-gallery.com if you see this, code 273');
 
 //print_r($selectContentFieldArray);
 
 $getFormFieldNames = 0;
+    $emailFieldCsvNumber = '';
+    $emailField = false;
 
 	$selectSQLall = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC");
 	
@@ -148,9 +171,10 @@ $getFormFieldNames = 0;
 		$CountRatingOneStar ="CountRatingOneStar";
 		$CountRatingFiveStars="CountRatingFiveStars";
 		$CumulatedRatingFiveStars="CumulatedRatingFiveStars";
-		$AvarageRating1="AvarageRating";
+		$AvarageRating1="AverageRating";
 		$Active1="Active";
 		$Informed1="Informed";
+
 		
 			$csvData[$i][$r]=$GalleryID1;
 			$r++;		
@@ -225,7 +249,8 @@ $getFormFieldNames = 0;
 				if(@$fieldtype=="ef" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}	
 				if (@$fieldtype=='ef' AND $n==3) {
 
-				$csvData[$i][$r]="$formvalue";				
+				$csvData[$i][$r]="$formvalue";
+				$emailFieldCsvNumber = $r;
 				$r++;
 				$n=0;
 				}
@@ -247,7 +272,7 @@ $getFormFieldNames = 0;
 		
 	$getFormFieldNames++;
 		// Bestimmung der Feld-Inhalte
-	
+    $r = 0;
 		$i++;
 		foreach($selectSQLall as $value){
 			
@@ -263,13 +288,15 @@ $getFormFieldNames = 0;
 			$r++;
 			$csvData[$i][$r]=$value->NamePic;
 			$r++;
-			if($value->WpUpload!=NULL && $value->WpUpload>0){		
+            $WpUserId = $value->WpUserId;
+            if($value->WpUpload!=NULL && $value->WpUpload>0){
 				$csvData[$i][$r]=$wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '".$value->WpUpload."'");
+				$pictureUrl  = $csvData[$i][$r];
 			}
 			else{
 				$csvData[$i][$r]=''.$content_url.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.'.$value->ImgType.'';
-			}
-			$r++;
+            }
+            $r++;
 			$csvData[$i][$r]=$value->CountC;
 			$r++;
 			$csvData[$i][$r]=$value->CountS;
@@ -287,20 +314,69 @@ $getFormFieldNames = 0;
 			$r++;
 			$csvData[$i][$r]=$value->Informed;	
 			$r++;
+     //       var_dump($r);
+
+            $selectSQLentries = $wpdb->get_results( "SELECT * FROM $tablenameentries WHERE pid = '$pidCSV' ORDER BY Field_Order ASC");
+
+            if(!empty($selectSQLentries)){
+                $mailInserted = false;
+                foreach($selectSQLentries as $value_entries){
+
+                    $fieldType = $value_entries->Field_Type;
+                    //	echo $value_entries->Short_Text;
+
+
+                   // $emailField = false;
+
+
+                    if($fieldType=="email-f" && !empty($WpUserId)){
+
+                      //  $emailField = true;
+                      //  var_dump('mailInsertedBefore');
+
+                    //    var_dump($mailInserted);
+
+                        $mailInserted= true;
+
+                        $csvData[$i][$r]=$wpdb->get_var("SELECT user_email FROM $wpUsers WHERE ID = $WpUserId");}
+                    else if($fieldType=="comment-f"){$csvData[$i][$r]=$value_entries->Long_Text;}
+                    else{$csvData[$i][$r]=$value_entries->Short_Text;}
+                    $r++;
+
+
+                }
+
+                if(!empty($emailFieldCsvNumber) && !empty($WpUserId) && $mailInserted==false){
+               //     var_dump($i);
+                    //   var_dump($emailFieldCsvNumber);
+                    $csvData[$i][$emailFieldCsvNumber]=$wpdb->get_var("SELECT user_email FROM $wpUsers WHERE ID = $WpUserId");
+                }
+            }
+            else{
+
+
+                // ACHTUNG!!!! Leere Felder müssen gefüllt werden ansonsten erscheint der inhalt einfacher in der nächsten spalte und nicht in der richtigen
+            //    var_dump($i);
+
+                foreach ($selectFormInput as $container) {
+                    $r++;
+                //    var_dump($r);
+                    $csvData[$i][$r] = '';
+
+                }
+
+                if(!empty($emailFieldCsvNumber) && !empty($WpUserId)){
+                    // Keine Ahnung warum :)
+                    $fieldNumber = $emailFieldCsvNumber+1;
+                    $csvData[$i][$fieldNumber]=$wpdb->get_var("SELECT user_email FROM $wpUsers WHERE ID = $WpUserId");
+
+                }
+
+
+            }
+
 			
-			$selectSQLentries = $wpdb->get_results( "SELECT * FROM $tablenameentries WHERE pid = '$pidCSV' ORDER BY Field_Order DESC");
-			
-				foreach($selectSQLentries as $value_entries){
-					
-				$fieldType = $value_entries->Field_Type;
-			//	echo $value_entries->Short_Text;
-				
-				
-				if($fieldType=="comment-f"){$csvData[$i][$r]=$value_entries->Long_Text;}
-				else{$csvData[$i][$r]=$value_entries->Short_Text;}
-				$r++;				
-					
-				}					
+
 			$i++;
 			$r=0;			
 		}
@@ -323,8 +399,9 @@ $getFormFieldNames = 0;
 	 
 	$dir = plugin_dir_path( __FILE__ );
 	$dir = $dir.$code."_userdata.csv";
+	$filename = $code."_userdata.csv";
 	//echo "$dir";
-	chmod($dir,0644);
+	//chmod($dir,0644);
 		$fp = fopen($dir, 'w');
 fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
 		foreach ($csvData as $fields) {
@@ -342,21 +419,20 @@ fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
 	}*/
 	
 	$userDataCSVsource = plugins_url( '/'.$code.'_userdata.csv', __FILE__ );
-	
 
-	
-	//cg_action_create_zip($allPics,''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip');	
+
+
+	//cg_action_create_zip($allPics,''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip');
 	echo '<p style="text-align:center;width:180px;"><a href="'.$userDataCSVsource.'">Download csv file</a></p>';
 	echo '<p style="text-align:center;width:180px;"><a href="?page=contest-gallery/index.php&option_id='.$GalleryID.'&delete_data_csv=true&edit_gallery=true">Delete csv file</a></p>';
 
-		
+
 	}
 	
-	else if (@$_POST['create_zip']==true or (@$_POST['chooseAction1'] == 4 and (@$_POST['informId']==true or @$_POST['resetInformId']==true))) {
+	else if (@$_POST['contest_gal1ery_create_zip']==true or (@$_POST['chooseAction1'] == 4 and (@$_POST['informId']==true or @$_POST['resetInformId']==true))) {
 	
-	//echo "actions";
-	
-	$allPics=array();
+
+        $allPics=array();
 	//$pfad = $_SERVER['DOCUMENT_ROOT'];
 	$uploadFolder = wp_upload_dir();
 	
@@ -365,7 +441,7 @@ fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
 	$baseurl = $uploadFolder['baseurl'];// Achtung! Unterschied zum pfad1 oben
 	
 	
-		if(@$_POST['create_zip']==true){
+		if(@$_POST['contest_gal1ery_create_zip']==true){
 		
 		$selectSQLall = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID'");
 		
@@ -446,7 +522,12 @@ fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
 	if (file_exists(''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip')) {
 	@unlink(''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip');
 	}
-	cg_action_create_zip($allPics,''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip');	
+	if(cg_action_create_zip($allPics,''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip')==false){
+		die;
+	}
+	else{
+		cg_action_create_zip($allPics,''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip');
+	}
 	echo '<p style="text-align:center;width:180px;"><a href="'.$pfad1.'/../../contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip">Download zip file</a></p>';
 	echo '<p style="text-align:center;width:180px;"><a href="?page=contest-gallery/index.php&option_id='.$GalleryID.'&delete_zip=true&edit_gallery=true">Delete zip file</a></p>';
 	
@@ -463,7 +544,7 @@ fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
 	$uploadFolder = wp_upload_dir();	
 	$pfad = $uploadFolder['basedir'];
 	@unlink(''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip');
-	?><script>alert('Zip file deleted.');</script><?php
+	?><script>alert('Zip file deleted');</script><?php
 	}
 	
 	if(@$_GET['delete_data_csv']==true){
@@ -477,9 +558,9 @@ fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
 	?><script>alert('CSV data file deleted.');</script><?php
 	}
 	
-	echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true'><input type='hidden' name='create_zip' value='true' /><input type='submit' value='Zip all pictures' style='text-align:center;width:180px;' /></form></a>";
+	echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true'><input type='hidden' name='contest_gal1ery_create_zip' value='true' /><input type='submit' value='Zip all pictures' style='text-align:center;width:180px;' /></form></a>";
 	echo "<br/>";
-	echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true'><input type='hidden' name='create_data_csv' value='true' /><input type='submit' value='Create data CSV' style='text-align:center;width:180px;' /></form></a>";
+	echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true'><input type='hidden' name='contest_gal1ery_post_create_data_csv' value='true' /><input type='submit' value='Create data CSV' style='text-align:center;width:180px;' /></form></a>";
 	}
 	echo "</div></td>";
 	

@@ -43,7 +43,7 @@ HEREDOC;*/
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
 
-echo "<form name='defineUpload' enctype='multipart/form-data' action='?page=contest-gallery/index.php&option_id=$GalleryID&define_output=true' method='post'>";
+echo "<form name='defineUpload' id='defineUpload' enctype='multipart/form-data' action='?page=contest-gallery/index.php&option_id=$GalleryID&define_output=true' method='post'>";
 
 //print_r($getOutput);
 
@@ -56,7 +56,7 @@ echo "<form name='defineUpload' enctype='multipart/form-data' action='?page=cont
 // FELDBENENNUNGEN
 
 // 1 = Feldtyp
-// 2 = Feldnummer // 0 ist für Bild hochladen reserviert
+// 2 = Feldnummer // 0 ist fï¿½r Bild hochladen reserviert
 // 3 = Feldtitel
 // 4 = Feldinhalt
 // 5 = Feldkrieterium1
@@ -96,18 +96,18 @@ echo "<br>";
 print_r($selectContentFieldArray);
 echo "<br>";*/
 
-	echo "<div id='options' style='display:block;width:125px;padding-top:20px;padding-bottom:20px;padding-left:26px;padding-right:5px;'>";
-	
+	echo "<div id='options' class='plus' style='display:block;width:933px;padding-top:20px;padding-bottom:20px;padding-left:26px;padding-right:5px;'>";
 
+//var_dump($selectContentFieldArray);
+
+	if(@$freeOutputFields == true){
 	
-	if(@$freeOutputFields){	
-	
- 	echo "<select name='cg_define_output' id='cg_define_output' style='font-size:16px;width:100px;'>";
+ 	echo "<select name='cg_define_output' id='cg_define_output' style='font-size:16px;'>";
 	
 	$i=0;
-	
-	
-	
+//var_dump($selectContentFieldArray);
+//var_dump($selectUserFormIDsArray);
+
 		foreach ($selectContentFieldArray as $key => $formvalue) {
 		
 		
@@ -135,6 +135,49 @@ echo "<br>";*/
 
 			$fieldtype='';
 			
+			}
+
+			if($formvalue=='url-f'){$fieldtype="url"; $i++; continue;}
+			if ($fieldtype=="url") {$fieldtype="url-again";$id=$formvalue;continue;}
+			if ($fieldtype=="url-again") {
+
+                //$key=false;
+                $key = array_search($id, $selectUserFormIDsArray);
+
+                /*?><script>
+                var key = <?php echo json_encode($key);?>;
+                alert(key);
+                </script><?php*/
+
+                if(!is_int($key)){
+                echo "<option id='$id' name='$i' value='$formvalue' class='url'>$formvalue</option>";
+
+                }
+
+                $fieldtype='';
+
+			}
+
+
+			if($formvalue=='select-f'){$fieldtype="se"; $i++; continue;}
+			if ($fieldtype=="se") {$fieldtype="se-again";$id=$formvalue;continue;}
+			if ($fieldtype=="se-again") {
+
+			//$key=false;
+			$key = array_search($id, $selectUserFormIDsArray);
+
+			/*?><script>
+			var key = <?php echo json_encode($key);?>;
+			alert(key);
+			</script><?php*/
+
+			if(!is_int($key)){
+			echo "<option id='$id' name='$i' value='$formvalue' class='se'>$formvalue</option>";
+
+			}
+
+			$fieldtype='';
+
 			}
 			
 			if($formvalue=='email-f'){$fieldtype="ef"; $i++; continue;}
@@ -185,11 +228,13 @@ echo "<br>";*/
 	
 	}
 	
-		echo "<div id='plus' style='display:inline;float:right;'>";
-	if(@$freeOutputFields){	
-	echo "<input id='submit_define_output' type='button' name='plus' value='+' style='width:20px;'>";
-	}
-	echo "</div>";
+	if($freeOutputFields == false){
+
+        echo "<select name='cg_define_output' id='cg_define_output' style='font-size:16px;'>";
+        echo "</select>";
+
+    }
+    echo "<input id='submit_define_output' type='button' name='plus' value='+' style='margin-top:3px;vertical-align: bottom;margin-left:5px;'>";
 	
 	echo "</div>";
 
@@ -200,7 +245,7 @@ if ($selectFormOutput) {
 
 
 	$i = 0;
-	
+//	var_dump($selectFormOutput);
 
 	foreach($selectFormOutput as $value){
 	
@@ -209,11 +254,14 @@ if ($selectFormOutput) {
 			$i++; $id = $value->f_input_id;
 
 
-			echo "<div style='border: 1px solid #DFDFDF;margin-top:20px;margin-bottom:20px;text-align:center;' class='output' id='$id'>";			
+			echo "<div class='cg-output' id='$id'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
 			echo "<img src='$visualPath' />";
 			echo "<input type='hidden' name='output[]' value='bh'>";
 			echo "<input type='hidden' name='output[]' value='$id'>";
 			echo "<input type='hidden' name='output[]' value='$value->Field_Content'>";
+			echo "</div>";
 			echo "</div>";
 
 	
@@ -226,13 +274,48 @@ if ($selectFormOutput) {
 		
 			$Field_Content = $value->Field_Content;
 			
-			echo "<div style='border: 1px solid #DFDFDF;padding:10px;margin-top:20px;margin-bottom:20px;' class='cg-output'><div style='display:inline;float:left;margin-top:15px;font-size:16px;'>$Field_Content:</div>";
+			echo "<div class='cg-output' id='$id'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+			echo "<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>$Field_Content:</div>";
 			echo "<input type='hidden' name='output[]' class='nf' value='nf'><input type='hidden' name='output[]' class='form_input_id' value='$id'><input class='cg-delete' type='button' alt='nf' titel='$Field_Content' value='-' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>";
-			echo "<input type='hidden' name='output[]' value=\"$Field_Content\"><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div>";
+			echo "<input type='hidden' name='output[]' value=\"$Field_Content\"><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div></div>";
 
 						
 		}
-	
+
+		if ($value->Field_Type=='url-f'){
+
+			$i++; $id = $value->f_input_id;
+
+			$Field_Content = $value->Field_Content;
+
+			echo "<div class='cg-output' id='$id'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+			echo "<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>$Field_Content:</div>";
+			echo "<input type='hidden' name='output[]' class='url' value='url'><input type='hidden' name='output[]' class='form_input_id' value='$id'><input class='cg-delete' type='button' alt='url' titel='$Field_Content' value='-' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>";
+			echo "<input type='hidden' name='output[]' value=\"$Field_Content\"><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div></div>";
+
+
+		}
+
+		if ($value->Field_Type=='select-f'){
+
+			$i++; $id = $value->f_input_id;
+
+			$Field_Content = $value->Field_Content;
+
+			echo "<div class='cg-output' id='$id'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+			echo "<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>$Field_Content:</div>";
+			echo "<input type='hidden' name='output[]' class='se' value='se'><input type='hidden' name='output[]' class='form_input_id' value='$id'><input class='cg-delete' type='button' alt='nf' titel='$Field_Content' value='-' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>";
+			echo "<input type='hidden' name='output[]' value=\"$Field_Content\"><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div></div>";
+
+
+		}
+
 		
 		
 		if ($value->Field_Type=='email-f'){
@@ -241,9 +324,12 @@ if ($selectFormOutput) {
 			
 			$Field_Content = $value->Field_Content;
 
-			echo "<div style='border: 1px solid #DFDFDF;padding:10px;margin-top:20px;margin-bottom:20px;' id='$id'><div style='display:inline;float:left;margin-top:15px;font-size:16px;'>$Field_Content</div>";
+			echo "<div id='$id' class='cg-output'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+			echo "<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>$Field_Content</div>";
 			echo "<input type='hidden' name='output[]' class='ef' value='ef'><input type='hidden' name='output[]' class='form_input_id' value='$id'><input class='cg-delete' type='button' alt='ef' titel='$Field_Content' value='-' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>";
-			echo "<input type='hidden' name='output[]' value=\"$Field_Content\"><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div>";
+			echo "<input type='hidden' name='output[]' value=\"$Field_Content\"><input type='text' value='' size='102' style='width:855px;' disabled style='background-color: white;'><br/><br/></div></div>";
 
 		}
 
@@ -253,9 +339,12 @@ if ($selectFormOutput) {
 			
 			$Field_Content = $value->Field_Content;
 
-			echo "<div style='border: 1px solid #DFDFDF;padding:10px;margin-top:20px;margin-bottom:20px;' id='$id'><div style='display:inline;float:left;margin-top:15px;font-size:16px;'>$Field_Content:</div>";
+			echo "<div class='cg-output' id='$id'>";
+            echo "<div class='cg_drag_area'></div>";
+            echo "<div class='formFieldInnerDiv'>";
+            echo "<div style='display:inline;float:left;margin-top:15px;font-size:16px;'>$Field_Content:</div>";
 			echo "<input type='hidden' name='output[]' class='kf' value='kf'><input type='hidden' name='output[]' class='form_input_id' value='$id'><input class='cg-delete' type='button' alt='kf' titel='$Field_Content' value='-' style='width:20px;float:left;margin-top:10px;margin-bottom:10px;margin-left:10px;'><br/>";
-			echo "<input type='hidden' name='output[]' value=\"$Field_Content\"><textarea maxlength='1000' style='width:855px;' rows='10' disabled style='background-color: white;'></textarea><br/><br/></div>";
+			echo "<input type='hidden' name='output[]' value=\"$Field_Content\"><textarea maxlength='1000' style='width:855px;' rows='10' disabled style='background-color: white;'></textarea><br/><br/></div></div>";
 
 			
 			
@@ -270,6 +359,7 @@ if ($selectFormOutput) {
 ?>
 
 </div>
+
 
 <div style="width:917px;float:left;text-left:right;padding-right:20px;background-color:#fff;">
 <input id="submit-form-output" type="submit" name="submit-form-output" value="Save" style="text-align:center;width:180px;float:right;margin-top:20px;margin-bottom:20px;margin-right:8px;">

@@ -7,18 +7,18 @@ ini_set('display_errors', 'On');*/
 	$step =10;
 
 	if (isset($_GET["start"])) {
-	  $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+	  $muster = "/^[0-9]+$/"; // reg. Ausdruck fï¿½r Zahlen
 	  if (preg_match($muster, @$_GET["start"]) == 0) {
-		$start = 0; // Bei Manipulation Rückfall auf 0
+		$start = 0; // Bei Manipulation Rï¿½ckfall auf 0
 	  } else {
 		$start = intval(@$_GET["start"]);
 	  }
 	}
 	
 	if (isset($_GET["step"])) {
-	  $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+	  $muster = "/^[0-9]+$/"; // reg. Ausdruck fï¿½r Zahlen
 	  if (preg_match($muster, @$_GET["start"]) == 0) {
-		$step = 10; // Bei Manipulation Rückfall auf 0  
+		$step = 10; // Bei Manipulation Rï¿½ckfall auf 0  
 	  } else {
 		$step = intval(@$_GET["step"]);
 	  }
@@ -32,13 +32,123 @@ ini_set('display_errors', 'On');*/
 	$tablename = $wpdb->prefix . "contest_gal1ery";
 	$tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 	$tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
-	$wpUsers = $wpdb->base_prefix . "users";
+    $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+$tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+$wpUsers = $wpdb->base_prefix . "users";
+
+
+if(@$_POST['Category']){
+
+    $wpdb->update(
+        "$tablename_categories",
+        array('Active' => 0),
+        array('GalleryID' => $GalleryID),
+        array('%s'),
+        array('%s')
+    );
+  //  var_dump($_POST['Category']);
+    foreach($_POST['Category'] as $key => $value){
+     //   var_dump(is_string ($key));
+    //    var_dump($key!=0);
+     //   var_dump($value);
+     //   var_dump($value);
+        if($key=='Continue' && is_string($key)) {
+            continue;
+        }
+
+        if($key=='ShowOther' && is_string($key)){
+           // var_dump(4444444);
+
+            $wpdb->update(
+                "$tablename_pro_options",
+                array('ShowOther' => 1),
+                array('GalleryID' => $GalleryID),
+                array('%d'),
+                array('%s')
+            );
+
+        }
+        else{
+           // var_dump($value);
+            $wpdb->update(
+                "$tablename_categories",
+                array('Active' => 1),
+                array('id' => $value),
+                array('%s'),
+                array('%s')
+            );
+
+        }
+
+    }
+
+    if(empty($_POST['Category']['ShowOther'])){
+       // var_dump(11111111111);
+        $wpdb->update(
+            "$tablename_pro_options",
+            array('ShowOther' => 0),
+            array('GalleryID' => $GalleryID),
+            array('%d'),
+            array('%s')
+        );
+    }
+
+}
+
+//print_r($_POST['imageCategory']);
+
+if(@$_POST['imageCategory']){
+    //var_dump($_POST['imageCategory']);
+    foreach($_POST['imageCategory'] as $imageId => $categoryId){
+
+        if($categoryId=='off' && is_string($categoryId)) {
+            continue;
+        }
+        else{
+          //  var_dump('action');
+          //  var_dump($categoryId);
+          // var_dump($imageId);
+            $wpdb->update(
+                "$tablename",
+                array('Category' => $categoryId),
+                array('id' => $imageId),
+                array('%s'),
+                array('%s')
+            );
+
+        }
+    }
+
+
+}
+
+if(@$_POST['CatWidget']){
+    $wpdb->update(
+        "$tablename_pro_options",
+        array('CatWidget' => 1),
+        array('GalleryID' => $GalleryID),
+        array('%s'),
+        array('%s')
+    );
+}
+else{
+    $wpdb->update(
+        "$tablename_pro_options",
+        array('CatWidget' => 0),
+        array('GalleryID' => $GalleryID),
+        array('%s'),
+        array('%s')
+    );
+}
+
+
+
 	
 	// Set table names --- END  
 	
 	
 	
-// DATEN Löschen und exit
+// DATEN Lï¿½schen und exit
 
 /* Siehe Datei delete-pics.php
 	// 2 = delete Pics
@@ -112,7 +222,7 @@ ini_set('display_errors', 'On');*/
 	
 	
 	
-// DATEN Löschen und exit ENDE	
+// DATEN Lï¿½schen und exit ENDE	
 
 	
 	/*
@@ -150,16 +260,19 @@ $updateSQLorder = $wpdb->query($updateorder);
 	// START QUERIES --- END
 	
 	$tablenameemail = $wpdb->prefix . "contest_gal1ery_mail";	
-	$tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";	
-	$contest_gal1ery_f_input = $wpdb->prefix . "contest_gal1ery_f_input";	
+	$tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
+    $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+	$contest_gal1ery_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
 	$selectSQLemail = $wpdb->get_row( "SELECT * FROM $tablenameemail WHERE GalleryID = '$GalleryID'" );
-	
-	$Subject = $selectSQLemail->Header;
+    $Manipulate = $wpdb->get_var( "SELECT Manipulate FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'" );
+
+
+    $Subject = $selectSQLemail->Header;
 	$Admin = $selectSQLemail->Admin;
 	$Reply = $selectSQLemail->Reply;
 	$cc = $selectSQLemail->CC;
 	$bcc = $selectSQLemail->BCC;
-	$Msg = $selectSQLemail->Content;
+	$Msg = nl2br($selectSQLemail->Content);
 	//$Msg = html_entity_decode(stripslashes($Msg1));
 	
 	// echo "<br>MSG:<br>";
@@ -171,18 +284,107 @@ $updateSQLorder = $wpdb->query($updateorder);
 	$url = $selectSQLemail->URL;	
 	$url = (strpos($url,'?')) ? $url.'&' : $url.'?';
 	
-	$contentMail = $selectSQLemail->Content;
+	$contentMail = nl2br($selectSQLemail->Content);
 	
 	$posUrl = "\$url\$";
 	
 	// echo $posUrl;
 	
-	$urlCheck = (strpos($contentMail,$posUrl)) ? 1 : 0;
-	
-	
+	$urlCheck = (stripos($contentMail,$posUrl)) ? 1 : 0;
 
+	// Rating manipulieren hier
 
-	
+    if($Manipulate==1){
+
+        if($galeryrow->AllowRating==2){
+
+            if(!empty($_POST['addCountS'])){
+
+                foreach($_POST['addCountS'] as $key => $value){
+
+                            $wpdb->update(
+                                "$tablename",
+                                array('addCountS' => $value),
+                                array('id' => $key),
+                                array('%d'),
+                                array('%d')
+                            );
+                }
+            }
+        }
+
+        if($galeryrow->AllowRating==1){
+
+            if(!empty($_POST['addCountR1'])){
+
+                foreach($_POST['addCountR1'] as $key => $value){
+
+                            $wpdb->update(
+                                "$tablename",
+                                array('addCountR1' => $value),
+                                array('id' => $key),
+                                array('%d'),
+                                array('%d')
+                            );
+                }
+            }
+            if(!empty($_POST['addCountR2'])){
+
+                foreach($_POST['addCountR2'] as $key => $value){
+
+                            $wpdb->update(
+                                "$tablename",
+                                array('addCountR2' => $value),
+                                array('id' => $key),
+                                array('%d'),
+                                array('%d')
+                            );
+                }
+            }
+            if(!empty($_POST['addCountR3'])){
+
+                foreach($_POST['addCountR3'] as $key => $value){
+
+                            $wpdb->update(
+                                "$tablename",
+                                array('addCountR3' => $value),
+                                array('id' => $key),
+                                array('%d'),
+                                array('%d')
+                            );
+
+                }
+            }
+            if(!empty($_POST['addCountR4'])){
+
+                foreach($_POST['addCountR4'] as $key => $value){
+
+                            $wpdb->update(
+                                "$tablename",
+                                array('addCountR4' => $value),
+                                array('id' => $key),
+                                array('%d'),
+                                array('%d')
+                            );
+                }
+            }
+
+            if(!empty($_POST['addCountR5'])){
+
+                foreach($_POST['addCountR5'] as $key => $value){
+
+                            $wpdb->update(
+                                "$tablename",
+                                array('addCountR5' => $value),
+                                array('id' => $key),
+                                array('%d'),
+                                array('%d')
+                            );
+
+                }
+            }
+        }
+    }
 		
 	// Insert content
 	
@@ -222,11 +424,10 @@ $updateSQLorder = $wpdb->query($updateorder);
 							// 4. Feldart
 							if ($i==4){$field_type=sanitize_text_field($value);}	
 							// 5. Content
-							if ($i == 5 AND ($field_type=='text-f' OR $field_type=='email-f')) {
+							if ($i == 5 AND ($field_type=='text-f' OR $field_type=='email-f' OR $field_type=='select-f' OR $field_type=='url-f')) {
 							
-								$value = nl2br(htmlspecialchars($value));
-								$value = sanitize_text_field($value);
-							
+								$value = stripslashes($value);
+								$value = sanitize_text_field(htmlspecialchars($value, ENT_QUOTES, 'UTF-8'));
 								$checkEntries = $wpdb->get_results("SELECT 1 FROM $tablenameentries WHERE pid = '$id' AND f_input_id = '$formFieldId' LIMIT 1");
 											
 								if(!$checkEntries){
@@ -273,8 +474,9 @@ $updateSQLorder = $wpdb->query($updateorder);
 							// 5. Content
 							if ($i == 5 AND $field_type=='comment-f') {
 							
-								$value = nl2br(htmlspecialchars($value));
-								$value = sanitize_text_field($value);
+								$value = stripslashes($value);
+								$value = nl2br(htmlspecialchars($value, ENT_QUOTES, 'UTF-8'));
+								$value = sanitize_textarea_field($value);
 							
 								$checkEntries = $wpdb->get_results("SELECT 1 FROM $tablenameentries WHERE pid = '$id' AND f_input_id = '$formFieldId' LIMIT 1");
 											
@@ -327,35 +529,38 @@ $updateSQLorder = $wpdb->query($updateorder);
 	
 	
 	
-// Reihenfolge der Bilder ändern und Activate bei allen erstmal auf 0 setzten (die die auf 1 gehören werden in späterer Schleife auf 1 gesetzt)
+// Reihenfolge der Bilder ï¿½ndern und Activate bei allen erstmal auf 0 setzten (die die auf 1 gehï¿½ren werden in spï¿½terer Schleife auf 1 gesetzt)
 	
 	
 	// 	Bilder daktivieren
 	
 	//$querySET0 = 'UPDATE ' . $tablename . ' SET Active="0" WHERE';
-	
-	if (@$_POST['deactivate']==true) {
-	
-		$deactivate = @$_POST['deactivate'];
 
-		foreach($deactivate as $key => $value){
 
-		// Set to 0
-		//$querySET0 .= ' id = "' . $value . '"';
-		//$querySET0 .= ' or';
-		
-				$wpdb->update( 
-				"$tablename",
-				array('Active' => '0'), 
-				array('id' => $value), 
-				array('%d'),
-				array('%d')
-				);
-		
-		}
-	
+	if (@$_POST['chooseAction1'] == 2) {
+        if (@$_POST['active']==true) {
+
+            $deactivate = @$_POST['active'];
+
+            foreach($deactivate as $key => $value){
+
+            // Set to 0
+            //$querySET0 .= ' id = "' . $value . '"';
+            //$querySET0 .= ' or';
+
+                    $wpdb->update(
+                    "$tablename",
+                    array('Active' => '0'),
+                    array('id' => $value),
+                    array('%d'),
+                    array('%d')
+                    );
+
+            }
+
+        }
 	}
-	
+
 	//$count = @$_POST['count'];
 	$rowid = @$_POST['row'];
 	
@@ -376,133 +581,138 @@ $updateSQLorder = $wpdb->query($updateorder);
 	$querySETrow .= $querySETaddRow;
     $updateSQL = $wpdb->query($querySETrow);
 
-// Reihenfolge der Bilder ändern und Activate bei allen erstmal auf 0 setzten (die die auf 1 gehören werden in späterer Schleife auf 1 gesetzt) --- ENDE	
+// Reihenfolge der Bilder ï¿½ndern und Activate bei allen erstmal auf 0 setzten (die die auf 1 gehï¿½ren werden in spï¿½terer Schleife auf 1 gesetzt) --- ENDE	
 	
 	// 	Bilder aktivieren
 	
-	if (@$_POST['active']==true) {
-	
-	$activate = @$_POST['active'];
-	
-				foreach($activate as $key => $value){
-				
-				
-				$wpdb->update( 
-				"$tablename",
-				array('Active' => '1'), 
-				array('id' => $value), 
-				array('%d'),
-				array('%d')
-				);
-								
-				}
-				
+	if (@$_POST['chooseAction1']==1) {
+        if (@$_POST['active']==true) {
 
-				
-				
-				
-							$picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$GalleryID' AND Active='1' ORDER BY rowid DESC");		
-									
-											// Größe der Bilder bei ThumbAnsicht (gewöhnliche Ansicht mit Bewertung)
-							$uploadFolder = wp_upload_dir();
-							$urlSource = site_url();							
-							$blog_title = get_bloginfo(); 			
+        $activate = @$_POST['active'];
 
-						
-				foreach($picsSQL as $value12){
-				
-					
-						$id = $value12->id;
-						$rowid = $value12->rowid;
-						$Timestamp = $value12->Timestamp;
-						$NamePic = $value12->NamePic;
-						$ImgType = $value12->ImgType;
-						$rating = $value12->Rating;
-						$countR = $value12->CountR;
-						$countC = $value12->CountC;
+                    foreach($activate as $key => $value){
 
-							$dirHTML = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."413.html";
-							
-							if(!file_exists($dirHTML)){
-																
-									$scrImgMeta624 = $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."-624width.".$ImgType."";
-									$scrImgMeta1024 = $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."-1024width.".$ImgType."";
-									$scrImgMeta = $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic.".".$ImgType."";
-									
-									$urlForFacebook= $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID."/".$Timestamp."_".$NamePic."413.html";
-										
-									//$urlForFacebook= $urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$GalleryID."/".$Timestamp."_".$NamePic.".html";
 
-											$fields = '<!DOCTYPE html>
-											<html lang="en">
-											<head>
-											<title>'.$blog_title.'</title>
-											<meta property="og:url"           content="'.$urlForFacebook.'" />
-											<meta property="og:type"          content="website" />
-											<meta property="og:title"         content="'.$blog_title.'" />
-											<meta property="og:image"         content="'.$scrImgMeta624.'" />
-											<meta charset="utf-8">
-											<meta name="viewport" content="width=device-width, initial-scale=1.0">
-											 </head>
-											<body  onload="checkIfIframe(),loadButton();">
-											 
-											 <div id="fb-root"></div>
-											<script>
-											
-											window.onmessage = function(event) {
-											  if (event.data === "reload") {
-												location.reload();
-											  }
-											};
-											
-											function checkIfIframe(){
-												if (window.frameElement) {
-												
-												}
-												else{
-													document.getElementById("cgimg").innerHTML = "<img src=\''.$scrImgMeta1024.'\' width=\'800px\' />";
-												}
-											}
-									
-											
-											var userBrowserLang = navigator.language || navigator.userLanguage;
+                    $wpdb->update(
+                    "$tablename",
+                    array('Active' => '1'),
+                    array('id' => $value),
+                    array('%d'),
+                    array('%d')
+                    );
 
-											if(userBrowserLang.indexOf("en")==0){var userLang = "en_US";}
-											else if(userBrowserLang.indexOf("de")==0){var userLang = "de_DE";}
-											else if(userBrowserLang.indexOf("fr")==0){var userLang = "fr_FR";}
-											else if(userBrowserLang.indexOf("es")==0){var userLang = "es_ES";}
-											else if(userBrowserLang.indexOf("pt")==0){var userLang = "pt_PT";}
-											else if(userBrowserLang.indexOf("nl")==0){var userLang = "nl_NL";}
-											else if(userBrowserLang.indexOf("ru")==0){var userLang = "ru_RU";}
-											else if(userBrowserLang.indexOf("zh")==0){var userLang = "zh_CN";}
-											else if(userBrowserLang.indexOf("ja")==0){var userLang = "ja_JP";}
-											else{var userLang = "en_US";}
-											
-											(function(d, s, id) { var js, fjs = d.getElementsByTagName(s)[0];
-											  if (d.getElementById(id)) return;
-											  js = d.createElement(s); js.id = id;
-											  js.src = "//connect.facebook.net/"+userLang+"/sdk.js#xfbml=1&version=v2.8";
-											  fjs.parentNode.insertBefore(js, fjs);
-											}(document, "script", "facebook-jssdk"));
-											</script>
-											
-											<script src="backtogalleryurl.js"></script>
-											<div class="fb-like" data-href="'.$urlForFacebook.'" data-layout="button_count" data-action="like" data-share="true" style="float:left;display:inline;width:76px;vertical-align: middle;position:absolute;top:0px;height: 20px;width:400px;overflow:hidden;"></div>
-											<div style="margin-top:40px;" id="cgimg"></div>
-											<div id="cgBackToGallery"></div>
-											  
-											  
-											</body>
-											</html>';
-									$fp = fopen($dirHTML, 'w');
-									fwrite($fp, $fields);
-									fclose($fp);	
+                    }
 
-								}
-	
-				}
+
+
+
+
+                                $picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$GalleryID' AND Active='1' ORDER BY rowid DESC");
+
+                                                // Grï¿½ï¿½e der Bilder bei ThumbAnsicht (gewï¿½hnliche Ansicht mit Bewertung)
+                                $uploadFolder = wp_upload_dir();
+                                $urlSource = site_url();
+                                $blog_title = get_bloginfo();
+
+
+                    foreach($picsSQL as $value12){
+
+
+                            $id = $value12->id;
+                            $rowid = $value12->rowid;
+                            $Timestamp = $value12->Timestamp;
+                            $NamePic = $value12->NamePic;
+                            $ImgType = $value12->ImgType;
+/*                            $rating = $value12->Rating;
+                            $countR = $value12->CountR;
+                            $countC = $value12->CountC;*/
+                            $WpUpload = $value12->WpUpload;
+
+                                $dirHTML = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."413.html";
+
+                                $fbImgSrc = wp_get_attachment_image_src($WpUpload, 'large');
+                                $fbImgSrc = $fbImgSrc[0];
+
+                                if(!file_exists($dirHTML)){
+
+                                        $scrImgMeta624 = $fbImgSrc;
+                                        $scrImgMeta1024 = $fbImgSrc;
+
+                                        $urlForFacebook= $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID."/".$Timestamp."_".$NamePic."413.html";
+
+                                        //$urlForFacebook= $urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$GalleryID."/".$Timestamp."_".$NamePic.".html";
+
+                                                $fields = '<!DOCTYPE html>
+                                                <html lang="en">
+                                                <head>
+                                                <title>'.$blog_title.'</title>
+                                                <meta property="og:url"           content="'.$urlForFacebook.'" />
+                                                <meta property="og:type"          content="website" />
+                                                <meta property="og:title"         content="'.$blog_title.'" />
+                                                <meta property="og:image"         content="'.$scrImgMeta624.'" />
+                                                <meta charset="utf-8">
+                                                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                                                 </head>
+                                                <body  onload="checkIfIframe(),loadButton();">
+                                                 
+                                                 <div id="fb-root"></div>
+                                                <script>
+                                                
+                                                window.onmessage = function(event) {
+                                                  if (event.data === "reload") {
+                                                    location.reload();
+                                                  }
+                                                };
+                                                
+                                                function checkIfIframe(){
+                                                    if (window.frameElement) {
+                                                    
+                                                    }
+                                                    else{
+                                                        document.getElementById("cgimg").innerHTML = "<img src=\''.$scrImgMeta1024.'\' width=\'800px\' />";
+                                                    }
+                                                }
+                                        
+                                                
+                                                var userBrowserLang = navigator.language || navigator.userLanguage;
+    
+                                                if(userBrowserLang.indexOf("en")==0){var userLang = "en_US";}
+                                                else if(userBrowserLang.indexOf("de")==0){var userLang = "de_DE";}
+                                                else if(userBrowserLang.indexOf("fr")==0){var userLang = "fr_FR";}
+                                                else if(userBrowserLang.indexOf("es")==0){var userLang = "es_ES";}
+                                                else if(userBrowserLang.indexOf("pt")==0){var userLang = "pt_PT";}
+                                                else if(userBrowserLang.indexOf("nl")==0){var userLang = "nl_NL";}
+                                                else if(userBrowserLang.indexOf("ru")==0){var userLang = "ru_RU";}
+                                                else if(userBrowserLang.indexOf("zh")==0){var userLang = "zh_CN";}
+                                                else if(userBrowserLang.indexOf("ja")==0){var userLang = "ja_JP";}
+                                                else{var userLang = "en_US";}
+                                                
+                                                (function(d, s, id) { var js, fjs = d.getElementsByTagName(s)[0];
+                                                  if (d.getElementById(id)) return;
+                                                  js = d.createElement(s); js.id = id;
+                                                  js.src = "//connect.facebook.net/"+userLang+"/sdk.js#xfbml=1&version=v2.8";
+                                                  fjs.parentNode.insertBefore(js, fjs);
+                                                }(document, "script", "facebook-jssdk"));
+                                                </script>
+                                                
+                                                <script src="backtogalleryurl.js"></script>
+                                                <div class="fb-like" data-href="'.$urlForFacebook.'" data-layout="button_count" data-action="like" data-share="true" style="float:left;display:inline;width:76px;vertical-align: middle;position:absolute;top:0px;height: 30px;width:400px;overflow:hidden;"></div>
+                                                <div style="margin-top:40px;" id="cgimg"></div>
+                                                <div id="cgBackToGallery"></div>
+                                                  
+                                                  
+                                                </body>
+                                                </html>';
+                                        $fp = fopen($dirHTML, 'w');
+                                        fwrite($fp, $fields);
+                                        fclose($fp);
+
+                                    }
+
+                    }
+        }
 	}
-	
+
 		//$querySET = substr($querySET,0,-3);
 		//$updateSQL = $wpdb->query($querySET);
 
@@ -512,20 +722,20 @@ $updateSQLorder = $wpdb->query($updateorder);
 
 // Reset informierte Felder
 
-	if(@$_POST['chooseAction1']==3){
+	if(@$_POST['chooseAction1']==4){
 	
 	//echo "<b>TREEWRSDFSDETWERSDF</b>";
 	
-		if (@$_POST['resetInformId']==true) {
+		if (@$_POST['active']==true) {
 		
 		//echo "resetInformId:";
-		$resetInformId = @$_POST['resetInformId'];
+		$resetInformId = @$_POST['active'];
 		
 		//print_r($querySETresetInformId);
-		
+        //    var_dump($value);
+            //var_dump($resetInformId);
 		// Reset informierte Felder Query
 		$querySETresetInformId = 'UPDATE ' . $tablename . ' SET Informed="0" WHERE';
-		
 		
 		
 			foreach($resetInformId as $key => $value){
@@ -547,7 +757,8 @@ $updateSQLorder = $wpdb->query($updateorder);
 	
 // Reset informierte Felder ---- END
 
-$informId = @$_POST['informId'];
+
+   // $informId = @$_POST['informId'];
 
 //echo "<br>informID: $informId<br>";
 
@@ -564,21 +775,17 @@ $emails = @$_POST['email'];
 
 			//$updateInform = 'UPDATE ' . $tablename . ' SET Informed="1" WHERE';
 
-			if (@$_POST['informId']) {
+/*            if($informORnot==1 AND @$_POST['chooseAction1']!=4){
+
+			    if (@$_POST['active']) {
 			
-			$informId = @$_POST['informId'];
-			
-			//print_r($informId);
-			
-				if ($informORnot==1  AND @$_POST['chooseAction1'] != 3) {
-				
-				$informId = @$_POST['informId'];
-							
+			        $informId = @$_POST['active'];
+
 					foreach($informId as $key => $value){
 					
 						$To = $emails[$value];
 					
-						if (filter_var($To, FILTER_VALIDATE_EMAIL)) {
+						if (is_email($To)) {
 					
 						//$updateInform .= ' id = "' . $value . '"';
 						//$updateInform .= ' or';
@@ -595,11 +802,12 @@ $emails = @$_POST['email'];
 						
 					
 					}
-				
-				}
-			
-			}
-			
+
+                }
+			}*/
+
+
+
 	//$updateInform = substr($updateInform ,0,-3);
 	//$updateSQLinform = $wpdb->query($updateInform);			
 			
@@ -609,80 +817,99 @@ $emails = @$_POST['email'];
 // Inform Users if picture is activated per Mail
 
 
-			if ($informORnot==1 AND @$_POST['chooseAction1'] != 3) {
+			if ($informORnot==1 AND @$_POST['chooseAction1'] != 4) {
 			
 //echo "Post:";
 
-//print_r(@$_POST['informId']);
 			
-			if (@$_POST['informId']) {
-			
-			
-			
+			if (@$_POST['active']){
+
+
+                $informId = @$_POST['active'];
+
 				foreach($informId as $key => $value){
 
 					if(!empty($emails[$value])){
-					
-						//echo "<br/>";
-			
-						//echo "Emails Key:";
-						//print_r($emails[$value]);
-						//echo "<br/>";
+
+
 						
 						$To = sanitize_text_field($emails[$value]);
+
+							if (is_email($To)) {
+
+                                @$checkIfInformed = $wpdb->get_var("SELECT Informed FROM $tablename WHERE id='$value'");
+
+
+                                if(@$checkIfInformed!=1){
+
+                                    if($urlCheck==1 and $url==true){
+
+
+
+                                        $codedPictureId = ($value+8)*2+100000; // Verschlï¿½sselte ID ermitteln. Gecachte Sites sind mit verschlï¿½sselter ID gespeichert.
+
+                                        $url1 = $url."picture_id=$codedPictureId#cg-begin";
+
+                                        $replacePosUrl = '$url$';
+
+                                        $Msg = str_ireplace($replacePosUrl, $url1, $contentMail);
+
+                                    }
+
+
+/*                                    $headers = '';
+                                    require_once(dirname(__FILE__)."/class-inform-user.php");
+                                    @$headers .= "Reply-To: ". @strip_tags(@$Reply) . "\r\n";
+                                    $headers .= "CC: $cc\r\n";
+                                    $headers .= "BCC: $bcc\r\n";
+                                    $headers .= "MIME-Version: 1.0\r\n";
+                                    $headers .= "Content-Type: text/html; charset=utf-8\r\n";*/
+
+
+                                    $headers = array();
+                                    $headers[] = "From: $Admin <". strip_tags(@$Reply) . ">\r\n";
+                                    $headers[] = "Reply-To: ". @strip_tags(@$Reply) . "\r\n";
+
+
+                                    if(strpos($cc,';')){
+                                        $cc = explode(';',$cc);
+                                        foreach($cc as $ccValue){
+                                            $ccValue = trim($ccValue);
+                                            $headers[] = "CC: $ccValue\r\n";
+                                        }
+                                    }
+                                    else{
+                                        $headers[] = "CC: $cc\r\n";
+                                    }
+
+                                    if(strpos($bcc,';')){
+                                        $bcc = explode(';',$bcc);
+                                        foreach($bcc as $bccValue){
+                                            $bccValue = trim($bccValue);
+                                            $headers[] = "BCC: $bccValue\r\n";
+                                        }
+                                    }
+                                    else{
+                                        $headers[] = "BCC: $bcc\r\n";
+                                    }
+
+
+                                    $headers[] = "MIME-Version: 1.0";
+                                    $headers[] = "Content-Type: text/html; charset=utf-8";
+
+                                    @wp_mail($To, $Subject, $Msg, $headers);
+
+                                    $wpdb->update(
+                                        "$tablename",
+                                        array('Informed' => '1'),
+                                        array('id' => $value),
+                                        array('%d'),
+                                        array('%d')
+                                    );
+
+                                }
 						
-							if (filter_var($To, FILTER_VALIDATE_EMAIL)) {
-				
-
-																
-								if($urlCheck==1 and $url==true){
-								
-							
-								
-								$codedPictureId = ($value+8)*2+100000; // Verschlüsselte ID ermitteln. Gecachte Sites sind mit verschlüsselter ID gespeichert.
-										
-								$url1 = $url."picture_id=$codedPictureId#cg-begin";
-										
-								$replacePosUrl = '$url$';
-										
-								$Msg = str_replace($replacePosUrl, $url1, $contentMail);
-										
-								}
-								/*
-								// $value = image id
-								$wpUserId = $wpdb->get_var("SELECT WpUserId FROM $tablename WHERE id='$value'");
-								
-								if($wpUid>0){
-									$To = $wpdb->get_var("SELECT user_email FROM $wpUsers WHERE ID='$wpUid'");									
-								}
-								else{
-									$To = $emails[$value];							
-								}*/
-								
-								
-								
-
-								
-								
-								
-								require_once(dirname(__FILE__)."/class-inform-user.php");
-								@$headers .= "Reply-To: ". @strip_tags(@$Reply) . "\r\n";
-								$headers .= "CC: $cc\r\n";
-								$headers .= "BCC: $bcc\r\n";
-								$headers .= "MIME-Version: 1.0\r\n";
-								$headers .= "Content-Type: text/html; charset=utf-8\r\n";
-	
-								
-								add_filter('wp_mail_from', 'new_mail_from');
-								add_filter('wp_mail_from_name', 'new_mail_from_name');
-
-
-								
-								@wp_mail($To, $Subject, $Msg, $headers);
-						
-						
-							}	
-							
+							}
 				
 						
 						}

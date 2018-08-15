@@ -1,5 +1,5 @@
 <?php
-
+if(!defined('ABSPATH')){exit;}
 
 		$Name = sanitize_text_field($_REQUEST['action1']); 
 		$Comment = sanitize_text_field($_REQUEST['action2']); 
@@ -13,7 +13,7 @@
 		
 		$widthCommentArea = $widthCommentArea.'px';
 
-		// User ID Überprüfung ob es die selbe ist
+		// User ID ï¿½berprï¿½fung ob es die selbe ist
 		$CheckCheck = wp_create_nonce("check");
 		//echo "<br>widthCommentArea: $widthCommentArea<br>";
 		/*
@@ -61,7 +61,7 @@
    
   $error = false;
   $errortext = "<p>";
-  // Eingaben prüfen und errortext zusammensetzen
+  // Eingaben prï¿½fen und errortext zusammensetzen
   if (empty($Name)) {
     $error = true;
     $errortext .= "<br/<br/><b>Plz fill out the name field. It must contain two characters or more.</b><br>";
@@ -92,10 +92,10 @@
     $errortext .= "<br/<br/><b>You have to check that you are not a robot</b><br>";
   }
   
-    else if ($CheckCheck!=$Check){
+/*    else if ($CheckCheck!=$Check){
     $error = true;
     $errortext .= "<br/<br/><b>You are recognized as robot. Plz fill out the form again.</b><br>";
-  }  
+  }  */
 
   
    if ($unix-5 < $Timestamp){
@@ -201,7 +201,7 @@ $newCountC = $countC+1;
 
 			$replaceArray = array($newVisualCountC);
 
-		// gesamten ordner öffnen
+		// gesamten ordner ï¿½ffnen
 		if($handle = opendir($cachefilesGallery)) {
 			
 			//echo 'works1';
@@ -231,19 +231,19 @@ $newCountC = $countC+1;
 // Gecachte Gallery Files werden aktualisiert --- ENDE
 		
 
-// Gecachte Site Files werden gelöscht
+// Gecachte Site Files werden gelï¿½scht
 
-			$codedPictureId = ($pictureID+8)*2+100000; // Verschlüsselte ID ermitteln. Gecachte Sites sind mit verschlüsselter ID gespeichert.
+			$codedPictureId = ($pictureID+8)*2+100000; // Verschlï¿½sselte ID ermitteln. Gecachte Sites sind mit verschlï¿½sselter ID gespeichert.
 					
 			//$cachefilesGallery = dirname(__FILE__).'/../../../uploads/contest-gallery/gallery-id-'.$galeryID.'/cache/gallery/';
 			$cachefilesSites = dirname(__FILE__).'/../../../uploads/contest-gallery/gallery-id-'.$galeryID.'/cache/sites/id-'.$codedPictureId.'*';
 						
 			
-			// gecachte Seiten löschen
+			// gecachte Seiten lï¿½schen
 			
 
 			
-					// bestimmte Files öffnen		
+					// bestimmte Files ï¿½ffnen		
 
 			foreach (glob($cachefilesSites) as $filename) {
 				
@@ -254,7 +254,7 @@ $newCountC = $countC+1;
 
 			}
 			
-// Gecachte Site Files werden gelöscht --- ENDE
+// Gecachte Site Files werden gelï¿½scht --- ENDE
 			
 			
 */			
@@ -292,8 +292,8 @@ echo "Laufzeit1: ".$laufzeit1." Sekunden!";*/
 ?>
 
 <script>
-
-//Löschung der Werte in den Feldern beim erfolgreichen Ausfüllen des Formulars
+   // alert(5);
+//Lï¿½schung der Werte in den Feldern beim erfolgreichen Ausfï¿½llen des Formulars
 		/*$("#name").val("");
 		$("#comment").val("");
 		
@@ -301,7 +301,7 @@ echo "Laufzeit1: ".$laufzeit1." Sekunden!";*/
         scrollTop: $("#cg-comments-div").offset().top
     }, 400);	*/
 		
-// Sprung zur Meldung ob Formulardaten erfolgreich übermittelt wurden oder nicht
+// Sprung zur Meldung ob Formulardaten erfolgreich ï¿½bermittelt wurden oder nicht
 		//$('#go-to-comment-success').click();
 		
 
@@ -310,7 +310,7 @@ echo "Laufzeit1: ".$laufzeit1." Sekunden!";*/
 	
 //location.href = "#";
 
-// Sprung zur Meldung ob Formulardaten erfolgreich übermittelt wurden oder nicht
+// Sprung zur Meldung ob Formulardaten erfolgreich ï¿½bermittelt wurden oder nicht
 location.href = "#cg_comment_success";
 
 //alert("lala");

@@ -1,6 +1,13 @@
 jQuery(document).ready(function($){
 
-	// Daten ermitteln zur weitergabe über JS
+
+    // Daten ermitteln zur weitergabe über JS
+
+    var contest_gal1ery_upload_version = $("#contest_gal1ery_upload_version").val();
+
+    if(contest_gal1ery_upload_version>=7){
+        return false;
+    }
 
 	var id = $("#cg_galeryID").val();
 	var widthMainCGallery = parseInt($('#mainCGdiv').parent().width());
@@ -13,6 +20,11 @@ jQuery(document).ready(function($){
 	var cg_ShowAlways = $("#cg_ShowAlways").val();
 	var cg_allow_rating = $("#cg_allow_rating").val();
 	var cg_allow_comments = $("#cg_allow_comments").val();
+
+    cgJsClass.slider.slide.values.mainCGalleryCount = $('.mainCGallery').length;
+
+
+    var mainCGalleryCount = $('.mainCGallery').length;
 
 	if(cg_allow_rating==1){var cg_info_rating_gallery_div_width = 121;}
 	if(cg_allow_rating==2){var cg_info_rating_gallery_div_width = 80;}
@@ -34,7 +46,6 @@ jQuery(document).ready(function($){
 	var cg_TitlePositionGallery = parseInt($("#cg_TitlePositionGallery").val());
 	var cg_RatingPositionGallery = parseInt($("#cg_RatingPositionGallery").val());
 	var cg_CommentPositionGallery = parseInt($("#cg_CommentPositionGallery").val());
-	
 
 
 	//var cg_horizontalSpace = 10;
@@ -51,6 +62,28 @@ jQuery(document).ready(function($){
 	//aber wie es jetzt ist scheint es viel schneller zu sein
 	
 	//alert(cg_InfiniteScrollGallery);
+
+	cgResizeFontSize = function(){
+
+		var cgWidth = $('#mainCGallery').width();
+
+       // if(cgJsClass.slider.vars.isMobile==true){
+        if(cgWidth<=600){
+        	$('#mainCGallery .cg_gallery_info_title').css('font-size','14px');
+		}
+        if(cgWidth<=450){
+        	$('#mainCGallery .cg_gallery_info_title').css('font-size','12px');
+		}
+		else{
+            $('#mainCGallery .cg_gallery_info_title').css('font-size','');
+		}
+
+	}
+
+    cgResizeFontSize();
+
+
+
 	
 	if(cg_InfiniteScrollGallery==1){
 	//window.onscroll = function(ev) {
@@ -94,7 +127,7 @@ if ( $( "#cg_gallery_loading_gif" ).length ) {
 							if(look=="height"){
 								
 								setTimeout(function(){
-								heightLogic();
+								cgHeightLogic();
 								}, 500);
 							
 							}
@@ -102,14 +135,14 @@ if ( $( "#cg_gallery_loading_gif" ).length ) {
 							if(look=="row"){
 								
 							//	alert("go");
-								rowLogic();
+								cgRowLogic();
 							
 							}
 							
 							if(look=="thumb"){
 								
 							//	alert("go");
-								thumbLogic();
+								cgThumbLogic();
 							
 							}
 						
@@ -172,8 +205,8 @@ $('title').after('<div id="cg_horizontalSpace"></div>'+
 
 	
 	
-	if(cg_FbLikeGallery==1){var cg_hide_hide_width=180;}
-	 else{cg_hide_hide_width=130;}
+	if(cg_FbLikeGallery==1){var cg_hide_hide_width=180; cgJsClass.gallery.vars.cgGalleryInfoWidth = 180;}
+	 else{cg_hide_hide_width=130; cgJsClass.gallery.vars.cgGalleryInfoWidth = 130;}
 	
 	//	alert("cg_galeryID: " + id);
 	//	alert("widthMainCGallery: " + widthMainCGallery);
@@ -253,7 +286,7 @@ $("#cg-change-height").click(function(){
 	var HeightLookHeight = $("#cg-height").val();
 	var arg = HeightLookHeight;
 	//alert(HeightLookHeight);
-	heightLogic(arg);
+	cgHeightLogic(arg);
 		
 	}
 	
@@ -452,7 +485,7 @@ $("#cg-img-"+id).click();
 //alert("test");
 
 
-function heightLogic(){
+cgHeightLogic = function(){
 	
 	var cg_gallery_resize = $('#cg_gallery_resize').val();
 	
@@ -486,7 +519,7 @@ function heightLogic(){
  
   if(cg_gallery_resize==1 && cg_InfiniteScrollGallery==1){
 	  widthmain=$("#cg_widthMainCGallery").val();//alert(widthmain);
-	 // Resize ist zu Ende, nach dem HeightLogic ausgeführt wurde
+	 // Resize ist zu Ende, nach dem cgHeightLogic ausgeführt wurde
 	// $('#cg_gallery_resize').val(0);
 
 	  }*/
@@ -632,7 +665,7 @@ var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
 	// Wenn horizontal space an ist, dann soll border immer rechts und links dazu adiert werden, wegen den Abständen.
 	// Beim ersten Mal muss nichts hinzugefügt werden. Da beim ersten Bild rechts und links border hinzugefügt wird.
 	else{
-		var aggregateWidth = 0;	
+		var aggregateWidth = 0;
 	}
 
   
@@ -657,9 +690,15 @@ var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
   
  //alert(widthmain);
 
+
+	if(mainCGalleryCount>1){
+        $('.mainCGallery').css('width',widthmain);
+    }
+	else{
+        $('#mainCGallery').css('width',widthmain);
+    }
   
-  $('#mainCGallery').css('width',widthmain);
-  $('#mainCGdiv').css('width',widthmain);
+ // $('#mainCGdiv').css('width',widthmain);
   
   
 
@@ -997,6 +1036,8 @@ $( ".cg_show" ).each(function( i ) {
 	 var src624width = $(this).find('.src624width').val();
 	 var src300width = $(this).find('.src300width').val();
 	 var hrefCGpic = $(this).find('.hrefCGpic').val();
+
+        var cgImageThumbRotation = $(this).find('.cgImageThumbRotation').val();
 	  
 	  
 	 var cg_Use_as_URL = $('#cg_Use_as_URL').val();
@@ -1175,11 +1216,11 @@ $( ".cg_show" ).each(function( i ) {
 			}
 		
 		// COMMENTS
-		if(cg_CommentPositionGallery==2){	
-			$(this).find("div[id*=cg_hide]").find(".cg_info_comment_gallery_div").css("text-align","center");
+		if(cg_CommentPositionGallery==2){
+			$(this).find("div[id*=cg_hide]").find(".cg_gallery_comments_div").css("text-align","center");
 		}
 		else if(cg_CommentPositionGallery==3){
-			$(this).find("div[id*=cg_hide]").find(".cg_info_comment_gallery_div").css("text-align","right");
+			$(this).find("div[id*=cg_hide]").find(".cg_gallery_comments_div").css("text-align","right");
 		}
 		else{
 			
@@ -1272,7 +1313,7 @@ $( ".cg_show" ).each(function( i ) {
 
 			
 			
-		// Wiederherstellung falls rowLogic als erstes verwendet wurde
+		// Wiederherstellung falls cgRowLogic als erstes verwendet wurde
 		//$(this).find("[id*=cg_Field1IdGalleryView]").css('overflow','none');
 		//$(this).find("[id*=cg_Field1IdGalleryView]").css('height','none');
 		//$(this).find("[id*=cg_Field1IdGalleryView]").css('max-height','none');	
@@ -1337,7 +1378,7 @@ $( ".cg_show" ).each(function( i ) {
 					 
 				 }
 			 
-			 var cg_id_class_img = "id='cg_image_id"+realId+"'";
+			 var cg_id_class_img = "id='cg_image_id"+realId+"' class='"+cgImageThumbRotation+"'";
 			 
 			// alert(cg_a_href_img);
 				
@@ -1345,7 +1386,7 @@ $( ".cg_show" ).each(function( i ) {
 			else{
 				
 			var cg_a_href_img = "href='"+hrefCGpic+"' class='cg_href_image'";
-			var cg_id_class_img = "data-cg_image_id='"+realId+"' id='cg_image_id"+realId+"' class='cg_image"+r+"'";
+			var cg_id_class_img = "data-cg_image_id='"+realId+"' id='cg_image_id"+realId+"' class='cg_image"+r+" "+cgImageThumbRotation+"'";
 			 var cg_href_img_blank = "";
 			 
 			 				//Prüfen ob FullSizeImageOutGalleryNewTab aktiviert ist
@@ -1642,7 +1683,7 @@ $(this).css("display","inline");
 
 
 
-function thumbLogic(){
+cgThumbLogic = function(){
 	
  //alert(123213);
  
@@ -1666,9 +1707,14 @@ function thumbLogic(){
   	if(cg_gallery_resize==0 && check_cg_widthMainCGallery!=0){widthmain=$("#cg_widthMainCGallery").val();}	
 	  
     else{widthmain=widthmain;}
-  
-  
-  $('#mainCGallery').css('width',widthmain);  
+
+
+    if(mainCGalleryCount>1){
+        $('.mainCGallery').css('width',widthmain);
+    }
+    else{
+        $('#mainCGallery').css('width',widthmain);
+    }
   
   
   var opacity = $('#cg_ThumbViewBorderOpacity').val();
@@ -1912,6 +1958,8 @@ $( ".cg_show" ).each(function( i ) {
 	 var src1024width = $(this).find('.src1024width').val();
 	 var src624width = $(this).find('.src624width').val();
 	 var src300width = $(this).find('.src300width').val();
+
+        var cgImageThumbRotation = $(this).find('.cgImageThumbRotation').val();
 	 
 	 
 	 
@@ -2163,7 +2211,7 @@ $( ".cg_show" ).each(function( i ) {
 					 
 				 }
 			 
-			 var cg_id_class_img = "id='cg_image_id"+realId+"'";
+			 var cg_id_class_img = "id='cg_image_id"+realId+"' class='"+cgImageThumbRotation+"'";
 			 
 
 			 
@@ -2173,7 +2221,7 @@ $( ".cg_show" ).each(function( i ) {
 			else{
 				
 			var cg_a_href_img = "href='"+hrefCGpic+"' class='cg_href_image'";
-			var cg_id_class_img = "data-cg_image_id='"+realId+"' id='cg_image_id"+realId+"' class='cg_image"+r+"'";
+			var cg_id_class_img = "data-cg_image_id='"+realId+"' id='cg_image_id"+realId+"' class='cg_image"+r+" "+cgImageThumbRotation+"'";
 			
 				//Prüfen ob FullSizeImageOutGalleryNewTab aktiviert ist
 				//alert(cg_FullSizeImageOutGalleryNewTab);
@@ -2404,7 +2452,7 @@ $(".checkFirstTimeWholeWidth").val(0);
 }
 
 
-function rowLogic(){
+    cgRowLogic = function(){
 	
 	// Loading source für loading gif
 	var cg_loadingGifSource = $('#cg_loadingGifSource').val();
@@ -2530,9 +2578,14 @@ var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
 	$("#cg_widthMainCGallery").val(widthmain);   
 
   //var widthmainDiv = widthmain-5;
-  
+
   //Hauptwidth der cg_gallery wird als css eingetragen
-    $('#mainCGallery').css('width',widthmain);
+        if(mainCGalleryCount>1){
+            $('.mainCGallery').css('width',widthmain);
+        }
+        else{
+            $('#mainCGallery').css('width',widthmain);
+        }
   //alert("Widthmain: "+widthmain); 
   
 	// Der erste horizontalSpace (von links kommend) darf nicht vorkommen, der letzte soll abgezogen werden!
@@ -2783,10 +2836,15 @@ var onlyFirstTime = 0;
 	 var src1024width = $(this).find('.src1024width').val();
 	 var src624width = $(this).find('.src624width').val();
 	 var src300width = $(this).find('.src300width').val();
+
+        var cgImageThumbRotation = $(this).find('.cgImageThumbRotation').val();
 	 
 	 if(cg_CircleImages==1){$(this).css({"border-radius": ""+cg_RowViewBorderRadius+"%"}); var circleImagesOverflow = "overflow:hidden";}
 	 
 	 var cg_Use_as_URL = $('#cg_Use_as_URL').val();
+
+
+
 	 var cg_ForwardToURL = $('#cg_ForwardToURL').val();
 	 var cg_ForwardType = $('#cg_ForwardType').val();
 	 var cg_ForwardFrom = $('#cg_ForwardFrom').val();
@@ -3047,7 +3105,7 @@ var onlyFirstTime = 0;
 			 
 		 }
 	 
-	 var cg_id_class_img = "id='cg_image_id"+realId+"'";
+	 var cg_id_class_img = "id='cg_image_id"+realId+"' class='"+cgImageThumbRotation+"'";
 	 
 	// alert(cg_a_href_img);
 		
@@ -3055,7 +3113,7 @@ var onlyFirstTime = 0;
 	else{
 		
 	var cg_a_href_img = "href='"+hrefCGpic+"' class='cg_href_image'";
-	var cg_id_class_img = "data-cg_image_id='"+realId+"' id='cg_image_id"+realId+"' class='cg_image"+r+"'";
+	var cg_id_class_img = "data-cg_image_id='"+realId+"' id='cg_image_id"+realId+"' class='cg_image"+r+" "+cgImageThumbRotation+"'";
 	 var cg_href_img_blank = "";
 	 
 				if(cg_FullSizeImageOutGallery==1){
@@ -3342,7 +3400,7 @@ if(i==n){$("#cg_all_images_loaded").val(1);}
 	 
 	// alert("thumb");
 //$('.cg_append').empty();
-thumbLogic();
+cgThumbLogic();
 
 	 
 	   }
@@ -3357,7 +3415,7 @@ thumbLogic();
 if (look=='height') {
 
 //$('.cg_append').empty();
-heightLogic();
+cgHeightLogic();
 
 	   
 	   }
@@ -3373,7 +3431,7 @@ heightLogic();
 	if (look=='row') {
 
   //$('.cg_append').empty();
-	rowLogic();   
+	cgRowLogic();   
 
 	   
 	   } 
@@ -3462,18 +3520,26 @@ var userDefineFrontend = 0;
 			$('.cg_append').attr('style','');
 			$('.cg_append').empty();
 		
-			//var cg_icon_forward = $(this).attr('src');
+/*			//var cg_icon_forward = $(this).attr('src');
 			var cg_src_thumb_icon = $(this).attr('src');
 			cg_src_thumb_icon = cg_src_thumb_icon.substr(0,cg_src_thumb_icon.length - 7);
 			//alert(cg_src_height_icon);
 			cg_src_thumb_icon = cg_src_thumb_icon+'on.jpg';
-			//alert(cg_src_height_icon);
+			//alert(cg_src_height_icon);*/
+
+			var cg_css_folder_url = $('#cg_css_folder_url').val();
+
+			var cg_src_thumb_icon = cg_css_folder_url+'thumb-cg-view-on.png';
+
+
+
 			$(this).attr('src',cg_src_thumb_icon);
 			
-			var cg_icon_forward = $(this).attr('src');
-			cg_icon_forward = cg_icon_forward.substr(0,cg_icon_forward.length - 20);
-			var cg_icon_forward_height = cg_icon_forward+"height-cg-view-off.jpg";
-			var cg_icon_forward_row = cg_icon_forward+"row-cg-view-off.jpg";
+/*			var cg_icon_forward = $(this).attr('src');
+			cg_icon_forward = cg_icon_forward.substr(0,cg_icon_forward.length - 20);*/
+
+			var cg_icon_forward_height = cg_css_folder_url+"height-cg-view-off.png";
+			var cg_icon_forward_row = cg_css_folder_url+"row-cg-view-off.png";
 			
 			$("#cg_height_look_frontend").attr('src',cg_icon_forward_height);
 
@@ -3523,7 +3589,7 @@ var userDefineFrontend = 0;
 			}
 			else{
 				
-				thumbLogic();
+				cgThumbLogic();
 				
 			}
 			
@@ -3575,19 +3641,19 @@ var userDefineFrontend = 0;
 	$('.cg_append').attr('style','');
 	$('.cg_append').empty();
 	
-	//var cg_icon_forward = $(this).attr('src');
-	var cg_src_height_icon = $(this).attr('src');
-	cg_src_height_icon = cg_src_height_icon.substr(0,cg_src_height_icon.length - 7);
-	//alert(cg_src_height_icon);
-	cg_src_height_icon = cg_src_height_icon+'on.jpg';
-	//alert(cg_src_height_icon);
-	$(this).attr('src',cg_src_height_icon);
-	
-	
-	var cg_icon_forward = $(this).attr('src');
-	cg_icon_forward = cg_icon_forward.substr(0,cg_icon_forward.length - 21);
-	var cg_icon_forward_thumb = cg_icon_forward+"thumb-cg-view-off.jpg";
-	var cg_icon_forward_row = cg_icon_forward+"row-cg-view-off.jpg";
+
+
+		var cg_css_folder_url = $('#cg_css_folder_url').val();
+
+		var cg_src_height_icon = cg_css_folder_url+'height-cg-view-on.png';
+
+
+		$(this).attr('src',cg_src_height_icon);
+
+		var cg_icon_forward_thumb = cg_css_folder_url+"thumb-cg-view-off.png";
+		var cg_icon_forward_row = cg_css_folder_url+"row-cg-view-off.png";
+
+
 	
 	$("#cg_thumb_look_frontend").attr('src',cg_icon_forward_thumb);
 
@@ -3637,7 +3703,7 @@ var userDefineFrontend = 0;
 			}
 			else{
 				
-				heightLogic();
+				cgHeightLogic();
 				
 			}
 	
@@ -3679,25 +3745,17 @@ var userDefineFrontend = 0;
 	//$('.show-inner').attr('style','');
 	$('.cg_append').attr('style','');
 	$('.cg_append').empty();
-	
 
-	
-	//var cg_icon_forward = $(this).attr('src');
-	var cg_src_row_icon = $(this).attr('src');
-	cg_src_row_icon = cg_src_row_icon.substr(0,cg_src_row_icon.length - 7);
-	//alert(cg_src_height_icon);
-	cg_src_row_icon = cg_src_row_icon+'on.jpg';
-	//alert(cg_src_height_icon);
-	$(this).attr('src',cg_src_row_icon);
-	
 
-	var cg_icon_forward = $(this).attr('src');
-	cg_icon_forward = cg_icon_forward.substr(0,cg_icon_forward.length - 18);
-	var cg_icon_forward_height = cg_icon_forward+"height-cg-view-off.jpg";
-	var cg_icon_forward_thumb = cg_icon_forward+"thumb-cg-view-off.jpg";
-	
+		var cg_css_folder_url = $('#cg_css_folder_url').val();
+		var cg_src_row_icon = cg_css_folder_url+'row-cg-view-on.png';
+
+		$(this).attr('src',cg_src_row_icon);
+
+		var cg_icon_forward_height = cg_css_folder_url+"height-cg-view-off.png";
+		var cg_icon_forward_thumb = cg_css_folder_url+"thumb-cg-view-off.png";
+
 	$("#cg_height_look_frontend").attr('src',cg_icon_forward_height);
-
 	$("#cg_thumb_look_frontend").attr('src',cg_icon_forward_thumb);
 	
 	
@@ -3743,7 +3801,7 @@ var userDefineFrontend = 0;
 			}
 			else{
 				
-				rowLogic();
+				cgRowLogic();
 				
 			}
 	
@@ -3766,7 +3824,7 @@ var userDefineFrontend = 0;
 	//alert("action");
 	//$('.cg_append').empty();
 	//$('.cg_append').empty();
-	//heightLogic();	
+	//cgHeightLogic();	
 	
 
 	
@@ -3798,7 +3856,7 @@ var userDefineFrontend = 0;
 		$("#cg_DistancePics").val(DistancePicsX);
 		$("#cg_DistancePicsV").val(DistancePicsV);	
 		
-		thumbLogic();
+		cgThumbLogic();
 		
 		}
 		
@@ -3812,7 +3870,7 @@ var userDefineFrontend = 0;
 	$('.cg_append').empty();
 		var HeightLookHeight = $("#cg_height_configuration_height").val();
 		$("#cg_HeightLookHeight").val(HeightLookHeight);
-		heightLogic();
+		cgHeightLogic();
 		}
 		
 			if(cg_actual_configuration=='row'){
@@ -3821,7 +3879,7 @@ var userDefineFrontend = 0;
 	$(".cg_show").css('border','none');
 	$('.cg_append').attr('style','');
 	$('.cg_append').empty();
-		rowLogic();		
+		cgRowLogic();		
 		}
 	
 		
@@ -3829,7 +3887,7 @@ var userDefineFrontend = 0;
 		
 		//var HeightLookHeight = $("#cg-height").val();	
 
-//heightLogic(); 		
+//cgHeightLogic(); 		
 
 
 });
@@ -3843,93 +3901,15 @@ var userDefineFrontend = 0;
 
 
 	$( window ).resize(function() {
-		
-	var look = $("#cg_look").val();
 
-	
-	//alert(look);	
-		
-if (look=='thumb') {
-$('.cg_append').empty();
-$('.cg_append').empty();
-$('#cg_gallery_resize').val(1);	
-thumbLogic();
-$('#cg_gallery_resize').val(0);		   
-	   }		
-			
-		
+        cgJsClass.slider.slide.objects.resizingGallery();
 
-//------------------------------------------------------------------	
-// ---------- Row Ansicht Horizontal (Gleiche Anzahl der Bilder in einer Reihe) -------------------------------
-//------------------------------------------------------------------	
-
-
-	if (look=='row') {
-		
-
-$('.cg_append').empty();
-$('#cg_gallery_resize').val(1);	
-
-rowLogic(); 
-$('#cg_gallery_resize').val(0);		   
-	   
-	   }  
-	   
-//------------------------------------------------------------------	
-// ---------- Row Ansicht Horizontal ENDE --------------------------
-//------------------------------------------------------------------
-
-
-
-//------------------------------------------------------------------	
-// ---------- Same Height Ansicht Horizontal (Gleiche Anzahl der Bilder in einer Reihe) -------------------------------
-//------------------------------------------------------------------	
-
-
-
- if (look=='height') {
-
- //$('.cg_append').empty();
-//var HeightLookHeight = $("#cg-height").val();	
-
-
-//$('#cg_gallery_resize').val(1);
-
-	$(".cg_show").attr('style','');
-	//$('.show-inner').attr('style','');
-	$('.cg_append').attr('style','');
-	$('.cg_append').empty();
-		
-		// Resize fängt an
-		//var cg_gallery_resize = 1;
-	$('#cg_gallery_resize').val(1);
-  //alert(cg_gallery_resize);
-
-heightLogic();
-
-$('#cg_gallery_resize').val(0);
-
-//alert(cg_gallery_resize);
-
-//alert(cg_gallery_resize);
-	   
-	   } 
-	   
-//------------------------------------------------------------------	
-// ---------- SameHeight Ansicht Horizontal ENDE -------------------------- 
-//------------------------------------------------------------------		
-
-
-
- 
-	   
-	
-	
 });
-	
-	
-	//});
-	  
+
+
+
 
   
 });
+
+

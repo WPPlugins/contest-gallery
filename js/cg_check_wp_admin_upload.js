@@ -62,7 +62,7 @@ return false;
 });*/
 	
 	function cgMediaUploadGallery(attachment){
-		
+	//	console.log('upload');
 		var cg_gallery_id = $("#cg_gallery_id").val();
 		var cg_admin_url = $("#cg_admin_url").val();
 		
