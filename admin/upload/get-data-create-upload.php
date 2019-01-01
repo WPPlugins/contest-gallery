@@ -24,6 +24,29 @@ $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 
 
+// Insert Image Upload form if missing
+
+$checkIfImageFieldExists = $wpdb->get_row( "SELECT id FROM $tablename_form_input WHERE GalleryID='$GalleryID' and Field_Type = 'image-f'");
+
+if(empty($checkIfImageFieldExists)){
+
+    $bhFieldsArray = array(); $bhFieldsArray['titel']= sanitize_text_field(htmlentities('Picture upload', ENT_QUOTES, 'UTF-8'));
+
+    $bhFieldsArray = serialize($bhFieldsArray);
+
+    $wpdb->query( $wpdb->prepare(
+        "
+						INSERT INTO $tablename_form_input
+						( id, GalleryID, Field_Type, Field_Order, Field_Content, Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
+					",
+        '',$GalleryID,'image-f',1,$bhFieldsArray,1
+    ) );
+}
+
+// Insert Image Upload form if missing ---- ENDE
+
+
 
 $GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameoptions WHERE id = '$GalleryID'");
 
@@ -355,7 +378,7 @@ else{
 $newFormFields = @$_POST['upload'];
 
 // Zur Pr�fung welche Felder im Slider gezeigt werden sollen
-@$cg_f_input_id_show_slider = @$_POST[cg_f_input_id_show_slider];
+@$cg_f_input_id_show_slider = @$_POST['cg_f_input_id_show_slider'];
 
 //print_r($newFormFields);
 
@@ -364,10 +387,12 @@ $order=1;
     $actualStage = '';
   //  var_dump($newFormFields);
 
-	if($newFormFields){  
+	if(!empty($newFormFields)){
 
+        $fieldOrder = 0;
 		foreach($newFormFields as $key => $value){
-			
+
+
 			
 		
 			/*if ($value=='bh' or $actualStage=='bh'){
@@ -395,13 +420,9 @@ $order=1;
 					
 				}
 			}	*/
-			
 
-			
-			
-			
+
 			if ($value=='bh' or @$actualStage=='bh'){
-			
 			$a++;
 			
 			// Feldtyp
@@ -415,17 +436,20 @@ $order=1;
 				if($a==2){ $bhFieldsArray = array(); $bhFieldsArray['titel']= sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));
 			
 					$bhFieldsArray = serialize($bhFieldsArray);
-				
-					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'image-f', "Field_Order" => $order, "Field_Content" => $bhFieldsArray ) ); 
+                    $fieldOrder++;
+
+                    //$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'image-f', "Field_Order" => $order, "Field_Content" => $bhFieldsArray ) );
 					$a=0;$actualStage = ' ';$order++;
+
+
 
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content, Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					", 
-						'',$GalleryID,'image-f',$order,$bhFieldsArray
+						'',$GalleryID,'image-f',$order,$bhFieldsArray,1
 				 ) );
 				
 				}
@@ -436,8 +460,8 @@ $order=1;
 			
 			
 			if ($value=='cb' or @$actualStage=='cb'){
-			
-			$a++;
+
+                $a++;
 			
 			// Feldtyp
 			// 1 = Feldname
@@ -458,17 +482,29 @@ $order=1;
 				if($a==4){ $cbFieldsArray['mandatory']=sanitize_text_field($value);
 
 				$cbFieldsArray = serialize($cbFieldsArray);
-				
-					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'check-f', "Field_Order" => $order, "Field_Content" => $cbFieldsArray ) ); 
+
+
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
+
+                    //$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'check-f', "Field_Order" => $order, "Field_Content" => $cbFieldsArray ) );
 					$a=0;$actualStage = ' ';$order++;
+
+
+
 					
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content,Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					", 
-						'',$GalleryID,'check-f',$order,$cbFieldsArray
+						'',$GalleryID,'check-f',$order,$cbFieldsArray,$Active
 				 ) );
 					
 				}
@@ -478,8 +514,8 @@ $order=1;
 		
 
 			if ($value=='nf' or @$actualStage=='nf'){
-			
-			$a++;
+
+                $a++;
 			
 			// Feldtyp
 			// Feldreihenfolge
@@ -511,17 +547,24 @@ $order=1;
 				if($a==6){ $nfFieldsArray['mandatory']=sanitize_text_field($value);
 
 				$nfFieldsArray = serialize($nfFieldsArray);
-				
-					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'text-f', "Field_Order" => $order, "Field_Content" => $nfFieldsArray ) ); 
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
+
+                    //$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'text-f', "Field_Order" => $order, "Field_Content" => $nfFieldsArray ) );
 					$a=0;@$actualStage = ' ';$order++;
 					
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content, Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					", 
-						'',$GalleryID,'text-f',$order,$nfFieldsArray
+						'',$GalleryID,'text-f',$order,$nfFieldsArray,$Active
 				 ) );
 				 
 
@@ -648,6 +691,13 @@ $order=1;
 				if($a==4){ $urlFieldsArray['mandatory']=sanitize_text_field($value);
 
 				$urlFieldsArray = serialize($urlFieldsArray);
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
 
 					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'text-f', "Field_Order" => $order, "Field_Content" => $nfFieldsArray ) );
 					$a=0;@$actualStage = ' ';$order++;
@@ -655,10 +705,10 @@ $order=1;
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content,Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					",
-						'',$GalleryID,'url-f',$order,$urlFieldsArray
+						'',$GalleryID,'url-f',$order,$urlFieldsArray,$Active
 				 ) );
 
 
@@ -754,8 +804,8 @@ $order=1;
 			
 			
 			if ($value=='ef' or @$actualStage=='ef'){
-			
-			//echo "EF SCHLEIFE L��UFT";
+
+                //echo "EF SCHLEIFE L��UFT";
 			
 			$a++;
 			
@@ -783,17 +833,24 @@ $order=1;
 				if($a==4){ $efFieldsArray['mandatory']=sanitize_text_field($value);
 				
 				$efFieldsArray = serialize($efFieldsArray);
-				
-					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'email-f', "Field_Order" => $order, "Field_Content" => $efFieldsArray ) ); 
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
+
+                    //$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'email-f', "Field_Order" => $order, "Field_Content" => $efFieldsArray ) );
 					$a=0; $actualStage = ' ';$order++;
 					
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content, Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					", 
-						'',$GalleryID,'email-f',$order,$efFieldsArray
+						'',$GalleryID,'email-f',$order,$efFieldsArray,$Active
 				 ) );
 				 
 				 
@@ -854,8 +911,8 @@ $order=1;
 			}
 
 			if ($value=='kf' or $actualStage=='kf'){
-			
-			$a++;
+
+                $a++;
 			
 			// Feldtyp
 			// Feldreihenfolge
@@ -884,17 +941,24 @@ $order=1;
 				if($a==6){ $kfFieldsArray['mandatory']=sanitize_text_field($value);
 
 				$kfFieldsArray = serialize($kfFieldsArray);
-				
-					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'comment-f', "Field_Order" => $order, "Field_Content" => $kfFieldsArray ) ); 
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
+
+                    //$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'comment-f', "Field_Order" => $order, "Field_Content" => $kfFieldsArray ) );
 					$a=0;$actualStage = ' ';$order++;
 					
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content,Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					", 
-						'',$GalleryID,'comment-f',$order,$kfFieldsArray
+						'',$GalleryID,'comment-f',$order,$kfFieldsArray,$Active
 				 ) );
 				 
 				 
@@ -955,8 +1019,6 @@ $order=1;
 			
 			if ($value=='ht' or $actualStage=='ht'){
 
-
-			
 			$a++;
 			
 			// Feldtyp
@@ -975,17 +1037,24 @@ $order=1;
 				if($a==3){ $htFieldsArray['content'] = sanitize_textarea_field(htmlentities($value, ENT_QUOTES, 'UTF-8'));
 
 					$htFieldsArray = serialize($htFieldsArray);
-				
-					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'comment-f', "Field_Order" => $order, "Field_Content" => $kfFieldsArray ) ); 
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
+
+                    //$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'comment-f', "Field_Order" => $order, "Field_Content" => $kfFieldsArray ) );
 					$a=0;$actualStage = ' ';$order++;
 					
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content,Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					", 
-						'',$GalleryID,'html-f',$order,$htFieldsArray
+						'',$GalleryID,'html-f',$order,$htFieldsArray,$Active
 					) );		 
 				 
 					
@@ -1018,14 +1087,21 @@ $order=1;
                     $caFieldsArray = serialize($caFieldsArray);
 
                     $a=0;$actualStage = ' ';$order++;
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
 
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content, Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					",
-						'',$GalleryID,'caRo-f',$order,$caFieldsArray
+						'',$GalleryID,'caRo-f',$order,$caFieldsArray,$Active
 					) );
 
 
@@ -1038,7 +1114,6 @@ $order=1;
 
 
 			if ($value=='se' or $actualStage=='se'){
-
 
 			$a++;
 
@@ -1074,14 +1149,21 @@ $order=1;
 
 					//$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $GalleryID, 'Field_Type' => 'comment-f', "Field_Order" => $order, "Field_Content" => $kfFieldsArray ) );
 					$a=0;$actualStage = ' ';$order++;
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
 
 					$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content,Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					",
-						'',$GalleryID,'select-f',$order,$seFieldsArray
+						'',$GalleryID,'select-f',$order,$seFieldsArray,$Active
 					) );
 
 				// Pr�fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
@@ -1174,6 +1256,13 @@ $order=1;
 
                    // $selectCategoriesArray = html_entity_decode($selectContentField["content"]);
                   //  $selectCategoriesArray = preg_split('/\r\n|\r|\n/', $selectCategoriesArray);
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
 
                     $seFieldsArray = serialize($seFieldsArray);
 
@@ -1183,10 +1272,10 @@ $order=1;
                     $wpdb->query( $wpdb->prepare(
                         "
 						INSERT INTO $tablename_form_input
-						( id, GalleryID, Field_Type, Field_Order, Field_Content)
-						VALUES ( %s,%d,%s,%d,%s )
+						( id, GalleryID, Field_Type, Field_Order, Field_Content, Active)
+						VALUES ( %s,%d,%s,%d,%s,%d )
 					",
-                        '',$GalleryID,'selectc-f',$order,$seFieldsArray
+                        '',$GalleryID,'selectc-f',$order,$seFieldsArray,$Active
                     ) );
 
                     // Pr�fen ob das Feld in der Galerie Ansicht gezeigt werden soll --- ENDE
@@ -1259,12 +1348,9 @@ $order=1;
 
 
 
-
-
             // Admin fields here --- ENDE
 			
-			
-			
+
 		}
 		
 	}

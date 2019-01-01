@@ -225,6 +225,9 @@ input[type="submit"],input[type="button"],button{
 	display:table;
 	background-color:white;
 }
+#ausgabe1 .formField.cg_disable{
+	background-color:#f2f1f1;
+}
 #ausgabe1 .formFieldInnerDiv{
 	margin:0;
 	padding:0 10px 10px 10px;
@@ -404,4 +407,13 @@ input[type="submit"],input[type="button"],button{
 }
 .cg_add_category:focus{
 	outline: none ;
+}
+
+.cg-active{
+	float: right;
+}
+
+.cg_add_css_upload_form_html_field{
+	margin-top: 20px;
+	margin-bottom: 10px;
 }

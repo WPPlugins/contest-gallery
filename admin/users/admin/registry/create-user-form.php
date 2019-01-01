@@ -200,12 +200,13 @@ if ($selectFormInput) {
 					
 					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user mail: Wordpress-Profile-Field)<br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
 
-					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='main-mail' maxlength='1000' style='width:855px;'><br/>";
+					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='main-mail' maxlength='1000' style='width:855px;'><br/><br/>";
 										
 					
-					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled ><br/><br/>";					
-					
-					echo "</div>";
+					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled >";
+
+
+            echo "<br/></div>";
 					echo "</div>";
 
 		}	
@@ -257,11 +258,15 @@ if ($selectFormInput) {
 										
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
 										
-					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/>";
+					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/><br/>";
+
+
 					
-					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled ><br/><br/>";					
-					
-					echo "</div></div>";
+					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled >";
+
+
+
+            echo "<br/></div></div>";
 	
 		}
 		
@@ -308,11 +313,14 @@ if ($selectFormInput) {
 										
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
 										
-					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/>";
-					
-					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled ><br/><br/>";
-					
-					echo "</div></div>";
+					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/><br/>";
+
+
+            echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled >";
+
+
+
+            echo "<br/></div></div>";
 
 
 		}
@@ -361,12 +369,13 @@ if ($selectFormInput) {
 										
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
 										
-					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/>";
+					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/><br/>";
 					
-					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled ><br/><br/>";					
+					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' checked disabled >";
 
-					
-					echo "</div></div>";
+
+
+            echo "<br/></div></div>";
 	
 	
 		}
@@ -394,6 +403,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 		
 		// Anfang des Formularteils
 		echo "<div id='cg$nfCount'  class='formField'>";
@@ -419,15 +434,17 @@ if ($selectFormInput) {
 										
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
 										
-					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/>";
+					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/><br/>";
 					
 					if($cg_Necessary==1){$cg_Necessary_checked="checked";}
 					else{$cg_Necessary_checked="";}
 					
-					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked ><br/><br/>";					
+					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked >";
+
+					echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
 
 					
-					echo "</div></div>";
+					echo "<br/></div></div>";
 
 					$nfCount++;
 					$nfHiddenCount++;			
@@ -458,6 +475,13 @@ if ($selectFormInput) {
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
 
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
+
 		// Anfang des Formularteils
 		echo "<div id='cg$nfCount'  class='formField'>";
             echo "<div class='cg_drag_area'></div>";
@@ -483,15 +507,17 @@ if ($selectFormInput) {
 
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
 
-					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/>";
+					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/><br/>";
 
 					if($cg_Necessary==1){$cg_Necessary_checked="checked";}
 					else{$cg_Necessary_checked="";}
 
-					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked ><br/><br/>";
+					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked >";
+
+            echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
 
 
-					echo "</div></div>";
+            echo "<br/></div></div>";
 
 					$nfCount++;
 					$nfHiddenCount++;
@@ -521,6 +547,13 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 		
 		// Anfang des Formularteils
 		echo "<div id='cg$kfCount'  class='formField cg_se_field'>";
@@ -542,15 +575,18 @@ if ($selectFormInput) {
 					
 					echo "<input type='text' class='Field_Name' name='Field_Name[$i]'  value='$Field_Name' placeholder='Title of your select box' size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
 
-					echo "<textarea class='Field_Content' name='Field_Content[$i]' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6' maxlength='10000' style='width:856px;' rows='10'>$Field_Content</textarea><br/>";
+					echo "<textarea class='Field_Content' name='Field_Content[$i]' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6' maxlength='10000' style='width:856px;' rows='10'>$Field_Content</textarea><br/><br/>";
 
 					if($cg_Necessary==1){$cg_Necessary_checked="checked";}
 					else{$cg_Necessary_checked="";}
 					
-					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked ><br/><br/>";					
+					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked >";
 
-					
-					echo "</div></div>";
+            echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+
+
+
+            echo "<br/></div></div>";
 
 					$seCount++;
 					$seHiddenCount++;
@@ -580,6 +616,13 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 		
 		// Anfang des Formularteils
 		echo "<div id='cg$cbCount'  class='formField'>";
@@ -600,12 +643,13 @@ if ($selectFormInput) {
 					
 					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
 				
-					echo "<input type='checkbox' disabled><input type='text' class='Field_Content' name='Field_Content[$i]' placeholder='HTML tags allowed' value='$Field_Content' id='user-check-agreement-field' maxlength='1000' style='width:832px;'><br/>";
+					echo "<input type='checkbox' disabled><input type='text' class='Field_Content' name='Field_Content[$i]' placeholder='HTML tags allowed' value='$Field_Content' id='user-check-agreement-field' maxlength='1000' style='width:832px;'><br/><br/>";
 
-					echo "Required <input type='checkbox' class='necessary-check' checked disabled><br/><br/>";					
+					echo "Required <input type='checkbox' class='necessary-check' checked disabled>";
 
-					
-					echo "</div></div>";
+            echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+
+            echo "<br/></div></div>";
 
 					$cbCount++;
 					$cbHiddenCount++;			
@@ -636,6 +680,13 @@ if ($selectFormInput) {
             $id = $value->id; // Unique ID des Form Feldes
             $idKey = "$id";
 
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
+
             // Anfang des Formularteils
             echo "<div id='cg$caRoCount'  class='formField captchaRoField'>";
             echo "<div class='cg_drag_area'></div>";
@@ -654,11 +705,13 @@ if ($selectFormInput) {
             echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";
             echo "<strong>Captcha (I am not a robot)</strong><br/>";
             echo "<input type='checkbox' disabled>";
-            echo "<input type='text' class='Field_Name' placeholder='I am not a robot' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
+            echo "<input type='text' class='Field_Name' placeholder='I am not a robot' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/><br/>"; // Titel und Delete Möglichkeit die oben bestimmt wurde
 
-            echo "Required <input type='checkbox' class='necessary-check' checked disabled><br/><br/>";
+            echo "Required <input type='checkbox' class='necessary-check' checked disabled>";
+            echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
 
-            echo "</div></div>";
+
+            echo "<br/></div></div>";
 
             $caRoCount++;
             $caRoHiddenCount++;
@@ -688,6 +741,13 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 		
 		// Anfang des Formularteils
 		echo "<div id='cg$htCount'  class='formField'>";
@@ -727,7 +787,12 @@ if ($selectFormInput) {
             wp_editor( $Field_Content, $editor_id, $settingsHTMLarea);
             echo "</div>";
 
-		echo "</div></div>";
+		echo "</div>";
+
+            echo "<span class='cg-active cg_add_css_upload_form_html_field'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+
+
+            echo "</div>";
 
 		$htCount++;
 		$htHiddenCount++;

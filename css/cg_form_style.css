@@ -1,10 +1,22 @@
 #cg_user_registry_div input[type="text"], #cg_user_registry_div select, #cg_user_registry_div textarea{
 	width:100%;
+	max-width:100%;
+	padding:4px;
+	overflow: hidden;
+	-ms-box-sizing:content-box;
+	-moz-box-sizing:content-box;
+	-webkit-box-sizing:content-box;
+	box-sizing:content-box;
+}
+#cg_user_registry_div input[type="password"]{
+	padding:4px;
 	overflow: hidden;
 }
 
 #cg_user_registry_div .cg_input_error{
 	color: red;
+	width:100%;
+	max-width:100%;
 }
 
 #cg_upload_form_container .cg_input_error{
@@ -21,7 +33,13 @@
 
 #cg_upload_form_container input[type="text"], #cg_upload_form_container textarea, #cg_upload_form_container select{
 	width:100%;
+	max-width:100%;
+	padding:4px;
 	overflow: hidden;
+	-ms-box-sizing:content-box;
+	-moz-box-sizing:content-box;
+	-webkit-box-sizing:content-box;
+	box-sizing:content-box;
 }
 
 #cg_captcha_not_a_robot_registry_field label{
@@ -66,6 +84,17 @@
 #cg_users_upload_submit, #cg_users_registry_check {
 	min-width:100px;
 	line-height:normal;
+	padding: 4px;
+	background-color: #eeeeee;
+}
+
+#cg_upload_form_container #cg_form_upload_submit_div #cg_users_upload_submit, #cg_user_registry_div #cg_users_registry_check {
+	color: black;
+	border: 1px outset;
+}
+
+#cg_upload_form_container #cg_form_upload_submit_div #cg_users_upload_submit:focus, #cg_user_registry_div #cg_users_registry_check:focus {
+	outline: none;
 }
 
 #cg_slider_comment_submit {

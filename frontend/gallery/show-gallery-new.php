@@ -15,7 +15,7 @@ if($HeightLook == 1){$LooksCount++;}
 if($RowLook == 1){$LooksCount++;}
 
 
-if($AllowSort == 1 OR $LooksCount>1){
+if($AllowSort == 1 OR $LooksCount>1 or !empty($categories)){
 
     echo "<div class='cg_gallery_view_sort_control' >";
 
@@ -272,8 +272,10 @@ if($AllowSort == 1 OR $LooksCount>1){
 
                 if($startCum==$anf){
                     $queue = 44;
-
-                    $id = $lastObjectPicsSQL->id;
+                    if(!empty($lastObjectPicsSQL)){
+                        $id = $lastObjectPicsSQL->id;
+                    }
+                    else{$id=0;}
                     $idHashed = ($id+8)*2+100000;
                 }
                 elseif($startCumPlusOne==$anf){
@@ -549,7 +551,7 @@ HEREDOC;
                 <input type="hidden" class="widthOriginalImg" value="$widthOriginalImg">
                 <input type="hidden"" class="heightOriginalImg" value="$heightOriginalImg">
                 <input type="hidden" value="$rThumb" class="cg_carrousel_image_thumb_rotation">
-                <img src="$imgSrc" class="cg_image$r $cgImageThumbRotation" data-cg_image_id="$id" id="cg-carrousel-image-$id">
+                <img src="$imgSrc" class="cg_image$r $cgImageThumbRotation" data-cg_image_id="$id" id="cg-carrousel-image-$id" style="display:none;">
             </div>
 HEREDOC;
 
@@ -810,8 +812,12 @@ if($count_pics>$PicsPerSite){
 
             if($startCum==$anf){
                 $queue = 44;
-
-                $id = $lastObjectPicsSQL->id;
+                if(!empty($lastObjectPicsSQL)){
+                    $id = $lastObjectPicsSQL->id;
+                }
+                else{
+                    $id = 0;
+                }
                 $idHashed = ($id+8)*2+100000;
             }
             elseif($startCumPlusOne==$anf){

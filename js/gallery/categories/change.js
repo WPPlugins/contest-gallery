@@ -1,70 +1,68 @@
 cgJsClass.gallery.categories.change = function(object){
+    var catClass = jQuery(object).attr('data-cat');
 
-        var catClass = jQuery(object).attr('data-cat');
+    /*    jQuery.fn.cgGoTo = function() {
+            jQuery('html, body').animate({
+                scrollTop: jQuery(this).offset().top - 40+'px'
+            }, 'fast');
+            return this; // for chaining...
+        }*/
 
-/*    jQuery.fn.cgGoTo = function() {
-        jQuery('html, body').animate({
-            scrollTop: jQuery(this).offset().top - 40+'px'
-        }, 'fast');
-        return this; // for chaining...
-    }*/
+    if(jQuery(object).prop('checked')){
 
-        if(jQuery(object).prop('checked')){
+        //jQuery('#mainCGallery .'+catClass).css('display','block');
 
-            //jQuery('#mainCGallery .'+catClass).css('display','block');
+        // jQuery('.cg_show').each(function () {
 
-           // jQuery('.cg_show').each(function () {
+        //   if(jQuery(this).hasClass('cg_hide')){
 
-             //   if(jQuery(this).hasClass('cg_hide')){
+        jQuery('.'+catClass).removeClass('cg_hide');
+        jQuery('.'+catClass).addClass('cg_visible');
+        cgJsClass.gallery.categories.checkIfAllImagesHidden(object);
 
-                    jQuery('.'+catClass).removeClass('cg_hide');
-                    jQuery('.'+catClass).addClass('cg_visible');
+        cgJsClass.slider.slide.objects.resizingGallery(false,true);
+
+
+        // ACHTUNG!!! Die beiden Funktionen dann ausführen wenn cg_hide und cg_visible gesetzt wurden
+        // Da sich diese an diese Klassen orientieren
+        cgJsClass.gallery.categories.setImageObjectsForSlider();
+        //  cgJsClass.gallery.categories.setLocalStorage();
+
+
+
+        jQuery('.'+catClass).addClass('cg_blink_image_appear');
+
+        setTimeout(function () {
+            jQuery('.'+catClass).removeClass('cg_blink_image_appear');
+
+
+
+        },1000)
+
+
+
+    }
+    else{
+        //   jQuery('#mainCGallery .'+catClass).css('display','none');
+        jQuery('.'+catClass).addClass('cg_blink_image_disappear');
+
+        setTimeout(function () {
+            jQuery('.'+catClass).addClass('cg_hide');
+            jQuery('.'+catClass).removeClass('cg_visible');
+            jQuery('.'+catClass).removeClass('cg_blink_image_disappear');
             cgJsClass.gallery.categories.checkIfAllImagesHidden(object);
 
+
             cgJsClass.slider.slide.objects.resizingGallery(false,true);
-
-
             // ACHTUNG!!! Die beiden Funktionen dann ausführen wenn cg_hide und cg_visible gesetzt wurden
             // Da sich diese an diese Klassen orientieren
             cgJsClass.gallery.categories.setImageObjectsForSlider();
-          //  cgJsClass.gallery.categories.setLocalStorage();
+            // cgJsClass.gallery.categories.setLocalStorage();
 
 
+        },1000)
 
-            jQuery('.'+catClass).addClass('cg_blink_image_appear');
-
-                setTimeout(function () {
-                    jQuery('.'+catClass).removeClass('cg_blink_image_appear');
-
-
-
-                },1000)
-
-
-
-        }
-        else{
-            //   jQuery('#mainCGallery .'+catClass).css('display','none');
-            jQuery('.'+catClass).addClass('cg_blink_image_disappear');
-
-            setTimeout(function () {
-                jQuery('.'+catClass).addClass('cg_hide');
-                jQuery('.'+catClass).removeClass('cg_visible');
-                jQuery('.'+catClass).removeClass('cg_blink_image_disappear');
-                cgJsClass.gallery.categories.checkIfAllImagesHidden(object);
-
-
-                cgJsClass.slider.slide.objects.resizingGallery(false,true);
-                // ACHTUNG!!! Die beiden Funktionen dann ausführen wenn cg_hide und cg_visible gesetzt wurden
-                // Da sich diese an diese Klassen orientieren
-                cgJsClass.gallery.categories.setImageObjectsForSlider();
-               // cgJsClass.gallery.categories.setLocalStorage();
-
-
-            },1000)
-
-        }
-
+    }
 
 }
 cgJsClass.gallery.categories.changeObjectForSingleImageView = function(object){

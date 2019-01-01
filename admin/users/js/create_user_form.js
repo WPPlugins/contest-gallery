@@ -1,6 +1,42 @@
 jQuery(document).ready(function($){
-	
-	$("#cg_changes_saved").fadeOut(3000);
+
+    cgCheckHideField();
+
+    function cgCheckHideField() {
+
+        if($('.cg-active input[type="checkbox"]').length>=1){
+            $('.cg-active input[type="checkbox"]').each(function (index) {
+
+                var order = index+1;
+                $(this).attr('name','hide['+order+']');
+
+            });
+
+        }
+
+
+
+    }
+
+    $(".cg-active input[type=\"checkbox\"]").each(function(){
+        if($(this).prop('checked')==true){
+            $(this).closest('.formField').addClass('cg_disable');
+        }
+        else{
+            $(this).closest('.formField').removeClass('cg_disable');
+        }
+    });
+
+    $(document).on('click',".cg-active input[type=\"checkbox\"] ",function(){
+        if($(this).prop('checked')==true){
+            $(this).closest('.formField').addClass('cg_disable');
+        }
+        else{
+            $(this).closest('.formField').removeClass('cg_disable');
+        }
+    });
+
+    $("#cg_changes_saved").fadeOut(3000);
 	
 // Allow only to press numbers as keys in input boxes
 
@@ -57,11 +93,13 @@ jQuery(document).ready(function($){
 	  
 	   
 	  
-    $( "#ausgabe1" ).sortable({ cursor: "auto", placeholder: "ui-state-highlight", stop:  function( event, ui ) {
+    $( "#ausgabe1" ).sortable({         handle: ".cg_drag_area",
+        cursor: "move", placeholder: "ui-state-highlight", stop:  function( event, ui ) {
 
 if(document.readyState === "complete"){
 
     cgSortOrder();
+    cgCheckHideField();
 		   
 		   }
   
@@ -452,9 +490,10 @@ $(document).ready(function(){
 	"<input type='text' class='Field_Name' name='Field_Name["+i+"]' value='Check agreement' maxlength='200' size='30'>"+
 	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ cbCount +"' ><br>"+
 	"<input type='checkbox' disabled >"+
-	"<input type='text' name='Field_Content["+i+"]' placeholder='HTML tags allowed' id='cb'  maxlength='1000' placeholder='HTML tags allowed' style='width:832px;'>"+
-	"Required <input type='checkbox' class='necessary-check' name='upload[]' disabled checked >"+
-	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/><br/></div></div><div>");}
+	"<input type='text' name='Field_Content["+i+"]' placeholder='HTML tags allowed' id='cb'  maxlength='1000' placeholder='HTML tags allowed' style='width:832px;'><br/>"+
+        "<br/><span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+        "Required <input type='checkbox' class='necessary-check' name='upload[]' disabled checked >"+
+	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/></div></div><div>");}
 	
 	//location.href = "#cg"+cbCount+"";
 	location.href = "#dauswahl";
@@ -505,9 +544,10 @@ $(document).ready(function(){
 	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ nfCount +"'><br/>"+
 	"<input type='text' class='Field_Content' name='Field_Content["+i+"]'  placeholder='Placeholder' maxlength='1000' value='' style='width:855px;'><br/>"+
 	"Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char["+i+"]' value='3' size='7' maxlength='3'><br/>"+
-	"Max. number of characters: <input type='text' class='Max_Char' name='Max_Char["+i+"]' value='100' size='7' maxlength='3' ><br/>"+
-	"Necessary <input type='checkbox' class='necessary-check' name='Necessary["+i+"]' >"+
-	"<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/><br/></div></div>");}
+	"Max. number of characters: <input type='text' class='Max_Char' name='Max_Char["+i+"]' value='100' size='7' maxlength='3' ><br/><br/>"+
+	"Required <input type='checkbox' class='necessary-check' name='Necessary["+i+"]' >"+
+        "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+	"<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/></div></div>");}
 	
 	//alert(nfCount);
 	/*
@@ -556,9 +596,10 @@ $(document).ready(function(){
 	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ kfCount +"'><br/>"+
 	"<textarea class='Field_Content' name='Field_Content["+i+"]' placeholder='Placeholder' maxlength='10000' style='width:856px;' rows='10'></textarea><br/>"+
 	"Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char["+i+"]' value='3' size='7' maxlength='3'><br/>"+
-	"Max. number of characters: <input type='text' class='Max_Char' name='Max_Char["+i+"]' value='100' size='7' maxlength='4' ><br/>"+
-	"Necessary <input type='checkbox' class='necessary-check' name='Necessary["+i+"]' >"+
-	"<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/><br/></div></div>");}
+	"Max. number of characters: <input type='text' class='Max_Char' name='Max_Char["+i+"]' value='1000' size='7' maxlength='4' ><br/><br/>"+
+	"Required <input type='checkbox' class='necessary-check' name='Necessary["+i+"]' >"+
+        "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+        "<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/></div></div>");}
 	
 	//location.href = "#cg"+kfCount+"";
         location.href = "#dauswahl";
@@ -605,7 +646,9 @@ $(document).ready(function(){
         $(".htmlEditorTemplateDiv").first().find('.wp-editor-area').attr('name','Field_Content['+i+']');
         $(".htmlEditorTemplateDiv").first().appendTo("#cg"+ htCount +"");
         $(".htmlEditorTemplateDiv").last().css('display','block');
-        $("#cg"+ htCount +"").append("<br>");
+      //  $("#cg"+ htCount +"").append("<br>");
+        $("#cg"+ htCount +"").append("<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>");
+        $("#cg"+ htCount +" .cg-active").first().addClass('cg_add_css_upload_form_html_field');
 
        // location.href = "#cg"+htCount+"";
         location.href = "#dauswahl";
@@ -660,7 +703,8 @@ $(document).ready(function(){
             "<textarea class='Field_Content' name='Field_Content["+i+"]' maxlength='10000' rows='10' value='' style='width:857px;' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6' ></textarea><br/>"+
             "<br/>"+
             "Required <input type='checkbox' class='necessary-check' name='Necessary["+i+"]' >"+
-            "<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/><br/></div></div>");}
+            "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+            "<input type='hidden' name='Necessary["+i+"]' class='necessary-hidden' value='off' ><br/></div></div>");}
 
 	//location.href = "#cg"+seCount+"";
 
@@ -697,6 +741,7 @@ $(document).ready(function(){
                   "<input type='checkbox' disabled> "+
                   "<input type='text' class='Field_Name' name='Field_Name["+i+"]' size='30' maxlength='100' value='I am not a robot'>"+
                   "<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ caRoCount +"'><br/>"+
+                  "<br/><span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
                   "Required <input type='checkbox' class='necessary-check' disabled checked >"+
                   "<br/><br/></div></div>");
 
@@ -719,7 +764,7 @@ $(document).ready(function(){
       }
 
 	cgSortOrder();
-
+	cgCheckHideField();
 
  });
  

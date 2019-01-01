@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 9.2.1
-Tested up to: 4.9.8
+Stable tag: 9.3.9
+Tested up to: 5.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -203,6 +203,37 @@ EVEN MORE! An enormous amount of options to configure the look of you gallery an
 lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V9.3.9 =
+* NEW: Sorting by 5 star rating integrated.
+
+= V9.3.8 =
+* NEW: Stable for WordPress 5
+* NEW: Create data CSV in image area also exports WordPress user id, name and email if given.
+
+= V9.3.7 =
+* FIXED: Upload form disappears when updating from very old versions to actual version.
+
+= V9.3.6.5 =
+* FIXED: Possible PHP soft errors in frontend removed.
+
+= V9.3.6 =
+* FIXED: First image of gallery appears full size for a short moment in some cases.
+* FIXED: Select and Select categories field did not appear in CSV export.
+
+= V9.3.5 =
+* NEW: Lean updating process.
+
+= V9.3.3 =
+* FIXED: Photo contest is over function.
+
+= V9.3.2 =
+* FIXED: Frontend categories widget appears only if sorting is activated.
+* FIXED: Images disappear when fast clicking on on categories checkbox in frontend.
+* FIXED: Rating if only "Votes per user" is activated.
+
+= V9.3.0 =
+* NEW: Hide form fields in upload and registry form.
 
 = V9.2.1 =
 * NEW: Improved checkboxes look for categories in frontend.

@@ -40,7 +40,7 @@ global $wpdb;
 	$table_posts = $wpdb->prefix ."posts";
     $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 
-
+    $picture_id = 0;
 
 // Wird schon hier bestimmt, damit weniger wenn single image view gew�hlt ist
 /*	$AllowGalleryScript = $wpdb->get_var( $wpdb->prepare(
@@ -52,7 +52,13 @@ global $wpdb;
 	$galeryID
 	) );*/
 
-
+// correct undefined variables
+$startOld = 0;
+$countRhideUntilVote = 0;
+$configuredLook = 'height';
+$cg_check = '';
+$widthScaledGalery = '';
+$styleCenterImage = '';
 
 
 		// ------------ Ermitteln der Options-Daten (Show-Image und Show-Gallery)
@@ -101,7 +107,6 @@ global $wpdb;
 		$RandomSort = $optionsSQL->RandomSort;
 		$ShowAlways = $optionsSQL->ShowAlways;
 		$ShowAlwaysInfoSlider = $optionsSQL->ShowAlwaysInfoSlider;
-		@$ScalePics = $optionsSQL->ScalePics;
 		$ScaleAndCut = $optionsSQL->ScaleAndCut;
 		$ThumbsInRow = $optionsSQL->ThumbsInRow; // Anzahl der Bilder in einer Reihe bei Auswahl von ReihenAnsicht (Semi-Flickr-Ansicht)
 		$ThumbLook = $optionsSQL->ThumbLook;
@@ -156,7 +161,6 @@ global $wpdb;
 	
 		
 		$ScaleOnly = $optionsSQL->ScaleOnly;
-		@$JqgGalery = $optionsSQL->JqgGalery;
 		$HeightLookHeight= $optionsSQL->HeightLookHeight;
 		@$HideUntilVote= $optionsSQL->HideUntilVote;
 		@$ShowOnlyUsersVotes= $optionsSQL->ShowOnlyUsersVotes;
@@ -200,7 +204,7 @@ global $wpdb;
 		
 	
 	
-	if (!@$_GET['picture_id']  OR $AllowGalleryScript == 1) {
+	if (empty($_GET['picture_id'])  OR $AllowGalleryScript == 1) {
 
 
     $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$galeryID' ORDER BY Field_Order" );
@@ -252,32 +256,34 @@ global $wpdb;
 
 	
 		//1. Look:
-		if((@$_GET['1']==1 AND $ThumbLook==1) or (@$_GET['1']==2  AND $HeightLook==1) or (@$_GET['1']==3  AND $RowLook==1)){
-			if(@$_GET['1']==1){$look = 'thumb'; $getLook = 1;
-			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-on.png';
-			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-on.png', __FILE__ );
-			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.png';
-			$selected_look_height = plugins_url( '/../css/height-cg-view-off.png', __FILE__ );
-			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.png';
-			$selected_look_row = plugins_url( '/../css/row-cg-view-off.png', __FILE__ );
-			}
-			if(@$_GET['1']==2){$look = 'height'; $getLook = 2; 
-			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.png';
-			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.png', __FILE__ );
-			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-on.png';
-			$selected_look_height = plugins_url( '/../css/height-cg-view-on.png', __FILE__ );
-			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.png';
-			$selected_look_row = plugins_url( '/../css/row-cg-view-off.png', __FILE__ );
-			}
-			if(@$_GET['1']==3){$look = 'row'; $getLook = 3; 
-			// 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.png';
-			$selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.png', __FILE__ );
-			// 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.png';
-			$selected_look_height = plugins_url( '/../css/height-cg-view-off.png', __FILE__ );
-			// 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-on.png';
-			$selected_look_row = plugins_url( '/../css/row-cg-view-on.png', __FILE__ );
-			}
-		}
+        if(!empty($_GET['1'])){
+            if((@$_GET['1']==1 AND $ThumbLook==1) or (@$_GET['1']==2  AND $HeightLook==1) or (@$_GET['1']==3  AND $RowLook==1)){
+                if(@$_GET['1']==1){$look = 'thumb'; $getLook = 1;
+                    // 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-on.png';
+                    $selected_look_thumb = plugins_url( '/../css/thumb-cg-view-on.png', __FILE__ );
+                    // 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.png';
+                    $selected_look_height = plugins_url( '/../css/height-cg-view-off.png', __FILE__ );
+                    // 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.png';
+                    $selected_look_row = plugins_url( '/../css/row-cg-view-off.png', __FILE__ );
+                }
+                if(@$_GET['1']==2){$look = 'height'; $getLook = 2;
+                    // 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.png';
+                    $selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.png', __FILE__ );
+                    // 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-on.png';
+                    $selected_look_height = plugins_url( '/../css/height-cg-view-on.png', __FILE__ );
+                    // 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-off.png';
+                    $selected_look_row = plugins_url( '/../css/row-cg-view-off.png', __FILE__ );
+                }
+                if(@$_GET['1']==3){$look = 'row'; $getLook = 3;
+                    // 	$selected_look_thumb = content_url().'/plugins/contest-gallery/css/thumb-cg-view-off.png';
+                    $selected_look_thumb = plugins_url( '/../css/thumb-cg-view-off.png', __FILE__ );
+                    // 	$selected_look_height = content_url().'/plugins/contest-gallery/css/height-cg-view-off.png';
+                    $selected_look_height = plugins_url( '/../css/height-cg-view-off.png', __FILE__ );
+                    // 	$selected_look_row = content_url().'/plugins/contest-gallery/css/row-cg-view-on.png';
+                    $selected_look_row = plugins_url( '/../css/row-cg-view-on.png', __FILE__ );
+                }
+            }
+        }
 		else{$look = $configuredLook; } // GetLook wurde oben ermittelt
 
 		
@@ -324,12 +330,13 @@ global $wpdb;
 			
 		}
 		
-		
-		if(@$_GET['3'] % $PicsPerSite == 0 or @$_GET['3']==0){
-			$start = (@$_GET['3'])  ? @$_GET['3'] : 0;
-			$getStart = (@$_GET['3'])  ? @$_GET['3'] : 0;
-			//$step = (@$_GET['4']) ? @$_GET['4'] : $PicsPerSite;
-		}
+        if(!empty($_GET['3'])){
+            if(@$_GET['3'] % $PicsPerSite == 0 or @$_GET['3']==0){
+                $start = (@$_GET['3'])  ? @$_GET['3'] : 0;
+                $getStart = (@$_GET['3'])  ? @$_GET['3'] : 0;
+                //$step = (@$_GET['4']) ? @$_GET['4'] : $PicsPerSite;
+            }
+        }
 		else{
 			$start = 0;
 			$getStart = 0;
@@ -363,9 +370,8 @@ global $wpdb;
 		
 
 		$checkPermalinkURL = explode('?',$permalinkURL);
-		
 
-		if(@$checkPermalinkURL[1]){
+        if(!empty($checkPermalinkURL[1])){
 			$siteURL = $checkPermalinkURL[0]."?".$checkPermalinkURL[1];
 			
 
@@ -376,7 +382,7 @@ global $wpdb;
 
 
 			$siteURLsort = $checkPermalinkURL[0];			
-			}
+        }
 		else{@$siteURL = @$permalinkURL."?";@$siteURLsort = @$permalinkURL;}
 
 // generate SiteURL --- ENDE
@@ -721,6 +727,7 @@ global $wpdb;
             }
 
 
+
 		// check IP if hide images before rated look --- END
 		
 		
@@ -746,7 +753,7 @@ ksort($orderGalleries);
 	
 		
 		
-		if (!@$_GET['picture_id'] OR  $AllowGalleryScript == 1) {
+		if (empty($_GET['picture_id']) OR  $AllowGalleryScript == 1) {
 		
 			//@$getSQL = new sql_selects($tablename,$galeryID,$order,$start,$step,$pictureID);
 			
@@ -773,7 +780,7 @@ ksort($orderGalleries);
 
                         include(plugin_dir_path(__FILE__)."data/pics-select-prev.php");
 
-                        $picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountR $order, rowid $order LIMIT $start, $step ");
+                        $picsSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY (CountR+addCountR1+addCountR2+addCountR3+addCountR4+addCountR5) $order, rowid $order LIMIT $start, $step ");
                         include(plugin_dir_path(__FILE__)."data/pics-select-then.php");
 
                     }
@@ -828,7 +835,7 @@ ksort($orderGalleries);
 	
 		// --------------- Ermitteln der Image Daten (Show-Image)
 		
-		if(@$_GET['picture_id']  AND $AllowGalleryScript != 1){
+		if(!empty($_GET['picture_id'])  AND $AllowGalleryScript != 1){
 		
 			// Einmaliger Wert, �hnlich dem Session Wert. �hnlich wie User-Id. Wird von Seite zur Seite bei Wordpress weitergegeben.
 			if($AllowComments==1){$check = wp_create_nonce("check");}
@@ -1095,8 +1102,7 @@ ksort($orderGalleries);
 		
 		//$styleCenterImage = "width='$WidthGalery'";
 		
-		@$WidthGaleryPic = $WidthGaleryPic.'px';
-		
+
 		$WidthGalery = $WidthGalery.'px';
 		
 		
@@ -1267,8 +1273,7 @@ ksort($orderGalleries);
 	
 		// Ermitteln Anzahl der Bilder
 	
-		$JqgGalery1 = ($RowLook==1 OR ($RowLook==0 AND $ThumbLook==0)) ? "style='float:left !important;padding:0 !important;margin:0 !important;border:0 !important;visibility:hidden;cursor: pointer;'" : '';
-		
+
 	// Abgeleitete Daten, teilweise aus Tabellendaten notwendig zur Darstellung --- ENDE	
 	
 			// Arrows source	
@@ -1282,7 +1287,7 @@ ksort($orderGalleries);
 	
 	// Die Reihenfolge der Bilder wird bestimmt (show-image.php)
 	
-		if (@$_GET['order']==true){
+		if (!empty($_GET['order'])){
 			if (@$_GET['order']=='DESC') {$rowImages = 'DESC';}
 			if (@$_GET['order']=='ASC') {$rowImages = 'ASC';}
 			if (@$_GET['order']=='DB') {	$rowImages = 'DB';}
@@ -1295,7 +1300,7 @@ ksort($orderGalleries);
 
 // Pfade Ordner bei show-image.php
 	
-		if(@$_GET['picture_id'] AND $AllowGalleryScript != 1){
+		if(!empty($_GET['picture_id']) AND $AllowGalleryScript != 1){
 
 		// Pfade Ordner
 	
@@ -1348,7 +1353,7 @@ ksort($orderGalleries);
 	
 	// <input type="hidden" name="page_id" value="<?php echo "204"; 
 		
-		if(@$checkPermalinkURL[1]){
+		if(!empty($checkPermalinkURL[1])){
 			$siteURL = $checkPermalinkURL[0]."?".$checkPermalinkURL[1];
 			
 			// echo "<br>";

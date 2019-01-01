@@ -32,7 +32,7 @@ $uploadFolder = wp_upload_dir();
 $galleryUpload = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$nextIDgallery.'';
 
 if(!file_exists($galleryUpload)){
-    mkdir($galleryUpload,0777,true);
+    mkdir($galleryUpload,0755,true);
 }
 
 
@@ -287,12 +287,12 @@ if($_GET['create']==true){
         "
 						INSERT INTO $tablename_form_input
 						(id, GalleryID, Field_Type,
-						Field_Order,Field_Content,Show_Slider,Use_as_URL)
+						Field_Order,Field_Content,Show_Slider,Use_as_URL,Active)
 						VALUES ( %s,%d,%s,
-						%d,%s,%d,%d)
+						%d,%s,%d,%d,%d)
 					",
         '',$nextIDgallery,$imageF,
-        2,$fieldContent,0,0
+        2,$fieldContent,0,0,1
     ));
 
     $imageIdFormInput = $wpdb->get_var( "SELECT id FROM $tablename_form_input WHERE GalleryID='$nextIDgallery' AND Field_Type='image-f' ");
@@ -345,10 +345,10 @@ if($_GET['create']==true){
     $wpdb->query( $wpdb->prepare(
         "
 							INSERT INTO $tablename_form_input
-							( id, GalleryID, Field_Type, Field_Order, Field_Content,Show_Slider)
-							VALUES ( %s,%d,%s,%d,%s,%d )
+							( id, GalleryID, Field_Type, Field_Order, Field_Content,Show_Slider,Use_as_URL,Active)
+							VALUES ( %s,%d,%s,%d,%s,%d,%d,%d )
 						",
-        '',$nextIDgallery,'text-f',1,$nfFieldsArray,1
+        '',$nextIDgallery,'text-f',1,$nfFieldsArray,1,0,1
     ) );
 
 
@@ -438,14 +438,14 @@ if($_GET['create']==true){
 						INSERT INTO $tablename_create_user_form
 						( id, GalleryID, Field_Type, Field_Order,
 						Field_Name,Field_Content,Min_Char,Max_Char,
-						Required)
+						Required,Active)
 						VALUES ( %s,%d,%s,%s,
 						%s,%s,%d,%d,
-						%d)
+						%d,%d)
 					",
             '',$nextIDgallery,'main-user-name',1,
             'Username','',6,100,
-            1
+            1,1
         ) );
 
         $wpdb->query( $wpdb->prepare(
@@ -453,14 +453,14 @@ if($_GET['create']==true){
 						INSERT INTO $tablename_create_user_form
 						( id, GalleryID, Field_Type, Field_Order,
 						Field_Name,Field_Content,Min_Char,Max_Char,
-						Required)
+						Required,Active)
 						VALUES ( %s,%d,%s,%s,
 						%s,%s,%d,%d,
-						%d)
+						%d,%d)
 					",
             '',$nextIDgallery,'main-mail',2,
             'E-mail','',0,0,
-            1
+            1,1
         ) );
 
         $wpdb->query( $wpdb->prepare(
@@ -468,14 +468,14 @@ if($_GET['create']==true){
 						INSERT INTO $tablename_create_user_form
 						( id, GalleryID, Field_Type, Field_Order,
 						Field_Name,Field_Content,Min_Char,Max_Char,
-						Required)
+						Required,Active)
 						VALUES ( %s,%d,%s,%s,
 						%s,%s,%d,%d,
-						%d)
+						%d,%d)
 					",
             '',$nextIDgallery,'password',3,
             'Password','',6,100,
-            1
+            1,1
         ) );
 
         $wpdb->query( $wpdb->prepare(
@@ -483,14 +483,14 @@ if($_GET['create']==true){
 						INSERT INTO $tablename_create_user_form
 						( id, GalleryID, Field_Type, Field_Order,
 						Field_Name,Field_Content,Min_Char,Max_Char,
-						Required)
+						Required,Active)
 						VALUES ( %s,%d,%s,%s,
 						%s,%s,%d,%d,
-						%d)
+						%d,%d)
 					",
             '',$nextIDgallery,'password-confirm',4,
             'Password confirm','',6,100,
-            1
+            1,1
         ) );
 
 
@@ -615,7 +615,7 @@ if(isset($_GET['copy'])){
             $valueCollect,
             array(
                 '%s','%d','%s',
-                '%d','%s','%d','%d'
+                '%d','%s','%d','%d','%d'
             )
         );
 
@@ -983,7 +983,7 @@ if(isset($_GET['copy'])){
             array(
                 '%s','%d','%s','%s',
                 '%s','%s','%d','%d',
-                '%d'
+                '%d','%d'
             )
         );
 

@@ -172,7 +172,7 @@ else{
 		
 		// Count Rating
 		
-		@$countRating = $wpdb->get_var( "SELECT CountR FROM $tablename WHERE rowid='$id1'" );
+		@$countRating = $wpdb->get_var( "SELECT CountR FROM $tablename WHERE rowid='$rowid'" );
 		
 		$countRating = ($countRating==0) ? '0' : $countRating;
 		
@@ -518,71 +518,47 @@ if ($sendOrder=='rating-desc' OR $sendOrder=='rating-asc') {
 			
 		}
 
-	// 	echo "<br>order: $order<br>";
-	// 	echo "<br>position: $position<br>";
-	// 	echo "<br>positionStart: $positionStart<br>";
-		
+
 		$nextCount = $getStart+$position+1;
 		$priorCount = $getStart+$position-1;
 		$priorCountPic = $getStart+$positionStart-1;
 		
 		$lastPic = $nextCount+$getStart;
-		
-	// 	echo "<br>nextCount: $nextCount<br>";
-// 		echo "<br>priorCount: $priorCount<br>";
-	// 	echo "<br>priorCountPic: $priorCountPic<br>";
-		
-		//Achtung! Z�hlung f�ngt von 0 an!
-		//$nextPossibleId = $wpdb->get_var( "SELECT id FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountR $order, rowid $order LIMIT $nextCount, 1 ");
-		
+
 		if($AllowRating==1){
-			$nextPossibleId = $wpdb->get_var( $wpdb->prepare( 
-			"
-				SELECT id
-				FROM $tablename 
-				WHERE GalleryID=%d AND Active=%d ORDER BY CountR $order, rowid $order LIMIT $nextCount, 1
-			", 
-			$galeryID,1
-			) );
+
+            $picsSQL = $wpdb->get_results( "SELECT id FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY (CountR+addCountR1+addCountR2+addCountR3+addCountR4+addCountR5) $order, rowid $order LIMIT $start, $step ");
+
 		}
-		if($AllowRating==2){
-			$nextPossibleId = $wpdb->get_var( $wpdb->prepare( 
-			"
-				SELECT id
-				FROM $tablename 
-				WHERE GalleryID=%d AND Active=%d ORDER BY CountS $order, rowid $order LIMIT $nextCount, 1
-			", 
-			$galeryID,1
-			) );
-		}
-		
-		
-		//$priorPossibleId = $wpdb->get_var( "SELECT id FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY CountR $order, rowid $order LIMIT $priorCount, 1 ");
-		
-		if($AllowRating==1){
-		$priorPossibleId = $wpdb->get_var( $wpdb->prepare( 
-		"
-			SELECT id
-			FROM $tablename 
-			WHERE GalleryID=%d AND Active=%d ORDER BY CountR $order, rowid $order LIMIT $priorCount, 1
-		", 
-		$galeryID,1
-		) );
-		}
-		
-		if($AllowRating==2){
-		$priorPossibleId = $wpdb->get_var( $wpdb->prepare( 
-		"
-			SELECT id
-			FROM $tablename 
-			WHERE GalleryID=%d AND Active=%d ORDER BY CountS $order, rowid $order LIMIT $priorCount, 1
-		", 
-		$galeryID,1
-		) );
-		}
-		
-		
-		
+
+    if($AllowRating==2){
+
+        $picsSQL = $wpdb->get_results( "SELECT id FROM $tablename WHERE GalleryID='$galeryID' AND Active='1' ORDER BY (CountS+addCountS) $order, rowid $order LIMIT $start, $step ");
+
+    }
+
+        $nextPossibleId = false;
+        $priorPossibleId = false;
+
+        $picIdChecked = false;
+        $priorPicId = false;
+
+        foreach($picsSQL as $row){
+
+            if($picIdChecked==true){
+                $nextPossibleId = $row->id;
+                break;
+            }
+
+            if($row->id==$pictureID){
+                $priorPossibleId = $priorPicId;
+                $picIdChecked = true;
+            }
+
+            $priorPicId = $row->id;
+
+        }
+
 		// Pr�fen ob das n�chste Bilder ein Step �bergang ist
 		
 		if($positionStart % $getStep == 0 or $nextCount > $getStart){
@@ -625,7 +601,7 @@ if ($sendOrder=='rating-desc' OR $sendOrder=='rating-asc') {
 
 
 		// Weitergabe des Counts bei der ersten (date-desc/asc) variante. Nicht notwend
-		if($positionStart==1 and $sendGetStart==0){ $arrowLeftPic =''; }
+		if(!$priorPossibleId){ $arrowLeftPic =''; }
 		else{//$arrowLeftPic = "<div id='cg-arrow-left-second-div'><a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."&4=".$getStep."#cg-begin' ><img id='cg-arrow-left-image' style='cursor: pointer;' src='$arrowPngLeft'></a></div>"; 
 			$arrowLeftPic = "<div id='cg_arrow_left' class='cg_arrow_show_prev_image' >
 				<a href='$siteURL&picture_id=$priorPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartLeft."#cg-begin' >
@@ -634,7 +610,7 @@ if ($sendOrder=='rating-desc' OR $sendOrder=='rating-asc') {
 			</div>";
 		}
 		
-		if($nextCount==$countPicsSQL){ $arrowRightPic ='<div id="cg_arrow_right">&nbsp;</div>'; }
+		if(!$nextPossibleId){ $arrowRightPic ='<div id="cg_arrow_right">&nbsp;</div>'; }
 		else{ 		$arrowRightPic = "<div id='cg_arrow_right' class='cg_arrow_show_next_image' >
 			<a href='$siteURL&picture_id=$nextPossibleIdcoded&1=".$getLook."&2=".$getOrder."&3=".$getStartRight."#cg-begin' >
                 <img src='$arrowPngRight' />
@@ -1538,7 +1514,6 @@ echo "<input type='hidden' id='ip_check' value='".@$IPcheck."'>";
 echo "<input type='hidden' id='cg_ContestEndTime' value='".@$ContestEndTime."'>";
 echo "<input type='hidden' id='cg_ContestEnd' value='".@$ContestEnd."'>";
 echo "<input type='hidden' id='cg_IPcheck' value='".@$IPcheck."'>";
-echo "<input type='hidden' id='cg_checkUserIP' value='".@$checkUserIP."'>";
 echo "<input type='hidden' id='cg_HideUntilVote' value='".@$HideUntilVote."'>";
 echo "<input type='hidden' id='cg_CheckLogin' value='".@$CheckLogin."'>";
 echo "<input type='hidden' id='cg_UserLoginCheck' value='".@$UserLoginCheck."'>";

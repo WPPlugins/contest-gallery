@@ -67,6 +67,7 @@ else {
     }
 
 
+
     $getOptions = $wpdb->get_row( "SELECT AllowGalleryScript, CheckLogin, AllowRating, ShowOnlyUsersVotes, IpBlock, VotesPerUser, HideUntilVote, RatingOutGallery, ContestEnd, ContestEndTime FROM $tablenameOptions WHERE id = '$galeryID'" );
     $ShowOnlyUsersVotes = $getOptions->ShowOnlyUsersVotes;
     $CheckLogin = $getOptions->CheckLogin;
@@ -95,6 +96,7 @@ else {
 
     if(($unix > $ContestEndTime && $ContestEnd == 1) or $ContestEnd == 2){
 
+        // Rückgabewerte 111 when photo contest ist zu ende. Nicht löschen.
         echo 111;die;
 
 
@@ -103,7 +105,6 @@ else {
 
             var elem = document.getElementById('cg_photo_contest_is_over_ajax_request');
             elem.value = 1;
-
 
           //  var cg_photo_contest_over = <?php echo json_encode($cg_photo_contest_over);?>;
 
@@ -144,6 +145,7 @@ else {
         </script>
         <?php
 
+        return false;
 
     }
 
@@ -392,20 +394,39 @@ else {
                 if($countR<0){
                     $countR = 0;
                 }
+
+                // Hier fängt es neue an! rating und ratingValue wurden nicht verwendet!
+                $cumulatedRating = $rating+$addCountR1*1+$addCountR2*2+$addCountR3*3+$addCountR4*4+$addCountR5*5;
+                $newCountR = $countR;
+                $newRating = round($cumulatedRating/$newCountR,0);
+
+            }
+            else{
+
+                // Hier fängt es neue an! rating und ratingValue wurden nicht verwendet!
+                $cumulatedRating = $rating;
+
+                $newCountR = $countR;
+
+                $newRating = round($cumulatedRating/$newCountR,0);
+
             }
 
 
-            $rating = round($rating/$countR,0);
 
-            if($rating>=1){$star1 = "cgin$pictureID-1"; $star1img = $starON;}
+
+       //     echo "<input type='hidden' id='rate_picture' value='on' />";
+
+
+            if($newRating>=1){$star1 = "cgin$pictureID-1"; $star1img = $starON;}
             else{$star1 = "cgio$pictureID-1"; $star1img = $starOFF;}
-            if($rating>=2){$star2 = "cgin$pictureID-2";$star2img = $starON;}
+            if($newRating>=2){$star2 = "cgin$pictureID-2";$star2img = $starON;}
             else{$star2 = "cgio$pictureID-2"; $star2img = $starOFF;}
-            if($rating>=3){$star3 = "cgin$pictureID-3";$star3img = $starON;}
+            if($newRating>=3){$star3 = "cgin$pictureID-3";$star3img = $starON;}
             else{$star3 = "cgio$pictureID-3"; $star3img = $starOFF;}
-            if($rating>=4){$star4 = "cgin$pictureID-4";$star4img = $starON;}
+            if($newRating>=4){$star4 = "cgin$pictureID-4";$star4img = $starON;}
             else{$star4 = "cgio$pictureID-4"; $star4img = $starOFF;}
-            if($rating>=5){$star5 = "cgin$pictureID-5";$star5img = $starON;}
+            if($newRating>=5){$star5 = "cgin$pictureID-5";$star5img = $starON;}
             else{$star5 = "cgio$pictureID-5"; $star5img = $starOFF;}
 
 
@@ -415,7 +436,7 @@ else {
             echo "<div class='$ratingDivStarClass'><img src='$star3img' class='$star3' alt='3' style='$ratingStarCursorStyle' id='cg_rate_star$pictureID'></div>";
             echo "<div class='$ratingDivStarClass'><img src='$star4img' class='$star4' alt='4' style='$ratingStarCursorStyle' id='cg_rate_star$pictureID'></div>";
             echo "<div class='$ratingDivStarClass cg_gallery_rating_image_five_star_last_child'><img src='$star5img' class='$star5' alt='5' id='cg_rate_star$pictureID' style='$ratingStarCursorStyle'></div>";
-            echo "<div class='$ratingDivCountClass'>$countR</div>";
+            echo "<div class='$ratingDivCountClass'>$newCountR</div>";
 
             //echo "$alreadyVotedText";
             echo "<input type='hidden' id='cg_AlreadyRated' value='".$alreadyVotedText."'>";
@@ -452,11 +473,9 @@ else {
             //	console.log(ip);
 
             var countS = <?php echo json_encode($countS);?>;
-            var countR = <?php echo json_encode($countR);?>;
-            var rating = <?php echo json_encode($rating);?>;
-
+            var countR = <?php echo json_encode($newCountR);?>;
+            var rating = <?php echo json_encode($newRating);?>;
             var count = cgJsClass.slider.slide.objects.allCounts[<?php echo json_encode($pictureID);?>];
-           // alert(1);
 
             cgJsClass.slider.slide.values.ratingImage[count] = rating;
             cgJsClass.slider.slide.values.countRatingQuantity[count] = countR;
@@ -533,6 +552,19 @@ else {
 
         if($rateValue<=5 and $rateValue>=1){
 
+            if($Manipulate==1){
+                $addCountRrow = $wpdb->get_row( "SELECT addCountR1, addCountR2, addCountR3, addCountR4, addCountR5 FROM $tablename WHERE id = '$pictureID'" );
+                $addCountR1 = $addCountRrow->addCountR1;
+                $addCountR2 = $addCountRrow->addCountR2;
+                $addCountR3 = $addCountRrow->addCountR3;
+                $addCountR4 = $addCountRrow->addCountR4;
+                $addCountR5 = $addCountRrow->addCountR5;
+                $countR = $countR+$addCountR1+$addCountR2+$addCountR3+$addCountR4+$addCountR5;
+                if($countR<0){
+                    $countR = 0;
+                }
+            }
+
             $rating = round($rating/$countR,0);
 
             if($rating>=1){$star1 = "cgin$pictureID-1"; $star1img = $starON;}
@@ -563,6 +595,14 @@ else {
         }
 
         if($rateValue==6){
+
+            if($Manipulate==1){
+                $addCountS = $wpdb->get_var( "SELECT addCountS FROM $tablename WHERE id = '$pictureID'" );
+                $countS = $countS+$addCountS;
+                if($countS<0){
+                    $countS = 0;
+                }
+            }
 
             if($countS>0){$star6 = "cg_slider_star1"; $star1img = $starON;}
             else{$star6 = "cg_slider_star"; $star1img = $starOFF;$countS=0;}
@@ -602,18 +642,18 @@ else {
            // var elem = document.getElementById(tagID);
             var count = cgJsClass.slider.slide.objects.allCounts[<?php echo json_encode($pictureID);?>];
            // console.log('elem.value :'+elem.value );
+        //    cgJsClass.slider.slide.values.countRatingSQuantity[elem.value]=countS;
+         //   cgJsClass.slider.slide.values.cg_check_voted[elem.value]=1;
 
-            cgJsClass.slider.slide.values.countRatingSQuantity[elem.value]=countS;
-            cgJsClass.slider.slide.values.cg_check_voted[elem.value]=1;
 
-
+        var newCountR = <?php echo json_encode($rating);?>;
 
 
 
             cgJsClass.slider.slide.values.countRatingSQuantity[count]=countS;
 
 
-            cgJsClass.slider.slide.values.ratingImage[count] = rating;
+            cgJsClass.slider.slide.values.ratingImage[count] = newCountR;
             cgJsClass.slider.slide.values.countRatingQuantity[count] = countR;
             cgJsClass.slider.slide.values.countRatingSQuantity[count] = countS;
 

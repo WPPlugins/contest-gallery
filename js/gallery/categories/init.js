@@ -93,6 +93,9 @@ cgJsClass.gallery.categories = {
         if(jQuery("#cgCatSelectArea .cg_select_cat").length>=1){
 
             jQuery(document).on('change','#cgCatSelectArea .cg_select_cat',function () {
+
+                jQuery(this).prop('disabled',true);
+
                 cgJsClass.gallery.categories.change(this);
                 cgJsClass.gallery.categories.changeObjectForSingleImageView(this);
                 cgJsClass.gallery.categories.setCatsForSingleImageView(this);
@@ -106,6 +109,14 @@ cgJsClass.gallery.categories = {
                     jQuery(this).closest('label').addClass('cg_cat_checkbox_unchecked');
                     jQuery(this).closest('label').removeClass('cg_cat_checkbox_checked');
                 }
+
+                var checkbox = jQuery(this);
+
+                setTimeout(function () {
+
+                    checkbox.prop('disabled',false);
+
+                },1000);
 
 
 

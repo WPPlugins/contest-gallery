@@ -423,8 +423,16 @@ foreach($picsSQL as $value){
 
     }
 
+    if($InfiniteScroll==1){
+        $cg_hide_load = '';
+    }
+    else{
+        $cg_hide_load = '';
+    }
 
-    echo "<div style='float:left;display:none;' data-cat='$categoryClass' data-cg-id='$realId' data-cat-id='$imageCategory' class='cg_show $categoryClass $cg_hide $cg_visible' id='cg_show$realId'>";
+
+
+    echo "<div style='float:left;display:none;' data-cat='$categoryClass' data-cg-id='$realId' data-cat-id='$imageCategory' class='cg_show $categoryClass $cg_hide $cg_visible $cg_hide_load' id='cg_show$realId'>";
 
 
         $cg_check_1600_width = "$cg_upload_dir/$Timestamp$NamePic-1600width.$ImgType";
@@ -615,7 +623,7 @@ HEREDOC;
 
         if($AllowGalleryScript==1){
         //	print_r($selectFormInput);
-        if ($selectFormInput == true) {
+        if (!empty($selectFormInput)) {
 
         echo "<div class='cg_user_input' style='display:none !important;margin:0px;padding:0px;'>";
             //$countFormFields = 0;

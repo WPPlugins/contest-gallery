@@ -1427,9 +1427,9 @@ var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
 			}
 			
 		// Prüfung und bestimmung der URL Weiterleitung, falls aktiviert ist --- ENDE	 
-		
-		
-		// Zum Schluss wird ermittelt wieviel Zeilen bereits abgearbeitet wurden
+
+
+        // Zum Schluss wird ermittelt wieviel Zeilen bereits abgearbeitet wurden
 		if (last[r] == 'on'){			
 		
 			rowsDone++;	
@@ -1515,10 +1515,10 @@ var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
 				  "</a>");
 
 			  }
-			  
 
-			  
-			// Am Ende muss diese Prüfung nicht gemacht werden
+
+
+        // Am Ende muss diese Prüfung nicht gemacht werden
 			if(i<n && cg_all_images_loaded==0){  
 			  
 			// Zur Ermittlung des Abstandes zum Rand des HTMLs für Pagination
@@ -1596,8 +1596,8 @@ var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
 					$("#mainCGdiv").append("<img id='cg_gallery_loading_gif' src='"+cg_loadingGifSource+"' width='24px' height='24px' style='display: block !important; margin:0 auto; '>");
 					
 					//alert(i);
-					
 
+                       //     $(this).closest('.cg_show').removeClass('cg_hide_load').addClass('cg_blink_image_appear_gallery_load');
 						  
 						  
 						  
@@ -1627,7 +1627,6 @@ var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
 
 			}  
 
-	
 	$("#cg_image_id"+realId+"").on('load', function(){
   // hide/remove the loading image
  //if(cg_gallery_resize==1){$(this).css("visibility","visible");}
@@ -1659,6 +1658,9 @@ var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
 			
 			}
 
+/*			if(cg_InfiniteScrollGallery!=1){
+                $(this).closest('.cg_show').removeClass('cg_hide_load').addClass('cg_blink_image_appear_gallery_load');
+            }*/
 
 
     });
@@ -1673,7 +1675,6 @@ i++;
 if(i==n){$("#cg_all_images_loaded").val(1);}	  
 	  });
 
-	
 }
 
 
@@ -2460,6 +2461,12 @@ $( ".cg_show" ).each(function( i ) {
 				}
 			
 			}
+
+/*            if(cg_InfiniteScrollGallery!=1){
+				if($(this).closest('.cg_show').hasClass('cg_hide_load')){
+                    $(this).closest('.cg_show').removeClass('cg_hide_load').addClass('cg_blink_image_appear_gallery_load');
+                }
+            }*/
   
   
   
@@ -3502,6 +3509,10 @@ if ( $( "#cg_show"+realId+"" ).length ) {
 				}
 			
 			}
+
+/*                if(cg_InfiniteScrollGallery!=1){
+                    $(this).closest('.cg_show').removeClass('cg_hide_load').addClass('cg_blink_image_appear_gallery_load');
+                }*/
   
   
   

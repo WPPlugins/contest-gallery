@@ -215,7 +215,7 @@ include(plugin_dir_path( __FILE__ )."../../../frontend/check-language.php");
 global $wpdb;
 $tablenameCreateUserForm = $wpdb->prefix . "contest_gal1ery_create_user_form";
 
-$selectUserForm = $wpdb->get_results("SELECT * FROM $tablenameCreateUserForm WHERE GalleryID = '$GalleryID' ORDER BY Field_Order ASC");
+$selectUserForm = $wpdb->get_results("SELECT * FROM $tablenameCreateUserForm WHERE GalleryID = '$GalleryID' && Active = '1' ORDER BY Field_Order ASC");
 
 if(empty($selectUserForm)){
     echo "Please check your shortcode. The id does not exists.<br>";

@@ -1132,6 +1132,10 @@ div[id^=cgFacebookDiv]{
 	display: none !important;
 }
 
+.cg_hide_load{
+	display: none !important;
+}
+
 /* Firefox old*/
 @-moz-keyframes cg_blink_appear {
 	0% {
@@ -1181,10 +1185,17 @@ div[id^=cgFacebookDiv]{
 	}
 }
 .cg_blink_image_appear {
-	-moz-animation: cg_blink_appear normal 1s infinite ease-in-out; /* Firefox */
+	-moz-animation: cg_blink_appear normal 1s infinite ease-in-out ; /* Firefox */
 	-webkit-animation: cg_blink_appear normal 1s infinite ease-in-out; /* Webkit */
 	-ms-animation: cg_blink_appear normal 1s infinite ease-in-out; /* IE */
 	animation: cg_blink_appear normal 1s infinite ease-in-out; /* Opera and prob css3 final iteration */
+}
+
+.cg_blink_image_appear_gallery_load {
+	-moz-animation: cg_blink_appear normal 1s ease-in-out ; /* Firefox */
+	-webkit-animation: cg_blink_appear normal 1s ease-in-out; /* Webkit */
+	-ms-animation: cg_blink_appear normal 1s ease-in-out; /* IE */
+	animation: cg_blink_appear normal 1s ease-in-out; /* Opera and prob css3 final iteration */
 }
 
 /* Firefox old*/

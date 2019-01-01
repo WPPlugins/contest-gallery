@@ -329,9 +329,16 @@ $cg_visible = '';
 
         }
 
+        if($InfiniteScroll==1){
+            $cg_hide_load = '';
+        }
+        else{
+            $cg_hide_load = '';
+        }
+
 
         //ACHTUNG! Float left darf hier auf keinen Fall gemacht werden. Ansonsten fehlerhaftes verhalten der Divs in Thumb view!!!
-        echo "<div style='cursor: pointer;display:none;' data-cat='$categoryClass' data-cg-id='$realId' data-cat-id='$imageCategory' class='cg_show $categoryClass $cg_hide $cg_visible' id='cg_show$realId'>";
+        echo "<div style='cursor: pointer;display:none;' data-cat='$categoryClass' data-cg-id='$realId' data-cat-id='$imageCategory' class='cg_show $categoryClass $cg_hide $cg_visible $cg_hide_load' id='cg_show$realId'>";
         //ACHTUNG! Float left darf hier auf keinen Fall gemacht werden. Ansonsten fehlerhaftes verhalten der Divs in Thumb view!!!
 //Facebook Iframe wird hier angezeigt
 
@@ -480,7 +487,7 @@ HEREDOC;
 
         if($AllowGalleryScript==1){
 
-            if ($selectFormInput == true) {
+            if (!empty($selectFormInput)) {
 
                 echo "<div class='cg_user_input' style='display:none !important;margin:0px;padding:0px;'>";
                 //$countFormFields = 0;

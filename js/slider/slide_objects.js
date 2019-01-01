@@ -7,9 +7,9 @@ cgJsClass.slider.slide.objects = {
     images:[],
     showImages: function (classCGimageNumber,widthDivBox,widthCGimgSliderBox,imgSrc,cgImageRotation,cg_slider_image_div_info_check) {
 
-/*        if(marginSliderIMGleft==''){
-            marginSliderIMGleft=0;
-        }*/
+        /*        if(marginSliderIMGleft==''){
+                    marginSliderIMGleft=0;
+                }*/
 
 
         //console.log('SHOW IMAGES HERE');
@@ -29,7 +29,7 @@ cgJsClass.slider.slide.objects = {
             .attr('src',imgSrc)
             .addClass(cgImageRotation)
             .addClass(cg_slider_image_div_info_check);
-      //  imageObject.find('.cg_slider_image').css('margin-left:',marginSliderIMGleft+'px');
+        //  imageObject.find('.cg_slider_image').css('margin-left:',marginSliderIMGleft+'px');
 
     },
     resizeCheck:function () {
@@ -46,9 +46,9 @@ cgJsClass.slider.slide.objects = {
 
                     var cg_slider_arrow_left_next_page = jQuery("#cg_slider_arrow_left_next_page");
                     var nextLeftPageHref = cg_further_images.prev().find('a').attr('href');
-                  //  var nextLeftPageHrefHash = cg_further_images.prev().find('a').attr('data-hash');
-                   // var urlOld = nextLeftPageHref.split("#");
-                   // var nextLeftPageUrlNew = urlOld[0]+'#img'+nextLeftPageHrefHash;
+                    //  var nextLeftPageHrefHash = cg_further_images.prev().find('a').attr('data-hash');
+                    // var urlOld = nextLeftPageHref.split("#");
+                    // var nextLeftPageUrlNew = urlOld[0]+'#img'+nextLeftPageHrefHash;
                     cg_slider_arrow_left_next_page.wrap( "<a href='"+nextLeftPageHref+"'></a>" );
                     this.pagePrevUrl = cg_slider_arrow_left_next_page;
 
@@ -81,8 +81,8 @@ cgJsClass.slider.slide.objects = {
 
                     var cg_slider_arrow_right_next_page = jQuery("#cg_slider_arrow_right_next_page");
                     var nextRightPageHref = cg_further_images.next().find('a').attr('href');
-                  //  var nextRightPageHrefHash = cg_further_images.next().find('a').attr('data-hash');
-                  //  var nextRightPageUrlNew = cgJsClass.slider.slide.objects.changeUrl(nextRightPageHrefHash);
+                    //  var nextRightPageHrefHash = cg_further_images.next().find('a').attr('data-hash');
+                    //  var nextRightPageUrlNew = cgJsClass.slider.slide.objects.changeUrl(nextRightPageHrefHash);
                     cg_slider_arrow_right_next_page.wrap( "<a href='"+nextRightPageHref+"'></a>" );
 
                     jQuery("#cg_slider_arrow_right").hide();
@@ -136,7 +136,7 @@ cgJsClass.slider.slide.objects = {
 
         var cg_user_input = cgJsClass.slider.slide.objects.currentUserInfoObject;
         var height = cgJsClass.slider.slide.objects.currentUserInfoHeightBefore;
-     //   console.log('fade in currentUserInfoHeight'+height);
+        //   console.log('fade in currentUserInfoHeight'+height);
         cg_user_input.closest('.cg_user_input_container').find('.cg_user_input_fade_in_arrow_container').addClass('cg_user_input_fade_out_arrow_container');
         cg_user_input.closest('.cg_user_input_container').find('.cg_user_input_fade_in_arrow_container').removeClass('cg_user_input_fade_in_arrow_container');
 
@@ -147,11 +147,11 @@ cgJsClass.slider.slide.objects = {
             if(cgJsClass.slider.vars.isIOS==true){
 
                 var positionTop = jQuery(window).height()-window.innerHeight+46;
-              //  var scrollTopBody = jQuery('body').scrollTop();
+                //  var scrollTopBody = jQuery('body').scrollTop();
 
-/*                if(scrollTopBody<positionTop){
-                    positionTop = scrollTopBody;
-                }*/
+                /*                if(scrollTopBody<positionTop){
+                                    positionTop = scrollTopBody;
+                                }*/
 
                 cg_user_input.closest('.cg_user_input_container').css('top',positionTop+'px');
 
@@ -305,9 +305,9 @@ cgJsClass.slider.slide.objects = {
             //      alert('topRatio '+cgJsClass.slider.vars.actualWindowRatio);
             // Wenn es Mobile ist, Commentar Frame offen ist und Window Verhältnis sich nicht geändert hat, dann braucht man nicht auszuführen
             // GANZ WICHTIG cgJsClass.slider.vars.sliderClosed ANSONSTEN wird nicht resized
-        //    console.log('cgJsClass.slider.vars.sliderClosed: '+cgJsClass.slider.vars.sliderClosed);
-       //     console.log('cgJsClass.slider.vars.actualWindowRatio: '+cgJsClass.slider.vars.actualWindowRatio);
-       //     console.log('windowRatioCheck: '+windowRatioCheck);
+            //    console.log('cgJsClass.slider.vars.sliderClosed: '+cgJsClass.slider.vars.sliderClosed);
+            //     console.log('cgJsClass.slider.vars.actualWindowRatio: '+cgJsClass.slider.vars.actualWindowRatio);
+            //     console.log('windowRatioCheck: '+windowRatioCheck);
             if(windowRatioCheck==cgJsClass.slider.vars.actualWindowRatio){
                 return false;
             }
@@ -323,7 +323,6 @@ cgJsClass.slider.slide.objects = {
         //alert(look);
 
         if (look=='thumb') {
-            jQuery('.cg_append').empty();
             jQuery('.cg_append').empty();
             jQuery('#cg_gallery_resize').val(1);
             cgThumbLogic();
@@ -376,7 +375,7 @@ cgJsClass.slider.slide.objects = {
             // Resize fängt an
             //var cg_gallery_resize = 1;
             jQuery('#cg_gallery_resize').val(1);
-         //   alert('tt');
+            //   alert('tt');
 
             cgHeightLogic();
 

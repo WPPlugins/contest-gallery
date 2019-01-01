@@ -22,6 +22,109 @@ $tablename_form_output = $wpdb->prefix . "contest_gal1ery_f_output";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 
 
+// Insert one of main fields if missing
+
+
+$mainUserNameCheck = $wpdb->get_row( "SELECT id FROM $tablename_create_user_form WHERE GalleryID='$GalleryID' and Field_Type = 'main-user-name'");
+$mainMailCheck = $wpdb->get_row( "SELECT id FROM $tablename_create_user_form WHERE GalleryID='$GalleryID' and Field_Type = 'main-mail'");
+$mainPasswordCheck = $wpdb->get_row( "SELECT id FROM $tablename_create_user_form WHERE GalleryID='$GalleryID' and Field_Type = 'password'");
+$passwordConfirmCheck= $wpdb->get_row( "SELECT id FROM $tablename_create_user_form WHERE GalleryID='$GalleryID' and Field_Type = 'password-confirm'");
+
+
+
+if(empty($mainUserNameCheck)){
+
+    $titleToInsert =sanitize_text_field(htmlentities('Username', ENT_QUOTES, 'UTF-8'));
+
+    $wpdb->query( $wpdb->prepare(
+        "
+							INSERT INTO $tablename_create_user_form
+							( id, GalleryID, Field_Type, Field_Order,
+							Field_Name,Field_Content,Min_Char,Max_Char,
+							Required,Active)
+							VALUES ( %s,%d,%s,%d,
+							%s,%s,%d,%d,
+							%d,%d)
+						",
+        '',$GalleryID,'main-user-name',1,
+        $titleToInsert,'',6,100,
+        1,1
+    ) );
+
+}
+
+if(empty($mainMailCheck)){
+
+    $titleToInsert =sanitize_text_field(htmlentities('E-mail', ENT_QUOTES, 'UTF-8'));
+
+    $wpdb->query( $wpdb->prepare(
+        "
+							INSERT INTO $tablename_create_user_form
+							( id, GalleryID, Field_Type, Field_Order,
+							Field_Name,Field_Content,Min_Char,Max_Char,
+							Required,Active)
+							VALUES ( %s,%d,%s,%d,
+							%s,%s,%d,%d,
+							%d,%d)
+						",
+        '',$GalleryID,'main-mail',2,
+        $titleToInsert,'',0,0,
+        1,1
+    ) );
+
+
+}
+
+if(empty($mainPasswordCheck)){
+
+    $titleToInsert =sanitize_text_field(htmlentities('Password', ENT_QUOTES, 'UTF-8'));
+
+    $wpdb->query( $wpdb->prepare(
+        "
+							INSERT INTO $tablename_create_user_form
+							( id, GalleryID, Field_Type, Field_Order,
+							Field_Name,Field_Content,Min_Char,Max_Char,
+							Required,Active)
+							VALUES ( %s,%d,%s,%d,
+							%s,%s,%d,%d,
+							%d,%d)
+						",
+        '',$GalleryID,'password',3,
+        $titleToInsert,'',6,100,
+        1,1
+    ) );
+
+
+}
+if(empty($passwordConfirmCheck)){
+
+    $titleToInsert =sanitize_text_field(htmlentities('Password confirm', ENT_QUOTES, 'UTF-8'));
+
+    $wpdb->query( $wpdb->prepare(
+        "
+							INSERT INTO $tablename_create_user_form
+							( id, GalleryID, Field_Type, Field_Order,
+							Field_Name,Field_Content,Min_Char,Max_Char,
+							Required,Active)
+							VALUES ( %s,%d,%s,%d,
+							%s,%s,%d,%d,
+							%d,%d)
+						",
+        '',$GalleryID,'password-confirm',4,
+        $titleToInsert,'',6,100,
+        1,1
+    ) );
+}
+
+
+
+
+
+
+
+
+// Insert one of main fields if missing --- ENDE
+
 $GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameoptions WHERE id = '$GalleryID'");
 
 
@@ -105,6 +208,7 @@ $get_Necessary = @$_POST['Necessary'];
 // Dient zur Orientierung zum Abarbeiten
 $i=1;
 
+    $fieldOrder = 0;
 
 foreach($get_Field_Type as $key => $value){
 
@@ -113,6 +217,14 @@ foreach($get_Field_Type as $key => $value){
 		if(@$_POST['deleteFieldnumber']==true && @$_POST['deleteFieldnumber']==@$get_Field_Id[$i]){continue;}
 		
 		if($value=="user-check-agreement-field"){
+
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
 			
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
 					$get_Field_Content[$i]=sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
@@ -121,10 +233,10 @@ foreach($get_Field_Type as $key => $value){
 						$wpdb->update(
 						"$tablename_create_user_form",
 						array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-						'Field_Content' => @$get_Field_Content[$i],'Min_Char' => @$get_Min_Char[$i],'Max_Char' => @$get_Max_Char[$i]),
+						'Field_Content' => @$get_Field_Content[$i],'Min_Char' => @$get_Min_Char[$i],'Max_Char' => @$get_Max_Char[$i], 'Active' => $Active),
 						array('id' => $get_Field_Id[$i]),
 						array('%d','%s',
-						'%s','%s','%s'),
+						'%s','%s','%s','%d'),
 						array('%d')
 						);					
 					}
@@ -134,14 +246,14 @@ foreach($get_Field_Type as $key => $value){
 							INSERT INTO $tablename_create_user_form
 							( id, GalleryID, Field_Type, Field_Order,
 							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
+							Required,Active)
 							VALUES ( %s,%d,%s,%d,
 							%s,%s,%d,%d,
-							%d)
+							%d,%d)
 						",
 							'',$GalleryID,'user-check-agreement-field',$i,
 							$get_Field_Name[$i],$get_Field_Content[$i],'','',
-							1
+							1,$Active
 						) );						
 					}			
 
@@ -149,6 +261,14 @@ foreach($get_Field_Type as $key => $value){
 
 
 		if($value=="user-robot-field"){
+
+                    $fieldOrder++;
+                    if(!empty($_POST['hide'][$fieldOrder])){
+                        $Active = 0;
+                    }
+                    else{
+                        $Active = 1;
+                    }
 
 
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
@@ -159,10 +279,10 @@ foreach($get_Field_Type as $key => $value){
 						$wpdb->update(
                             "$tablename_create_user_form",
                             array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-                            'Field_Content' => '','Min_Char' => '','Max_Char' => ''),
+                            'Field_Content' => '','Min_Char' => '','Max_Char' => '', 'Active' => $Active),
                             array('id' => $get_Field_Id[$i]),
                             array('%d','%s',
-                            '%s','%s','%s'),
+                            '%s','%s','%s','%d'),
                             array('%d')
 						);
 					}
@@ -173,20 +293,28 @@ foreach($get_Field_Type as $key => $value){
 							INSERT INTO $tablename_create_user_form
 							( id, GalleryID, Field_Type, Field_Order,
 							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
+							Required,Active)
 							VALUES ( %s,%d,%s,%d,
 							%s,%s,%d,%d,
-							%d)
+							%d,%d)
 						",
 							'',$GalleryID,'user-robot-field',$i,
 							$get_Field_Name[$i],'','','',
-							1
+							1,$Active
 						) );
 					}
 
 		}
 	
 			if($value=="user-comment-field"){
+
+                $fieldOrder++;
+                if(!empty($_POST['hide'][$fieldOrder])){
+                    $Active = 0;
+                }
+                else{
+                    $Active = 1;
+                }
 				
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
 					$get_Field_Content[$i]=sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
@@ -198,10 +326,10 @@ foreach($get_Field_Type as $key => $value){
 						$wpdb->update(
 						"$tablename_create_user_form",
 						array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-						'Field_Content' => $get_Field_Content[$i],'Min_Char' => $get_Min_Char[$i],'Max_Char' => $get_Max_Char[$i], 'Required' => $update_Necessary),
+						'Field_Content' => $get_Field_Content[$i],'Min_Char' => $get_Min_Char[$i],'Max_Char' => $get_Max_Char[$i], 'Required' => $update_Necessary, 'Active' => $Active),
 						array('id' => $get_Field_Id[$i]),
 						array('%d','%s',
-						'%s','%s','%s','%d'),
+						'%s','%s','%s','%d','%d'),
 						array('%d')
 						);							
 					}
@@ -211,20 +339,28 @@ foreach($get_Field_Type as $key => $value){
 							INSERT INTO $tablename_create_user_form
 							( id, GalleryID, Field_Type, Field_Order,
 							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
+							Required,Active)
 							VALUES ( %s,%d,%s,%d,
 							%s,%s,%d,%d,
-							%d)
+							%d,%d)
 						",
 							'',$GalleryID,'user-comment-field',$i,
 							$get_Field_Name[$i],$get_Field_Content[$i],$get_Min_Char[$i],$get_Max_Char[$i],
-							$update_Necessary
+							$update_Necessary,$Active
 						) );						
 					}
 		
 		}
 	
 		if($value=="user-text-field"){
+
+            $fieldOrder++;
+            if(!empty($_POST['hide'][$fieldOrder])){
+                $Active = 0;
+            }
+            else{
+                $Active = 1;
+            }
 
             if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
 				else{@$update_Necessary=0;}
@@ -236,10 +372,10 @@ foreach($get_Field_Type as $key => $value){
 						$wpdb->update(
 						"$tablename_create_user_form",
 						array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-						'Field_Content' => $get_Field_Content[$i],'Min_Char' => $get_Min_Char[$i],'Max_Char' => $get_Max_Char[$i], 'Required' => $update_Necessary),
+						'Field_Content' => $get_Field_Content[$i],'Min_Char' => $get_Min_Char[$i],'Max_Char' => $get_Max_Char[$i], 'Required' => $update_Necessary, 'Active' => $Active),
 						array('id' => @$get_Field_Id[$i]),
 						array('%d','%s',
-						'%s','%s','%s','%d'),
+						'%s','%s','%s','%d','%d'),
 						array('%d')
 						);							
 					}
@@ -250,14 +386,14 @@ foreach($get_Field_Type as $key => $value){
 							INSERT INTO $tablename_create_user_form
 							( id, GalleryID, Field_Type, Field_Order,
 							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
+							Required,Active)
 							VALUES ( %s,%d,%s,%d,
 							%s,%s,%d,%d,
-							%d)
+							%d,%d)
 						",
 							'',$GalleryID,'user-text-field',$i,
 							$get_Field_Name[$i],$get_Field_Content[$i],$get_Min_Char[$i],$get_Max_Char[$i],
-							$update_Necessary
+							$update_Necessary,$Active
 						) );
 						
 					}
@@ -269,6 +405,14 @@ foreach($get_Field_Type as $key => $value){
 
 	if($value=="user-select-field"){
 
+        $fieldOrder++;
+        if(!empty($_POST['hide'][$fieldOrder])){
+            $Active = 0;
+        }
+        else{
+            $Active = 1;
+        }
+
 				if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
 				else{@$update_Necessary=0;}
 
@@ -279,10 +423,10 @@ foreach($get_Field_Type as $key => $value){
 						$wpdb->update(
 						"$tablename_create_user_form",
 						array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-						'Field_Content' => $get_Field_Content[$i],'Min_Char' => '','Max_Char' => '', 'Required' => $update_Necessary),
+						'Field_Content' => $get_Field_Content[$i],'Min_Char' => '','Max_Char' => '', 'Required' => $update_Necessary, 'Active' => $Active),
 						array('id' => @$get_Field_Id[$i]),
 						array('%d','%s',
-						'%s','%s','%s','%d'),
+						'%s','%s','%s','%d','%d'),
 						array('%d')
 						);
 					}
@@ -292,14 +436,14 @@ foreach($get_Field_Type as $key => $value){
 							INSERT INTO $tablename_create_user_form
 							( id, GalleryID, Field_Type, Field_Order,
 							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
+							Required,Active)
 							VALUES ( %s,%d,%s,%d,
 							%s,%s,%d,%d,
-							%d)
+							%d,%d)
 						",
 							'',$GalleryID,'user-select-field',$i,
 							$get_Field_Name[$i],$get_Field_Content[$i],$get_Min_Char[$i],$get_Max_Char[$i],
-							$update_Necessary
+							$update_Necessary,$Active
 						) );
 
 					}
@@ -395,6 +539,14 @@ foreach($get_Field_Type as $key => $value){
 
 	if($value=="user-html-field"){
 
+        $fieldOrder++;
+        if(!empty($_POST['hide'][$fieldOrder])){
+            $Active = 0;
+        }
+        else{
+            $Active = 1;
+        }
+
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
 					$get_Field_Content[$i]=sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
 
@@ -403,10 +555,10 @@ foreach($get_Field_Type as $key => $value){
 						$wpdb->update(
 						"$tablename_create_user_form",
 						array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-						'Field_Content' => $get_Field_Content[$i],'Min_Char' => '','Max_Char' => '', 'Required' => ''),
+						'Field_Content' => $get_Field_Content[$i],'Min_Char' => '','Max_Char' => '', 'Required' => '', 'Active' => $Active),
 						array('id' => $get_Field_Id[$i]),
 						array('%d','%s',
-						'%s','%s','%s','%d'),
+						'%s','%s','%s','%d','%d'),
 						array('%d')
 						);
 						
@@ -417,14 +569,14 @@ foreach($get_Field_Type as $key => $value){
 							INSERT INTO $tablename_create_user_form
 							( id, GalleryID, Field_Type, Field_Order,
 							Field_Name,Field_Content,Min_Char,Max_Char,
-							Required)
+							Required,Active)
 							VALUES ( %s,%d,%s,%d,
 							%s,%s,%d,%d,
-							%d)
+							%d,%d)
 						",
 							'',$GalleryID,'user-html-field',$i,
 							$get_Field_Name[$i],$get_Field_Content[$i],'','',
-							''
+							'',$Active
 						) );						
 					}
 					

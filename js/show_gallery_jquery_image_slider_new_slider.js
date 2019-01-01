@@ -142,6 +142,7 @@ jQuery(document).ready(function($){
 
     // WICHTIG!!!! Ganz wichtig, damit später über allen elmenten überragt.
     $('#cg_slider_main_div').appendTo('body');
+    $('.cg-carrousel-img img').removeAttr('style');
 
     //console.log(cgJsClass.slider.slide.objects.allIds);
     //------------------------------------------------------------------------------//

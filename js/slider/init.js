@@ -201,7 +201,6 @@ jQuery(document).ready(function($){ //   return false;
     });
 
     $( window ).resize(function(e) {
-
         if(cgJsClass.slider.slide.objects.images.length>1){
 
             // console.log('RESIZE HERE!!!');

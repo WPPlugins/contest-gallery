@@ -520,7 +520,11 @@ if(@$_POST['changeSize']==true){
     @$VotesPerUser = (@$_POST['VotesPerUser']) ? @$_POST['VotesPerUser'] : @$VotesPerUser;
 
 
-    @$FbLikeGoToGalleryLink = (@$_POST['FbLikeGoToGalleryLink']) ? @$_POST['FbLikeGoToGalleryLink'] : @$FbLikeGoToGalleryLink;
+    if(!empty($_POST['FbLike'])){
+        @$FbLikeGoToGalleryLink = (empty($_POST['FbLikeGoToGalleryLink'])) ? '': $_POST['FbLikeGoToGalleryLink'];
+    }else{
+        @$FbLikeGoToGalleryLink = @$FbLikeGoToGalleryLink;
+    }
 
     $wp_upload_dir = wp_upload_dir();
 

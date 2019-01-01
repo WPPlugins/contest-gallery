@@ -398,11 +398,18 @@ foreach($picsSQL as $value){
 
         }
 
+        if($InfiniteScroll==1){
+            $cg_hide_load = '';
+        }
+        else{
+            $cg_hide_load = '';
+        }
+
 
 
     // cg_hide Klasse ist die Div Box zum Hovern
     echo <<<HEREDOC
-    <div style='float:left;display:none;' data-cat='$categoryClass' data-cg-id='$realId' data-cat-id='$imageCategory' class='cg_show $categoryClass $cg_hide $cg_visible' id='cg_show$realId'>
+    <div style='float:left;display:none;' data-cat='$categoryClass' data-cg-id='$realId' data-cat-id='$imageCategory' class='cg_show $categoryClass $cg_hide $cg_visible $cg_hide_load' id='cg_show$realId'>
 
         <input type="hidden" class="realId" value="$realId">
         <input type="hidden" id="cg_img_order$realId" value="$r">
@@ -533,7 +540,7 @@ HEREDOC;
 
         if($AllowGalleryScript==1){
         //	print_r($selectFormInput);
-        if ($selectFormInput == true) {
+        if (!empty($selectFormInput)){
 
         echo "<div class='cg_user_input' style='display:none !important;margin:0px;padding:0px;'>";
             //$countFormFields = 0;

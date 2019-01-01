@@ -96,7 +96,7 @@ else{
 
     else{
 
-        $getUploadForm = $wpdb->get_results("SELECT * FROM $tablenameFormInput WHERE GalleryID='$galeryID' ORDER BY Field_Order ASC");
+        $getUploadForm = $wpdb->get_results("SELECT * FROM $tablenameFormInput WHERE GalleryID='$galeryID'  && Active='1' ORDER BY Field_Order ASC");
 
         $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID='$galeryID'");
 

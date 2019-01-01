@@ -52,7 +52,7 @@ if((strpos(floatval($p_cgal1ery_reg_code)/44,".") == false
         && floatval($p_cgal1ery_reg_code)>=3281329700)
     or in_array($p_c1_k_g_r_8, $arrayNew)
 ){
-    echo "<h4 style='margin-left:345px;'>Like this plugin? <a href='https://wordpress.org/support/plugin/contest-gallery/reviews/' target='_blank'>Rate it if you enjoy it...</a></h4>";
+   // echo "<h4 style='margin-left:345px;'>Like this plugin? <a href='https://wordpress.org/support/plugin/contest-gallery/reviews/' target='_blank'>Rate it if you enjoy it...</a></h4>";
 }
 	
 	echo "<tr><td align='center'><div style='text-align:center;width:180px;' ><br/><strong>$GalleryName</strong><br/>Shortcodes<br/><br/></div></td>";

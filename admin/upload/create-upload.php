@@ -40,6 +40,9 @@ HEREDOC;*/
 
 
 
+
+
+
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
 function cg_cg_set_default_editor() {
@@ -236,7 +239,7 @@ if ($selectFormInput) {
 
 					echo "<input type='file' id='bh' disabled /><br/>";
 					echo "<br>Required <input type='checkbox' checked disabled /><br/>"; // Bildupload ist so oder so immer notwendig
-
+                        echo "<span class='cg-active' style='visibility: hidden;height:0;'>Hide <input type='checkbox' name='hide[]' ></span>";
 					echo "</div>";
 					echo "</div>";
 
@@ -259,6 +262,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+		if($value->Active==0){
+		    $hideChecked = "checked='checked'";
+        }
+        else{
+            $hideChecked = "";
+        }
 
 		// Anfang des Formularteils
 		echo "<div id='$cbCount'  class='formField checkAgreementField'><input type='hidden' name='upload[]' value='cb'>";
@@ -303,7 +312,9 @@ if ($selectFormInput) {
 
 					//$checked = ($value=='on') ? "checked" : "";
 
-					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' checked disabled /><br/>";
+					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' checked disabled />";
+                    echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+                    "<br/>";
 					if ($value!='on') {echo "<input type='hidden' class='necessary-hidden'  name='upload[]' value='off' />";}
 					echo "</div>";
 					echo "</div>";
@@ -315,6 +326,7 @@ if ($selectFormInput) {
 					}
 
 			}
+
 
 		}
 
@@ -335,6 +347,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 
 		// Anfang des Formularteils
 		echo "<div id='$nfCount'  class='formField inputField'><input type='hidden' name='upload[]' value='nf'>";
@@ -418,7 +436,9 @@ if ($selectFormInput) {
 
 					$checked = ($value=='on') ? "checked" : "";
 
-					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked ><br/>";
+					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked >";
+                    echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+                    "<br/>";
 					if ($value!='on') {echo "<input type='hidden' class='necessary-hidden'  name='upload[]' value='off' >";}
 					echo "</div>";
 					echo "</div>";
@@ -448,6 +468,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 
 		// Anfang des Formularteils
 		echo "<div id='$urlCount'  class='formField inputField'><input type='hidden' name='upload[]' value='url'>";
@@ -523,7 +549,9 @@ if ($selectFormInput) {
 
 					$checked = ($value=='on') ? "checked" : "";
 
-					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked ><br/>";
+					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked >";
+                    echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+                    "<br/>";
 					if ($value!='on') {echo "<input type='hidden' class='necessary-hidden'  name='upload[]' value='off' >";}
 					echo "</div>";
 					echo "</div>";
@@ -551,6 +579,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 
 		// Anfang des Formularteils
 		echo "<div id='$efCount'  class='formField emailField'><input type='hidden' name='upload[]' value='ef'>";
@@ -625,7 +659,9 @@ if ($selectFormInput) {
 
 					$checked = ($value=='on') ? "checked" : "";
 
-					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked ><br/>";
+					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked >";
+                    echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+                    "<br/>";
 					if ($value!='on') {echo "<input type='hidden' class='necessary-hidden'  name='upload[]' value='off' >";}
 					echo "</div>";
 					echo "</div>";
@@ -656,6 +692,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 
 		// Anfang des Formularteils
 		echo "<div id='$kfCount'  class='formField textareaField'><input type='hidden' name='upload[]' value='kf'>";
@@ -736,7 +778,9 @@ if ($selectFormInput) {
 
 					$checked = ($value=='on') ? "checked" : "";
 
-					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked ><br/>";
+					echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked >";
+                    echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+                    "<br/>";
 					if ($value!='on') {echo "<input type='hidden' class='necessary-hidden'  name='upload[]' value='off' >";}
 					echo "</div>";
 					echo "</div>";
@@ -766,6 +810,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 
 		// Anfang des Formularteils
 		echo "<div id='$htCount'  class='formField cg_ht_field htmlField'>";
@@ -811,8 +861,11 @@ if ($selectFormInput) {
 
 			}
 
+
 		echo "</div>";
-		echo "</div>";
+            echo "<span class='cg-active cg_add_css_upload_form_html_field'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+
+            echo "</div>";
 
             $htCount++;
             $htHiddenCount++;
@@ -834,6 +887,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 
 		// Anfang des Formularteils
 		echo "<div id='$caRoCount'  class='formField captchaRoField'>";
@@ -860,9 +919,13 @@ if ($selectFormInput) {
                             echo "<input type='checkbox' disabled> <input type='text' name='upload[]' value='$value' size='30' maxlength='1000'/>$deleteField";// Titel und Delete M�glichkeit die oben bestimmt wurde
                 }
 
-					echo "<br/><br/>Required <input type='checkbox' class='necessary-check' disabled checked ><br>";
+					echo "<br/><br/>Required <input type='checkbox' class='necessary-check' disabled checked >";
+                echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+                "<br/>";
 
     		}
+
+
 
 		echo "</div>";
 		echo "</div>";
@@ -889,6 +952,12 @@ if ($selectFormInput) {
 		$fieldOrderKey = "$fieldOrder";
 		$id = $value->id; // Unique ID des Form Feldes
 		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 
 		// Anfang des Formularteils
 		echo "<div id='$seCount'  class='formField cg_se_field selectField'>";
@@ -956,7 +1025,9 @@ if ($selectFormInput) {
 
                         $checked = ($value=='on') ? "checked" : "";
 
-                        echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked ><br/>";
+                        echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked >";
+                         echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+                         "<br/>";
                         if ($value!='on') {echo "<input type='hidden' class='necessary-hidden'  name='upload[]' value='off' >";}
 
 
@@ -984,6 +1055,12 @@ if ($selectFormInput) {
             $fieldOrderKey = "$fieldOrder";
             $id = $value->id; // Unique ID des Form Feldes
             $idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
 
             $categories = $wpdb->get_results("SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order ASC");
 
@@ -1074,7 +1151,9 @@ if ($selectFormInput) {
 
                     $checked = ($value=='on') ? "checked" : "";
 
-                    echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked ><br/>";
+                    echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[]' $checked >";
+                    echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+                    "<br/>";
                     if ($value!='on') {echo "<input type='hidden' class='necessary-hidden'  name='upload[]' value='off' >";}
 
 

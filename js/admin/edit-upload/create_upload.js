@@ -5,6 +5,8 @@ cgJsClass.editUpload = {};
 
 jQuery(document).ready(function($){
 
+    cgCheckHideField();
+
 	//$('.wp-editor-wrap').removeClass('tmce-active');
 //	$('.wp-editor-wrap').addClass('html-active');
 //	$('.switch-html').click();
@@ -80,6 +82,8 @@ var v = 0;
 		   });  
 		   
 		   v = 0;
+
+    cgCheckHideField();
 		   
 		   }
   
@@ -222,6 +226,43 @@ else{
 
 
   // Show info in gallery -- ENDE
+	
+	
+function cgCheckHideField() {
+
+	if($('.cg-active input[type="checkbox"]').length>=1){
+        $('.cg-active input[type="checkbox"]').each(function (index) {
+
+            var order = index+1;
+            $(this).attr('name','hide['+order+']');
+
+        });
+
+	}
+
+
+
+}
+    $(".cg-active input[type=\"checkbox\"]").each(function(){
+        if($(this).prop('checked')==true){
+            $(this).closest('.formField').addClass('cg_disable');
+        }
+        else{
+            $(this).closest('.formField').removeClass('cg_disable');
+        }
+    });
+
+
+$(document).on('click',".cg-active input[type=\"checkbox\"] ",function(){
+	if($(this).prop('checked')==true){
+        $(this).closest('.formField').addClass('cg_disable');
+	}
+	else{
+        $(this).closest('.formField').removeClass('cg_disable');
+    }
+});
+
+	
   
   
 $(document).on('click', '.cg_delete_form_field', function(e){
@@ -238,7 +279,16 @@ $(document).on('click', '.cg_delete_form_field', function(e){
         categoryField = true;
 	}
 
-    if (confirm("Delete field? All Contest Gallery user information connected to this field will be deleted.")) {
+    if($(this).closest('.htmlField').length>=1 || $(this).closest('.captchaRoField').length>=1 || $(this).closest('.checkAgreementField').length>=1){
+		var infoDeleteText = "";
+    }
+    else{
+    	var infoDeleteText = "All Contest Gallery user information connected to this field will be deleted.";
+	}
+
+
+
+    if (confirm("Delete field? "+infoDeleteText+"")) {
        // alert("Clicked Ok");
 		//confirmForm();
 		fDeleteFieldAndData(del,del1,categoryField);
@@ -296,6 +346,9 @@ else{
 }
 
 	if(document.readyState === "complete"){
+
+        cgCheckHideField();
+
 	// alert('READY!');
 	//$('#submitForm').click();
 	//alert("This option is not available in the Lite Version.");
@@ -340,6 +393,9 @@ $(document).on('click', '.necessary-check', function(e){
 
 });
 
+
+
+
 //}	
 
 // Ob das Feld notwendig ist oder nicht soll als on oder als off mit gesendet werden --- ENDE
@@ -362,6 +418,7 @@ $(document).on('click', '.necessary-check', function(e){
 // 3 = Feldname
 // 4 = Feldinhalt
 // 5 = Felderfordernis
+
 
   $(document).on('click',"#cg_create_upload_add_field",function(){
   
@@ -396,8 +453,10 @@ $(document).on('click', '.necessary-check', function(e){
 	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ cbCount +"' ><br>"+
 	"<input type='checkbox' disabled >"+
 	"<input type='text' name='upload[]' placeholder='HTML tags allowed'  maxlength='1000' style='width:832px;'>"+
-	"<br>Required <input type='checkbox' class='necessary-check' name='upload[]' disabled checked >"+
-	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/></div></div>");
+	"<br><br>Required <input type='checkbox' class='necessary-check' name='upload[]' disabled checked >"+
+	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' >" +
+		"<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+		"<br/></div></div>");
 
        // location.href = "#"+cbCount+"";
         location.href = "#dauswahl";
@@ -461,7 +520,9 @@ $(document).on('click', '.necessary-check', function(e){
 	"Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[]' value='3' size='7' maxlength='4' value=' '><br/>"+
 	"Max. number of characters: <input type='text' class='Max_Char' name='upload[]' value='100' size='7' maxlength='4' value=' '><br/>"+
 	"<br>Required <input type='checkbox' class='necessary-check' name='upload[]' >"+
-	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/></div></div></div>");
+	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' >" +
+		"<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+		"<br/></div></div></div>");
 
         //location.href = "#"+nfCount+"";
         location.href = "#dauswahl";
@@ -531,7 +592,9 @@ $(document).on('click', '.necessary-check', function(e){
 	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ urlCount +"'><br/>"+
 	"<input type='text' name='upload[]' placeholder='www.example.com'  maxlength='1000' value='' style='width:855px;'><br/>"+
 	"<br>Required <input type='checkbox' class='necessary-check' name='upload[]' >"+
-	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/></div></div>");
+	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' >" +
+		"<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>"+
+		"<br/></div></div>");
 
    //     location.href = "#"+urlCount+"";
         location.href = "#dauswahl";
@@ -599,7 +662,9 @@ $(document).on('click', '.necessary-check', function(e){
 	"Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[]' value='3' size='7' maxlength='4' value=' '><br/>"+
 	"Max. number of characters: <input type='text' class='Max_Char' name='upload[]' value='1000' size='7' maxlength='4' value=' '><br/>"+
 	"<br>Required <input type='checkbox' class='necessary-check' name='upload[]' >"+
-	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/></div></div>");
+	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' >" +
+        "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>"+
+		"<br/></div></div>");
 
 		//location.href = "#"+kfCount+"";
         location.href = "#dauswahl";
@@ -653,7 +718,9 @@ $(document).on('click', '.necessary-check', function(e){
 	"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+ seCount +"'><br/>"+
 	"<textarea name='upload[]' maxlength='10000' rows='10' value='' style='width:857px;' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6' ></textarea><br/>"+
 	"<br>Required <input type='checkbox' class='necessary-check' name='upload[]' >"+
-	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' ><br/></div></div>");
+	"<input type='hidden' name='upload[]' class='necessary-hidden' value='off' >" +
+        "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>"+
+		"<br/></div></div>");
 
       //  location.href = "#"+seCount+"";
         location.href = "#dauswahl";
@@ -705,7 +772,9 @@ $(document).on('click', '.necessary-check', function(e){
               "<br/><div class='cg_categories_arena'></div>"+
               "<br>Required <input type='checkbox' class='necessary-check' name='upload[]' >"+
               "<input type='hidden' name='upload[]' class='necessary-hidden' value='off' >" +
-			  "<input type='hidden' name='createNewCategories' value='true'><br/></div></div>");
+			  "<input type='hidden' name='createNewCategories' value='true'>" +
+              "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>"+
+			  "<br/></div></div>");
 
              // location.href = "#"+secCount+"";
               location.href = "#dauswahl";
@@ -761,7 +830,9 @@ $(document).on('click', '.necessary-check', function(e){
                 "<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='" + efCount + "'><br/>" +
                 "<input type='text' name='upload[]' value='' maxlength='100' placeholder='Placeholder'  style='width:855px;'><br/>" +
                 "<br>Required <input type='checkbox' class='necessary-check' name='upload[]' >" +
-                "<input type='hidden' name='upload[]' class='necessary-hidden' ><br/></div></div>");
+                "<input type='hidden' name='upload[]' class='necessary-hidden' >" +
+                "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>"+
+				"<br/></div></div>");
 
            // location.href = "#" + efCount + "";
             location.href = "#dauswahl";
@@ -801,13 +872,13 @@ $(document).on('click', '.necessary-check', function(e){
 		"<input type='text' name='upload[]' value='Title' maxlength='100' size='30'>"+
 		"<input type='hidden' name='actualID[]' value='placeholder' >"+// Platzhalter statt aktueller Feld ID
 		"<input class='cg_delete_form_field_new deleteHTMLfield' type='button' value='-' style='width:20px;' alt='"+htCount +"'> &nbsp; (HTML Field - Title is invisible)<br/><hr>"+
-
 		"</div></div>");
 
         $(".htmlEditorTemplateDiv").first().appendTo("#"+ htCount +"");
         $(".htmlEditorTemplateDiv").last().css('display','block');
-		$("#"+ htCount +"").append("<br>");
-
+	//	$("#"+ htCount +"").append("<br>");
+        $("#"+ htCount +"").append("<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>");
+        $("#"+ htCount +" .cg-active").first().addClass('cg_add_css_upload_form_html_field');
      //   location.href = "#"+htCount+"";
 
         location.href = "#dauswahl";
@@ -861,6 +932,7 @@ $(document).on('click', '.necessary-check', function(e){
 		"<input type='hidden' name='actualID[]' value='placeholder' >"+// Platzhalter statt aktueller Feld ID
 		"<input class='cg_delete_form_field_new' type='button' value='-' style='width:20px;' alt='"+caRoCount +"'>"+
 		"<br/><br>Required <input type='checkbox' class='necessary-check' disabled checked >"+
+            "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>"+
 		"<br/></div></div>");
 
        // location.href = "#"+caRoCount+"";
@@ -880,6 +952,10 @@ $(document).on('click', '.necessary-check', function(e){
 
 
  }
+
+      cgCheckHideField();
+
+
  });
  
  

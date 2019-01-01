@@ -6,7 +6,7 @@ if(!defined('ABSPATH')){exit;}
 
 
 
-if(@$_GET['picture_id']==true AND $AllowGalleryScript != 1){
+if(!empty($_GET['picture_id']) AND $AllowGalleryScript != 1){
 
 
 	include('show-image.php');
@@ -18,7 +18,7 @@ if(@$_GET['picture_id']==true AND $AllowGalleryScript != 1){
 //------------------------------------------------------------
 
 
-if((@$_GET['picture_id']==false AND @$_GET['comment']==false) or $AllowGalleryScript == 1){
+if((empty($_GET['picture_id']) AND empty($_GET['comment'])) or $AllowGalleryScript == 1){
 	
 	include('show-gallery-jquery.php');
 

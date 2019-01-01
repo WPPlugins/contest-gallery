@@ -138,10 +138,10 @@ echo "<div id='cg_wp_upload_div'></div>";
 	echo "</td>";	
 	
 	echo "<td align='center'><div>";
-	
 
-	
-	
+
+
+
 if(@$_POST['contest_gal1ery_post_create_data_csv']  or (@$_POST['chooseAction1'] == 4 and (@$_POST['informId']==true or @$_POST['resetInformId']==true))){
 	//echo "works";
 
@@ -211,7 +211,7 @@ $getFormFieldNames = 0;
 	
 	
 	if($n==0){
-		
+
 			foreach($selectContentFieldArray as $key => $formvalue){
 		
 			//	echo "<br>$i<br>";
@@ -265,7 +265,18 @@ $getFormFieldNames = 0;
 				$n=0;
 				}
 
-										
+
+				if(@$formvalue=='select-f'){$fieldtype="se"; $n=1; continue;}
+				if(@$fieldtype=="se" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+				if(@$fieldtype=="se" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+				if (@$fieldtype=='se' AND $n==3) {
+
+				$csvData[$i][$r]="$formvalue";
+				$r++;
+				$n=0;
+				}
+
+
 			}
 		
 		}

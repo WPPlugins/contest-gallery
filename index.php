@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Create a professional photo contest.
-Version: 9.2.1
+Version: 9.3.9
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -14,12 +14,12 @@ Domain Path: /languages
 ini_set('display_errors', 'On');
 ini_set('error_reporting', E_ALL);
 error_reporting(E_STRICT);
-define('WP_DEBUG',true);
-*/
+define('WP_DEBUG',true);*/
+
 
 if(!defined('ABSPATH')){exit;}
 
-if($_POST['contest_gal1ery_post_create_data_csv'] && $_GET['edit_gallery'] && $_GET['option_id'] && $_GET['page']=='contest-gallery/index.php'){
+if(!empty($_POST['contest_gal1ery_post_create_data_csv']) && !empty($_GET['edit_gallery']) && !empty($_GET['option_id']) && $_GET['page']=='contest-gallery/index.php'){
 
     if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && $_GET['page']=='contest-gallery/index.php'){
         include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
@@ -39,7 +39,7 @@ if($_POST['contest_gal1ery_post_create_data_csv'] && $_GET['edit_gallery'] && $_
 
 }
 
-if($_POST['cg_create_user_data_csv'] && $_GET['users_management'] && $_GET['option_id'] && $_GET['page']=='contest-gallery/index.php'){
+if(!empty($_POST['cg_create_user_data_csv']) && !empty($_GET['users_management']) && !empty($_GET['option_id']) && $_GET['page']=='contest-gallery/index.php'){
     if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && $_GET['page']=='contest-gallery/index.php'){
 
         include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
@@ -91,59 +91,59 @@ function contest_gal1ery_frontend_gallery($atts){
 
 	// PLUGIN VERSION CHECK HERE --- END
 
-	wp_enqueue_script( 'cg_check_back_button_click', plugins_url( '/js/cg_check_back_button_click.js', __FILE__ ), array('jquery'), '9.2.1');
+	wp_enqueue_script( 'cg_check_back_button_click', plugins_url( '/js/cg_check_back_button_click.js', __FILE__ ), array('jquery'), '9.3.9');
 
-		wp_enqueue_script( 'cg_rate', plugins_url( '/js/cg_rate.js', __FILE__ ), array('jquery'), '9.2.1' );
+		wp_enqueue_script( 'cg_rate', plugins_url( '/js/cg_rate.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 	wp_localize_script( 'cg_rate', 'post_cg_rate_wordpress_ajax_script_function_name', array(
 		'cg_rate_ajax_url' => admin_url( 'admin-ajax.php' )
 	));
 
-		wp_enqueue_script( 'cg_comment', plugins_url( '/js/cg_comment.js', __FILE__ ), array('jquery'), '9.2.1' );
+		wp_enqueue_script( 'cg_comment', plugins_url( '/js/cg_comment.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 	wp_localize_script( 'cg_comment', 'post_cg_comment_wordpress_ajax_script_function_name', array(
 		'cg_comment_ajax_url' => admin_url( 'admin-ajax.php' )
 	));
 
-		wp_enqueue_script( 'cg_set_comment_slider', plugins_url( '/js/cg_set_comment_slider.js', __FILE__ ), array('jquery'), '9.2.1' );
+		wp_enqueue_script( 'cg_set_comment_slider', plugins_url( '/js/cg_set_comment_slider.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 	wp_localize_script( 'cg_set_comment_slider', 'post_cg_set_comment_slider_wordpress_ajax_script_function_name', array(
 		'cg_set_comment_slider_ajax_url' => admin_url( 'admin-ajax.php' )
 	));
 
 
-	wp_enqueue_script( 'cg_show_comments_slider', plugins_url( '/js/cg_show_comments_slider.js', __FILE__ ), array('jquery'), '9.2.1' );
+	wp_enqueue_script( 'cg_show_comments_slider', plugins_url( '/js/cg_show_comments_slider.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 	wp_localize_script( 'cg_show_comments_slider', 'post_cg_show_comments_slider_wordpress_ajax_script_function_name', array(
 		'cg_show_comments_slider_ajax_url' => admin_url( 'admin-ajax.php' )
 	));
 
 
-	wp_enqueue_style( 'cg_frontend_single_image_style', plugins_url('/css/cg_frontend_single_image_style.css', __FILE__), false, '9.2.1' );
-	wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.2.1' );
+	wp_enqueue_style( 'cg_frontend_single_image_style', plugins_url('/css/cg_frontend_single_image_style.css', __FILE__), false, '9.3.9' );
+	wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.3.9' );
 
 
-	wp_enqueue_style( 'cg_frontend_single_image_style', plugins_url('/css/cg_frontend_single_image_style.css', __FILE__), false, '9.2.1' );
+	wp_enqueue_style( 'cg_frontend_single_image_style', plugins_url('/css/cg_frontend_single_image_style.css', __FILE__), false, '9.3.9' );
 
 
-	wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.2.1' );
-    wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.2.1' );
+	wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.3.9' );
+    wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.3.9' );
 
 
-    wp_enqueue_script( 'cg_show_gallery_jquery', plugins_url( '/js/show_gallery_jquery.js', __FILE__ ), array('jquery'), '9.2.1');
-    wp_enqueue_script( 'cg_show_gallery_jquery_new', plugins_url( '/js/gallery/show_gallery_jquery_new.js', __FILE__ ), array('jquery'), '9.2.1');
+    wp_enqueue_script( 'cg_show_gallery_jquery', plugins_url( '/js/show_gallery_jquery.js', __FILE__ ), array('jquery'), '9.3.9');
+    wp_enqueue_script( 'cg_show_gallery_jquery_new', plugins_url( '/js/gallery/show_gallery_jquery_new.js', __FILE__ ), array('jquery'), '9.3.9');
 
 
-    wp_enqueue_style( 'cg_contest_style_slider',  plugins_url('css/style_slider.css', __FILE__), false, '9.2.1' );
-    wp_enqueue_script( 'cg_show_gallery_jquery_image_slider', plugins_url( '/js/show_gallery_jquery_image_slider_new_slider.js', __FILE__ ), array('jquery'), '9.2.1' );
-    wp_enqueue_script( 'show_gallery_jquery_image_slider_control', plugins_url( '/js/show_gallery_jquery_image_slider_control.js', __FILE__ ), array('jquery'), '9.2.1' );
+    wp_enqueue_style( 'cg_contest_style_slider',  plugins_url('css/style_slider.css', __FILE__), false, '9.3.9' );
+    wp_enqueue_script( 'cg_show_gallery_jquery_image_slider', plugins_url( '/js/show_gallery_jquery_image_slider_new_slider.js', __FILE__ ), array('jquery'), '9.3.9' );
+    wp_enqueue_script( 'show_gallery_jquery_image_slider_control', plugins_url( '/js/show_gallery_jquery_image_slider_control.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 
-    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_init', plugins_url( '/js/gallery/init.js', __FILE__ ), array('jquery'), '9.2.1');
-    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_vars', plugins_url( '/js/gallery/vars.js', __FILE__ ), array('jquery'), '9.2.1');
-    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_init', plugins_url( '/js/gallery/categories/init.js', __FILE__ ), array('jquery'), '9.2.1');
-    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_storage', plugins_url( '/js/gallery/categories/storage.js', __FILE__ ), array('jquery'), '9.2.1');
-    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_change', plugins_url( '/js/gallery/categories/change.js', __FILE__ ), array('jquery'), '9.2.1');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_init', plugins_url( '/js/gallery/init.js', __FILE__ ), array('jquery'), '9.3.9');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_vars', plugins_url( '/js/gallery/vars.js', __FILE__ ), array('jquery'), '9.3.9');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_init', plugins_url( '/js/gallery/categories/init.js', __FILE__ ), array('jquery'), '9.3.9');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_storage', plugins_url( '/js/gallery/categories/storage.js', __FILE__ ), array('jquery'), '9.3.9');
+    wp_enqueue_script( 'cg_show_gallery_jquery_gallery_categories_change', plugins_url( '/js/gallery/categories/change.js', __FILE__ ), array('jquery'), '9.3.9');
 
     wp_enqueue_script( 'jquery-ui-dialog' );
 
@@ -151,30 +151,30 @@ function contest_gal1ery_frontend_gallery($atts){
     $AllowGalleryScript = 2;
     if($AllowGalleryScript == 2){
 
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_init', plugins_url( '/js/slider/init.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_vars', plugins_url( '/js/slider/vars.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_open', plugins_url( '/js/slider/open.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_close', plugins_url( '/js/slider/close.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide', plugins_url( '/js/slider/slide.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_click', plugins_url( '/js/slider/click.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_touch', plugins_url( '/js/slider/touch.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_carrousel', plugins_url( '/js/slider/carrousel.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_new', plugins_url( '/js/slider/slide_new.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_values', plugins_url( '/js/slider/slide_values.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_objects', plugins_url( '/js/slider/slide_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_init', plugins_url( '/js/slider/init.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_vars', plugins_url( '/js/slider/vars.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_open', plugins_url( '/js/slider/open.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_close', plugins_url( '/js/slider/close.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide', plugins_url( '/js/slider/slide.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_click', plugins_url( '/js/slider/click.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_touch', plugins_url( '/js/slider/touch.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_carrousel', plugins_url( '/js/slider/carrousel.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_new', plugins_url( '/js/slider/slide_new.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_values', plugins_url( '/js/slider/slide_values.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_slide_objects', plugins_url( '/js/slider/slide_objects.js', __FILE__ ), array('jquery'), '9.3.9' );
 
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_resize', plugins_url( '/js/slider/resize.js', __FILE__ ), array('jquery'), '9.2.1' );
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_fullScreen', plugins_url( '/js/slider/fullScreen.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_resize', plugins_url( '/js/slider/resize.js', __FILE__ ), array('jquery'), '9.3.9' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider_fullScreen', plugins_url( '/js/slider/fullScreen.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 
     }
     else{
-        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider', plugins_url( '/js/show_gallery_jquery_image_slider.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'cg_show_gallery_jquery_image_slider', plugins_url( '/js/show_gallery_jquery_image_slider.js', __FILE__ ), array('jquery'), '9.3.9' );
     }
 
     // Slider development here
 
-    wp_enqueue_script( 'cg_show_image_jquery', plugins_url( '/js/show_image_jquery.js', __FILE__ ), array('jquery'), '9.2.1' );
+    wp_enqueue_script( 'cg_show_image_jquery', plugins_url( '/js/show_image_jquery.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 
 
@@ -203,11 +203,11 @@ function contest_gal1ery_frontend_gallery($atts){
 	// PLUGIN VERSION CHECK HERE --- END
      wp_enqueue_script( 'jquery-ui-dialog' );
 
-        wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.2.1' );
+        wp_enqueue_style( 'cg_contest_style',  plugins_url('css/style.css', __FILE__), false, '9.3.9' );
 
-	wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false , '9.2.1' );
+	wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false , '9.3.9' );
 
-        wp_enqueue_script( 'users_upload', plugins_url( '/js/users_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
+        wp_enqueue_script( 'users_upload', plugins_url( '/js/users_upload.js', __FILE__ ), array('jquery'), '9.3.9' );
 	//wp_enqueue_script( 'show_jquery_language', plugins_url( '/js/show_jquery_language.js', __FILE__ ), array('jquery'), false, true );
 	ob_start();
 	include('frontend/user_upload/users-upload.php');
@@ -708,7 +708,8 @@ HEREDOC;
 			Field_Content VARCHAR(65535),
 			Min_Char VARCHAR(200),
 			Max_Char VARCHAR(200),
-			Required TINYINT
+			Required TINYINT,
+			Active TINYINT DEFAULT 1
 			) DEFAULT CHARACTER SET utf8";
 			require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($sql);
@@ -723,14 +724,14 @@ HEREDOC;
                                 INSERT INTO $tablename_create_user_form
                                 ( id, GalleryID, Field_Type, Field_Order,
                                 Field_Name,Field_Content,Min_Char,Max_Char,
-                                Required)
+                                Required,Active)
                                 VALUES ( %s,%d,%s,%s,
                                 %s,%s,%d,%d,
-                                %d)
+                                %d,%d)
                             ",
                                 '',$value,'main-user-name','1',
                                 'Username','',3,100,
-                                1
+                                1,1
                             ) );
 
                             $wpdb->query( $wpdb->prepare(
@@ -738,14 +739,14 @@ HEREDOC;
                                 INSERT INTO $tablename_create_user_form
                                 ( id, GalleryID, Field_Type, Field_Order,
                                 Field_Name,Field_Content,Min_Char,Max_Char,
-                                Required)
+                                Required,Active)
                                 VALUES ( %s,%d,%s,%s,
                                 %s,%s,%d,%d,
-                                %d)
+                                %d,%d)
                             ",
                                 '',$value,'main-mail','2',
                                 'E-mail','','','',
-                                1
+                                1,1
                             ) );
 
                             $wpdb->query( $wpdb->prepare(
@@ -753,14 +754,14 @@ HEREDOC;
                                 INSERT INTO $tablename_create_user_form
                                 ( id, GalleryID, Field_Type, Field_Order,
                                 Field_Name,Field_Content,Min_Char,Max_Char,
-                                Required)
+                                Required,Active)
                                 VALUES ( %s,%d,%s,%s,
                                 %s,%s,%d,%d,
-                                %d)
+                                %d,%d)
                             ",
                                 '',$value,'password','3',
                                 'Password','',6,100,
-                                1
+                                1,1
                             ) );
 
                             $wpdb->query( $wpdb->prepare(
@@ -768,14 +769,14 @@ HEREDOC;
                                 INSERT INTO $tablename_create_user_form
                                 ( id, GalleryID, Field_Type, Field_Order,
                                 Field_Name,Field_Content,Min_Char,Max_Char,
-                                Required)
+                                Required,Active)
                                 VALUES ( %s,%d,%s,%s,
                                 %s,%s,%d,%d,
-                                %d)
+                                %d,%d)
                             ",
                                 '',$value,'password-confirm','4',
                                 'Confirm Password','',6,100,
-                                1
+                                1,1
                             ) );
 
 
@@ -793,6 +794,8 @@ HEREDOC;
 		}
 
 
+
+
 		if($wpdb->get_var("SHOW TABLES LIKE '$tablename_form_input'") != $tablename_form_input){
 		$sql = "CREATE TABLE $tablename_form_input (
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -801,7 +804,8 @@ HEREDOC;
 		Field_Order INT(3),
 		Field_Content VARCHAR(65535),
 		Show_Slider TINYINT,
-		Use_as_URL TINYINT
+		Use_as_URL TINYINT,
+		Active TINYINT DEFAULT 1
 		) DEFAULT CHARACTER SET utf8";
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($sql);
@@ -975,896 +979,17 @@ $uploads = wp_upload_dir();
 $checkUploads = $uploads['basedir'].'/contest-gallery';
 
 	if(!file_exists($checkUploads)){
-	mkdir($checkUploads,0777,true);
+	mkdir($checkUploads,0755);
 	}
-
-
-// Update Tables if already created
-
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'HideUntilVote'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD HideUntilVote TINYINT NULL");
-}
-
-	$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ActivateUpload'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ActivateUpload TINYINT NULL");
-}
-
-	$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ContestEnd'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ContestEnd TINYINT NULL");
-}
-
-	$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ContestEndTime'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ContestEndTime VARCHAR(100) NULL");
-}
-// (Show always vote, comments and info in gallery view)
-	$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ShowAlways'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ShowAlways TINYINT NULL");
-}
-
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'CheckLogin'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD CheckLogin TINYINT NULL");
-}
-
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'ThumbViewBorderOpacity'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD ThumbViewBorderOpacity VARCHAR(20) NULL DEFAULT 1");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'HeightViewBorderOpacity'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD HeightViewBorderOpacity VARCHAR(20) NULL DEFAULT 1");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'RowViewBorderOpacity'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD RowViewBorderOpacity VARCHAR(20) NULL DEFAULT 1");
-}
-
-// Update ab 01.01.2016
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'CommentsOutGallery'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD CommentsOutGallery TINYINT NULL");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'RatingOutGallery'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD RatingOutGallery TINYINT NULL");
-}
-
-// Textinformationen vom User diese zu entsprechender Feld ID gehören, sollen im Slider gezeigt werden
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_form_input' AND column_name = 'Show_Slider'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_form_input ADD Show_Slider TINYINT NULL");
-}
-
-
-// Update ab 05.02.2016 (Image URL Forwarding wurde eingebaut)
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_form_input' AND column_name = 'Use_as_URL'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_form_input ADD Use_as_URL TINYINT NULL");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ForwardToURL'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ForwardToURL TINYINT NULL DEFAULT 1 ");
-}
-
-
-// 1 ist vom Slider 2 ist out of gallery
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ForwardFrom'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ForwardFrom TINYINT NULL DEFAULT 1");
-}
-
-// 1 ist normal 2 ist _blank
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ForwardType'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ForwardType TINYINT NULL");
-}
-
-
-// Update ab 27.02.2016 (Restrict width und height resolution wurde eingebaut)
-
-
-// JPG
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'MaxResJPGwidth'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD  MaxResJPGwidth INT(20) DEFAULT '800'");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'MaxResJPGheight'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD  MaxResJPGheight INT(20) DEFAULT '600'");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'MaxResJPGwidth'"  );
-
-// PNG
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'MaxResPNGwidth'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD  MaxResPNGwidth INT(20) DEFAULT '800'");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'MaxResPNGheight'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD  MaxResPNGheight INT(20) DEFAULT '600'");
-}
-
-
-// GIF
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'MaxResGIFwidth'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD  MaxResGIFwidth INT(20) DEFAULT '800'");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'MaxResGIFheight'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD  MaxResGIFheight INT(20) DEFAULT '600'");
-}
-
-// Update ab 05.03.2016 ActivatePostMaxMB und PostMaxMB
-
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ActivatePostMaxMB'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ActivatePostMaxMB TINYINT NULL");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'PostMaxMB'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD PostMaxMB INT(20) DEFAULT '2'");
-}
-
-// Update ab 05.03.2016 ActivatePostMaxMB und PostMaxMB
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ActivateBulkUpload'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ActivateBulkUpload TINYINT NULL");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'BulkUploadQuantity'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD BulkUploadQuantity INT(20) DEFAULT '3'");
-}
-
-// Update ab 13.03.2016 IformAdmin
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'InformAdmin'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD InformAdmin TINYINT NULL");
-}
-
-// Update ab 23.04.2016 BulkUploadMinQuantity und ShowAlwaysInfoSlider
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'BulkUploadMinQuantity'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD BulkUploadMinQuantity TINYINT NULL");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ShowAlwaysInfoSlider'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD ShowAlwaysInfoSlider TINYINT NULL");
-}
-
-// Update ab 26.0.54.2016 FullSizeImageOutGallery und FullSizeImageOutGalleryNewTab
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'FullSizeImageOutGallery'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD FullSizeImageOutGallery TINYINT NULL");
-}
-
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'FullSizeImageOutGalleryNewTab'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD FullSizeImageOutGalleryNewTab TINYINT NULL");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'SinglePicView'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD SinglePicView TINYINT NULL");
-}
-
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'OnlyGalleryView'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD OnlyGalleryView TINYINT NULL");
-}
-
-
-// Update ab 26.0.55.2016 InfiniteScroll
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'InfiniteScroll'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD InfiniteScroll TINYINT NULL");
-}
-
-// Update ab 11.06.2016 One vote rating
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'CountS'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename ADD CountS INT(11) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_ip' AND column_name = 'RatingS'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_ip ADD RatingS INT(1) NULL");
-}
-
-
-// Update ab 26.0.53.2016 Facebook Like in Gallery
-
-// Spalte configuriert ob Facebook Like auch in der Galerie gezeigt werden soll
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'FbLikeGallery'"  );
-
-if(empty($row)){
-
-	$wpdb->query("ALTER TABLE $tablename_options ADD FbLikeGallery TINYINT NULL");
-
-
-
-
-				// Alle Gallery IDs auswählen um entsprechende Ordner auswählen zu können
-
-				$getAllOptionIDs = $wpdb->get_results( "SELECT id FROM $tablename_options");
-
-				foreach($getAllOptionIDs as $optionID){
-
-						$GalleryID = $optionID->id;
-
-						// Alle Bilder die Aktiv sind sollen für den Facebook button eine eigene HTML erhalten
-						$picsSQL = $wpdb->get_results( "SELECT Timestamp, NamePic FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC");
-
-										// Größe der Bilder bei ThumbAnsicht (gewöhnliche Ansicht mit Bewertung)
-						$uploadFolder = wp_upload_dir();
-						$urlSource = site_url();
-						$blog_title = get_bloginfo();
-
-
-						foreach($picsSQL as $value12){
-
-
-								//$id = $value12->id;
-								//$rowid = $value12->rowid;
-								$Timestamp = $value12->Timestamp;
-								$NamePic = $value12->NamePic;
-								$ImgType = $value12->ImgType;
-								$WpUpload = $value12->WpUpload;
-								//$rating = $value12->Rating;
-								//$countR = $value12->CountR;
-								//$countC = $value12->CountC;
-
-                            $fbImgSrc = wp_get_attachment_image_src($WpUpload, 'large');
-                            $fbImgSrc = $fbImgSrc[0];
-
-									$dirHTML = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."413.html";
-
-									if(!file_exists($dirHTML)){
-
-											$scrImgMeta624 = $fbImgSrc;
-											$scrImgMeta1024 = $fbImgSrc;
-
-											$urlForFacebook= $uploadFolder['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID."/".$Timestamp."_".$NamePic.".html";
-
-
-											//$urlForFacebook= $urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$GalleryID."/".$Timestamp."_".$NamePic.".html";
-
-                                        $fields = <<<HEREDOC
-                                        <!DOCTYPE html>
-											<html lang="en">
-											<head>
-											<title>$blog_title</title>
-											<meta property="og:url"           content="$urlForFacebook" />
-											<meta property="og:type"          content="website" />
-											<meta property="og:title"         content="$blog_title" />
-											<meta property="og:image"         content="$scrImgMeta624" />
-											<meta charset="utf-8">
-											<meta name="viewport" content="width=device-width, initial-scale=1.0">
-											 </head>
-											<body  onload="checkIfIframe(),loadButton();">
-											 
-											 <div id="fb-root"></div>
-											<script>
-											
-											window.onmessage = function(event) {
-											  if (event.data === "reload") {
-												location.reload();
-											  }
-											};
-											
-											function checkIfIframe(){
-												if (window.frameElement) {
-												
-												}
-												else{
-													document.getElementById("cgimg").innerHTML = "<img src='$scrImgMeta1024' width='800px' />";
-												}
-											}
-									
-											
-											var userBrowserLang = navigator.language || navigator.userLanguage;
-
-											if(userBrowserLang.indexOf("en")==0){var userLang = "en_US";}
-											else if(userBrowserLang.indexOf("de")==0){var userLang = "de_DE";}
-											else if(userBrowserLang.indexOf("fr")==0){var userLang = "fr_FR";}
-											else if(userBrowserLang.indexOf("es")==0){var userLang = "es_ES";}
-											else if(userBrowserLang.indexOf("pt")==0){var userLang = "pt_PT";}
-											else if(userBrowserLang.indexOf("nl")==0){var userLang = "nl_NL";}
-											else if(userBrowserLang.indexOf("ru")==0){var userLang = "ru_RU";}
-											else if(userBrowserLang.indexOf("zh")==0){var userLang = "zh_CN";}
-											else if(userBrowserLang.indexOf("ja")==0){var userLang = "ja_JP";}
-											else{var userLang = "en_US";}
-											
-											(function(d, s, id) { var js, fjs = d.getElementsByTagName(s)[0];
-											  if (d.getElementById(id)) return;
-											  js = d.createElement(s); js.id = id;
-											  js.src = "//connect.facebook.net/"+userLang+"/sdk.js#xfbml=1&version=v2.8";
-											  fjs.parentNode.insertBefore(js, fjs);
-											}(document, "script", "facebook-jssdk"));
-											</script>
-											
-											<script src="backtogalleryurl.js"></script>
-											<div class="fb-like" data-href="$urlForFacebook" data-layout="button_count" data-action="like" data-share="true" style="float:left;display:inline;width:76px;vertical-align: middle;position:absolute;top:0px;height: 30px;width:400px;overflow:hidden;"></div>
-											<div style="margin-top:40px;" id="cgimg"></div>
-											<div id="cgBackToGallery"></div>
-											  
-											  
-											</body>
-											</html>
-
-HEREDOC;
-                                        $fp = fopen($dirHTML, 'w');
-											fwrite($fp, $fields);
-											fclose($fp);
-
-										}
-
-						}
-
-				}
-
-}
-
-// Spalte configuriert ob Facebook Like in der Galerie gezeigt werden soll und man in der Gallerie auch voten kann
-$row = $wpdb->get_results(  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'FbLikeGalleryVote'"  );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD FbLikeGalleryVote TINYINT NULL");
-}
-
-
-// Update ab 13.08.2016 RandomSort + Viele viuselle Verbesserungen
-
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'RandomSort'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD RandomSort TINYINT NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'AdjustThumbLook'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD AdjustThumbLook TINYINT NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'ThumbViewBorderRadius'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD ThumbViewBorderRadius INT(20) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'HeightViewBorderRadius'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD HeightViewBorderRadius INT(20) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'HeightViewSpaceHeight'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD HeightViewSpaceHeight INT(20) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'RowViewBorderRadius" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD RowViewBorderRadius INT(20) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'RowViewSpaceHeight" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD RowViewSpaceHeight INT(20) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'TitlePositionGallery" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD TitlePositionGallery TINYINT DEFAULT '1'");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'RatingPositionGallery" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD RatingPositionGallery TINYINT DEFAULT '1'");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'CommentPositionGallery" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD CommentPositionGallery TINYINT DEFAULT '1'");
-}
-
-// Update ab 13.08.2016 Background Color + Votes per User
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'VotesPerUser'" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options ADD VotesPerUser INT(5) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'ActivateGalleryBackgroundColor" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD ActivateGalleryBackgroundColor TINYINT NULL");
-}
-
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'GalleryBackgroundColor" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD GalleryBackgroundColor VARCHAR(20) DEFAULT '#ffffff'");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'GalleryBackgroundOpacity" );
-
-if(empty($row)){
-
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD GalleryBackgroundOpacity VARCHAR(20) DEFAULT 1");
-}
-
-
-$p_cgal1ery_db_installed_ver = get_option( "p_cgal1ery_db_version" );
-$p_cgal1ery_db_installed_ver = floatval($p_cgal1ery_db_installed_ver);
-
-if($p_cgal1ery_db_installed_ver<4.10){
-
-	$wpdb->query("ALTER TABLE $tablename MODIFY COLUMN CountC INT(7)");
-	$wpdb->query("ALTER TABLE $tablename MODIFY COLUMN CountR INT(7)");
-	$wpdb->query("ALTER TABLE $tablename MODIFY COLUMN CountS INT(7)");
-	$wpdb->query("ALTER TABLE $tablename MODIFY COLUMN Rating INT(13)");
-}
-
-
-// Update ab 09.2.12.2016 Prüfen ob das Bild über WP-Upload hochgeladen wurde
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'WpUpload'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename ADD WpUpload INT(11) NULL");
-}
-
-// Update ab 09.2.12.2016 Prüfen ob das Bild über WP-Upload hochgeladen wurde
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Width'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename ADD Width INT(11) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Height'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename ADD Height INT(11) NULL");
-}
-
-// Nachträglich eingefügt 27.02.2017
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'HideInfo'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_options ADD HideInfo TINYINT NULL");
-}
-
-// Hinzugefügt am 02.03.2017
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'WpUserId'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename ADD WpUserId INT(11) NULL");
-}
-
-	// Korrektur ab 11.05.2017, vorher TINYINT gewesen
-	$wpdb->query("ALTER TABLE $tablename CHANGE WpUserId WpUserId INT(11) NULL");
-
-// Hinzugefügt am 29.2.13.2017
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'ShowOnlyUsersVotes'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_options ADD ShowOnlyUsersVotes TINYINT NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'FbLikeGoToGalleryLink'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_options ADD FbLikeGoToGalleryLink VARCHAR(1000) NULL");
-}
-
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_ip' AND column_name = 'WpUserId'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_ip ADD WpUserId INT(11) NULL");
-}
-
-	// Korrektur ab 11.05.2017, vorher TINYINT gewesen
-	$wpdb->query("ALTER TABLE $tablename_ip CHANGE WpUserId WpUserId INT(11) NULL");
-
-
-// Hinzugefügt am 29.2.14.2017
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'FormRoundBorder'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD FormRoundBorder INT(11) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'FormBorderColor'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD FormBorderColor VARCHAR(256) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'FormButtonColor'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD FormButtonColor VARCHAR(256) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'FormButtonWidth'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD FormButtonWidth INT(11) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'FormInputWidth'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_options_visual ADD FormInputWidth INT(11) NULL");
-}
-
-/*
-// Vorbereitet am 07.06.2017
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_pro_options' AND column_name = 'ReminderTime'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_pro_options ADD ReminderTime INT(11) NULL");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_pro_options' AND column_name = 'ReminderOption'" );
-
-if(empty($row)){
-   $wpdb->query("ALTER TABLE $tablename_pro_options ADD ReminderOption TINYINT NULL");
-}*/
-
-// Update 24.12.2017
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'OriginalSourceLinkInSlider'" );
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename_options_visual ADD OriginalSourceLinkInSlider TINYINT DEFAULT 1");
-}
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options_visual' AND column_name = 'PreviewInSlider'" );
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename_options_visual ADD PreviewInSlider TINYINT DEFAULT 1");
-}
-
-
-// Update 27.01.2018
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_options' AND column_name = 'Version'" );
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename_options ADD Version TINYINT DEFAULT 0");
-}
-
-
-// Update 29.2.11.2018
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'rSource'" );
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD rSource INT(11) DEFAULT 0");
-}
-
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'rThumb'" );
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD rThumb INT(11) DEFAULT 0");
-}
-
-// Update 04.03.2018
-
-$row = $wpdb->get_results( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_entries' AND column_name = 'ConfMailId'" );
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename_entries ADD ConfMailId INT(99) DEFAULT 0");
-}
-
-
-// Update 17.06.2018
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountS'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD addCountS INT(20) DEFAULT 0");
-}
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_pro_options' AND column_name = 'Manipulate'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename_pro_options ADD Manipulate TINYINT DEFAULT 0");
-}
-
-
-// Update 02.07.2018
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR1'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD addCountR1 INT(20) DEFAULT 0");
-}
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR2'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD addCountR2 INT(20) DEFAULT 0");
-}
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR3'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD addCountR3 INT(20) DEFAULT 0");
-}
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR4'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD addCountR4 INT(20) DEFAULT 0");
-}
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'addCountR5'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD addCountR5 INT(20) DEFAULT 0");
-}
-
-// Update 22.07.2018
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Category'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename ADD Category INT(20) DEFAULT 0");
-}
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_pro_options' AND column_name = 'ShowOther'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename_pro_options ADD ShowOther TINYINT DEFAULT 1");
-}
-
-// Update 6.08.2018
-$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'CountS'");
-if(strpos(strtolower($rowType),'varchar')>=0){
-    $wpdb->query("ALTER TABLE $tablename MODIFY CountS INT(11) DEFAULT 0");
-    $wpdb->update(
-        "$tablename",
-        array('CountS' => 0),
-        array('CountS' => NULL),
-        array('%d'),
-        array('%d')
-    );
-}
-
-$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'CountR'");
-if(strpos(strtolower($rowType),'varchar')>=0){
-    $wpdb->query("ALTER TABLE $tablename MODIFY CountR INT(11) DEFAULT 0");
-    $wpdb->update(
-        "$tablename",
-        array('CountR' => 0),
-        array('CountR' => NULL),
-        array('%d'),
-        array('%d')
-    );
-}
-
-$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'CountC'");
-if(strpos(strtolower($rowType),'varchar')>=0){
-    $wpdb->query("ALTER TABLE $tablename MODIFY CountC INT(11) DEFAULT 0");
-    $wpdb->update(
-        "$tablename",
-        array('CountC' => 0),
-        array('CountC' => NULL),
-        array('%d'),
-        array('%d')
-    );
-}
-
-$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Rating'");
-if(strpos(strtolower($rowType),'varchar')>=0){
-    $wpdb->query("ALTER TABLE $tablename MODIFY Rating INT(17) DEFAULT 0");
-    $wpdb->update(
-        "$tablename",
-        array('Rating' => 0),
-        array('Rating' => NULL),
-        array('%d'),
-        array('%d')
-    );
-}
-
-
-$row = $wpdb->get_results("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename_pro_options' AND column_name = 'CatWidget'");
-
-if(empty($row)){
-    $wpdb->query("ALTER TABLE $tablename_pro_options ADD CatWidget TINYINT DEFAULT 1");
-}
-
-
 
 
 // Pauschal codes hinzufügen damit später alles glatt läuft:
 add_option("p_cgal1ery_reg_code",1);
 add_option("p_c1_k_g_r_9",1);
 
-
 // Update Tables if already created --- END
 
-
-// Update jquery files
-
-		//$arrowPngLeft = plugins_url( 'css/arrow_left.png', __FILE__ );
-
-		/*
-		$js_cg_version = '512';
-
-		$dir = plugin_dir_path( __FILE__ );
-
-		$getAllJsFiles = $dir."js/*.js";
-		// echo "<br>deleteCachedSiteFiles: $deleteCachedSiteFiles<br>";
-
-		$getAllJsFiles = glob($getAllJsFiles); // get all file names
-		foreach($getAllJsFiles as $oldFile){ // iterate files
-
-		$newFileName = substr($oldFile, 0, -6).$js_cg_version.".js";
-
-		copy($oldFile, $newFileName);
-
-		}
-
-		$dir = plugin_dir_path( __FILE__ );
-
-		$getAllJsFiles = $dir."admin/users/js/*.js";
-		// echo "<br>deleteCachedSiteFiles: $deleteCachedSiteFiles<br>";
-
-		$getAllJsFiles = glob($getAllJsFiles); // get all file names
-		foreach($getAllJsFiles as $oldFile){ // iterate files
-
-		$newFileName = substr($oldFile, 0, -6).$js_cg_version.".js";
-
-		copy($oldFile, $newFileName);
-
-
-		//if(is_file($file1))
-		//unlink($file1); // delete file
-
-		}*/
-
-
-// Update jquery files --- END
-
+include('update/update-check.php');
 
 }
 }
@@ -1876,13 +1001,12 @@ register_activation_hook( __FILE__, 'contest_gal1ery_db_check' );
 function contest_gal1ery_db_check() {
 
 	global $p_cgal1ery_db_new_version;
-$p_cgal1ery_db_new_version = '9.2';
+$p_cgal1ery_db_new_version = '9.37';
 
 
 @$p_cgal1ery_db_installed_ver = get_option( "p_cgal1ery_db_version" );
 
 if ( @$p_cgal1ery_db_installed_ver != @$p_cgal1ery_db_new_version ) {
-
 		if(function_exists('contest_gal1ery_create_table')){
 			// Achtung! Bei einer Multisite kann Wordpress sowohl von einem Hauptbereich (network), wie auch von einem einzelnen Blog aus aktiviert werden
 			if (is_multisite()) {
@@ -1948,8 +1072,8 @@ if ( @$p_cgal1ery_db_installed_ver != @$p_cgal1ery_db_new_version ) {
 		// PLUGIN VERSION CHECK HERE --- END
 
 
-		wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false , '9.2.1' );
-		wp_enqueue_script( 'cg_registry', plugins_url( '/admin/users/js/users_registry.js', __FILE__ ), array('jquery'), '9.2.1' );
+		wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false , '9.3.9' );
+		wp_enqueue_script( 'cg_registry', plugins_url( '/admin/users/js/users_registry.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 			wp_localize_script( 'cg_registry', 'post_cg_registry_wordpress_ajax_script_function_name', array(
 			'cg_registry_ajax_url' => admin_url( 'admin-ajax.php' )
@@ -2042,12 +1166,19 @@ function ajax_test_enqueue_scripts1() {
 function cg_options_tabcontent() {
        /* Register our stylesheet. */
 
-	   if (@$_GET['page']!='contest-gallery/index.php') {
+       if(!empty($_GET['page'])){
+           $check = $_GET['page'];
+       }
+       else{
+           $check = '';
+       }
+
+	   if ($check!='contest-gallery/index.php') {
         return;
        }
 
-       wp_enqueue_style( 'cg_options_tabcontent', plugins_url('/admin/options/cg_options_tabcontent.css', __FILE__), false , '9.2.1' );
-       wp_enqueue_style( 'cg_options_style', plugins_url('/css/cg_options_style.css', __FILE__), false , '9.2.1' );
+       wp_enqueue_style( 'cg_options_tabcontent', plugins_url('/admin/options/cg_options_tabcontent.css', __FILE__), false , '9.3.9' );
+       wp_enqueue_style( 'cg_options_style', plugins_url('/css/cg_options_style.css', __FILE__), false , '9.3.9' );
 
 }
 
@@ -2236,9 +1367,9 @@ if(!function_exists('contest_gallery_add_page')){
 			// PLUGIN VERSION CHECK HERE --- END
 
 
-			wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false, '9.2.1' );
+			wp_enqueue_style( 'cg_form_style', plugins_url('/css/cg_form_style.css', __FILE__), false, '9.3.9' );
 
-			wp_enqueue_script( 'cg_login', plugins_url( '/admin/users/js/users_login.js', __FILE__ ), array('jquery'), '9.2.1' );
+			wp_enqueue_script( 'cg_login', plugins_url( '/admin/users/js/users_login.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 			wp_localize_script( 'cg_login', 'post_cg_login_wordpress_ajax_script_function_name', array(
 				'cg_login_ajax_url' => admin_url( 'admin-ajax.php' )
@@ -2392,15 +1523,15 @@ if (@$_GET['edit_options'] == true OR @$_POST['edit_options']==true OR @$_POST['
 //wp_enqueue_script( 'jquery_frontend_color_picker', plugins_url( '/js/color-picker/jquery_frontend_color_picker.js', __FILE__ ), array('jquery'), false, true );
 
 
-wp_enqueue_script( 'cg_color_picker_js', plugins_url( '/admin/options/color-picker.js', __FILE__ ), array('jquery'), '9.2.1' );
-wp_enqueue_script( 'cg_options_tabcontent_js', plugins_url( '/admin/options/cg_options_tabcontent.js', __FILE__ ), array('jquery'), '9.2.1' );
-wp_enqueue_script( 'edit_options', plugins_url( '/js/edit_options.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_script( 'cg_color_picker_js', plugins_url( '/admin/options/color-picker.js', __FILE__ ), array('jquery'), '9.3.9' );
+wp_enqueue_script( 'cg_options_tabcontent_js', plugins_url( '/admin/options/cg_options_tabcontent.js', __FILE__ ), array('jquery'), '9.3.9' );
+wp_enqueue_script( 'edit_options', plugins_url( '/js/edit_options.js', __FILE__ ), array('jquery'), '9.3.9' );
 wp_enqueue_script( 'jquery-ui-sortable' );
 wp_enqueue_script( 'jquery-ui-datepicker' );
-wp_register_style( 'contest-style-css', plugins_url('admin/options/datepicker.css', __FILE__), false, '9.2.1' );
-wp_enqueue_style( 'contest-style-css', plugins_url('admin/options/datepicker.css', __FILE__), false, '9.2.1' );
-wp_register_style( 'color-picker-css', plugins_url('admin/options/color-picker.css', __FILE__), false, '9.2.1' );
-wp_enqueue_style( 'color-picker-css', plugins_url('admin/options/color-picker.css', __FILE__), false, '9.2.1' );
+wp_register_style( 'contest-style-css', plugins_url('admin/options/datepicker.css', __FILE__), false, '9.3.9' );
+wp_enqueue_style( 'contest-style-css', plugins_url('admin/options/datepicker.css', __FILE__), false, '9.3.9' );
+wp_register_style( 'color-picker-css', plugins_url('admin/options/color-picker.css', __FILE__), false, '9.3.9' );
+wp_enqueue_style( 'color-picker-css', plugins_url('admin/options/color-picker.css', __FILE__), false, '9.3.9' );
 
 
 require_once('admin/options/edit-options.php');
@@ -2413,8 +1544,8 @@ require_once('admin/options/edit-options.php');
 
 
 if (!empty($_GET['cg_image_rotate'])){
-wp_enqueue_script( 'cg_js_admin_gallery_rotate_image', plugins_url( '/js/admin/gallery/rotate_image.js', __FILE__ ), array('jquery'), '9.2.1' );
-wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.2.1' );
+wp_enqueue_script( 'cg_js_admin_gallery_rotate_image', plugins_url( '/js/admin/gallery/rotate_image.js', __FILE__ ), array('jquery'), '9.3.9' );
+wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.3.9' );
 require_once('admin/gallery/rotate-image.php');
 }
 
@@ -2424,8 +1555,8 @@ require_once('admin/gallery/rotate-image.php');
 
 
 if (@$_GET['define_upload'] == true) {
-wp_enqueue_script( 'cg_admin_edit_upload_create_upload', plugins_url( '/js/admin/edit-upload/create_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
-wp_enqueue_script( 'admin_edit_upload_tinymce', plugins_url( '/js/admin/edit-upload/tinymce.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_script( 'cg_admin_edit_upload_create_upload', plugins_url( '/js/admin/edit-upload/create_upload.js', __FILE__ ), array('jquery'), '9.3.9' );
+wp_enqueue_script( 'admin_edit_upload_tinymce', plugins_url( '/js/admin/edit-upload/tinymce.js', __FILE__ ), array('jquery'), '9.3.9' );
 wp_enqueue_script( 'jquery-ui-sortable' );
 require_once('admin/upload/create-upload.php');
 
@@ -2438,7 +1569,7 @@ require_once('admin/upload/create-upload.php');
 
 if (@$_GET['create_user_form'] == true) {
 
-wp_enqueue_script( 'create_user_form', plugins_url( '/admin/users/js/create_user_form.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_script( 'create_user_form', plugins_url( '/admin/users/js/create_user_form.js', __FILE__ ), array('jquery'), '9.3.9' );
 wp_enqueue_script( 'jquery-ui-sortab le' );
 require_once('admin/users/admin/registry/create-user-form.php');
 }
@@ -2460,7 +1591,7 @@ require_once('admin/users/admin/users/management.php');
 //------------------------------------------------------------
 
 if (@$_GET['define_output'] == true) {
-wp_enqueue_script( 'define_output', plugins_url( '/js/define_output.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_script( 'define_output', plugins_url( '/js/define_output.js', __FILE__ ), array('jquery'), '9.3.9' );
 wp_enqueue_script( 'jquery-ui-sortable' );
 require_once('admin/upload/define-output.php');
 
@@ -2473,7 +1604,7 @@ require_once('admin/upload/define-output.php');
 //------------------------------------------------------------
 
 if (@$_POST['inform_user'] == true OR @$_GET['inform_user'] == true) {
-wp_enqueue_script( 'change_text_inform_user', plugins_url( '/js/change_text_inform_user.js', __FILE__ ), array('jquery'), '9.2.1' );
+wp_enqueue_script( 'change_text_inform_user', plugins_url( '/js/change_text_inform_user.js', __FILE__ ), array('jquery'), '9.3.9' );
 require_once('admin/email/change-text-inform-user.php');
 
 }
@@ -2485,7 +1616,7 @@ require_once('admin/email/change-text-inform-user.php');
 
 if(@$_GET['option_id']==true AND @$_GET['delete']==true){
 
-wp_enqueue_style( 'cg_main_menu_css', plugins_url('css/backend/cg_main_menu.css', __FILE__), false, '9.2.1' );
+wp_enqueue_style( 'cg_main_menu_css', plugins_url('css/backend/cg_main_menu.css', __FILE__), false, '9.3.9' );
 
 require_once('admin/delete-gallery.php');
 require_once('admin/main-menu.php');
@@ -2498,7 +1629,7 @@ require_once('admin/main-menu.php');
 
 if(@$_GET['option_id']==false and @$_POST['option_id']==false){
 //require('css/style.php');
-    wp_enqueue_style( 'cg_main_menu_css', plugins_url('css/backend/cg_main_menu.css', __FILE__), false, '9.2.1' );
+    wp_enqueue_style( 'cg_main_menu_css', plugins_url('css/backend/cg_main_menu.css', __FILE__), false, '9.3.9' );
 
 
 	//add_action( 'plugins_loaded', 'contest_gal1ery_db_check' );
@@ -2554,18 +1685,18 @@ require_once('admin/gallery/reset_all.php');
 //------------------------------------------------------------
 
 if (@$_GET['edit_gallery'] == true) {
-    wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.2.1' );
+    wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('css/general/rotate_image.css', __FILE__), false, '9.3.9' );
 
 		//------------------------------------------------------------
 		// ----------------------------------------------------------- Hochgeladene Bilder anzeigen oder nicht anzeigen Ã¤ndern und Comments Ã¤ndern oder Informieren oder Informierte reseten SPEICHERN ----------------------------------------------------------
 		//------------------------------------------------------------
 
 		if (@$_POST['submit'] == true AND @$_POST['changeGalery'] == true AND (@$_POST['chooseAction1'] == 1 OR @$_POST['chooseAction1'] == 2 OR @$_POST['chooseAction1'] == 4)) {
-            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
-            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.3.9' );
+            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 
-            wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.3.9' );
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		//echo "change";
 		require_once('admin/gallery/change-gallery.php');
@@ -2579,11 +1710,11 @@ if (@$_GET['edit_gallery'] == true) {
 
 		elseif (@$_POST['submit'] == true AND @$_POST['chooseAction1'] == 3) {
 
-            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
-            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.3.9' );
+            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 
-            wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.3.9' );
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		//echo "DELETE PICS!<br>";
 		require_once('admin/gallery/delete-pics.php');
@@ -2598,12 +1729,12 @@ if (@$_GET['edit_gallery'] == true) {
 		//wpmadd =(Damit keine neue Galerie kreiert wird wenn eine gerade kreiert wurde und bilder sofort hochgeladen wurden)
 		elseif(@$_GET['option_id']==true AND (@$_GET['create']==true OR @$_GET['copy']==true) AND (@$_POST['cg_create']==true OR @$_POST['cg_copy']==true)  AND @$_GET['edit_gallery'] == true AND @$_GET['wpmadd'] != true ){
 
-            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.3.9' );
 
-            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.3.9' );
 
 
-		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
+		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.3.9' );
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		require_once('admin/create-gallery.php');
 		require_once('admin/gallery/gallery.php');
@@ -2616,10 +1747,10 @@ if (@$_GET['edit_gallery'] == true) {
 
 
 		else{
-            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '9.3.9' );
 
-            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.2.1' );
-		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.2.1' );
+            wp_enqueue_script( 'gallery_admin', plugins_url( '/js/gallery_admin.js', __FILE__ ), array('jquery'), '9.3.9' );
+		wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '9.3.9' );
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		require_once('admin/gallery/gallery.php');
 		}

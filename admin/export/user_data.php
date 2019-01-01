@@ -10,6 +10,7 @@ if(!function_exists('cg_user_data_csv_export')){
         $table_posts = $wpdb->prefix."posts";
         $wpUsers = $wpdb->base_prefix . "users";
         $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
+        $contest_gal1ery_categories = $wpdb->prefix . "contest_gal1ery_categories";
 
         $GalleryID = $_GET['option_id'];
 
@@ -19,8 +20,24 @@ if(!function_exists('cg_user_data_csv_export')){
         $getFormFieldNames = 0;
         $emailFieldCsvNumber = '';
 
+        $categories = $wpdb->get_results( "SELECT * FROM $contest_gal1ery_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
         $selectSQLall = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC");
-        $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='url-f') ORDER BY Field_Order ASC" );
+        $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='selectc-f' OR Field_Type ='url-f') ORDER BY Field_Order DESC" );
+
+
+        if(count($categories)){
+
+            $categoriesUidsNames = array();
+            $categoriesUidsNames[0] = '';
+            foreach ($categories as $category) {
+
+                $categoriesUidsNames[$category->id] = $category->Name;
+
+            }
+
+        }
+
+
 
         $selectContentFieldArray = array();
 
@@ -55,6 +72,9 @@ if(!function_exists('cg_user_data_csv_export')){
         $UploadDate1="UploadDate";
         $NamePic1="NamePic";
         $DownloadURL1="DownloadURL";
+        $WordPressUserId="WpUserId";
+        $WordPressUserName="WpUserName";
+        $WordPressUserEmail="WpUserEmail";
         $CountComments1="CountComments";
         $CountRatingOneStar ="CountRatingOneStar";
         $CountRatingFiveStars="CountRatingFiveStars";
@@ -75,6 +95,12 @@ if(!function_exists('cg_user_data_csv_export')){
         $csvData[$i][$r]=$NamePic1;
         $r++;
         $csvData[$i][$r]=$DownloadURL1;
+        $r++;
+        $csvData[$i][$r]=$WordPressUserId;
+        $r++;
+        $csvData[$i][$r]=$WordPressUserName;
+        $r++;
+        $csvData[$i][$r]=$WordPressUserEmail;
         $r++;
         $csvData[$i][$r]=$CountComments1;
         $r++;
@@ -118,16 +144,6 @@ if(!function_exists('cg_user_data_csv_export')){
 
                     $csvData[$i][$r]="$formvalue";
                     $r++;
-
-                    /*	$getEntries = $wpdb->get_var( $wpdb->prepare(
-        "
-            SELECT Short_Text
-            FROM $tablenameentries
-            WHERE pid = %d and f_input_id = %d
-        ",
-        $id,$formFieldId
-        ) );*/
-
                     $n=0;
 
                 }
@@ -153,12 +169,45 @@ if(!function_exists('cg_user_data_csv_export')){
                     $n=0;
                 }
 
+                if(@$formvalue=='select-f'){$fieldtype="se"; $n=1; continue;}
+                if(@$fieldtype=="se" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+                if(@$fieldtype=="se" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+                if (@$fieldtype=='se' AND $n==3) {
+
+                    $csvData[$i][$r]="$formvalue";
+                    $r++;
+                    $n=0;
+                }
+
+
+                if(@$formvalue=='selectc-f'){$fieldtype="sec"; $n=1; continue;}
+                if(@$fieldtype=="sec" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+                if(@$fieldtype=="sec" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+                if (@$fieldtype=='sec' AND $n==3) {
+                    $categoryTitle ="$formvalue";
+                 //   $r++;
+                 //   $n=0;
+                }
+
 
             }
 
         }
 
-        $getFormFieldNames++;
+        // Category Select always as last!!!!!!
+
+        if(count($categories)){
+
+            $r++;
+            $csvData[$i][$r] = $categoryTitle;
+
+        }
+
+
+        // Setting titles ended now starting setting values
+
+
+            $getFormFieldNames++;
         // Bestimmung der Feld-Inhalte
         $r = 0;
         $i++;
@@ -179,10 +228,31 @@ if(!function_exists('cg_user_data_csv_export')){
             $WpUserId = $value->WpUserId;
             if($value->WpUpload!=NULL && $value->WpUpload>0){
                 $csvData[$i][$r]=$wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '".$value->WpUpload."'");
-                $pictureUrl  = $csvData[$i][$r];
             }
             else{
                 $csvData[$i][$r]=''.$content_url.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.'.$value->ImgType.'';
+            }
+            $r++;
+            if($value->WpUserId!=NULL && $value->WpUserId>0){
+                $wpUserData=$wpdb->get_row("SELECT * FROM $wpUsers WHERE ID = '".$value->WpUserId."'");
+                $csvData[$i][$r]=$wpUserData->ID;
+            }
+            else{
+                $csvData[$i][$r]='';
+            }
+            $r++;
+            if($value->WpUserId!=NULL && $value->WpUserId>0){
+                $csvData[$i][$r]=$wpUserData->user_nicename;
+            }
+            else{
+                $csvData[$i][$r]='';
+            }
+            $r++;
+            if($value->WpUserId!=NULL && $value->WpUserId>0){
+                $csvData[$i][$r]=$wpUserData->user_email;
+            }
+            else{
+                $csvData[$i][$r]='';
             }
             $r++;
             $csvData[$i][$r]=$value->CountC;
@@ -228,7 +298,9 @@ if(!function_exists('cg_user_data_csv_export')){
 
                         $csvData[$i][$r]=$wpdb->get_var("SELECT user_email FROM $wpUsers WHERE ID = $WpUserId");}
                     else if($fieldType=="comment-f"){$csvData[$i][$r]=$value_entries->Long_Text;}
-                    else{$csvData[$i][$r]=$value_entries->Short_Text;}
+                    else{
+                        $csvData[$i][$r]=$value_entries->Short_Text;
+                    }
                     $r++;
 
 
@@ -260,6 +332,14 @@ if(!function_exists('cg_user_data_csv_export')){
 
                 }
 
+
+            }
+
+
+            if(count($categories)){
+
+                $r++;
+                $csvData[$i][$r] = $categoriesUidsNames[$value->Category];
 
             }
 

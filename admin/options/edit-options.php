@@ -541,7 +541,7 @@ echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td style='padding-left:20px;width:340px;'>";
-echo '<p>Allow sort:<br/><strong>(Order by rating not available if <br>"Show only users votes" or <br>"Hide voting until user vote" is activated)</strong></p>';
+echo '<p>Allow sort:<br/><strong>(Order by rating not available if <br>"Show only users votes" or <br>"Hide voting until user vote" is activated.)</strong></p>';
 echo "</td>";
 echo "<td style='padding-left:0px;'>";
 echo '<input type="checkbox" name="AllowSort" id="AllowSort" ' . $AllowSort . '><br/>';
