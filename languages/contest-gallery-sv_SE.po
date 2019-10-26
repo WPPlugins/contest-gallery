@@ -126,7 +126,7 @@ msgid "You have already used all your votes"
 msgstr "Du har redan använt alla dina röster"
 
 #: frontend/check-language.php:29
-msgid "Only registered users are able to vote"
+msgid "Only registered users are allowed to vote"
 msgstr "Endast registrerade användare kan rösta"
 
 #: frontend/check-language.php:30

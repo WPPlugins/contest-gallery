@@ -199,7 +199,7 @@ msgid "Back to gallery"
 msgstr "Tilbake til galleriet"
 
 #: frontend/check-language.php:29
-msgid "Only registered users are able to vote"
+msgid "Only registered users are allowed to vote"
 msgstr "Bare registrerte brukere kan stemme"
 
 #: frontend/check-language.php:28

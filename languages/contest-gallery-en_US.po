@@ -1,15 +1,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2017-12-29 02:54+0100\n"
-"PO-Revision-Date: 2017-12-29 02:54+0100\n"
+"POT-Creation-Date: 2019-06-24 07:45+0200\n"
+"PO-Revision-Date: 2019-06-24 07:46+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.0.5\n"
+"X-Generator: Poedit 2.2.3\n"
 "X-Poedit-Basepath: ..\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Poedit-Flags-xgettext: --add-comments=translators:\n"
@@ -21,283 +21,315 @@ msgstr ""
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.js\n"
 
-#: frontend/check-language.php:3
+#: check-language.php:3
 msgid "Sort by"
 msgstr "Sort by"
 
-#: frontend/check-language.php:4
+#: check-language.php:4
 msgid "Comments"
 msgstr "Comments"
 
-#: frontend/check-language.php:5
+#: check-language.php:5
 msgid "Vote first"
 msgstr "Vote first"
 
-#: frontend/check-language.php:6
-msgid "Thumb view"
-msgstr "Thumb view"
+#: check-language.php:6
+msgid "Slider view"
+msgstr "Slider view"
 
-#: frontend/check-language.php:7
+#: check-language.php:7
 msgid "Height view"
 msgstr "Height view"
 
-#: frontend/check-language.php:8
+#: check-language.php:8
+msgid "Thumb view"
+msgstr "Thumb view"
+
+#: check-language.php:9
 msgid "Row view"
 msgstr "Row view"
 
-#: frontend/check-language.php:9
+#: check-language.php:10
 msgid "Random"
 msgstr "Random"
 
-#: frontend/check-language.php:10
+#: check-language.php:11
 msgid "Date descend"
 msgstr "Date descend"
 
-#: frontend/check-language.php:11
+#: check-language.php:12
 msgid "Date ascend"
 msgstr "Date ascend"
 
-#: frontend/check-language.php:12
+#: check-language.php:13
 msgid "Comments descend"
 msgstr "Comments descend"
 
-#: frontend/check-language.php:13
+#: check-language.php:14
 msgid "Comments ascend"
 msgstr "Comments ascend"
 
-#: frontend/check-language.php:14
+#: check-language.php:15
 msgid "Rating descend"
 msgstr "Rating descend"
 
-#: frontend/check-language.php:15
+#: check-language.php:16
 msgid "Rating ascend"
 msgstr "Rating ascend"
 
-#: frontend/check-language.php:16
+#: check-language.php:17
 msgid "Full size"
 msgstr "Full size"
 
-#: frontend/check-language.php:17
+#: check-language.php:18
 msgid "Picture comments"
 msgstr "Picture comments"
 
-#: frontend/check-language.php:18
+#: check-language.php:19
 msgid "Your comment"
 msgstr "Your comment"
 
-#: frontend/check-language.php:19
+#: check-language.php:20
 msgid "Name"
 msgstr "Name"
 
-#: frontend/check-language.php:20
+#: check-language.php:21
 msgid "Comment"
 msgstr "Comment"
 
-#: frontend/check-language.php:21
+#: check-language.php:22
 msgid "I am not a robot"
 msgstr "I am not a robot"
 
-#: frontend/check-language.php:22
+#: check-language.php:23
 msgid "Send"
 msgstr "Send"
 
-#: frontend/check-language.php:23
+#: check-language.php:24
 msgid "The name field must contain two characters or more"
 msgstr "The name field must contain two characters or more"
 
-#: frontend/check-language.php:24
+#: check-language.php:25
 msgid "The comment field must contain three characters or more"
 msgstr "The comment field must contain three characters or more"
 
-#: frontend/check-language.php:25
+#: check-language.php:26
 msgid "Plz check the checkbox to prove that you are not a robot"
 msgstr "Plz check the checkbox to prove that you are not a robot"
 
-#: frontend/check-language.php:26
+#: check-language.php:27
 msgid "Thank you for your comment"
 msgstr "Thank you for your comment"
 
-#: frontend/check-language.php:27
+#: check-language.php:28
 msgid "You have already voted for this picture"
 msgstr "You have already voted for this picture"
 
-#: frontend/check-language.php:28
+#: check-language.php:29
 msgid "You have already used all your votes"
 msgstr "You have already used all your votes"
 
-#: frontend/check-language.php:29
-msgid "Only registered users are able to vote"
-msgstr "Only registered users are able to vote"
+#: check-language.php:30
+msgid "Only registered users are allowed to vote"
+msgstr "Only registered users are allowed to vote"
 
-#: frontend/check-language.php:30
+#: check-language.php:31
 msgid "Back to gallery"
 msgstr "Back to gallery"
 
-#: frontend/check-language.php:31
+#: check-language.php:32
 msgid "This file type is not allowed"
 msgstr "This file type is not allowed"
 
-#: frontend/check-language.php:32
+#: check-language.php:33
 msgid "The selected file is too large, max allowed size"
 msgstr "The selected file is too large, max allowed size"
 
-#: frontend/check-language.php:33
+#: check-language.php:34
 msgid "The resolution of this image is"
 msgstr "The resolution of this image is"
 
-#: frontend/check-language.php:35
+#: check-language.php:36
 msgid "Maximum number of images for one upload is"
 msgstr "Maximum number of images for one upload is"
 
-#: frontend/check-language.php:36
+#: check-language.php:37
 msgid "Minimum number of images for one upload is"
 msgstr "Minimum number of images for one upload is"
 
-#: frontend/check-language.php:38
+#: check-language.php:39
 msgid "Maximum allowed resolution for JPG is"
 msgstr "Maximum allowed resolution for JPG is"
 
-#: frontend/check-language.php:39
+#: check-language.php:40
 msgid "Maximum allowed width for JPG is"
 msgstr "Maximum allowed width for JPG is"
 
-#: frontend/check-language.php:40
+#: check-language.php:41
 msgid "Maximum allowed height for JPG is"
 msgstr "Maximum allowed height for JPG is"
 
-#: frontend/check-language.php:42
+#: check-language.php:43
 msgid "Maximum allowed resolution for PNG is"
 msgstr "Maximum allowed resolution for PNG is"
 
-#: frontend/check-language.php:43
+#: check-language.php:44
 msgid "Maximum allowed width for PNG is"
 msgstr "Maximum allowed width for PNG is"
 
-#: frontend/check-language.php:44
+#: check-language.php:45
 msgid "Maximum allowed height for PNG is"
 msgstr "Maximum allowed height for PNG is"
 
-#: frontend/check-language.php:46
+#: check-language.php:47
 msgid "Maximum allowed resolution for GIF is"
 msgstr "Maximum allowed resolution for GIF is"
 
-#: frontend/check-language.php:47
+#: check-language.php:48
 msgid "Maximum allowed width for GIF is"
 msgstr "Maximum allowed width for GIF is"
 
-#: frontend/check-language.php:48
+#: check-language.php:49
 msgid "Maximum allowed height for GIF is"
 msgstr "Maximum allowed height for GIF is"
 
-#: frontend/check-language.php:50
+#: check-language.php:51
 msgid "You have to check this agreement"
 msgstr "You have to check this agreement"
 
-#: frontend/check-language.php:51
+#: check-language.php:52
 msgid "This email is not valid"
 msgstr "This email is not valid"
 
-#: frontend/check-language.php:52
+#: check-language.php:53
 msgid "Min amount of characters"
 msgstr "Min amount of characters"
 
-#: frontend/check-language.php:53
+#: check-language.php:54
 msgid "Max amount of characters"
 msgstr "Max amount of characters"
 
-#: frontend/check-language.php:54
+#: check-language.php:55
 msgid "Select your image"
 msgstr "Select your image"
 
-#: frontend/check-language.php:55
+#: check-language.php:56
 msgid "The photo contest is over"
 msgstr "The photo contest is over"
 
-#: frontend/check-language.php:56
+#: check-language.php:57
 msgid "Hold left mouse to see user info"
 msgstr "Hold left mouse to see user info"
 
-#: frontend/check-language.php:58
+#: check-language.php:59
 msgid "This email address is already registered"
 msgstr "This email address is already registered"
 
-#: frontend/check-language.php:59
+#: check-language.php:60
 msgid "This username is already taken"
 msgstr "This username is already taken"
 
-#: frontend/check-language.php:61
-msgid "Username or e-mail"
-msgstr "Username or e-mail"
+#: check-language.php:62
+msgid "Username or email"
+msgstr "Username or email"
 
-#: frontend/check-language.php:62
-msgid "Username or e-mail required"
-msgstr "Username or e-mail required"
+#: check-language.php:63
+msgid "Username or email required"
+msgstr "Username or email required"
 
-#: frontend/check-language.php:64
-msgid "Username or e-mail does not exist"
-msgstr "Username or e-mail does not exist"
+#: check-language.php:65
+msgid "Username or email does not exist"
+msgstr "Username or email does not exist"
 
-#: frontend/check-language.php:66
+#: check-language.php:67
+msgid "This nickname is already taken"
+msgstr "This nickname is already taken"
+
+#: check-language.php:69
+msgid "Email"
+msgstr "Email"
+
+#: check-language.php:70
+msgid "Email required"
+msgstr "Email required"
+
+#: check-language.php:71
+msgid "Email does not exist"
+msgstr "Email does not exist"
+
+#: check-language.php:73
 msgid "Password"
 msgstr "Password"
 
-#: frontend/check-language.php:67
+#: check-language.php:74
 msgid "Password required"
 msgstr "Password required"
 
-#: frontend/check-language.php:69
+#: check-language.php:76
 msgid "Password is wrong"
 msgstr "Password is wrong"
 
-#: frontend/check-language.php:71
+#: check-language.php:78
 msgid "You are already logged in"
 msgstr "You are already logged in"
 
-#: frontend/check-language.php:73
+#: check-language.php:80
 msgid "Please fill out"
 msgstr "Please fill out"
 
-#: frontend/check-language.php:75
+#: check-language.php:82
 msgid "Passwords do not match"
 msgstr "Passwords do not match"
 
-#: frontend/check-language.php:77
+#: check-language.php:84
 msgid "Upload"
 msgstr "Upload"
 
-#: frontend/check-language.php:78
+#: check-language.php:85
 msgid "Register"
 msgstr "Register"
 
-#: frontend/check-language.php:79
+#: check-language.php:86
 msgid "Login"
 msgstr "Login"
 
-#: frontend/check-language.php:81
+#: check-language.php:88
 msgid "Please select"
 msgstr "Please select"
 
-#: frontend/check-language.php:82
+#: check-language.php:89
 msgid "You have not selected"
 msgstr "You have not selected"
 
-#: frontend/check-language.php:84
+#: check-language.php:91
 msgid "Please confirm"
 msgstr "Please confirm"
 
-#: frontend/check-language.php:85
+#: check-language.php:92
 msgid "Image is not activated"
 msgstr "Image is not activated"
 
-#: index.php:517
+#: check-language.php:95
+msgid "Your email could not be confirmed."
+msgstr ""
+
+#: check-language.php:97
+msgid "Please enter a valid URL"
+msgstr ""
+
+#: check-language.php:99
+msgid "Other"
+msgstr ""
+
+#: functions/general/sql/contest-gallery-create-tables.php:402
 msgid "Contest Gallery User"
 msgstr ""
 
-#: index.php:1917
+#: index.php:448
 msgid "Account"
 msgstr "Account"
 
-#: index.php:1918
+#: index.php:449
 msgid "Logout?"
 msgstr "Logout?"
 
@@ -307,7 +339,7 @@ msgid "Contest Gallery"
 msgstr ""
 
 #. Description of the plugin/theme
-msgid "Create a professional photo contest."
+msgid "Create a professional photo contest"
 msgstr ""
 
 #. Author URI of the plugin/theme

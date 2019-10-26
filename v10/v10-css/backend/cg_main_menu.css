@@ -1,0 +1,19 @@
+.cg_main_menu_shortcode{
+    font-weight: 600;
+}
+
+.td_gallery_info{
+    text-align: center;
+    width: 250px;
+}
+
+.td_gallery_info p{
+    margin: 5px 0;
+}
+
+.table_gallery_info{
+    width:635px;
+    border: 1px solid #DFDFDF;
+    background-color:#ffffff;
+    margin-bottom: 10px;
+}

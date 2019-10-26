@@ -4,6 +4,30 @@ if(!defined('ABSPATH')){exit;}
 if( !defined( 'WP_UNINSTALL_PLUGIN' ) )
 exit ();
 
+function contest_gal1ery_rm_uploads_content($dir){
+
+    $dirContent = glob($dir.'/*');
+
+    foreach($dirContent as $item){
+        // 1. Ebene
+        if(is_dir($item)){
+            contest_gal1ery_rm_uploads_content($item);
+        }
+        else{
+            if(is_file($item)){
+                unlink($item);
+            }
+        }
+
+    }
+
+    if(is_dir($dir)){
+        rmdir($dir);
+    }
+
+}
+
+
 // Achtung! Löschen eines Plugins wird bei Multisite immer der Hauptinstanz 'network/admin' ausgeführt.
 function cgRemoveFiles($r){
 	
@@ -14,39 +38,13 @@ function cgRemoveFiles($r){
 	
 	// '' entspricht 1
 	if($r==1){
-		$dir = $upload_dir['basedir']."/contest-gallery/*";		
+		$dir = $upload_dir['basedir']."/contest-gallery";
 	}
 	else{
-		$dir = $upload_dir['basedir']."/sites/$r/contest-gallery/*";		
-	}
-	
-//	var_dump($dir);
-
-	$dir = glob($dir);
-	
-	foreach($dir as $file){
-		// 1. Ebene		
-		if(is_dir($file)){
-			$dir1 = glob($file."/*");
-			//var_dump($dir1);
-			foreach($dir1 as $file1){
-				// 2. Ebene (Ordner werden nicht beachtet nur Files gelöscht)
-				unlink($file1); // delete files
-			}	
-			rmdir($file);
-		}
-		
-	}
-	
-	// '' entspricht 1
-	if($r==1){
-		rmdir($upload_dir['basedir'].'/contest-gallery');
-	}
-	else{
-		rmdir($upload_dir['basedir']."/sites/$r/contest-gallery");			
+		$dir = $upload_dir['basedir']."/sites/$r/contest-gallery";
 	}
 
-	
+    contest_gal1ery_rm_uploads_content($dir);
 	
 }
 
@@ -143,7 +141,6 @@ $sql16 = "DROP TABLE $tablename_mail_confirmation";
 $sql17 = "DROP TABLE $tablename_mails_collected";
 $sql18 = "DROP TABLE $tablename_categories";
 
-
 $wpdb->query($sql);
 $wpdb->query($sql1);
 $wpdb->query($sql2);
@@ -162,6 +159,19 @@ $wpdb->query($sql15);
 $wpdb->query($sql16);
 $wpdb->query($sql17);
 $wpdb->query($sql18);
+
+delete_option("p_cgal1ery_reg_code");
+delete_option("p_c1_k_g_r_9");
+delete_option( "p_cgal1ery_db_version");
+delete_option("p_cgal1ery_install_date");
+delete_option( "p_cgal1ery_count_users");
+delete_option( "p_cgal1ery_uploadscounter_reminder");
+delete_option( "p_cgal1ery_count_uploads");
+delete_option( "p_cgal1ery_uploadscounter_reminder");
+delete_option( "p_cgal1ery_count_users");
+delete_option( "p_cgal1ery_reminder_time");
+delete_option( "p_cgal1ery_count_users");
+delete_option( "p_cgal1ery_reg_code");
 
 }
 
