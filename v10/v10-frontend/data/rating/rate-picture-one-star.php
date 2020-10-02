@@ -1,10 +1,14 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
-$galeryID = intval($_REQUEST['gid']);
-$pictureID = intval($_REQUEST['pid']);
-$rateValue = intval($_REQUEST['value']);
-$minusVoteNow = intval($_REQUEST['minusVoteNow']);
+$galeryID = intval(sanitize_text_field($_REQUEST['gid']));
+$pictureID = intval(sanitize_text_field($_REQUEST['pid']));
+$rateValue = intval(sanitize_text_field($_REQUEST['value']));
+$minusVoteNow = intval(sanitize_text_field($_REQUEST['minusVoteNow']));
+$galeryIDuser = sanitize_text_field($_REQUEST['galeryIDuser']);
+$galleryHash = sanitize_text_field($_REQUEST['galleryHash']);
+$galleryHashDecoded = wp_salt( 'auth').'---cngl1---'.$galeryIDuser;
+$galleryHashToCompare = md5($galleryHashDecoded);
 
 /*error_reporting(E_ALL);
 ini_set('display_errors', 'On');
@@ -28,30 +32,58 @@ $fp = fopen($options, 'r');
 $options =json_decode(fread($fp,filesize($options)),true);
 fclose($fp);
 
-
+if(!empty($options[$galeryID])){
+    $options = $options[$galeryID];
+}
 
 $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$pictureID.'.json';
 $fp = fopen($jsonFile, 'r');
 $ratingFileData =json_decode(fread($fp,filesize($jsonFile)),true);
 fclose($fp);
 
+$ratingFileData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingFileData,false);
 
-if ($rateValue>5 or $rateValue<1){
-    echo "Please do not manipulate!<br/>";
+
+if (($rateValue>5 or $rateValue<1) or ($galleryHash != $galleryHashToCompare)){
+    ?>
+    <script data-cg-processing="true">
+
+        var message = <?php echo json_encode('Please do not manipulate!');?>;
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+        var pictureID = <?php echo json_encode($pictureID);?>;
+        var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+
+        cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,galeryIDuser,false,false,ratingFileData);
+        cgJsClass.gallery.function.message.show(message);
+
+    </script>
+    <?php
+
+    return;
 }
 else {
 
-    if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-        $userIP = $_SERVER['HTTP_CLIENT_IP'];
-    } else if (!empty($_SERVER['REMOTE_ADDR'])) {
-        $userIP = $_SERVER['REMOTE_ADDR'];
-    }
-    else{
-        $userIP = $_SERVER['HTTP_X_FORWARDED_FOR'];
+    $explodeHash = explode('---cngl1---',$galleryHashDecoded);
+    if($explodeHash[1]==$galeryID.'-u'){
+        ?>
+        <script data-cg-processing="true">
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,galeryIDuser,false,false,ratingFileData);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotVoteInOwnGallery);
+
+        </script>
+        <?php
+
+        return;
     }
 
+    if($explodeHash[1]==$galeryID.'-w'){
+        return;
+    }
 
-   // $getOptions = $wpdb->get_row( "SELECT AllowGalleryScript, CheckLogin, AllowRating, ShowOnlyUsersVotes, IpBlock, VotesPerUser, HideUntilVote, RatingOutGallery, ContestEnd, ContestEndTime FROM $tablenameOptions WHERE id = '$galeryID'" );
+    // $getOptions = $wpdb->get_row( "SELECT AllowGalleryScript, CheckLogin, AllowRating, ShowOnlyUsersVotes, IpBlock, VotesPerUser, HideUntilVote, RatingOutGallery, ContestEnd, ContestEndTime FROM $tablenameOptions WHERE id = '$galeryID'" );
     $ShowOnlyUsersVotes = $options['general']['ShowOnlyUsersVotes'];
     $CheckLogin = $options['general']['CheckLogin'];
     $CheckIp= (!empty($options['general']['CheckIp'])) ? 1 : 0;
@@ -62,12 +94,15 @@ else {
     $VotesPerUser = intval($options['general']['VotesPerUser']);
     $HideUntilVote = $options['general']['HideUntilVote'];
     $RatingOutGallery = $options['general']['RatingOutGallery'];
+    $ContestStart = (!empty($options['general']['ContestStart'])) ? $options['general']['ContestStart'] : 0;
+    $ContestStartTime = (!empty($options['general']['ContestStartTime'])) ? $options['general']['ContestStartTime'] : 0;
     $ContestEnd = $options['general']['ContestEnd'];
     $ContestEndTime = $options['general']['ContestEndTime'];
     $MinusVote = $options['pro']['MinusVote'];
     $VotesInTime = $options['pro']['VotesInTime'];
     $VotesInTimeQuantity = $options['pro']['VotesInTimeQuantity'];
     $VotesInTimeIntervalSeconds = $options['pro']['VotesInTimeIntervalSeconds'];
+    $VoteNotOwnImage = (!empty($options['pro']['VoteNotOwnImage'])) ? $options['pro']['VoteNotOwnImage'] : 0;
     $countVotesOfUserPerGallery = 0;
 
     $cookieVotingJustActivated = false;
@@ -83,19 +118,22 @@ else {
         $OptionSet = 'CheckIp';
     }
 
+    $time = time();
 
-    if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
-        $ContestEnd = 2;// photo contest will be ended this way
+    if($time < $ContestStartTime && $ContestStart==1){
         ?>
-        <script>
+        <script data-cg-processing="true">
 
-            var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
-            var ContestEnd = <?php echo json_encode($ContestEnd);?>;
+            var ActualTimeSecondsFromPhp = <?php echo json_encode($time);?>;
+            var ContestStartTimeFromPhp = <?php echo json_encode($ContestStartTime);?>;
+            var ContestStart = <?php echo json_encode($ContestStart);?>;
             var gid = <?php echo json_encode($galeryID);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-            cgJsClass.gallery.function.general.time.photoContestEndTimeCheck(gid,ContestEndTimeFromPhp,ContestEnd);
-            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid);
+
+            cgJsClass.gallery.function.general.time.photoContestStartTimeCheck(gid,ActualTimeSecondsFromPhp,ContestStartTimeFromPhp,ContestStart);
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,false,ratingFileData);
 
         </script>
         <?php
@@ -104,19 +142,109 @@ else {
     }
 
 
+    if(($time>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
+        $ContestEnd = 2;// photo contest will be ended this way
+        ?>
+        <script data-cg-processing="true">
+
+            var ActualTimeSecondsFromPhp = <?php echo json_encode($time);?>;
+            var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
+            var ContestEnd = <?php echo json_encode($ContestEnd);?>;
+            var gid = <?php echo json_encode($galeryID);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+
+            cgJsClass.gallery.function.general.time.photoContestEndTimeCheck(gid,ActualTimeSecondsFromPhp,ContestEndTimeFromPhp,ContestEnd);
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,false,ratingFileData);
+
+        </script>
+        <?php
+
+        return;
+    }
+
+
+    if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
+        $ContestEnd = 2;// photo contest will be ended this way
+        ?>
+        <script data-cg-processing="true">
+
+            var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
+            var ContestEnd = <?php echo json_encode($ContestEnd);?>;
+            var gid = <?php echo json_encode($galeryID);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+
+            cgJsClass.gallery.function.general.time.photoContestEndTimeCheck(gid,ContestEndTimeFromPhp,ContestEnd);
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,false,ratingFileData);
+
+        </script>
+        <?php
+
+        return;
+    }
+
+
+    if(is_user_logged_in()){
+        $wpUserId = get_current_user_id();
+    }
+    else{
+        $wpUserId=0;
+    }
+
+    $userIP = cg_get_user_ip();
+
+
+    if($VoteNotOwnImage==1 && empty($minusVoteNow) && $CheckCookie!=1){//does not need to work for check cookie in the moment
+
+        // Get IP of uploaded image. Get WpUserId of uploaded image to go sure.
+        $uploadedImageIPandWpUserId = $wpdb->get_row( "SELECT IP, WpUserId FROM $tablename WHERE id = $pictureID ORDER BY id DESC LIMIT 1" );
+
+        $isOwnImage = false;
+
+        if($CheckLogin==1 && ($uploadedImageIPandWpUserId->WpUserId==$wpUserId && !empty($wpUserId))){
+            $isOwnImage = true;
+        }else if($CheckIp==1 && ($uploadedImageIPandWpUserId->IP==$userIP && !empty($userIP))){
+            $isOwnImage = true;
+        }
+
+        if($isOwnImage){
+
+            ?>
+            <script data-cg-processing="true">
+
+                var gid = <?php echo json_encode($galeryID);?>;
+                var pictureID = <?php echo json_encode($pictureID);?>;
+
+                cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,true);
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ItIsNotAllowedToVoteForYourOwnPicture);
+
+            </script>
+
+            <?php
+
+            return;
+
+        }
+
+    }
+
+
     if($CheckCookie==1) {
         if(!isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
 
             ?>
-            <script>
+            <script data-cg-processing="true">
 
                 var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
                 var ContestEnd = <?php echo json_encode($ContestEnd);?>;
                 var gid = <?php echo json_encode($galeryID);?>;
                 var pictureID = <?php echo json_encode($pictureID);?>;
                 var CheckCookieAlertMessage = <?php echo json_encode($CheckCookieAlertMessage);?>;
+                var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-                cgJsData[gid].vars.cookieVotingId = <?php echo json_encode(md5(uniqid('cg',true))); ?>;
+
+                cgJsData[gid].vars.cookieVotingId = <?php echo json_encode(md5(uniqid('cg',true)).time()); ?>;
 
                 var cookieName = <?php echo json_encode('contest-gal1ery-'.$galeryID.'-voting');?>;
                 cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName);
@@ -124,7 +252,7 @@ else {
 
                 if(!cookie){
                     cgJsClass.gallery.function.message.show(CheckCookieAlertMessage);
-                    cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid);
+                    cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,false,ratingFileData);
                     cgJsClass.gallery.vars.cookiesNotAllowed = true;
                 }
 
@@ -135,12 +263,6 @@ else {
         }
     }
 
-    if(is_user_logged_in()){
-        $wpUserId = get_current_user_id();
-    }
-    else{
-        $wpUserId=0;
-    }
 
     $getRatingPicture = 0;
     $countVotesOfUserPerGallery = 0;
@@ -249,22 +371,25 @@ else {
     $VotesUserInTstamp = 0;
 
 
-
-    if($MinusVote == 1 && $minusVoteNow){
+    if($MinusVote == 1 && !empty($minusVoteNow)){
 
         $lastVotedIpId = 0;
 
         if ($CheckLogin == 1){
             if(is_user_logged_in()){
                 $lastVotedIpId = $wpdb->get_var( "SELECT id FROM $tablenameIP WHERE RatingS = '1' && WpUserId = '$wpUserId' && GalleryID = '$galeryID' && pid = '$pictureID' ORDER BY id DESC LIMIT 1" );
+                $countUserVotesForImage = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE RatingS = '1' && WpUserId = '$wpUserId' && GalleryID = '$galeryID' && pid = '$pictureID'" );
             }
         }
         else if ($CheckCookie == 1){
             if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
                 $lastVotedIpId = $wpdb->get_var( "SELECT id FROM $tablenameIP WHERE RatingS = '1' && CookieId = '$CookieId' && GalleryID = '$galeryID' && pid = '$pictureID' ORDER BY id DESC LIMIT 1" );
+                $countUserVotesForImage = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE RatingS = '1' && CookieId = '$CookieId' && GalleryID = '$galeryID' && pid = '$pictureID'" );
+
             }
         }else{
             $lastVotedIpId = $wpdb->get_var( "SELECT id FROM $tablenameIP WHERE RatingS = '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID' ORDER BY id DESC LIMIT 1" );
+            $countUserVotesForImage = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE RatingS = '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID'" );
         }
 
         if(!empty($lastVotedIpId)){
@@ -287,30 +412,73 @@ else {
                 array('%d')
             );
 
-        }
-
-        ?>
-        <script>
-
-            var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
-            var ContestEnd = <?php echo json_encode($ContestEnd);?>;
-            var gid = <?php echo json_encode($galeryID);?>;
-            var pictureID = <?php echo json_encode($pictureID);?>;
-
-            if(typeof cgJsData[gid].cgJsCountSuser[pictureID] != 'undefined'){
-                if(cgJsData[gid].cgJsCountSuser[pictureID] > 0){
-                    var countS = parseInt(cgJsData[gid].cgJsCountSuser[pictureID])-1;
-                    cgJsData[gid].cgJsCountSuser[pictureID] = countS;
-                }
+            $isSetUserVoteToNull = false;
+            if(empty($countUserVotesForImage)){
+                $isSetUserVoteToNull = true;
             }
 
-            cgJsClass.gallery.rating.setRatingOneStar(pictureID,-1,false,gid);
+            ?>
+            <script data-cg-processing="true">
+
+                var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
+                var ContestEnd = <?php echo json_encode($ContestEnd);?>;
+                var gid = <?php echo json_encode($galeryID);?>;
+                var pictureID = <?php echo json_encode($pictureID);?>;
+                var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+                var isSetUserVoteToNull = <?php echo json_encode($isSetUserVoteToNull);?>;
+
+                if(typeof cgJsData[gid].cgJsCountSuser[pictureID] != 'undefined'){
+                    if(cgJsData[gid].cgJsCountSuser[pictureID] > 0){
+                        var countS = parseInt(cgJsData[gid].cgJsCountSuser[pictureID])-1;
+                        cgJsData[gid].cgJsCountSuser[pictureID] = countS;
+                    }
+                }
+
+                cgJsClass.gallery.rating.setRatingOneStar(pictureID,-1,false,gid,false,false,ratingFileData,isSetUserVoteToNull);
 
 
-        </script>
-        <?php
+            </script>
+            <?php
 
-        return;
+            cg_actualize_all_images_data_sort_values_file($galeryID);
+
+            return;
+
+
+        }else{
+
+
+            ?>
+            <script data-cg-processing="true">
+
+                var gid = <?php echo json_encode($galeryID);?>;
+                var pictureID = <?php echo json_encode($pictureID);?>;
+                var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+                var isSetUserVoteToNull = <?php echo json_encode(true);?>;
+
+                if(typeof cgJsData[gid].cgJsCountSuser[pictureID] != 'undefined'){
+                    if(cgJsData[gid].cgJsCountSuser[pictureID] > 0){
+                        var countS = parseInt(cgJsData[gid].cgJsCountSuser[pictureID])-1;
+                        cgJsData[gid].cgJsCountSuser[pictureID] = countS;
+                    }
+                }
+
+                cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,false,ratingFileData,isSetUserVoteToNull);
+
+
+            </script>
+            <?php
+
+            cg_actualize_all_images_data_sort_values_file($galeryID);
+
+            return;
+
+
+        }
+
+
+
+
 
     }
 
@@ -334,14 +502,15 @@ else {
         if($VotesInTime == 1 && ($VotesUserInTstamp>=$VotesInTimeQuantity)){
 
             ?>
-            <script>
+            <script data-cg-processing="true">
 
                 var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
                 var ContestEnd = <?php echo json_encode($ContestEnd);?>;
                 var gid = <?php echo json_encode($galeryID);?>;
                 var pictureID = <?php echo json_encode($pictureID);?>;
+                var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-                cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,true);
+                cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,true,ratingFileData);
 
             </script>
             <?php
@@ -350,7 +519,6 @@ else {
         }
 
     }
-
 
 
     // THREE CASES HERE:
@@ -365,16 +533,14 @@ else {
         // Picture already rated!!!!
 
         ?>
-        <script>
+        <script data-cg-processing="true">
 
-            var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
             var gid = <?php echo json_encode($galeryID);?>;
-            var ContestEnd = <?php echo json_encode($ContestEnd);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-
-             cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid);
-             cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisPicture);
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,false,ratingFileData);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisPicture);
 
 
         </script>
@@ -386,16 +552,15 @@ else {
         // All votes used case
 
         ?>
-        <script>
+        <script data-cg-processing="true">
 
-            var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
             var gid = <?php echo json_encode($galeryID);?>;
-            var ContestEnd = <?php echo json_encode($ContestEnd);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,true);
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,true,false,ratingFileData);
             cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.AllVotesUsed);
-            cgJsData[gid].vars.allVotesUsed = 1;
+            //    cgJsData[gid].vars.allVotesUsed = 1;
 
         </script>
         <?php
@@ -407,7 +572,7 @@ else {
         // ES SOLL NICHT VERARBEITET WERDEN WEIL ES SEIN KÖNNTE DAS COOKIES BEIM NUTZER GAR NICHT ERLAUBT WAREN,
         if($CheckCookie==1) {
             if(!isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
-              //  return;
+                //  return;
                 $cookieVotingJustActivated = true;
             }
         }
@@ -416,8 +581,8 @@ else {
 
             // vote done!!! Save and forward
             //if(!($MinusVote == 1 && $minusVoteNow)){
-                $countS = intval($ratingFileData['CountS'])+1;
-           // }
+            $countS = intval($ratingFileData['CountS'])+1;
+            // }
 
             $VoteDate = date('d-M-Y H:i:s', $Tstamp);
 
@@ -446,39 +611,47 @@ else {
             fwrite($fp,json_encode($ratingFileData));
             fclose($fp);
 
+
         }
 
         ?>
-            <script>
+        <script data-cg-processing="true">
 
-                var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
-                var gid = <?php echo json_encode($galeryID);?>;
-                var ContestEnd = <?php echo json_encode($ContestEnd);?>;
-                var pictureID = <?php echo json_encode($pictureID);?>;
-                var cookieVotingJustActivated = <?php echo json_encode($cookieVotingJustActivated);?>;
-
-                if(!cookieVotingJustActivated){
-
-                    var allVotesUsed = <?php echo json_encode($allVotesUsed);?>;
-
-                    if(typeof cgJsData[gid].cgJsCountSuser[pictureID] == 'undefined'){
-                        cgJsData[gid].cgJsCountSuser[pictureID] = 1;
-                    }else{
-                        cgJsData[gid].cgJsCountSuser[pictureID] = parseInt(cgJsData[gid].cgJsCountSuser[pictureID])+1;
-                    }
-
-                    cgJsData[gid].lastVotedUserImageId = pictureID;
-                    cgJsClass.gallery.rating.setRatingOneStar(pictureID,1,false,gid,false);
+            var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
+            var gid = <?php echo json_encode($galeryID);?>;
+            var ContestEnd = <?php echo json_encode($ContestEnd);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            var cookieVotingJustActivated = <?php echo json_encode($cookieVotingJustActivated);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
 
+            if(!cookieVotingJustActivated){
+
+                var allVotesUsed = <?php echo json_encode($allVotesUsed);?>;
+
+                if(typeof cgJsData[gid].cgJsCountSuser[pictureID] == 'undefined'){
+                    cgJsData[gid].cgJsCountSuser[pictureID] = 1;
                 }else{
-                    cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid);
-                    cgJsClass.gallery.function.message.show('Check Cookie voting activated');
+                    cgJsData[gid].cgJsCountSuser[pictureID] = parseInt(cgJsData[gid].cgJsCountSuser[pictureID])+1;
                 }
 
+                cgJsData[gid].lastVotedUserImageId = pictureID;
+                cgJsClass.gallery.rating.setRatingOneStar(pictureID,1,false,gid,false,false,ratingFileData);
 
-            </script>
-            <?php
+
+            }else{
+                cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid);
+                cgJsClass.gallery.function.message.show('Check Cookie voting activated');
+            }
+
+
+        </script>
+        <?php
+
+
+        if($cookieVotingJustActivated == false){
+            cg_actualize_all_images_data_sort_values_file($galeryID);
+        }
 
 
     }

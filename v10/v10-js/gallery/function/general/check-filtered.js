@@ -10,6 +10,11 @@ cgJsClass.gallery.function.general.checkFiltered = function (gid) {
         var allCategoriesLength = Object.keys(cgJsData[gid].vars.categories).length;
 
         for(var catId in cgJsData[gid].vars.categories){
+
+            if(!cgJsData[gid].vars.categories.hasOwnProperty(catId)){
+                break;
+            }
+
             if(cgJsData[gid].vars.categories[catId]['Checked']){
                 checkedCategories.push(catId);
             }

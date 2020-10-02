@@ -46,6 +46,26 @@ cgJsClass.gallery.views.initSingleViewScroll = function (){
     });
 
 };
+cgJsClass.gallery.views.scrollInfoOrCommentTopFullHeight = function (gid){
+
+    var $element = jQuery('#cgCenterImageCommentsDiv'+gid);
+    var $elementParent = jQuery('#cgCenterImageCommentsDivParentParent'+gid);
+
+    if($element.length){
+        $element.scrollTop(0);
+        if($elementParent.find('.cg-top-bottom-arrow:first-child').length){
+            if($elementParent.find('.cg-top-bottom-arrow:first-child').is(':visible')){
+                $elementParent.find('.cg-top-bottom-arrow:first-child').addClass('cg_no_scroll');
+            }
+        }
+        if($elementParent.find('.cg-top-bottom-arrow:last-child').length){
+            if($elementParent.find('.cg-top-bottom-arrow:last-child').is(':visible')){
+                $elementParent.find('.cg-top-bottom-arrow:last-child').removeClass('cg_no_scroll');
+            }
+        }
+    }
+
+};
 cgJsClass.gallery.views.scrollInfoOrCommentTop = function ($object){
 
     var gid = $object.attr('data-cg-gid');

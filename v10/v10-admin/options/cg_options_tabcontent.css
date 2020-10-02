@@ -18,16 +18,18 @@ ul.tabs li
         
 ul.tabs li a
 {
-    font: normal 12px Verdana;
+    font: normal 14px Arial;
     text-decoration: none;
-    position: relative;
-    padding: 7px 16px;
-    border: 1px solid #CCC;
-    border-bottom-color:#B7B7B7;
+    /* position: relative; */
+    /* padding: 7px 16px; */
+    /* border: 1px solid #CCC; */
+    /* border-bottom-color: #B7B7B7; */
     color: #000;
-    background: #fff url(tabbg.gif) 0 0 repeat-x;
-    border-radius: 3px 3px 0 0;
-    outline:none;
+    /* background: #fff url(tabbg.gif) 0 0 repeat-x; */
+    /* border-radius: 3px 3px 0 0; */
+    /* outline: none; */
+    /* background-color: #f6f6f6; */
+    padding: 0 10px;
 }
         
 ul.tabs li a:visited
@@ -37,8 +39,9 @@ ul.tabs li a:visited
         
 ul.tabs li a:hover
 {
-    border: 1px solid #B7B7B7;
-    background:#fff url(tabbg.gif) 0 -36px repeat-x;
+    /* border: 1px solid #B7B7B7; */
+    /* background: #fff url(tabbg.gif) 0 -36px repeat-x; */
+    background-color: #efefef;
 }
         
 ul.tabs li.selected a, ul.tabs li.selected a:hover
@@ -60,7 +63,7 @@ ul.tabs li.selected a:hover
 
 div.tabcontents
 {
-    border: 1px solid #B7B7B7; padding: 30px;
+    border: 1px solid #B7B7B7;
     background-color:#FFF;
-    border-radius: 0 3px 3px 3px;
+    padding: 10px;
 }

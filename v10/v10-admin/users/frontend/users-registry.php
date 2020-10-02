@@ -1,257 +1,318 @@
 <noscript>
-<div style="border: 1px solid purple; padding: 10px">
-<span style="color:red">Enable JavaScript to use the form</span>
-</div>
+    <div style="border: 1px solid purple; padding: 10px">
+        <span style="color:red">Enable JavaScript to use the form</span>
+    </div>
 </noscript>
 <?php
-if(!defined('ABSPATH')){exit;}
-	extract( shortcode_atts( array(
-			'id' => ''
-		), $atts ) );
-	$GalleryID = trim($atts['id']);
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-//include("class-sql.php");
-//include("class-reg.php");
-//$cgSqlClass = new cgSqlClass();
-//$cgRegClass = new cgRegClass();
+extract(shortcode_atts(array(
+    'id' => ''
+), $atts));
+$GalleryID = trim($atts['id']);
 
-include(__DIR__ ."/../../../../check-language.php");
+$galeryID = $GalleryID;
+
+include(__DIR__ . "/../../../../check-language.php");
 
 global $wpdb;
 $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 
-$RegistryUserRole = $wpdb->get_var( "SELECT RegistryUserRole FROM $tablename_options WHERE id='$GalleryID'");
+$RegistryUserRole = $wpdb->get_var("SELECT RegistryUserRole FROM $tablename_options WHERE id='$GalleryID'");
 
-$pro_options = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID='$GalleryID'");
+$pro_options = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID='$GalleryID'");
 $HideRegFormAfterLogin = $pro_options->HideRegFormAfterLogin;
 
-if(@$_GET["cgkey"]){
+// has definetly to be not empty! Not isset only!
+if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
+
+    //echo "222";
+    $tablenameWpUsers = $wpdb->prefix . "users";
+    $tablenameWpUserMeta = $wpdb->prefix . "usermeta";
+    $tablenameCreateUserEntries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
+
+    $cgkey = sanitize_text_field($_GET["cgkey"]);
+
+    if(strpos($cgkey,'-confirmed')!==false OR strpos($cgkey,'-unconfirmed')!==false){// then somebody must try to manipualte
+        return;
+    }
+
+    $checkUserViaKey = $wpdb->get_row("SELECT * FROM $tablenameWpUsers WHERE user_activation_key LIKE '%$cgkey%'");
+
+    // check if user exists, if exists then TextAfterEmailConfirmation can be always shown
+    if (!empty($checkUserViaKey)) {
+
+        // activation key can be emptied then, user confirmed then
+        // in case that account was created right after registration empty activation_key in $tablenameCreateUserEntries
+        $wpdb->update(
+            "$tablenameCreateUserEntries",
+            array('activation_key' => ''),
+            array('activation_key' => $cgkey),
+            array('%s'),
+            array('%s')
+        );
+
+        // '-confirmed' was added in update 10.9.8.8.0
+        // has to done with prepare because of LIKE syntax!
+        $wpdb->query($wpdb->prepare(
+            "
+				UPDATE $tablenameWpUsers SET user_activation_key = %s WHERE user_activation_key LIKE %s
+			",
+            $cgkey."-confirmed","%$cgkey%"
+        ));
+
+        echo "<a href='#cg_activation'></a>";
+        echo "<div>";
+        echo "<p>";
+        echo nl2br(html_entity_decode(stripslashes($pro_options->TextAfterEmailConfirmation)));
+        echo "</p>";
+        echo "</div>";
+
+    } else {
+
+        $userAccountEntries = $wpdb->get_results("SELECT Field_Type, Field_Content FROM $tablenameCreateUserEntries WHERE activation_key='$cgkey'");
+
+        //var_dump($userAccountEntries);
+
+        if (count($userAccountEntries)) {
+
+            $checkWpUserId = $wpdb->get_var("SELECT DISTINCT wp_user_id FROM $tablenameCreateUserEntries WHERE activation_key='$cgkey' AND wp_user_id >= 1");
+            $isUnconfirmedUser = $wpdb->get_row("SELECT * FROM $tablenameWpUsers WHERE user_activation_key='$cgkey-unconfirmed'");
+
+            if (!empty($checkWpUserId) AND empty($isUnconfirmedUser)) {// If user is completely confirmed then show this here, make this check because it works also for users registered in lower version then 10.9.8.8.0 for sure
+
+                echo "<a href='#cg_activation'></a>";
+                echo "<div>";
+                echo "<p>";
+                echo "This user is already registered.";
+                echo "</p>";
+                echo "</div>";
+
+            } else {
+
+                // !!!IMPORTANT!!!, THIS HERE HAS TO WORK FOR UNCONFIRMED USERS AND NOT CREATED USERS!!!!!!
+
+                $i = 0;
+                $fieldRow = '';
+                foreach ($userAccountEntries as $key => $value) {
+
+                    foreach ($value as $key1 => $value1) {
+                        $i++;
+                        if ($value1 == "password") {
+                            $fieldRow = "password";
+                            continue;
+                        }
+                        if ($fieldRow == "password") {
+                            $user_pass = $value1;
+                            $fieldRow = '';
+                            continue;
+                        }
+                        if ($value1 == "main-mail") {
+                            $fieldRow = "main-mail";
+                            continue;
+                        }
+                        if ($fieldRow == "main-mail") {
+                            $user_email = $value1;
+                            $fieldRow = '';
+                            continue;
+                        }
+                        if ($value1 == "main-user-name") {
+                            $fieldRow = "main-user-name";
+                            continue;
+                        }
+                        if ($fieldRow == "main-user-name") {
+                            $user_login = $value1;
+                            $user_nicename = $value1;
+                            $display_name = $value1;
+                            $fieldRow = '';
+                        }
+                    }
 
-	//echo "222";
-			$tablenameWpUsers = $wpdb->prefix . "users";
-			$tablenameWpUserMeta = $wpdb->prefix . "usermeta";
-			$tablenameCreateUserEntries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
+                }
 
+                if(!empty($user_login) AND !empty($user_email) AND !empty($user_pass)){
 
+                    $user_registered = date("Y-m-d H:i:s");
 
-			$cgkey = sanitize_text_field($_GET["cgkey"]);
+                    if(empty($isUnconfirmedUser)){
+                        // '-confirmed' was added update 10.9.8.8.0
+                        $wpdb->query($wpdb->prepare(
+                            "
+                                INSERT INTO $tablenameWpUsers
+                                ( id, user_login, user_pass, user_nicename, user_email, user_url,
+                                user_registered, user_activation_key, user_status, display_name)
+                                VALUES (%s,%s,%s,%s,%s,%s,
+                                %s,%s,%d,%s)
+                            ",
+                            '', $user_login, $user_pass, $user_nicename, $user_email, '',
+                            $user_registered, $cgkey.'-confirmed', '', $display_name
+                        ));
+                    }else{// since 10.9.8.8.0
+                        // if is unconfirmed user that already created after registration!!!!!!!!
 
-			// Zwei Tests notwendig um zu pr�fen ob User schon registriert ist
+                        $wpdb->update(
+                            "$tablenameWpUsers",
+                            array('user_activation_key' => $cgkey.'-confirmed'),
+                            array('wp_user_id' => $isUnconfirmedUser->ID),
+                            array('%s'),
+                            array('%d')
+                        );
 
-			// 1.
-			$checkUserViaKey = $wpdb->get_row("SELECT * FROM $tablenameWpUsers WHERE user_activation_key='$cgkey'");
-			if($checkUserViaKey){
+                    }
 
-				// User Rolle wird gesetzt
-				wp_update_user( array( 'ID' => $checkUserViaKey->ID, 'role' => 'contest_gallery_user' ) );
+                    // '-confirmed' was added update 10.9.8.8.0
+                    $newWpId = $wpdb->get_var("SELECT ID FROM $tablenameWpUsers WHERE user_activation_key='$cgkey-confirmed'");
 
-				// wp_set_auth_cookie funktioniert auf allen Themes
-				//wp_set_auth_cookie( $checkUserViaKey->ID, TRUE );
+                    // Den Eintr�gen wird die neue WP ID hinzugef�gt
+                    $wpdb->update(
+                        "$tablenameCreateUserEntries",
+                        array('wp_user_id' => $newWpId, 'activation_key' => ''),
+                        array('activation_key' => $cgkey),
+                        array('%d', '%s'),
+                        array('%s')
+                    );
 
-				echo "<a href='#cg_activation'></a>";
-				echo "<div>";
-				echo "<p>";
-				echo nl2br(html_entity_decode(stripslashes($pro_options->TextAfterEmailConfirmation)));
-				echo "</p>";
-				echo "</div>";
+                    $wpdb->query($wpdb->prepare(
+                        "
+                                    DELETE FROM $tablenameCreateUserEntries WHERE GalleryID = %d AND (Field_Type = %s OR Field_Type = %s) AND wp_user_id = %s
+                                ",
+                        $GalleryID, "password", "password-confirm", $newWpId
+                    ));
 
-			}
+                    // User Rolle wird gesetzt
+                    wp_update_user(array('ID' => $newWpId, 'role' => $RegistryUserRole));
 
-			else{
+                    echo "<div id='cg_activation'>";
 
-					$userAccountEntries = $wpdb->get_results( "SELECT Field_Type, Field_Content FROM $tablenameCreateUserEntries WHERE activation_key='$cgkey'");
+                    if(!empty($pro_options)){
+                        echo "<p>";
+                        echo html_entity_decode(stripslashes(nl2br($pro_options->TextAfterEmailConfirmation)));
+                        echo "</p>";
 
-					//var_dump($userAccountEntries);
+                    }else{ // Fallback text if gallery was deleted
 
-					if($userAccountEntries){
-					$i = 0;
-					$fieldRow = '';
-					foreach($userAccountEntries as $key => $value){
+                        echo "<p>Thank you for your registration. <br>You are now able to log in.</p>";
 
-						foreach($value as $key1 => $value1){
-							$i++;
-							if($value1=="password"){$fieldRow="password";continue;}
-							if($fieldRow=="password"){$user_pass=$value1;$fieldRow='';continue;}
-							if($value1=="main-mail"){$fieldRow="main-mail";continue;}
-							if($fieldRow=="main-mail"){$user_email=$value1;$fieldRow='';continue;}
-							if($value1=="main-user-name"){$fieldRow="main-user-name";continue;}
-							if($fieldRow=="main-user-name"){
-									$user_login=$value1;
-									$user_nicename=$value1;
-									$display_name=$value1;$fieldRow='';
-							}
-						}
+                    }
 
-					}
-						$checkUserViaMailName = $wpdb->get_row("SELECT * FROM $tablenameWpUsers WHERE user_email='$user_email' or user_login='$user_login' or user_nicename='$user_login' or display_name='$user_login'");
+                    echo "</div>";
 
 
-						if($checkUserViaMailName){
+                    ?>
 
-							echo "<a href='#cg_activation'></a>";
-							echo "<div>";
-							echo "<p>";
-							echo "This user is already registered.";
-							echo "</p>";
-							echo "</div>";
+                    <script>
 
-						}
-						else{
+                        location.href = "#cg_activation";
 
-								$user_registered = date("Y-m-d H:i:s");
 
-								$wpdb->query( $wpdb->prepare(
-								"
-									INSERT INTO $tablenameWpUsers
-									( id, user_login, user_pass, user_nicename, user_email, user_url,
-									user_registered, user_activation_key, user_status, display_name)
-									VALUES (%s,%s,%s,%s,%s,%s,
-									%s,%s,%d,%s)
-								",
-									'',$user_login,$user_pass,$user_nicename,$user_email,'',
-									$user_registered,$cgkey,'',$display_name
-								) );
+                    </script>
 
-							//	die;
+                    <?php
 
-								$newWpId = $wpdb->get_var( "SELECT ID FROM $tablenameWpUsers WHERE user_activation_key='$cgkey'");
 
+                }else{
 
+                    echo "<div id='cg_activation'>";
 
-								// Den Eintr�gen wird die neue WP ID hinzugef�gt
-								$wpdb->update(
-									"$tablenameCreateUserEntries",
-									array('wp_user_id' => $newWpId,'activation_key' => ''),
-									array('activation_key' => $cgkey),
-									array('%d','%s'),
-									array('%s')
-								);
+                        echo "<p>Fields must be deleted manually from database.<br>Please contact administrator.</p>";
 
-								$wpdb->query( $wpdb->prepare(
-									"
-										DELETE FROM $tablenameCreateUserEntries WHERE GalleryID = %d AND (Field_Type = %s OR Field_Type = %s)
-									",
-										$GalleryID, "password", "password-confirm"
-								 ));
+                    echo "</div>";
 
+                }
 
-							// User Rolle wird gesetzt
-							wp_update_user( array( 'ID' => $newWpId, 'role' => $RegistryUserRole ) );
 
-                            // Nickname anpassen! Zuerst aber wp_update_user oben ausführen!!!!
-                            // Nur erforderlich wenn man man mit email als username nutzt
-/*                            $wpdb->update(
-                                "$tablenameWpUserMeta",
-                                array('meta_value' => $display_name),
-                                array('user_id' => $newWpId,'meta_key' => 'nickname'),
-                                array('%s'),
-                                array('%d','%s')
-                            );*/
+            }
 
-							// wp_set_auth_cookie funktioniert auf allen Themes
-							//wp_set_auth_cookie( $newWpId, TRUE );
 
-							if(get_option( "p_cgal1ery_reg_code" )==false || intval(get_option( "p_cgal1ery_reg_code" )) % 44 != 0 && intval(get_option( "p_cgal1ery_reg_code" )) != 0){
+        } else {
 
-								if(get_option("p_cgal1ery_count_users")==true){
-									$p_cgal1ery_count_users = get_option( "p_cgal1ery_count_users" );
+            echo "<div id='cg_activation'>";
 
-									$p_cgal1ery_count_users--;
+                echo "<p>Your mail must be already confirmed or you are using wrong registration link.</p>";
 
-									update_option( "p_cgal1ery_count_users", $p_cgal1ery_count_users );
+            echo "</div>";
 
-								}
-								else{
-									add_option( "p_cgal1ery_count_users", 10 );
-								}
+        }
 
-							}
+    }
 
-							echo "<div id='cg_activation'>";
-							echo "<p>";
-							echo html_entity_decode(stripslashes(nl2br($pro_options->TextAfterEmailConfirmation)));
-							echo "</p>";
-							echo "</div>";
 
+} else if (isset($_POST['cg_check']) && !empty($_GET['cg_register']) && empty($_GET['cg_wp_redirect_after_register_and_login'])) {// joins here when mails are checked via ajax and customer try to register. Does not join when email confirmation!
+    include('users-registry-check.php');
+} else if (!empty($_GET['cg_login_user_after_registration'])) {// user account was  created direct after registration and login was done
 
-			?>
+    if (!empty($_GET['cg_gallery_id_registry'])) {
 
-<script>
+        global $wpdb;
 
-location.href = "#cg_activation";
+        $tablenameProOptions = $wpdb->prefix . "contest_gal1ery_pro_options";
 
+        $GalleryID = sanitize_text_field($_GET['cg_gallery_id_registry']);
 
-</script>
+        echo "<div id='cg_activation'>";
 
-<?php
+            if(!empty($pro_options)){
+                $ForwardAfterRegText = nl2br(html_entity_decode(stripslashes($pro_options->ForwardAfterRegText)));
+                echo $ForwardAfterRegText;
+            }else{ // Fallback text if gallery was deleted
 
-						}
+                echo "<p>Thank you for your registration.</p>";
 
+            }
 
+        echo "</div>";
 
-					}
-					else{
-						echo "222";
-						echo "Plz don't manipulate the registry";die();
-					}
 
-			}
+        ?>
 
-			?>
+        <script>
 
-<script>
+            location.href = "#cg_activation";
 
 
-location.href = "#cg_success";
+        </script>
 
+        <?php
 
 
-</script>
+    } else {
 
-<?php
+        echo '';
 
+    }
 
-}
-
-
-else if(@$_POST['cg_check']){
-include('users-registry-check.php');
-}
-
-
-
-else{
+} else {
 
 
 //include("class-reg.php");
 
-ob_start();
+    ob_start();
+    $galeryID = $GalleryID;
+    include(__DIR__ . "/../../../../check-language.php");
 
 
-include(__DIR__ ."/../../../../check-language.php");
+    global $wpdb;
+    $tablenameCreateUserForm = $wpdb->prefix . "contest_gal1ery_create_user_form";
 
+    $selectUserForm = $wpdb->get_results("SELECT * FROM $tablenameCreateUserForm WHERE GalleryID = '$GalleryID' && Active = '1' ORDER BY Field_Order ASC");
 
-
-global $wpdb;
-$tablenameCreateUserForm = $wpdb->prefix . "contest_gal1ery_create_user_form";
-
-$selectUserForm = $wpdb->get_results("SELECT * FROM $tablenameCreateUserForm WHERE GalleryID = '$GalleryID' && Active = '1' ORDER BY Field_Order ASC");
-
-if(empty($selectUserForm)){
-    echo "Please check your shortcode. The id does not exists.<br>";
-    return false;
-}
+    if (empty($selectUserForm)) {
+        echo "Please check your shortcode. The id does not exists.<br>";
+        return false;
+    }
 
 
 //print_r($selectUserForm);
 
-$i=1;
+    $i = 1;
 
     $HideRegForm = false;
 
 
-    if(($HideRegFormAfterLogin=='1' && is_user_logged_in())){
+    if (($HideRegFormAfterLogin == '1' && is_user_logged_in())) {
 
         $HideRegForm = true;
 
@@ -259,210 +320,211 @@ $i=1;
 
 //echo "test";
 
-if(!$HideRegForm){
+    if (!$HideRegForm) {
 
-    echo "<div id='cg_user_registry_div'>";
-    echo "<div>";
-    echo "<input type='hidden' id='cg_check_mail_name_value' value='0'>";
-    echo "<input type='hidden' id='cg_site_url' value='".get_site_url()."'/>";
+        echo "<div id='cg_user_registry_div'>";
+        echo "<div>";
+        echo "<input type='hidden' id='cg_check_mail_name_value' value='0'>";
+        echo "<input type='hidden' id='cg_site_url' value='" . get_site_url() . "'/>";
 
-    echo "<span id='cg_user_registry_anchor'/></span>";
+        echo "<span id='cg_user_registry_anchor'/></span>";
 
-    echo '<form action="" method="post" id="cg_user_registry_form">';
+        echo '<form action="?cg_register=true" method="post" id="cg_user_registry_form">';
 
-    // User ID �berpr�fung ob es die selbe ist
-    $check = wp_create_nonce("check");
+        // User ID �berpr�fung ob es die selbe ist
+        // $check = wp_create_nonce("check");
+        // new check required wp_create_nonce might be different when calling ajax
+        $check = md5(wp_salt('auth') . '---cgreg---' . $GalleryID);
 
-    echo "<input type='hidden' name='cg_check' id='cg_check' value='$check'>";
+        echo "<input type='hidden' name='cg_check' id='cg_check' value='$check'>";
+        echo "<input type='hidden' name='cg_gallery_id_registry' id='cg_gallery_id_registry' value='$GalleryID'>";
 
+        foreach ($selectUserForm as $key => $value) {
 
-    foreach($selectUserForm as $key => $value) {
+            $required = ($value->Required == 1) ? "*" : "";
 
-        $required = ($value->Required==1) ? "*": "";
+            $cgCheckUsernameMail = '';
 
-        $cgCheckUsernameMail = '';
-
-
-        if($value->Field_Type=='main-user-name' OR $value->Field_Type=='main-mail'){
-            $placeholder = html_entity_decode(stripslashes($value->Field_Content));
-            $cgContentField = "<input type='text' placeholder='$placeholder' class='cg-".$value->Field_Type."' id='cg_registry_form_field".$value->id."' name='cg_Fields[$i][Field_Content]'>";
-            if($value->Field_Type=='main-user-name'){
-                $cgCheckUsernameMail = "id='cg_user_name_check_alert'";
+            if ($value->Field_Type == 'main-user-name' OR $value->Field_Type == 'main-mail') {
+                $placeholder = html_entity_decode(stripslashes($value->Field_Content));
+                if ($value->Field_Type == 'main-user-name') {
+                    $cgContentField = "<input type='text' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+                    $cgCheckUsernameMail = "id='cg_user_name_check_alert'";
+                }
+                if ($value->Field_Type == 'main-mail') {
+                    $cgContentField = "<input type='text' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+                    $cgCheckUsernameMail = "id='cg_mail_check_alert'";
+                }
             }
-            if($value->Field_Type=='main-mail'){
-                $cgCheckUsernameMail = "id='cg_mail_check_alert'";
+            if ($value->Field_Type == 'password' OR $value->Field_Type == 'password-confirm') {
+                $placeholder = html_entity_decode(stripslashes($value->Field_Content));
+                $cgContentField = "<input type='password' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
             }
-        }
-        if($value->Field_Type=='password' OR $value->Field_Type=='password-confirm'){
-            $placeholder = html_entity_decode(stripslashes($value->Field_Content));
-            $cgContentField = "<input type='password'  placeholder='$placeholder' class='cg-".$value->Field_Type."' id='cg_registry_form_field".$value->id."' name='cg_Fields[$i][Field_Content]'>";
-        }
-        if($value->Field_Type=='user-comment-field'){
-            $placeholder = html_entity_decode(stripslashes($value->Field_Content));
-            $cgContentField = "<textarea maxlength='".$value->Max_Char."' placeholder='$placeholder' class='cg-".$value->Field_Type."' id='cg_registry_form_field".$value->id."' name='cg_Fields[$i][Field_Content]' rows='10' ></textarea>";
-        }
-
-        if($value->Field_Type=='user-text-field'){
-            $placeholder = html_entity_decode(stripslashes($value->Field_Content));
-            $cgContentField = "<input type='text' placeholder='$placeholder' class='cg-".$value->Field_Type."' id='cg_registry_form_field".$value->id."' name='cg_Fields[$i][Field_Content]'>";
-        }
-
-        if($value->Field_Type=='user-html-field'){
-            $content = html_entity_decode(stripslashes($value->Field_Content));
-            $cgContentField = "<div class='cg-".$value->Field_Type."'>$content</div>";
-        }
-
-
-        if($value->Field_Type=='user-robot-field'){
-            echo "<div class='cg_form_div' id='cg_captcha_not_a_robot_registry_field'>";
-        }
-        else{
-            echo "<div id='cg-registry-".$value->Field_Order."' class='cg_form_div'>";
-        }
-
-
-        if (@$value->Field_Type!='user-html-field' && $value->Field_Type!='user-robot-recaptcha-field'){
-
-            if($value->Field_Type=='user-robot-field'){
-
-                echo "<label for='cg_".$check."_registry'' >$value->Field_Name</label>";
-            }
-            else{
-                echo "<label for='cg_registry_form_field".$value->id."' >".html_entity_decode(stripslashes($value->Field_Name))." $required</label>";
+            if ($value->Field_Type == 'user-comment-field') {
+                $placeholder = html_entity_decode(stripslashes($value->Field_Content));
+                $cgContentField = "<textarea maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]' rows='10' ></textarea>";
             }
 
-            echo "<input type='hidden' name='cg_Fields[$i][Form_Input_ID]' value='".$value->id."'>";
-            echo "<input type='hidden' name='cg_Fields[$i][Field_Type]' value='".$value->Field_Type."'>";
-            echo "<input type='hidden' name='cg_Fields[$i][Field_Order]' value='".$value->Field_Order."'>";
+            if ($value->Field_Type == 'user-text-field') {
+                $placeholder = html_entity_decode(stripslashes($value->Field_Content));
+                $cgContentField = "<input maxlength='" . $value->Max_Char . "' type='text' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+            }
 
-        }
-
-
-
-        // Pr�fen ob check-agreement-feld ist ansonsten Text oder, Comment Felder anzeigen
-        if (@$value->Field_Type=='user-check-agreement-field'){
-
-            $cgCheckContent = html_entity_decode(stripslashes($value->Field_Content));
-            echo "<input type='checkbox' id='cg_registry_form_field".$value->id."' class='cg_check_f_checkbox'>&nbsp;$cgCheckContent";
-
-        }
-        else{
-
-            if($value->Field_Type=='user-select-field'){
-
+            if ($value->Field_Type == 'user-html-field') {
                 $content = html_entity_decode(stripslashes($value->Field_Content));
-                $textAr = explode("\n", $content);
+                $cgContentField = "<div class='cg-" . $value->Field_Type . "'>$content</div>";
+            }
 
-                echo "<select name='cg_Fields[$i][Field_Content]' class='cg-".$value->Field_Type."' id='cg_registry_form_field".$value->id."' name='cg_Fields[$i][Field_Content]' >";
 
-                echo "<option value=''>$language_pleaseSelect</option>";
+            if ($value->Field_Type == 'user-robot-field') {
+                echo "<div class='cg_form_div' id='cg_captcha_not_a_robot_registry_field'>";
+            } else {
+                echo "<div id='cg-registry-" . $value->Field_Order . "' class='cg_form_div'>";
+            }
 
-                foreach($textAr as $optionKey => $optionValue){
 
-                    echo "<option value='$optionValue'>$optionValue</option>";
+            if (@$value->Field_Type != 'user-html-field' && $value->Field_Type != 'user-robot-recaptcha-field') {
 
+                if ($value->Field_Type == 'user-robot-field') {
+
+                    echo "<label for='cg_" . $check . "_registry' >$value->Field_Name</label>";
+                } else {
+                    echo "<label for='cg_registry_form_field" . $value->id . "' >" . html_entity_decode(stripslashes($value->Field_Name)) . " $required</label>";
                 }
 
-                echo "</select>";
-                echo "<input type='hidden' class='cg_form_required' value='".$value->Required."'>";// Pr�fen ob Pflichteingabe
-            }
-            else if($value->Field_Type=='user-robot-field'){
-
-                // NICHT ENTFERNEN!!!!
-                // Wichtig!!! Empty if clausel muss hier bleiben beim aktullen Aufbau sonst verschieben sich Felder.
-
+                echo "<input type='hidden' name='cg_Fields[$i][Form_Input_ID]' value='" . $value->id . "'>";
+                echo "<input type='hidden' name='cg_Fields[$i][Field_Type]' value='" . $value->Field_Type . "'>";
+                echo "<input type='hidden' name='cg_Fields[$i][Field_Order]' value='" . $value->Field_Order . "'>";
 
             }
-            else if($value->Field_Type=='user-robot-recaptcha-field'){
 
-                // NICHT ENTFERNEN!!!!
-                // Wichtig!!! Empty if clausel muss hier bleiben beim aktullen Aufbau sonst verschieben sich Felder.
 
-                echo "<div class='cg_recaptcha_reg_form' id='cgRecaptchaRegForm$GalleryID'>";
+            // Pr�fen ob check-agreement-feld ist ansonsten Text oder, Comment Felder anzeigen
+            if (@$value->Field_Type == 'user-check-agreement-field') {
 
+                $cgCheckContent = contest_gal1ery_convert_for_html_output($value->Field_Content);
+                echo "<div class='cg-check-agreement-container'>";
+                echo "<div class='cg-check-agreement-checkbox'>";
+                echo "<input type='checkbox' id='cg_registry_form_field" . $value->id . "' class='cg_check_f_checkbox' value='checked' name='cg_Fields[$i][Field_Content]'>";
+                echo "<input type='hidden' class='cg_form_required' value='" . $value->Required . "'>";// Pr�fen ob Pflichteingabe
                 echo "</div>";
-                echo "<p class='cg_input_error cg_hide cg_recaptcha_not_valid_reg_form_error' id='cgRecaptchaNotValidRegFormError$GalleryID'></p>";
+                echo "<div class='cg-check-agreement-html'>";
+                echo $cgCheckContent;
+                echo "</div>";
+                echo "</div>";
 
-                ?>
+            } else {
 
-                <script type="text/javascript">
-                    var ReCaKey = "<?php echo $value->ReCaKey; ?>";
-                    var cgRecaptchaNotValidRegFormError = "<?php echo 'cgRecaptchaNotValidRegFormError'.$GalleryID.''; ?>";
-                    var cgRecaptchaRegForm = "<?php echo 'cgRecaptchaRegForm'.$GalleryID.''; ?>";
+                if ($value->Field_Type == 'user-select-field') {
 
-                    var cgCaRoReRegCallback = function() {
-                        var element = document.getElementById(cgRecaptchaNotValidRegFormError);
-                        //element.parentNode.removeChild(element);
-                        element.classList.remove("cg_recaptcha_not_valid_reg_form_error");
-                        element.classList.add("cg_hide");
-                    };
+                    $content = html_entity_decode(stripslashes($value->Field_Content));
+                    $textAr = explode("\n", $content);
 
-                    var cgOnloadRegCallback = function() {
-                        grecaptcha.render(cgRecaptchaRegForm, {
-                            'sitekey' : ReCaKey,
-                            'callback' : 'cgCaRoReRegCallback'
-                        });
-                    };
-                </script>
-                <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadRegCallback&render=explicit&hl=<?php echo $value->ReCaLang; ?>"
-                        async defer>
-                </script>
+                    echo "<select name='cg_Fields[$i][Field_Content]' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]' >";
 
-                <?php
+                    echo "<option value=''>$language_pleaseSelect</option>";
 
-            }
-            else{
+                    foreach ($textAr as $optionKey => $optionValue) {
 
-                echo $cgContentField;
-                if ($value->Field_Type!='user-html-field'){
-                    echo "<input type='hidden' class='cg_Min_Char' value='".$value->Min_Char."'>"; // Pr�fen minimale Anzahl zeichen
-                    echo "<input type='hidden' class='cg_Max_Char' value='".$value->Max_Char."'>"; // Pr�fen maximale Anzahl zeichen
-                    echo "<input type='hidden' class='cg_form_required' value='".$value->Required."'>";// Pr�fen ob Pflichteingabe
+                        echo "<option value='$optionValue'>$optionValue</option>";
+
+                    }
+
+                    echo "</select>";
+                    echo "<input type='hidden' class='cg_form_required' value='" . $value->Required . "'>";// Pr�fen ob Pflichteingabe
+                } else if ($value->Field_Type == 'user-robot-field') {
+
+                    // NICHT ENTFERNEN!!!!
+                    // Wichtig!!! Empty if clausel muss hier bleiben beim aktullen Aufbau sonst verschieben sich Felder.
+
+
+                } else if ($value->Field_Type == 'user-robot-recaptcha-field') {
+
+                    // NICHT ENTFERNEN!!!!
+                    // Wichtig!!! Empty if clausel muss hier bleiben beim aktullen Aufbau sonst verschieben sich Felder.
+
+                    echo "<div class='cg_recaptcha_reg_form' id='cgRecaptchaRegForm$GalleryID'>";
+
+                    echo "</div>";
+                    echo "<p class='cg_input_error cg_hide cg_recaptcha_not_valid_reg_form_error' id='cgRecaptchaNotValidRegFormError$GalleryID'></p>";
+
+                    ?>
+
+                    <script type="text/javascript">
+                        var ReCaKey = "<?php echo $value->ReCaKey; ?>";
+                        var cgRecaptchaNotValidRegFormError = "<?php echo 'cgRecaptchaNotValidRegFormError' . $GalleryID . ''; ?>";
+                        var cgRecaptchaRegForm = "<?php echo 'cgRecaptchaRegForm' . $GalleryID . ''; ?>";
+
+                        var cgCaRoReRegCallback = function () {
+                            var element = document.getElementById(cgRecaptchaNotValidRegFormError);
+                            //element.parentNode.removeChild(element);
+                            element.classList.remove("cg_recaptcha_not_valid_reg_form_error");
+                            element.classList.add("cg_hide");
+                        };
+
+                        var cgOnloadRegCallback = function () {
+                            grecaptcha.render(cgRecaptchaRegForm, {
+                                'sitekey': ReCaKey,
+                                'callback': 'cgCaRoReRegCallback'
+                            });
+                        };
+                    </script>
+                    <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadRegCallback&render=explicit&hl=<?php echo $value->ReCaLang; ?>"
+                            async defer>
+                    </script>
+
+                    <?php
+
+                } else {
+
+                    echo $cgContentField;
+                    if ($value->Field_Type != 'user-html-field') {
+                        echo "<input type='hidden' class='cg_Min_Char' value='" . $value->Min_Char . "'>"; // Pr�fen minimale Anzahl zeichen
+                        echo "<input type='hidden' class='cg_Max_Char' value='" . $value->Max_Char . "'>"; // Pr�fen maximale Anzahl zeichen
+                        echo "<input type='hidden' class='cg_form_required' value='" . $value->Required . "'>";// Pr�fen ob Pflichteingabe
+                    }
+
                 }
 
+
             }
 
+            if ($value->Field_Type != 'user-robot-recaptcha-field') {
+                echo "<p class='cg_input_error cg_hide' $cgCheckUsernameMail></p>";// Fehlermeldung erscheint hier
+
+            }
+
+            echo "</div>";
 
 
+            $i++;
 
         }
 
-        if($value->Field_Type!='user-robot-recaptcha-field'){
-            echo "<p class='cg_input_error cg_hide' $cgCheckUsernameMail></p>";// Fehlermeldung erscheint hier
-
-        }
-
+        echo "<div id='cg_registry_submit_container' class='cg_form_upload_submit_div'>";
+        echo '<input type="submit" name="cg_registry_submit" id="cg_users_registry_check" class="cg_form_upload_submit" value="' . $language_sendRegistry . '">';
+        echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
         echo "</div>";
-
-
-
-        $i++;
+        echo '</form>';
+        echo "</div>";
+        echo "</div>";
 
     }
 
-    echo "<div>";
-    echo '<input type="submit" name="cg_registry_submit" id="cg_users_registry_check" value="'.$language_sendRegistry.'">';
-    echo "</div>";
-    echo '</form>';
-    echo "</div>";
-    echo "</div>";
-
-}
-
-if($pro_options->HideRegFormAfterLoginShowTextInstead==1 && $HideRegFormAfterLogin==1 && is_user_logged_in()){
-    $HideRegFormAfterLoginTextToShow = nl2br(html_entity_decode(stripslashes(@$pro_options->HideRegFormAfterLoginTextToShow)));
-    echo "<div id='cg_user_registry_div_hide_after_login'>";
+    if ($pro_options->HideRegFormAfterLoginShowTextInstead == 1 && $HideRegFormAfterLogin == 1 && is_user_logged_in()) {
+        $HideRegFormAfterLoginTextToShow = nl2br(html_entity_decode(stripslashes(@$pro_options->HideRegFormAfterLoginTextToShow)));
+        echo "<div id='cg_user_registry_div_hide_after_login'>";
         echo $HideRegFormAfterLoginTextToShow;
-    echo "</div>";
-}
+        echo "</div>";
+    }
 
 
 // Wichtig! Ajax Abarbeitung hier!
-echo "<div class='cg_registry_message'>";
+    echo "<div class='cg_registry_message'>";
 
-echo "</div>";
+    echo "</div>";
 
-$formOutput = ob_get_clean();
+    $formOutput = ob_get_clean();
 
     echo $formOutput;
 

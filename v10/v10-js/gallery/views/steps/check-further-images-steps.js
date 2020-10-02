@@ -48,6 +48,10 @@ cgJsClass.gallery.views.checkFurtherImagesSteps = {
 
         for(var index in currentImageData){
 
+            if(!currentImageData.hasOwnProperty(index)){
+                break;
+            }
+
             var check = parseInt(index);
 
             // somit wird die erste property erst mit zwei hier kreiert

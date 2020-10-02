@@ -1,3 +1,4 @@
+// Copyright 2017 A Beautiful Site, LLC
 jQuery(document).ready(function($){
 
 (function (factory) {

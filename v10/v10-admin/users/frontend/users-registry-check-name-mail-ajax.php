@@ -5,11 +5,11 @@ if(!defined('ABSPATH')){exit;}
 		// 2 = Name
 		// 3 = Check
 
-
+        $galeryID = $_REQUEST['gid'];
 		$cg_check = $_REQUEST['action3'];
+        $galleryHashToCompare = md5(wp_salt( 'auth').'---cgreg---'.$galeryID);
 
-		if($_REQUEST['action3']==wp_create_nonce("check")){
-
+if($cg_check==$galleryHashToCompare){
 		global $wpdb;
 		$tablenameWpUsers = $wpdb->prefix . "users";
 
@@ -20,6 +20,7 @@ if(!defined('ABSPATH')){exit;}
 		$checkWpIdViaMail = $wpdb->get_var("SELECT ID FROM $tablenameWpUsers WHERE user_email = '".$cg_main_mail."'");
 		$checkWpIdViaName = $wpdb->get_var("SELECT ID FROM $tablenameWpUsers WHERE user_login = '".$cg_main_user_name."' OR 
 				user_nicename = '".$cg_main_user_name."' OR display_name = '".$cg_main_user_name."'");
+
 
 		//	var_dump($checkWpIdViaMail);
 	//		var_dump($checkWpIdViaName);

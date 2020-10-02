@@ -1,35 +1,31 @@
 cgJsClass.gallery.function.general.time = {
-    photoContestEndTimeCheck: function(gid,ContestEndTimeFromPhp,cg_ContestEnd){
+    photoContestStartTimeCheck: function(gid,ActualTimeSecondsFromPhp,ContestStartTimeFromPhp,cg_ContestStart){
 
-        var ActualTimeSeconds = Math.round((new Date).getTime()/1000);
+        if(ActualTimeSecondsFromPhp<ContestStartTimeFromPhp && cg_ContestStart == 1){
 
-        if(typeof ContestEndTimeFromPhp!='undefined'){
-            var cg_ContestEndTime = cgJsClass.gallery.function.general.time.correctTimezoneOffset(gid,ActualTimeSeconds,ContestEndTimeFromPhp);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ThePhotoContestHasNotStartedYet);
+            return false;
         }else{
-            var cg_ContestEndTime = cgJsClass.gallery.function.general.time.correctTimezoneOffset(gid,ActualTimeSeconds);
+            return true;
         }
 
-        if(typeof cg_ContestEnd=='undefined'){
-            cg_ContestEnd = cgJsData[gid].options.general.ContestEnd;
-        }
+    },
+    photoContestEndTimeCheck: function(gid,ActualTimeSecondsFromPhp,ContestStartTimeFromPhp,cg_ContestEnd){
 
-
-        if((cg_ContestEndTime<ActualTimeSeconds && cg_ContestEnd == 1) || cg_ContestEnd==2){
-
+        if((ContestStartTimeFromPhp >= ActualTimeSecondsFromPhp && cg_ContestEnd == 1) || cg_ContestEnd==2){
             cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ThePhotoContestIsOver);
             return false;
         }else{
             return true;
         }
 
-
     },
     correctTimezoneOffset: function (gid,ActualTimeSeconds,ContestEndTimeFromPhp) {
 
         if(typeof ContestEndTimeFromPhp!='undefined'){
-            var cg_ContestEndTime = ContestEndTimeFromPhp;
+            var cg_ContestEndTime = parseInt(ContestEndTimeFromPhp);
         }else{
-            var cg_ContestEndTime = cgJsData[gid].options.general.ContestEndTime;
+            var cg_ContestEndTime = parseInt(cgJsData[gid].options.general.ContestEndTime);
         }
 
         if(cg_ContestEndTime!='' && cg_ContestEndTime>0){

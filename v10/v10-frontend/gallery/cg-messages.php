@@ -2,7 +2,7 @@
 
 $heredoc = <<<HEREDOC
 
-<div id="cgMessagesContainer" class="cg_hide">
+<div id="cgMessagesContainer" class="cg_hide cg_messages_container $cgFeControlsStyle">
    <div id="cgMessagesDiv">
        <span id="cgMessagesClose">
    

@@ -33,7 +33,9 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             var order = parseInt(cgJsData[gid].vars.openedGalleryImageOrder)-1;
 
-            cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'left');
+            //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'left');
+            cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
+
 
             cgJsClass.gallery.views.singleView.openImage($,order,false,gid,'left');
 
@@ -54,7 +56,8 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             var order = parseInt(cgJsData[gid].vars.openedGalleryImageOrder)+1;
 
 
-            cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'right');
+            // cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'right');
+            cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
 
             cgJsClass.gallery.views.singleView.openImage($,order,false,gid,'right');
 
@@ -64,11 +67,48 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
         $(document).on('click', '.cg_append, .cg_gallery_info, .cg_gallery_info_title, div[id^="cg_show"] .cg_gallery_info', function(e){
 
+            if($(e.target).hasClass('cg_delete_user_image')){
+                return;
+            }
+            if($(this).hasClass('cg_gallery_info_href') || $(e.target).closest('.cg_gallery_info_href').length){
+                return;
+            }
+
+            var $mainCGallery = $(this).closest('.mainCGallery');
+            var $mainCGslider = $(this).closest('.mainCGslider');
+
+            var gid = $mainCGallery.attr('data-cg-gid');
+
+            if(cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsData[gid].options.general.RatingOutGallery==1 && cgJsClass.gallery.vars.isMobile && !$(this).hasClass('cg-pass-through') && !cgJsClass.gallery.vars.passThrough){
+
+                if(($(e.target).closest('.cg_gallery_rating_div_child').length==1 && $(e.target).closest('.cg-center-image-rating-div').length==0)
+                    || ($(e.target).hasClass('.cg_gallery_rating_div_child') && $(e.target).closest('.cg-center-image-rating-div').length==0)){
+
+                    if(!$mainCGslider.length){
+                        return;
+                    }
+                }
+
+            }
+
+            if(cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsData[gid].options.general.AllowRating==1){
+                if($mainCGslider.length>=1){
+                    var $cg_show = $(this).closest('.cg_show');
+                    if($cg_show.length>=1){
+                        $cg_show.find('.cg_gallery_rating_div_five_star_details').addClass('cg_hide');
+                    }
+                }
+            }
+
+
+            $(this).removeClass('cg-pass-through');
+            cgJsClass.gallery.vars.passThrough = false;
+
             // braucht man zur Orientierung zwecks hash change
             cgJsClass.gallery.vars.showImageClicked = true;
 
-            var $mainCGallery = $(this).closest('.mainCGallery');
-            var gid = $mainCGallery.attr('data-cg-gid');
+
+            cgJsClass.gallery.function.general.tools.checkErrorAbort(gid);
 
             var sliderView = false;
 
@@ -76,7 +116,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                 sliderView = true;
             }
 
-            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow>=1){
+            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
                 sliderView = true;
             }
 
@@ -92,13 +132,22 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             var $element = $(this);
             var order = $element.closest('.cg_show').attr('data-cg-order');
+            cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
             var firstKey = Object.keys(cgJsData[gid].image[order])[0];
             var realId = cgJsData[gid].image[order][firstKey]['id'];
             var isGalleryOpened = false;
 
-            if((cgJsData[gid].options.general.FullSizeSlideOutStart==1 || cgJsData[gid].options.pro.SliderFullWindow==1)
+            var initFullWindow = false;
+
+            if(cgJsData[gid].options.pro.SliderFullWindow==1){// has to be set to false then that always opens full window
+                initFullWindow = true;
+            }
+
+            if(((cgJsData[gid].options.general.FullSizeSlideOutStart==1 || cgJsData[gid].options.pro.SliderFullWindow==1)
                 && cgJsClass.gallery.vars.fullwindow==null
-                && cgJsData[gid].vars.galleryAlreadyFullWindow==false){// cgJsData[gid].vars.galleryAlreadyFullWindow ganz wichtig!
+                && cgJsData[gid].vars.galleryAlreadyFullWindow==false)
+                ||(!cgJsClass.gallery.vars.fullwindow && initFullWindow==true)
+            ){// cgJsData[gid].vars.galleryAlreadyFullWindow ganz wichtig!
                 if(!sliderView){
 
                     // then rating must be clicked!!!!! SAME CONDITION IS BELOW, HAS TO BE SUMERRIZED
@@ -118,7 +167,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
                     }
 
-                   // jQuery('#cg_append'+realId+'').click();
+                    // jQuery('#cg_append'+realId+'').click();
                     return;
                 }
 
@@ -150,7 +199,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                 }
             }
 
-            cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,direction,isGalleryOpenedSliderLook,realId);
+            //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,direction,isGalleryOpenedSliderLook,realId);
 
             // then rating must be clicked!!!!!
             if(typeof $element.find('.cg_rate_star')[ 0 ] == 'undefined' && $element.hasClass('cg_gallery_info')){

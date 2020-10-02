@@ -9,7 +9,6 @@ cgJsClass.gallery.views.fullwindow = {
 
         jQuery(document).on('click', '.cg-center-image-fullwindow', function () {
 
-
             var gid = jQuery(this).attr('data-cg-gid');
             var $mainCGdivContainer = jQuery('#mainCGdivContainer'+gid);
 
@@ -29,10 +28,116 @@ cgJsClass.gallery.views.fullwindow = {
 
         });
 
+        jQuery(document).on('click', '.cg-fullwindow-configuration-button', function () {
+
+            var $element = jQuery(this);
+
+            var gid = $element.attr('data-cg-gid');
+
+            cgJsClass.gallery.upload.close(gid);
+
+            var $mainCGdivHelperParent = $element.closest('.mainCGdivHelperParent');
+
+            if(cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened){
+                $mainCGdivHelperParent.find('.mainCGdivFullWindowConfigurationArea').removeClass('cg_opened');
+                cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
+            }else{
+                $mainCGdivHelperParent.find('.mainCGdivFullWindowConfigurationArea').addClass('cg_opened');
+                setTimeout(function () {
+                    cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = true;
+                },10);
+            }
+
+        });
+
+        jQuery(document).on("click", "body > .mainCGdivHelperParent .mainCGdivFullWindowConfigurationArea .cg_select_order", function(){
+            var $mainCGdivFullWindowConfigurationArea = jQuery(this).closest('.mainCGdivFullWindowConfigurationArea');
+            $mainCGdivFullWindowConfigurationArea.addClass('cg_cant_be_closed');// otherwise will close settings
+            if(jQuery(this).is(':focus')){
+                $mainCGdivFullWindowConfigurationArea.find('.cg_search_input').addClass('cg_opacity_0_3');
+                $mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area').addClass('cg_opacity_0_3');
+            }
+            setTimeout(function () {
+                $mainCGdivFullWindowConfigurationArea.removeClass('cg_cant_be_closed');
+            },10);
+        });
+
+        jQuery(document).on("change", "body > .mainCGdivHelperParent .mainCGdivFullWindowConfigurationArea .cg_select_order", function(){
+            var $mainCGdivFullWindowConfigurationArea = jQuery(this).closest('.mainCGdivFullWindowConfigurationArea');
+            setTimeout(function () {
+                $mainCGdivFullWindowConfigurationArea.find('.cg_search_input').removeClass('cg_opacity_0_3');
+                $mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area').removeClass('cg_opacity_0_3');
+                $mainCGdivFullWindowConfigurationArea.removeClass('cg_cant_be_closed');
+            },10);
+        });
+
+        jQuery(document).on("change", "body > .mainCGdivHelperParent .mainCGdivFullWindowConfigurationArea .cg_select_cat_label ", function(){
+            var $mainCGdivFullWindowConfigurationArea = jQuery(this).closest('.mainCGdivFullWindowConfigurationArea');
+            $mainCGdivFullWindowConfigurationArea.addClass('cg_cant_be_closed');// otherwise will close settings
+            setTimeout(function () {
+                $mainCGdivFullWindowConfigurationArea.find('.cg_search_input').removeClass('cg_opacity_0_3');
+                $mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area').removeClass('cg_opacity_0_3');
+                $mainCGdivFullWindowConfigurationArea.removeClass('cg_cant_be_closed');
+            },10);
+        });
+
+        jQuery(document).on("focusout", "body > .mainCGdivHelperParent .mainCGdivFullWindowConfigurationArea .cg_select_order", function(){
+            var $mainCGdivFullWindowConfigurationArea = jQuery(this).closest('.mainCGdivFullWindowConfigurationArea');
+            $mainCGdivFullWindowConfigurationArea.find('.cg_search_input').removeClass('cg_opacity_0_3');
+            $mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area').removeClass('cg_opacity_0_3');
+        });
+
+
+        // consider order! Has to be before configuration button!
+        jQuery(document).on("click", "body > .mainCGdivHelperParent", function(e){
+
+            if(cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened){
+
+                var $eTarget = jQuery(e.target);
+
+                var gid = jQuery(this).attr('data-cg-gid');
+
+                var sliderView = false;
+
+                if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
+                    sliderView = true;
+                }
+
+                if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+                    sliderView = true;
+                }
+
+                // check !($eTarget.hasClass('cg_append') && sliderView==true) important! Otherwise settings will always disappear when something changed slider is visible
+                // for !$eTarget.hasClass('cg_further_images') is same!!!
+                if(!$eTarget.is('.mainCGdivFullWindowConfigurationArea') && $eTarget.closest('.mainCGdivFullWindowConfigurationArea').length==0 &&
+                    !$eTarget.hasClass('cg_further_images') && !$eTarget.hasClass('cg_fe_controls_style_white') && !($eTarget.hasClass('cg_append') && sliderView==true)
+                    && !$eTarget.hasClass('cgChangeTopControlsStyleOptionTest')){
+                    var $element = jQuery(this);
+                    var gid = $element.attr('data-cg-gid');
+                    if(!$element.find('#mainCGdivFullWindowConfigurationArea'+gid).hasClass('cg_cant_be_closed')){
+                        $element.find('#mainCGdivFullWindowConfigurationArea'+gid).removeClass('cg_opened');
+                    }
+                    cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
+                }
+
+            }
+
+        });
+
+
+
     },
     openFunction: function (gid,openImage) {
 
+        cgJsClass.gallery.upload.close(gid);
+
+        cgJsData[gid].vars.mainCGdiv.addClass('cg_display_inline_block');
+        cgJsData[gid].vars.mainCGallery.addClass('cg_full_window');
+
         cgJsClass.gallery.vars.fullwindow = gid;
+        cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
+
+        cgJsData[gid].vars.cgCenterDivLastHeight = null;
 
         // jQuery('#mainCGdivHelperParent'+gid).appendTo('body').addClass('cg_blink_image_appear_gallery_load');
         // jQuery('#mainCGdivHelperParent'+gid).hide().appendTo('body').fadeIn();
@@ -40,6 +145,16 @@ cgJsClass.gallery.views.fullwindow = {
         // $mainCGdivHelperParent.find('#mainCGdiv'+gid).addClass('cg_hide_override').removeClass('cg_fade_in');
         $mainCGdivHelperParent.find('#mainCGslider'+gid).addClass('cg_hide_override');
         $mainCGdivHelperParent.appendTo('body');
+
+        var $mainCGdivFullWindowConfigurationArea = jQuery('#mainCGdivFullWindowConfigurationArea'+gid);
+        $mainCGdivFullWindowConfigurationArea.removeClass('cg_opened');
+        $mainCGdivHelperParent.find('.cg_sort_div').appendTo($mainCGdivFullWindowConfigurationArea);
+        $mainCGdivHelperParent.find('.cg-cat-select-area').appendTo($mainCGdivFullWindowConfigurationArea);
+
+        cgJsClass.gallery.categories.setRemoveTitleAttributeForSmallWindow();
+
+        // is required because full window might clicked right after load!
+        cgJsClass.gallery.sorting.showRandomButtonInstantly(gid);
 
         var sliderView = false;
         cgJsData[gid].vars.previousLookSlider = false;
@@ -68,18 +183,25 @@ cgJsClass.gallery.views.fullwindow = {
         }
 
         // jQuery('#mainCGdivHelperParent'+gid).addClass('cg_hide').appendTo('body').removeClass('cg_hide').addClass('cg_blink_image_appear_gallery_load');
-        jQuery('#cgCenterImageClose'+gid).removeClass('cg_hide');
-        jQuery('#cgCenterImageFullwindowHeader'+gid).addClass('cg_hide');
-        jQuery('#cgCenterImageFullwindow'+gid).addClass('cg-center-image-close-fullwindow').removeClass('cg-center-image-fullwindow');
-        jQuery('body').addClass('cg_body_overflow_hidden');
+        $mainCGdivHelperParent.find('#cgCenterImageClose'+gid).removeClass('cg_hide');
+        $mainCGdivHelperParent.find('#cgCenterImageFullwindowHeader'+gid).addClass('cg_hide');
+        $mainCGdivHelperParent.find('#cgCenterImageFullwindow'+gid).addClass('cg-center-image-close-fullwindow').removeClass('cg-center-image-fullwindow');
+        cgJsClass.gallery.vars.dom.body.addClass('cg_body_overflow_hidden');
+        cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll cg_body_overflow_hidden');
         //cgJsData[gid].vars.cgCenterDivAppearenceHelper.removeClass('cg_hide');
+        cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
 
         cgJsClass.gallery.views.initOrderGallery(gid,false,null,openImage,false,false,false,sliderView);
 
         $mainCGdivHelperParent.find('#mainCGdiv'+gid).removeClass('cg_hide_override');
         $mainCGdivHelperParent.find('#mainCGslider'+gid).removeClass('cg_hide_override');
+        $mainCGdivHelperParent.find('.cg-header-controls-show-only-full-window').removeClass('cg_hide');
+        $mainCGdivHelperParent.find('.cg_sort_div .cg-gallery-upload').addClass('cg_hide');
 
-
+        // FullSize is full screen and full sull size gallery is full window
+        if(!cgJsClass.gallery.vars.fullscreen && cgJsData[gid].options.general.FullSize==1 && cgJsData[gid].options.general.FullSizeGallery==1){
+            $mainCGdivHelperParent.find('.cgCenterDiv .cg-fullscreen-button').removeClass('cg_hide');
+        }
 
     },
     closeEvent: function () {
@@ -90,68 +212,62 @@ cgJsClass.gallery.views.fullwindow = {
 
             var gid = jQuery(this).attr('data-cg-gid');
 
-            var sliderView = false;
-
-            if((cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1) || (cgJsData[gid].options.pro.SliderFullWindow==1)){
-                sliderView = true;
+            if(cgJsClass.gallery.vars.fullscreen){
+                cgJsClass.gallery.views.fullscreen.close(gid);
+                cgJsData[gid].vars.cgCenterDivLastHeight = null;
+            }else{
+                cgJsClass.gallery.views.fullwindow.closeFunction(gid,true);
+                cgJsData[gid].vars.cgCenterDivLastHeight = null;
             }
-
-            /*
-                        if(cgJsData[gid].vars.openedRealId>=1 && jQuery(this).hasClass('cg-inside-center-image-div') && sliderView==false){
-
-                            cgJsClass.gallery.views.close(gid,false,cgJsData[gid].vars.openedRealId);
-                            return;
-                        }
-            */
-
-
-            cgJsClass.gallery.views.fullwindow.closeFunction(gid,true);
-
-            // open Image if image was openend
-            /*            if(cgJsData[gid].vars.openedRealId>=1 && jQuery(this).hasClass('cg-inside-center-image-div')){
-
-                            if(cgJsData[gid].options.general.FullSizeSlideOutStart==1){
-                                location.href = '#cgViewHelper'+gid;
-                                return;
-                            }
-
-                            jQuery('#mainCGdiv'+gid).find('.cg-lds-dual-ring-div').removeClass('cg_hide').addClass('cg_fade_in_loader');
-
-                            setTimeout(function () {
-
-                                jQuery('#cg_show'+cgJsData[gid].vars.openedRealId+' .cg_gallery_info').click();
-
-                                jQuery('#mainCGdiv'+gid).find('.cg-lds-dual-ring-div').removeClass('cg_fade_in_loader').addClass('cg_hide');
-
-                            },700);
-                        }else{
-                            location.href = '#cgViewHelper'+gid;
-                            //location.hash = ''; <<< nicht machen sonst springt ganz nach oben
-                        }*/
 
         });
 
     },
     closeFunction: function (gid,openImage) {
 
+        cgJsClass.gallery.upload.close(gid);
+
+        cgJsData[gid].vars.mainCGdiv.removeClass('cg_display_inline_block');
+
         cgJsClass.gallery.vars.fullwindow = null;
 
+        cgJsData[gid].vars.cgCenterDivLastHeight = null;
+
+        cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
+
         cgJsData[gid].vars.mainCGallery.addClass('cg_invisible').css('height','1000px');
-        jQuery('#mainCGdivContainer'+gid).css('height','1200px');
+        cgJsData[gid].vars.mainCGdivContainer.css('height','1200px');
 
         //cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
 
-        jQuery('#cgCenterDiv'+gid).hide();
+        cgJsData[gid].vars.cgCenterDiv.hide();
         var $mainCGdivHelperParent = jQuery('#mainCGdivHelperParent'+gid);
+
+        var $mainCGdivFullWindowConfigurationArea = jQuery('#mainCGdivFullWindowConfigurationArea'+gid);
+        $mainCGdivFullWindowConfigurationArea.find('.cg_sort_div').appendTo($mainCGdivHelperParent.find('.cg_gallery_view_sort_control'));
+        $mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area').prependTo($mainCGdivHelperParent.find('.cg_thumbs_and_categories_control '));
+        $mainCGdivFullWindowConfigurationArea.removeClass('cg_opened');
+
+
+        cgJsClass.gallery.categories.removeTitleAttributeGeneral(gid);
+
+
         location.href = '#mainCGdivHelperParent'+gid;
-        $mainCGdivHelperParent.prependTo('#mainCGdivContainer'+gid).slideDown();
+        $mainCGdivHelperParent.prependTo(cgJsData[gid].vars.mainCGdivContainer).slideDown();
         $mainCGdivHelperParent.find('.cg_gallery_thumbs_control').removeClass('cg_hide');
+
         var $mainCGslider = $mainCGdivHelperParent.find('.mainCGslider');
         $mainCGslider.addClass('cg_hide');
-        jQuery('#cgCenterImageFullwindowHeader'+gid).removeClass('cg_hide');
-        jQuery('#cgCenterImageFullwindow'+gid).addClass('cg-center-image-fullwindow').removeClass('cg-center-image-close-fullwindow');
-        jQuery('#cgCenterImageClose'+gid).addClass('cg_hide');
-        jQuery('body').removeClass('cg_body_overflow_hidden');
+        $mainCGdivHelperParent.find('#cgCenterImageFullwindowHeader'+gid).removeClass('cg_hide');
+        $mainCGdivHelperParent.find('#cgCenterImageFullwindow'+gid).addClass('cg-center-image-fullwindow').removeClass('cg-center-image-close-fullwindow');
+        $mainCGdivHelperParent.find('#cgCenterImageClose'+gid).addClass('cg_hide');
+        cgJsClass.gallery.vars.dom.body.removeClass('cg_body_overflow_hidden');
+        cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll cg_body_overflow_hidden');
+        cgJsData[gid].vars.cgCenterDivLastHeight = undefined;
+
+        // has to be done extra and in this order. Maybe developer tools started before for mobile view check and then ended. Then this will stay always hidden!
+        // show has also to be done!
+        $mainCGdivHelperParent.find('.cg-center-image-fullwindow').show().removeClass('cg_hide');
 
         var sliderView = false;
 
@@ -179,20 +295,43 @@ cgJsClass.gallery.views.fullwindow = {
             cgJsData[gid].vars.openedRealId = 0;
         }
 
+        $mainCGdivHelperParent.find('.mainCGdiv').css('width','unset');
+        $mainCGdivHelperParent.find('.mainCGallery ').css('width','unset');
+        $mainCGdivHelperParent.find('.cg-slider-range-container').remove();
+
         cgJsClass.gallery.views.initOrderGallery(gid,true,null,openImage,false,false,false,sliderView);
 
-        setTimeout(function () {
-            jQuery('#mainCGdivContainer'+gid).css('height','unset');
-            cgJsData[gid].vars.mainCGallery.removeClass('cg_invisible').css('height','unset').addClass('cg_fade_in');
-            jQuery('#cgViewHelper'+gid).cgGoTo();
-        },400);
+        // 04.04.2020 seems to be the best behaviour doing scrolling already here!
+        cgJsClass.gallery.vars.dom.html.addClass('cg_scroll_behaviour_initial');
+        cgJsClass.gallery.vars.dom.body.addClass('cg_scroll_behaviour_initial');
+        $mainCGdivHelperParent.find('#cgViewHelper'+gid).get(0).scrollIntoView();
+        cgJsClass.gallery.vars.dom.html.removeClass('cg_scroll_behaviour_initial');
+        cgJsClass.gallery.vars.dom.body.removeClass('cg_scroll_behaviour_initial');
 
+        setTimeout(function () {
+            cgJsData[gid].vars.mainCGdivContainer.css('height','unset');
+            cgJsData[gid].vars.mainCGallery.removeClass('cg_invisible').css('height','unset').addClass('cg_fade_in');
+        },400);
 
         /*
                     var order = cgJsData[gid].vars.openedGalleryImageOrder;
 
                     cgJsClass.gallery.views.close(gid);
                     cgJsClass.gallery.views.singleView.openAgain(gid, order);*/
+
+        $mainCGdivHelperParent.find('.cg_sort_div .cg-gallery-upload').removeClass('cg_hide');
+        $mainCGdivHelperParent.find('.cg-fullwindow-configuration-button').addClass('cg_hide');
+        $mainCGdivHelperParent.find('.cg-fullscreen-button').addClass('cg_hide');
+
+        $mainCGdivHelperParent.find('.cg-gallery-upload.cg-header-controls-show-only-full-window').addClass('cg_hide');
+
+        // FullSize is full screen and full sull size gallery is full window
+        if(cgJsData[gid].options.general.FullSize==1 && cgJsData[gid].options.general.FullSizeGallery==1){
+            $mainCGdivHelperParent.find('.cgCenterDiv .cg-fullscreen-button').addClass('cg_hide');
+        }
+
+        cgJsData[gid].vars.mainCGallery.removeClass('cg_full_window');
+
 
     },
     checkIfGalleryAlreadyFullWindow: function (gid) {
@@ -203,9 +342,11 @@ cgJsClass.gallery.views.fullwindow = {
             var windowWidth = jQuery(window).width();
         }
 
-        var widthMainCGallery = parseInt(jQuery('#mainCGdivContainer'+gid).parent().width());
-
-        var widthDifferenceCheck = windowWidth-widthMainCGallery;
+       // var widthMainCGallery = parseInt(jQuery('#mainCGdivContainer'+gid).parent().width());
+     //   var cssWidth = jQuery('#mainCGdivContainer'+gid).parent().css('width');
+        var mainCGdivContainerWidth = jQuery('#mainCGdivContainer'+gid).width();
+     //   debugger
+        var widthDifferenceCheck = windowWidth-mainCGdivContainerWidth;
 
         if(widthDifferenceCheck<100){
             cgJsData[gid].vars.galleryAlreadyFullWindow = true;
@@ -213,7 +354,9 @@ cgJsClass.gallery.views.fullwindow = {
             jQuery('#cgCenterImageFullwindow'+gid).hide();
         }else{
             cgJsData[gid].vars.galleryAlreadyFullWindow = false;
-            jQuery('#cgCenterImageFullwindowHeader'+gid).show();
+            if(!cgJsClass.gallery.vars.fullwindow){
+                jQuery('#cgCenterImageFullwindowHeader'+gid).show();
+            }
             jQuery('#cgCenterImageFullwindow'+gid).show();
         }
 

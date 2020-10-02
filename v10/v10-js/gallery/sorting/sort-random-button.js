@@ -5,6 +5,13 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
         cgJsClass.gallery.vars.hasToAppend = true;
 
         var gid = jQuery(this).attr('data-cg-gid');
+        cgJsData[gid].vars.sortingLastSelected='random';
+
+        var $element = jQuery(this);
+
+        if(cgJsClass.gallery.function.general.tools.setWaitingForValues(gid,$element,'change')){
+            return;
+        }
 
         var sliderView = false;
 
@@ -12,19 +19,22 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
             sliderView = true;
         }
 
-        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow>=1){
+        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
             sliderView = true;
         }
 
         cgJsData[gid].vars.sorting = 'random';
 
         // falls ein Bild geöffnet ist, muss alles zurückgesetzt werden!!!!
-        if(cgJsData[gid].vars.openedRealId>0 && (cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook!=1)){
+        if(cgJsData[gid].vars.openedRealId>0 && (!sliderView)){
             cgJsClass.gallery.views.close(gid);
         }
 
         if(cgJsData[gid].options.general.AllowSort==1){
-            jQuery('#cg_select_order'+gid).val("7");
+            if(cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid).find('.cg_random_sort').length){// only if random option exists
+
+                cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid).val("7");
+            }
         }
 
         cgJsData[gid].image = cgJsClass.gallery.sorting.random(gid);
@@ -62,7 +72,6 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
         }
 */
 
-
         if(cgJsData[gid].vars.currentLook=='row'){
             cgJsClass.gallery.rowLogic.init(jQuery,gid);
         }
@@ -90,18 +99,41 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
 
 };
 cgJsClass.gallery.sorting.showRandomButton = function (gid){
+    // otherwise random button might unnecessary appear!
+    if(Object.keys(cgJsData[gid].vars.rawData).length==0){
+        var cgGalleryViewSortControl = jQuery('#mainCGdivHelperParent'+gid);// take from mainCGdivHelperParent because full window might be clicked instantly
+        cgGalleryViewSortControl.find('.cg-lds-dual-ring').addClass('cg_hide');
+        cgGalleryViewSortControl.find('.cg_random_button').addClass('cg_hide');
+    }
+    else if(Object.keys(cgJsData[gid].vars.rawData).length>0){
+        setTimeout(function () {
+            var cgGalleryViewSortControl = jQuery('#mainCGdivHelperParent'+gid);// take from mainCGdivHelperParent because full window might be clicked instantly
+            cgGalleryViewSortControl.find('.cg-lds-dual-ring').addClass('cg_hide');
+            cgGalleryViewSortControl.find('.cg_random_button').removeClass('cg_hide');
+        },6000);
+    }
+};
+cgJsClass.gallery.sorting.showRandomButtonInstantly = function (gid){// ALL three big requests has to be done before, image-data, sorting-data, info-data!
 
-    setTimeout(function () {
-        var cgGalleryViewSortControl = jQuery('#cgGalleryViewSortControl'+gid);
+    // otherwise random button might unnecessary appear!
+    if(Object.keys(cgJsData[gid].vars.rawData).length==0){
+        var cgGalleryViewSortControl = jQuery('#mainCGdivHelperParent'+gid);// take from mainCGdivHelperParent because full window might be clicked instantly
+        cgGalleryViewSortControl.find('.cg-lds-dual-ring').addClass('cg_hide');
+        cgGalleryViewSortControl.find('.cg_random_button').addClass('cg_hide');
+    }
+    else if(Object.keys(cgJsData[gid].vars.rawData).length>0){
+        var cgGalleryViewSortControl = jQuery('#mainCGdivHelperParent'+gid);// take from mainCGdivHelperParent because full window might be clicked instantly
         cgGalleryViewSortControl.find('.cg-lds-dual-ring').addClass('cg_hide');
         cgGalleryViewSortControl.find('.cg_random_button').removeClass('cg_hide');
-    },6000);
+    }
 
 };
-cgJsClass.gallery.sorting.showRandomButtonInstantly = function (gid){
+cgJsClass.gallery.sorting.showRandomButtonDelayed = function (gid,delayTime){// ALL three big requests has to be done before, image-data, sorting-data, info-data!
 
-        var cgGalleryViewSortControl = jQuery('#cgGalleryViewSortControl'+gid);
+    setTimeout(function () {
+        var cgGalleryViewSortControl = jQuery('#mainCGdivHelperParent'+gid);// take from mainCGdivHelperParent because full window might be clicked instantly
         cgGalleryViewSortControl.find('.cg-lds-dual-ring').addClass('cg_hide');
         cgGalleryViewSortControl.find('.cg_random_button').removeClass('cg_hide');
+    },delayTime);
 
 };

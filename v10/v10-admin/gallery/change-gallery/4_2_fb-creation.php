@@ -3,14 +3,27 @@
 // Facebook HTMLs erschaffen
 
 $id = $object->id;
+
 $Timestamp = $object->Timestamp;
 $NamePic = $object->NamePic;
 $WpUpload = $object->WpUpload;
+
+if(empty($uploadFolder)){
+    $uploadFolder = wp_upload_dir();
+}
+
+if(empty($blog_title)){
+    $blog_title = get_bloginfo('name');
+}
+if(empty($blog_description)){
+    $blog_description = get_bloginfo('description');
+}
 
 $dirHTML = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."413.html";
 
 $fbImgSrc = wp_get_attachment_image_src($WpUpload, 'large');
 $fbImgSrc = $fbImgSrc[0];
+
 
 if(!file_exists($dirHTML)){
 
@@ -28,6 +41,7 @@ if(!file_exists($dirHTML)){
                                                 <meta property="og:url"           content="'.$urlForFacebook.'" />
                                                 <meta property="og:type"          content="website" />
                                                 <meta property="og:title"         content="'.$blog_title.'" />
+                                                <meta property="og:description"   content="'.$blog_description.'" />
                                                 <meta property="og:image"         content="'.$scrImgMeta624.'" />
                                                 <meta charset="utf-8">
                                                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -85,12 +99,12 @@ if(!file_exists($dirHTML)){
                                                 (function(d, s, id) { var js, fjs = d.getElementsByTagName(s)[0];
                                                   if (d.getElementById(id)) return;
                                                   js = d.createElement(s); js.id = id;
-                                                  js.src = "//connect.facebook.net/"+userLang+"/sdk.js#xfbml=1&version=v2.8";
+                                                  js.src = "//connect.facebook.net/"+userLang+"/sdk.js#xfbml=1&version=v3.0";
                                                   fjs.parentNode.insertBefore(js, fjs);
                                                 }(document, "script", "facebook-jssdk"));
                                                 </script>
                                                 
-                                                <div class="fb-like" data-href="'.$urlForFacebook.'" data-layout="button_count" data-action="like" data-share="true" style="float:left;display:inline;width:76px;vertical-align: middle;position:absolute;top:0px;height: 30px;width:400px;overflow:hidden;"></div>
+                                                <div class="fb-like" data-href="'.$urlForFacebook.'" data-layout="button_count" data-action="like" data-share="'.$DataShare.'" style="float:left;display:inline;width:76px;vertical-align: middle;position:absolute;top:0px;height: 30px;width:400px;overflow:hidden;"></div>
                                                 <div style="margin-top:40px;" id="cgimg"></div>
                                                 <div id="cgBackToGallery"></div>
                                                   

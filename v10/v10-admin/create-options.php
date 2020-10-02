@@ -86,7 +86,9 @@ $wpdb->query($wpdb->prepare(
 				CheckCookieAlertMessage,
 				SliderLook,
 				SliderLookOrder,
-				RegistryUserRole
+				RegistryUserRole,
+				ContestStart,
+				ContestStartTime
 				)
 				VALUES ( 
 				%s,
@@ -154,7 +156,7 @@ $wpdb->query($wpdb->prepare(
 				%d,
 				%d,
 				%d,
-				%d,
+				%s,
 				%d,
 				%d,
 				%d,
@@ -170,6 +172,8 @@ $wpdb->query($wpdb->prepare(
 				%d,
 				%s,
 				%d,
+				%d,
+				%s,
 				%d,
 				%s
 				 )
@@ -256,5 +260,7 @@ $wpdb->query($wpdb->prepare(
     $CheckCookieAlertMessage,
     $SliderLook,
     $SliderLookOrder,
-    $RegistryUserRole
+    $RegistryUserRole,
+    $ContestStart,
+    $ContestStartTime
 ));

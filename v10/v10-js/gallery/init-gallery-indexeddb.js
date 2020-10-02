@@ -1,7 +1,8 @@
 cgJsClass.gallery.indexeddb = {
     instances: {},
-    versionNumber: 1,
-    versionNumberGallery: 1,
+    versionNumber: 2,// since sortValues was added it is 2 now!!!
+    versionNumberGallery: 2,// since sortValues was added it is 2 now!!!
+    versionNumberSortValues: 2,// since sortValues was added it is 2 now!!!
     init: function (uploadFolderUrl,gid,tstamp) {
         // OLD BROWSER SUPPORT
         // Internet Explorer 10, Firefox 16, Chrome 24.
@@ -40,6 +41,7 @@ cgJsClass.gallery.indexeddb = {
             var db = event.target.result;
 
             try{
+                db.createObjectStore("sortValuesJson", { keyPath: "versionNumber" });
                 db.createObjectStore("galleryJson", { keyPath: "versionNumber" });
             }catch (e){
                 console.log('galleryJson couldn\t be created, must be already crated')
@@ -73,6 +75,7 @@ cgJsClass.gallery.indexeddb = {
                 else if(data.tstamp!=tstamp){
                     cgJsClass.gallery.getJson.getImages(uploadFolderUrl,gid,tstamp,true);// new data has to be collected
                 }else{
+                    cgJsData[gid].vars.preRawData = data;
                     cgJsClass.gallery.getJson.imageDataPreProcess(gid,data.data,true);// no changes indexeddb data can be taken
                 }
 
@@ -89,6 +92,7 @@ cgJsClass.gallery.indexeddb = {
     saveJsonGallery: function (gid,data,tstamp) {
 
         try{
+
             cgJsClass.gallery.indexeddb.instances[gid].transaction('galleryJson','readwrite').objectStore('galleryJson').put({
                 versionNumber:cgJsClass.gallery.indexeddb.versionNumberGallery,
                 tstamp:tstamp,
@@ -97,10 +101,105 @@ cgJsClass.gallery.indexeddb = {
 
         }catch(e){
 
-            console.log('saveJsonGallery did not worked')
+            console.log('saveJsonGallery did not worked');
             console.log(e);
 
         }
-        
+
+    },
+    saveJsonSortValues: function (gid,data,tstamp,isFromSaveAfterRating) {
+
+        var dataToSave = data;
+
+        if(isFromSaveAfterRating){
+
+            // recreate object for saving here
+            var dataToSave = {};
+
+            // save right values for indexDB:
+            // so addCount not considered
+            for(var realId in data){
+
+                if(!data.hasOwnProperty(realId)){
+                    break;
+                }
+
+                dataToSave[realId] = {};
+
+                for(var property in data[realId]){
+
+                    if(!data[realId].hasOwnProperty(property)){
+                        break;
+                    }
+
+                    dataToSave[realId][property] = data[realId][property];
+
+                }
+
+                if(dataToSave[realId].CountSreal){
+                    dataToSave[realId].CountS = dataToSave[realId].CountSreal;
+                    delete dataToSave[realId].CountSreal;
+                }
+
+            }
+
+        }
+
+
+        try{
+
+            cgJsClass.gallery.indexeddb.instances[gid].transaction('sortValuesJson','readwrite').objectStore('sortValuesJson').put({
+                versionNumber:cgJsClass.gallery.indexeddb.versionNumberSortValues,
+                tstamp:tstamp,
+                data:dataToSave
+            });
+
+        }catch(e){
+
+            console.log('saveJsonSortValues did not worked');
+            console.log(e);
+
+        }
+
+    },
+    getJsonSortValues: function (uploadFolderUrl,gid,tstamp,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues) {
+
+        if(cgJsClass.gallery.indexeddb.instances[gid]){
+
+            var db = cgJsClass.gallery.indexeddb.instances[gid];
+
+            var sortValuesJsonRequest = db.transaction("sortValuesJson").objectStore("sortValuesJson").get(cgJsClass.gallery.indexeddb.versionNumberSortValues);
+
+            sortValuesJsonRequest.onsuccess = function(event) {
+
+                if(typeof event.target.result == 'undefined'){cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);return;}
+
+                var data = event.target.result;
+
+                if(!Object.keys(data).length>=1){
+                    cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
+                    return;
+                }
+
+                if(!data.hasOwnProperty('tstamp')){
+                    cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
+                }
+                else if(parseInt(data.tstamp)<tstamp){
+                    cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
+                }else{// then database tstamp is higher then checked tstamp and database data should be used
+                    cgJsClass.gallery.getJson.setSortingData(gid,data.data,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
+                }
+
+            };
+
+            sortValuesJsonRequest.onerror = function (event) {
+                cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
+                console.log('galleryJsonRequest error');
+                console.log(event);
+            }
+
+        }else{
+            cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
+        }
     }
 };

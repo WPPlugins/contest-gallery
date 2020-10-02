@@ -1,36 +1,42 @@
 <?php
 
-if (@$_POST['chooseAction1'] == 2) {
+if (!empty($_POST['cg_deactivate'])) {
 
-    if (!empty($activate)) {
+    // erst mal alle deaktivieren, die deaktiviert gehören!!!
 
-        foreach($activate as $key => $value){
+    $querySETrowDeactivate = 'UPDATE ' . $tablename . ' SET Active = CASE';
+    $querySETaddRowDeactivate = ' ELSE Active END WHERE (id) IN (';
 
-            $wpdb->update(
-                "$tablename",
-                array('Active' => '0'),
-                array('id' => $key),
-                array('%d'),
-                array('%d')
-            );
+    foreach($_POST['cg_deactivate'] as $key => $value){
 
-            if(!empty($imageArray[$key])){
-                unset($imageArray[$key]);
-            }
+        $key = sanitize_text_field($key);
 
-            if(file_exists($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$key.".json")){
-                @unlink($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$key.".json");
-            }
-            if(file_exists($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$key.".json")){
-                @unlink($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$key.".json");
-            }
-            if(file_exists($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$key.".json")){
-                @unlink($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$key.".json");
-            }
+        $querySETrowDeactivate .= " WHEN (id = $key) THEN 0";
+        $querySETaddRowDeactivate .= "($key), ";
 
+        if(!empty($imageArray[$key])){
+            unset($imageArray[$key]);
+        }
+
+        if(file_exists($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$key.".json")){
+            unlink($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$key.".json");
+        }
+        if(file_exists($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$key.".json")){
+            unlink($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$key.".json");
+        }
+        if(file_exists($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$key.".json")){
+            unlink($wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$key.".json");
         }
 
     }
 
+    $querySETaddRowDeactivate = substr($querySETaddRowDeactivate,0,-2);
+    $querySETaddRowDeactivate .= ")";
+
+    $querySETrowDeactivate .= $querySETaddRowDeactivate;
+
+    $wpdb->query($querySETrowDeactivate);
+
 }
+
 

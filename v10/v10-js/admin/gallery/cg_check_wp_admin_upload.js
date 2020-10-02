@@ -1,11 +1,12 @@
-jQuery(document).ready(function($){	
-	
+jQuery(document).ready(function($){
+
 	// Uploading files
 	//var file_frame;
 	//var wp_media_post_id = wp.media.model.settings.post.id; // Store the old id
 	var cg_media_uploader_set_to_post_id = 0; // Set this
 
-	  jQuery('.cg_upload_wp_images_button').live('click', function( event ){
+	  jQuery(document).on('click', '.cg_upload_wp_images_button', function( event ){
+
 	var file_frame;
 		event.preventDefault();
 
@@ -70,9 +71,9 @@ return false;
 		
 		 if(attachment.length==0){return false;}
 		 
-		 $("#cg_uploading_gif").css("display","inline");
-		 $("#cg_uploading_div").css("display","inline");
-		 
+		 $("#cg_uploading_gif").css("display","block");
+		 $("#cg_uploading_div").css("display","block");
+
 		 var i = 0;
 		 var attachmentIds = [];
 		 while (i < attachment.length){
@@ -81,41 +82,76 @@ return false;
 			i++;
 		 }
 
-			jQuery.ajax({
-				url : cg_admin_url+"admin-ajax.php",
-				type : 'post',
-				data : {
-					action : 'cg_check_wp_admin_upload_v10',
-					action1 : attachmentIds,
-					action2 : cg_gallery_id
-				},
-				success : function( response ) {
-					jQuery("#cg_wp_upload_div").html( response );
-					
-						if (window.location.href.indexOf("wpmadd=true") >= 0){
-							location.reload(true);
-						}
-						else{
+        jQuery.ajax({
+            url : cg_admin_url+"admin-ajax.php",
+            type : 'post',
+            data : {
+                action : 'cg_check_wp_admin_upload_v10',
+                action1 : attachmentIds,
+                action2 : cg_gallery_id
+            },
+        }).done(function(response) {
 
-							var reloadUrl = window.location.href;
+            var gid = $('#cgBackendGalleryId').val();
+            $('#cgOrderSelect #cg_date_desc').prop('selected',true);
+            localStorage.setItem('cgOrder_BG_'+gid, $('#cgOrderSelect').val());
+            var $cgSearchInput = $('#cgSearchInput');
+            $cgSearchInput.val('');
+            $cgSearchInput.removeClass('cg_searched_value');
+            localStorage.setItem('cgSearch_BG_'+gid, $cgSearchInput.val());
 
-							if (reloadUrl.indexOf("#img") >= 0){
-								reloadUrl = reloadUrl.replace('#img','');				
-							}
-							if (reloadUrl.indexOf("cg_copy") >= 0){
-								reloadUrl = reloadUrl.replace(/cg_copy/gi,'cg_do_nothing');
-								reloadUrl = reloadUrl.replace('index.php&','index.php&option_id='+cg_gallery_id+'&');
-							}
+            if($('#cgStepsNavigationTop .cg_step').length){// reset start value to 0 then here!
+                $('#cgStartValue').val(0);// input field for start value
+                localStorage.setItem('cgStart_BG_'+gid, 0);
+            }
+
+            $('#cgViewControl').find('.cg_image_checkbox').removeClass('cg_active');
+            $('#cgSearchInputClose').addClass('cg_hide');
+            $('#cgSearchInputButton').addClass('cg_hide');
+            $('#cgShowOnlyWinnersCheckbox').removeClass('cg_searched_value_checkbox').prop('checked',false);
+
+            // to go simply sure that nothing will be deleted!!!
+            $('#cgGalleryForm').find('.cg_delete').remove();
+
+            cgJsClassAdmin.gallery.functions.load($,true,null);
+
+
+            /*            jQuery("#cg_wp_upload_div").html( response );
+
+                        if (window.location.href.indexOf("wpmadd=true") >= 0){
+                            location.reload(true);
+                        }
+                        else{
+
+                            var reloadUrl = window.location.href;
+
+                            if (reloadUrl.indexOf("#img") >= 0){
+                                reloadUrl = reloadUrl.replace('#img','');
+                            }
+                            if (reloadUrl.indexOf("cg_copy") >= 0){
+                                reloadUrl = reloadUrl.replace(/cg_copy/gi,'cg_do_nothing');
+                                reloadUrl = reloadUrl.replace('index.php&','index.php&option_id='+cg_gallery_id+'&');
+                            }
 
                             reloadUrl = reloadUrl.replace('&step','&cg_reload');
                             reloadUrl = reloadUrl.replace('&start','&cg_reload');
-							reloadUrl = reloadUrl+"&wpmadd=true";
+                            reloadUrl = reloadUrl+"&wpmadd=true";
 
-							window.location.href = reloadUrl;
+                            window.location.href = reloadUrl;
+                            location.reload(true);
 
-						}
-				}
-			});
+                        }*/
+
+        }).fail(function(xhr, status, error) {
+
+            console.log(xhr);
+            console.log(status);
+            console.log(error);
+
+        }).always(function() {
+
+        });
+
 
 	}
 

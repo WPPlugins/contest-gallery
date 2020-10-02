@@ -40,8 +40,8 @@ cgJsClass.gallery.sorting.countC = function (gid) {
         }
         else{ // wenn null dann nach id setzen
 
-            var rowid = object['rowid']; // objectKey = image ID
-            newObj[rowid] = object;
+            var id = object['id']; // objectKey = image ID
+            newObj[id] = object;
 
         }
 

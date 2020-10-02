@@ -14,8 +14,6 @@ if(!defined('ABSPATH')){exit;}
 			echo "Plz don't manipulate the registry Code:117";return false;
 		}*/
 
-
-
 		if(@$_SESSION["cg_login_count"]==false){
 			//Achtung! Mit 1 anfangen ansonsten wird als false gezählt wenn es mit 0 anfängt.
 			$_SESSION["cg_login_count"]=1;
@@ -28,16 +26,17 @@ if(!defined('ABSPATH')){exit;}
 			echo "To many invalid atempts. Please try few minutes later again";return false;
 		}
 
-		$cg_check = $_REQUEST['action3'];
+        $GalleryID = sanitize_text_field($_REQUEST['action4']);
 
-		// Hier geht die Validierung los
-		if($_REQUEST['action3']==wp_create_nonce("check")){
+        $cg_check = $_REQUEST['action3'];
+        $galleryHashToCompare = md5(wp_salt( 'auth').'---cglogin---'.$GalleryID);
+
+// Hier geht die Validierung los
+		if($cg_check==$galleryHashToCompare){
 
 		global $wpdb;
 		$tablenameWpUsers = $wpdb->prefix . "users";
 
-
-		$GalleryID = sanitize_text_field($_REQUEST['action4']);
 
 		$cg_login_name_mail = sanitize_text_field($_REQUEST['action1']);
 

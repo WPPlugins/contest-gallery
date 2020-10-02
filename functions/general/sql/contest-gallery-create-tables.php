@@ -38,7 +38,8 @@ if(!function_exists('contest_gal1ery_create_table')){
             dbDelta($sql);
         }
 
-
+        // WpUpload DEFAULT 0 was added 13.09.2020
+        // WpUserId DEFAULT 0 was added 13.09.2020
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename'") != $tablename){
             $sql = "CREATE TABLE $tablename (
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -53,10 +54,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 		GalleryID INT(99),
 		Active INT(1) DEFAULT 0,
 		Informed INT(1) DEFAULT 0,
-		WpUpload INT(11),
+		WpUpload INT(11) DEFAULT 0,
 		Width INT (11),
 		Height INT (11),
-		WpUserId INT (11),
+		WpUserId INT (11) DEFAULT 0,
 		rSource INT(11),
 		rThumb INT(11),
 		addCountS INT(20) DEFAULT 0,
@@ -66,7 +67,17 @@ if(!function_exists('contest_gal1ery_create_table')){
 		addCountR4 INT(20) DEFAULT 0,
 		addCountR5 INT(20 ) DEFAULT 0,
 		Category INT(20) DEFAULT 0,
-		Exif TEXT		
+		Exif TEXT,
+		IP VARCHAR(99),
+		CountR1 INT(11) DEFAULT 0,
+		CountR2 INT(11) DEFAULT 0,
+		CountR3 INT(11) DEFAULT 0,
+		CountR4 INT(11) DEFAULT 0,
+		CountR5 INT(11) DEFAULT 0,
+		Version VARCHAR(30),
+		CheckSet VARCHAR(30),
+		CookieId VARCHAR (99),
+		Winner TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -213,7 +224,9 @@ if(!function_exists('contest_gal1ery_create_table')){
 		CheckCookieAlertMessage VARCHAR(1000) DEFAULT '',
 		SliderLook TINYINT DEFAULT 0,
 		SliderLookOrder TINYINT DEFAULT 0,
-		RegistryUserRole VARCHAR(1000) DEFAULT ''
+		RegistryUserRole VARCHAR(1000) DEFAULT '',
+		ContestStart TINYINT DEFAULT 0,
+		ContestStartTime VARCHAR(100) DEFAULT ''
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -328,7 +341,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 		FormButtonWidth INT(11),
 		FormInputWidth INT(11),
         OriginalSourceLinkInSlider TINYINT,
-        PreviewInSlider TINYINT
+        PreviewInSlider TINYINT,
+        FeControlsStyle VARCHAR(20),
+        AllowSortOptions VARCHAR(256),
+        GalleryStyle VARCHAR(256)
 		) DEFAULT CHARACTER SET utf8";
 
 
@@ -346,16 +362,19 @@ if(!function_exists('contest_gal1ery_create_table')){
 								Field1IdGalleryView,Field1AlignGalleryView,Field2IdGalleryView,Field2AlignGalleryView,Field3IdGalleryView,Field3AlignGalleryView,
 								ThumbViewBorderWidth,ThumbViewBorderRadius,ThumbViewBorderColor,ThumbViewBorderOpacity,HeightViewBorderWidth,HeightViewBorderRadius,HeightViewBorderColor,HeightViewBorderOpacity,HeightViewSpaceWidth,HeightViewSpaceHeight,
 								RowViewBorderWidth,RowViewBorderRadius,RowViewBorderColor,RowViewBorderOpacity,RowViewSpaceWidth,RowViewSpaceHeight,TitlePositionGallery,RatingPositionGallery,CommentPositionGallery,
-								ActivateGalleryBackgroundColor,GalleryBackgroundColor,GalleryBackgroundOpacity,OriginalSourceLinkInSlider,PreviewInSlider)
+								ActivateGalleryBackgroundColor,GalleryBackgroundColor,GalleryBackgroundOpacity,OriginalSourceLinkInSlider,PreviewInSlider,
+								FeControlsStyle,AllowSortOptions,GalleryStyle)
 								VALUES ( %s,%d,%s,%s,
 								%s,%s,%s,%s,%s,%s,
 								%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
-								%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d)
+								%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,
+								%s,%s,%s)
 							",
                         '',$value,'left','left',
                         '','left','','left','','left',
                         0,0,'#000000',1,0,0,'#000000',1,0,0,
-                        0,0,'#000000',1,0,0,1,1,1,0,'#000000',1,1,1
+                        0,0,'#000000',1,0,0,1,1,1,0,'#000000',1,1,1,
+                        'white','date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random','center-white'
                     ) );
 
                 }
@@ -373,11 +392,11 @@ if(!function_exists('contest_gal1ery_create_table')){
 		GalleryID INT(99),
 		Forward TINYINT,
 		Forward_URL VARCHAR(999),
-		Confirmation_Text TEXT
+		Confirmation_Text TEXT,
+		ShowFormAfterUpload TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
-
         }
 
 
@@ -391,7 +410,9 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Field_Order INT(3),
 		Short_Text VARCHAR(999),
 		Long_Text TEXT,
-		ConfMailId INT (99)
+		ConfMailId INT (99) DEFAULT 0,
+		Checked TINYINT DEFAULT 0,
+		InputDate DateTime DEFAULT '0000-00-00 00:00:00'
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -445,7 +466,18 @@ if(!function_exists('contest_gal1ery_create_table')){
             HideRegFormAfterLoginShowTextInstead TINYINT,
             HideRegFormAfterLoginTextToShow VARCHAR(1000) DEFAULT '',
             RegUserGalleryOnly TINYINT,
-			RegUserGalleryOnlyText TEXT
+			RegUserGalleryOnlyText TEXT,
+			RegUserMaxUpload INT(11) DEFAULT 0,
+			IsModernFiveStar TINYINT DEFAULT 0,
+			GalleryUploadOnlyUser TINYINT DEFAULT 0,
+			FbLikeNoShare TINYINT DEFAULT 0,
+			VoteNotOwnImage TINYINT DEFAULT 0,
+			PreselectSort VARCHAR(30) DEFAULT '',
+			UploadRequiresCookieMessage VARCHAR(1000) DEFAULT '',
+			ShowCatsUnchecked TINYINT DEFAULT 0,
+			RegMailOptional TINYINT DEFAULT 0,
+			CustomImageName TINYINT DEFAULT 0,
+			CustomImageNamePath VARCHAR(200) DEFAULT ''
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
@@ -473,6 +505,8 @@ HEREDOC;
                     $Search = 1;
                     $GalleryUpload = 1;
                     $ShowExif = 0;
+                    $RegUserMaxUpload = 0;
+                    $IsModernFiveStar = 0;
 
                     // input options
                     $GalleryUploadTextBefore = "<h2>Welcome to the photo contest</h2><p>Upload your image to be a part of the photo contest</p>";
@@ -495,6 +529,16 @@ HEREDOC;
                     $HideRegFormAfterLogin = 0;
                     $HideRegFormAfterLoginShowTextInstead = 0;
                     $HideRegFormAfterLoginTextToShow = '';
+                    $GalleryUploadOnlyUser = 0;
+                    $FbLikeNoShare = 0;
+                    $VoteNotOwnImage = 0;
+                    $PreselectSort = '';
+                    $UploadRequiresCookieMessage = 'Please allow cookies to upload';
+                    $ShowCatsUnchecked = 1;
+                    $RegMailOptional = 0;
+
+                    $CustomImageName = 0;
+                    $CustomImageNamePath = '';
 
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(
@@ -509,7 +553,9 @@ HEREDOC;
                                 GalleryUpload,GalleryUploadTextBefore,GalleryUploadTextAfter,GalleryUploadConfirmationText,ShowNickname,MinusVote,SlideTransition,
                                 VotesInTime,VotesInTimeQuantity,VotesInTimeIntervalReadable,VotesInTimeIntervalSeconds,VotesInTimeIntervalAlertMessage,ShowExif,
 								HideRegFormAfterLogin,HideRegFormAfterLoginShowTextInstead,HideRegFormAfterLoginTextToShow,
-								RegUserGalleryOnly,RegUserGalleryOnlyText)
+								RegUserGalleryOnly,RegUserGalleryOnlyText,RegUserMaxUpload,IsModernFiveStar,GalleryUploadOnlyUser,FbLikeNoShare,VoteNotOwnImage,PreselectSort,
+								UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,
+								CustomImageName,CustomImageNamePath)
                                 VALUES (%s,%d,%s,%s,
                                 %d,%s,
                                 %d,%s,
@@ -519,6 +565,9 @@ HEREDOC;
                                 %d,%s,%s,%s,%d,%d,%s,
                                 %d,%d,%s,%d,%s,%d,
                                 %d,%d,%s,
+                                %d,%s,%d,%d,
+                                %d,%d,%d,%s,
+                                %s,%d,%d,
                                 %d,%s
                                 )
                             ",
@@ -530,24 +579,27 @@ HEREDOC;
                             $GalleryUpload,$GalleryUploadTextBefore,$GalleryUploadTextAfter,$GalleryUploadConfirmationText,$ShowNickname,$MinusVote,$SlideTransition,
                             $VotesInTime,$VotesInTimeQuantity,$VotesInTimeIntervalReadable,$VotesInTimeIntervalSeconds,$VotesInTimeIntervalAlertMessage,$ShowExif,
                             $HideRegFormAfterLogin,$HideRegFormAfterLoginShowTextInstead,$HideRegFormAfterLoginTextToShow,
-                            $RegUserGalleryOnly,$RegUserGalleryOnlyText
+                            $RegUserGalleryOnly,$RegUserGalleryOnlyText,$RegUserMaxUpload,$IsModernFiveStar,
+                            $GalleryUploadOnlyUser,$FbLikeNoShare,$VoteNotOwnImage,$PreselectSort,
+                            $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,
+                            $CustomImageName,$CustomImageNamePath
                         ) );
                     }
                 }
             }
 
 
-
-
             if($wpdb->get_var("SHOW TABLES LIKE '$tablename_create_user_entries'") != $tablename_create_user_entries){
                 $sql = "CREATE TABLE $tablename_create_user_entries (
 			id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-			GalleryID INT(99),
-			wp_user_id INT(99),
-			f_input_id INT (99),
-			Field_Type VARCHAR(100),
-			Field_Content TEXT,
-			activation_key VARCHAR(200)
+			GalleryID INT(99) DEFAULT 0,
+			wp_user_id INT(99) DEFAULT 0,
+			f_input_id INT (99) DEFAULT 0,
+			Field_Type VARCHAR(100) DEFAULT '',
+			Field_Content TEXT DEFAULT '',
+			activation_key VARCHAR(200) DEFAULT '',
+			Checked TINYINT DEFAULT 0,
+			Version VARCHAR(20) DEFAULT ''
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
@@ -655,11 +707,12 @@ HEREDOC;
 		Field_Type VARCHAR(10),
 		Field_Order INT(3),
 		Field_Content TEXT,
-		Show_Slider TINYINT,
-		Use_as_URL TINYINT,
+		Show_Slider TINYINT DEFAULT 0,
+		Use_as_URL TINYINT DEFAULT 0,
 		Active TINYINT DEFAULT 1,
 		ReCaKey VARCHAR(200) DEFAULT '',
-		ReCaLang VARCHAR(20) DEFAULT ''
+		ReCaLang VARCHAR(20) DEFAULT '',
+		Version VARCHAR(20) DEFAULT ''
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -847,9 +900,6 @@ HEREDOC;
         add_option("p_c1_k_g_r_9",1);
 
 // Update Tables if already created --- END
-
-        //  include('update/update-check.php');
-
 
 
     }

@@ -11,25 +11,25 @@ $WidthGallery = 640;
 $HeightGallery = 400;
 $DistancePics = 3;
 $DistancePicsV = 3;
-$MaxResJPGon = 0;
-$MaxResPNGon = 0;
-$MaxResGIFon = 0;
+$MaxResJPGon = 1;
+$MaxResPNGon = 1;
+$MaxResGIFon = 1;
 
 $MaxResJPG = 25000000;
-$MaxResJPGwidth = 800;
-$MaxResJPGheight = 600;
+$MaxResJPGwidth = 2000;
+$MaxResJPGheight = 2000;
 $MaxResPNG = 25000000;
-$MaxResPNGwidth = 800;
-$MaxResPNGheight = 600;
+$MaxResPNGwidth = 2000;
+$MaxResPNGheight = 2000;
 $MaxResGIF = 25000000;
-$MaxResGIFwidth = 800;
-$MaxResGIFheight = 600;
+$MaxResGIFwidth = 2000;
+$MaxResGIFheight = 2000;
 
 $OnlyGalleryView = 0;
 $SinglePicView = 0;
 $ScaleOnly = 1;
 $ScaleAndCut = 0;
-$FullSize = 0;
+$FullSize = 1;
 $FullSizeGallery = 1;
 $FullSizeSlideOutStart = 0;
 
@@ -38,7 +38,7 @@ $RandomSort = 0;
 $RandomSortButton = 1;
 $AllowComments = 1;
 $CommentsOutGallery = 1;
-$AllowRating = 2;
+$AllowRating = 1;
 $VotesPerUser = 0;
 $RatingOutGallery = 1;
 $ShowAlways = 1;
@@ -77,9 +77,9 @@ $PicsInRow = 3;
 $LastRow = 2;
 $HideUntilVote = 0;
 $HideInfo = 3;
-$ActivateUpload = 3;
+$ActivateUpload = 1;
 $ContestEnd = 3;
-$ContestEndTime = 3;
+$ContestEndTime = '';
 
 $ForwardToURL = 1;
 $ForwardFrom = 1;
@@ -131,6 +131,7 @@ $GalleryBackgroundColor = '#000000';
 $GalleryBackgroundOpacity = 1;
 $OriginalSourceLinkInSlider = 1;
 $PreviewInSlider = 1;
+$FeControlsStyle = 'white';
 
 // input
 $Forward = 0;
@@ -153,12 +154,13 @@ $ForwardAfterLoginUrl = '';
 $ForwardAfterLoginTextCheck = 1;
 
 
-$RegUserUploadOnly = 0;
+$RegUserUploadOnly = 3;// IP tracking
 $Manipulate = 1;
 $ShowOther = 1;
 $CatWidget = 1;
 $Search = 1;
 $GalleryUpload = 1;
+$GalleryUploadOnlyUser = 0;
 $GalleryUploadTextAfter = '';
 $ShowNickname = 0;
 $MinusVote = 0;
@@ -178,3 +180,24 @@ $RegistryUserRole = 'contest_gallery_user';
 
 $RegUserGalleryOnly = 0;
 $RegUserGalleryOnlyText = 'You have to be registered and logged in to see the gallery.';
+$RegUserMaxUpload = 0;
+$ContestStart = 0;
+$ContestStartTime = '';
+
+$IsModernFiveStar = 1;// all new created galleries are modern five star
+
+$FbLikeNoShare = 0;
+$VoteNotOwnImage = 0;
+
+$PreselectSort = 'date_descend';
+
+$UploadRequiresCookieMessage = 'Please allow cookies to upload';
+
+$AllowSortOptions = 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random';
+$GalleryStyle = 'center-white';
+
+$ShowCatsUnchecked = 1;
+$RegMailOptional = 0;
+
+$CustomImageName = 0;
+$CustomImageNamePath = '';

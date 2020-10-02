@@ -74,8 +74,13 @@ if(empty($checkWpMail) AND $checkCGMailResult==0){
         $headers[] = "MIME-Version: 1.0\r\n";
         $headers[] = "Content-Type: text/html; charset=utf-8\r\n";
 
+        global $cgMailAction;
+        global $cgMailGalleryId;
+        $cgMailAction = "E-mail confirmation e-mail";
+        $cgMailGalleryId = $galeryID;
+        add_action( 'wp_mail_failed', 'cg_on_wp_mail_error', 10, 1 );
 
-        @wp_mail($userMail, $Subject, $Msg, $headers);
+        wp_mail($userMail, $Subject, $Msg, $headers);
      //   var_dump($Subject);
 
         if(!empty($checkCgMail)){

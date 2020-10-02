@@ -1,8 +1,8 @@
 <?php
 /*
 Plugin Name: Contest Gallery
-Description: Create a professional photo contest
-Version: 10.8.1
+Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
+Version: 10.9.9.1.5.2
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -13,7 +13,6 @@ ini_set('display_errors', 'On');
 ini_set('error_reporting', E_ALL);
 error_reporting(E_STRICT);
 define('WP_DEBUG',true);*/
-
 /*define('WP_DEBUG', true);
 define('WP_DEBUG_LOG', true);
 define('WP_DEBUG_DISPLAY', false);*/
@@ -31,24 +30,54 @@ function wpb_new_gravatar ($avatar_defaults) {
     return $avatar_defaults;
 }*/
 
-
 if(!defined('ABSPATH')){exit;}
 
-include('functions/general/create-empty-image-data.php');
+if(!function_exists('cg_add_defer_to_cg_js_files')){
+    function cg_add_defer_to_cg_js_files( $url)
+    {
+        if (strpos( $url, 'contest-gallery/v10/v10-js/' ) !== false)
+        {
+            return "$url' defer='defer";
+        }
+        return $url;
+    }
+}
+
+add_filter( 'clean_url', 'cg_add_defer_to_cg_js_files');// clean url is available since 2.3 WP version
+
+include('functions/general/cg-on-wp-mail-error.php');
+include('functions/general/cg-create-json-files-when-activating.php');
 include('functions/general/convert-values.php');
 include('functions/frontend/cg-create-noscript-html.php');
+
+if(!empty($_POST['cg_export_votes'])){
+
+    if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && $_GET['page']=='contest-gallery/index.php'){
+
+        include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+        if(is_plugin_active( 'contest-gallery/index.php' )==false){
+            echo "Please contact site administrator if you see this, code 855";exit();
+        }
+
+        include('v10/v10-admin/export/export-votes.php');
+        add_action('cg_votes_csv_export','cg_votes_csv_export');
+        do_action('cg_votes_csv_export');
+
+    }
+
+}
 
 if(!empty($_POST['contest_gal1ery_post_create_data_csv']) && !empty($_GET['edit_gallery']) && !empty($_GET['option_id']) && $_GET['page']=='contest-gallery/index.php'){
 
     if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && $_GET['page']=='contest-gallery/index.php'){
         include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
         if(is_plugin_active( 'contest-gallery/index.php' )==false){
-            echo "Please contact site administrator if you see this, code 856";die;
+            echo "Please contact site administrator if you see this, code 856";exit();
         }
 
-        include('v10/v10-admin/export/user_data.php');
-        add_action('cg_user_data_csv_export','cg_user_data_csv_export');
-        do_action('cg_user_data_csv_export');
+        include('v10/v10-admin/export/export-images-data.php');
+        add_action('cg_images_data_csv_export','cg_images_data_csv_export');
+        do_action('cg_images_data_csv_export');
 
         include('v10/v10-admin/export/controller.php');
         add_action('cg_remove_not_required_coded_csvs','cg_remove_not_required_coded_csvs');
@@ -63,15 +92,15 @@ if(!empty($_POST['cg_create_user_data_csv']) && !empty($_GET['users_management']
 
         include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
         if(is_plugin_active( 'contest-gallery/index.php' )==false){
-            echo "Please contact site administrator if you see this, code 857";die;
+            echo "Please contact site administrator if you see this, code 857";exit();
         }
 
         if(!empty($_POST['cg_create_user_data_csv_new_export'])){
-            include('v10/v10-admin/export/user_data_registry_new_export.php');
+            include('v10/v10-admin/export/export-user-data-registry-new-export.php');
             add_action('cg_user_data_registry_csv_new_export','cg_user_data_registry_csv_new_export');
             do_action('cg_user_data_registry_csv_new_export');
         }else{
-            include('v10/v10-admin/export/user_data_registry.php');
+            include('v10/v10-admin/export/export-user-data-registry.php');
             add_action('cg_user_data_registry_csv_export','cg_user_data_registry_csv_export');
             do_action('cg_user_data_registry_csv_export');
         }
@@ -84,11 +113,29 @@ if(!empty($_POST['cg_create_user_data_csv']) && !empty($_GET['users_management']
 
 }
 
+if(!empty($_POST['cg_action_check_and_download_mail_log_for_gallery'])){
+
+    if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && $_GET['page']=='contest-gallery/index.php'){
+
+        include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+
+        if(is_plugin_active( 'contest-gallery/index.php' )==false){
+            echo "Please contact site administrator if you see this, code 8561";exit();
+        }
+
+        include('v10/v10-admin/export/export-mail-log-data.php');
+
+    }
+
+}
 
 //Create MySQL WP Table
 
 // Register a new shortcode: [book]
 add_shortcode( 'cg_gallery', 'contest_gal1ery_frontend_gallery' );
+add_shortcode( 'cg_gallery_user', 'contest_gal1ery_frontend_gallery_user_images' );
+add_shortcode( 'cg_gallery_no_voting', 'contest_gal1ery_frontend_gallery_no_voting' );
+add_shortcode( 'cg_gallery_winner', 'contest_gal1ery_frontend_gallery_winner' );
 add_shortcode( 'cg_users_upload', 'contest_gal1ery_users_upload' );
 add_shortcode( 'cg_mail_confirm', 'contest_gal1ery_check_confirmation_link' );// Achtung !!! Mail Confirm wird schon verwendet in users-upload-check
 
@@ -114,7 +161,9 @@ function contest_gal1ery_check_confirmation_link($atts){
     }
     else{
 
-        include('prev10/prev10-frontend/mail_confirm/mail_confirm_email_link.php');
+        $usedShortcode = 'cg_mail_confirm';
+
+        include('prev10/information.php');
 
     }
 
@@ -130,6 +179,10 @@ function contest_gal1ery_frontend_gallery($atts){
     // PLUGIN VERSION CHECK HERE
 
     contest_gal1ery_db_check();
+
+    if(is_admin()){
+        return '';
+    }
 
     extract( shortcode_atts( array(
         'id' => ''
@@ -151,7 +204,135 @@ function contest_gal1ery_frontend_gallery($atts){
     }
     else{
 
-        include('prev10/include-scripts-prev10.php');
+        $usedShortcode = 'cg_gallery';
+
+
+        include('prev10/information.php');
+
+    }
+
+    return $frontend_gallery;
+
+}
+
+function contest_gal1ery_frontend_gallery_user_images($atts){
+
+    // PLUGIN VERSION CHECK HERE
+
+    contest_gal1ery_db_check();
+
+    if(is_admin()){
+        return '';
+    }
+
+    extract( shortcode_atts( array(
+        'id' => ''
+    ), $atts ) );
+    $galeryID = trim($atts['id']);
+
+    $frontend_gallery = '';
+
+    $wp_upload_dir = wp_upload_dir();
+    $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
+
+    if(file_exists($optionsFile)){
+
+        $isOnlyGalleryUser = true;
+
+        $fp = fopen($optionsFile, 'r');
+        $options =json_decode(fread($fp,filesize($optionsFile)),true);
+        fclose($fp);
+        include('v10/include-scripts-v10.php');
+
+    }
+    else{
+
+        $usedShortcode = 'cg_gallery_user';
+
+        include('prev10/information.php');
+
+    }
+
+    return $frontend_gallery;
+
+}
+
+function contest_gal1ery_frontend_gallery_no_voting($atts){
+
+    // PLUGIN VERSION CHECK HERE
+
+    contest_gal1ery_db_check();
+
+    if(is_admin()){
+        return '';
+    }
+
+    extract( shortcode_atts( array(
+        'id' => ''
+    ), $atts ) );
+    $galeryID = trim($atts['id']);
+
+    $frontend_gallery = '';
+
+    $wp_upload_dir = wp_upload_dir();
+    $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
+
+    if(file_exists($optionsFile)){
+
+        $isOnlyGalleryNoVoting = true;
+
+        $fp = fopen($optionsFile, 'r');
+        $options =json_decode(fread($fp,filesize($optionsFile)),true);
+        fclose($fp);
+        include('v10/include-scripts-v10.php');
+
+    }
+    else{
+
+        $usedShortcode = 'cg_gallery_no_voting';
+
+        include('prev10/information.php');
+
+    }
+
+    return $frontend_gallery;
+
+}
+function contest_gal1ery_frontend_gallery_winner($atts){
+
+    // PLUGIN VERSION CHECK HERE
+
+    contest_gal1ery_db_check();
+
+    if(is_admin()){
+        return '';
+    }
+
+    extract( shortcode_atts( array(
+        'id' => ''
+    ), $atts ) );
+    $galeryID = trim($atts['id']);
+
+    $frontend_gallery = '';
+
+    $wp_upload_dir = wp_upload_dir();
+    $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
+
+    if(file_exists($optionsFile)){
+
+        $isOnlyGalleryWinner = true;
+
+        $fp = fopen($optionsFile, 'r');
+        $options =json_decode(fread($fp,filesize($optionsFile)),true);
+        fclose($fp);
+        include('v10/include-scripts-v10.php');
+
+    }
+    else{
+
+        $usedShortcode = 'cg_gallery_winner';
+
+        include('prev10/information.php');
 
     }
 
@@ -166,6 +347,10 @@ function contest_gal1ery_users_upload($atts){
 
     contest_gal1ery_db_check();
 
+    if(is_admin()){
+        return '';
+    }
+
     extract( shortcode_atts( array(
         'id' => ''
     ), $atts ) );
@@ -177,15 +362,22 @@ function contest_gal1ery_users_upload($atts){
     global $wp_version;
     $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
     if(file_exists($optionsFile)){
-
         // PLUGIN VERSION CHECK HERE --- END
+
         wp_enqueue_script( 'jquery-ui-dialog' );
-        wp_enqueue_style( 'cg_contest_style',  plugins_url('/v10/v10-css/style.css', __FILE__), false, '10.8.1' );
-        wp_enqueue_style( 'cg_form_style', plugins_url('/v10/v10-css/cg_form_style.css', __FILE__), false , '10.8.1' );
-        wp_enqueue_script( 'cg_js_upload_init_upload', plugins_url( '/v10/v10-js/upload/init-upload.js', __FILE__ ), array('jquery'), '10.8.1' );
-        wp_enqueue_script( 'cg_js_upload_users_upload', plugins_url( '/v10/v10-js/upload/users_upload.js', __FILE__ ), array('jquery'), '10.8.1' );
-        wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_message_show_message', plugins_url( '/v10/v10-js/gallery/function/message/show-message.js', __FILE__ ), array('jquery'), '10.8.1');
-        wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_message_show_click_close_message', plugins_url( '/v10/v10-js/gallery/function/message/click-close-message.js', __FILE__ ), array('jquery'), '10.8.1');
+        wp_enqueue_script( 'jquery-ui-datepicker' );
+        wp_enqueue_style( 'cg_contest_style',  plugins_url('/v10/v10-css/style.css', __FILE__), false, '10.9.9.1.5.2' );
+        wp_enqueue_style( 'cg_datepicker_frontend',  plugins_url('/v10/v10-css/cg_datepicker_frontend.css', __FILE__), false, '10.9.9.1.5.2' );
+        wp_enqueue_style( 'cg_form_style', plugins_url('/v10/v10-css/cg_form_style.css', __FILE__), false , '10.9.9.1.5.2' );
+        wp_enqueue_style( 'cg_general_form_style', plugins_url('/v10/v10-css/cg_general_form_style.css', __FILE__), false , '10.9.9.1.5.2' );
+        wp_enqueue_script( 'cg_js_general_frontend', plugins_url( '/v10/v10-js/general_frontend.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2' );
+        wp_enqueue_script( 'cg_js_upload_init_upload', plugins_url( '/v10/v10-js/upload/init-upload.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2' );
+        wp_enqueue_script( 'cg_js_upload_users_upload', plugins_url( '/v10/v10-js/upload/users_upload.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2' );
+        wp_enqueue_script( 'cg_gallery_form_upload_functions', plugins_url( '/v10/v10-js/gallery/upload/functions.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2');
+        wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_message_show_message', plugins_url( '/v10/v10-js/gallery/function/message/message.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2');
+        // cg_v10_show_gallery_jquery_gallery_dynamic_options take care of order, have to be bottom. Do not rename, because will be also used for gallery same name (if both shortcodes are on the site)
+        wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_dynamic_options', plugins_url( '/v10/v10-js/gallery/dynamic-options.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2' );
+
         ob_start();
         include('v10/v10-frontend/user_upload/users-upload.php');
         $users_upload = ob_get_clean();
@@ -193,21 +385,15 @@ function contest_gal1ery_users_upload($atts){
         //apply_filters('cg_filter_users_upload', $users_upload);
     }
     else{
-        // PLUGIN VERSION CHECK HERE --- END
-        wp_enqueue_script( 'jquery-ui-dialog' );
-        wp_enqueue_style( 'cg_contest_style',  plugins_url('/prev10/prev10-css/style.css', __FILE__), false, '10.8.1' );
-        wp_enqueue_style( 'cg_form_style', plugins_url('/prev10/prev10-css/cg_form_style.css', __FILE__), false , '10.8.1' );
-        wp_enqueue_script( 'cg_js_upload_users_upload', plugins_url( '/prev10/prev10-js/users_upload.js', __FILE__ ), array('jquery'), '10.8.1' );
 
-        ob_start();
-        include('prev10/prev10-frontend/user_upload/users-upload.php');
-        $users_upload = ob_get_clean();
+        $usedShortcode = 'cg_users_upload';
 
-        //apply_filters('cg_filter_users_upload', $users_upload);
+        include('prev10/information.php');
+
     }
 
-
     return $users_upload;
+
 }
 
 
@@ -282,7 +468,7 @@ function post_cg_rate_v10_oneStar() {
 
         require_once('v10/v10-frontend/data/rating/rate-picture-one-star.php');
 
-        die();
+        exit();
     }
     else {
         exit();
@@ -300,7 +486,7 @@ function post_cg_rate_v10_fiveStar() {
 
         require_once('v10/v10-frontend/data/rating/rate-picture-five-star.php');
 
-        die();
+        exit();
     }
     else {
         exit();
@@ -322,7 +508,7 @@ function post_cg_gallery_form_upload() {
 
         include('v10/v10-frontend/user_upload/users-upload-check.php');
 
-        die();
+        exit();
     }
     else {
         exit();
@@ -331,11 +517,181 @@ function post_cg_gallery_form_upload() {
 
 // Add image gallery form upload ---- END
 
+// Remove image user gallery
+
+add_action( 'wp_ajax_nopriv_post_cg_gallery_user_delete_image', 'post_cg_gallery_user_delete_image' );
+add_action( 'wp_ajax_post_cg_gallery_user_delete_image', 'post_cg_gallery_user_delete_image' );
+
+function post_cg_gallery_user_delete_image() {
+
+    if(!is_user_logged_in()){
+        return;
+    }
+
+    global $wpdb;
+
+    if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+        include('v10/v10-frontend/gallery/gallery-user-delete-image.php');
+
+        exit();
+    }
+    else {
+        exit();
+    }
+}
+
+// Remove image user gallery ---- END
+
+// Remove image user gallery
+
+add_action( 'wp_ajax_nopriv_post_cg_changes_recognized', 'post_cg_changes_recognized' );
+add_action( 'wp_ajax_post_cg_changes_recognized', 'post_cg_changes_recognized' );
+
+function post_cg_changes_recognized() {
+
+    if(!is_user_logged_in()){
+        return;
+    }
+
+    global $wpdb;
+
+    if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+        include('v10/v10-frontend/gallery/changes-recognized.php');
+
+        exit();
+    }
+    else {
+        exit();
+    }
+}
+
+// Remove image user gallery ---- END
+
+// view control backend
+
+add_action( 'wp_ajax_post_cg_gallery_view_control_backend', 'post_cg_gallery_view_control_backend' );
+
+function post_cg_gallery_view_control_backend() {
+
+    contest_gal1ery_db_check();
+
+    $cgVersion = '10.9.9.1.5.2';
+
+    if(!empty($_POST['cgVersionScripts'])){
+
+        if($cgVersion!=$_POST['cgVersionScripts']){
+            echo 'newversion';// has to be done this way, with echo and exit, not return!
+            exit();
+        }
+
+    }else if(empty($_POST['cgVersionScripts']) && !empty($_POST['cgGalleryFormSubmit'])){ // IMPORTANT that data is not saved when wrong data is send when updateting 109900
+
+        echo "<div id='cgStepsNavigationTop' ></div>";
+        echo "<div id='cgSortable' style='width:895px;text-align:center;'><h4>New gallery version detected please reload this page manually one more time</h4></div>";
+        exit();
+
+    }
+
+
+    $isBackendCall = true;
+    $isAjaxCall = true;
+    $isAjaxGalleryCall = true;
+
+    global $wp_version;
+    $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+    if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+        $user = wp_get_current_user();
+
+        if (
+            is_super_admin($user->ID) ||
+            in_array( 'administrator', (array) $user->roles ) ||
+            in_array( 'editor', (array) $user->roles ) ||
+            in_array( 'author', (array) $user->roles )
+        ) {
+
+            if(!empty($isBackendCall)){
+
+                if(empty($_POST['cgGalleryHash'])){
+                    echo 0;die;
+                }else{
+
+                    $galleryHash = $_POST['cgGalleryHash'];
+                    $galleryHashDecoded = wp_salt( 'auth').'---cngl1---'.$_POST['cg_id'];
+                    $galleryHashToCompare = md5($galleryHashDecoded);
+
+                    if ($galleryHash != $galleryHashToCompare){
+                        echo 0;die;
+                    }
+
+                }
+
+            }
+
+            include('v10/v10-admin/gallery/gallery.php');
+
+        }else{
+            echo "<h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2>";
+            exit();
+        }
+
+        exit();
+    }
+    else {
+        exit();
+    }
+}
+
+// view control backend ---- END
+
+// view control backend
+
+add_action( 'wp_ajax_post_cg_gallery_save_categories_changes', 'post_cg_gallery_save_categories_changes' );
+
+function post_cg_gallery_save_categories_changes() {
+
+    contest_gal1ery_db_check();
+
+    $isBackendCall = true;
+    $isAjaxCall = true;
+
+    $isAjaxCategoriesCall = true;
+
+
+    global $wp_version;
+    $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+
+    if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+        $user = wp_get_current_user();
+
+        if (
+            is_super_admin($user->ID) ||
+            in_array( 'administrator', (array) $user->roles ) ||
+            in_array( 'editor', (array) $user->roles ) ||
+            in_array( 'author', (array) $user->roles )
+        ) {
+            include('v10/v10-admin/gallery/save-categories-changes.php');
+        }else{
+            echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2></div>";
+            exit();
+        }
+
+        exit();
+    }
+    else {
+        exit();
+    }
+}
+
+// view control backend ---- END
 
 
 // AJAX Script für set comment ---- ENDE
-
-
 
 
 // AJAX Script für set comment Slider ---- ENDE
@@ -378,7 +734,7 @@ function cg_show_set_comments_v10(){
     if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 
         require_once('v10/v10-frontend/data/comment/show-set-comments-v10.php');
-        die();
+        exit();
 
     }
     else {
@@ -416,7 +772,7 @@ add_action('plugins_loaded', 'contest_gallery_init_languages');
 add_action('admin_menu', 'contest_gallery_add_page');
 if(!function_exists('contest_gallery_add_page')){
     function contest_gallery_add_page() {
-        add_menu_page( 'Contest Gallery', 'Contest Gallery', 'edit_posts', __FILE__, 'contest_gallery_action', plugins_url('prev10/prev10-css/star_48_reduced.png', __FILE__ ));
+        add_menu_page( 'Contest Gallery', 'Contest Gallery', 'edit_posts', __FILE__, 'contest_gallery_action', plugins_url('v10/v10-css/star_48_reduced.png', __FILE__ ));
     }
 }
 
@@ -493,15 +849,29 @@ add_action( 'wp_before_admin_bar_render', 'cg_remove_admin_bar_links' );
 // ----------------------------------------------------------- Hauptseite fÃ¼r hochgeladene Bilder ----------------------------------------------------------
 //------------------------------------------------------------
 
+include('functions/general/cg-pre-delete-wp-user.php');
 include('functions/general/json-data/cg-json-single-view-order.php');
 include('functions/general/json-data/cg-json-upload-form.php');
 include('functions/general/json-data/cg-json-upload-form-info-data-files.php');
+include('functions/general/json-data/cg-check-and-repair-image-data-file.php');
 include('functions/general/sql/cg-copy-rating.php');
 include('functions/general/sql/cg-copy-comments.php');
+include('functions/general/sanitize/cg-sanitize-post.php');
+include('functions/general/sanitize/cg-sanitize-files.php');
 include('functions/general/cg-copy-pre7-gallery-images.php');
+include('functions/general/cg-copy-fb-sites.php');
+include('functions/general/cg-create-fb-html.php');
 include('functions/general/cg-create-fb-sites.php');
 include('functions/general/cg-create-exif-data.php');
-
+include('functions/general/cg-get-user-ip.php');
+include('functions/general/cg-get-user-ip-type.php');
+include('functions/general/cg-delete-images.php');
+include('functions/general/cg-plugin-mce-css-to-add.php');
+include('functions/general/json-data/cg-actualize-all-images-data-deleted-images.php');
+include('functions/general/json-data/cg-actualize-all-images-data-info-file.php');
+include('functions/general/json-data/cg-actualize-all-images-data-sort-values-file.php');
+include('functions/general/json-data/cg-actualize-all-images-data-sort-values-file-set-array.php');
+include('functions/general/json-data/cg-set-data-in-images-files-with-all-data.php');
 
 add_action('cg_delete_files_and_folder','cg_delete_files_and_folder');
 
@@ -522,170 +892,82 @@ function cg_delete_files_and_folder($folderName){
 
 }
 
-include('prev10/include-functions-prev10.php');
+// do not remove this!
 include('v10/include-functions-v10.php');
+
+//  add contest_gallery_action as ajax
+
+// view control backend
+
+add_action( 'wp_ajax_post_contest_gallery_action_ajax', 'post_contest_gallery_action_ajax' );
+
+function post_contest_gallery_action_ajax() {
+
+    $isBackendCall = true;
+    $isAjaxCall = true;
+
+    global $wp_version;
+    $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+    if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+        $user = wp_get_current_user();
+
+        if (
+            is_super_admin($user->ID) ||
+            in_array( 'administrator', (array) $user->roles ) ||
+            in_array( 'editor', (array) $user->roles ) ||
+            in_array( 'author', (array) $user->roles )
+        ) {
+
+            if(!empty($isBackendCall)){
+                if(empty($_POST['cgBackendHash'])){
+                    echo 0;die;
+                }else{
+
+                    $cgBackendHashHash = $_POST['cgBackendHash'];
+                    $cgBackendHashDecoded = wp_salt( 'auth').'---cgbackend---';
+                    $cgBackendHashToCompare = md5($cgBackendHashDecoded);
+
+                    if ($cgBackendHashHash != $cgBackendHashToCompare){
+                        echo 0;die;
+                    }
+
+                }
+
+            }
+
+            $isGalleryAjaxBackendLoad = true;
+            $cgVersion = '10.9.9.1.5.2';
+
+            include('index-functions.php');
+
+        }else{
+            echo "<h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2>";
+            exit();
+        }
+
+        exit();
+    }
+    else {
+        exit();
+    }
+
+}
+
+//  add contest_gallery_action as ajax ---- END
 
 if(!function_exists('contest_gallery_action')){
 
-
     function contest_gallery_action() {
 
-        // PLUGIN VERSION CHECK HERE
+        $cgVersion = '10.9.9.1.5.2';
 
-        contest_gal1ery_db_check();
-
-        global $wp_version;
-        $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
-
-        $cgProVersion = contest_gal1ery_key_check();
-        if(!$cgProVersion){
-            $cgProFalse = 'cg-pro-false';
-            $cgProFalseContainer = 'cg-pro-false-container';
-            $cgProFalseText = '<span class="cg-pro-false-text">(PRO)</span>';
-            $cgProVersionLink = "<a href='https://www.contest-gallery.com/pro-version/' class='cg-get-pro-link' target='_blank'>Get PRO</a><br/>";
-
-        }else{
-            $cgProFalse = '';
-            $cgProFalseText = '';
-            $cgProFalseContainer = '';
-            $cgProVersionLink = '';
-        }
-
-        //------------------------------------------------------------
-        // ----------------------------------------------------------- Neue Galerie kreieren ----------------------------------------------------------
-        //------------------------------------------------------------
-
-
-        //wpmadd =(Damit keine neue Galerie kreiert wird wenn eine gerade kreiert wurde und bilder sofort hochgeladen wurden)
-        if((!empty($_GET['cg_create']) OR !empty($_GET['cg_copy'])) AND !empty($_GET['edit_gallery']) AND empty($_GET['wpmadd'])){
-
-            wp_enqueue_script( 'jquery-ui-sortable' );
-
-            $dbVersion = intval(get_option( "p_cgal1ery_db_version" ));
-
-            if(empty($dbVersion)){
-                $dbVersion = 10;
-            }
-
-            //  $time_pre = microtime(true)*1000000;
-            //   $time_pre = time();
-            //   var_dump('time1');
-
-
-            $uploadFolder = wp_upload_dir();
-            if(!file_exists($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt')){
-                require_once('v10/v10-admin/create-gallery.php');
-            };
-
-            // $time_post = microtime(true)*1000000;
-            //   $time_post = time();
-            //  $exec_time = ($time_post - $time_pre);
-            //    var_dump('time');
-            //var_dump($exec_time);
-
-            if($dbVersion<10){
-
-                wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/prev10/prev10-js/gallery_admin_objects.js', __FILE__ ), array('jquery'), '10.8.1' );
-
-                wp_enqueue_script( 'gallery_admin', plugins_url( '/prev10/prev10-js/gallery_admin.js', __FILE__ ), array('jquery'), '10.8.1' );
-
-                wp_enqueue_script( 'cg_check_wp_admin_upload', plugins_url( '/prev10/prev10-js/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '10.8.1' );
-
-                require_once('prev10/prev10-admin/gallery/gallery.php');
-            }
-            if($dbVersion>=10){
-
-                wp_enqueue_style( 'cg_css_general_rotate_image', plugins_url('/v10/v10-css/general/cg_rotate_image.css', __FILE__), false, '10.8.1' );
-
-                wp_enqueue_script( 'gallery_admin_objects', plugins_url( '/v10/v10-js/admin/gallery/gallery_admin_objects.js', __FILE__ ), array('jquery'), '10.8.1' );
-
-                wp_enqueue_script( 'gallery_admin', plugins_url( '/v10/v10-js/admin/gallery/gallery_admin.js', __FILE__ ), array('jquery'), '10.8.1' );
-
-                wp_enqueue_script( 'cg_check_wp_admin_upload_v10', plugins_url( '/v10/v10-js/admin/gallery/cg_check_wp_admin_upload.js', __FILE__ ), array('jquery'), '10.8.1' );
-
-                wp_enqueue_style( 'cg_backend_gallery', plugins_url('/v10/v10-css/backend/cg_backend_gallery.css', __FILE__), false, '10.8.1' );
-
-                require_once('v10/v10-admin/gallery/gallery.php');
-
-            }
-
-            return;
-
-        }
-
-
-        global $wpdb;
-        $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
-
-        if(!empty($_GET['option_id'])){
-            $gid = $_GET['option_id'];
-            $dbVersion = intval($wpdb->get_var( "SELECT Version FROM $tablenameOptions WHERE id=$gid"));
-        }
-
-
-
-// ----------------------------------------------------------- Neue Galerie lÃ¶schen ----------------------------------------------------------
-//------------------------------------------------------------
-
-        if(!empty($_GET['option_id']) AND !empty($_GET['delete'])){
-
-            wp_enqueue_script( 'cg_js_admin_main_menu', plugins_url( 'v10/v10-js/admin/main_menu.js', __FILE__ ), array('jquery'), '10.8.1' );
-
-
-            require_once('delete-gallery.php');
-            require_once('main-menu.php');
-
-            return;
-
-        }
-
-
-//------------------------------------------------------------
-// ----------------------------------------------------------- AuswahlmenÃ¼ zum Anzeigen und Erstellen von Galerien ----------------------------------------------------------
-//------------------------------------------------------------
-
-        if(empty($_GET['option_id']) and empty($_POST['option_id'])){
-//require('css/style.php');
-            wp_enqueue_script( 'cg_js_admin_main_menu', plugins_url( 'v10/v10-js/admin/main_menu.js', __FILE__ ), array('jquery'), '10.8.1' );
-
-            //add_action( 'plugins_loaded', 'contest_gal1ery_db_check' );
-            require_once('main-menu.php');
-
-            require_once('prev10/prev10-admin/export/controller.php');
-            add_action('cg_remove_not_required_coded_csvs','cg_remove_not_required_coded_csvs');
-            do_action('cg_remove_not_required_coded_csvs');
-
-            return;
-
-        }
-
-
-        if(empty($dbVersion)){
-            require_once('prev10/include-conditions-prev10.php');
-            return;
-
-        }
-
-        if(!empty($dbVersion)){
-
-            if($dbVersion<10){
-                require_once('prev10/include-conditions-prev10.php');
-                return;
-
-            }
-
-            if($dbVersion>=10){
-                require_once('v10/include-conditions-v10.php');
-                return;
-            }
-
-        }
-
-
-
-
-
+        include('index-scripts.php');
+        include('index-functions.php');
 
     }
+
 }
+
 ?>

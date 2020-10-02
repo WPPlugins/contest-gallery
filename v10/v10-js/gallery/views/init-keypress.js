@@ -1,92 +1,111 @@
 cgJsClass.gallery.views.keypress = {
     init:function () {
 
-            jQuery(document).keydown(function(e) {
+        jQuery(document).keydown(function(e) {
 
-                if(jQuery('.cgCenterDiv').is(':visible')){
+            if(jQuery('.cgCenterDiv').is(':visible')){
 
-                    if(e.which == 37 || e.which == 39 || e.which == 27) {
+                if(e.which == 37 || e.which == 39 || e.which == 27) {
 
-                        var gid = cgJsClass.gallery.vars.openedGallery;
+                    var gid = cgJsClass.gallery.vars.openedGallery;
 
-                        var sliderView = false;
+                    var sliderView = false;
 
-                        if((cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow>=1) || cgJsData[gid].options.general.SliderLook==1 ){
+                    if(gid){
+
+                        if((cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow) || cgJsData[gid].options.general.SliderLook==1 ){
                             sliderView = true;
                         }
 
+                        // left
+                        if(e.which == 37) {
 
-                        if(gid>0){
+                            jQuery(window).off('hashchange');
 
-                            // left
-                            if(e.which == 37) {
+                            cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
 
-                                jQuery(window).off('hashchange');
+                            var order = parseInt(cgJsData[gid].vars.openedGalleryImageOrder)-1;
 
-                                cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
-
-                                var order = parseInt(cgJsData[gid].vars.openedGalleryImageOrder)-1;
-
-                                if(order<0){
-                                    cgJsClass.gallery.views.singleViewFunctions.clickPrevStep(gid);
-                                    return;
-                                }
-
-                                // braucht man zur Orientierung zwecks hash change
-                                cgJsClass.gallery.vars.showImageClicked = true;
-                                cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'left');
-                                cgJsClass.gallery.views.singleView.openImage(jQuery,order,false,gid,'left');
-
-                                cgJsClass.gallery.hashchange.activateHashChangeEvent();
-
+                            if(order<0){
+                                cgJsClass.gallery.views.singleViewFunctions.clickPrevStep(gid);
+                                return;
                             }
 
-                            // right
-                            if(e.which == 39) {
+                            // braucht man zur Orientierung zwecks hash change
+                            cgJsClass.gallery.vars.showImageClicked = true;
+                            //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'left');
+                            cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
 
-                                jQuery(window).off('hashchange');
+                            cgJsClass.gallery.views.singleView.openImage(jQuery,order,false,gid,'left');
 
-                                cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
+                            cgJsClass.gallery.hashchange.activateHashChangeEvent();
 
-                                var length = cgJsData[gid].image.length;
-                                var order = parseInt(cgJsData[gid].vars.openedGalleryImageOrder)+1;
+                        }
 
-                                if(order>=length){
+                        // right
+                        if(e.which == 39) {
 
-                                    cgJsClass.gallery.views.singleViewFunctions.clickNextStep(gid);
-                                    return;
-                                }
+                            jQuery(window).off('hashchange');
 
-                                // braucht man zur Orientierung zwecks hash change
-                                cgJsClass.gallery.vars.showImageClicked = true;
+                            cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
 
-                                cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'right');
-                                cgJsClass.gallery.views.singleView.openImage(jQuery,order,false,gid,'right');
+                            var length = cgJsData[gid].image.length;
+                            var order = parseInt(cgJsData[gid].vars.openedGalleryImageOrder)+1;
 
-                                cgJsClass.gallery.hashchange.activateHashChangeEvent();
+                            if(order>=length){
 
+                                cgJsClass.gallery.views.singleViewFunctions.clickNextStep(gid);
+                                return;
                             }
 
-                            // escape
-                            if(e.which == 27) {
+                            // braucht man zur Orientierung zwecks hash change
+                            cgJsClass.gallery.vars.showImageClicked = true;
 
-                                if(sliderView!=1){
-                                    if(cgJsData[gid].vars.openedRealId>=1){
-                                        cgJsClass.gallery.views.close(gid,false,cgJsData[gid].vars.openedRealId);
-                                    }
-                                }
+                            //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'right');
+                            cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
 
-                                if(sliderView==1){
-                                    cgJsClass.gallery.views.fullwindow.closeFunction(gid,true);
-                                }
+                            cgJsClass.gallery.views.singleView.openImage(jQuery,order,false,gid,'right');
 
-                                if(cgJsClass.gallery.vars.messageContainerShown==true){
-                                    jQuery('#cgMessagesContainer').addClass('cg_hide');
-                                    cgJsClass.gallery.vars.messageContainerShown=false;
-                                }
+                            cgJsClass.gallery.hashchange.activateHashChangeEvent();
 
-                                if(cgJsClass.gallery.vars.openedUploadFormGalleryId>=1){
-                                    cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
+                        }
+
+                        // escape
+                        /*                            if(e.which == 27) {
+
+                                                        if(sliderView!=1){
+                                                            if(cgJsData[gid].vars.openedRealId>=1){
+                                                                cgJsClass.gallery.views.close(gid,false,cgJsData[gid].vars.openedRealId);
+                                                            }
+                                                        }
+
+                                                        if(sliderView==1 && cgJsClass.gallery.vars.fullwindow){
+                                                            cgJsClass.gallery.views.fullwindow.closeFunction(gid,true);
+                                                        }
+
+                                                        if(cgJsClass.gallery.vars.messageContainerShown==true){
+                                                            jQuery('#cgMessagesContainer').addClass('cg_hide');
+                                                            cgJsClass.gallery.vars.messageContainerShown=false;
+                                                        }
+
+                                                        if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
+                                                            cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
+                                                        }
+
+                                                    }*/
+
+                        // escape
+                        if(e.which == 27) {
+
+                            if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
+                                cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
+                            }else{
+                                if(cgJsClass.gallery.vars.fullscreen){
+                                    cgJsClass.gallery.views.fullscreen.close(gid);
+                                }else if(cgJsClass.gallery.vars.fullwindow){
+                                    var gid = cgJsClass.gallery.vars.fullwindow;
+                                    cgJsClass.gallery.views.fullwindow.closeFunction(gid);
+                                    location.href = '#mainCGdivContainer'+gid;
                                 }
 
                             }
@@ -94,32 +113,34 @@ cgJsClass.gallery.views.keypress = {
                         }
 
                     }
-
-
-
-                }else{
-
-                    // escape
-                    if(e.which == 27) {
-
-                        if(cgJsClass.gallery.vars.fullwindow>0){
-
-                            var gid = cgJsClass.gallery.vars.fullwindow;
-                            cgJsClass.gallery.views.fullwindow.closeFunction(gid);
-                            location.href = '#mainCGdivContainer'+gid;
-
-                        }
-
-                        if(cgJsClass.gallery.vars.openedUploadFormGalleryId>=1){
-                            cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
-                        }
-
-                    }
-
 
                 }
 
-            });
+
+            }else{
+
+                // escape
+                if(e.which == 27) {
+
+                    if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
+                        cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
+                    }else{
+                        if(cgJsClass.gallery.vars.fullscreen){
+                            cgJsClass.gallery.views.fullscreen.close(gid);
+                        }else if(cgJsClass.gallery.vars.fullwindow){
+                            var gid = cgJsClass.gallery.vars.fullwindow;
+                            cgJsClass.gallery.views.fullwindow.closeFunction(gid);
+                            location.href = '#mainCGdivContainer'+gid;
+                        }
+
+                    }
+
+                }
+
+
+            }
+
+        });
 
 
     }

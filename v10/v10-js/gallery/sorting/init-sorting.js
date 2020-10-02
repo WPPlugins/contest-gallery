@@ -4,9 +4,16 @@ cgJsClass.gallery.sorting.init = function () {
     
     jQuery(document).on( "change", ".cg_select_order", function(){
 
+        var gid = jQuery(this).closest('.mainCGdiv').attr('data-cg-gid');
+
+        var $element = jQuery(this);
+
+        if(cgJsClass.gallery.function.general.tools.setWaitingForValues(gid,$element,'change')){
+            return;
+        }
+
         cgJsClass.gallery.vars.hasToAppend = true;
 
-        var gid = jQuery(this).closest('.mainCGdiv').attr('data-cg-gid');
 
         var sliderView = false;
 
@@ -14,7 +21,7 @@ cgJsClass.gallery.sorting.init = function () {
             sliderView = true;
         }
 
-        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow>=1){
+        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
             sliderView = true;
         }
 
@@ -26,11 +33,13 @@ cgJsClass.gallery.sorting.init = function () {
 
         if(jQuery(this).find('.cg_date_descend').prop('selected')==true){
             cgJsData[gid].vars.sorting='date-desc';
+            cgJsData[gid].vars.sortingLastSelected='date-desc';
             cgJsClass.gallery.sorting.initSort(gid);
         }
 
         if(jQuery(this).find('.cg_date_ascend').prop('selected')==true){
             cgJsData[gid].vars.sorting='date-asc';
+            cgJsData[gid].vars.sortingLastSelected='date-asc';
             cgJsClass.gallery.sorting.initSort(gid);
         }
 
@@ -40,20 +49,34 @@ cgJsClass.gallery.sorting.init = function () {
         }
         if(jQuery(this).find('.cg_rating_ascend').prop('selected')==true){
             cgJsData[gid].vars.sorting='rating-asc';
+            cgJsData[gid].vars.sortingLastSelected='rating-asc';
+            cgJsClass.gallery.sorting.initSort(gid);
+        }
+        if(jQuery(this).find('.cg_rating_descend_average').prop('selected')==true){
+            cgJsData[gid].vars.sorting='rating-desc-average';
+            cgJsData[gid].vars.sortingLastSelected='rating-desc-average';
+            cgJsClass.gallery.sorting.initSort(gid);
+        }
+        if(jQuery(this).find('.cg_rating_ascend_average').prop('selected')==true){
+            cgJsData[gid].vars.sorting='rating-asc-average';
+            cgJsData[gid].vars.sortingLastSelected='rating-asc-average';
             cgJsClass.gallery.sorting.initSort(gid);
         }
 
         if(jQuery(this).find('.cg_comments_descend').prop('selected')==true){
             cgJsData[gid].vars.sorting='comments-desc';
+            cgJsData[gid].vars.sortingLastSelected='comments-desc';
             cgJsClass.gallery.sorting.initSort(gid);
         }
         if(jQuery(this).find('.cg_comments_ascend').prop('selected')==true){
             cgJsData[gid].vars.sorting='comments-asc';
+            cgJsData[gid].vars.sortingLastSelected='comments-asc';
             cgJsClass.gallery.sorting.initSort(gid);
         }
 
         if(jQuery(this).find('.cg_random_sort').prop('selected')==true){
             cgJsData[gid].vars.sorting='random';
+            cgJsData[gid].vars.sortingLastSelected='random';
             cgJsClass.gallery.sorting.initSort(gid);
         }
 
@@ -116,30 +139,32 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
     }
 
     if(cgJsData[gid].vars.sorting=='date-desc'){
-        if(filtered==true){
+      //  if(filtered==true){
             var newData = cgJsClass.gallery.sorting.sortByRowIdFiltered(gid);
-        }else{
-            var newData = cgJsClass.gallery.sorting.sortByRowId(gid);
-        }
+     //   }else{
+          //  var newData = cgJsClass.gallery.sorting.sortByRowId(gid);
+      //  }
         cgJsData[gid].image = cgJsClass.gallery.sorting.desc(newData);
         cgJsData[gid].vars.sortedDateDescFullData = cgJsData[gid].image.slice(0);
     }
 
-    if( cgJsData[gid].vars.sorting=='date-asc'){
-        if(filtered==true){
+    if(cgJsData[gid].vars.sorting=='date-asc'){
+     //   if(filtered==true){
             var newData = cgJsClass.gallery.sorting.sortByRowIdFiltered(gid);
-        }else{
-            var newData = cgJsClass.gallery.sorting.sortByRowId(gid);
-        }
+      //  }else{
+      //      var newData = cgJsClass.gallery.sorting.sortByRowId(gid);
+       // }
         cgJsData[gid].image = cgJsClass.gallery.sorting.asc(newData);
         cgJsData[gid].vars.sortedDateAscFullData = cgJsData[gid].image.slice(0);
 
     }
 
-    if( cgJsData[gid].vars.sorting=='rating-desc'){
+    if(cgJsData[gid].vars.sorting=='rating-desc'){
+
         if(cgJsData[gid].options.general.AllowRating==2){
             var newData = cgJsClass.gallery.sorting.countS(gid);
         }
+
         if(cgJsData[gid].options.general.AllowRating==1){
             var newData = cgJsClass.gallery.sorting.countR(gid);
         }
@@ -149,7 +174,7 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
 
     }
 
-    if( cgJsData[gid].vars.sorting=='rating-asc'){
+    if(cgJsData[gid].vars.sorting=='rating-asc'){
 
         if(cgJsData[gid].options.general.AllowRating==2){
             var newData = cgJsClass.gallery.sorting.countS(gid);
@@ -163,19 +188,43 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
 
     }
 
-    if( cgJsData[gid].vars.sorting=='comments-desc'){
+    if(cgJsData[gid].vars.sorting=='rating-desc-average'){
+
+        if(cgJsData[gid].options.general.AllowRating==1){
+            var newData = cgJsClass.gallery.sorting.countRaverage(gid);
+        }
+
+        cgJsData[gid].image = cgJsClass.gallery.sorting.desc(newData);
+        cgJsData[gid].vars.sortedRatingDescAverageFullData = cgJsData[gid].image.slice(0);
+
+    }
+
+    if(cgJsData[gid].vars.sorting=='rating-asc-average'){
+
+        if(cgJsData[gid].options.general.AllowRating==1){
+            var newData = cgJsClass.gallery.sorting.countRaverage(gid);
+        }
+
+        cgJsData[gid].image = cgJsClass.gallery.sorting.asc(newData);
+        cgJsData[gid].vars.sortedRatingAscAverageFullData = cgJsData[gid].image.slice(0);
+
+    }
+
+
+
+    if(cgJsData[gid].vars.sorting=='comments-desc'){
         var newData = cgJsClass.gallery.sorting.countC(gid);
         cgJsData[gid].image = cgJsClass.gallery.sorting.desc(newData);
         cgJsData[gid].vars.sortedCommentsDescFullData = cgJsData[gid].image.slice(0);
 
     }
-    if( cgJsData[gid].vars.sorting=='comments-asc'){
+    if(cgJsData[gid].vars.sorting=='comments-asc'){
         var newData = cgJsClass.gallery.sorting.countC(gid);
         cgJsData[gid].image = cgJsClass.gallery.sorting.asc(newData);
         cgJsData[gid].vars.sortedCommentsAscFullData = cgJsData[gid].image.slice(0);
     }
 
-    if( cgJsData[gid].vars.sorting=='random'){
+    if(cgJsData[gid].vars.sorting=='random'){
         cgJsData[gid].image = cgJsClass.gallery.sorting.random(gid);
     }
 
@@ -199,6 +248,12 @@ cgJsClass.gallery.sorting.returnFullImageDataSorted = function(gid){
     }
     else if(cgJsData[gid].vars.sorting == 'rating-asc'){
         fullImageDataToUse = cgJsData[gid].vars.sortedRatingAscFullData;
+    }
+    else if(cgJsData[gid].vars.sorting == 'rating-desc-average'){
+        fullImageDataToUse = cgJsData[gid].vars.sortedRatingDescAverageFullData;
+    }
+    else if(cgJsData[gid].vars.sorting == 'rating-asc-average'){
+        fullImageDataToUse = cgJsData[gid].vars.sortedRatingAscAverageFullData;
     }
     else if(cgJsData[gid].vars.sorting == 'comments-desc'){
         fullImageDataToUse = cgJsData[gid].vars.sortedCommentsDescFullData;

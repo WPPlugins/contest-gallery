@@ -1,25 +1,24 @@
 #cg_rotate_image{
-    margin: 30px 0 7px 0;
+    margin: 30px 20px 7px 0;
+    background-color: white;
 }
 
-#cg_rotate_image h2{
-    margin: 30px 0 7px 0;
-}
 
 #cg_rotate_save_changes{
     margin-top: 30px;
 }
+
 #cg_rotate_save_changes input{
     width: 300px;
     cursor: pointer;
-    background: linear-gradient(0deg, #bbe0ef 50%, #bbe0ef 50%);
 }
 
 #cg_rotate_do_not_save_changes input{
     margin-top: 10px;
     width: 400px;
     cursor:pointer;
-    background:linear-gradient(0deg, #fef050 50%, #fef050 50%);
+    background:linear-gradient(0deg, #f1f1f1 50%, #f1f1f1 50%);
+    border: 1px solid grey;
 }
 
 #cgRotateSource{

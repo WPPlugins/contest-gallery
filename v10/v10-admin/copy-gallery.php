@@ -1,23 +1,38 @@
 <?php
 
-$idToCopy = $_GET['cg_copy'];
+$idToCopy = $_POST['cg_copy_id'];
+
+$wp_upload_dir = wp_upload_dir();
+
 $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$idToCopy' ");
 $cgVersion = $galleryToCopy->Version;
+
+// check if sort values files exists
+if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$idToCopy."/json/".$idToCopy."-images-sort-values.json") and $cgVersion>=10){
+    cg_actualize_all_images_data_sort_values_file($idToCopy,true);
+}
+// check if sort values files exists --- ENDE
+
+// check if image-info-values-file-exists
+if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$idToCopy."/json/".$idToCopy."-images-info-values.json") and $cgVersion>=10){
+    cg_actualize_all_images_data_info_file($idToCopy);
+}
+// check if image-info-values-file-exists
 
 //var_dump('cg version');
 //var_dump($cgVersion);
 
-if(!empty($_GET['option_id'])){
-    $nextIDgallery = $_GET['option_id'];
+if(!empty($_POST['option_id_next_gallery'])){
+    $nextIDgallery = $_POST['option_id_next_gallery'];
 }
 
 $uploadFolder = wp_upload_dir();
 
 $FbLikeGoToGalleryLink = '';
 
-if($_GET['cg_copy_start']==0){
+if($_POST['cg_copy_start']==0){
 
-    include('copy-gallery-options.php');
+    include('copy-gallery-options-and-translations.php');
 
 }
 
@@ -46,10 +61,6 @@ if(!empty($_POST['cg_copy_type'])){
     $cgCopyType = $_POST['cg_copy_type'];
 }
 
-if(!empty($_GET['cg_copy_type'])){
-    $cgCopyType = $_GET['cg_copy_type'];
-}
-
 
 if($cgCopyType=='cg_copy_type_options'){
     $copyFullGallery = false;
@@ -70,11 +81,8 @@ if ($copyFullGallery==true) {
     include('copy-gallery-images.php');
 }
 
-
-
-
-
-
+// create images-info-values file here, because still missing for new gallery
+cg_actualize_all_images_data_info_file($nextIDgallery);
 
 // unlink files which were only created for copiying
 unlink($galleryUpload . '/json/' . $nextIDgallery . '-collect-input-ids-array.json');
@@ -87,8 +95,8 @@ $fp = fopen($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt'
 fwrite($fp, 'cg-copying-gallery');
 fclose($fp);
 
-if(empty($_GET['option_id'])){
-    $_GET['option_id'] = $nextIDgallery;
+if(empty($_POST['option_id_next_gallery'])){
+    $_POST['option_id_next_gallery'] = $nextIDgallery;
 }
 
 $galleryCopiedText = '';
@@ -104,10 +112,12 @@ if($cgCopyType=='cg_copy_type_all'){
     $galleryCopiedText = 'Options, forms, images, votes and comments were copied.';
 }
 
+echo "<input type='hidden' id='cgNextIdGallery' value='$nextIDgallery' />";
+
 if ($cgVersion < 7 && empty($_POST['copy_v7'])){
 
     echo "<br>";
-    echo "<div style='width:937px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;padding: 0 10px; border: 1px solid #DFDFDF;text-align:center;'>";
+    echo "<div style='width:937px;background-color:#fff;margin-bottom:0 !important;margin-bottom:0;padding: 0 10px; border: thin solid black;text-align:center;'>";
     echo "<h2>You created a new gallery based on a gallery which was created before version 7 update. Only settings were copied.<br/>
         If you copy this new created gallery again images will be also copied then.</h2>";
     echo "</div>";
@@ -115,7 +125,7 @@ if ($cgVersion < 7 && empty($_POST['copy_v7'])){
 
 } else {
     echo "<br>";
-    echo "<div style='width:937px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: 1px solid #DFDFDF;text-align:center;'>";
+    echo "<div style='width:937px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: thin solid black;text-align:center;'>";
     echo "<h2>You created a new gallery based on a copy.<br>$galleryCopiedText</h2>";
     echo "</div>";
     echo "<br>";

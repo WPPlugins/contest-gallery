@@ -8,8 +8,13 @@ cgJsClass.gallery.hover = {
 
             var gid = $(this).attr('data-cg-gid');
             if(cgJsData[gid].options.general.ShowAlways!=1){
-                $(this).find('.cg_gallery_info').fadeIn();
-                $(this).find('.cg_gallery_info_title').fadeIn();
+                if(cgJsData[gid].options.general.AllowRating==1){
+                    $(this).find('.cg_gallery_info').addClass('cg_fade_in_0');
+                    $(this).find('.cg_gallery_info_title').addClass('cg_fade_in_0');
+                }else{
+                    $(this).find('.cg_gallery_info').addClass('cg_fade_in_0_5');
+                    $(this).find('.cg_gallery_info_title').addClass('cg_fade_in_0_5');
+                }
             }
 
         });
@@ -19,10 +24,14 @@ cgJsClass.gallery.hover = {
 
             var gid = $(this).attr('data-cg-gid');
             if(cgJsData[gid].options.general.ShowAlways!=1){
-                $('#mainCGallery'+gid).find('.cg_gallery_info').fadeOut();
-                $('#mainCGallery'+gid).find('.cg_gallery_info_title').fadeOut();
+                if(cgJsData[gid].options.general.AllowRating==1){
+                    $(this).find('.cg_gallery_info').removeClass('cg_fade_in_0');
+                    $(this).find('.cg_gallery_info_title').removeClass('cg_fade_in_0');
+                }else{
+                    $(this).find('.cg_gallery_info').removeClass('cg_fade_in_0_5');
+                    $(this).find('.cg_gallery_info_title').removeClass('cg_fade_in_0_5');
+                }
             }
-
         });
 
 /*

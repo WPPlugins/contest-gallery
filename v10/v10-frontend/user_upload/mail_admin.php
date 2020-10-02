@@ -4,7 +4,7 @@ if(!defined('ABSPATH')){exit;}
 // Inform Admin if configured
 
 if (!function_exists('contest_gal1ery_mail_admin'))   {
-    function contest_gal1ery_mail_admin($selectSQLemailAdmin,$Msg) {
+    function contest_gal1ery_mail_admin($selectSQLemailAdmin,$Msg,$galeryID) {
 
         $Subject = contest_gal1ery_convert_for_html_output($selectSQLemailAdmin->Header);
         $Admin = $selectSQLemailAdmin->Admin;
@@ -42,16 +42,18 @@ if (!function_exists('contest_gal1ery_mail_admin'))   {
         $headers[] = "MIME-Version: 1.0\r\n";
         $headers[] = "Content-Type: text/html; charset=utf-8\r\n";
 
+        global $cgMailAction;
+        global $cgMailGalleryId;
+        $cgMailAction = "E-mail to administrator after upload";
+        $cgMailGalleryId = $galeryID;
+        add_action( 'wp_mail_failed', 'cg_on_wp_mail_error', 10, 1 );
 
-        @wp_mail($AdminMail, $Subject, $Msg, $headers);
-
+        wp_mail($AdminMail, $Subject, $Msg, $headers);
 
     }
 }
 
-add_action('contest_gal1ery_mail_admin', 'contest_gal1ery_mail_admin',2,2);
-
-
+add_action('contest_gal1ery_mail_admin', 'contest_gal1ery_mail_admin',2,3);
 
 
 $tablenameemailadmin = $wpdb->prefix . "contest_gal1ery_mail_admin";
@@ -243,10 +245,16 @@ foreach($collectImageIDs as $key => $imageID){
 
         $wpImgId = $wpdb->get_var("SELECT WpUpload FROM $tablename1 WHERE GalleryID = '$galeryID' AND  id = '$imageID'");
         $selectImageData = $wpdb->get_var( "SELECT guid FROM $table_posts WHERE ID = '$wpImgId' ");
+        $galleryName = $wpdb->get_var( "SELECT GalleryName FROM $tablenameOptions WHERE id = '$galeryID' ");
 
 
         $UserEntries .= "<br/><strong>Original Image URL:</strong><br/>";
         $UserEntries .= $selectImageData;
+        $UserEntries .= "<br/><br/><strong>Gallery id:</strong> $galeryID<br/>";
+
+        if(!empty($galleryName)){
+            $UserEntries .= "<br/><strong>Gallery name:</strong> $galleryName<br/>";
+        }
 
         if(stripos(@$contentMail,@$posUserInfo)!==false){
 
@@ -255,13 +263,12 @@ foreach($collectImageIDs as $key => $imageID){
         }else{
             $Msg = $contentMail;
         }
-
-        do_action( 'contest_gal1ery_mail_admin', $selectSQLemailAdmin,$Msg);
+        do_action( 'contest_gal1ery_mail_admin', $selectSQLemailAdmin,$Msg,$galeryID);
 
     }else{
         $Msg = $contentMail;
 
-        do_action( 'contest_gal1ery_mail_admin', $selectSQLemailAdmin,$Msg);
+        do_action( 'contest_gal1ery_mail_admin', $selectSQLemailAdmin,$Msg,$galeryID);
 
     }
 

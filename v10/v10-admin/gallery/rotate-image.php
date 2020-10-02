@@ -28,10 +28,10 @@
         $thumbUrl = $content_url.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$cgImage->Timestamp.'_'.$cgImage->NamePic.'-300width.'.$cgImage->ImgType;
     }
 
-echo "<div id='cg_rotate_image'>";
+echo "<div id='cg_rotate_image' style='padding: 20px 20px;'>";
 
 
-echo "<form action='?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true' method='POST'>";
+echo "<form action='?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true' method='POST' class='cg_load_backend_submit'>";
 echo "<input type='hidden' name='cg_image_rotate_save_values' value='true' >";
 echo "<input type='hidden' name='cg_image_rotate_id' value='$cgImageId' >";
 /*
@@ -56,14 +56,14 @@ echo "<img id='cgImgSource' class='cg".$cgImage->rSource."degree' src='$wpImageU
 echo "</div>";
 echo "</div>";*/
 
-
-echo "<h2>Image rotation gallery view:</h2>";
+echo "<h2 style='margin-bottom: 0;'>Image rotation gallery view:</h2>";
+echo "<p style='margin-top: 5px;margin-bottom:15px;' ><b>Note:</b> Image rotation is CSS based. The original image source will be not rotated.</p>";
 echo "<div id='cgRotateThumb'><img src='".plugins_url()."/contest-gallery/v10/v10-admin/gallery/rotate_icon.svg'>";
 echo "</div>";
-echo "<a id='cgResetThumb' href='#cgResetThumb'>Reset to original</a>";
+echo "<input type='button' id='cgResetThumb' class='cg_backend_button_gallery_action' value='Reset to original'/>";
 echo "<div id='cgImgThumbContainerMain' >";
 echo "<div id='cgImgThumbContainer'>";
-echo "<input type='hidden' id='rThumb' name='rThumb' value='0' >";
+echo "<input type='hidden' id='rThumb' name='rThumb' value='".$cgImage->rThumb."' >";
 echo "<img id='cgImgThumb' src='$thumbUrl' class='cg".$cgImage->rThumb."degree' />";
 echo "</div>";
 echo "</div>";
@@ -71,7 +71,7 @@ echo "</div>";
 
 echo "<div id='cg_rotate_save_changes'>";
 
-echo '<input type="submit" name="submit" value="Save changes and go back to gallery" id="cg_gallery_backend_submit" ">';
+echo '<input class="cg_backend_button cg_backend_button_gallery_action" type="submit" name="submit" value="Save changes and go back to gallery" id="cg_gallery_backend_submit">';
 
 
 echo "</div>";

@@ -216,7 +216,7 @@ require_once(dirname(__FILE__) . "/../nav-menu.php");
 		echo "<form action='?page=contest-gallery/index.php&option_id=$GalleryID&inform_user=$GalleryID' method='post'>";
 		
 		// Main Div
-		echo '<div style="display:table;width:914px !important;border: 1px solid #DFDFDF;padding:10px;background-color:#fff;font-size:16px;">';
+		echo '<div style="display:table;width:914px !important;border: thin solid black;padding:10px;background-color:#fff;font-size:16px;">';
 		
 		// Wenn aktiviert werden die User beim Activaten benachrichtigt	
 		echo "<div style='padding-left:20px;padding-right:20px;'>";

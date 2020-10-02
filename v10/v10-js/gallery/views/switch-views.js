@@ -1,16 +1,13 @@
 cgJsClass.gallery.views.switchView = {
     init: function () {
 
-        jQuery(document).on('click', '.cg_view_switcher', function(){
-
+        jQuery(document).on('click', '.cg_header .cg_gallery_thumbs_control .cg_view_switcher', function(){
 
             var $element = jQuery(this);
-
 
             if($element.hasClass('cg_view_switcher_on')){
                 return;
             }
-
 
             var mainCGallery = $element.closest('.mainCGdiv');
             var gid = mainCGallery.attr('data-cg-gid');
@@ -20,6 +17,8 @@ cgJsClass.gallery.views.switchView = {
                 cgJsClass.gallery.views.close(gid);
             }
             cgJsData[gid].vars.openedRealId = 0;
+
+            cgJsData[gid].vars.cgCenterDivLastHeight = null;
 
 
             cgJsClass.gallery.vars.switchViewsClicked = true;
@@ -33,10 +32,11 @@ cgJsClass.gallery.views.switchView = {
 
        //     console.log($mainCGdiv.find('.cg_gallery_thumbs_control').height());
 
-            $mainCGdiv.find('.cg_gallery_view_sort_control').height($mainCGdiv.find('.cg_sort_div').height());
-            $mainCGdiv.find('.cg_thumbs_and_categories_control').height($mainCGdiv.find('.cg_gallery_thumbs_control').height());
+       //     $mainCGdiv.find('.cg_gallery_view_sort_control').height($mainCGdiv.find('.cg_sort_div').height());
+      //      $mainCGdiv.find('.cg_thumbs_and_categories_control').height($mainCGdiv.find('.cg_gallery_thumbs_control').height());
             $mainCGdiv.find('.cg_gallery_thumbs_control').height($mainCGdiv.find('.cg_gallery_thumbs_control').height());
 
+            cgJsData[gid].vars.cgCenterDivLastHeight = null;
 
             // !IMPORTANT: zuerst das ausführen! Ansonsten scheint Höheberechnung problematisch wegen box-sizing was zum Springen des Contents führt!
             mainCGallery.find('.cg_view_switcher_on').addClass('cg_hide');
@@ -96,11 +96,12 @@ cgJsClass.gallery.views.switchView = {
             }
 
             if($element.hasClass('cg_view_slider')){
+
+                cgJsData[gid].vars.cgCenterDiv.find('#cgCenterArrowLeft'+gid).addClass('cg-center-arrow-left').removeClass('cg-center-arrow-left-prev-step');
+
                 $mainCGdiv.find('.cg_further_images_container').addClass('cg_hide');
 
-
                 $mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid).removeClass('cg_hide');
-
 
                 // sisable till slider fully loaded
                 $mainCGdiv.find('.cg_gallery_thumbs_control .cg_view_switcher').addClass('cg_disabled');
@@ -190,4 +191,4 @@ cgJsClass.gallery.views.switchView = {
     switch: function () {
         
     }
-}
+};

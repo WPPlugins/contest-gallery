@@ -1,62 +1,115 @@
-cgJsClass.gallery.comment.showSetComments = function (realId,gid) {
+cgJsClass.gallery.comment.showSetCommentsSameGalleryId = function (realId,gid) {
 
-            var name = jQuery('#cgCenterImageCommentsDivEnterTitle'+gid).val();
-            var comment = jQuery('#cgCenterImageCommentsDivEnterTextarea'+gid).val();
+    // check if further galleries exists which have to be update user or normal, both ways
+    if(String(gid).indexOf('-u')>=0){// then must be user gallery, check for normal gallery then
+        return; // it can't be voted in user gallery
+    }
+    if(String(gid).indexOf('-u')==-1){// then must be normal gallery, check for user gallery then
+        var gidToCheck = gid+'-u';
+        // then gallery must be existing
+        if(cgJsData[gidToCheck]){
+            cgJsClass.gallery.views.close(gidToCheck);
+            cgJsClass.gallery.rating.showSetComments(realId,gidToCheck,true);
+        }
+    }
 
-            if(name.length<2){
-                var errorMessage = cgJsClass.gallery.language.TheNameFieldMustContainTwoCharactersOrMore;
-                jQuery('#cgCenterImageCommentsDivEnterTitleError'+gid).text(errorMessage).removeClass('cg_hide');
-            }
+};
+cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment) {
 
-            if(comment.length<3){
-                var errorMessage = cgJsClass.gallery.language.TheCommentFieldMustContainThreeCharactersOrMore;
-                jQuery('#cgCenterImageCommentsDivEnterTextareaError'+gid).text(errorMessage).removeClass('cg_hide');
-            }
+    jQuery('#cgCenterImageCommentsDivEnterTitle'+gid).val('');
+    jQuery('#cgCenterImageCommentsDivEnterTextarea'+gid).val('');
 
-            if(name.length<2 || comment.length<3){ return; }
+    jQuery('#cgCenterImageCommentsDiv'+gid).removeClass('cg_hide');
+    jQuery('#cgCenterImageCommentsDivTitle'+gid).removeClass('cg_hide');
+    jQuery('#cgCenterInfoDiv'+gid).find('.cg-center-image-comments-div-parent-parent').removeClass('cg_hide');
 
-            jQuery('#cgCenterImageCommentsDivEnterTitle'+gid).val('');
-            jQuery('#cgCenterImageCommentsDivEnterTextarea'+gid).val('');
+    jQuery('#cgCenterImageCommentsDivEnterTitleError'+gid).addClass('cg_hide');
+    jQuery('#cgCenterImageCommentsDivEnterTextareaError'+gid).addClass('cg_hide');
 
-            jQuery('#cgCenterImageCommentsDiv'+gid).removeClass('cg_hide');
-            jQuery('#cgCenterImageCommentsDivTitle'+gid).removeClass('cg_hide');
-            jQuery('#cgCenterInfoDiv'+gid).find('.cg-center-image-comments-div-parent-parent').removeClass('cg_hide');
+    // in der function später kommt *1000 vor weil auf php unix time eingestellt ist welches mit 1000 weniger zurückgibt
+    var timestamp = parseInt(new Date().getTime())/1000;
 
-            jQuery('#cgCenterImageCommentsDivEnterTitleError'+gid).addClass('cg_hide');
-            jQuery('#cgCenterImageCommentsDivEnterTextareaError'+gid).addClass('cg_hide');
+    var date = cgJsClass.gallery.comment.getDateDependsOnLocaleLang(timestamp);
 
-            // in der function später kommt *1000 vor weil auf php unix time eingestellt ist welches mit 1000 weniger zurückgibt
-            var timestamp = parseInt(new Date().getTime())/1000;
+    var commentDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
+    commentDiv.append('<p>'+comment+'</p>');
+    commentDiv.prepend('<p>'+name+'</p>');
+    commentDiv.prepend('<p>'+date+'</p>');
+    jQuery("#cgCenterImageCommentsDiv"+gid).prepend(commentDiv);
+    jQuery("#cgCenterImageCommentsDiv"+gid).find('.cg-center-for-your-comment-message').remove();
 
-            var date = cgJsClass.gallery.comment.getDateDependsOnLocaleLang(timestamp);
 
-            var commentDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
-            commentDiv.append('<p>'+comment+'</p>');
-            commentDiv.prepend('<p>'+name+'</p>');
-            commentDiv.prepend('<p>'+date+'</p>');
-            jQuery("#cgCenterImageCommentsDiv"+gid).prepend(commentDiv);
-            jQuery("#cgCenterImageCommentsDiv"+gid).find('.cg-center-for-your-comment-message').remove();
+    if(String(gid).indexOf('-u')==-1) {// then must be normal gallery, check for user gallery then
+        var thankYouDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
+        thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language.ThankYouForYourComment+'</p>');
+        jQuery("#cgCenterImageCommentsDiv"+gid).prepend(thankYouDiv);
+    }
 
-            var thankYouDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
-            thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language.ThankYouForYourComment+'</p>');
-            jQuery("#cgCenterImageCommentsDiv"+gid).prepend(thankYouDiv);
+};
+cgJsClass.gallery.comment.appendCommentUserGalleryIfExists = function (realId,gid,name,comment) {
 
-            // Anders funktioniert es ansonsten im FullWindow nicht
-            if(cgJsClass.gallery.vars.fullwindow>0){
-
-                location.href = '#cgCenterImageCommentsDiv'+gid;
-                cgJsClass.gallery.views.singleView.createImageUrl(gid,realId);
-
-            }else{
-                jQuery('html, body').animate({
-                    scrollTop: jQuery('#cgCenterImageCommentsDiv'+gid).offset().top - 110+'px'
-                }, 'fast');
-            }
-
+    // check if further galleries exists which have to be update user or normal, both ways
+    if(String(gid).indexOf('-u')>=0){// then must be user gallery, check for normal gallery then
+        return; // it can't be voted in user gallery
+    }
+    if(String(gid).indexOf('-u')==-1){// then must be normal gallery, check for user gallery then
+        var gidToCheck = gid+'-u';
+        // then gallery must be existing
+        if(cgJsData[gidToCheck]){
+         //   cgJsClass.gallery.views.close(gidToCheck);
+          //  cgJsClass.gallery.rating.showSetComments(realId,gidToCheck,true);
 
             // commentar count aktualisieren!
-            cgJsClass.gallery.comment.setComment(realId,1,gid);
+            cgJsClass.gallery.comment.setComment(realId,1,gidToCheck);
+            if(cgJsData[gidToCheck].vars.rawData[realId]){// check if image exists in this gallery
+                cgJsClass.gallery.comment.appendComment(realId,gidToCheck,name,comment);
+                cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired(gidToCheck);
+                cgJsClass.gallery.views.scrollInfoOrCommentTopFullHeight(gidToCheck);
+            }
+        }
+    }
 
+};
+cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGalleryId) {
+
+    if(String(gid).indexOf('-u')>=0){// then must be from user gallery, user can not comment in own gallery
+        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotCommentInOwnGallery);
+        return;
+    }
+
+    var name = jQuery('#cgCenterImageCommentsDivEnterTitle'+gid).val();
+    var comment = jQuery('#cgCenterImageCommentsDivEnterTextarea'+gid).val();
+
+    if(name.length<2){
+        var errorMessage = cgJsClass.gallery.language.TheNameFieldMustContainTwoCharactersOrMore;
+        jQuery('#cgCenterImageCommentsDivEnterTitleError'+gid).text(errorMessage).removeClass('cg_hide');
+    }
+
+    if(comment.length<3){
+        var errorMessage = cgJsClass.gallery.language.TheCommentFieldMustContainThreeCharactersOrMore;
+        jQuery('#cgCenterImageCommentsDivEnterTextareaError'+gid).text(errorMessage).removeClass('cg_hide');
+    }
+
+    if(name.length<2 || comment.length<3){ return; }
+
+    cgJsClass.gallery.comment.appendComment(realId,gid,name,comment);
+
+    // Anders funktioniert es ansonsten im FullWindow nicht
+    if(cgJsClass.gallery.vars.fullwindow){
+
+        location.href = '#cgCenterImageCommentsDiv'+gid;
+        cgJsClass.gallery.views.singleView.createImageUrl(gid,realId);
+
+    }else{
+        jQuery('html, body').animate({
+            scrollTop: jQuery('#cgCenterImageCommentsDiv'+gid).offset().top - 110+'px'
+        }, 'fast');
+    }
+
+    // commentar count aktualisieren!
+    cgJsClass.gallery.comment.setComment(realId,1,gid);
+
+    cgJsClass.gallery.comment.appendCommentUserGalleryIfExists(realId,gid,name,comment);
 
     var widthButton = jQuery('#cgCenterImageCommentsDivEnterSubmit'+gid).width();
             jQuery('#cgCenterImageCommentsDivEnterSubmit'+gid).width(widthButton);
@@ -85,11 +138,20 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid) {
 
                 },1000);
 
-            }
+            };
 
             checkRecursive(11);
 
-                cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired(gid);
+            cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired(gid);
+            cgJsClass.gallery.views.scrollInfoOrCommentTopFullHeight(gid);
+
+    // 09.03.2020 vorläufig noch nicht aktiviert!!!!
+    /*    if(!isSetFromSameGalleryId){// then it is already done
+            // maybe same user id or same general id is on same page
+            setTimeout(function () {
+                cgJsClass.gallery.comment.showSetCommentsSameGalleryId(realId,gid);
+            },100);
+        }*/
 
 
             jQuery.ajax({
@@ -98,18 +160,48 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid) {
                 data : {
                     action : 'cg_show_set_comments_v10',
                     pid : realId,
-                    gid : gid,
+                    gid : cgJsData[gid].vars.gidReal,
                     name : name,
-                    comment : comment
+                    comment : comment,
+                    galeryIDuser : gid,
+                    galleryHash : cgJsData[gid].vars.galleryHash
                 },
-                success : function( response ) {
+                }).done(function(response) {
+
+                    var parser = new DOMParser();
+                    var parsedHtml = parser.parseFromString(response, 'text/html');
+                    var script = jQuery(parsedHtml).find('script[data-cg-processing="true"]').first();
+
+                    if(!script.length){
+
+                        cgJsClass.gallery.function.message.show('Your comment could not be saved. Please contact administrator.');
+                        // commentar count aktualisieren!
+                        cgJsClass.gallery.comment.setComment(realId,-1,gid);
+                        jQuery('#cgCenterImageCommentsDiv'+gid).find('.cg-center-image-comments-div').first().remove().next().remove();
+
+                    } else{
+
+                        // set comment here again but with addCountC as 0, maybe file data had to be repaired
+                        jQuery(parsedHtml).find('script[data-cg-processing="true"]').each(function () {
+                            var script = jQuery(this).html();
+                            eval(script);
+                        });
+
+                    }
 
 
+                }).fail(function(xhr, status, error) {
 
-                }
+                cgJsClass.gallery.function.message.show('Your comment could not be saved. Please contact administrator.');
+
+                // commentar count aktualisieren!
+                cgJsClass.gallery.comment.setComment(realId,-1,gid);
+                jQuery('#cgCenterImageCommentsDiv'+gid).find('.cg-center-image-comments-div').first().remove().next().remove();
+
+            }).always(function() {
+
             });
 
 
-
-}
+};
 

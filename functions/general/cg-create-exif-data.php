@@ -24,6 +24,12 @@ if(!function_exists('cg_create_exif_data')){
                     if(!empty($wpImageExifData['IFD0']['Model'])){
                         $exifDataForImage['Model'] = $wpImageExifData['IFD0']['Model'];
                     }
+
+                    // future update eventually
+                    /*if(!empty($wpImageExifData['IFD0']['DateTime'])){
+                        $exifDataForImage['DateTime'] = $wpImageExifData['IFD0']['DateTime'];
+                    }*/
+
                 }
 
                 if(!empty($wpImageExifData['COMPUTED'])){

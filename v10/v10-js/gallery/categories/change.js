@@ -8,7 +8,7 @@ cgJsClass.gallery.categories.change = function(object){
             return this; // for chaining...
         }*/
 
-    if(jQuery(object).prop('checked')){
+    if(jQuery(object).hasClass('cg_cat_checkbox_checked')){
 
         //jQuery('#mainCGallery .'+catClass).css('display','block');
 
@@ -64,7 +64,7 @@ cgJsClass.gallery.categories.change = function(object){
 
     }
 
-}
+};
 cgJsClass.gallery.categories.changeObjectForSingleImageView = function(object){
 
     var checkSlider = cgJsClass.slider.vars.cg_activate_gallery_slider;
@@ -78,13 +78,17 @@ cgJsClass.gallery.categories.changeObjectForSingleImageView = function(object){
 
             for(var property in catIds){
 
+                if(!catIds.hasOwnProperty(property)){
+                    break;
+                }
+
                 var catId = jQuery(object).val();
                // console.log(catId);
 
-                if(jQuery(object).prop('checked') == false && parseInt(catId)==parseInt(catIds[property])){
+                if(jQuery(object).hasClass('cg_cat_checkbox_checked') == false && parseInt(catId)==parseInt(catIds[property])){
                     ids[property] = false;
                 }
-                if(jQuery(object).prop('checked') == true && parseInt(catId)==parseInt(catIds[property])){
+                if(jQuery(object).prop('cg_cat_checkbox_checked') == true && parseInt(catId)==parseInt(catIds[property])){
                     ids[property] = true;
                 }
                 localStorage.setItem('cgJsClassIdsChecker',JSON.stringify(ids));
@@ -95,4 +99,48 @@ cgJsClass.gallery.categories.changeObjectForSingleImageView = function(object){
       // console.log(ids);
 
     }
-}
+};
+cgJsClass.gallery.categories.setRemoveTitleAttributeForSmallWindow = function(){
+
+    if(cgJsClass.gallery.vars.fullwindow){
+
+        var screenWidth;
+
+        if(cgJsClass.gallery.vars.isMobile==true){
+            screenWidth = screen.width;
+        }else{
+            screenWidth = jQuery(window).width();
+        }
+
+        var gid = cgJsClass.gallery.vars.fullwindow;
+
+        if(screenWidth<390){
+
+            cgJsData[gid].vars.mainCGdiv.find('.cg_select_cat').each(function () {
+
+                jQuery(this).attr('title',jQuery(this).text());
+
+            });
+
+        }else{
+
+            cgJsData[gid].vars.mainCGdiv.find('.cg_select_cat').each(function () {
+
+                jQuery(this).removeAttr('title');
+
+            });
+
+        }
+
+    }
+
+};
+cgJsClass.gallery.categories.removeTitleAttributeGeneral = function(gid){
+
+        cgJsData[gid].vars.mainCGdiv.find('.cg_select_cat').each(function () {
+
+            jQuery(this).removeAttr('title');
+
+        });
+
+};

@@ -15,6 +15,37 @@ $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
 $table_posts = $wpdb->prefix ."posts";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 
+$galeryIDuser = $galeryID;
+$isUserGallery = false;
+if(!empty($isOnlyGalleryUser)){
+    $galeryIDuser = $galeryID.'-u';
+    $isUserGallery = true;
+    $isOnlyGalleryNoVoting = false;
+    $isOnlyGalleryWinner = false;
+} else if(!empty($isOnlyGalleryNoVoting)){
+    $isOnlyGalleryNoVoting = true;
+    $galeryIDuser = $galeryID.'-nv';
+    $isOnlyGalleryWinner = false;
+} else if(!empty($isOnlyGalleryWinner)){
+    $isOnlyGalleryWinner = true;
+    $galeryIDuser = $galeryID.'-w';
+    $isOnlyGalleryNoVoting = false;
+}else{
+    $isOnlyGalleryNoVoting = false;
+    $isOnlyGalleryWinner = false;
+}
+
+$options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
+$isModernOptions = (!empty($options[$galeryIDuser])) ? true : false;
+
+$WpUserId = '';
+
+if(is_user_logged_in()){
+    $WpUserId = get_current_user_id();
+}
+
+//var_dump(md5(wp_salt( 'auth').'---cngl1---'.$galeryIDuser));
+
 $wp_upload_dir = wp_upload_dir();
 $jsonImagesFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json';
 $fp = fopen($jsonImagesFile, 'r');
@@ -24,33 +55,57 @@ fclose($fp);
 $is_user_logged_in = is_user_logged_in();
 $isShowGallery = true;
 
+$IsModernFiveStar = (!empty($options['pro']['IsModernFiveStar'])) ? true : false;
+
 if($options['pro']['RegUserGalleryOnly']==1 && $is_user_logged_in == false){
     $isShowGallery = false;
 }
 
-
 if($isShowGallery == true){
+
+    // check if sort values files exists
+    if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-sort-values.json")){
+        cg_actualize_all_images_data_sort_values_file($galeryID,true);
+    }else{
+        cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
+    }
+    // check if sort values files exists --- ENDE
+
+    // check if image-info-values-file-exists
+    if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-info-values.json")){
+        cg_actualize_all_images_data_info_file($galeryID);
+    }else{
+
+        $jsonImagesFile = $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-info-values.json";
+        $fp = fopen($jsonImagesFile, 'r');
+        $jsonInfoValues = json_decode(fread($fp,filesize($jsonImagesFile)),true);
+        fclose($fp);
+
+        if(empty($jsonInfoValues)){// then have to be repaired
+            cg_actualize_all_images_data_info_file($galeryID);
+        }
+
+    }
+
+    // if users were deleted
+    if(file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-deleted-image-ids.json")){
+        cg_actualize_all_images_data_deleted_images($galeryID);
+    }
+
     $jsonImagesCount = count($jsonImages);
 
     $jsonGalleryTstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-gallery-tstamp.json';
 
     if(!file_exists($jsonGalleryTstampFile)){
-        $tstampData = array();
-        $tstampData['tstamp'] = time();
         $fp = fopen($jsonGalleryTstampFile, 'w');
-        fwrite($fp,json_encode($tstampData));
+        fwrite($fp,json_encode(time()));
         fclose($fp);
     }
 
-    if (!empty($_SERVER['HTTP_CLIENT_IP'])){
-        $userIP = $_SERVER['HTTP_CLIENT_IP'];
-    }
-    else if (!empty($_SERVER['REMOTE_ADDR'])){
-        $userIP = $_SERVER['REMOTE_ADDR'];
-    }
-    else{
-        $userIP = $_SERVER['HTTP_X_FORWARDED_FOR'];
-    }
+    $userIP = cg_get_user_ip();
+    $userIPtype = cg_get_user_ip_type();
+    $userIPisPrivate = cg_check_if_ip_is_private($userIP);
+    $userIPtypesArray = cg_available_ip_getter_types();
 
     if($is_user_logged_in){
         $wpUserId = get_current_user_id();
@@ -65,9 +120,15 @@ if($isShowGallery == true){
     if($options['general']['ThumbLook'] == 1){$LooksCount++;}
     if($options['general']['HeightLook'] == 1){$LooksCount++;}
     if($options['general']['RowLook'] == 1){$LooksCount++;}
+    if($options['general']['SliderLook'] == 1){$LooksCount++;}
 
     if(empty($options['pro']['SlideTransition'])){
         $options['pro']['SlideTransition']='translateX';
+    }
+
+    $ShowCatsUnchecked = 0;
+    if(!empty($options['pro']['ShowCatsUnchecked'])){
+        $ShowCatsUnchecked = 1;
     }
 
     $check = wp_create_nonce("check");
@@ -76,10 +137,17 @@ if($isShowGallery == true){
     $upload_folder_url = $upload_folder['baseurl']; // Pfad zum Bilderordner angeben
 
     $wpNickname = '';
+
     if($is_user_logged_in){$current_user = wp_get_current_user();$wpNickname = $current_user->display_name;}
+
     if(is_ssl()){
-        if(strpos($upload_folder_url,'http://')==0){
+        if(strpos($upload_folder_url,'http://')===0){
             $upload_folder_url = str_replace( 'http://', 'https://', $upload_folder_url );
+        }
+    }
+    else{
+        if(strpos($upload_folder_url,'https://')===0){
+            $upload_folder_url = str_replace( 'https://', 'http://', $upload_folder_url );
         }
     }
 
@@ -90,7 +158,20 @@ if($isShowGallery == true){
     }
     else{$UserLoginCheck=0;}
 
+
+    $cgGalleryStyle = 'center-black';
+    $cgCenterWhite = false;
+
+    if(!empty($options['visual']['GalleryStyle'])){
+        if($options['visual']['GalleryStyle']=='center-white'){
+            $cgGalleryStyle='center-white';
+            $cgCenterWhite=true;
+        }
+    }
+
+
     include('data/variables-javascript.php');
+    $galeryID = $galeryID;
     include(__DIR__ ."/../../check-language.php");
     include('data/check-language-javascript.php');
 
@@ -99,29 +180,82 @@ if($isShowGallery == true){
     }
 
     if($options['general']['AllowRating']==1) {
-
-        include ('data/rating/configuration-five-star.php');
-
+        if(empty($isOnlyGalleryNoVoting)){
+            include ('data/rating/configuration-five-star.php');
+        }
     }
 
     if($options['general']['AllowRating']==2) {
+        if(empty($isOnlyGalleryNoVoting)){
+            include('data/rating/configuration-one-star.php');
+        }
+    }
 
-        include('data/rating/configuration-one-star.php');
+    if(!empty($isOnlyGalleryUser)) {
+
+        include('data/user-image-ids.php');
 
     }
 
-    echo "<div id='mainCGdivContainer$galeryID' class='mainCGdivContainer' data-cg-gid='$galeryID'>";
-    echo "<div id='mainCGdivHelperParent$galeryID' class='mainCGdivHelperParent' data-cg-gid='$galeryID'>";
-    echo "<div id='cgLdsDualRingDivGalleryHide$galeryID' class='cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-parent cg_hide'><div class='cg-lds-dual-ring-gallery-hide'></div></div>";
-    echo "<div id='mainCGdiv$galeryID' class='mainCGdiv cg_hide' style='display:none;' data-cg-gid='$galeryID'>";
+    $cgFeControlsStyle = 'cg_fe_controls_style_white';
+    $cgFeControlsStyleHideBlackSites ='';
+    $cgFeControlsStyleHideWhiteSites ='cg_hide';
 
-    echo "<div id='mainCGdivHelperChild$galeryID' class='mainCGdivHelperChild' data-cg-gid='$galeryID'>";
-    echo "<span id='cgViewHelper$galeryID' class='cg_view_helper'></span>";
+    if(!empty($options['visual']['FeControlsStyle'])){
+        if($options['visual']['FeControlsStyle']=='black'){
+            $cgFeControlsStyle='cg_fe_controls_style_black';
+            $cgFeControlsStyleHideBlackSites ='cg_hide';
+            $cgFeControlsStyleHideWhiteSites ='';
+        }
+    }
 
+    echo "<div id='mainCGdivContainer$galeryIDuser' class='mainCGdivContainer' data-cg-gid='$galeryIDuser'>";
+    echo "<div id='mainCGdivHelperParent$galeryIDuser' class='mainCGdivHelperParent $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
+    echo "<div id='cgLdsDualRingDivGalleryHide$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-parent cg_hide $cgFeControlsStyle'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle'></div></div>";
+    echo "<div id='mainCGdiv$galeryIDuser' class='mainCGdiv cg_hide' style='display:none;' data-cg-gid='$galeryIDuser'>";
+
+    if(is_user_logged_in()){
+        if(current_user_can('manage_options')){
+
+            $galleryJsonCommentsDir = $wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend';
+
+            if (!is_dir($galleryJsonCommentsDir)) {
+                mkdir($galleryJsonCommentsDir, 0755, true);
+            }
+
+            // general recognized file
+            if(!file_exists($galleryJsonCommentsDir.'/cg-change-top-controls-style-option-recognized.txt')){
+                if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/cg-change-top-controls-style-option-recognized.txt')){
+                    echo "<div id='cgChangeTopControlsStyleOption$galeryIDuser' class='cgChangeTopControlsStyleOption $cgFeControlsStyle' data-cg-gid='$galeryIDuser' >";
+                    echo "<input type='hidden' class='cgChangeTopControlsStyleOptionStartingStyle' value='$cgFeControlsStyle' />";
+                    echo "<div class='cgChangeTopControlsStyleOptionClose' data-cg-gid='$galeryIDuser'></div>";
+                    echo "<div class='cgChangeTopControlsStyleOptionMessage' data-cg-gid='$galeryIDuser'>";
+                    echo "<div class='cgChangeTopControlsStyleText' ><strong>Only visible for administrators</strong></div>";
+                    echo "<div class='cgChangeTopControlsStyleText'>You can switch between top controls styles</div>";
+                    echo "<div class='cgChangeTopControlsStyleText'>Switch option can be found in \"Gallery view options\"</div>";
+                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeTopControlsStyleOptionTestBlackSites $cgFeControlsStyleHideBlackSites' data-cg-gid='$galeryIDuser'>Test dark sites style</div>";
+                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeTopControlsStyleOptionTestWhiteSites $cgFeControlsStyleHideWhiteSites' data-cg-gid='$galeryIDuser'>Test bright sites style</div>";
+                    echo "<div class='cgChangeTopControlsStyleText' style='margin-top:20px;'><b>NEW!</b> You can now switch between dark and bright background style for image view</div>";
+                    echo "<div class='cgChangeTopControlsStyleText'>Switch option can be found in \"Image view options\"</div>";
+                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeCenterToBlack $cgFeControlsStyleHideBlackSites' data-cg-gid='$galeryIDuser'>Test dark background style (open an image then)</div>";
+                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeCenterToWhite cg_hide' data-cg-gid='$galeryIDuser'>Test bright background style (open an image then)</div>";
+                    //echo "<div>(dark style is old style, bright style is new one)</div>";
+                    echo "</div>";
+                    echo "</div>";
+                }
+            }
+
+        }
+    }
+
+    echo "<div id='mainCGdivHelperChild$galeryIDuser' class='mainCGdivHelperChild' data-cg-gid='$galeryIDuser'>";
+
+    echo "<div id='mainCGdivFullWindowConfigurationArea$galeryIDuser' class='mainCGdivFullWindowConfigurationArea cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'></div>";
+
+    echo "<span id='cgViewHelper$galeryIDuser' class='cg_view_helper'></span>";
 
     echo "<input type='hidden' id='cg_language_i_am_not_a_robot' value='$language_IamNotArobot' >";
 
-    echo "<input type='hidden' id='cg_all_images_loaded' value='0'/>";
     echo "<input type='hidden' id='cg_gallery_resize' value='0'/>";
     echo "<input type='hidden' id='cg_pagination_position_count' value='0'/>";
     echo "<input type='hidden' id='cg_widthMainCGallery' value='0'/>"; // Wenn pagination an ist, dann muss der erste Width Wert hier eingetragen werden
@@ -144,27 +278,27 @@ if($isShowGallery == true){
 
     include('gallery/further-images-steps-container.php');
 
-    echo '<div class="cg-lds-dual-ring-div cg_hide"><div class="cg-lds-dual-ring"></div></div>';
-    echo "<div id='cgLdsDualRingMainCGdivHide$galeryID' class='cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery cg_hide'><div class='cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery'></div></div>";
+    echo '<div class="cg-lds-dual-ring-div '.$cgFeControlsStyle.' cg_hide"><div class="cg-lds-dual-ring"></div></div>';
+    echo "<div id='cgLdsDualRingMainCGdivHide$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery $cgFeControlsStyle cg_hide'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle cg-lds-dual-ring-gallery-hide-mainCGallery'></div></div>";
 
     include('gallery/cg-messages.php');
 
-    echo "<div id='mainCGallery$galeryID' data-cg-gid='$galeryID' class='mainCGallery' >";
-        echo "<div id='mainCGslider$galeryID' data-cg-gid='$galeryID' class='mainCGslider cg_hide cgCenterDivBackgroundColor' >";
+    echo "<div id='mainCGallery$galeryIDuser' data-cg-gid='$galeryIDuser' class='mainCGallery' >";
+        echo "<div id='mainCGslider$galeryIDuser' data-cg-gid='$galeryIDuser' class='mainCGslider cg_hide cgCenterDivBackgroundColor' >";
         echo "</div>";
         include('gallery/inside-gallery-single-image-view.php');
-        echo "<div id='cgLdsDualRingCGcenterDivHide$galeryID' class='cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-cgCenterDiv cg_hide'><div class='cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-cgCenterDiv'></div></div>";
+        echo "<div id='cgLdsDualRingCGcenterDivHide$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide $cgFeControlsStyle cg-lds-dual-ring-div-gallery-hide-cgCenterDiv cg_hide'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle cg-lds-dual-ring-gallery-hide-cgCenterDiv'></div></div>";
     echo "</div>";
 
     echo "</div>";
-    echo "<div id='cgCenterDivAppearenceHelper$galeryID' class='cgCenterDivAppearenceHelper'>
+    echo "<div id='cgCenterDivAppearenceHelper$galeryIDuser' class='cgCenterDivAppearenceHelper'>
     </div>";
     echo "</div>";
 
 
     echo "<noscript>";
 
-    echo "<div id='mainCGdivNoScriptContainer$galeryID' class='mainCGdivNoScriptContainer' data-cg-gid='$galeryID'>";
+    echo "<div id='mainCGdivNoScriptContainer$galeryIDuser' class='mainCGdivNoScriptContainer' data-cg-gid='$galeryIDuser'>";
 
     if(file_exists($upload_folder["basedir"].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-noscript.html')){
         include($upload_folder["basedir"].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-noscript.html');
@@ -181,7 +315,7 @@ if($isShowGallery == true){
 
 }else{
 
-    echo "<div id='cgRegUserGalleryOnly$galeryID' class='cgRegUserGalleryOnly' data-cg-gid='$galeryID'>";
+    echo "<div id='cgRegUserGalleryOnly$galeryIDuser' class='cgRegUserGalleryOnly' data-cg-gid='$galeryIDuser'>";
 
         echo contest_gal1ery_convert_for_html_output($options['pro']['RegUserGalleryOnlyText']);
 

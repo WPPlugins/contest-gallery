@@ -7,9 +7,16 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
                 if(!cgJsData[gid].vars.rawData[realId].hasOwnProperty('Exif')){
 
-                    jQuery.getJSON( cgJsData[gid].vars.uploadFolderUrl+"/contest-gallery/gallery-id-"+gid+"/json/image-data/image-data-"+realId+".json",{_: new Date().getTime()}).done(function( data ) {
+                    jQuery.getJSON( cgJsData[gid].vars.uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/image-data/image-data-"+realId+".json",{_: new Date().getTime()}).done(function( data ) {
 
                     }).done(function(data) {
+
+                        data = cgJsClass.gallery.function.general.tools.calculateSizeGetJsonImageData(data,realId,gid);
+
+                        // has to be set here, because was not set in php. Also image Object has to be reset on some places.
+                        data.id = realId;
+                        data.imageObject = cgJsData[gid].imageObject[realId];
+
 
                         if(data.hasOwnProperty('Exif')){
                             if(data.Exif!=0){
@@ -89,79 +96,86 @@ cgJsClass.gallery.views.singleViewFunctions = {
         // check steps
         var PicsPerSite = parseInt(cgJsData[gid].options.general.PicsPerSite);
         var stepNumber = Math.floor(order/PicsPerSite+1);
-        jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images').removeClass('cg_further_images_selected');
-        jQuery('#cgFurtherImagesContainerDiv'+gid).find('[data-cg-step='+stepNumber+']').addClass('cg_further_images_selected');
+        var $cg_further_images_container = jQuery('#cgFurtherImagesContainerDiv'+gid);
+        $cg_further_images_container.find('.cg_further_images').removeClass('cg_further_images_selected');
+        $cg_further_images_container.find('[data-cg-step='+stepNumber+']').addClass('cg_further_images_selected');
+
+        cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,$cg_further_images_container);
 
     },
-    setSliderMargin: function(order,gid,direction,isGalleryOpenedSliderLook,realId){
+    setSliderMargin: function(order,gid,direction,isGalleryOpenedSliderLook,realId){// old method scroll horizontal in slider
 
         var sliderView = false;
 
-        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow>=1){
+        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
             sliderView = true;
         }
 
         if(cgJsData[gid].options.general.SliderLook==1 || sliderView){
 
-/*            if(cgJsClass.gallery.vars.isIE){
+            /*            if(cgJsClass.gallery.vars.isEdge){
 
-                var mainCGdivWidth = jQuery('#mainCGdiv'+gid).width();
-                var $mainCGallery = jQuery('#mainCGallery'+gid);
-                var newMarginLeft;
+                            var mainCGdivWidth = jQuery('#mainCGdiv'+gid).width();
+                            var $mainCGallery = jQuery('#mainCGallery'+gid);
+                            var newMarginLeft;
 
-                //var id = jQuery('#mainCGslider'+gid).find('.cg_show[data-cg-order='+order+']').attr('id');
-                var multiplikator = Math.floor(order/cgJsData[gid].vars.maximumVisibleImagesInSlider);
+                            //var id = jQuery('#mainCGslider'+gid).find('.cg_show[data-cg-order='+order+']').attr('id');
+                            var multiplikator = Math.floor(order/cgJsData[gid].vars.maximumVisibleImagesInSlider);
 
-                newMarginLeft = multiplikator*mainCGdivWidth*-1;
-                $mainCGallery.css('margin-left',newMarginLeft+'px');
+                            newMarginLeft = multiplikator*mainCGdivWidth*-1;
+                            $mainCGallery.css('margin-left',newMarginLeft+'px');
 
-                cgJsClass.gallery.views.singleViewFunctions.setFurtherSteps(gid,order);
+                            cgJsClass.gallery.views.singleViewFunctions.setFurtherSteps(gid,order);
 
-            }else{*/
+                        }else{*/
 
-                var checkStart = Math.floor(cgJsData[gid].vars.maximumVisibleImagesInSlider/2);
-                var $mainCGslider = jQuery('#mainCGslider'+gid);
+            var checkStart = Math.floor(cgJsData[gid].vars.maximumVisibleImagesInSlider/2);
+            var $mainCGslider = jQuery('#mainCGslider'+gid);
 
-                if(isGalleryOpenedSliderLook == true){
-                    for(var index in cgJsData[gid].image){
+            if(isGalleryOpenedSliderLook == true){
+                for(var index in cgJsData[gid].image){
 
-                        // firstkey is rowid not realId
-                        var firstKey = Object.keys(cgJsData[gid].image[index])[0];
-                        if(cgJsData[gid].image[index][firstKey].id==realId){
+                    if(!cgJsData[gid].image.hasOwnProperty(index)){
+                        break;
+                    }
 
-                            order = parseInt(index);
-                        }
+                    // firstkey is rowid not realId
+                    var firstKey = Object.keys(cgJsData[gid].image[index])[0];
+                    if(cgJsData[gid].image[index][firstKey].id==realId){
+
+                        order = parseInt(index);
                     }
                 }
+            }
 
-                if(order>checkStart){
+            if(order>checkStart){
 
-                    //var id = jQuery('#mainCGslider'+gid).find('.cg_show[data-cg-order='+order+']').attr('id');
-                    // var multiplikator = Math.floor(order)/Math.floor(cgJsData[gid].vars.maximumVisibleImagesInSlider);
-                    var newMarginLeft = order*cgJsData[gid].vars.widthSliderPreview;
+                //var id = jQuery('#mainCGslider'+gid).find('.cg_show[data-cg-order='+order+']').attr('id');
+                // var multiplikator = Math.floor(order)/Math.floor(cgJsData[gid].vars.maximumVisibleImagesInSlider);
+                var newMarginLeft = order*cgJsData[gid].vars.widthSliderPreview;
 
-                    newMarginLeft = newMarginLeft-((cgJsData[gid].vars.widthmain-cgJsData[gid].vars.widthSliderPreview)/2);
+                newMarginLeft = newMarginLeft-((cgJsData[gid].vars.widthmain-cgJsData[gid].vars.widthSliderPreview)/2);
 
-                }else{
+            }else{
 
-                    newMarginLeft = 0;
+                newMarginLeft = 0;
 
-                }
+            }
 
-                if(cgJsData[gid].vars.imageDataLength*cgJsData[gid].vars.widthSliderPreview > cgJsData[gid].vars.widthmain){
+            if(cgJsData[gid].vars.imageDataLength*cgJsData[gid].vars.widthSliderPreview > cgJsData[gid].vars.widthmain){
                 //if(newMarginLeft > cgJsData[gid].vars.widthmain){
-                    $mainCGslider.removeClass('cgCenterDivBackgroundColor');
-                }else{
-                    $mainCGslider.addClass('cgCenterDivBackgroundColor');
-                }
+                $mainCGslider.removeClass('cgCenterDivBackgroundColor');
+            }else{
+                $mainCGslider.addClass('cgCenterDivBackgroundColor');
+            }
 
-                jQuery($mainCGslider).animate({
-                    scrollLeft: newMarginLeft+'px'
-                }, 'fast');
+            jQuery($mainCGslider).animate({
+                scrollLeft: newMarginLeft+'px'
+            }, 'fast');
 
-                cgJsClass.gallery.views.singleViewFunctions.setFurtherSteps(gid,order);
+            cgJsClass.gallery.views.singleViewFunctions.setFurtherSteps(gid,order);
 
-          //  }
+            //  }
 
         }
 
@@ -183,9 +197,9 @@ cgJsClass.gallery.views.singleViewFunctions = {
             cgCenterDiv.insertAfter(imageObject);
             //  cgCenterDiv.insertAfter(cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide'));
             cgCenterDiv.css('display','table');
-        //    cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
-          //  cgJsClass.gallery.views.singleView.goToLocation(gid,realId,isGalleryOpened,order,firstKey);
-       //     cgJsClass.gallery.views.singleView.createImageUrl(gid,realId,isGalleryOpened);
+            //    cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
+            //  cgJsClass.gallery.views.singleView.goToLocation(gid,realId,isGalleryOpened,order,firstKey);
+            //     cgJsClass.gallery.views.singleView.createImageUrl(gid,realId,isGalleryOpened);
 
             cgCenterDiv.find('.cg-center-image').show();
             if(FbLike>=1){
@@ -206,9 +220,27 @@ cgJsClass.gallery.views.singleViewFunctions = {
             for(var i = parseInt(order)+1; i<=1000; i++){
 
                 if(typeof cgJsData[gid].image[i] !== 'undefined'){
+
                     //  debugger
                     var firstKeyToCompare = Object.keys(cgJsData[gid].image[i])[0];
+
+                    var categoryId = cgJsData[gid].image[i][firstKeyToCompare]['Category'];
+
+                    if(typeof cgJsData[gid].vars.categories[categoryId] != 'undefined'){
+
+
+                        if(cgJsData[gid].vars.showCategories == true && cgJsData[gid].vars.categories[categoryId]['Checked']==false){
+
+                            //cgJsData[gid].image[index][firstKey]['imageObject'].remove();
+
+                            return;
+
+                        }
+
+                    }
+
                     var imageObjectToCompare = cgJsData[gid].image[i][firstKeyToCompare]['imageObject'];
+
                     var offsetLeftToCompare = imageObjectToCompare.get(0).offsetLeft;// so ist schneller
 
                     if(offsetLeftToCompare <= offsetLeftClickedImage){
@@ -217,9 +249,9 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
                         cgCenterDiv.insertBefore(imageObjectToCompare);
                         cgCenterDiv.css('display','table');
-                  //      cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
-                    //    cgJsClass.gallery.views.singleView.goToLocation(gid,realId,isGalleryOpened,order,firstKey);
-                     //   cgJsClass.gallery.views.singleView.createImageUrl(gid,realId,isGalleryOpened);
+                        //      cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
+                        //    cgJsClass.gallery.views.singleView.goToLocation(gid,realId,isGalleryOpened,order,firstKey);
+                        //   cgJsClass.gallery.views.singleView.createImageUrl(gid,realId,isGalleryOpened);
 
                         cgCenterDiv.find('.cg-center-image').show();
                         if(FbLike>=1){
@@ -248,25 +280,36 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
                 cgCenterDiv.insertAfter(lastImageObject);
                 cgCenterDiv.css('display','table');
-           //     cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
+                //     cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
 
                 cgCenterDiv.find('.cg-center-image').show();
+
                 if(FbLike>=1){
                     if(FbLikeGallery>=1){
                     }else{
                         cgCenterDiv.find('#cgCenterImageFbLikeDiv'+gid).show();
                     }
                 }
+
                 if(AllowRating>=1){
                     cgCenterDiv.find('#cgCenterImageRatingDiv'+gid).show();
                 }
 
-            //    setTimeout(function () {
-             //       cgJsClass.gallery.views.singleView.goToLocation(gid,realId,isGalleryOpened,order,firstKey);
+                //  if(cgJsClass.gallery.vars.fullwindow){
+                //   cgJsData[gid].vars.mainCGdiv.addClass('cg_display_inline_block');
+                //   cgJsData[gid].vars.cgCenterDivAppearenceHelper.removeClass('cg_hide');
+                // }else{
+                //   cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
+                //  }
+
+                //    setTimeout(function () {
+                //       cgJsClass.gallery.views.singleView.goToLocation(gid,realId,isGalleryOpened,order,firstKey);
                 //    cgJsClass.gallery.views.singleView.createImageUrl(gid,realId,isGalleryOpened);
 
-              //  },100); <<< warum wurde vorher setTimeout gemacht :)?
+                //  },100); <<< warum wurde vorher setTimeout gemacht :)?
 
+            }else{
+                //  cgJsData[gid].vars.mainCGdiv.removeClass('cg_display_inline_block');
             }
 
 
@@ -318,7 +361,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
             var $mainCGdiv = $mainCGallery.closest('.mainCGdiv');
 
-        $mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid).addClass('cg_hide');
+            $mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid).addClass('cg_hide');
             $mainCGallery.css('visibility','visible').addClass('cg_fade_in').removeClass('cg_hidden');
 
             $mainCGdiv.find('.cg_gallery_thumbs_control .cg_view_switcher').removeClass('cg_disabled');

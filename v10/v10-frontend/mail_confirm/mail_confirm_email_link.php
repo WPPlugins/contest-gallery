@@ -1,7 +1,7 @@
 <?php
 
 
-if($_GET['confirmation_code']){
+if(!empty($_GET['confirmation_code'])){
 
     global $wpdb;
     $tablename_mails_collected = $wpdb->prefix . "contest_gal1ery_mails_collected";

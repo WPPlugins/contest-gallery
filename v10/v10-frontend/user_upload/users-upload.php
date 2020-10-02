@@ -5,7 +5,8 @@
 </noscript>
 <?php
 if(!defined('ABSPATH')){exit;}
-if(@$_GET["cg_upload"]){
+
+if(!empty($_GET["cg_upload"])){
 
     global $wpdb;
 
@@ -19,7 +20,6 @@ if(@$_GET["cg_upload"]){
     echo $Confirmation_Text;
     echo "</div>";
 
-
     ?>
 
     <script>
@@ -27,16 +27,21 @@ if(@$_GET["cg_upload"]){
 
         location.href = "#cg_success";
 
+        window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
 
     </script>
 
     <?php
 
 
+    if($inputOptionsSQL->ShowFormAfterUpload){
+        unset($_GET["cg_upload"]);//!Important, otherwise recursion.
+        include('users-upload.php');
+    }
+
+
 }
-
-
-else if(@$_POST['cg_form_submit']){
+else if(isset($_POST['cg_form_submit'])){
 
     include('users-upload-check.php');
 
@@ -58,9 +63,6 @@ else{
 
 
 
-    include(__DIR__.'/../gallery/cg-messages.php');
-
-
 // Ermitteln der maximalen UploadSize
 //$get_max_post = (int)(ini_get('post_max_size'));
     $get_max_post = (int)(ini_get('upload_max_filesize'));
@@ -69,11 +71,9 @@ else{
 
     $max_post = $get_max_post.'m';
 
-    $upload_mb = min(@$max_upload, @$max_post, @$memory_limit);
-
+    //$upload_mb = min(@$max_upload, @$max_post, @$memory_limit);
 
     $memory_limit = (int)(ini_get('memory_limit'));
-
 
 
     extract( shortcode_atts( array(
@@ -89,13 +89,16 @@ else{
 
     global $wpdb;
 
+    $tablename = $wpdb->prefix . "contest_gal1ery";
     $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
     $tablenameFormInput = $wpdb->prefix . "contest_gal1ery_f_input";
     $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+    $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 
     $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 
     $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$galeryID' ORDER BY Field_Order ASC");
+    $FeControlsStyle = $wpdb->get_var( "SELECT FeControlsStyle FROM $tablename_options_visual WHERE GalleryID = '$galeryID'");
 
     //echo "tablenameOptions: $tablenameOptions<br/>";
     //echo "tablenameFormInput: $tablenameFormInput<br/>";
@@ -106,7 +109,6 @@ else{
     if($picsSQL1==NULL){
         echo "Please check your shortcode. The id does not exists.<br>";
     }
-
     else{
 
         $getUploadForm = $wpdb->get_results("SELECT * FROM $tablenameFormInput WHERE GalleryID='$galeryID'  && Active='1' ORDER BY Field_Order ASC");
@@ -115,7 +117,7 @@ else{
 
         //print_r($getUploadForm);
 
-        @$MemoryLimit = intval($picsSQL1->MemoryLimit);
+        //$MemoryLimit = intval($picsSQL1->MemoryLimit);
 
         if(!function_exists('formatBytes2')){function formatBytes2($bytes, $precision = 2) {
             $units = array('B', 'KB', 'MB', 'GB', 'TB');
@@ -172,7 +174,7 @@ else{
 
         //$maxMemory = $MemoryLimit-$MemoryLimit/100*16-$memoryPeak;
 
-        $maxMemory = $MemoryLimit-$MemoryLimit/100*16-$memoryPeak;
+       // $maxMemory = $MemoryLimit-$MemoryLimit/100*16-$memoryPeak;
 
         // Ermitteln der maximalen Aufl�sung der einzelnen Formate
 
@@ -194,42 +196,8 @@ else{
 
         */
 
-        $i = 3;
-
-        if (@$MaxRes) {
-
-
-            foreach($MaxRes as $key => $value){
-
-                if ($i == 0) {$i=3;}
-
-                if ($i == 3) {$resRestrict = ($value=='on') ? 'on' : 'off';}
-
-                if ($i == 2) {
-                    if($value == 'JPG'){$imgType = 'JPG';}
-                    elseif($value == 'PNG'){$imgType = 'PNG';}
-                    elseif($value == 'GIF'){$imgType = 'GIF';}
-                }
-
-                if ($i == 1) {
-
-                    if ($imgType=='JPG'){$maxResJpg = (!$value) ? 0 : $value; $restrictJpg = ($resRestrict=='on') ? 1 : 0 ;}
-                    elseif($imgType=='GIF'){$maxResPng = (!$value) ? 0 : $value; $restrictPng = ($resRestrict=='on') ? 1 : 0 ;}
-                    elseif($imgType=='PNG'){$maxResGif = (!$value) ? 0 : $value; $restrictGif = ($resRestrict=='on') ? 1 : 0 ;}
-
-                }
-
-                $i--;
-
-            }
-
-        }
-
-        else {
-
-            echo "";
-
-        }
+        $ContestEnd = intval($picsSQL1->ContestEnd);
+        $ContestEndTime = intval($picsSQL1->ContestEndTime);
 
         @$MaxResJPGon = intval($picsSQL1->MaxResJPGon);
         @$MaxResPNGon = intval($picsSQL1->MaxResPNGon);
@@ -284,8 +252,8 @@ else{
         echo "<input type='hidden' value='$MaxResGIFon' id='restrictGif' />";
         echo "<input type='hidden' value='$MaxResGIFwidth' id='MaxResGIFwidth' />";
         echo "<input type='hidden' value='$MaxResGIFheight' id='MaxResGIFheight' />";
-        echo "<input type='hidden' value='$get_max_post' id='post_max_size_php_ini' />";
-        echo "<input type='hidden' value='$PostMaxMB' id='post_max_size_user_config' />";
+        echo "<input type='hidden' value='$get_max_post' id='cg_shortcode_upload_form_upload_max_filesize' />";
+        echo "<input type='hidden' value='$PostMaxMB' id='cg_shortcode_upload_form_upload_max_filesize_user_config' />";
 
 
         echo "<input type='hidden' value='$ActivateBulkUpload' id='ActivateBulkUpload' />";
@@ -333,14 +301,6 @@ else{
         elseif ($maxMemory < 77) {$maxResPNG = 6250000; } */
 
 
-
-
-
-
-
-
-
-
         /*
         <noscript>
         <div style="border: 1px solid purple; padding: 10px">
@@ -348,6 +308,7 @@ else{
         </div>
         </noscript>	*/
 
+        $is_user_logged_in = is_user_logged_in();
 
         if(!isset($_POST['cg_form_submit'])){
 
@@ -355,11 +316,12 @@ else{
 
             $formOutput = ob_get_clean();*/
 
-            if(@$proOptions->RegUserUploadOnly==1 && is_user_logged_in()==false){
-                echo contest_gal1ery_convert_for_html_output(@$proOptions->RegUserUploadOnlyText);
+            if(@$proOptions->RegUserUploadOnly==1 && $is_user_logged_in==false){
+                echo "<div>".contest_gal1ery_convert_for_html_output(@$proOptions->RegUserUploadOnlyText)."</div>";
             }
             else{
-                    include('users-upload-form.php');
+
+                include('users-upload-form.php');
 
             }
         }
@@ -404,6 +366,7 @@ else{
         echo "<input type='hidden' id='cg_language_pleaseConfirm' value='$language_pleaseConfirm'>";
         echo "<input type='hidden' id='cg_language_URLnotValid' value='$language_URLnotValid'>";
         echo "<input type='hidden' id='cg_ThePhotoContestIsOver_dialog' value='$language_ThePhotoContestIsOver'>";
+        echo "<input type='hidden' id='cg_language_MaximumAmountOfUploadsIs' value='$language_MaximumAmountOfUploadsIs'>";
 
 
     }

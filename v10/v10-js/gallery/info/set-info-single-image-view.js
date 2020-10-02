@@ -31,12 +31,20 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
         for(var index in cgJsData[gid].singleViewOrder){
 
+            if(!cgJsData[gid].singleViewOrder.hasOwnProperty(index)){
+                break;
+            }
+
             cgJsData[gid].singleViewOrder[index].append = null;
 
         }
 
         // data[realId] ist wie ein array aufgebaut
         for(var i in data){
+
+            if(!data.hasOwnProperty(i)){
+                break;
+            }
 
             var fieldId = i;
 
@@ -69,6 +77,10 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
                         for(var index in cgJsData[gid].singleViewOrder){
 
+                            if(!cgJsData[gid].singleViewOrder.hasOwnProperty(index)){
+                                break;
+                            }
+
                             if(cgJsData[gid].singleViewOrder[index].id==fieldId){
                                 cgJsData[gid].singleViewOrder[index].append = infoContent;
                             }
@@ -87,7 +99,7 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
         var Category = cgJsData[gid].vars.rawData[realId]['Category'];
 
-        if(Category>0 || (cgJsData[gid].vars.showCategories==true && Category==0)){
+        if((Category>0 && cgJsData[gid].vars.showCategories==true) || (cgJsData[gid].vars.showCategories==true && Category==0)){
 
             var title = cgJsData[gid].vars.categoriesUploadFormTitle;
             if(Category>0){
@@ -100,8 +112,13 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
             for(var index in cgJsData[gid].singleViewOrder){
 
+                if(!cgJsData[gid].singleViewOrder.hasOwnProperty(index)){
+                    break;
+                }
+
                 if(cgJsData[gid].singleViewOrder[index].id==cgJsData[gid].vars.categoriesUploadFormId){
                     cgJsData[gid].singleViewOrder[index].append = infoContent;
+                    append = true;
                 }
 
             }
@@ -113,6 +130,10 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
 
             for(var index in cgJsData[gid].singleViewOrder){
+
+                if(!cgJsData[gid].singleViewOrder.hasOwnProperty(index)){
+                    break;
+                }
 
                 if(cgJsData[gid].singleViewOrder[index].append!=null){
                     jQuery('#cgCenterImageInfoDiv'+gid).append(jQuery(cgJsData[gid].singleViewOrder[index].append));

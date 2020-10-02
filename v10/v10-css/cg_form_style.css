@@ -60,7 +60,7 @@
 
 
 
-#cg_upload_form div{
+.cg_upload_form div{
 	display:block;
 	float:none;
 	clear:both;
@@ -68,6 +68,7 @@
 	text-align:left;
 	margin:0px;
 	padding:0px;
+	position: relative;
 }
 #cg_upload_form > div{
 	margin-bottom:10px;
@@ -84,7 +85,7 @@
 .cg_check_f_checkbox {
 	display:inline-block;
 	vertical-align:middle;
-	margin-top:6px;
+	/*margin-top:6px;*/
 }
 
 .cg_check_f_div {
@@ -96,7 +97,7 @@
 #cg_users_upload_submit, #cg_users_registry_check,#cg_user_login_check {
 	min-width:100px;
 	line-height:normal;
-	padding: 4px;
+	padding: 4px 12px;
 	background-color: #eeeeee;
 	cursor:pointer;
 }
@@ -184,11 +185,11 @@
 	font-weight:bold;
 }
 
-.cg_logged_in_message{
-}
-
-
 /* Shortcode gallery Gallery Form*/
+
+.cg_form_div label {
+	margin-bottom: 5px;
+}
 
 #cg_upload_form_container .cg_form_div_image_upload_preview {
 	display: block;
@@ -197,9 +198,10 @@
 }
 
 #cg_upload_form_container .cg_form_div_image_upload_preview{
-	width: 100% !important;
-	height: 155px;/* has to be done this way otherwise a short visible jump */
-	display: block;
+	width: 100%;
+	min-height: 155px;/* has to be done this way otherwise a short visible jump */
+	display: flex;
+	flex-wrap: wrap;
 }
 
 #cg_upload_form_container .cg_form_div_image_upload_preview .cg_form_div_image_upload_preview_div_container{
@@ -246,6 +248,48 @@
 	margin: 0 0 0 20px;
 	border-radius: 50%;
 	border: 3px solid #fff;
+	border-color: #222 transparent #222 transparent;
+	animation: cg-lds-dual-ring 1.2s linear infinite;
+	box-sizing: border-box;
+	pointer-events: none;
+	cursor: auto;
+}
+
+.cg_hide{
+	display: none;
+}
+
+.cg_pointer_events_none{
+	pointer-events: none !important;
+}
+
+.cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader_container {
+	margin: 0;
+	padding: 0;
+	width: auto !important;
+	/* background-color: #eeeeee; */
+	/* border: 1px outset; */
+	z-index: 10;
+	position: absolute;
+	top: 0;
+	left: 0;
+	/* width: 100% !important; */
+	/* height: 100%; */
+	display: inline;
+}
+
+.cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader {
+	width: 17px !important;
+	margin: 0 auto;
+}
+
+.cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader:after {
+	content: " ";
+	display: block;
+	width: 17px;
+	height: 17px;
+	border-radius: 50%;
+	border: 2px solid #fff;
 	border-color: #222 transparent #222 transparent;
 	animation: cg-lds-dual-ring 1.2s linear infinite;
 	box-sizing: border-box;

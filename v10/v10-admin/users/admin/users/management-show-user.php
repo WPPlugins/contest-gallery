@@ -14,11 +14,15 @@ $wpUserId = $_GET['wp_user_id'];
 /*Save user data here*/
 if(isset($_POST['get-data-management'])){
     include("get-data-management.php");
-    echo "<div class='cg_saved'>Data saved<br><br></div>";
+    echo "<div id='cg_changes_saved' style='font-size:18px;'>Data saved<br><br></div>";
 }
 
-
 $userEntries = $wpdb->get_results("SELECT * FROM $tablename_contest_gal1ery_create_user_entries WHERE wp_user_id = '$wpUserId' ORDER BY id ASC");
+/*echo "<pre>";
+
+print_r($userEntries);
+
+echo "</pre>";*/
 $wpUserEntry = $wpdb->get_row("SELECT * FROM $wpUsers WHERE ID = '$wpUserId'");
 
 $wpUserLogin = $wpUserEntry->user_login;
@@ -31,10 +35,10 @@ if($GalleryName){$GalleryNameOrId="$GalleryName";}
 else {$GalleryNameOrId = "id $GalleryID";}
 
 
-echo "<div style='width:935px;background-color:#fff;border: 1px solid #DFDFDF;padding-bottom:15px;' id='cg-search-results-container'>";
-echo "<div  id='cgManagementShowUsers' style='clear:both;padding:20px;margin:20px;padding-top:20px;border:1px solid #DFDFDF;padding-right: 20px;'>";
+echo "<div style='width:935px;background-color:#fff;border: thin solid black;padding-bottom:15px;' id='cg-search-results-container'>";
+echo "<div  id='cgManagementShowUsers' style='clear:both;padding:20px;margin:20px;padding-top:20px;border:thin solid black;padding-right: 20px;'>";
 
-echo "<form method='POST' action='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$wpUserId'>";
+echo "<form method='POST' action='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$wpUserId&edit_registration_entries=true' class='cg_load_backend_submit'>";
 echo "<input type='hidden' name='get-data-management' value='true' >";
 
 
@@ -58,6 +62,8 @@ foreach($userEntries as $entry){
     $formFieldRow = $wpdb->get_row("SELECT * FROM $tablename_contest_gal1ery_create_user_form WHERE id = '$formFieldId'");
     $formFieldName = $formFieldRow->Field_Name;
     $formFieldRowContent = $formFieldRow->Field_Content;
+    $formFieldChecked = $entry->Checked;
+    $formFieldVersion = $entry->Version;
     $formFieldContent = html_entity_decode(stripslashes($entry->Field_Content));
 
     $checkAgreementBorder = ($formFieldType=='user-check-agreement-field') ? "border-bottom: 1px dotted #DFDFDF;" : "";
@@ -97,7 +103,16 @@ foreach($userEntries as $entry){
     }
     if($formFieldType=="user-check-agreement-field"){
         $userFieldContent = html_entity_decode(stripslashes($userFieldContent));
-        echo "<input type='checkbox' checked disabled /> $userFieldContent";
+        $checked = '';
+        $checkedText = '';
+        if($formFieldChecked==1 OR empty($formFieldVersion)){
+            $checked = 'checked';
+            $checkedText = 'checked';
+        }else{
+            $checked = '';
+            $checkedText = 'not checked';
+        }
+        echo "<input type='checkbox' $checked disabled /> $checkedText<br>";
     }
 
 
@@ -108,7 +123,7 @@ foreach($userEntries as $entry){
 
 
 echo "<div style='height:30px;' id='cg_go_to_save_button'>";
-echo "<input type='submit' value='Save data' style='float:right;text-align:center;width:80px;'>";
+echo "<input type='submit' value='Save data' class='cg_backend_button_gallery_action' style='float:right;text-align:center;width:80px;'>";
 echo "</div>";
 
 

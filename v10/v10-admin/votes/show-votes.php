@@ -20,16 +20,23 @@ $end = intval($end) ? $end : 50;
 
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
+$tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
 $table_posts = $wpdb->prefix."posts";
 $table_wp_users = $wpdb->prefix."users";
 
 $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$imageId'");
+$WpUserId = $imageData->WpUserId;
+$user_login = $wpdb->get_var("SELECT user_login  FROM $table_wp_users WHERE ID = $WpUserId ORDER BY ID ASC");
+
 
 $generalOptions = $wpdb->get_row("SELECT * FROM $tablename_options WHERE id = '$GalleryID'");
+$proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
 
-if(!empty($_GET['remove_votes'])){
-    include('remove-votes.php');
+$IsModernFiveStar = (!empty($proOptions->IsModernFiveStar)) ? true : false;
+
+if(!empty($_POST['cg_remove_votes'])){
+    include('remove-votes-and-correct-gallery.php');
     $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$imageId'"); // weil sich erneuert hat hier nochmal einfügen
 }
 
@@ -72,7 +79,9 @@ if(count($wpUserIdsArray)){
 
 }
 
-
+/*echo "<pre>";
+print_r($wpUserIdsArray);
+echo "</pre>";*/
 
 $widthOriginalImg = $imageData->Width;
 $heightOriginalImg = $imageData->Height;
@@ -108,13 +117,15 @@ if ($heightScaledThumb <= $HeightThumb) {
 
     // Bestimmung von Breite des Bildes
     $WidthThumbPic = $HeightThumb*$widthOriginalImg/$heightOriginalImg;
-    $WidthThumbPic = $WidthThumbPic.'px';
 
     // Bestimmung wie viel links und rechts abgeschnitten werden soll
     $paddingLeftRight = ($WidthThumbPic-$WidthThumb)/2;
     $paddingLeftRight = $paddingLeftRight.'px';
 
     $padding = "left: -$paddingLeftRight;right: -$paddingLeftRight";
+
+    $WidthThumbPic = $WidthThumbPic.'px';
+
 
 }
 
@@ -171,9 +182,39 @@ if(empty($imageData->CountS)){$imageData->CountS = 0;}
 if(empty($imageData->CountR)){$imageData->CountR = 0;}
 
 
-echo "<form action='?page=contest-gallery/index.php&show_votes=true&remove_votes=true&image_id=$imageId&option_id=$GalleryID' method=\"post\">";
+if(!empty($imageData->IP)){
+    $userIP = $imageData->IP;
+}else{
+    $userIP = 'User IP when uploading will be tracked since plugin version 10.9.3.7';
+}
+
+if(!empty($imageData->CookieId)){
+    $CookieId = $imageData->CookieId;
+}else{
+    $CookieId = '';
+}
+
 
 echo "<div id='cgVotes'>";
+
+echo '<div id=\'cgVotesExport\'>
+<form method="POST" action="?page=contest-gallery/index.php&cg_picture_id='.$imageId.'&cg_export_votes">
+<input type="hidden" name="cg_export_votes" value="true">
+<input type="hidden" name="cg_picture_id" value="'.$imageId.'">
+<input type="hidden" name="cg_option_id" value="'.$GalleryID.'">
+<input class="cg_backend_button_gallery_action" type="submit" value="Export votes"></form>
+</div>';
+
+echo "<form action='?page=contest-gallery/index.php&show_votes=true&show_votes=true&image_id=$imageId&option_id=$GalleryID' method=\"post\" class=\"cg_load_backend_submit\">";
+echo '<input type="hidden" name="cg_remove_votes" value="true">';
+
+
+if (!empty($_POST['cg_remove_votes'])) {
+    echo "<div>";
+    echo "<p style='text-align: center;margin-bottom:25px;margin-top:20px;font-weight:bold;font-size:20px;line-height:24px;'>Votes corrected<br>Frontend actualisation might need 30 seconds</p>";
+    echo "</div>";
+}
+
 
 echo "<div id='cgVotesImage'>";
 
@@ -186,7 +227,22 @@ echo "<div id='cgVotesImage'>";
         echo '<div id="cgVotesImageVisualId">';
 
         echo "<strong>picture id:</strong> $imageData->id";
-        echo "<strong>satus:</strong> $status";
+        echo "<strong>status:</strong> $status";
+        echo "<br>";
+        echo "<strong>IP:</strong><br><span style='font-size:12px;'>$userIP</span>";
+        if($proOptions->RegUserUploadOnly==2){
+            echo "<br>";
+            echo "<strong>Cookie ID:</strong><br><span style='font-size:12px;'>$CookieId</span>";
+        }
+
+        if($WpUserId>0){
+
+            echo "<br>";
+            echo "<div class='cg_backend_info_user_link_container'>";
+            echo "<span style='display:table;'><strong>Added by:</strong></span><a style=\"display:flex;margin-top:5px;\"class=\"cg_image_action_href cg_load_backend_link\" href='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$WpUserId."'><span class=\"cg_image_action_span\" >".$user_login."</span></a>";
+            echo '</div>';
+
+        }
 
         echo '</div>';
     echo "</div>";
@@ -240,14 +296,16 @@ echo "<div id='cgVotesImage'>";
                 echo "<div class='cg-votes-image-info-header'>Facebook Like voting:</div>";
                 echo "<div class='cg-votes-image-info-content'>";
 
-                if(file_exists($upload_folder["basedir"]."/contest-gallery/gallery-id-".$gid."/".$imageData->Timestamp."_".$imageData->NamePic."413.html")){
+                echo "Facebook Like Button can be only shown in frontend because of WordPress security features";
+
+/*                if(file_exists($upload_folder["basedir"]."/contest-gallery/gallery-id-".$gid."/".$imageData->Timestamp."_".$imageData->NamePic."413.html")){
                     $fbSiteUrl = $upload_folder_url."/contest-gallery/gallery-id-".$gid."/".$imageData->Timestamp."_".$imageData->NamePic."413.html";
                     echo "<div id='cgFacebookGalleryDiv".$gid."' class='cg_gallery_facebook_div' >";
                     echo "<iframe src='".$fbSiteUrl."'  scrolling='no' class='cg_fb_like_iframe_slider_order' id='cg_fb_like_iframe_slider".$imageId."'  name='cg_fb_like_iframe_slider".$imageId."'></iframe>";
                     echo "</div>";
                 }else{
                     echo "This image has to be activated at least one time to see Facebook Like voting";
-                }
+                }*/
 
             echo "</div>";
             echo "</div>";
@@ -255,7 +313,7 @@ echo "<div id='cgVotesImage'>";
 
 
         echo "<div id='cgVotesNote'>";
-        echo "<p>Note: Vote date will be tracked only since version 10.3.0</p>";
+        echo "<p>Note: Vote date will be tracked only since plugin version 10.3.0</p>";
         echo "</div>";
     echo "</div>";
 
@@ -304,7 +362,7 @@ if($votingDataLength>50){
         echo "<div class='cg-votes-header'>WordPress<br>user id</div>";
         echo "<div class='cg-votes-header'>WordPress<br>username</div>";
         echo "<div class='cg-votes-header'>WordPress<br>email</div>";
-        echo "<div class='cg-votes-header'>Vote date <br>(Server time)</div>";
+        echo "<div class='cg-votes-header'>Vote date <br>(server time)</div>";
         echo "<div class='cg-votes-header'>Select all <br/><input type='checkbox' id='cgVotesSelectAll'><br/><br/>Remove vote</div>";
 
         // Rows
@@ -318,8 +376,10 @@ if($votingDataLength>50){
                 $row->Rating = (empty($row->Rating)) ? '&nbsp;' : $row->Rating;
                 echo "<div class='cg-votes-row'>$row->Rating</div>";
                 echo "<div class='cg-votes-row'>$row->WpUserId</div>";
-                echo "<div class='cg-votes-row'>".$wpUserIdsArray[$row->WpUserId]['user_login']."</div>";
-                echo "<div class='cg-votes-row'>".$wpUserIdsArray[$row->WpUserId]['user_email']."</div>";
+                $username = (!empty($row->WpUserId)) ? $wpUserIdsArray[$row->WpUserId]['user_login'] : "";
+                $useremail = (!empty($row->WpUserId)) ? $wpUserIdsArray[$row->WpUserId]['user_email'] : "";
+                echo "<div class='cg-votes-row'>$username</div>";
+                echo "<div class='cg-votes-row'>$useremail</div>";
                 if(empty($row->VoteDate)){$row->VoteDate="&nbsp";};
                 echo "<div class='cg-votes-row'>$row->VoteDate</div>";
                 $ratingVariant = ($row->RatingS>0) ? 'RatingS' : 'Rating';
@@ -337,10 +397,12 @@ if($votingDataLength>50){
 
     }
 
-echo "</div>";
-
 if($votingDataLength>=1) {
-    echo "<div id='cgOptionsSaveButtonContainer'><input type=\"submit\" value=\"Remove\" id='cgOptionsSaveButton'></div>";
+    echo "<div id='cgOptionsSaveButtonContainer'><input class='cg_backend_button_gallery_action' type=\"submit\" value=\"Remove and correct votes\" id='cgOptionsSaveButton'></div>";
     echo "</form>";
 }
+
+
+echo "</div>";
+
 

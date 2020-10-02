@@ -1,16 +1,12 @@
 jQuery(document).ready(function($){
 	
-	$("#cg_changes_saved").fadeOut(3000);
+//	$("#cg_changes_saved").fadeOut(4000);
 	
 	
 	  $(function() {
     $( "#ausgabe1" ).sortable({cursor: "move",handle: ".cg_drag_area",placeholder: "ui-state-highlight"});
 
     //$( "#ausgabe1" ).disableSelection();
-
-	$( "#fuckoff" ).change(function () {
-$( "#ausgabe1" ).append("<input type='text' id='testl'>");
-});
 
   });
 	

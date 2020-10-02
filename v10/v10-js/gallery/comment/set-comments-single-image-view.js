@@ -15,6 +15,11 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
         // alle getInfo requests abbrechen, damit info nicht mehrfach gesetzt wird
         if(cgJsData[gid].vars.jsonGetComment>0){
             for(var key in cgJsData[gid].vars.jsonGetComment){
+
+                if(!cgJsData[gid].vars.jsonGetComment.hasOwnProperty(key)){
+                    break;
+                }
+
                 cgJsData[gid].vars.jsonGetComment[key].abort();
             }
         }
@@ -23,7 +28,7 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
     }
 
 
-    cgJsData[gid].vars.jsonGetComment.push(jQuery.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+galleryId+"/json/image-comments/image-comments-"+realId+".json", {_: new Date().getTime()}).done(function( data ) {
+    cgJsData[gid].vars.jsonGetComment.push(jQuery.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/image-comments/image-comments-"+realId+".json", {_: new Date().getTime()}).done(function( data ) {
 
     }).done(function(data){
 
@@ -39,6 +44,10 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
                 }
 
                 for(var value in data){
+
+                    if(!data.hasOwnProperty(value)){
+                        break;
+                    }
 
                     var comment = data[value]['comment'];
                     var name = data[value]['name'];
@@ -75,10 +84,9 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
 
         cgCenterDiv.find('.cg-center-image-comments-div-parent > .cg-center-image-comments-div-add-comment').removeClass('cg_hidden');
 
-    }).fail(function (data) {
+    }).fail(function (error) {
 
         cgCenterDiv.find('.cg-center-image-comments-div-parent > .cg-center-image-comments-div-add-comment').removeClass('cg_hidden');
-
     }));
 
 
@@ -94,18 +102,22 @@ cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired = function (gid) {
    // setTimeout(function () {
 
         var collectedHeight = 0;
+        // collect possible margin and padding here!
+        var marginTop = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).css('marginTop'));
+        var marginBottom = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).css('marginBottom'));
+        var paddingTop = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).css('paddingTop'));
+        var paddingBottom = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).css('paddingBottom'));
 
         $cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).find('.cg-center-image-comments-div').each(function () {
-            collectedHeight = collectedHeight+ jQuery(this).height();
+            collectedHeight = collectedHeight+jQuery(this).outerHeight(true);//include everything padding border margin
         });
 
         // +20px margin und +20px bottom eventually
-        collectedHeight = collectedHeight;
+        collectedHeight = collectedHeight+marginTop+marginBottom+paddingTop+paddingBottom;
 
         if(collectedHeight>=300){
-
-                $cgCenterInfoDiv.find('.cg-center-image-comments-div-parent-parent .cg-top-bottom-arrow').removeClass('cg_hide');
-                $cgCenterInfoDiv.find('.cg-center-image-comments-div-parent').addClass('cg-center-image-info-div-parent-padding');
+            $cgCenterInfoDiv.find('.cg-center-image-comments-div-parent-parent .cg-top-bottom-arrow').removeClass('cg_hide');
+            $cgCenterInfoDiv.find('.cg-center-image-comments-div-parent').addClass('cg-center-image-info-div-parent-padding');
         }
 
   //  },200)
@@ -125,11 +137,7 @@ cgJsClass.gallery.comment.getDateDependsOnLocaleLang = function (timestamp) {
 };
 cgJsClass.gallery.comment.setUsDateStyle = function (timestamp) {
 
-
-
     var commentDate = new Date(timestamp*1000);
-
-
 
     var month = parseInt(commentDate.getMonth());
     month = month+1;

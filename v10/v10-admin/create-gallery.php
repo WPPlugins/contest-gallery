@@ -1,6 +1,5 @@
 <?php
 
-
 global $wpdb;
 
 $tablename = $wpdb->prefix . "contest_gal1ery";
@@ -37,7 +36,7 @@ if(empty($dbVersion)){
  'ThumbLookOrder'=> 1, 'HeightLookOrder'=> 2, 'RowLookOrder'=> 3,
  'HeightLookHeight'=> 300, 'ThumbsInRow'=> 4, 'PicsInRow'=> 4, 'LastRow'=> 0 ));*/
 
-if(!empty($_GET['cg_create'])){
+if(!empty($_POST['cg_create'])){
 
     $dbVersion = get_option( "p_cgal1ery_db_version" );
 
@@ -46,12 +45,18 @@ if(!empty($_GET['cg_create'])){
     $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES, 'UTF-8');
 
     // input options
-    $confirmation_text = "<p>Your picture upload was successful.<br/>We will activate your picture soon.<br/>Your picture has to be approved.</p>";
+    $confirmation_text = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
+<br/>This text can be configurated in "Edit options" > "Upload options" > "Upload form shortcode configuration"<br>
+"Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
+</p>';
     $confirmation_text = htmlentities($confirmation_text, ENT_QUOTES, 'UTF-8');
 
 
     // NICHT LÖSCHEN!!!! $GalleryUploadConfirmationText wird in create-options nicht neu kreiert
-    $GalleryUploadConfirmationText = "<p>Your picture upload was successful.<br/>We will activate your picture soon.<br/>Your picture has to be approved.</p>";
+    $GalleryUploadConfirmationText = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
+<br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br>
+"Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
+</p>';
     $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES, 'UTF-8');
 
     // pro options
@@ -123,9 +128,7 @@ if(!empty($_GET['cg_create'])){
     fwrite($fp, json_encode(array()));
     fclose($fp);
 
-
     $createdGallery = "true";
-
 
     $wpdb->query( $wpdb->prepare(
         "
@@ -134,16 +137,19 @@ if(!empty($_GET['cg_create'])){
 					Field1IdGalleryView,Field1AlignGalleryView,Field2IdGalleryView,Field2AlignGalleryView,Field3IdGalleryView,Field3AlignGalleryView,
 					ThumbViewBorderWidth,ThumbViewBorderRadius,ThumbViewBorderColor,ThumbViewBorderOpacity,HeightViewBorderWidth,HeightViewBorderRadius,HeightViewBorderColor,HeightViewBorderOpacity,HeightViewSpaceWidth,HeightViewSpaceHeight,
 					RowViewBorderWidth,RowViewBorderRadius,RowViewBorderColor,RowViewBorderOpacity,RowViewSpaceWidth,RowViewSpaceHeight,TitlePositionGallery,RatingPositionGallery,CommentPositionGallery,
-					ActivateGalleryBackgroundColor,GalleryBackgroundColor,GalleryBackgroundOpacity,OriginalSourceLinkInSlider,PreviewInSlider)
+					ActivateGalleryBackgroundColor,GalleryBackgroundColor,GalleryBackgroundOpacity,OriginalSourceLinkInSlider,PreviewInSlider,
+					FeControlsStyle,AllowSortOptions,GalleryStyle)
 					VALUES ( %s,%d,%s,%s,
 					%s,%s,%s,%s,%s,%s,
 					%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
-					%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d)
+					%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,
+					%s,%s,%s)
 				",
         '',$nextIDgallery,$CommentsAlignGallery,$RatingAlignGallery,
         $Field1IdGalleryView,$Field1AlignGalleryView,$Field2IdGalleryView,$Field2AlignGalleryView,$Field3IdGalleryView,$Field3AlignGalleryView,
         $ThumbViewBorderWidth,$ThumbViewBorderRadius,$ThumbViewBorderColor,$ThumbViewBorderOpacity,$HeightViewBorderWidth,$HeightViewBorderRadius,'#000000',$HeightViewBorderOpacity,$HeightViewSpaceWidth,$HeightViewSpaceHeight,
-        $RowViewBorderWidth,$RowViewBorderRadius,$RowViewBorderColor,$RowViewBorderOpacity,$RowViewSpaceWidth,$RowViewSpaceHeight,$TitlePositionGallery,$RatingPositionGallery,$CommentPositionGallery,$ActivateGalleryBackgroundColor,$GalleryBackgroundColor,$GalleryBackgroundOpacity,$OriginalSourceLinkInSlider,$PreviewInSlider
+        $RowViewBorderWidth,$RowViewBorderRadius,$RowViewBorderColor,$RowViewBorderOpacity,$RowViewSpaceWidth,$RowViewSpaceHeight,$TitlePositionGallery,$RatingPositionGallery,$CommentPositionGallery,$ActivateGalleryBackgroundColor,$GalleryBackgroundColor,$GalleryBackgroundOpacity,$OriginalSourceLinkInSlider,$PreviewInSlider,
+        $FeControlsStyle,$AllowSortOptions,$GalleryStyle
     ) );
 
 
@@ -175,7 +181,6 @@ if(!empty($_GET['cg_create'])){
     $ContentAdminMail = 'Dear Admin<br/><br/>A new picture was published<br/><br/><br/>$info$';
 
 
-
     /*$wpdb->insert( $tablenameMail, array( 'id' => '', 'GalleryID' => $nextIDgallery, 'Admin' => "$from",
         'Header' => "$Header", 'Reply' => "$reply", 'cc' => "$reply",
         'bcc' => "$reply", 'Url' => '', 'Content' => "$Content"));*/
@@ -192,8 +197,8 @@ if(!empty($_GET['cg_create'])){
 				%s,%s,%s)
 			",
         '',$nextIDgallery,$from,
-        $HeaderActivationMail,$reply,$reply,
-        $reply,'',$Content
+        $HeaderActivationMail,$reply,'',
+        '','',$Content
     ));
 
 
@@ -208,8 +213,8 @@ if(!empty($_GET['cg_create'])){
 				%s,%s,%s)
 			",
         '',$nextIDgallery,$from,$AdminMail,
-        $HeaderAdminMail,$reply,$reply,
-        $reply,'',$ContentAdminMail
+        $HeaderAdminMail,'','',
+        '','',$ContentAdminMail
     ));
 
     /*
@@ -251,8 +256,8 @@ if(!empty($_GET['cg_create'])){
 				%s,%s)
 			",
         '',$nextIDgallery,$from,
-        $HeaderConfirmationMail,$reply,$reply,
-        $reply,$ContentConfirmationMail,0,
+        $HeaderConfirmationMail,$reply,'',
+        '',$ContentConfirmationMail,0,
         $ConfirmationTextConfirmationMail,''
     ));
 
@@ -310,7 +315,7 @@ if(!empty($_GET['cg_create'])){
     // Create input comment for lite version ---- ENDE
 
 
-    // Erschaffen von Form Input Image und Text-F und einstellen show in gallery und slider
+    // Erschaffen von Form Input Image und Text-F und einstellen show in gallery und slider, Form_Output will be also created later bottom
 
     $fieldContent['titel']="Picture upload";
 
@@ -329,41 +334,43 @@ if(!empty($_GET['cg_create'])){
 						%d,%s,%d,%d,%d,%s,%s)
 					",
         '',$nextIDgallery,$imageF,
-        2,$fieldContent,0,0,1,'',''
+        4,$fieldContent,0,0,1,'',''
     ));
 
 
     $imageIdFormInput = $wpdb->get_var( "SELECT id FROM $tablename_form_input WHERE GalleryID='$nextIDgallery' AND Field_Type='image-f' ");
 
 
-    // Kreieren e-mail feld
+    // comment field first, Form_Output will be also created later bottom
 
-    /*                    $efFieldsArray = array();
-                        // 1. Feldtitel
-                        $efFieldsArray['titel']="E-Mail";
-                        // 2. Feldinhalt
-                        $efFieldsArray['content']='';
-                        // 3. Feldkriterium 1
-                        $efFieldsArray['min-char']=3;
-                        // 4. Feldkriterium 2
-                        $efFieldsArray['max-char']=100;
-                        // 5. Felderfordernis + Eingabe in die Datenbank
-                        $efFieldsArray['mandatory']="off";
+    $kfFieldsArray = array();
+    // 1. Feldtitel
+    $kfFieldsArray['titel']="Description";
+    // 2. Feldinhalt
+    $kfFieldsArray['content']='';
+    // 3. Feldkriterium 1
+    $kfFieldsArray['min-char']=3;
+    // 4. Feldkriterium 2
+    $kfFieldsArray['max-char']=1000;
+    // 5. Felderfordernis + Eingabe in die Datenbank
+    $kfFieldsArray['mandatory']="off";
 
-                        $efFieldsArray = serialize($efFieldsArray);
+    $kfFieldsArray = serialize($kfFieldsArray);
 
-                        // Zuerst Form Input kreiren
-                        $wpdb->query( $wpdb->prepare(
-                            "
-                                                        INSERT INTO $tablename_form_input
-                                                        ( id, GalleryID, Field_Type, Field_Order, Field_Content,Show_Slider)
-                                                        VALUES ( %s,%d,%s,%d,%s,%d )
-                                                    ",
-                            '',$nextIDgallery,'email-f',2,$efFieldsArray,0
-                        ) );*/
+    // Zuerst Form Input kreiren
+    $wpdb->query( $wpdb->prepare(
+        "
+							INSERT INTO $tablename_form_input
+							( id, GalleryID, Field_Type, Field_Order, Field_Content,Show_Slider,Use_as_URL,Active)
+							VALUES ( %s,%d,%s,%d,%s,%d,%d,%d )
+						",
+        '',$nextIDgallery,'comment-f',3,$kfFieldsArray,1,0,1
+    ) );
+
+    $commentIdFormInput = $wpdb->get_var( "SELECT id FROM $tablename_form_input WHERE GalleryID='$nextIDgallery' AND Field_Type='comment-f' ");
 
 
-
+    // add input comment field then, Form_Output will be also created later bottom
 
     $nfFieldsArray = array();
     // 1. Feldtitel
@@ -386,7 +393,7 @@ if(!empty($_GET['cg_create'])){
 							( id, GalleryID, Field_Type, Field_Order, Field_Content,Show_Slider,Use_as_URL,Active)
 							VALUES ( %s,%d,%s,%d,%s,%d,%d,%d )
 						",
-        '',$nextIDgallery,'text-f',1,$nfFieldsArray,1,0,1
+        '',$nextIDgallery,'text-f',2,$nfFieldsArray,1,0,1
     ) );
 
     $textIdFormInput = $wpdb->get_var( "SELECT id FROM $tablename_form_input WHERE GalleryID='$nextIDgallery' AND Field_Type='text-f' ");
@@ -400,9 +407,19 @@ if(!empty($_GET['cg_create'])){
         array('%d')
     );
 
+    // Dann next ID hier einfügen zum anezgein in der Gallerie das Feld!!!!
+    $wpdb->update(
+        "$tablename_options_visual",
+        array('Field2IdGalleryView' => $textIdFormInput),
+        array('GalleryID' => $nextIDgallery),
+        array('%d'),
+        array('%d')
+    );
+
+    include('create-gallery-create-categories.php');
+
     do_action('cg_json_upload_form',$nextIDgallery);
     do_action('cg_json_single_view_order',$nextIDgallery);
-
 
     // Erschaffen von Form_Input --- ENDE
 
@@ -430,10 +447,21 @@ if(!empty($_GET['cg_create'])){
 						VALUES ( %s,%d,%d,
 						%s,%d,%s)
 					",
-        '',$imageIdFormInput,$nextIDgallery,
-        'image-f',2,'Picture upload'
+        '',$commentIdFormInput,$nextIDgallery,
+        'text-f',2,'Comment'
     ));
 
+    $wpdb->query($wpdb->prepare(
+        "
+						INSERT INTO $tablename_form_output
+						(id, f_input_id, GalleryID,
+						Field_Type,Field_Order,Field_Content)
+						VALUES ( %s,%d,%d,
+						%s,%d,%s)
+					",
+        '',$imageIdFormInput,$nextIDgallery,
+        'image-f',3,'Picture upload'
+    ));
 
 
     // Erschaffen von Form_Output single pic --- ENDE
@@ -524,7 +552,9 @@ if(!empty($_GET['cg_create'])){
 					GalleryUpload,GalleryUploadTextBefore,GalleryUploadTextAfter,GalleryUploadConfirmationText,ShowNickname,MinusVote,SlideTransition,
                     VotesInTime,VotesInTimeQuantity,VotesInTimeIntervalReadable,VotesInTimeIntervalSeconds,VotesInTimeIntervalAlertMessage,ShowExif,SliderFullWindow,
                     HideRegFormAfterLogin,HideRegFormAfterLoginShowTextInstead,HideRegFormAfterLoginTextToShow,
-					RegUserGalleryOnly,RegUserGalleryOnlyText
+					RegUserGalleryOnly,RegUserGalleryOnlyText,RegUserMaxUpload,IsModernFiveStar,
+					GalleryUploadOnlyUser,FbLikeNoShare,VoteNotOwnImage,PreselectSort,
+					UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional
 					)
 					VALUES (%s,%d,%s,%s,
 					%d,%s,
@@ -535,7 +565,9 @@ if(!empty($_GET['cg_create'])){
 					%d,%s,%s,%s,%d,%d,%s,
                     %d,%d,%s,%d,%s,%d,%d,
                     %d,%d,%s,
-                    %d,%s
+                    %d,%s,%d,%d,
+                    %d,%d,%d,%s,
+                    %s,%d,%d
 					)
 				",
             '',$nextIDgallery,$ForwardAfterRegUrl,$ForwardAfterRegText,
@@ -547,34 +579,56 @@ if(!empty($_GET['cg_create'])){
             $GalleryUpload,$GalleryUploadTextBefore,$GalleryUploadTextAfter,$GalleryUploadConfirmationText,$ShowNickname,$MinusVote,$SlideTransition,
             $VotesInTime,$VotesInTimeQuantity,$VotesInTimeIntervalReadable,$VotesInTimeIntervalSeconds,$VotesInTimeIntervalAlertMessage,$ShowExif,$SliderFullWindow,
             $HideRegFormAfterLogin,$HideRegFormAfterLoginShowTextInstead,$HideRegFormAfterLoginTextToShow,
-            $RegUserGalleryOnly,$RegUserGalleryOnlyText
+            $RegUserGalleryOnly,$RegUserGalleryOnlyText,$RegUserMaxUpload,$IsModernFiveStar,
+            $GalleryUploadOnlyUser,$FbLikeNoShare,$VoteNotOwnImage,$PreselectSort,
+            $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional
         ) );
 
         include('options/json-options.php');
 
         $jsonOptions['visual']['Field1IdGalleryView'] = $textIdFormInput;
+        $jsonOptions['visual']['Field2IdGalleryView'] = $textIdFormInput;
 
         $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-options.json', 'w');
         fwrite($fp, json_encode($jsonOptions));
         fclose($fp);
 
         $tstampJson = array();
-        $tstampJson['tstamp']=time();
         $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-tstamp.json', 'w');
-        fwrite($fp, json_encode($tstampJson));
+        fwrite($fp, json_encode(time()));
+        fclose($fp);
+
+
+        $tstampJson = array();
+        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-sort-values-tstamp.json', 'w');
+        fwrite($fp, json_encode(time()));
+        fclose($fp);
+
+        $tstampJson = array();
+        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-image-info-tstamp.json', 'w');
+        fwrite($fp, json_encode(time()));
+        fclose($fp);
+
+
+        // empty translations file
+        $translations = array();
+        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-translations.json', 'w');
+        fwrite($fp, json_encode($translations));
         fclose($fp);
 
         // Kreieren PRO options --- ENDE
 
-    echo "<br>";
-    echo "<div style='width:937px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: 1px solid #DFDFDF;text-align:center;'>";
+    $isNewGalleryCreated = true;
+
+    echo "<br class='cg-created-new-gallery'>";
+    echo "<div id='cgCreatedNewGallery' class='cg-created-new-gallery' style='width:937px;background-color:#fff;margin-bottom:0;border: thin solid black;text-align:center;'>";
     echo "<h2>You created a new gallery</h2>";
     echo "</div>";
-    echo "<br>";
+    echo "<br class='cg-created-new-gallery'>";
 
 }
 
-if(isset($_GET['cg_copy'])){
+if(isset($_POST['cg_copy'])){
 
     include('copy-gallery.php');
 

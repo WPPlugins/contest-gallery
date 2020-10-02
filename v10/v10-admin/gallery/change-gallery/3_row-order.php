@@ -7,23 +7,27 @@
 // rowid aufbau
 // row[$id][$Active]
 
+
 if(!empty($rowids)){
+
+// Update Rows
+    $querySETrowForRowIds = 'UPDATE ' . $tablename . ' SET rowid = CASE id ';
+    $querySETaddRowForRowIds = ' ELSE rowid END WHERE id IN (';
 
     $order = 1;
     foreach($rowids as $key => $value){
 
-
         // UPDATE ROW
-        $querySETrow .= " WHEN $key THEN ".$value[key($value)]."";
-        $querySETaddRow .= "$key,";
+        $querySETrowForRowIds .= " WHEN $key THEN ".$value."";
+        $querySETaddRowForRowIds .= "$key,";
 
     }
 
-    $querySETaddRow = substr($querySETaddRow,0,-1);
-    $querySETaddRow .= ")";
+    $querySETaddRowForRowIds = substr($querySETaddRowForRowIds,0,-1);
+    $querySETaddRowForRowIds .= ")";
 
-    $querySETrow .= $querySETaddRow;
-    $updateSQL = $wpdb->query($querySETrow);
+    $querySETrowForRowIds .= $querySETaddRowForRowIds;
+    $updateSQL = $wpdb->query($querySETrowForRowIds);
 
 }
 

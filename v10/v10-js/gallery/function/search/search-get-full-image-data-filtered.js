@@ -4,6 +4,10 @@ cgJsClass.gallery.function.search.getFullImageDataFiltered = function(gid,ids){
 
         for(var arrKey in cgJsData[gid].fullImageData){
 
+            if(!cgJsData[gid].fullImageData.hasOwnProperty(arrKey)){
+                break;
+            }
+
             var firstKey = Object.keys(cgJsData[gid].fullImageData[arrKey])[0];
             var realIdToCompare = cgJsData[gid].fullImageData[arrKey][firstKey]['id'];
 
@@ -16,7 +20,6 @@ cgJsClass.gallery.function.search.getFullImageDataFiltered = function(gid,ids){
             }
 
         }
-
 
         var filtered = true;
         cgJsClass.gallery.sorting.initSort(gid,filtered);

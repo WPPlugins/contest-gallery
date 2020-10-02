@@ -1,11 +1,11 @@
 <?php
 
-$cg_copy_start = $_GET['cg_copy_start'];
-$cg_processed_images = $cg_copy_start + 200;
+$cg_copy_start = $_POST['cg_copy_start'];
+$cg_processed_images = $cg_copy_start + 100;
 
 // otherwise is already defined
-if(!empty($_GET['option_id'])){
-    $nextIDgallery = $_GET['option_id'];
+if(!empty($_POST['option_id_next_gallery'])){
+    $nextIDgallery = $_POST['option_id_next_gallery'];
 }
 
 $galleryUpload = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' . $nextIDgallery . '';
@@ -46,7 +46,8 @@ if($cg_processed_images<$imagesToProcess){
 
 }
 
-$galleryToCopy = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$idToCopy' ORDER BY rowid DESC LIMIT $cg_copy_start, 200");
+// Important, order by ID asc!!!! last pictures first, then ids gets descending!
+$galleryToCopy = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$idToCopy' ORDER BY id ASC LIMIT $cg_copy_start, 100");
 // var_dump($galleryToCopy);
 //die;
 
@@ -65,10 +66,12 @@ $collectImageIdsArray = array();
 $collectActiveImageIdsArray = array();
 $collectImageActiveIdsArray = array();
 $imageRatingArray = array();
-$imageArray = array();
+$imagesDataArray = array();
 
 $oldIdsToCopyStringCollect = '';
 $newIdsToCopyStringCollect = '';
+
+$Version = '10.9.9.1.5.2';
 
 foreach($galleryToCopy as $key => $value){
 
@@ -118,6 +121,13 @@ foreach($galleryToCopy as $key => $value){
                 $value1 = $collectCatIdsArray[$value1];
             }
         }
+
+        if ($key1 == 'Version') {
+            if(empty($value1)){// put in the current version then
+                $value1 = $Version;
+            }
+        }
+
         $valueCollect[$key1] = $value1;
 
     }
@@ -131,7 +141,11 @@ foreach($galleryToCopy as $key => $value){
             '%d', '%d', '%d', '%d',
             '%d', '%d', '%d',
             '%d', '%d', '%d', '%d', '%d', '%d',
-            '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s'
+            '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%s',
+            '%d', '%d', '%d', '%d', '%d', // CountR1-5 added since modern five star rating
+            '%s', // Added version
+            '%s', '%s', // Added CheckSet and CookieId
+            '%d' // Added Winner
         )
     );
 
@@ -140,7 +154,7 @@ foreach($galleryToCopy as $key => $value){
 
         $rowObject = $wpdb->get_row( "SELECT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE $tablename.GalleryID='$nextIDgallery' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload ORDER BY $tablename.id DESC LIMIT 0, 1");
 
-        $imageArray = contest_gal1ery_create_json_files_when_activating($nextIDgallery,$rowObject,$thumbSizesWp,$uploadFolder,$imageArray);
+        $imagesDataArray = cg_create_json_files_when_activating($nextIDgallery,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray);
 
         $collectImageIdsArray[$lastImageIdOld] = $rowObject->id;
         $collectActiveImageIdsArray[$lastImageIdOld] = $rowObject->id;
@@ -156,13 +170,9 @@ foreach($galleryToCopy as $key => $value){
 
 }
 
-// insert all collected image data in json
-$jsonFile = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' . $nextIDgallery . '/json/' . $nextIDgallery . '-images.json';
-$fp = fopen($jsonFile, 'w');
-fwrite($fp, json_encode($imageArray));
-fclose($fp);
+cg_set_data_in_images_files_with_all_data($nextIDgallery,$imagesDataArray);
 
-do_action('cg_create_fb_sites',$nextIDgallery);
+cg_create_fb_sites($idToCopy,$nextIDgallery);// IMAGE ID Will be considered in this case. Thats why it is done so!
 
 if($cgVersion<10){
 
@@ -222,7 +232,9 @@ if(!empty($galleryToCopy)){
 
     foreach ($galleryToCopy as $key => $value) {
 
-        if ($value->Short_Text == '' && $value->Long_Text == '') {
+        if(!empty($value->InputDate) AND $value->InputDate!='0000-00-00 00:00:00'){
+            // simply continue processing then
+        } else if ($value->Short_Text == '' && $value->Long_Text == '') {// to reduce amount of copy
             continue;
         }
 
@@ -252,9 +264,10 @@ if(!empty($galleryToCopy)){
             $valueCollect,
             array(
                 '%s', '%d', '%d', '%d',
-                '%s', '%d', '%s', '%s', '%d'
+                '%s', '%d', '%s', '%s', '%d', '%d', '%s'// InputDate was last
             )
-        );
+        ); // the last two are
+
 
         if ($value->pid != $pidBefore) {
 
@@ -302,9 +315,6 @@ if($cgCopyType=='cg_copy_type_all'){
     cg_copy_comments($cg_copy_start,$idToCopy,$nextIDgallery,$collectImageIdsArray);
 }
 
-
-
-
 // forward
 
 if($cg_processed_images<$imagesToProcess){
@@ -312,20 +322,10 @@ if($cg_processed_images<$imagesToProcess){
     //   ?page=contest-gallery/index.php&option_id=137
     //    &edit_gallery=true&copy=true
     $cg_copy_start = $cg_processed_images;
-    $siteURL = get_site_url()."/wp-admin/admin.php?page=contest-gallery/index.php&edit_gallery=true&option_id=$nextIDgallery&cg_copy=$idToCopy&cg_copy_start=$cg_copy_start&cg_copy_type=$cgCopyType";
-    //var_dump($siteURL);die;
-    ?>
-    <script>
 
-        // funtzt nur so als vorher bestimmte variable
-        var redirectURL = <?php echo json_encode($siteURL);?>;
+    echo "<input type='hidden' id='cgProcessedImages' value='$cg_copy_start' />";
+    echo "<input type='hidden' id='cgNextIdGallery' value='$nextIDgallery' />";
 
-        // similar behavior as an HTTP redirect
-        window.location.replace(redirectURL);
-
-
-    </script>
-    <?php
 
     die;
 

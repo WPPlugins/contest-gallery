@@ -6,9 +6,15 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
         var gid = jQuery(this).attr('data-cg-gid');
 
+        /*
+        if(cgJsData[gid].onlyLoggedInUserImages===true){
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotVoteInOwnGallery);
+            return;
+        }*/
+
         var minusVoteNow = 0;
 
-        if((cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow>=1) || (cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1)){
+        if((cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow) || (cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1)){
 
             // then clicked from slider preview
             if(jQuery(this).closest('.mainCGslider').length>=1){
@@ -24,6 +30,10 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
         }
 
         if(cgJsData[gid].options.general.AllowRating!='2'){
+            return;
+        }
+
+        if(String(gid).indexOf('-w')>=0){
             return;
         }
 
@@ -44,9 +54,6 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
             return false;
         }
 
-        if(cgJsData[gid].vars.allVotesUsed == 1 && cgJsData[gid].options.pro.MinusVote!=1){
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.AllVotesUsed);
-        }
 
         if(cgJsData[gid].options.pro.MinusVote==1 && jQuery(this).hasClass('cg_rate_minus')){
             minusVoteNow = 1;
@@ -71,37 +78,33 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
             type : 'post',
             data : {
                 action : 'post_cg_rate_v10_oneStar',
-                gid : gid,
+                gid : cgJsData[gid].vars.gidReal,
+                galeryIDuser : gid,
                 pid : cg_picture_id,
                 value : cg_rate_value,
-                minusVoteNow : minusVoteNow
-            },
-            success : function( response ) {
+                minusVoteNow : minusVoteNow,
+                galleryHash : cgJsData[gid].vars.galleryHash
+            }
+        }).done(function(response) {
 
-                //111 ist photo contest end
-                if(jQuery.trim(response)=='111'){
+            var parser = new DOMParser();
+            var parsedHtml = parser.parseFromString(response, 'text/html');
 
-                    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ThePhotoContestIsOver);
+            jQuery(parsedHtml).find('script[data-cg-processing="true"]').each(function () {
 
-                    cgJsClass.gallery.rating.setRatingOneStar(cg_picture_id,0,false,gid);
+                var script = jQuery(this).html();
+                eval(script);
 
-                }
-                else{
+            });
 
-                    var script = jQuery(response).text();
-                    eval(script);
+        }).fail(function(xhr, status, error) {
 
-                    jQuery("#cg_photo_contest_is_over_ajax_request").val(0);
+            cgJsClass.gallery.rating.setRatingOneStar(cg_picture_id,0,false,gid,false,false);
 
-                    // Prüfen ob Rating geklickt wurde und AJAX call lädt
-                    jQuery("#cg_rating_ajax_call").val(1);
+        }).always(function() {
 
+        });
 
-
-                }
-
-
-            }});
 
     });
     

@@ -8,10 +8,11 @@ if(!function_exists('cg_create_no_script_html')){
 
         foreach($imageArray as $imageId => $imageData){
 
-            $imageDataLargeSrc = $imageData['large'];
 
             if(!empty($imageData['large'])){
                 $imageDataLargeSrc = $imageData['large'];
+            }else{
+                $imageDataLargeSrc = $imageData['guid'];
             }
 
             $imageDataCaption = '';

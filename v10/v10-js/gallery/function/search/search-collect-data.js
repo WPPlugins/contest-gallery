@@ -57,6 +57,10 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
         // array aus werten bilden die eingegeben wurden
         for(var key in valArray){
 
+            if(!valArray.hasOwnProperty(key)){
+                break;
+            }
+
             if (valArray[key] == '') {
             }else{
                 valArrayNew.push(valArray[key]);
@@ -66,8 +70,16 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
 
         for(var realId in cgJsData[gid].fullImageInfoData){
 
+            if(!cgJsData[gid].fullImageInfoData.hasOwnProperty(realId)){
+                break;
+            }
+
             // werte durchgehen die eingegeben wurden
             for(var key in valArrayNew){
+
+                if(!valArrayNew.hasOwnProperty(key)){
+                    break;
+                }
 
                 // den vorhanden ids werte hinzufügen wenn kein wert gefunden wurde, dann die id entfernen!!
                 if(cgJsData[gid].fullImageInfoData[realId].toLowerCase().indexOf(valArrayNew[key].toLowerCase())>=0){
@@ -87,6 +99,10 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
                 var checkCatId = false;
 
                 for(var categoryId in cgJsData[gid].vars.categories){
+
+                    if(!cgJsData[gid].vars.categories.hasOwnProperty(categoryId)){
+                        break;
+                    }
 
                     if(categoryId==imageCatId){
 
@@ -119,6 +135,11 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
     }else{
 
         for(var realId in cgJsData[gid].vars.rawData){
+
+            if(!cgJsData[gid].vars.rawData.hasOwnProperty(realId)){
+                break;
+            }
+
             ids[realId] = '';
         }
 
@@ -128,11 +149,19 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
 
             for(var realId in cgJsData[gid].vars.rawData){
 
+                if(!cgJsData[gid].vars.rawData.hasOwnProperty(realId)){
+                    break;
+                }
+
                 // Kategorien check hier!!!!!
                 var imageCatId = cgJsData[gid].vars.rawData[realId]['Category'];
                 var checkCatId = false;
 
                 for(var categoryId in cgJsData[gid].vars.categories){
+
+                    if(!cgJsData[gid].vars.categories.hasOwnProperty(categoryId)){
+                        break;
+                    }
 
                     if(categoryId==imageCatId){
 

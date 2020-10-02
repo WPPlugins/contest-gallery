@@ -6,9 +6,15 @@
 
 $table_posts = $wpdb->prefix."posts";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
+$tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+
 $selectSQL1 = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$galeryID'" );
 $cgVersion = $selectSQL1->Version;
 $tablename = $wpdb->prefix . "contest_gal1ery";
+
+
+$proOptions = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$galeryID'" );
+$DataShare = ($proOptions->FbLikeNoShare==1) ? 'false' : 'true';
 
 //var_dump("asdfsad");die;
 
@@ -25,7 +31,7 @@ $wp_image_id = $wp_image_info->ID;
 $search = array(" ", "!", '"', "#", "$", "%", "&", "'", "(", ")", "*", "+", ",", "/", ":", ";", "=", "?", "@", "[","]","‘");
 $post_title = str_replace($search,"_",$post_title);
     //var_dump($post_title); die;
-$dateiname = $post_title;
+    $NamePic = $post_title;
 
 $doNotProcess=0;
 
@@ -53,7 +59,7 @@ $uploads = wp_upload_dir();
 
    // var_dump($filename); die;
 
-  //  var_dump($dateiname); die;
+  //  var_dump($NamePic); die;
 
 
 if($doNotProcess!=1){
@@ -68,42 +74,60 @@ if($doNotProcess!=1){
 
 	$WpUserId = get_current_user_id();
 
-	$wpdb->query( $wpdb->prepare(
+    $userIP = cg_get_user_ip();
+
+    $Version = "10.9.9.1.5.2";
+    $uploadFolder = wp_upload_dir();
+
+    $dirHTML = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/'.$unixadd."_".$NamePic."413.html";
+
+    // can only happen if images with same name was added in same time!!!!
+    if(file_exists($dirHTML)){
+        $NamePic = $NamePic.'-copy';
+    }
+
+        // updating string after all the 0 at the end does not work. That is why version is not inserted there
+    // default 0 to countr1-5 was added lately on 15.05.2020
+    $wpdb->query( $wpdb->prepare(
 		"
 			INSERT INTO $tablename
 			( id, rowid, Timestamp, NamePic,
 			ImgType, CountC, CountR, Rating,
-			GalleryID, Active, Informed, WpUpload,Width,Height,WpUserId)
+			GalleryID, Active, Informed, WpUpload,Width,Height,WpUserId,IP,
+			CountR1,CountR2,CountR3,CountR4,CountR5)
 			VALUES ( %s,%s,%d,%s,
 			%s,%d,%s,%s,
-			%d,%s,%s,%s,%s,%s,%s )
+			%d,%s,%s,%s,%s,%s,%s,%s,
+			%d,%d,%d,%d,%d
+			 )
 		", 
-			'','',$unixadd,$dateiname,
+			'','',$unixadd,$NamePic,
 			$post_type,0,'','',
-			$galeryID,'','',$wp_image_id,$current_width,$current_height,$WpUserId
+			$galeryID,'','',$wp_image_id,$current_width,$current_height,$WpUserId,$userIP,
+            0,0,0,0,0,0
 	 ) );
 
-    $cgTableData = $wpdb->get_row("SELECT * FROM $tablename WHERE Timestamp='$unixadd' AND NamePic='$post_title'");
+    $cgTableData = $wpdb->get_row("SELECT * FROM $tablename WHERE Timestamp='$unixadd' AND NamePic='$NamePic'");
 	$nextId = $cgTableData->id;
 
 	//echo "nextId $nextId<br>";
 
-	$wpdb->update(
+    // updating string after all the 0 at the end does not work at the top insert query. That is why version have to be inserted here
+    $wpdb->update(
 		"$tablename",
-		array('rowid' => $nextId), 
+		array('rowid' => $nextId,'Version' => $Version),
 		array('id' => $nextId), 
-		array('%d'),
+		array('%d','%s'),
 		array('%d')
 	);
 
+    cg_create_fb_html($cgTableData,$galeryID,$DataShare);
 
-    $uploadFolder = wp_upload_dir();
     if(file_exists($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt')){
         unlink($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt');
     };
 
-
-    //  contest_gal1ery_create_json_files_when_activating($galeryID,$nextId,$cgTableData,$wp_image_info,false);
+    //  cg_create_json_files_when_activating($galeryID,$nextId,$cgTableData,$wp_image_info,false);
 
 	if(!get_option("p_cgal1ery_uploadscounter_reminder")){
 		add_option( "p_cgal1ery_uploadscounter_reminder", 0 );

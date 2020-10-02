@@ -2,12 +2,13 @@
 
 $GalleryID = intval($_GET['option_id']);
 
+global $wpdb;
+
+$tablename_contest_gal1ery_options = $wpdb->prefix . "contest_gal1ery_options";
+
+$GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameOptions WHERE id = '$GalleryID'");
+
 include(dirname(__FILE__) . "/../../../nav-menu.php");
 
-if(empty($_GET['wp_user_id'])){
     include("management-show-users.php");
-}
 
-if(!empty($_GET['wp_user_id'])){
-    include("management-show-user.php");
-}

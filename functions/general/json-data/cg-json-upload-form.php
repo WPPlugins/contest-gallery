@@ -29,6 +29,7 @@ function cg_json_upload_form($GalleryID){
         $formDataArray[$jsonKey]['GalleryID'] = $object->GalleryID;
         $formDataArray[$jsonKey]['Field_Type'] = $object->Field_Type;
         $formDataArray[$jsonKey]['Field_Order'] = $object->Field_Order;
+        $formDataArray[$jsonKey]['Version'] = $object->Version;
 
         if(!empty($object->ReCaKey)){
             $formDataArray[$jsonKey]['ReCaKey'] = $object->ReCaKey;

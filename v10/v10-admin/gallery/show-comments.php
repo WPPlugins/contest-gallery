@@ -6,42 +6,19 @@ $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 
 $galeryNR=@$_GET['option_id'];
-$pid=@$_GET['id'];
+$pid=0;
 
-
-$deleteComments=@$_POST['delete-comment'];
+if(!empty($_GET['id'])){
+    $pid=$_GET['id'];
+}
 
 $GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameOptions WHERE id = '$galeryNR'");
+
 if(empty($GalleryName)){
     $GalleryName = 'Contest Gallery';
 }
-
-
-		echo "<table style='border: 1px solid #DFDFDF;background-color:#ffffff;' width='937px;'>";
-	echo "<tr><td align='center'><div style='text-align:center;width:180px;' ><strong>$GalleryName</strong><br/>$cgProVersionLink</div></td>";
-	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Gallery shortcode:</strong><br/>[cg_gallery id=\"$galeryNR\"]<br/><br/></div></td>";
-	echo "<td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Upload form shortcode:</strong><br/>[cg_users_upload id=\"$galeryNR\"]<br/><br/></div></td>";
-    echo "<td align='center'><div style='text-align:center;width:180px;' ><br/><strong>Users registration form:</strong><br/>[cg_users_reg id=\"$galeryNR\"]<br/><br/></div></td>";
-	echo "</tr>";
-	echo "</table>";
-
-	echo "<br/>";
-
-	echo "<table style='border: 1px solid #DFDFDF;background-color:#ffffff;' width='937px;'>";
-	echo "<tr>";
-	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&edit_gallery=true&option_id=$galeryNR' ><input type='submit' value='&nbsp;<<< &nbsp;&nbsp;Back to gallery' style='text-align:left;width:180px;background:linear-gradient(0deg, #fef050 50%, #fef050 50%);'></form><br/></div></td>";
-	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&edit_options=true&option_id=$galeryNR' ><input type='hidden' name='option_id' value=''><input type='submit' value='Edit options' style='text-align:center;width:180px;background:linear-gradient(0deg, #bbe0ef 50%, #bbe0ef 50%);' /></form><br/></div></td>";
-	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&define_upload=true&option_id=$galeryNR'><input type='hidden' name='option_id' value='$galeryNR'><input type='submit' value='Edit upload form' style='text-align:center;width:180px;background:linear-gradient(0deg, #bbe0ef 50%, #bbe0ef 50%);' /></form><br/></div></td>";
-	echo "<td align='center'><br/><div><form method='POST' action='?page=contest-gallery/index.php&inform_user=true&option_id=$galeryNR'><input type='hidden' name='option_id' value='$galeryNR'><input type='submit' value='Edit registration form' style='text-align:center;width:180px;background:linear-gradient(0deg, #bbe0ef 50%, #bbe0ef 50%);' /></form><br/></div></td>";
-	echo "</tr>";
-
-	echo "</table>";
-
-echo "<br/>";
-    echo "<div style='width:937px;'><div style='margin: 0 auto;width:180px;'>";
-    echo "<form method='POST' action='?page=contest-gallery/index.php&users_management=true&option_id=$galeryNR'><input type='hidden' name='option_id' value='$galeryNR'>
-<input type='submit' value='Users management' style='text-align:center;width:180px;background:linear-gradient(0deg, #ffbe4e 50%, #ffbe4e 50%);' /></form><br/>";
-    echo "</div></div>";
+$GalleryID = $galeryNR;
+include(__DIR__."/../nav-menu.php");
 
 
 
@@ -63,7 +40,7 @@ echo "<br/>";
 						//		$updateCountC = "UPDATE $tablename SET CountC='0' WHERE id = '$pid'";
 				//$wpdb->query($updateCountC);
 
-	if ($deleteComments) {
+	if (!empty($_POST['delete-comment'])) {
 	
 			//$deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
             $wp_upload_dir = wp_upload_dir();
@@ -73,7 +50,7 @@ echo "<br/>";
             $commentsArray = json_decode(fread($fp, filesize($jsonFile)),true);
             fclose($fp);
 
-			foreach($deleteComments as $key => $value){
+			foreach($_POST['delete-comment'] as $key => $value){
 
                     $deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
                     $deleteQuery .= ' id = %d';
@@ -133,8 +110,10 @@ echo "<br/>";
         // process rating comments data file --- ENDE
 
 
+        echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 
-		}
+
+    }
 		
 		
 	
@@ -144,13 +123,14 @@ echo "<br/>";
 
 
 		
-		if($select_comments){  
+		if($select_comments){
+            echo "<form action='?page=contest-gallery/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
+
+
+            echo "<div id='cgShowComments' >";
 		
-		echo "<div style='width:895px;padding:20px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: 1px solid #DFDFDF;'>";
 		
-		
-		echo "<form action='?page=contest-gallery/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST'>";	
-		
+
 		//print_r($select_comments);
 		
 		
@@ -167,7 +147,7 @@ echo "<br/>";
 		
 
 		echo "<div style='margin-bottom:20px;margin-top:20px;'>";
-		echo "<hr style='width:$WidthGalery;margin-left:0px;'>";
+		echo "<hr style='margin-left:0;'>";
 		echo "<div style='display:inline;'><b>".html_entity_decode(stripslashes($name))."</b> ";
 		echo "(<div id='cg-comment-$id' style='display:inline;'></div>):</div><div style='display:inline;float:right;'>Delete: &nbsp;&nbsp;&nbsp;&nbsp;<input type='checkbox' name='delete-comment[]' value='$id'></div>";
 		echo "<br/>";
@@ -233,24 +213,25 @@ elem.innerHTML  = commentDate;
 		echo "</div>";
 		
 			}
-		
-		
-		
 
-	
+
+
+
+
 echo "</div>";
 
-								echo "<div style='padding:20px;background-color:white;width:895px;text-align:right;margin-top:0px;border-bottom: 1px solid #DFDFDF;border-left: 1px solid #DFDFDF;border-right: 1px solid #DFDFDF;'>";
-		echo '&nbsp;&nbsp; <input type="submit" value="Delete" id="submit" style="text-align:center;width:80px;">';
+								echo "<div id='cgShowCommentsDeleteSubmit'>";
+		echo '&nbsp;&nbsp; <input class="cg_backend_button_gallery_action" type="submit" value="Delete selected comments" id="submit" style="text-align:center;">';
 		//echo '<input type="hidden" value="delete-comment" name="delete-comment">';
 
-echo '</form>';						
 		echo "</div>";
-}
+            echo '</form>';
+
+        }
 
 		else{
-		echo "<div style='width:895px;padding:20px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: 1px solid #DFDFDF;text-align:center;'>";	
-		echo "<p><b>All picture comments are deleted</b></p>";
+		echo "<div style='width:895px;padding:20px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: thin solid black;text-align:center;'>";
+		echo "<p style=\"font-size: 16px;\"><b>All picture comments are deleted</b></p>";
 		echo "</div>";
 			
 		}

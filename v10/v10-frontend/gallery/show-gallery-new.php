@@ -107,9 +107,10 @@ if($AllowSort == 1 OR $LooksCount>1 or !empty($categories)){
             }
 
 
-            echo "<label class='cg_cat_checkbox_checked' style='$visibility'>
-            <input type='checkbox' class='cg_select_cat' data-cat='cg_cat_$catNameClass'  name='Category[]' $checked value='".$category->id."' style='visibility:hidden;'/>
-            <span>$catName</span></label>";
+            echo "<label class='cg_cat_checkbox_checked cg_select_cat_label' style='$visibility'>
+            <span class='cg_select_cat' data-cat='cg_cat_$catNameClass'  name='Category[]' $checked data-value='".$category->id."' style='visibility:hidden;'>$catName</span>
+            <span class='cg_select_cat_check_icon'></span>
+            </label>";
 
             if($count==$countCategories){
 
@@ -122,9 +123,11 @@ if($AllowSort == 1 OR $LooksCount>1 or !empty($categories)){
                     $visibility = "display:none";
                 }
 
-                echo "<label class='cg_cat_checkbox_checked' style='$visibility'> 
-                <input type='checkbox' class='cg_select_cat' name='Category[ShowOther]' data-cat='cg_cat_other_cg_gal' value='0' $checked style='visibility:hidden;'/>
-                <span>$language_Other</span></label> ";
+                echo "<label class='cg_cat_checkbox_checked cg_select_cat_label' style='$visibility'> 
+                <span class='cg_select_cat' name='Category[ShowOther]' data-cat='cg_cat_other_cg_gal' data-value='0' $checked style='visibility:hidden;'>$catName</span>
+                <span>$language_Other</span>
+                <span class='cg_select_cat_check_icon'></span>
+                </label> ";
             }
 
             $count++;
@@ -184,7 +187,7 @@ if($AllowSort == 1 OR $LooksCount>1 or !empty($categories)){
     // Nur dann anzeigen wenn wenn Anzahl der Bilder gr��er ist als die eignestellte Anzahl pro Seite
     if($count_pics>$PicsPerSite){
 
-        echo "<div class='cg_further_images_container' >";
+        echo "<div class='cg_further_images_container $cgFeControlsStyle' >";
 
 
         //echo "<br>siteURL: $siteURL<br>";
@@ -739,16 +742,12 @@ echo "<br/>";
 // Nur dann anzeigen wenn wenn Anzahl der Bilder gr��er ist als die eignestellte Anzahl pro Seite
 if($count_pics>$PicsPerSite){
 
-    echo "<div class='cg_further_images_container' >";
-
+    echo "<div class='cg_further_images_container $cgFeControlsStyle' >";
 
     //echo "<br>siteURL: $siteURL<br>";
     //echo "<br>Start: $startOld<br>";
     //  echo "<br>step: $step<br>";
     //echo "<br>rows: $rows<br>";
-
-
-
 
     for ($i = 0; $rows > $i; $i = $i + $step) {
         $anf = $i + 1;

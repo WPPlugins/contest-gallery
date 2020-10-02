@@ -3,20 +3,27 @@ cgJsClass.gallery.resize = {
 
         $( window ).resize(function(e){
 
-            jQuery(window).off('hashchange');
+            cgJsClass.gallery.vars.isMobileStatusBefore = cgJsClass.gallery.vars.isMobile;
+            var event = e;
 
-            if(cgJsClass.gallery.vars.openedUploadFormGalleryId>0){
+            cgJsClass.gallery.function.general.mobile.check();
 
-                var mainCGdivUploadForm = $('#mainCGdivUploadForm'+cgJsClass.gallery.vars.openedUploadFormGalleryId);
-                cgJsClass.gallery.upload.resize(mainCGdivUploadForm);
-                cgJsClass.gallery.upload.resizeVertical(mainCGdivUploadForm);
+            var timeout = 0;
 
+            if(cgJsClass.gallery.vars.isMobileStatusBefore!=cgJsClass.gallery.vars.isMobile){// then developer tools must be used!
+                timeout = 10;
             }
 
-            cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
+            setTimeout(function () {
 
-            // prüfen ob sich die Breite überhaupt verändert hat!
-          //  if(cgJsClass.gallery.vars.isMobile==true){
+                jQuery(window).off('hashchange');
+
+                cgJsClass.gallery.upload.resizeAllForms();
+
+                cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
+
+                // prüfen ob sich die Breite überhaupt verändert hat!
+                //  if(cgJsClass.gallery.vars.isMobile==true){
 
 
                 if(cgJsClass.gallery.vars.isMobile==true){
@@ -28,167 +35,58 @@ cgJsClass.gallery.resize = {
                 var screenWidthMore = screenWidth+4;
                 var screenWidthLess = screenWidth-4;
                 if(cgJsClass.gallery.vars.windowWidthLastResize>screenWidthLess && cgJsClass.gallery.vars.windowWidthLastResize<screenWidthMore){
-                   // cgJsClass.gallery.vars.windowWidthLastResize=screenWidth;
+                    // cgJsClass.gallery.vars.windowWidthLastResize=screenWidth;
                     return;
                 }
                 cgJsClass.gallery.vars.windowWidthLastResize=screenWidth;
 
+                cgJsClass.gallery.categories.setRemoveTitleAttributeForSmallWindow();
 
-            // fullScreen condition. Im Moment irrelevant.
-            if(cgJsClass.gallery.vars.fullscreenStartOpenImage==true){
-                return;
-            }
-            $('.mainCGallery').each(function(index){
 
-                var gid = $(this).attr('data-cg-gid');
-
-                cgJsClass.gallery.views.fullwindow.checkIfGalleryAlreadyFullWindow(gid);
-
-                if(cgJsClass.gallery.vars.messageContainerShown==true){
-                    cgJsClass.gallery.function.message.resize();
+                // fullScreen condition. Im Moment irrelevant.
+                if(cgJsClass.gallery.vars.fullscreenStartOpenImage==true){
+                    return;
                 }
+                $('.mainCGallery').each(function(index){
 
+                    var gid = $(this).attr('data-cg-gid');
 
-                //cgJsClass.gallery.views.closeCenterDiv(gid);
+                    //cgJsClass.gallery.views.fullwindow.checkIfGalleryAlreadyFullWindow(gid);
 
-                if(cgJsData[gid].vars.currentLook=='height'){
-                    cgJsClass.gallery.heightLogic.init($,gid);
-                }
-                if(cgJsData[gid].vars.currentLook=='thumb'){
-                    cgJsClass.gallery.thumbLogic.init($,gid);
-                }
-                if(cgJsData[gid].vars.currentLook=='row'){
-                    cgJsClass.gallery.rowLogic.init($,gid);
-                }
+                    if(cgJsClass.gallery.vars.messageContainerShown==true){
+                        cgJsClass.gallery.function.message.resize();
+                    }
 
-                if(cgJsData[gid].vars.openedRealId>=1){
-                    setTimeout(function () {
-                        jQuery('#cg_show'+cgJsData[gid].vars.openedRealId+' .cg_append').click();
-                    },300);
-                }
+                    //cgJsClass.gallery.views.closeCenterDiv(gid);
 
-                //    cgJsClass.gallery.resize.resizeInfo(gid);
+                    if(cgJsData[gid].vars.currentLook=='height'){
+                        cgJsClass.gallery.heightLogic.init($,gid);
+                    }
+                    if(cgJsData[gid].vars.currentLook=='thumb'){
+                        cgJsClass.gallery.thumbLogic.init($,gid);
+                    }
+                    if(cgJsData[gid].vars.currentLook=='row'){
+                        cgJsClass.gallery.rowLogic.init($,gid);
+                    }
 
-            });
+                    if(cgJsData[gid].vars.openedRealId>=1){
 
-            cgJsClass.gallery.hashchange.activateHashChangeEvent();
+                        cgJsData[gid].vars.cgCenterDiv.css('display','none');
+                        //     setTimeout(function () {
+                        //  jQuery('#cg_show'+cgJsData[gid].vars.openedRealId+' .cg_append').click();
+                        //    },300);
+                    }
+
+                    //    cgJsClass.gallery.resize.resizeInfo(gid);
+
+                });
+
+                cgJsClass.gallery.hashchange.activateHashChangeEvent();
+
+            },timeout);
+
 
         });
-
-    },
-    resizeInfo: function (gid,openPage) {
-
-
-        var gWidth = jQuery('#mainCGdiv'+gid).width();
-        var mainCGallery =  jQuery('#mainCGallery'+gid);
-
-
-        if(openPage==true){
-            setTimeout(function () {
-                if(gWidth<=350){
-
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_icon').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_count').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_rating_div').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-                    mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_star_one_star').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-                    mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-
-                    mainCGallery.find('.cg_gallery_info_title div').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-
-                }
-                else if(gWidth<=500){
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_icon').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_count').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_rating_div').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-                    mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_star_one_star').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-                    mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-
-                    mainCGallery.find('.cg_gallery_info_title div').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-
-                }
-                else if(gWidth<=700){
-
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_icon').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_count').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_rating_div').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-                    mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_star_one_star').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-                    mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-
-                    mainCGallery.find('.cg_gallery_info_title div').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-
-                }
-                else{
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_icon').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_count').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-
-                    mainCGallery.find('.cg_gallery_info .cg_gallery_rating_div').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                    mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_star_one_star').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                    mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-
-                    mainCGallery.find('.cg_gallery_info_title div').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                }
-            },500)
-
-        }
-        else{
-
-            if(gWidth<=350){
-
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_icon').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_count').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-
-                mainCGallery.find('.cg_gallery_info .cg_gallery_rating_div').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-                mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_star_one_star').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-                mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
-
-            }
-            else if(gWidth<=500){
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_icon').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_count').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-
-                mainCGallery.find('.cg_gallery_info .cg_gallery_rating_div').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-                mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_star_one_star').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-                mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-
-                mainCGallery.find('.cg_gallery_info_title div').addClass('cg_xs').removeClass('cg_sm').removeClass('cg_xxs');
-            }
-            else if(gWidth<=700){
-
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_icon').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_count').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-
-                mainCGallery.find('.cg_gallery_info .cg_gallery_rating_div').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-                mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_star_one_star').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-                mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-
-                mainCGallery.find('.cg_gallery_info_title div').addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
-
-            }
-            else{
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_icon').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                mainCGallery.find('.cg_gallery_info .cg_gallery_comments_div .cg_gallery_comments_div_count').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-
-                mainCGallery.find('.cg_gallery_info .cg_gallery_rating_div').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_star_one_star').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-                mainCGallery.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-
-                mainCGallery.find('.cg_gallery_info_title div').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-            }
-        }
-
-
-
 
     },
     setTimeOut: function () {
@@ -320,6 +218,100 @@ cgJsClass.gallery.resize = {
 
                 }*/
 
+
+    },
+    galleryIcons: function ($mainCGallery,isOpenPage,isJustRemoveClasses,gid,gWidth) {
+
+        if(isJustRemoveClasses){
+            $mainCGallery.removeClass('cg_micro cg_xxs cg_sm cg_xs');
+            return;
+        }
+
+        // only for fivestar rating
+        if(cgJsData[gid].vars.currentLook=='row' && gWidth<=400 && cgJsData[gid].options.general.PicsInRow>=2 && cgJsData[gid].options.general.AllowRating==1){
+
+            $mainCGallery.addClass('cg_micro').removeClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
+
+            return;
+
+        }else{
+            $mainCGallery.removeClass('cg_micro');
+        }
+
+        if(isOpenPage==true){
+
+            setTimeout(function () {
+                if(gWidth<=350){
+                    $mainCGallery.addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
+                }
+                else if(gWidth<=700){
+                    $mainCGallery.addClass('cg_xs').removeClass('cg_xxs').removeClass('cg_sm');
+                }
+                else if(gWidth<=800){
+                    $mainCGallery.addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
+                }
+                else{
+                    $mainCGallery.removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
+                }
+            },500)
+
+        }
+        else{
+
+            if(gWidth<=350){
+                $mainCGallery.addClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
+            }
+            else if(gWidth<=700){
+                $mainCGallery.addClass('cg_xs').removeClass('cg_xxs').removeClass('cg_sm');
+            }
+            else if(gWidth<=800){
+                $mainCGallery.addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
+            }
+            else{
+                $mainCGallery.removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
+            }
+        }
+
+    },
+    galleryIconsSlider: function ($mainCGslider,isOpenPage,isJustRemoveClasses,gid,gWidth) {
+
+        $mainCGslider.removeClass('cg_micro cg_xxs cg_sm cg_xs');
+
+        if(isOpenPage==true){
+
+            setTimeout(function () {
+                if(gWidth<=400){
+                    $mainCGslider.addClass('cg_xs').removeClass('cg_xxs').removeClass('cg_sm');
+
+                }
+                else if(gWidth<=600){
+                    $mainCGslider.addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
+                }
+                /*else if(gWidth<=800){
+                    $mainCGslider.addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
+                }*/
+                else{
+                    $mainCGslider.removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
+                }
+            },500)
+
+        }
+        else{
+
+            if(gWidth<=400){
+                $mainCGslider.addClass('cg_xs').removeClass('cg_xxs').removeClass('cg_sm');
+
+            }
+            else if(gWidth<=600){
+                $mainCGslider.addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
+            }
+            /*else if(gWidth<=800){
+                $mainCGslider.addClass('cg_sm').removeClass('cg_xxs').removeClass('cg_xs');
+            }*/
+            else{
+                $mainCGslider.removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
+            }
+        }
 
     }
 };

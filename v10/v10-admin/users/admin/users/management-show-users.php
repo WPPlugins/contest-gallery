@@ -2,7 +2,7 @@
 
 global $wpdb;
 
-
+$tablename_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
 $tablename_contest_gal1ery_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_contest_gal1ery_create_user_form = $wpdb->prefix . "contest_gal1ery_create_user_form";
 $userFormShort = $tablename_contest_gal1ery_create_user_form;
@@ -21,7 +21,7 @@ echo "</div>";
 
 
     $start = 0; // Startwert setzen (0 = 1. Zeile)
-    $step =30;
+    $step = 50;
 
     if (isset($_GET["start"])) {
         $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
@@ -35,7 +35,7 @@ echo "</div>";
     if (isset($_GET["step"])) {
         $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
         if (preg_match($muster, @$_GET["start"]) == 0) {
-            $step = 30; // Bei Manipulation Rückfall auf 0
+            $step = 50; // Bei Manipulation Rückfall auf 0
         } else {
             $step = @$_GET["step"];
         }
@@ -58,8 +58,17 @@ if(!empty($_POST['cg-search-gallery-id']) OR !empty($_GET['cg-search-gallery-id'
 
 $toSelect = "$wpUsers.ID, $wpUsers.user_login, $wpUsers.user_email";
 
+if(!empty($_GET['wp_user_id'])){
 
-if(!empty($_POST['cg-search-user-name']) OR !empty($_GET['cg-search-user-name'])){
+    $selectWPusers = $wpdb->get_results("SELECT * FROM $wpUsers WHERE ID = '".$_GET['wp_user_id']."'");
+
+    $rows = $wpdb->get_var(
+        "
+		SELECT COUNT(*) AS NumberOfRows
+		FROM $wpUsers"
+    );
+
+}else if(!empty($_POST['cg-search-user-name']) OR !empty($_GET['cg-search-user-name'])){
 
         $cgUserName = (!empty($_POST['cg-search-user-name'])) ? sanitize_text_field(htmlentities(html_entity_decode($_POST['cg-search-user-name']))) : sanitize_text_field(htmlentities(html_entity_decode($_GET['cg-search-user-name'])));
         $cgUserNameGetParam = '&cg-search-user-name='.$cgUserName;
@@ -123,7 +132,7 @@ if(isset($_GET['delete_data_csv'])){
     ?><script>alert('CSV data file deleted.');</script><?php
 }
 
-//if(strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=3281329700){
+//if(strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=986798739){
 $versionColor = "#444";
 //}
 //else{
@@ -141,9 +150,21 @@ echo"&nbsp;<a href=\"?page=contest-gallery/index.php&users_management=true&optio
 
 $iconUrl = plugins_url('icon.png', __FILE__ )."";
 
-echo "<form style='font-size: 16px;display:inline;' method='POST' action='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID#cg-search-results-container'>";
+echo "<form id='cgUsersManagementForm' style='font-size: 16px;display:inline;' method='POST' action='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID#cg-search-results-container' class='cg_load_backend_submit'>";
 
+
+if(!empty($_GET['wp_user_id'])){
+
+    if(!empty($selectWPusers)){// in this case when uid is send must be only one
+        foreach($selectWPusers as $wpUser){
+            $cgUserName = $wpUser->user_email;
+        }
+    }
+
+}
 echo '<input type="text" placeholder="Username/Email" style="width:342px;" name="cg-search-user-name" value="'.$cgUserName.'" /> &nbsp; AND &nbsp;';
+
+
 echo '<input type="hidden" name="cg-search-user-name-original" value="'.$cgUserName.'" />';
 
 echo "<input type='hidden' name='cg_create_user_data_csv_new_export' id='cg_create_user_data_csv_new_export' value='true' />";
@@ -183,7 +204,7 @@ foreach($allGalleryNamesAndIds as $keyValue){
 }
 echo '</select>';
 
-echo '<button type="submit" id="cgRegistrationSearchSubmit">Search</button>';
+echo '<button type="submit" id="cgRegistrationSearchSubmit" class="cg_backend_button_gallery_action">Search</button>';
 
 echo '</form>';
 
@@ -191,12 +212,12 @@ echo '<div id="cgRegistrationSearchReset"></div>';
 
 echo "</div>";
 
-echo "<div style='padding-top:15px;width: 937px;display: table; text-align: center;'>";
-echo "<input type='button' id='cg_create_user_data_csv_submit' value='Create data CSV of results' style='text-align:center;width:210px;margin-bottom:10px;' />";
+echo "<div id='cgCreateDataCSVdiv' >";
+echo "<input type='button' class='cg_backend_button_gallery_action' id='cg_create_user_data_csv_submit' value='Create data CSV of results' style='text-align:center;width:210px;margin-bottom:10px;' />";
 echo "</div>";
 
 $nr1 = $start + 1;
-echo "<div class='cg_pics_per_site' style='margin-top:2px;'>";
+echo "<div class='cg_pics_per_site' style='margin-top:2px;width: 937px;'>";
 for ($i = 0; $rows > $i; $i = $i + $step) {
 
     $anf = $i + 1;
@@ -238,9 +259,20 @@ echo "</div>";
 
 
 
-$usersTableHtmlStart = <<<HEREDOC
 
-                <div class="wrap">
+
+
+
+
+if(!empty($_GET['edit_registration_entries']) AND !empty($_GET['wp_user_id'])){
+
+    include("management-show-user.php");
+
+}else{
+
+    $usersTableHtmlStart = <<<HEREDOC
+
+                <div id="cgUsersManagementList" class="wrap">
 
                     <form method="get">
                         <table class="wp-list-table widefat fixed striped users">
@@ -261,7 +293,7 @@ $usersTableHtmlStart = <<<HEREDOC
 
 HEREDOC;
 
-$usersTableHtmlEnd = <<<HEREDOC
+    $usersTableHtmlEnd = <<<HEREDOC
 
                             </tbody>
 
@@ -276,44 +308,68 @@ $usersTableHtmlEnd = <<<HEREDOC
 
 HEREDOC;
 
-$wp_roles = wp_roles();
 
-echo $usersTableHtmlStart;
+    $wp_roles = wp_roles();
 
-foreach($selectWPusers as $user){
+    echo $usersTableHtmlStart;
 
-    $avatarImage = get_avatar( $user->ID,null,null,null,array('width'=>32,'height'=>32));
-    $userId = $user->ID;
-    $editUserWPprofileLink = get_edit_user_link($userId);
-    $user_login = $user->user_login;
+    if(!empty($selectWPusers)){
 
-    $user_meta=get_userdata($userId);
+        $wpUsersIdsWithNotConfirmedMailArray = array();
 
-    $user_roles=$user_meta->roles; //array of roles the user is part of.
+        // select not confirmed users
+        $selectWpUsersNotConfirmedQuery = "SELECT DISTINCT wp_user_id FROM $tablename_create_user_entries WHERE";
 
-    $firstRoleKey = $user_roles[0];
+        foreach ($selectWPusers as $user){
+            $userId = $user->ID;
+            $selectWpUsersNotConfirmedQuery .= " (wp_user_id = $userId AND activation_key != '') OR ";
+        }
 
-    $firstRoleName = $wp_roles->roles[$firstRoleKey]['name'];
+        $selectWpUsersNotConfirmedQuery = substr($selectWpUsersNotConfirmedQuery,0,-3);
+        $allWpUsersNotConfirmed = $wpdb->get_results($selectWpUsersNotConfirmedQuery);
 
-    $user_email = $user->user_email;
-
-    //$contestGalleryEntriesEditLink = "<span><a href=\"http://localhost:8080/author/test/\">(No Contest Gallery registration form entries to edit)</a></span></div>";
-
-    $cgEntriesCheck = $wpdb->get_var( "SELECT COUNT(*) FROM $entriesShort WHERE wp_user_id  = $userId");
-
-
-    if(!empty($cgEntriesCheck)){
-
-        $contestGalleryEntriesEditLink =  "<span><a href='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$userId' >Edit Contest Gallery registration form entries</a></span>";
-
-    }else{
-        $contestGalleryEntriesEditLink = "<span>(No Contest Gallery registration form entries to edit)</span>";
-    }
+        foreach ($allWpUsersNotConfirmed as $notConfirmedUser){
+            $wpUsersIdsWithNotConfirmedMailArray[] = $notConfirmedUser->wp_user_id;
+        }
 
 
-    // var_dump(get_avatar( 1));
+        foreach($selectWPusers as $user){
 
-    echo "                            <tr id=\"user-$userId\">
+            $avatarImage = get_avatar( $user->ID,null,null,null,array('width'=>32,'height'=>32));
+            $userId = $user->ID;
+            $editUserWPprofileLink = get_edit_user_link($userId);
+            $user_login = $user->user_login;
+
+            $user_meta=get_userdata($userId);
+
+            $user_roles=$user_meta->roles; //array of roles the user is part of.
+
+            if(!empty(($user_roles[0]))){
+                $firstRoleKey = $user_roles[0];
+                $firstRoleName = $wp_roles->roles[$firstRoleKey]['name'];
+            }else{
+                $firstRoleName = '';
+            }
+
+
+            $user_email = $user->user_email;
+
+            //$contestGalleryEntriesEditLink = "<span><a href=\"http://localhost:8080/author/test/\">(No Contest Gallery registration form entries to edit)</a></span></div>";
+
+            $cgEntriesCheck = $wpdb->get_var( "SELECT COUNT(*) FROM $entriesShort WHERE (wp_user_id  = $userId) AND (Field_Type = 'user-select-field' OR Field_Type = 'user-comment-field' OR Field_Type = 'user-text-field' OR Field_Type = 'user-check-agreement-field') ");
+
+            if(!empty($cgEntriesCheck)){
+
+                $contestGalleryEntriesEditLink =  "<span><a href='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$userId&edit_registration_entries=true' class='cg_load_backend_link' >Edit Contest Gallery registration form entries</a></span>";
+
+            }else{
+                $contestGalleryEntriesEditLink = "<span>(No Contest Gallery registration form entries to edit)</span>";
+            }
+
+
+            // var_dump(get_avatar( 1));
+
+            echo " <tr id=\"user-$userId\">
                                 <td class=\"username column-username has-row-actions column-primary\"
                                     data-colname=\"Username\"><!--<img alt=\"\"
                                                                  src=\"http://0.gravatar.com/avatar/f84d37ce99493155ee296c2b746191d0?s=32&amp;d=mm&amp;r=g\"
@@ -322,7 +378,11 @@ foreach($selectWPusers as $user){
                                                      $avatarImage            
                                                                  
                                     <strong><a
-                                            href=\"$editUserWPprofileLink\">$user_login</a></strong><br>
+                                            href=\"$editUserWPprofileLink\">$user_login</a></strong>";
+            if(in_array($userId,$wpUsersIdsWithNotConfirmedMailArray)){
+                echo "<span style='margin-left:5px;font-weight:600;'>Mail not confirmed</span>";
+            }
+                echo "<br>
                                     <div class=\"row-actions\"><span><a
                                             href=\"$editUserWPprofileLink\">Edit WordPress profile</a> | </span>
                                             $contestGalleryEntriesEditLink
@@ -333,8 +393,20 @@ foreach($selectWPusers as $user){
                                 <td class=\"role column-role\" data-colname=\"Role\">$firstRoleName</td>
                             </tr>";
 
+        }
+
+    }else{
+        echo '<tr><td colspan="3"><p style="
+    text-align: center;
+    margin-top: 15px;
+    font-size: 20px;
+">No results for this search</p></td></tr>';
+    }
+
+
+
+    echo $usersTableHtmlEnd;
+
 }
 
-
-echo $usersTableHtmlEnd;
 

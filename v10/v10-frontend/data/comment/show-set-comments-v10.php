@@ -1,16 +1,32 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
+$galeryID = intval(sanitize_text_field($_REQUEST['gid']));
+$galeryIDuser = sanitize_text_field($_REQUEST['galeryIDuser']);
+$galleryHash = sanitize_text_field($_REQUEST['galleryHash']);
+$galleryHashDecoded = wp_salt( 'auth').'---cngl1---'.$galeryIDuser;
+$galleryHashToCompare = md5($galleryHashDecoded);
+
+if ($galleryHash != $galleryHashToCompare){
+    return;
+}
+
+$explodeHash = explode('---cngl1---',$galleryHashDecoded);
+if($explodeHash[1]==$galeryID.'-u'){
+    // show message will be shown in javascript when trying to comment
+    return;
+}
+
 $Name = sanitize_text_field($_REQUEST['name']);
-$Comment = $_REQUEST['comment'];
+$Comment = sanitize_text_field($_REQUEST['comment']);
 
 $Name = htmlentities($Name, ENT_QUOTES, 'UTF-8');
 
 $Comment = stripslashes($Comment);
 $Comment = nl2br(htmlspecialchars($Comment, ENT_QUOTES, 'UTF-8'));
 
-$pictureID = intval($_REQUEST['pid']);
-$galeryID = intval($_REQUEST['gid']);
+$pictureID = intval(sanitize_text_field($_REQUEST['pid']));
+$galeryID = intval(sanitize_text_field($_REQUEST['gid']));
 $unix = time();
 $date = date("Y-m-d H:i",$unix);
 
@@ -63,11 +79,9 @@ $fp = fopen($dataFile, 'r');
 $ratingCommentsData =json_decode(fread($fp,filesize($dataFile)),true);
 fclose($fp);
 
-$ratingCommentsData['CountC'] = count($commentsFileData);
 
-$fp = fopen($dataFile, 'w');
-fwrite($fp,json_encode($ratingCommentsData));
-fclose($fp);
+
+$ratingCommentsData['CountC'] = count($commentsFileData);
 
 // process rating comments data file --- ENDE
 
@@ -79,5 +93,26 @@ $wpdb->update(
     array('%d'),
     array('%d')
 );
+
+
+$ratingCommentsData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingCommentsData,false);
+
+$fp = fopen($dataFile, 'w');
+fwrite($fp,json_encode($ratingCommentsData));
+fclose($fp);
+
+do_action('cg_actualize_all_images_data_sort_values_file',$galeryID);
+
+?>
+
+    <script data-cg-processing="true">// if this exists then everything is fine. Will check if this exits or not
+
+        var gid = <?php echo json_encode($galeryID);?>;
+        var pictureID = <?php echo json_encode($pictureID);?>;
+        cgJsClass.gallery.comment.setComment(pictureID,0,gid,true);
+
+    </script>
+
+<?php
 
 ?>

@@ -34,7 +34,7 @@ if(!function_exists('cg_copy_rating')){
                 //FROM wp_contest_gal1ery_ip
                 //WHERE GalleryID IN (3000)
                 $query = "INSERT INTO $tablename_ip
-SELECT NULL, pid, IP, $nextGalleryID, Rating, RatingS, WpUserId, Tstamp, DateVote, VoteDate, OptionSet, CookieId
+SELECT NULL, pid, IP, $nextGalleryID, Rating, RatingS, WpUserId, Tstamp, VoteDate, OptionSet, CookieId
 FROM $tablename_ip
 WHERE GalleryID IN ($oldGalleryID)";
                 $wpdb->query($query);

@@ -47,8 +47,11 @@ if($_SESSION["cg_start_time"]){
 	}
 }
 
-$check = wp_create_nonce("check");
+//$check = wp_create_nonce("check");
+// new check required wp_create_nonce might be different when calling ajax
+$check = md5(wp_salt( 'auth').'---cglogin---'.$GalleryID);
 
+$galeryID = $GalleryID;
 include(__DIR__ ."/../../../../check-language.php");
 
 global $wpdb;
@@ -99,7 +102,7 @@ else{
 			echo "<div>";
 				echo "<input type='hidden' id='cg_check_mail_name_value' value='0'>";
 				echo "<input type='hidden' id='cg_site_url' value='".get_site_url()."'/>";
-				echo "<input type='hidden' id='cg_gallery_id' value='$GalleryID'/>";
+				echo "<input type='hidden' id='cg_gallery_id_login' value='$GalleryID'/>";
 				echo "<input type='hidden' id='cg_ForwardAfterLoginUrlCheck' value='$ForwardAfterLoginUrlCheck'/>";
 				echo "<input type='hidden' id='cg_ForwardAfterLoginUrl' value='$ForwardAfterLoginUrl'/>";
 
@@ -107,7 +110,7 @@ else{
 
 				echo '<form action="" method="post" id="cg_user_login_form">';
 
-				echo "<input type='hidden' name='cg_login_check' id='cg_login_check' value='".wp_create_nonce("check")."'>";
+				echo "<input type='hidden' name='cg_login_check' id='cg_login_check' value='".$check."'>";
 
 								echo "<div id='cg-login-1' class='cg_form_div'>";
 								echo "<label for='cg_login_name_mail'>$mailName</label>";
@@ -122,9 +125,10 @@ else{
 								echo "</div>";
 
 
-				echo "<div>";
-				echo '<input type="submit" name="submit" id="cg_user_login_check" value="'.$language_sendLogin.'">';
-				echo "</div>";
+				echo "<div class='cg_form_upload_submit_div' >";
+				    echo '<input type="submit" name="submit" id="cg_user_login_check" value="'.$language_sendLogin.'">';
+                    echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
+                echo "</div>";
 				echo '</form>';
 			echo "</div>";
 		echo "</div>";

@@ -17,9 +17,16 @@
                 cgJsClass.gallery.vars.localeLang = <?php echo json_encode(get_locale()); ?>;
                 cgJsClass.gallery.vars.isSsl = <?php echo json_encode(is_ssl()); ?>;
                 cgJsClass.gallery.vars.php_upload_max_filesize = <?php echo json_encode((int)(ini_get('upload_max_filesize'))); ?>;
+                cgJsClass.gallery.vars.php_post_max_size = <?php echo json_encode((int)(ini_get('post_max_size'))); ?>;
                 cgJsClass.gallery.vars.adminUrl = <?php echo json_encode( admin_url('admin-ajax.php')); ?>;
                 cgJsClass.gallery.vars.wpNickname = <?php echo json_encode($wpNickname); ?>;
-                cgJsClass.gallery.vars.pluginVersion = <?php echo json_encode('10.8.1'); ?>;
+                cgJsClass.gallery.vars.wpUserId = <?php echo json_encode($WpUserId); ?>;
+                cgJsClass.gallery.vars.pluginVersion = <?php echo json_encode('10.9.9.1.5.2'); ?>;
+                cgJsClass.gallery.vars.userIP = <?php echo json_encode($userIP); ?>;
+                cgJsClass.gallery.vars.userIPtype = <?php echo json_encode($userIPtype); ?>;
+                cgJsClass.gallery.vars.userIPisPrivate = <?php echo json_encode($userIPisPrivate); ?>;
+                cgJsClass.gallery.vars.userIPtypesArray = <?php echo json_encode($userIPtypesArray); ?>;
+                cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
 
             }
 
@@ -31,12 +38,12 @@
 
             // general stuff
            // var index = Object.keys(cgJsData).length;
-            var index = <?php echo json_encode($galeryID); ?>;
+            var index = <?php echo json_encode($galeryIDuser); ?>;
 
             // data gallery stuff
             cgJsData[index] = {};
             cgJsData[index].vars = {};
-            cgJsData[index].vars.galleryId = <?php echo json_encode($galeryID); ?>;
+            cgJsData[index].vars.gidReal = <?php echo json_encode($galeryID); ?>;
             cgJsData[index].vars.versionGallery = <?php echo json_encode($options['general']['Version']); ?>;
             cgJsData[index].vars.versionDatabase = <?php echo json_encode($p_cgal1ery_db_version); ?>;
             cgJsData[index].vars.uploadFolderUrl = <?php echo json_encode($upload_folder_url); ?>;
@@ -58,6 +65,7 @@
             cgJsData[index].vars.getJson = [];
             cgJsData[index].vars.jsonGetInfo = [];
             cgJsData[index].vars.jsonGetComment = [];
+            cgJsData[index].vars.jsonGetImageCheck = [];
             cgJsData[index].vars.searchInput = null;
             cgJsData[index].vars.categoriesLength = 0;
             cgJsData[index].vars.galleryAlreadyFullWindow = false;
@@ -67,6 +75,7 @@
             cgJsData[index].vars.sorting = 0;
             cgJsData[index].vars.widthmain = 0;
             cgJsData[index].vars.translateX = <?php echo json_encode($options['pro']['SlideTransition']); ?>;
+            cgJsData[index].vars.AllowRating = <?php echo json_encode($options['general']['AllowRating']); ?>;
             cgJsData[index].vars.maximumVisibleImagesInSlider = 0;
             cgJsData[index].vars.currentStep = 1;
             cgJsData[index].vars.sortedRandomFullData = null;
@@ -78,6 +87,17 @@
             cgJsData[index].vars.sortedCommentsAscFullData = null;
             cgJsData[index].vars.sortedSearchFullData = null;
             cgJsData[index].vars.imageDataLength = <?php echo json_encode($jsonImagesCount); ?>;
+            cgJsData[index].vars.isUserGallery = <?php echo json_encode($isUserGallery); ?>;
+            cgJsData[index].vars.isOnlyGalleryNoVoting = <?php echo json_encode($isOnlyGalleryNoVoting); ?>;
+            cgJsData[index].vars.isOnlyGalleryWinner = <?php echo json_encode($isOnlyGalleryWinner); ?>;
+            cgJsData[index].vars.galleryHash = <?php echo json_encode(md5(wp_salt( 'auth').'---cngl1---'.$galeryIDuser)); ?>;
+            cgJsData[index].vars.UploadedFilesAmountTotal = 0;
+            cgJsData[index].vars.upload = {};
+            cgJsData[index].vars.upload.cg_upload_form_e_prevent_default = '';
+            cgJsData[index].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
+            cgJsData[index].vars.upload.cg_upload_form_e_prevent_default_file_not_loaded = 0;
+            cgJsData[index].vars.centerWhite = <?php echo json_encode($cgCenterWhite); ?>;
+            cgJsData[index].fullImageInfoData = {};
 
     </script>
 
@@ -90,8 +110,8 @@ if($options['general']['CheckCookie'] == 1 && !isset($_COOKIE['contest-gal1ery-'
 
     <script>
 
-        var index = <?php echo json_encode($galeryID); ?>;
-        cgJsData[index].vars.cookieVotingId = <?php echo json_encode(md5(uniqid('cg',true))); ?>;
+        var index = <?php echo json_encode($galeryIDuser); ?>;
+        cgJsData[index].vars.cookieVotingId = <?php echo json_encode(md5(uniqid('cg',true)).time()); ?>;
 
     </script>
 

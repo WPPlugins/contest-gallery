@@ -78,7 +78,7 @@ echo "<form name='defineUpload' id='defineUpload' enctype='multipart/form-data' 
  
  
 
-<div style="width:917px;float:left;padding-right:20px;background-color:#fff;border: 1px solid #DFDFDF;">
+<div style="width:917px;float:left;padding-right:20px;background-color:#fff;border: thin solid black;">
 
 <?php
 /*
@@ -253,7 +253,7 @@ var_dump($selectContentFieldArray);
 	
 	echo "</div>";
 
-echo '<div id="ausgabe1" style="display:table;width:882px;border-top: 1px solid #DFDFDF;border-bottom: 1px solid #DFDFDF;padding:10px;background-color:#fff;padding-left:27px;padding-right:26px;">';
+echo '<div id="ausgabe1" style="display:table;width:882px;border-top: thin solid black;border-bottom: thin solid black;padding:10px;background-color:#fff;padding-left:27px;padding-right:26px;">';
 
 
 if ($selectFormOutput) {

@@ -4,9 +4,19 @@ cgJsClass.gallery.touch = {
         $(document).on('touchstart','.cgCenterDiv', function(e){
 
             jQuery(window).off('hashchange');
+
             cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
 
             cgJsClass.gallery.touch.touchstart = e.originalEvent.changedTouches[0].pageX;
+
+            if(cgJsClass.gallery.vars.isMobile==true){
+
+                jQuery('html').addClass('cg_no_scroll');
+                jQuery('body').addClass('cg_body_overflow_hidden');
+
+            }
+
+
 
         });
 
@@ -31,7 +41,9 @@ cgJsClass.gallery.touch = {
                     var newOrder = order-1;
                     //console.log('left');
                     //console.log(newOrder);
-                    cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(newOrder,gid,'left');
+                    //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(newOrder,gid,'left');
+                    cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,newOrder,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
+
                     cgJsClass.gallery.views.singleView.openImage($,newOrder,false,gid,'left');
 
                 }
@@ -45,7 +57,9 @@ cgJsClass.gallery.touch = {
                     }
                     //console.log('right');
                     //console.log(newOrder);
-                    cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(newOrder,gid,'right');
+                    //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(newOrder,gid,'right');
+                    cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,newOrder,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
+
                     cgJsClass.gallery.views.singleView.openImage($,newOrder,false,gid,'right');
                 }
 
@@ -53,49 +67,59 @@ cgJsClass.gallery.touch = {
 
             cgJsClass.gallery.hashchange.activateHashChangeEvent();
 
-        });
 
-/*        $(document).on('touchstart','.mainCGslider .cg_show', function(e){
+            if(cgJsClass.gallery.vars.isMobile==true){
 
-            jQuery(window).off('hashchange');
-            cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
-
-            cgJsClass.gallery.touch.touchstartSlider = e.originalEvent.changedTouches[0].pageX;
-
-        });
-
-        $(document).on('touchend','.mainCGslider .cg_show', function(e){
-
-            var gid = cgJsClass.gallery.vars.openedGallery;
-            var touchstart = cgJsClass.gallery.touch.touchstartSlider;
-            var touchend = e.originalEvent.changedTouches[0].pageX;
-            var distance = touchstart-touchend;
-            var $mainCGslider = jQuery('#mainCGslider'+gid);
-
-
-            if(distance>100 || distance<-100){
-
-                var order = parseInt(cgJsClass.gallery.vars.openedGalleryImageOrder);
-
-                // right
-                if(distance<-100){
-
-                    jQuery($mainCGslider).animate({
-                        scrollLeft: distance+'px'
-                    }, 'fast');
-
-                }
-                // left
-                if(distance>100){
-
-                    jQuery($mainCGslider).animate({
-                        scrollLeft: distance+'px'
-                    }, 'fast');
-                }
+                setTimeout(function () {
+                    jQuery('html').removeClass('cg_no_scroll');
+                    jQuery('body').removeClass('cg_body_overflow_hidden');
+                },300);
 
             }
 
-        });*/
+        });
+
+        /*        $(document).on('touchstart','.mainCGslider .cg_show', function(e){
+
+                    jQuery(window).off('hashchange');
+                    cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
+
+                    cgJsClass.gallery.touch.touchstartSlider = e.originalEvent.changedTouches[0].pageX;
+
+                });
+
+                $(document).on('touchend','.mainCGslider .cg_show', function(e){
+
+                    var gid = cgJsClass.gallery.vars.openedGallery;
+                    var touchstart = cgJsClass.gallery.touch.touchstartSlider;
+                    var touchend = e.originalEvent.changedTouches[0].pageX;
+                    var distance = touchstart-touchend;
+                    var $mainCGslider = jQuery('#mainCGslider'+gid);
+
+
+                    if(distance>100 || distance<-100){
+
+                        var order = parseInt(cgJsClass.gallery.vars.openedGalleryImageOrder);
+
+                        // right
+                        if(distance<-100){
+
+                            jQuery($mainCGslider).animate({
+                                scrollLeft: distance+'px'
+                            }, 'fast');
+
+                        }
+                        // left
+                        if(distance>100){
+
+                            jQuery($mainCGslider).animate({
+                                scrollLeft: distance+'px'
+                            }, 'fast');
+                        }
+
+                    }
+
+                });*/
 
     },
     touchstart: 0,

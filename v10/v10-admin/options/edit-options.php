@@ -1,15 +1,17 @@
-<!--<link rel="stylesheet" href="http://code.jquery.com/ui/1.10.3/themes/smoothness/jquery-ui.css" />
-<script src="http://code.jquery.com/jquery-1.9.1.js"></script>
-<script src="http://code.jquery.com/ui/1.10.3/jquery-ui.js"></script>-->
 <?php
-
-// Path to jquery Lightbox Script 
+if(!defined('ABSPATH')){exit;}
 
 global $wpdb;
 
-$galeryNR = @$_GET['option_id'];
-$GalleryID = @$_GET['option_id'];
+$galeryNR = $_GET['option_id'];
+$GalleryID = $_GET['option_id'];
 
+$upload_dir = wp_upload_dir();
+$uploadFolder = wp_upload_dir();
+
+$isEditOptions = true;
+
+$replyMailNote = '<b>(Note for testing: mail is send to and "Reply mail" can not be the same)</b>';
 
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
@@ -21,11 +23,11 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 //$tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
 
-
-$tinymceStyle = '<style type="text/css">
+/*$tinymceStyle = '<style type="text/css">
 				   .switch-tmce {display:inline;}
 				   .wp-editor-area{height:120px;}
 				   .wp-editor-tabs{float:left;}
+				   body#tinymce{width:unset !important;}
 				   </style>';
 
 // TINY MCE Settings here
@@ -36,9 +38,12 @@ $settingsHTMLarea = array(
     "teeny" => true,
     "dfw" => true,
     'editor_css' => $tinymceStyle
-);
+);*/
 
 //$optionID = @@$_POST['option_id'];
+$galeryID = $GalleryID;
+include(__DIR__ ."/../../../check-language.php");
+
 
 $selectSQL1 = $wpdb->get_results( "SELECT * FROM $tablenameOptions WHERE id = '$galeryNR'" );
 $selectSQL2 = $wpdb->get_results( "SELECT * FROM $tablename_options_input WHERE GalleryID = '$galeryNR'" );
@@ -47,54 +52,93 @@ $selectSQL3 = $wpdb->get_results( "SELECT * FROM $tablename_options_visual WHERE
 
 $selectSQL4 = $wpdb->get_results( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$galeryNR'" );
 
+/*var_dump($galeryNR);
+var_dump("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$galeryNR'");
+var_dump($tablenameOptions);
+var_dump($tablename_pro_options);
+
+echo "<pre>";
+print_r($selectSQL4);
+echo "</pre>";*/
+
 foreach($selectSQL4 as $value4){
 
     $ForwardAfterRegUrl = html_entity_decode(stripslashes($value4->ForwardAfterRegUrl));
-    $ForwardAfterRegText = contest_gal1ery_convert_for_html_output($value4->ForwardAfterRegText);
+    $ForwardAfterRegText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->ForwardAfterRegText);
     $ForwardAfterLoginUrlCheck = ($value4->ForwardAfterLoginUrlCheck==1) ? 'checked' : '';
     $ForwardAfterLoginUrlStyle = ($value4->ForwardAfterLoginUrlCheck==1) ? 'style="height:100px;"' : 'disabled style="background-color:#e0e0e0;height:100px;"';
     $ForwardAfterLoginUrl = contest_gal1ery_no_convert($value4->ForwardAfterLoginUrl);
     $ForwardAfterLoginTextCheck = ($value4->ForwardAfterLoginTextCheck==1) ? 'checked' : '';
     $ForwardAfterLoginTextStyle = ($value4->ForwardAfterLoginTextCheck==1) ? 'style="height:100px;"' : 'disabled style="background-color:#e0e0e0;height:100px;"';
-    $ForwardAfterLoginText = contest_gal1ery_convert_for_html_output($value4->ForwardAfterLoginText);
-    $TextEmailConfirmation = contest_gal1ery_convert_for_html_output($value4->TextEmailConfirmation);
-    $TextAfterEmailConfirmation = contest_gal1ery_convert_for_html_output($value4->TextAfterEmailConfirmation);
+    $ForwardAfterLoginText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->ForwardAfterLoginText);
+    $TextEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextEmailConfirmation);
+    $TextAfterEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextAfterEmailConfirmation);
     $RegMailAddressor = $value4->RegMailAddressor;
     $RegMailReply = $value4->RegMailReply;
     $RegMailSubject = $value4->RegMailSubject;
-    $RegUserUploadOnly = ($value4->RegUserUploadOnly==1) ? 'checked' : '';
-    $RegUserUploadOnlyText = contest_gal1ery_convert_for_html_output($value4->RegUserUploadOnlyText);
+    $UploadRequiresCookieMessage = $value4->UploadRequiresCookieMessage;
+    $RegUserUploadOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegUserUploadOnlyText);
+
     $RegUserGalleryOnly = ($value4->RegUserGalleryOnly==1) ? 'checked' : '';
-    $RegUserGalleryOnlyText = contest_gal1ery_convert_for_html_output($value4->RegUserGalleryOnlyText);
+
+    $CheckLoginUpload = ($value4->RegUserUploadOnly==1) ? 'checked' : '';
+    $CheckCookieUpload = ($value4->RegUserUploadOnly==2) ? 'checked' : '';
+    $CheckIpUpload = ($value4->RegUserUploadOnly==3) ? 'checked' : '';
+
+    $RegUserGalleryOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegUserGalleryOnlyText);
+    $RegUserMaxUpload = (empty($value4->RegUserMaxUpload)) ? '' : $value4->RegUserMaxUpload;
+    $PreselectSort = (empty($value4->PreselectSort)) ? 'date_descend' : $value4->PreselectSort;
+
+    $FbLikeNoShare = ($value4->FbLikeNoShare==1) ? 'checked' : '';
+
     $Manipulate = ($value4->Manipulate==1) ? 'checked' : '';
     $MinusVote = ($value4->MinusVote==1) ? 'checked' : '';
     $SliderFullWindow = ($value4->SliderFullWindow==1) ? 'checked' : '';
+    $VoteNotOwnImage = ($value4->VoteNotOwnImage==1) ? 'checked' : '';
+    $RegMailOptional = ($value4->RegMailOptional==1) ? 'checked' : '';
+
+    $CustomImageName = ($value4->CustomImageName==1) ? 'checked' : '';
+    $CustomImageNamePath = contest_gal1ery_convert_for_html_output_without_nl2br($value4->CustomImageNamePath);
 
     if(empty($value4->SlideTransition)){
         $value4->SlideTransition = 'translateX';
+    }
+
+    $checkIpCheckUpload = '';
+
+    if(empty($RegUserMaxUpload) && empty($value4->RegUserUploadOnly)){// do this for upgrade version 10.9.8.4.3
+        $checkIpCheckUpload = 'checked';
     }
 
     $SlideHorizontal = ($value4->SlideTransition=='translateX') ? 'checked' : '';
     $SlideVertical = ($value4->SlideTransition=='slideDown') ? 'checked' : '';
     $Search = ($value4->Search==1) ? 'checked' : '';
     $GalleryUpload = ($value4->GalleryUpload==1) ? 'checked' : '';
+
+    $GalleryUploadOnlyUser = ($value4->GalleryUploadOnlyUser==1) ? 'checked' : '';
     $ShowNickname = ($value4->ShowNickname==1) ? 'checked' : '';
     $ShowExif = ($value4->ShowExif==1) ? 'checked' : '';
-    $GalleryUploadConfirmationText = contest_gal1ery_convert_for_html_output($value4->GalleryUploadConfirmationText);
-    $GalleryUploadTextAfter = contest_gal1ery_convert_for_html_output($value4->GalleryUploadTextAfter);
-    $GalleryUploadTextBefore = contest_gal1ery_convert_for_html_output($value4->GalleryUploadTextBefore);
+    $GalleryUploadConfirmationText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadConfirmationText);
+    $GalleryUploadTextAfter = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadTextAfter);
+    $GalleryUploadTextBefore = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadTextBefore);
 
     $VotesInTime = ($value4->VotesInTime==1) ? 'checked' : '';
     $VotesInTimeQuantity = html_entity_decode(stripslashes($value4->VotesInTimeQuantity));
     $VotesInTimeIntervalReadable = html_entity_decode(stripslashes($value4->VotesInTimeIntervalReadable));
     $VotesInTimeIntervalReadableExploded = explode(':',$VotesInTimeIntervalReadable);
-
     $cg_date_hours_vote_interval = $VotesInTimeIntervalReadableExploded[0];
+
+
     /*        if($cg_date_hours_vote_interval<10){
                 $cg_date_hours_vote_interval = '0'.$cg_date_hours_vote_interval;
             }*/
 
-    $cg_date_mins_vote_interval = $VotesInTimeIntervalReadableExploded[1];
+    if(!empty($VotesInTimeIntervalReadableExploded[1])){
+        $cg_date_mins_vote_interval = $VotesInTimeIntervalReadableExploded[1];
+    }else{
+        $cg_date_mins_vote_interval = '00';
+    }
+
     /*        if($cg_date_mins_vote_interval<10){
                 $cg_date_mins_vote_interval = '0'.$cg_date_mins_vote_interval;
             }*/
@@ -104,7 +148,7 @@ foreach($selectSQL4 as $value4){
 
     $HideRegFormAfterLogin = ($value4->HideRegFormAfterLogin==1) ? 'checked' : '';
     $HideRegFormAfterLoginShowTextInstead = ($value4->HideRegFormAfterLoginShowTextInstead==1) ? 'checked' : '';
-    $HideRegFormAfterLoginTextToShow = contest_gal1ery_convert_for_html_output($value4->HideRegFormAfterLoginTextToShow);
+    $HideRegFormAfterLoginTextToShow = contest_gal1ery_convert_for_html_output_without_nl2br($value4->HideRegFormAfterLoginTextToShow);
 
     /*
             $VotesInTime = (!empty($_POST['VotesInTime'])) ? '1' : '0';
@@ -120,12 +164,11 @@ foreach($selectSQL4 as $value4){
 }
 
 
-
 $checkDataFormOutput = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $galeryNR and (Field_Type = 'comment-f' or Field_Type = 'text-f' or Field_Type = 'email-f')");
 
 $selectSQLemailAdmin = $wpdb->get_row( "SELECT * FROM $tablename_email_admin WHERE GalleryID = '$galeryNR'" );
 $ContentAdminMail = $selectSQLemailAdmin->Content;
-$ContentAdminMail = contest_gal1ery_convert_for_html_output($ContentAdminMail);
+$ContentAdminMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentAdminMail);
 
 $selectGalleryLookOrder = $wpdb->get_results( "SELECT SliderLookOrder, ThumbLookOrder, HeightLookOrder, RowLookOrder  FROM $tablenameOptions WHERE id = '$galeryNR'" );
 
@@ -157,7 +200,6 @@ foreach($selectSQL1 as $value){
     $CheckLogin = ($value->CheckLogin==1) ? 'checked' : '';
     $CheckIp = ($value->CheckIp==1) ? 'checked' : '';
     $CheckCookie = ($value->CheckCookie==1) ? 'checked' : '';
-    $CheckCookie = ($value->CheckCookie==1) ? 'checked' : '';
     $RegistryUserRole = html_entity_decode(stripslashes($value->RegistryUserRole));
 
     if($CheckLogin == '' && $CheckIp == '' && $CheckCookie == ''){
@@ -171,35 +213,42 @@ foreach($selectSQL1 as $value){
         $CheckCookieAlertMessage = 'Please allow cookies to vote';
     }
 
-    @$HideUntilVote = ($value->HideUntilVote==1) ? 'checked' : '';
-    @$ShowOnlyUsersVotes = ($value->ShowOnlyUsersVotes==1) ? 'checked' : '';
-    @$HideInfo = ($value->HideInfo==1) ? 'checked' : '';
+    $HideUntilVote = ($value->HideUntilVote==1) ? 'checked' : '';
+    $ShowOnlyUsersVotes = ($value->ShowOnlyUsersVotes==1) ? 'checked' : '';
+    $HideInfo = ($value->HideInfo==1) ? 'checked' : '';
 
     //echo "<br>HideInfo: $HideInfo<br>";
 
-    @$ActivateUpload = ($value->ActivateUpload==1) ? 'checked' : '';
-    @$ContestEnd = ($value->ContestEnd==1) ? 'checked' : '';
-    @$ContestEndInstant = ($value->ContestEnd==2) ? 'checked' : '';
-    @$ContestEndTime = date('Y-m-d',$value->ContestEndTime);
+    $ActivateUpload = ($value->ActivateUpload==1) ? 'checked' : '';
+    $ContestEnd = ($value->ContestEnd==1) ? 'checked' : '';
+    $ContestEndInstant = ($value->ContestEnd==2) ? 'checked' : '';
+    $ContestEndTime = date('Y-m-d',(!empty($value->ContestEndTime)) ? $value->ContestEndTime : 0);
+    $ContestStart = ($value->ContestStart==1) ? 'checked' : '';
+    $ContestStartTime = date('Y-m-d',(!empty($value->ContestStartTime)) ? $value->ContestStartTime : 0);
 
     $ContestEndTimeHours = '';
     $ContestEndTimeMins = '';
     if(!empty($ContestEndTime)){
-        @$ContestEndTimeHours = date('H',$value->ContestEndTime);
-        @$ContestEndTimeMins = date('i',$value->ContestEndTime);
+        $ContestEndTimeHours = date('H',($value->ContestEndTime==='') ? 0 : $value->ContestEndTime);
+        $ContestEndTimeMins = date('i',($value->ContestEndTime==='') ? 0 : $value->ContestEndTime);
     }
+
+    $ContestStartTimeHours = '';
+    $ContestStartTimeMins = '';
+    if(!empty($ContestStartTime)){
+        $ContestStartTimeHours = date('H',($value->ContestStartTime==='') ? 0 : $value->ContestStartTime);
+        $ContestStartTimeMins = date('i',($value->ContestStartTime==='') ? 0 : $value->ContestStartTime);
+    }
+
     echo "<input type='hidden' id='getContestEndTime' value='".@$ContestEndTime."'>";
-    $FullSize = ($value->FullSize==1) ? 'checked' : '';
-    $FullSizeGallery = ($value->FullSizeGallery==1) ? 'checked' : '';
+    echo "<input type='hidden' id='getContestStartTime' value='".@$ContestStartTime."'>";
+    $FullSize = ($value->FullSize==1) ? 'checked' : '';// full screen mode!
+    $FullSizeGallery = ($value->FullSizeGallery==1) ? 'checked' : '';// full window mode!
     $FullSizeSlideOutStart = ($value->FullSizeSlideOutStart==1) ? 'checked' : '';
     $OnlyGalleryView = ($value->OnlyGalleryView==1) ? 'checked' : '';
     $SinglePicView = ($value->SinglePicView==1) ? 'checked' : '';
     $ScaleOnly = ($value->ScaleOnly==1) ? 'checked' : '';
     $ScaleAndCut = ($value->ScaleAndCut==1) ? 'checked' : '';
-    @$selectedCheckPicUpload = ($value->PicUpload==1) ? 'checked' : '';
-    @$selectedCheckSendEmail = ($value->SendEmail==1) ? 'checked' : '';
-    @$selectedSendName = ($value->SendName==1) ? 'checked' : '';
-    @$selectedCheckSendComment = ($value->SendComment==1) ? 'checked' : '';
 
     $AllowGalleryScript = ($value->AllowGalleryScript==1) ? 'checked' : '';
 
@@ -228,7 +277,6 @@ foreach($selectSQL1 as $value){
     $GalleryName1 = $value->GalleryName;
     $ShowAlways = $value->ShowAlways;
     @$selectedShowAlways = ($value->ShowAlways==1) ? 'checked' : '';
-
 
     //echo "<br>GalleryName: $GalleryName<br>";
 
@@ -307,12 +355,13 @@ foreach($selectSQL2 as $value2){
     $Forward = ($value2->Forward==1) ? 'checked' : '';
     $ForwardUploadConf = ($value2->Forward==0) ? 'checked' : '';
     $ForwardUploadURL = ($value2->Forward==1) ? 'checked' : '';
+    $ShowFormAfterUpload = ($value2->ShowFormAfterUpload==1) ? 'checked' : '';
     //echo "$Forward";
     $forward_url_disabled = ($value2->Forward==1) ? 'style="width:500px;"' : 'disabled style="background: #e0e0e0;width:500px;"';
     $Forward_URL = $value2->Forward_URL;
     $Forward_URL = contest_gal1ery_no_convert($Forward_URL);
     $Confirmation_Text = $value2->Confirmation_Text;
-    $Confirmation_Text = contest_gal1ery_convert_for_html_output($Confirmation_Text);
+    $Confirmation_Text = contest_gal1ery_convert_for_html_output_without_nl2br($Confirmation_Text);
     $Confirmation_Text_Disabled = ($value2->Forward==0) ? '' : 'disabled';
 
 }
@@ -350,11 +399,18 @@ foreach($selectSQL3 as $value3){
     $GalleryBackgroundOpacity = $value3->GalleryBackgroundOpacity;
     $OriginalSourceLinkInSlider = ($value3->OriginalSourceLinkInSlider==1) ? 'checked' : '';
     $PreviewInSlider = ($value3->PreviewInSlider==1) ? 'checked' : '';
+    $FeControlsStyleWhite = ($value3->FeControlsStyle=='white' OR empty($value3->FeControlsStyle)) ? 'checked' : '';
+    $FeControlsStyleBlack = ($value3->FeControlsStyle=='black') ? 'checked' : '';
+    $GalleryStyleCenterWhiteChecked = ($value3->GalleryStyle=='center-white') ? 'checked' : '';
+    $GalleryStyleCenterBlackChecked = ($value3->GalleryStyle=='center-black' OR empty($value3->GalleryStyle)) ? 'checked' : '';
+    $AllowSortOptions = (!empty($value3->AllowSortOptions)) ? $value3->AllowSortOptions : 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random';
 
 }
 
-//echo "source:".$OriginalSourceLinkInSlider;
+$AllowSortOptionsArray = explode(',',$AllowSortOptions);
 
+
+//echo "source:".$OriginalSourceLinkInSlider;
 
 $selectedRatingPositionGalleryLeft = ($RatingPositionGallery==1) ? "checked" : "";
 $selectedRatingPositionGalleryCenter = ($RatingPositionGallery==2) ? "checked" : "";
@@ -419,8 +475,6 @@ if($AllowGalleryScript!= 'checked' AND $FullSizeImageOutGallery != 'checked' AND
 
 $selectSQLemail = $wpdb->get_row( "SELECT * FROM $tablenameemail WHERE GalleryID = '$galeryNR'" );
 
-
-
 $selectSQLmailConfirmation = $wpdb->get_row("SELECT * FROM $tablename_mail_confirmation WHERE GalleryID = '$galeryNR'" );
 
 $mConfirmSendConfirm = ($selectSQLmailConfirmation->SendConfirm==1) ? 'checked' : '' ;
@@ -433,8 +487,31 @@ $mGallerySendToNotConfirmedUsers = ($selectSQLmailGallery->SendToNotConfirmedUse
 
 //$content = (@$_POST['editpost']) ? @$_POST['editpost'] : $selectSQLemail->Content;
 //$contentUserMail = $selectSQLemail->Content;
-$contentUserMail = contest_gal1ery_convert_for_html_output($selectSQLemail->Content);
+$contentUserMail = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->Content);
 
+// JSON options KORREKTUR SCRIPT HIER
+
+$jsonOptionsFile = $upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/'.$galeryNR.'-options.json';
+$fp = fopen($jsonOptionsFile, 'r');
+$jsonOptions = json_decode(fread($fp,filesize($jsonOptionsFile)),true);
+fclose($fp);
+
+$isModernOptionsNew = false;
+
+if(empty($jsonOptions[$galeryID.'-u'])){
+
+    $jsonOptionsNew = array();
+    $jsonOptionsNew[$galeryNR] = $jsonOptions;
+    $jsonOptionsNew[$galeryNR.'-u'] = $jsonOptions;
+    $jsonOptionsNew[$galeryNR.'-nv'] = $jsonOptions;
+    $jsonOptionsNew[$galeryNR.'-w'] = $jsonOptions;
+
+    $jsonOptions = $jsonOptionsNew;
+    $isModernOptionsNew = true;
+}
+
+
+// JSON options KORREKTUR SCRIPT HIER --- END
 
 //$content = html_entity_decode(stripslashes($content));
 
@@ -445,122 +522,8 @@ $contentUserMail = contest_gal1ery_convert_for_html_output($selectSQLemail->Cont
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
-/*
 
-echo <<<HEREDOC
-<div class="bs-example" id="cgBootstrap">
-
-    <div class="bs-example">
-
-        <div class="row" style="position:relative;" id="cgScrollSpyContainer">
-
-            <div class="col-md-4 col-lg-4">
-
-               <nav id="navbar-example2" class="navbar navbar-default navbar-static" role="navigation">
-                <div class="container-fluid">
-                  <div class="navbar-header">
-                    <button class="navbar-toggle collapsed" type="button" data-toggle="collapse" data-target=".bs-example-js-navbar-scrollspy"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar"></span> <span class="icon-bar"></span> <span class="icon-bar"></span> </button>
-                    <a class="navbar-brand" href="#">Project Name</a> </div>
-                  <div class="collapse navbar-collapse bs-example-js-navbar-scrollspy">
-                    <ul class="nav navbar-nav">
-                      <li class="active"><a href="#multiple">Multiple pics options</a></li>
-                      <li class=""><a href="#single">Single pic options</a></li>
-                    </ul>
-                  </div>
-                </div>
-              </nav>
-
-            </div>
-
-            <div class="col-md-8 col-lg-8">
-
-               <form>
-
-                  <div data-spy="scroll" data-target="#navbar-example2" data-offset="0" class="scrollspy-example">
-                     <div class="row" id="multiple">
-                        <div class="col-md-12">
-                             <div class="row" id="multiple">
-                                <div class="col-md-12">
-                                     <h4>Multiple pics</h4>
-                                </div>
-                             </div>
-                             <div class="row">
-                                 <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="PicsPerSite">
-                                            Number of images per screen (Pagination):
-                                        </label>
-                                        <input class="form-control" type="text" name="PicsPerSite" id="PicsPerSite" maxlength="3" value="$PicsPerSite">
-                                    </div>
-                                 </div>
-                                 <div class="col-md-12">
-                                    <div class="btn-group" data-toggle="buttons">
-                                        <label class="btn btn-primary">
-                                            <input type="checkbox" name="FullSizeGallery"  id="FullSizeGallery" $FullSizeGallery />
-                                            Allow full window gallery <strong>(Full window button is not visible if gallery already full window)</strong>
-                                        </label>
-                                    </div>
-                                 </div>
-                             </div>
-                        </div>
-                     </div>
-                     <div class="row" id="single">
-                        <div class="col-md-12">
-                             <h4>single pic</h4>
-                             <p>Ad leggings keytar, brunch id art party dolor labore. Pitchfork yr enim lo-fi before they sold out qui. Tumblr farm-to-table bicycle rights whatever. Anim keffiyeh carles cardigan. Velit seitan mcsweeney's photo booth 3 wolf moon irure. Cosby sweater lomo jean shorts, williamsburg hoodie minim qui you probably haven't heard of them et cardigan trust fund culpa biodiesel wes anderson aesthetic. Nihil tattooed accusamus, cred irony biodiesel keffiyeh artisan ullamco consequat.</p>
-                         </div>
-                     </div>
-
-                  </div>
-
-            </form>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-HEREDOC;
-
-
-
-
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-echo "<br/>";
-*/
-
-
-
-echo "<form action='?page=contest-gallery/index.php&edit_options=true&option_id=$galeryNR' method='post'>";
+echo "<form action='?page=contest-gallery/index.php&edit_options=true&option_id=$galeryNR' method='post' class='cg_load_backend_submit cg_load_backend_submit_save_data'>";
 
 
 wp_nonce_field( 'cg_admin');
@@ -570,44 +533,74 @@ echo '<input type="hidden" name="option_id" value="'.$galeryNR.'" >';
 
 //echo '<input type="hidden" id="checkLoginBgColor" value="'.$checkLoginBgColor.'" >';
 
-
 $i=0;
 
-@$MaxRes = unserialize($MaxRes);
-
-
 echo <<<HEREDOC
-<div id="cgOptionsLoader" class="cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery">
+<div id="cgGoTopOptions" class='cg_hide'>
+^
+</div>
+<div id="cgOptionsLoader" class="cg_hide cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery">
     <div class="cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery">
     </div>
 </div>
 HEREDOC;
 
+if(!empty($_POST['changeSize'])){
+
+    echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
+
+}
+
+
 echo <<<HEREDOC
 
 		
     <div id="cg_main_options" class="cg_hidden">
-        <ul class="tabs" data-persist="true">
-            <li class='cg_view'><a href="#view1">Multiple pics options</a></li>
-            <li class='cg_view'><a href="#view2">Single pic options</a></li>
-            <li class='cg_view'><a href="#view3">Gallery options</a></li>
-            <li class='cg_view'><a href="#view31">Voting options</a></li>
-            <li class='cg_view'><a href="#view4">Upload options</a></li>
-            <li class='cg_view'><a href="#view5">Registration options</a></li>
+        <div id="cg_main_options_tab">
+            <ul class="tabs" data-persist="true">
+                <li class='cg_view_select cg_selected' data-view="#view1" data-count="1"><a data-view="#view1" data-href="cgViewHelper1">Gallery view options</a></li>
+                <li class='cg_view_select' data-view="#view2" data-count="2"><a data-view="#view2" data-href="cgViewHelper2">Image view options</a></li>
+                <li class='cg_view_select' data-view="#view3" data-count="3"><a data-view="#view3" data-href="cgViewHelper3">Gallery options</a></li>
+                <li class='cg_view_select' data-view="#view4" data-count="4"><a data-view="#view4" data-href="cgViewHelper4">Voting options</a></li>
+                <li class='cg_view_select' data-view="#view5" data-count="5"><a data-view="#view5" data-href="cgViewHelper5">Upload options</a></li>
+                <li class='cg_view_select' data-view="#view6" data-count="6"><a data-view="#view6" data-href="cgViewHelper6">Registration options</a></li>
 HEREDOC;
-$styleTabContents="style='border-top: none !important;border-radius:none !important;'";
-echo <<<HEREDOC
-			<div style="padding-top:10px;background-color:white;border-top: 1px solid #B7B7B7;border-right: 1px solid #B7B7B7;border-radius: unset !important;">
-			    <li class='cg_view'><a href="#view6">Login options</a></li>
-				<li class='cg_view'><a href="#view7">E-mail confirmation e-mail</a></li>
-				<li class='cg_view'><a href="#view8">Image activation e-mail</a></li>
-			</div>
+    $styleTabContents="style='border-radius:none !important;position:relative;'";
+    echo <<<HEREDOC
+                <div id="cg_main_options_tab_second_row">
+                    <div id="cg_main_options_tab_second_row_inner">
+                        <li class='cg_view_select' data-view="#view7" data-count="7"><a data-view="#view7" data-href="cgViewHelper7">Login options</a></li>
+                        <li class='cg_view_select' data-view="#view8" data-count="8"><a data-view="#view8" data-href="cgViewHelper8">E-mail confirmation e-mail</a></li>
+                        <li class='cg_view_select' data-view="#view9" data-count="9"><a data-view="#view9" data-href="cgViewHelper9">Image activation e-mail</a></li>
+                        <li class='cg_view_select' data-view="#view10" data-count="10"><a data-view="#view10" data-href="cgViewHelper10">Translations</a></li>
+                        <li id="cgSaveOptionsNavButton"><input type="button" class="cg_backend_button_gallery_action" value="Save all options"></li>
+                    </div>
+                </div>
 HEREDOC;
 
-echo <<<HEREDOC
-        </ul>
-        <div class="tabcontents" $styleTabContents>
-            <div id="view1" class="cg_view cgMultiplePicsOptions">
+    echo <<<HEREDOC
+            </ul>
+        </div>
+        <div id="cg_main_options_content" class="tabcontents" $styleTabContents>
+            <h4 id="view1" class="cg_view_header">Gallery view options</h4>
+            
+            
+            
+<div class="cg_short_code_multiple_pics_configuration_buttons">
+    <div class="cg_short_code_multiple_pics_configuration cg_short_code_multiple_pics_configuration_cg_gallery cg_active"> cg_gallery</div>
+    <div class="cg_short_code_multiple_pics_configuration cg_short_code_multiple_pics_configuration_cg_gallery_user" >cg_gallery_user</div>
+    <div class="cg_short_code_multiple_pics_configuration cg_short_code_multiple_pics_configuration_cg_gallery_no_voting">cg_gallery_no_voting</div>
+    <div class="cg_short_code_multiple_pics_configuration cg_short_code_multiple_pics_configuration_cg_gallery_winner">cg_gallery_winner</div>
+</div>
+
+<div style="
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 20px;
+"><b>Note:</b> "Gallery view options" can be configured for every gallery shortcode</div>
+            
+            
 HEREDOC;
 
 
@@ -634,799 +627,43 @@ HEREDOC;
     'editor_css' => $tinymceStyle
 );*/
 
+include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-multiple-pics/shortcode-multiple-pics-cg-gallery.php');
+include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-multiple-pics/shortcode-multiple-pics-cg-gallery-user.php');
+include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-multiple-pics/shortcode-multiple-pics-cg-gallery-no-voting.php');
+include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-multiple-pics/shortcode-multiple-pics-cg-gallery-winner.php');
 
-
-//	echo '<input type="hidden" name="order[]" value="t" >';
-echo "<table>";
-echo "<tr><td>";
-//echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
-echo '<p><b><u>General options</u></b></p>';
-echo "</td>";
-echo "<td>";
-echo '<p></p>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Number of images per screen (Pagination):</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="text" name="PicsPerSite" id="PicsPerSite" maxlength="3" value="'.$PicsPerSite.'"><br/>';
-echo "</td>";
-echo "</tr>";
-
-/*echo "<tr>";
-echo "<td style='padding-left:20px;width:340px;'>";
-echo '<p>Activate gallery background color:</p>';
-echo "</td>";
-echo "<td style='padding-left:0px;'>";
-echo '<input type="checkbox" name="ActivateGalleryBackgroundColor" id="ActivateGalleryBackgroundColor" ' . $ActivateGalleryBackgroundColor  . '><br/>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Gallery background color:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="text" id="GalleryBackgroundColor" name="GalleryBackgroundColor['.$GalleryBackgroundOpacity.']" class="demo" maxlength="7"  data-opacity="'.$GalleryBackgroundOpacity.'" value="'.$GalleryBackgroundColor.'" ' . $GalleryBackgroundColorFields  . ' style="' . $GalleryBackgroundColorStyle  . ' height:27px;">';
-
-//echo '<input type="text" name="cg_row_look_border_color" maxlength="7" id="cg_row_look_border_width" value="'.$RowViewBorderColor.'" ' . $RowLookFields  . ' ' . $RowLookFieldsStyle  . '><br/>';
-echo "</td>";
-echo "</tr>";*/
-
-echo "<tr>";
-echo "<td>";
-echo '<p>Enable full window button:<br><strong>(Full window button is not visible<br>if gallery already full window)</strong></p>';
-echo "</td>";
-echo "<td style='padding-left:0px;'>";
-echo '<input type="checkbox" name="FullSizeGallery" id="FullSizeGallery" ' . $FullSizeGallery . '><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td>";
-echo '<p>Allow search for images:<br/>(Search by field content, categories,<br>picture name or EXIF data (if available).</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="Search" id="Search" ' . $Search . '><br/>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Allow sort:<br/><strong>(Order by rating is not available if <br>"Show only user votes" or <br>"Hide voting until user vote" is activated)</strong></p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="AllowSort" id="AllowSort" ' . $AllowSort . '><br/>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Random sort (Each page load):</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="RandomSort" id="RandomSort" ' . $RandomSort . '><br/>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Random sort button:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="RandomSortButton" id="RandomSortButton" ' . $RandomSortButton . '><br/>';
-echo "</td>";
-echo "</tr>";
-echo "</table>";
-echo "<br>";
-echo "<hr>";
-echo "<br>";
-
-
-echo "<div id='cg_options_sortable'>";
-
-//print_r($order);
-
-$showSliderViewOption = false;
-$showSliderViewOptionSet = false;
-
-if(!in_array("SliderLookOrder",$order)){
-    $showSliderViewOption = true;
-}
-
-
-foreach($order as $key => $value){
-
-    $i++;
-
-    if($value=="SliderLookOrder" or $showSliderViewOption==true && $showSliderViewOptionSet==false){
-
-        $showSliderViewOptionSet = true;
-
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==2){$InfiniteScrollThumb="checked";}
-        else{$InfiniteScrollThumb="";}
-
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="order[]" value="s" >';
-        echo "<table>";
-        echo "<tr><td>";
-        //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
-        echo '<p><strong>Slider view</strong></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Slider View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" name="SliderLook" id="SliderLook" ' . $SliderLook  . '><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
-
-    }
-
-    if($value=="ThumbLookOrder"){
-
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==2){$InfiniteScrollThumb="checked";}
-        else{$InfiniteScrollThumb="";}
-
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="order[]" value="t" >';
-        echo "<table>";
-        echo "<tr><td>";
-        //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
-        echo '<p><b>Gallery Thumb View</b></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Thumb View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" name="ThumbLook" id="ThumbLook" ' . $ThumbLook  . '><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Width thumbs (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="WidthThumb" id="WidthThumb" maxlength="3" value="'.$WidthThumb.'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Height thumbs (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="HeightThumb" id="HeightThumb" maxlength="3" value="'.$HeightThumb.'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Distance between thumbs horizontal (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="DistancePics" id="DistancePics" maxlength="2" value="'.$DistancePics.'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td >";
-        echo '<p>Distance between thumbs vertical (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="DistancePicsV" id="DistancePicsV" maxlength="2"  value="'.$DistancePicsV.'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-        /*
-        echo "<tr>";
-        echo "<td style='padding-left:20px;width:340px;'>";
-        echo '<p>Adjust view on parent tag:</p>';
-        echo "</td>";
-        echo "<td style='padding-left:0px;'>";
-        echo '<input type="checkbox" name="AdjustThumbLook" id="AdjustThumbLook" ' . $ThumbLookFields  . ' style="' . $ThumbLookFieldsStyle  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-/*        echo "<tr>";
-        echo "<td>";
-        echo '<p>Border width (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="ThumbViewBorderWidth" maxlength="2" id="ThumbViewBorderWidth" value="'.$ThumbViewBorderWidth.'"><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-        /*echo "<tr>";
-        echo "<td>";
-        echo '<p>border radius (%):<br>';
-        echo '(50% =< images getting completly round<br>';
-        echo 'Effect begins with 6% and higher <br/>';
-        echo 'Rating, Comment and Info on an image<br>';
-        echo 'in a gallery will be centered vertically.)';
-        echo '</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="ThumbViewBorderRadius" id="ThumbViewBorderRadius" maxlength="2" id="cg_thumb_look_border_radius" value="'.$ThumbViewBorderRadius.'" ' . $ThumbLookFields  . ' style="' . $ThumbLookFieldsStyle  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-
-/*        echo "<tr>";
-        echo "<td>";
-        echo '<p>Border color:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" id="ThumbViewBorderColor" name="ThumbViewBorderColor['.$ThumbViewBorderOpacity.']" class="demo"
-			maxlength="7"  data-opacity="'.$ThumbViewBorderOpacity.'" value="'.$ThumbViewBorderColor.'">';
-
-        //echo '<input type="text" name="cg_row_look_border_color" maxlength="7" id="cg_row_look_border_width" value="'.$RowViewBorderColor.'" ' . $RowLookFields  . ' ' . $RowLookFieldsStyle  . '><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-
-        /*echo "<tr>";
-        echo "<td>";
-        echo '<p>Infinite Scroll (Lazy Load):<br/><strong>(If activated other views<br/>and Pagination are deactivated)</strong></p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" id="InfiniteScrollThumb" name="InfiniteScrollThumb" ' . $InfiniteScrollThumb  . ' ' . $ThumbLookFields  . ' style="' . $ThumbLookFieldsStyle  . '"><br/>';
-
-        //echo '<input type="text" name="cg_row_look_border_color" maxlength="7" id="cg_row_look_border_width" value="'.$RowViewBorderColor.'" ' . $RowLookFields  . ' ' . $RowLookFieldsStyle  . '><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
-
-    }
-
-    if($value=="HeightLookOrder"){
-
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==1){$InfiniteScrollHeight="checked";}
-        else{$InfiniteScrollHeight="";}
-
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="order[]" value="h" >';
-        echo "<table>";
-        echo "<tr><td>";
-        echo '<p><b>Gallery Height View:</b></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Height View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" id="HeightLook" name="HeightLook" ' . $HeightLook  . '><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Height of pics in a row (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" maxlength="3" name="HeightLookHeight" id="HeightLookHeight" value="'.$HeightLookHeight.'" maxlength="3"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Horizontal distance between images (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="HeightViewSpaceWidth" id="HeightViewSpaceWidth" maxlength="2" value="'.$HeightViewSpaceWidth.'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Vertical distance between images (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="HeightViewSpaceHeight"  id="HeightViewSpaceHeight" maxlength="2" value="'.$HeightViewSpaceHeight.'" ><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-
-/*        echo "<tr>";
-        echo "<td>";
-        echo '<p>Border width (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="HeightViewBorderWidth" id="HeightViewBorderWidth" maxlength="2" value="'.$HeightViewBorderWidth.'"><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-        /*echo "<tr>";
-        echo "<td>";
-        echo '<p>border radius (%):<br>';
-        echo '(50% =< images getting completly round<br>';
-        echo 'Effect begins with 6% and higher <br/>';
-        echo 'Rating, Comment and Info on an image<br>';
-        echo 'in a gallery will be centered vertically.)';
-        echo '</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="HeightViewBorderRadius" id="HeightViewBorderRadius" maxlength="2" value="'.$HeightViewBorderRadius.'" ' . $HeightLookFields  . ' style="' . $HeightLookFieldsStyle  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-
-/*        echo "<tr>";
-        echo "<td>";
-        echo '<p>Border color:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" id="HeightViewBorderColor" name="HeightViewBorderColor['.$HeightViewBorderOpacity.']" class="demo" maxlength="7"
-			data-opacity="'.$HeightViewBorderOpacity.'" value="'.$HeightViewBorderColor.'">';
-        //echo '<input type="text" id="RowViewBorderColor" name="RowViewBorderColor['.$RowViewBorderOpacity.']"  class="demo" maxlength="7"  data-opacity="'.$RowViewBorderOpacity.'" value="'.$RowViewBorderColor.'" ' . $RowLookFields  . ' style="' . $RowLookFieldsStyle  . 'height:27px;">';
-        //echo '<input type="text" id="cg_thumb_look_border_color" name="ThumbViewBorderColor" class="demo" maxlength="7"  data-opacity="1" value="'.$ThumbViewBorderColor.'" ' . $ThumbLookFields  . ' style="' . $ThumbLookFieldsStyle  . ' height:27px;">';
-
-        //echo '<input type="text" name="cg_row_look_border_color" maxlength="7" id="cg_row_look_border_width" value="'.$RowViewBorderColor.'" ' . $RowLookFields  . ' ' . $RowLookFieldsStyle  . '><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-        /*echo "<tr>";
-        echo "<td>";
-        echo '<p>Infinite Scroll (Lazy Load):<br/><strong>(If activated other views<br/>and Pagination are deactivated)</strong></p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" id="InfiniteScrollHeight" name="InfiniteScrollHeight"  ' . $InfiniteScrollHeight  . ' ' . $HeightLookFields  . ' style="' . $HeightLookFieldsStyle  . '"><br/>';
-
-        //echo '<input type="text" name="cg_row_look_border_color" maxlength="7" id="cg_row_look_border_width" value="'.$RowViewBorderColor.'" ' . $RowLookFields  . ' ' . $RowLookFieldsStyle  . '><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
-
-    }
-
-    if($value=="RowLookOrder"){
-
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==3){$InfiniteScrollRow="checked";}
-        else{$InfiniteScrollRow="";}
-
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="order[]" value="r" >';
-        echo "<table>";
-        echo "<tr><td>";
-        echo '<p><b>Gallery Row View:<br/>(Same amount of images in each row)</b></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Row View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" id="RowLook" name="RowLook" ' . $RowLook  . '><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Number of pics in a row</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="PicsInRow" maxlength="2" id="PicsInRow" value="'.$PicsInRow.'" maxlength="2"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Horizontal distance between images (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="RowViewSpaceWidth" maxlength="2" id="RowViewSpaceWidth" value="'.$RowViewSpaceWidth.'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Vertical distance between images (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="RowViewSpaceHeight" maxlength="2" id="RowViewSpaceHeight" value="'.$RowViewSpaceHeight.'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-
-/*        echo "<tr>";
-        echo "<td>";
-        echo '<p>Border width (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="RowViewBorderWidth" maxlength="2" id="RowViewBorderWidth" value="'.$RowViewBorderWidth.'"><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-        /*echo "<tr>";
-        echo "<td>";
-        echo '<p>border radius (%):<br>';
-        echo '(50% =< images getting completly round<br>';
-        echo 'Effect begins with 6% and higher <br/>';
-        echo 'Rating, Comment and Info on an image<br>';
-        echo 'in a gallery will be centered vertically.)';
-        echo '</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="RowViewBorderRadius" maxlength="2" id="RowViewBorderRadius" value="'.$RowViewBorderRadius.'" ' . $RowLookFields  . ' style="' . $RowLookFieldsStyle  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-
-/*        echo "<tr>";
-        echo "<td>";
-        echo '<p>Border color:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" id="RowViewBorderColor" name="RowViewBorderColor['.$RowViewBorderOpacity.']"  class="demo" maxlength="7"
-			data-opacity="'.$RowViewBorderOpacity.'" value="'.$RowViewBorderColor.'">';
-        //echo '<input type="text" name="cg_row_look_border_color" maxlength="7" id="cg_row_look_border_width" value="'.$RowViewBorderColor.'" ' . $RowLookFields  . ' ' . $RowLookFieldsStyle  . '><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-
-        /*echo "<tr>";
-        echo "<td>";
-        echo '<p>Infinite Scroll (Lazy Load):<br/><strong>(If activated other views<br/>and Pagination are deactivated)</strong></p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" id="InfiniteScrollRow" name="InfiniteScrollRow" ' . $InfiniteScrollRow  . ' ' . $RowLookFields  . ' style="' . $RowLookFieldsStyle  . '"><br/>';
-
-        //echo '<input type="text" name="cg_row_look_border_color" maxlength="7" id="cg_row_look_border_width" value="'.$RowViewBorderColor.'" ' . $RowLookFields  . ' ' . $RowLookFieldsStyle  . '><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-
-
-        /*echo "<tr>";
-        echo "<td>";
-        echo '<p>Scale pics to full size of last row:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" name="LastRow" id="LastRow" ' . $LastRow  . ' ' . $RowLookFields  . ' ' . $RowLookFieldsStyle  . '><br/>';
-        echo "</td>";
-        echo "</tr>";*/
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
-
-    }
-
-}
-
-echo "</div>";
-echo "</div>";
 
 echo <<<HEREDOC
 
-           
-            <div id="view2" class="cg_view cgSinglePicOptions">
+                       <h4 id="view2" class="cg_view_header">Image view options</h4>
+                       
+                       
+                       <div class="cg_short_code_single_pic_configuration_buttons">
+    <div class="cg_short_code_single_pic_configuration cg_short_code_single_pic_configuration_cg_gallery cg_active">cg_gallery</div>
+    <div class="cg_short_code_single_pic_configuration cg_short_code_single_pic_configuration_cg_gallery_user" >cg_gallery_user</div>
+    <div class="cg_short_code_single_pic_configuration cg_short_code_single_pic_configuration_cg_gallery_no_voting">cg_gallery_no_voting</div>
+    <div class="cg_short_code_single_pic_configuration cg_short_code_single_pic_configuration_cg_gallery_winner">cg_gallery_winner</div>
+</div>
+                    
+                    
+<div style="
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 20px;
+"><b>Note:</b> "Image view options" can be configured for every gallery shortcode</div>               
+
 HEREDOC;
 
-echo "<table>";
+include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-single-pic/shortcode-single-pic-cg-gallery.php');
+include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-single-pic/shortcode-single-pic-cg-gallery-user.php');
+include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-single-pic/shortcode-single-pic-cg-gallery-no-voting.php');
+include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-single-pic/shortcode-single-pic-cg-gallery-winner.php');
 
 
-echo "<tr><td colspan='2'>";
-echo '<p><b><u>Gallery slide out or slider view</u></b></p>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td>";
-echo 'View images as gallery slide out:<br>';
-echo 'View images as full window slider:';
-echo "</td>";
-
-echo "<td>";
-echo '<input type="radio" name="AllowGalleryScript" ' . $AllowGalleryScript . ' id="AllowGalleryScript"> <br/>';
-echo '<input type="radio" name="SliderFullWindow" ' . $SliderFullWindow . ' id="SliderFullWindow"><br/>';
-echo "</td>";
-echo "</tr>";
-
-
-echo "<tr>";
-
-if(function_exists('exif_read_data')){
-
-
-    echo "<td class='cg-padding-left-20'>";
-    echo '<p>Show EXIF data:</p>';
-    echo "</td>";
-
-    echo "<td>";
-    echo '<input type="checkbox" name="ShowExif" ' . $ShowExif . ' id="ShowExif"><br/>';
-    echo "</td>";
-
-}else{
-
-    echo "<td colspan='2'>";
-    echo "<p><b>Show EXIF data can not be activated. <br>Please contact your provider<br>to enable exif_read_data function.</b></p>";
-    echo "</td>";
-
-}
-
-
-
-
-
-
-echo "</tr>";
-
-echo "<tr>";
-echo "<td class='cg-padding-left-20'>";
-echo 'Slide effect horizontal:<br/>';
-echo 'Slide effect vertical:<br/>';
-
-echo "</td>";
-
-echo "<td>";
-echo '<input type="radio" name="SlideTransition" '.$SlideHorizontal.'  id="SlideHorizontal" value="translateX" /><br/>';
-echo '<input type="radio" name="SlideTransition" '.$SlideVertical.' id="SlideVertical" value="slideDown" /><br/>';
-
-echo "</td>";
-echo "</tr>";
-
-
-echo "<tr>";
-echo "<td class='cg-padding-left-20'>";
-echo '<p>Start gallery full window view as slide out<br>by clicking an image<br><strong>(Will not start automatically full window<br>
-when clicking image in slider view.)</strong></p>';
-echo "</td>";
-
-echo "<td>";
-//echo "source:".$OriginalSourceLinkInSlider;
-echo '<input type="checkbox" name="FullSizeSlideOutStart" ' . $FullSizeSlideOutStart . ' id="FullSizeSlideOutStart"><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td class='cg-padding-left-20'>";
-echo '<p>Enable link to original image source:</p>';
-echo "</td>";
-
-echo "<td>";
-//echo "source:".$OriginalSourceLinkInSlider;
-echo '<input type="checkbox" name="OriginalSourceLinkInSlider" ' . $OriginalSourceLinkInSlider . ' id="OriginalSourceLinkInSlider"><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td class='cg-padding-left-20'>";
-echo '<p>Show Nickname who uploaded image:<br>(If a registered user uploaded an image)</p>';
-echo "</td>";
-
-echo "<td>";
-//echo "source:".$OriginalSourceLinkInSlider;
-echo '<input type="checkbox" class="'.$cgProFalse.'" name="ShowNickname" ' . $ShowNickname . ' id="ShowNickname"> '.$cgProFalseText.'<br/>';
-echo "</td>";
-echo "</tr>";
-
-
-/*
-echo "<tr>";
-echo "<td style='padding-left:20px;width:240px;'>";
-echo '<p>Enable gallery full size screen link:</p>';
-echo "</td>";
-echo "<td >";
-echo '<input type="checkbox" name="FullSize" ' . $FullSize . ' id="FullSize"><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td style='padding-left:20px;width:240px;'>";
-echo '<p>Arrange information:</p>';
-echo "</td>";
-
-echo "<td >";
-if ($checkDataFormOutput){
-    //echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$galeryNR&define_output=true'><input type='submit' value='Single pic info' style='float:right;text-align:center;width:180px;'/></form>";
-    echo "<a href = '?page=contest-gallery/index.php&option_id=$galeryNR&define_output=true' >Define single pic info</a>";
-}
-else{echo 'Information fields in<br/>"Edit upload form"<br/>required';}
-echo "</td>";
-echo "</tr>";*/
-
-/*
-
-echo "<tr>";
-echo "<td>";
-echo '<p>User information appears always in slider:<br/>(If deactivated then by holding left mouse)</p>';
-echo "</td>";
-
-echo "<td>";
-echo '<input type="checkbox" name="ShowAlwaysInfoSlider" ' . $ShowAlwaysInfoSlider . ' id="ShowAlwaysInfoSlider"><br/>';
-echo "</td>";
-echo "</tr>";*/
-
-
-echo "<tr><td colspan='2'>";
-echo '<p><b><u>Original source link only</u></b></p>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-
-echo "<td>";
-echo '<p>Forward directly to original source<br> after clicking an image:<br><b>(Only for gallery views.<br>Slider view will work as usual.)</b></p>';
-echo "</td>";
-
-echo "<td>";
-echo '<input type="radio" name="FullSizeImageOutGallery" ' . $FullSizeImageOutGallery . ' id="FullSizeImageOutGallery"><br/>';
-echo "</td>";
-echo "</tr>";
-
-/*
-		echo "<tr>";
-
-		echo "<td>";
-		echo '<p>Forward directly to full size image in a new tab</p>';
-		echo "</td>";
-
-		echo "<td>";
-		echo '<input type="checkbox" name="FullSizeImageOutGalleryNewTab" ' . $FullSizeImageOutGalleryNewTab . ' id="FullSizeImageOutGalleryNewTab"><br/>';
-		echo "</td>";
-		echo "</tr>";
-*/
-
-if($ScaleOnly=='checked'){
-    $displayNone = 'display:none;';
-}
-else{
-    $displayNone = '';
-}
-
-if($ScaleAndCut=='checked'){
-    $ScaleOnly = 'checked';
-}
-
-
-echo "<tr style='$displayNone'>";
-
-
-
-echo "<td>";
-echo '<p>Scale only:  </p>';
-echo "</td>";
-
-echo "<td>";
-echo '<input type="checkbox" name="ScaleWidthGalery" ' . $ScaleOnly . ' id="ScaleWidthGalery"><br/>';
-echo "</td>";
-
-
-
-echo "</tr>";
-
-echo "<tr style='display:none;'>";
-
-echo "<td>";
-echo '<p>Scale and cut:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="ScaleSizesGalery" ' . $ScaleAndCut . ' id="ScaleSizesGalery"><br/>';
-echo "</td>";
-
-echo "</tr>";
-
-/*echo "<tr>";
-echo "<td style='padding-left:20px;width:240px;'>";
-echo '<p>Max pic width in px:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="text" name="WidthGallery" value="'.$WidthGallery.'" id="ScaleSizesGalery1" maxlength="4"><br/>';
-echo "</td>";
-echo "</tr>";*/
-echo "<tr style='display:none;'>";
-echo "<td>";
-echo '<p>Pic height:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="text" name="HeightGallery" value="'.$HeightGallery.'" id="ScaleSizesGalery2" maxlength="4" ><br/>';
-echo "</td>";
-echo "</tr>";
-
-
-/*echo "<tr>";
-
-echo "<td style='padding-left:20px;width:240px;'>";
-echo '<p>Arrange single pic information:</p>';
-echo "</td>";
-
-echo "<td >";
-if ($checkDataFormOutput){
-    //echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$galeryNR&define_output=true'><input type='submit' value='Single pic info' style='float:right;text-align:center;width:180px;'/></form>";
-    echo "<a href = '?page=contest-gallery/index.php&option_id=$galeryNR&define_output=true' >Define single pic info</a>";
-}
-else{echo 'Information fields in<br/>"Edit upload form"<br/>required';}
-echo "</td>";
-echo "</tr>";*/
-
-echo "<tr><td colspan='2'>";
-echo '<p><br/><b><u>Only gallery view</u></b><br/>';
-echo '</p>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-
-echo "<td>";
-echo '<p>Make images unclickable: <br><strong>(Images can not be clicked.<br>Configuration of rating out of gallery is possible.<br>Only for gallery views.<br>Slider view will work as usual.)</strong></p>';
-echo "</td>";
-
-echo "<td>";
-echo '<input type="radio" name="OnlyGalleryView" ' . $OnlyGalleryView . ' id="OnlyGalleryView"><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "</table>";
 echo <<<HEREDOC
-            </div>
-            <div id="view3" class="cg_view cgGalleryOptions">
+            <h4 id="view3" class="cg_view_header">Gallery options</h4>
+            <div class="cg_view cgGalleryOptions cgViewHelper3">
 HEREDOC;
 
 
@@ -1437,6 +674,37 @@ echo "<tr>";
 echo "<td class='cg-small-textarea-container' colspan='2'>";
 echo '<p><strong><u>Gallery name:</u></strong></p>';
 echo '<input type="text" class="cg-long-input" id="GalleryName" name="GalleryName" maxlength="100" value="'.$GalleryName1.'">';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr><td colspan='2'>";
+echo '<p><b><u>Photo contest start options</u></b></p>';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Activate photo contest start time:<br/>(To rate images will be not possible.<br/>Does not work for Facebook like button.<br/>If not activated then photo contest ist started.)</p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="checkbox" class="'.$cgProFalse.'" name="ContestStart" id="ContestStart"  ' . @$ContestStart  . '> '.$cgProFalseText.'<br/>';
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Select start day and time of photo contest (server time):<br/>(<strong>You select server time here. <br> Your current server time is: '.date('Y-m-d H:i').'<br>To refresh current server time reload this window.</strong>)</p>';
+echo "</td>";
+echo "<td id='cg_datepicker_table'>";
+echo '<input type="text" autocomplete="off" class="'.$cgProFalse.'" id="cg_datepicker_start"  name="ContestStartTime" value="'.$ContestStartTime.'" >';
+echo '<input type="hidden" id="cg_datepicker_start_value_to_set" value="'.$ContestStartTime.'" >';
+
+echo '<input type="number" id="cg_date_hours_contest_start" class="cg_date_hours '.$cgProFalse.'" name="ContestStartTimeHours" placeholder="00" 
+       min="-1" max="25" value="'.$ContestStartTimeHours.'" > : ';
+echo '<input type="number" id="cg_date_mins_contest_start" class="cg_date_mins '.$cgProFalse.'" name="ContestStartTimeMins" placeholder="00" 
+       min="-1" max="60" value="'.$ContestStartTimeMins.'" > '.$cgProFalseText.'';
 echo "</td>";
 echo "</tr>";
 
@@ -1469,7 +737,8 @@ echo "<td>";
 echo '<p>Select last day and time of photo contest (server time):<br/>(<strong>You select server time here. <br> Your current server time is: '.date('Y-m-d H:i').'<br>To refresh current server time reload this window.</strong>)</p>';
 echo "</td>";
 echo "<td id='cg_datepicker_table'>";
-echo '<input type="text" autocomplete="off" class="'.$cgProFalse.'" id="cg_datepicker" id="ContestEndTime" name="ContestEndTime" value="'.$ContestEndTime.'" >';
+echo '<input type="text" autocomplete="off" class="'.$cgProFalse.'" id="cg_datepicker" name="ContestEndTime" value="'.$ContestEndTime.'" >';
+echo '<input type="hidden" id="cg_datepicker_value_to_set" value="'.$ContestEndTime.'" >';
 echo '<input type="number" id="cg_date_hours_contest_end" class="cg_date_hours '.$cgProFalse.'" name="ContestEndTimeHours" placeholder="00" 
        min="-1" max="25" value="'.$ContestEndTimeHours.'" > : ';
 echo '<input type="number" id="cg_date_mins_contest_end" class="cg_date_mins '.$cgProFalse.'" name="ContestEndTimeMins" placeholder="00" 
@@ -1498,15 +767,15 @@ echo "<td>";
 echo '<p>Info position on gallery image:<br>(Enabled if you select "Show info in gallery"<br>in "Edit upload form" options first.)</p>';
 echo "</td>";
 echo "<td>";
-echo '<input type="radio" name="TitlePositionGallery" class="TitlePositionGallery" id="TitlePositionGallery" ' . $selectedTitlePositionGalleryLeft . ' value="1"  ' . $enabledTitlePositionGalleryLeft . '>< left &nbsp;&nbsp;&nbsp;';
-echo '<input type="radio" name="TitlePositionGallery" class="TitlePositionGallery" id="TitlePositionGallery" ' . $selectedTitlePositionGalleryCenter . ' value="2" ' . $enabledTitlePositionGalleryLeft . '> < center &nbsp;&nbsp;&nbsp;';
-echo '<input type="radio" name="TitlePositionGallery" class="TitlePositionGallery" id="TitlePositionGallery" ' . $selectedTitlePositionGalleryRight . ' value="3" ' . $enabledTitlePositionGalleryLeft . '> < right ';
+echo '<input type="radio" name="TitlePositionGallery" class="TitlePositionGallery" ' . $selectedTitlePositionGalleryLeft . ' value="1"  ' . $enabledTitlePositionGalleryLeft . '>< left &nbsp;&nbsp;&nbsp;';
+echo '<input type="radio" name="TitlePositionGallery" class="TitlePositionGallery" ' . $selectedTitlePositionGalleryCenter . ' value="2" ' . $enabledTitlePositionGalleryLeft . '> < center &nbsp;&nbsp;&nbsp;';
+echo '<input type="radio" name="TitlePositionGallery" class="TitlePositionGallery" ' . $selectedTitlePositionGalleryRight . ' value="3" ' . $enabledTitlePositionGalleryLeft . '> < right ';
 echo "</td>";
 echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p><strong>NEW!</strong> Allow only registered users to see the gallery:<br/>';
+echo '<p>Allow only registered users to see the gallery:<br/>';
 echo '(User have to be registered and<br> logged in to be able to see the gallery.)</p>';
 
 echo "</td>";
@@ -1519,7 +788,9 @@ echo "<tr>";
 echo "<td class='cg-small-textarea-container $cgProFalseContainer' colspan='2'>";
 
 echo '<p>Show text instead of gallery: '.$cgProFalseText.'</p>';
-wp_editor( $RegUserGalleryOnlyText, 'RegUserGalleryOnlyText',  $settingsHTMLarea);
+//wp_editor( $RegUserGalleryOnlyText, 'RegUserGalleryOnlyText',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='RegUserGalleryOnlyText'  name='RegUserGalleryOnlyText'>$RegUserGalleryOnlyText</textarea>";
+
 echo "</td>";
 echo "</tr>";
 
@@ -1589,82 +860,17 @@ echo "</table>";
 
 echo <<<HEREDOC
  </div>
-<div id="view31" class="cg_view cgVotingOptions">
+             <h4 id="view4" class="cg_view_header">Voting options</h4>
+
+<div class="cg_view cgVotingOptions cgViewHelper4">
 HEREDOC;
 
 echo "<table>";
 
-/*
-echo "<tr>";
-echo "<td>";
-echo '<p>Random sort:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="RandomSort" id="RandomSort" ' . $RandomSort . '><br/>';
-echo "</td>";
-echo "</tr>";*/
-
-/*echo "<tr>";
-echo "<td>";
-echo '<p><b><u>Image forwarding options</u><br>(available if url field is configured in<br>"Edit upload form")</b></p>';
-echo "</td>";
-echo "<td>";
-echo '';
-echo "</td>";
-echo "</tr>";*/
-
-/*echo "<tr>";
-echo "<td>";
-echo '<p>Forward to url (available if url field is configured in "Edit upload form"):</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="ForwardToURL" id="ForwardToURL" ' . @$ForwardToURL . '><br/>';
-echo "</td>";
-echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p>Forward from slider:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="ForwardFromSlider" id="ForwardFromSlider" ' . @$ForwardFromSlider . '><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "<td>";
-echo '<p>Forward from single pic view:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="ForwardFromSinglePic" id="ForwardFromSinglePic" ' . @$ForwardFromSinglePic . '><br/>';
-echo "</td>";
-echo "</tr>";*/
-
-/*echo "<input type='hidden' id='Use_as_URL' name='Use_as_URL' value='".@$Use_as_URL."'>";
-
-echo "<tr>";
-echo "<td>";
-echo '<p>Forward directly out of gallery:<br/><b>(This option is priorized to any<br>"Single pic options")</b><br></p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="ForwardFromGallery" id="ForwardFromGallery" ' . @$ForwardFromGallery . '><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-
-
-echo "<tr>";
-echo "<td>";
-echo '<p>Forward in a new window:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="ForwardType" id="ForwardType" ' . @$ForwardType . '><br/>';
-echo "</td>";
-echo "</tr>";*/
-
-echo "<tr>";
-echo "<td>";
-echo '<p>Allow change rating by administrator (you):<br>After activating and saving this option <br> just go "Back to gallery" and you will <br> be able to change rating of each image.</p>';
+echo '<p>Allow manipulate rating by administrator (you):<br>After activating and saving this option <br> just go "Back to gallery" and you will <br> be able to change rating of each image.</p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="checkbox" name="Manipulate" id="Manipulate" ' . @$Manipulate  . '><br/>';
@@ -1673,44 +879,96 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p><b><u>User recognising methods</u></b></p>';
+echo '<p><b><u>User recognition methods</u></b></p>';
 echo "</td>";
 echo "<td>";
 echo '';
 echo "</td>";
 echo "</tr>";
 
+$userIP = cg_get_user_ip();
+
+$userIPunknown = '';
+
+if($userIP=='unknown'){
+    $userIPunknown = "<br><span style='color:red;'>Users IP can not be tracked<br>because of your server system.<br>Your server provider track the IP in very unusual way.<br>
+This recognition method would not work for you.<br>Please contact support@contest-gallery.com<br> and tell the name of your server provider<br>so it can be researched.</span>";
+}
+
 echo "<tr>";
 echo "<td class='cg_vertical-align-top'>";
-echo '<p class="cg_margin-bottom-40 cg_margin-top-0">Check IP voting:<br><strong>(IP will be tracked always)</strong></p>';
+echo '<p class="cg_margin-bottom-5 cg_margin-top-0">Check by IP:<br><strong>(IP will be tracked always)
+'.$userIPunknown.'</strong></p>';
 echo "</td>";
 echo "<td class='cg_vertical-align-top'>";
-echo '<input type="radio" name="CheckMethod" class="CheckMethod" id="CheckIp" value="ip" ' . @$CheckIp  . '> <br/>';
+//if(!$cgProVersion){
+  //  $CheckIp = '';
+//}
+echo '<input type="radio" name="CheckMethod" class="'.$cgProFalse.' CheckMethod" id="CheckIp" value="ip" ' . @$CheckIp  . '> '.$cgProFalseText.'<br/>';
 echo "</td>";
 echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p class="cg_margin-bottom-5">Check Cookie voting:<br><strong>(Cookie will be only set and tracked if this option is activated)</strong></p>';
+echo '<p class="cg_margin-bottom-5">Check by Cookie:<br><strong>(Cookie will be only set and tracked if this option is activated)</strong></p>';
 echo "</td>";
 echo "<td>";
-echo '<input type="radio" name="CheckMethod" class="CheckMethod" id="CheckCookie" value="cookie" ' . @$CheckCookie  . '> <br/>';
+echo '<input type="radio" name="CheckMethod" class="'.$cgProFalse.' CheckMethod" id="CheckCookie" value="cookie" ' . @$CheckCookie  . '> '.$cgProFalseText.'<br/>';
 echo "</td>";
 echo "</tr>";
 
 echo "<tr>";
 echo "<td class='cg-small-textarea-container' colspan='2'>";
 echo '<p class="cg_margin-top-0">Check Cookie alert message if user browser does not allow cookies:</p>';
-echo '<input type="text" class="cg-long-input" placeholder="Please allow cookies to vote" id="CheckCookieAlertMessage" name="CheckCookieAlertMessage" maxlength="1000" value="'.$CheckCookieAlertMessage.'">';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" placeholder="Please allow cookies to vote" id="CheckCookieAlertMessage" name="CheckCookieAlertMessage" maxlength="1000" value="'.$CheckCookieAlertMessage.'"> '.$cgProFalseText.'';
+echo "</td>";
+
+echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Check if is registered user:<br/>(User have to be registered<br> and logged in to be able to vote <br>User WordPress ID based voting  – uncheatable<br><strong>User WordPress ID will be always tracked if user is logged in</strong>)</p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="radio" name="CheckMethod" class="'.$cgProFalse.' CheckMethod" id="CheckMethod" value="login" ' . @$CheckLogin  . '> '.$cgProFalseText.'<br/>';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
+echo "<td>";
+echo '<p><b><u>Limit votes</u></b></p>';
+echo "</td>";
+echo "<td>";
+echo '';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
+echo "<td>";
+echo '<p class="cg_margin-top-0">Votes per user:<br><b>(0 or empty = no limit)</b></p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="text" class="'.$cgProFalse.'" name="VotesPerUser" id="VotesPerUser" maxlength="3" value="'.$VotesPerUser.'"> '.$cgProFalseText;
 echo "</td>";
 echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p>Check if is registered user:<br/>(User have to be registered<br> and logged in to be able to vote <br>User WordPress ID based voting  – uncheatable<br><strong>User WordPress ID will be tracked always if user is logged in</strong>)</p>';
+echo '<p>One vote per picture:<br><b>(Every picture can be voted<br>only one time by a user)</b></p>';
 echo "</td>";
 echo "<td>";
-echo '<input type="radio" name="CheckMethod" class="'.$cgProFalse.' CheckMethod" id="CheckMethod" value="login" ' . @$CheckLogin  . '> '.$cgProFalseText.'<br/>';
+echo '<input type="checkbox" class="'.$cgProFalse.'" name="IpBlock"  id="IpBlock" ' . $selectedCheckIp . '> '.$cgProFalseText;
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Voting of self-added picture is not allowed:<br><b>User can not vote own uploaded image<br>Works only for voting recognition methods:<br>- Check by IP (images added since version 10.9.3.7)<br> - Check by registration</b></p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="checkbox" class="'.$cgProFalse.'" name="VoteNotOwnImage"  id="VoteNotOwnImage" '.$VoteNotOwnImage.'> '.$cgProFalseText;
 echo "</td>";
 echo "</tr>";
 
@@ -1727,17 +985,28 @@ echo "<tr>";
 echo "<td class='cg-vertical-align-top'>";
 echo 'Allow vote via 1 star rating:';
 echo "</td>";
-echo "<td>";
+echo "<td class='cg-info-container-reset-votes'>";
 echo '<input type="checkbox" name="AllowRating2" id="AllowRating2" ' . $selectedCheckRating2 . '> &nbsp;&nbsp;&nbsp; 
-<a class="cg-rating-reset" href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_votes2=true" id="cg_reset_votes2"
- title="Images 1 star votes counter will be deleted (starts with 0 again).&#13;All tracked users 1 star voting data for every image will be also deleted.&#13;By Administrator added votes will be not deleted." >
+<a class="cg-rating-reset" href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_votes2=true" id="cg_reset_votes2" >
 <button type="button">Reset votes completely</button></a>&nbsp;&nbsp;&nbsp; <a class="cg-rating-reset"
- title="Images 1 star votes counter will be not deleted.&#13;All tracked users 1 star voting data for every image will be deleted.&#13;Users can start vote again if their used all their votes.&#13;By Administrator added votes will be not deleted." href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_users_votes2=true" id="cg_reset_users_votes2">
+ href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_users_votes2=true" id="cg_reset_users_votes2">
 <button type="button">Reset users votes only</button></a><br/>';
 echo '<a class="cg-rating-reset cg-rating-reset-administrator-votes"
- title="Images 1 star votes counter will be not deleted.&#13;All tracked users 1 star voting data for every image will be not deleted.&#13;By Administrator added votes will be deleted."
-  href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_admin_votes2=true" id="reset_admin_votes2">
+ href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_admin_votes2=true" id="cg_reset_admin_votes2">
 <button type="button">Reset administrator votes only</button></a><br/><br/>';
+
+echo "<span class='cg-info-container' id='cg_reset_votes2_explanation' style='display: none;'>
+- Images with 1 star votes counter will be deleted (starts with 0 again)<br>- All tracked users 1 star voting data for every image will be also deleted<br>- By Administrator manually added votes will be not deleted
+</span>";
+
+echo "<span class='cg-info-container' id='cg_reset_users_votes2_explanation' style='display: none;'>
+- Images with 1 star votes counter will be not deleted<br>- All tracked users 1 star voting data for every image will be deleted<br>- Users can start vote again if their used all their votes<br>- By Administrator manually added votes will be not deleted
+</span>";
+
+echo "<span class='cg-info-container' id='cg_reset_admin_votes2_explanation' style='display: none;'>
+- Images with 1 star votes counter will be not deleted<br>- All tracked users 1 star voting data for every image will be not deleted<br>- By administrator through manipulation added votes will be deleted
+</span>";
+
 echo "</td>";
 echo "</tr>";
 
@@ -1745,23 +1014,35 @@ echo "<tr>";
 echo "<td class='cg-vertical-align-top'>";
 echo 'Allow vote via 5 star rating:';
 echo "</td>";
-echo "<td>";
+echo "<td class='cg-info-container-reset-votes'>";
 echo '<input type="checkbox" name="AllowRating" id="AllowRating" ' . $selectedCheckRating . '> &nbsp;&nbsp;&nbsp; <a class="cg-rating-reset"
- title="Images 5 stars votes counter will be deleted (starts with 0 again).&#13;All tracked users 5 stars voting data for every image will be also deleted.&#13;By Administrator added votes will be not deleted."
  href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_votes=true" id="cg_reset_votes">
 <button type="button">Reset votes completely</button></a>&nbsp;&nbsp;&nbsp; <a class="cg-rating-reset" 
-title="Images 5 stars votes counter will be not deleted.&#13;All tracked users 5 stars voting data for every image will be deleted.&#13;Users can start vote again if their used all their votes.&#13;By Administrator added votes will be not deleted."
 href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_users_votes=true" id="cg_reset_users_votes"><button type="button">Reset users votes only</button></a> <br/>';
 echo '<a class="cg-rating-reset cg-rating-reset-administrator-votes"
- title="Images 5 stars votes counter will be not deleted.&#13;All tracked users 5 stars voting data for every image will be not deleted.&#13;By Administrator added votes will be deleted."
-  href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_admin_votes=true" id="reset_admin_votes">
+  href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_admin_votes=true" id="cg_reset_admin_votes">
 <button type="button">Reset administrator votes only</button></a><br/><br/>';
+
+
+echo "<span class='cg-info-container' id='cg_reset_votes_explanation' style='display: none;'>
+- Images with 5 stars votes counter will be deleted (starts with 0 again)<br>- All tracked users 5 stars voting data for every image will be also deleted<br>- By Administrator manually added votes will be not deleted
+</span>";
+
+echo "<span class='cg-info-container' id='cg_reset_users_votes_explanation' style='display: none;'>
+- Images with 5 stars votes counter will be not deleted<br>- All tracked users 5 stars voting data for every image will be deleted<br>- Users can start vote again if their used all their votes<br>- By Administrator manually added votes will be not deleted
+</span>";
+
+echo "<span class='cg-info-container' id='cg_reset_admin_votes_explanation' style='display: none;'>
+- Images with 5 stars votes counter will be not deleted<br>- All tracked users 5 stars voting data for every image will be not deleted<br>- By administrator through manipulation added votes will be deleted
+</span>";
+
+
 echo "</td>";
 echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p>Allow vote out of gallery:</p>';
+echo '<p>Allow vote out of gallery:<br><strong>(It is not necessary to open image for voting,<br>just vote out of gallery.)</strong></p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="checkbox" name="RatingOutGallery" id="RatingOutGallery" ' . $selectedRatingOutGallery . '><br/>';
@@ -1773,30 +1054,33 @@ echo "<td>";
 echo '<p>Rating star position on gallery image:</p>';
 echo "</td>";
 echo "<td>";
-echo '<input type="radio" name="RatingPositionGallery" class="RatingPositionGallery" id="RatingPositionGallery" ' . $selectedRatingPositionGalleryLeft . ' value="1"> < left &nbsp;&nbsp;&nbsp;';
-echo '<input type="radio" name="RatingPositionGallery" class="RatingPositionGallery" id="RatingPositionGallery" ' . $selectedRatingPositionGalleryCenter . ' value="2"> < center &nbsp;&nbsp;&nbsp;';
-echo '<input type="radio" name="RatingPositionGallery" class="RatingPositionGallery" id="RatingPositionGallery" ' . $selectedRatingPositionGalleryRight . ' value="3"> < right ';
+echo '<input type="radio" name="RatingPositionGallery" class="RatingPositionGallery" ' . $selectedRatingPositionGalleryLeft . ' value="1"> < left &nbsp;&nbsp;&nbsp;';
+echo '<input type="radio" name="RatingPositionGallery" class="RatingPositionGallery" ' . $selectedRatingPositionGalleryCenter . ' value="2"> < center &nbsp;&nbsp;&nbsp;';
+echo '<input type="radio" name="RatingPositionGallery" class="RatingPositionGallery" ' . $selectedRatingPositionGalleryRight . ' value="3"> < right ';
+echo "</td>";
+echo "</tr>";
+
+
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Show only user votes:<br/>(User see only his votes not the whole rating)</p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="checkbox" class="'.$cgProFalse.'" name="ShowOnlyUsersVotes" id="ShowOnlyUsersVotes"' . @$ShowOnlyUsersVotes  . '> '.$cgProFalseText;
 echo "</td>";
 echo "</tr>";
 
 
 echo "<tr>";
 echo "<td>";
-echo '<p>Hide voting until user voted:</p>';
+echo '<p>Hide rating of a picture<br>until user voted for this picture:</p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="checkbox" class="'.$cgProFalse.'" name="HideUntilVote" id="HideUntilVote"' . @$HideUntilVote  . '> '.$cgProFalseText.'<br/>';
 echo "</td>";
 echo "</tr>";
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Votes per user:<br><strong>(empty = no limit)</strong></p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="text" class="'.$cgProFalse.'" name="VotesPerUser" id="VotesPerUser" maxlength="3" value="'.$VotesPerUser.'"> '.$cgProFalseText;
-echo "</td>";
-echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
@@ -1806,7 +1090,6 @@ echo "<td>";
 echo '<input type="checkbox" class="'.$cgProFalse.'" name="VotesInTime" id="VotesInTime"' . @$VotesInTime  . '> '.$cgProFalseText.'<br/>';
 echo "</td>";
 echo "</tr>";
-
 
 echo "<tr>";
 echo "<td>";
@@ -1850,26 +1133,6 @@ echo '<input type="checkbox" class="'.$cgProFalse.'" name="MinusVote" id="MinusV
 echo "</td>";
 echo "</tr>";
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Show only user votes:<br/>(User see only his votes not the whole rating)</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" class="'.$cgProFalse.'" name="ShowOnlyUsersVotes" id="ShowOnlyUsersVotes"' . @$ShowOnlyUsersVotes  . '> '.$cgProFalseText;
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td>";
-echo '<p>One vote per picture:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" class="'.$cgProFalse.'" name="IpBlock"  id="IpBlock" ' . $selectedCheckIp . '> '.$cgProFalseText;
-echo "</td>";
-echo "</tr>";
-
-
-
 //Facebook Like button options
 
 echo "<tr>";
@@ -1883,7 +1146,7 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p>Vote via Facebook like buttton:</p>';
+echo '<p>Vote via Facebook like buttton<br><b>(New fields will be added to images<br> backend area and also new field types<br> will be added to upload form<br> if activated.<br>Upload form field types are connected<br>to images backend area fields.)</b>:</p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="checkbox" name="FbLike" id="FbLike" ' . @$selectedCheckFbLike . '><br/>';
@@ -1900,18 +1163,28 @@ echo "</td>";
 echo "</tr>";
 
 echo "<tr>";
+echo "<td>";
+echo '<p>Hide Facebook share button:</p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="checkbox" class="'.$cgProFalse.'" name="FbLikeNoShare"  id="FbLikeNoShare" ' . $FbLikeNoShare . '> '.$cgProFalseText;
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
 echo "<td colspan='2' class='cg-small-textarea-container'>";
-echo '<p>Gallery shortcode URL</p>';
+echo '<p>Gallery shortcode URL for Facebook share button</p>';
 $FbLikeGoToGalleryLinkPlaceholder = site_url().'/';
 echo "<input type='text' class='$cgProFalse cg-long-input' name='FbLikeGoToGalleryLink' id='FbLikeGoToGalleryLink' maxlength='1000' placeholder='$FbLikeGoToGalleryLinkPlaceholder' value='$FbLikeGoToGalleryLink'> $cgProFalseText";
-echo "<br>(Link of Facebook images page)";
+echo "<br>(It will be forwarded to this page when Facebook share button is used.)";
 echo "<br>";
 echo "<br>";
 echo "</td>";
 echo "</tr>";
 
-//Facebook Like button options --- ENDE
 
+//Facebook Like button options --- ENDE
 
 
 /*
@@ -1924,68 +1197,207 @@ echo '<input type="checkbox" name="FbLike" ' . $selectedCheckFb  . '><br/>';
 echo "</td>";
 echo "</tr>"; */
 
-
-
-
-
 echo "</table>";
 
 echo <<<HEREDOC
  </div>
-			   <div id="view4" class="cg_view cgUploadOptions">
+             <h4 id="view5" class="cg_view_header">Upload options</h4>
+
+			   <div class="cg_view cgUploadOptions cgViewHelper5">
 HEREDOC;
+
 echo "<table>";
+
 /*echo "<tr><td>";
 //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
 echo '<p><b><u>Upload options</u></b></p>';
 
 echo "</td>";
 echo "</tr>";*/
-
 echo "<tr>";
 echo "<td>";
 echo '<p>Automatically activate users images after<br> frontend upload:</p>';
 echo "</td>";
 echo "<td>";
-echo '<input type="checkbox" class="'.$cgProFalse.'" name="ActivateUpload" ' . @$ActivateUpload  . '> '.$cgProFalseText.' <br/>';
+echo '<input type="checkbox" name="ActivateUpload" ' . $ActivateUpload  . '><br/>';
 echo "</td>";
 echo "</tr>";
 echo "</table>";
 echo "<hr>";
 echo "<table>";
+echo "<tr>";
+echo "<td colspan='2'>";
+echo '<p id="cgInGalleryUploadFormConfiguration"><strong><u>In gallery upload form text configuration</u></strong></p>';
+echo "</td>";
+echo "</tr>";
+echo "<tr>";
+echo "<tr>";
+echo "<td>";
+echo '<p style="margin-top:0;">In gallery upload form button:</p>';
+echo "</td>";
+echo "<td>";
+echo '<a class="cg_no_outline_and_shadow_on_focus" href="#cgInGalleryUploadFormButton"  style="margin-top:0;"><p style="margin-top:0;">Can be activated here...</p></a>';
+echo "</td>";
+echo "</tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>Confirmation text after upload:</p>';
+//wp_editor( $GalleryUploadConfirmationText, 'GalleryUploadConfirmationText',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='GalleryUploadConfirmationText'  name='GalleryUploadConfirmationText'>$GalleryUploadConfirmationText</textarea>";
 
-echo "<tr><td>";
-//echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
-echo '<p><b><u>Registered users upload options</u></b></p>';
+echo "<br>";
+echo "</td>";
+echo "</tr>";
 
+echo "<tr>";
+echo "<td  class='cg-small-textarea-container' colspan='2'>";
+echo '<p>Text before upload form:</p>';
+//wp_editor( $GalleryUploadTextBefore, 'GalleryUploadTextBefore',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='GalleryUploadTextBefore'  name='GalleryUploadTextBefore'>$GalleryUploadTextBefore</textarea>";
+
+echo "<br>";
+
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>Text after upload form:</p>';
+//wp_editor( $GalleryUploadTextAfter, 'GalleryUploadTextAfter',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='GalleryUploadTextAfter'  name='GalleryUploadTextAfter'>$GalleryUploadTextAfter</textarea>";
+echo "</td>";
+echo "</tr>";
+
+echo "</table>";
+
+echo "<br>";
+echo "<hr>";
+
+echo "<table>";
+echo "<tr>";
+echo "<td colspan='2'>";
+echo '<p><strong><u>Upload form shortcode configuration</u></strong></p>Is not for in gallery upload form.<br> It is for upload form shortcode:<br> [cg_users_upload id="'.$galeryNR.'"]</p>';
+echo "</td>";
+echo "</tr>";
+echo "<tr>";
+echo "<td >";
+echo '<p>Forward to another page after upload:</p>';
+echo "</td>";
+echo "<td >";
+echo "<input id='forward' type='checkbox' name='forward' $ForwardUploadURL >";
+echo "</td>";
+echo "</tr>";
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2' >";
+echo '<p class="cg_margin-top-0">Forward to URL:</p>';
+//wp_editor( $Forward_URL, 'forward_url',  $settingsHTMLarea);
+echo '<input id="forward_url" class="cg-long-input cg_margin-bottom-15" placeholder="'.get_site_url().'" type="text" name="forward_url" maxlength="999" value="'.$Forward_URL.'" />';
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Allow only registered users to upload:<br/>';
-echo '(User have to be registered and<br> logged in to be able to upload)</p>';
-
+echo '<p>Confirmation text on same page after upload:</p>';
 echo "</td>";
 echo "<td>";
-echo '<input type="checkbox" class="'.$cgProFalse.'"  name="RegUserUploadOnly" id="RegUserUploadOnly" ' . @$RegUserUploadOnly  . '> '.$cgProFalseText.' <br/>';
+echo "<input id='cg_confirm_text' type='checkbox' name='cg_confirm_text' $ForwardUploadConf >";
 echo "</td>";
 echo "</tr>";
+echo "<tr>";
+echo "<td>";
+echo '<p>Show upload form again after upload:<br>(Under the confirmation text)</p>';
+echo "</td>";
+echo "<td>";
+echo "<input id='ShowFormAfterUpload' type='checkbox' name='ShowFormAfterUpload' $ShowFormAfterUpload >";
+echo "</td>";
+echo "</tr>";
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2' >";
+echo '<p class="cg_margin-top-0">Confirmation text after upload:</p>';
+//wp_editor( $Confirmation_Text, 'confirmation_text',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='confirmation_text'  name='confirmation_text'>$Confirmation_Text</textarea>";
+
+echo "</td>";
+echo "</tr>";
+
+echo "</table>";
+echo "<br>";
+echo "<hr>";
+
+echo "<table>";
+
+echo "<tr><td>";
+//echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
+echo '<p style="margin:0;"><b><u>Limit uploads and user recognition methods</u></b></p>';
+
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p >Uploads per user<br/><strong>(0 or empty = no limit)</strong></p>';
+echo "</td>";
+echo "<td>";
+echo '<input class="'.$cgProFalse.'" id="RegUserMaxUpload" type="text" name="RegUserMaxUpload" value="'.$RegUserMaxUpload.'" maxlength="20" > '.$cgProFalseText.' <br/>';
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td class='cg_vertical-align-top'>";
+echo '<p class="cg_margin-bottom-5" style="margin-top:15px;">Check by IP:<br><strong>(IP will be tracked always)</strong></p>';
+echo "</td>";
+echo "<td class='cg_vertical-align-top' style='padding-top:18px;'>";
+//if(!$cgProVersion){
+//  $CheckIp = '';
+//}
+echo '<input type="radio" name="RegUserUploadOnly" class="'.$cgProFalse.' CheckMethodUpload" id="CheckIpUpload" value="3" ' . @$CheckIpUpload  . ' '.$checkIpCheckUpload.'> '.$cgProFalseText.'<br/>';
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p class="cg_margin-bottom-5">Check by Cookie:<br><strong>(Cookie will be only set and tracked if this option is activated. Will be not set if administrator uploads images in WordPress backend area.)</strong></p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="radio" name="RegUserUploadOnly" class="'.$cgProFalse.' CheckMethodUpload" id="CheckCookieUpload" value="2" ' . @$CheckCookieUpload  . '> '.$cgProFalseText.'<br/>';
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p class="cg_margin-top-0">Check Cookie alert message if user browser does not allow cookies:</p>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" placeholder="Please allow cookies to upload" id="UploadRequiresCookieMessage" name="UploadRequiresCookieMessage" maxlength="1000" value="'.$UploadRequiresCookieMessage.'"> '.$cgProFalseText.'';
+echo "</td>";
+
+echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Check if is registered user:<br/>(User have to be registered<br> and logged in to be able to upload.<br><strong>User WordPress ID will be always tracked if user is logged in.</strong>)</p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="radio" name="RegUserUploadOnly" class="'.$cgProFalse.' CheckMethodUpload" id="CheckLoginUpload" value="1" ' . @$CheckLoginUpload  . '> '.$cgProFalseText.'<br/>';
+echo "</td>";
+echo "</tr>";
+
 
 echo "<tr>";
 echo "<td class='cg-small-textarea-container $cgProFalseContainer' colspan='2'>";
 
-echo '<p>Show text instead of upload form: '.$cgProFalseText.'</p>';
-wp_editor( $RegUserUploadOnlyText, 'RegUserUploadOnlyText',  $settingsHTMLarea);
+echo '<p>Show text instead of upload form<br>if user is not logged in: '.$cgProFalseText.'</p>';
+//wp_editor( $RegUserUploadOnlyText, 'RegUserUploadOnlyText',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='RegUserUploadOnlyText'  name='RegUserUploadOnlyText'>$RegUserUploadOnlyText</textarea>";
+
 echo "</td>";
 echo "</tr>";
 echo "</table>";
+
 echo "<br>";
 echo "<hr>";
 echo "<table>";
 // Restrict Upload for images
 
 // Maximal möglich eingestellter Upload wird ermittelt
-$max_post = (int)(ini_get('upload_max_filesize'));
+$upload_max_filesize = (int)(ini_get('upload_max_filesize'));
+$post_max_size = (int)(ini_get('post_max_size'));
 echo "<tr><td>";
 //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
 echo '<p><b><u>Image size upload options</u></b></p>';
@@ -2001,11 +1413,27 @@ echo '<input type="checkbox" id="ActivatePostMaxMB" name="ActivatePostMaxMB" ' .
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
-echo "<td>";
-echo '<p>Maximum upload size in MB:<br/>(If empty then no restrictions)<br/>';
-echo "Your PHP configuration: <strong>$max_post MB</strong><br/>(Will be always prefered)</p>";
+echo "<td id='cgMaximumUploadFileSizeInMB'>";
+echo '<p>Maximum upload size in MB per image:<br/>(If empty then no restrictions)<br/>';
+
+echo "<br><span style='position: relative;'>Maximum <b>upload_max_filesize</b><br>in your PHP configuration: <b>$upload_max_filesize MB</b> 
+<span class=\"cg-info-icon\"><b><u>info</b></u></span>
+ <span class=\"cg-info-container\" style=\"top: 47px;left: 180px;display: none;\">Maximum upload size per image<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
+ <br>To increase in php.ini file use:<br><b>upload_max_filesize = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
+ </span><br><br>";
+
+echo "<span style='position: relative;'>Maximum <b>post_max_size</b><br>in your PHP configuration: <b>$post_max_size MB</b>
+<span class=\"cg-info-icon\"><b><u>info</b></u></span>
+ <span class=\"cg-info-container\" style=\"top: 47px;left: 180px;display: none;\">Describes the maximum size of a post which can be done when a form submits.<br>
+ Example: you try to upload 3 images with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
+ <br>To increase in php.ini file use:<br><b>post_max_size = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
+ </span>";
+
 echo "</td>";
-echo "<td>";
+echo "<td style=\"
+    vertical-align: top;
+    padding-top: 10px;
+\">";
 echo '<input id="PostMaxMB" type="text" name="PostMaxMB" value="'.$PostMaxMB.'" maxlength="20" style="width:width:300px;" ><br/>';
 echo "</td>";
 echo "</tr>";
@@ -2018,7 +1446,7 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p>Activate bulk upload in frontend:</p>';
+echo '<p>Activate bulk (multiple images) upload in frontend:</p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="checkbox" id="ActivateBulkUpload" name="ActivateBulkUpload" ' . @$ActivateBulkUpload  . '><br/>';
@@ -2047,18 +1475,22 @@ echo "</tr>";
 echo "<tr>";
 echo "<td>";
 echo '<p>Restrict resolution<br> for uploaded JPG pics</p>';
+echo '<p style="padding-right:35px;" class="cg-allow-res-note"><span style="font-weight:bold;color:red;">Pay attention:</span> if resolution of an image is to high some servers have not enough power to convert that to lower
+resoultions. Official WordPress Api which is used by plugin converts every uploaded image
+to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
+You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.</p>';
 echo "</td>";
 echo "<td>";
-echo "<input id='allowRESjpg' type='checkbox' name='MaxResJPGon' $MaxResJPGon >";
-echo '<div id="cg_questionJPG" style="display:inline;"><p style="font-size:18px;display:inline;">&nbsp;<a><b>?</b></a></p></div>';
-echo "<div id='cg_answerJPG' style='position:absolute;margin-left:35px;width:460px;background-color:white;border:1px solid;padding:5px;display:none;'>";
+echo "<input id='allowRESjpg' type='checkbox' class='cg-allow-res-checkbox' name='MaxResJPGon' $MaxResJPGon >";
+echo '<div id="cg_questionJPG" style="display:inline;cursor:pointer;"><p style="font-size:18px;display:inline;">&nbsp;<a><b>info</b></a></p></div>';
+echo "<div id='cg_answerJPG' style='position:absolute;margin-left:-185px;width:460px;background-color:white;border:1px solid;padding:5px;display:none;'>";
 echo "This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics.";
 echo " If your webhosting service is not so powerfull then you should use this restriction.</div>";
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Resolution width for JPGs in pixel:<br/>(If empty then no restrictions)</p>';
+echo '<p>Maximum resolution width for JPGs in pixel:<br/>(If empty then no restrictions)</p>';
 echo "</td>";
 echo "<td>";
 echo '<input id="MaxResJPGwidth" type="text" name="MaxResJPGwidth" value="'.$MaxResJPGwidth.'" maxlength="20"  ><br/>';
@@ -2066,7 +1498,7 @@ echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Resolution height for JPGs in pixel:<br/>(If empty then no restrictions)</p>';
+echo '<p>Maximum resolution height for JPGs in pixel:<br/>(If empty then no restrictions)</p>';
 echo "</td>";
 echo "<td>";
 echo '<input id="MaxResJPGheight" type="text" name="MaxResJPGheight" value="'.$MaxResJPGheight.'" maxlength="20" ><br/>';
@@ -2075,18 +1507,22 @@ echo "</tr>";
 echo "<tr>";
 echo "<td>";
 echo '<p>Restrict resolution<br> for uploaded PNG pics</p>';
+echo '<p style="padding-right:35px;" class="cg-allow-res-note"><span style="font-weight:bold;color:red;">Pay attention:</span> if resolution of an image is to high some servers have not enough power to convert that to lower
+resoultions. Official WordPress Api which is used by plugin converts every uploaded image
+to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
+You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.</p>';
 echo "</td>";
 echo "<td>";
-echo "<input id='allowRESpng' type='checkbox' name='MaxResPNGon' $MaxResPNGon >";
-echo '<div id="cg_questionPNG" style="display:inline;"><p style="font-size:18px;display:inline;">&nbsp;<a><b>?</b></a></p></div>';
-echo "<div id='cg_answerPNG' style='position:absolute;margin-left:35px;width:460px;background-color:white;border:1px solid;padding:5px;display:none;'>";
+echo "<input id='allowRESpng' type='checkbox' class='cg-allow-res-checkbox' name='MaxResPNGon' $MaxResPNGon >";
+echo '<div id="cg_questionPNG" style="display:inline;cursor:pointer;"><p style="font-size:18px;display:inline;">&nbsp;<a><b>info</b></a></p></div>';
+echo "<div id='cg_answerPNG' style='position:absolute;margin-left:-185px;width:460px;background-color:white;border:1px solid;padding:5px;display:none;'>";
 echo "This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics.";
 echo " If your webhosting service is not so powerfull then you should use this restriction.</div>";
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Resolution width for PNGs in pixel:<br/>(If empty then no restrictions)</p>';
+echo '<p>Maximum resolution width for PNGs in pixel:<br/>(If empty then no restrictions)</p>';
 echo "</td>";
 echo "<td>";
 echo '<input id="MaxResPNGwidth" type="text" name="MaxResPNGwidth" value="'.$MaxResPNGwidth.'" maxlength="20" ><br/>';
@@ -2094,7 +1530,7 @@ echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Resolution height for PNGs in pixel:<br/>(If empty then no restrictions)</p>';
+echo '<p>Maximum resolution height for PNGs in pixel:<br/>(If empty then no restrictions)</p>';
 echo "</td>";
 echo "<td>";
 echo '<input id="MaxResPNGheight" type="text" name="MaxResPNGheight" value="'.$MaxResPNGheight.'" maxlength="20"  ><br/>';
@@ -2103,18 +1539,22 @@ echo "</tr>";
 echo "<tr>";
 echo "<td>";
 echo '<p>Restrict resolution<br> for uploaded GIF pics</p>';
+echo '<p style="padding-right:35px;" class="cg-allow-res-note"><span style="font-weight:bold;color:red;">Pay attention:</span> if resolution of an image is to high some servers have not enough power to convert that to lower
+resoultions. Official WordPress Api which is used by plugin converts every uploaded image
+to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
+You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.</p>';
 echo "</td>";
 echo "<td>";
-echo "<input id='allowRESgif' type='checkbox' name='MaxResGIFon' $MaxResGIFon >";
-echo '<div id="cg_questionGIF" style="display:inline;"><p style="font-size:18px;display:inline;">&nbsp;<a><b>?</b></a></p></div>';
-echo "<div id='cg_answerGIF' style='position:absolute;margin-left:35px;width:460px;background-color:white;border:1px solid;padding:5px;display:none;'>";
+echo "<input id='allowRESgif' type='checkbox' class='cg-allow-res-checkbox' name='MaxResGIFon' $MaxResGIFon >";
+echo '<div id="cg_questionGIF" style="display:inline;cursor:pointer;"><p style="font-size:18px;display:inline;">&nbsp;<a><b>info</b></a></p></div>';
+echo "<div id='cg_answerGIF' style='position:absolute;margin-left:-185px;width:460px;background-color:white;border:1px solid;padding:5px;display:none;'>";
 echo "This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics.";
 echo " If your webhosting service is not so powerfull then you should use this restriction.</div>";
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Resolution width for GIFs in pixel:<br/>(If empty then no restrictions)</p>';
+echo '<p>Maximum resolution width for GIFs in pixel:<br/>(If empty then no restrictions)</p>';
 echo "</td>";
 echo "<td>";
 echo '<input id="MaxResGIFwidth" type="text" name="MaxResGIFwidth" value="'.$MaxResGIFwidth.'" maxlength="20"  ><br/>';
@@ -2122,7 +1562,7 @@ echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Resolution height for GIFs in pixel:<br/>(If empty then no restrictions)</p>';
+echo '<p>Maximum resolution height for GIFs in pixel:<br/>(If empty then no restrictions)</p>';
 echo "</td>";
 echo "<td>";
 echo '<input id="MaxResGIFheight" type="text" name="MaxResGIFheight" value="'.$MaxResGIFheight.'" maxlength="20" ><br/>';
@@ -2130,86 +1570,54 @@ echo "</td>";
 echo "</tr>";
 echo "</table>";
 
-echo "<hr>";
-
-echo "<table>";
-echo "<tr>";
-echo "<td colspan='2'>";
-echo '<p><strong><u>In gallery upload form</u></strong></p>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Activate in gallery upload form:</p>';
-echo "</td>";
-echo "<td>";
-echo "<input id='GalleryUpload' type='checkbox' name='GalleryUpload' $GalleryUpload >";
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td class='cg-small-textarea-container' colspan='2'>";
-echo '<p>Confirmation Text after Upload:</p>';
-
-wp_editor( $GalleryUploadConfirmationText, 'GalleryUploadConfirmationText',  $settingsHTMLarea);
-
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td  class='cg-small-textarea-container' colspan='2'>";
-echo '<p>Text before upload form:</p>';
-wp_editor( $GalleryUploadTextBefore, 'GalleryUploadTextBefore',  $settingsHTMLarea);
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td class='cg-small-textarea-container' colspan='2'>";
-echo '<p>Text after upload form:</p>';
-wp_editor( $GalleryUploadTextAfter, 'GalleryUploadTextAfter',  $settingsHTMLarea);
-echo "</td>";
-echo "</tr>";
-
-echo "</table>";
 echo "<br>";
 echo "<hr>";
 
 echo "<table>";
 echo "<tr>";
 echo "<td colspan='2'>";
-echo '<p><strong><u>After frontend upload configuration</u></strong></p>Is not for in gallery upload form.<br> It is for upload form shortcode:<br> [cg_users_upload id="'.$galeryNR.'"]</p>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td >";
-echo '<p>Forward to another page after upload:</p>';
-echo "</td>";
-echo "<td >";
-echo "<input id='forward' type='checkbox' name='forward' $ForwardUploadURL >";
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td class='cg-small-textarea-container' colspan='2' >";
-echo '<p class="cg_margin-top-0">Forward to URL:</p>';
-//wp_editor( $Forward_URL, 'forward_url',  $settingsHTMLarea);
-echo '<input id="forward_url" class="cg-long-input cg_margin-bottom-15" placeholder="'.get_site_url().'" type="text" name="forward_url" maxlength="999" value="'.$Forward_URL.'" />';
+echo '<p><strong><u>Modify image name frontend upload</u></strong></p>';
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Confirmation text on same page after upload:</p>';
+echo '<p><b>NEW!</b> Modify image name frontend upload:</p>';
 echo "</td>";
 echo "<td>";
-echo "<input id='cg_confirm_text' type='checkbox' name='cg_confirm_text' $ForwardUploadConf >";
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td class='cg-small-textarea-container' colspan='2' >";
-echo '<p class="cg_margin-top-0">Confirmation Text after Upload:</p>';
-wp_editor( $Confirmation_Text, 'confirmation_text',  $settingsHTMLarea);
+echo "<input id='CustomImageName' type='checkbox' class='$cgProFalse' name='CustomImageName' $CustomImageName > $cgProFalseText";
 echo "</td>";
 echo "</tr>";
 
-echo "</table>";
+echo "<tr>";
+echo "<td>";
+echo '<p>Select one of following possible image name options:<br>(<b>If GalleryName, WpUserId, WpUserName<br>not exists, then it will be empty</b>)</p>';
+echo "</td>";
+echo "<td>";
+echo "<select name='CustomImageNamePath' id='CustomImageNamePath' class='$cgProFalse'>";
+
+$CustomImageNamePathSelectedValuesArray = array(
+    'GalleryId-ImageName','GalleryName-ImageName','WpUserId-ImageName','WpUserName-ImageName',
+    'GalleryId-WpUserId-ImageName','GalleryId-WpUserName-ImageName',
+    'GalleryName-WpUserId-ImageName','GalleryName-WpUserName-ImageName',
+    'WpUserId-GalleryId-ImageName','WpUserId-GalleryName-ImageName',
+    'WpUserName-GalleryId-ImageName','WpUserName-GalleryName-ImageName'
+);
+
+foreach($CustomImageNamePathSelectedValuesArray as $CustomImageNamePathArrayValue){
+    $CustomImageNamePathArrayValueSelected = '';
+    if($CustomImageNamePathArrayValue==$CustomImageNamePath){
+        $CustomImageNamePathArrayValueSelected = 'selected';
+    }
+    echo "<option value='$CustomImageNamePathArrayValue' $CustomImageNamePathArrayValueSelected >$CustomImageNamePathArrayValue</option>";
+}
+
+echo "</select> $cgProFalseText";
+echo "</td>";
+echo "</tr>";
+
+
+echo "<table>";
+
 echo "<br>";
 echo "<hr>";
 
@@ -2244,21 +1652,21 @@ echo "</div>";
 // Admin Mail
 echo "<div>";
 echo "<br/>";
-echo 'Admin mail:<br/>';
+echo 'Admin mail (To):<br/><b>(Should not be the same as "Reply mail")</b>';
 echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="AdminMail" id="cgInformAdminAdminMail" value="'.$selectSQLemailAdmin->AdminMail.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // Reply Feld
 echo "<div>";
 echo "<br/>";
-echo 'Reply mail:<br/>';
+echo 'Reply mail:<br/><b>(Should not be the same as "Admin mail")</b>';
 echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="reply" id="cgInformAdminReply" value="'.$selectSQLemailAdmin->Reply.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // CC Feld
 echo "<div>";
 echo "<br/>";
-echo 'Cc mail:<br/>';
+echo 'Cc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
 echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="cc" id="cgInformAdminCc" value="'.$selectSQLemailAdmin->CC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
@@ -2267,7 +1675,7 @@ echo "</div>";
 // BCC Feld
 echo "<div>";
 echo "<br/>";
-echo 'Bcc mail:<br/>';
+echo 'Bcc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
 echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="bcc"  id="cgInformAdminBcc" value="'.$selectSQLemailAdmin->BCC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
@@ -2312,7 +1720,9 @@ $settings = array(
     'default_post_edit_rows'=> 10
 );
 
-wp_editor( $ContentAdminMail, 'InformAdminText',  $settingsHTMLarea);
+//wp_editor( $ContentAdminMail, 'InformAdminText',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='InformAdminText'  name='InformAdminText'>$ContentAdminMail</textarea>";
+
 echo "</div>";
 
 // Speichern Feld
@@ -2325,7 +1735,8 @@ echo "</div>";
 
 
 echo <<<HEREDOC
-	<div id="view5" class="cg_view cgRegistrationOptions">
+            <h4 id="view6" class="cg_view_header">Registration options</h4>
+	<div class="cg_view cgRegistrationOptions cgViewHelper6">
 HEREDOC;
 
 
@@ -2400,21 +1811,36 @@ echo "<table>";
 
 echo "<tr><td>";
 //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
-echo '<p><b><u>Registered users upload options</u></b></p>';
+echo '<p><b><u>Registration options</u></b></p>';
 
 echo "</td>";
 echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Login user immediately after registration:<br><b>(User account will be created<br>right after registration and user will be logged in.<br>
+User has not to confirm e-mail to be able to login.<br>Confirmation e-mail will be sent additionally.)</b></p>';
+echo "</td>";
+echo "<td>";
+echo "<input id='RegMailOptional' type='checkbox' class='$cgProFalse' name='RegMailOptional' $RegMailOptional > $cgProFalseText";
+echo "</td>";
+echo "</tr>";
+
 echo "<tr>";
 echo "<td class='cg-small-textarea-container $cgProFalseContainer' colspan='2'>";
 echo '<p>Confirmation text after registration: '.$cgProFalseText.' </p>';
-wp_editor( $ForwardAfterRegText, 'ForwardAfterRegText',  $settingsHTMLarea);
+//wp_editor( $ForwardAfterRegText, 'ForwardAfterRegText',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='ForwardAfterRegText'  name='ForwardAfterRegText'>$ForwardAfterRegText</textarea>";
+
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
 
 echo "<td class='cg-small-textarea-container $cgProFalseContainer' colspan='2'>";
 echo '<p>Confirmation text after e-mail confirmation: '.$cgProFalseText.' </p>';
-wp_editor( $TextAfterEmailConfirmation, 'TextAfterEmailConfirmation',  $settingsHTMLarea);
+//wp_editor( $TextAfterEmailConfirmation, 'TextAfterEmailConfirmation',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='TextAfterEmailConfirmation'  name='TextAfterEmailConfirmation'>$TextAfterEmailConfirmation</textarea>";
+
 echo "</td>";
 
 echo "</tr>";
@@ -2445,12 +1871,12 @@ echo "</tr>";
 echo "<tr>";
 echo "<td class='cg-small-textarea-container $cgProFalseContainer' colspan='2'>";
 echo '<p class="cg_margin-top-10">Text to show:</p>';
-wp_editor( $HideRegFormAfterLoginTextToShow, 'HideRegFormAfterLoginTextToShow',  $settingsHTMLarea);
+//wp_editor( $HideRegFormAfterLoginTextToShow, 'HideRegFormAfterLoginTextToShow',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='HideRegFormAfterLoginTextToShow'  name='HideRegFormAfterLoginTextToShow'>$HideRegFormAfterLoginTextToShow</textarea>";
+
 echo "</td>";
 echo "</tr>";
 echo "</table>";
-
-
 
 echo  "<br/>";
 echo  "<hr/>";
@@ -2460,21 +1886,21 @@ echo "</div>";
 
 echo "<div>";
 echo "<br/>";
-echo '<strong><u>Confirmation mail options</u></strong><br/>';
+echo '<strong><u>Confirmation e-mail options</u></strong><br/>';
 echo "</div>";
 
 // Absender Feld
 echo "<div>";
 echo "<br/>";
 echo 'Addressor (From):<br/>';
-echo '<input type="text" name="RegMailAddressor" class="cg-long-input '.$cgProFalse.'" value="'.$RegMailAddressor.'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
+echo '<input type="text" name="RegMailAddressor" class="cg-long-input" value="'.$RegMailAddressor.'"  maxlength="1000" ><br/>';
 echo "</div>";
 
 // Reply Feld
 echo "<div>";
 echo "<br/>";
-echo 'Reply mail:<br/>';
-echo '<input type="text" name="RegMailReply" class="cg-long-input '.$cgProFalse.'" value="'.$RegMailReply.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo 'Reply mail:<br/>'.$replyMailNote;
+echo '<input type="text" name="RegMailReply" class="cg-long-input" value="'.$RegMailReply.'"  maxlength="1000"><br/>';
 echo "</div>";
 
 // Subject Feld
@@ -2483,15 +1909,17 @@ echo "<br/>";
 echo "<div id='answerUrl' style='position:absolute;margin-left:55px;width:200px;background-color:white;border:1px solid;padding:5px;display:none;'>Fill in this field the url of the ";
 echo "site where you inserted the short code of this gallery.</div>";
 echo 'Subject:<br/>';
-echo '<input type="text" name="RegMailSubject" class="cg-long-input '.$cgProFalse.'" value="'.$RegMailSubject.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo '<input type="text" name="RegMailSubject" class="cg-long-input" value="'.$RegMailSubject.'"  maxlength="1000"><br/>';
 echo 'Put this variable in the mail content editor: <strong>$regurl$</strong><br>(Link to confirmation page will appear in the e-mail<br>It will be the same page where your registration shortcode is inserted)';
+echo '<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a>';
 echo "</div>";
 
 
 // TinyMCE Editor
 echo "<div class='cg-small-textarea-container $cgProFalseContainer'>";
 echo "<p>Mail content: $cgProFalseText</p>";
-wp_editor( $TextEmailConfirmation, 'TextEmailConfirmation',  $settingsHTMLarea);
+//wp_editor( $TextEmailConfirmation, 'TextEmailConfirmation',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='TextEmailConfirmation'  name='TextEmailConfirmation'>$TextEmailConfirmation</textarea>";
 
 echo "</div>";
 
@@ -2502,7 +1930,8 @@ echo '</div>';
 
 echo "</div>";
 echo <<<HEREDOC
-	<div id="view6" class="cg_view cgLoginOptions">
+            <h4 id="view7" class="cg_view_header">Login options</h4>
+	<div class="cg_view cgLoginOptions cgViewHelper7">
 HEREDOC;
 
 echo "<table style='background-color:white;' width='884px;'>";
@@ -2540,7 +1969,9 @@ echo "</tr>";
 echo "<tr>";
 echo "<td class='cg-small-textarea-container $cgProFalseContainer' colspan='2'>";
 echo '<p class="cg_margin-top-0">Confirmation Text after login: '.$cgProFalseText.'</p>';
-wp_editor( $ForwardAfterLoginText, 'ForwardAfterLoginText',  $settingsHTMLarea);
+//wp_editor( $ForwardAfterLoginText, 'ForwardAfterLoginText',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='ForwardAfterLoginText'  name='ForwardAfterLoginText'>$ForwardAfterLoginText</textarea>";
+
 echo "</td>";
 echo "</tr>";
 
@@ -2552,7 +1983,8 @@ echo "</div>";
 
 
 echo <<<HEREDOC
-	<div id="view7" class='cg_view cgEmailConfirmationEmail'>
+            <h4 id="view8" class="cg_view_header">E-mail confirmation e-mail</h4>
+	<div class='cg_view cgEmailConfirmationEmail cgViewHelper8'>
 HEREDOC;
 
 echo "<div>";
@@ -2582,9 +2014,8 @@ echo "</table>";
 
 
 echo "<div>";
-echo "<p class='cg_margin-top-0'><strong>Use this shortcode on the confirmation page</strong>: <br>[cg_mail_confirm id='$GalleryID']</p>";
+echo "<p><strong>Use this shortcode on the confirmation page</strong>: <br><span class='cg_shortcode_parent'><span class='cg_shortcode_copy cg_shortcode_copy_mail_confirm cg_tooltip'></span><span class='cg_shortcode_copy_text'>[cg_mail_confirm id=\"$GalleryID\"]</span></span></p>";
 echo "</div>";
-
 
 // Absender Feld
 echo "<div>";
@@ -2595,7 +2026,7 @@ echo "</div>";
 // Reply Feld
 echo "<div>";
 echo "<br/>";
-echo 'Reply mail:<br/>';
+echo 'Reply mail:<br/>'.$replyMailNote;
 echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmReply" id="mConfirmReply" value="'.$selectSQLmailConfirmation->Reply.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
@@ -2603,7 +2034,7 @@ echo "</div>";
 // CC Feld
 echo "<div>";
 echo "<br/>";
-echo 'Cc mail:<br/>';
+echo 'Cc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
 echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmCC" id="mConfirmCC" value="'.$selectSQLmailConfirmation->CC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
@@ -2612,7 +2043,7 @@ echo "</div>";
 // BCC Feld
 echo "<div>";
 echo "<br/>";
-echo 'Bcc mail:<br/>';
+echo 'Bcc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
 echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmBCC" id="mConfirmBCC" value="'.$selectSQLmailConfirmation->BCC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
@@ -2637,6 +2068,7 @@ echo '<div id="questionUrl" style="display:inline;">URL to confirmation page: UR
 echo '<input type="text" class="cg-long-input '.$cgProFalse.'" id="mConfirmURL" name="mConfirmURL" placeholder="'.get_site_url().'" value="'.$selectSQLmailConfirmation->URL.'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
 //echo $inputUrlLink;
 echo 'Put this variable in the mail content editor: <strong>$url$</strong><br>(Link to confirmation page will appear in the e-mail)';
+echo '<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a>';
 echo "</div>";
 echo "<div>";
 echo "</div>";
@@ -2645,13 +2077,17 @@ echo "</div>";
 echo "<div class='cg-small-textarea-container $cgProFalseContainer'>";
 
 echo "<p>Mail content: $cgProFalseText</p>";
-wp_editor(contest_gal1ery_convert_for_html_output($selectSQLmailConfirmation->Content), 'mConfirmContent',  $settingsHTMLarea);
+//wp_editor(contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->Content), 'mConfirmContent',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='mConfirmContent'  name='mConfirmContent'>".contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->Content)."</textarea>";
+
 
 echo "</div>";
 
 echo "<div class='cg-small-textarea-container $cgProFalseContainer'>";
 echo '<p>Text after e-mail confirmation: '.$cgProFalseText.'</p>';
-wp_editor(contest_gal1ery_convert_for_html_output($selectSQLmailConfirmation->ConfirmationText), 'mConfirmConfirmationText',  $settingsHTMLarea);
+//wp_editor(contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->ConfirmationText), 'mConfirmConfirmationText',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='mConfirmConfirmationText'  name='mConfirmConfirmationText'>".contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->ConfirmationText)."</textarea>";
+
 echo "</div>";
 
 // Speichern Feld
@@ -2661,7 +2097,8 @@ echo '</div>';
 
 echo "</div>";
 echo <<<HEREDOC
-	<div id="view8" class="cg_view ">
+            <h4 id="view9" class="cg_view_header">Image activation e-mail</h4>
+	<div class="cg_view  cgViewHelper9">
 HEREDOC;
 echo "<div>";
 //echo '<input type="text" hidden name="id" value="' . @$id . '" method="post" >';
@@ -2673,7 +2110,7 @@ echo "</div>";
 echo "<table>";
 echo "<tr>";
 echo "<td>";
-echo '<p>Send this activation e-mail<br> when activating user images:</p>';
+echo '<p>Send this activation e-mail<br> when activating users images:</p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="checkbox" name="InformUsers" class="'.$cgProFalse.'" id="InformUsers" value="1" ' . @$checkInform  . '> '.$cgProFalseText.'<br/>';
@@ -2690,14 +2127,14 @@ echo "</div>";
 // Reply Feld
 echo "<div>";
 echo "<br/>";
-echo 'Reply mail:<br/>';
+echo 'Reply mail:<br/>'.$replyMailNote;
 echo '<input type="text" name="reply_user_mail" id="reply_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.$selectSQLemail->Reply.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // CC Feld
 echo "<div>";
 echo "<br/>";
-echo 'Cc mail:<br/>';
+echo 'Cc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
 echo '<input type="text" name="cc_user_mail" id="cc_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.$selectSQLemail->CC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
@@ -2706,7 +2143,7 @@ echo "</div>";
 // BCC Feld
 echo "<div>";
 echo "<br/>";
-echo 'Bcc mail:<br/>';
+echo 'Bcc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
 echo '<input type="text" name="bcc_user_mail" id="bcc_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.$selectSQLemail->BCC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
@@ -2731,13 +2168,16 @@ echo '<div id="questionUrl" style="display:inline;">URL: (URL of same page where
 echo '<input type="text" name="url_user_mail" id="url_user_mail" class="cg-long-input '.$cgProFalse.'" placeholder="'.get_site_url().'" value="'.$selectSQLemail->URL.'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
 //echo $inputUrlLink;
 echo 'Put this variable in the mail content editor: <strong>$url$</strong><br>(Link to users image in confirmation mail will appear when the image is activated)';
+echo '<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a>';
 echo "</div>";
 
 // TinyMCE Editor
 echo "<div class='cg-small-textarea-container $cgProFalseContainer'>";
 
 echo "<p>Mail content: $cgProFalseText</p>";
-wp_editor( $contentUserMail, 'cgEmailImageActivating',  $settingsHTMLarea);
+//wp_editor( $contentUserMail, 'cgEmailImageActivating',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='cgEmailImageActivating'  name='cgEmailImageActivating'>$contentUserMail</textarea>";
+
 echo "</div>";
 
 // Speichern Feld
@@ -2849,15 +2289,117 @@ echo "</div>";*/
 
 
 echo <<<HEREDOC
- </div>
-   
 
+            <h4 id="view10" class="cg_view_header">Translations</h4>
+            <div class="cg_view cgTranslationOptions cgViewHelper10">
+HEREDOC;
+
+echo "<div>";
+//echo '<input type="text" hidden name="id" value="' . @$id . '" method="post" >';
+echo '<h2>Translations here will replace language files translations.
+       </h2>';
+echo "<hr/>";
+
+echo "</div>";
+
+echo "<table id='cgTranslationOptionsTable'>";
+echo "<tr>";
+
+echo '<td colspan="2" class="translation-options-header"><p><b><u>Gallery/Upload</u></b></p></td>';
+
+echo "</tr>";
+
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>'.$language_ThePhotoContestHasNotStartedYet.'</p>';
+echo '<input type="text" class="cg-long-input" name="translations['.$l_ThePhotoContestHasNotStartedYet.']" maxlength="100" value="'.$translations[$l_ThePhotoContestHasNotStartedYet].'">';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>'.$language_ThePhotoContestIsOver.'</p>';
+echo '<input type="text" class="cg-long-input" name="translations['.$l_ThePhotoContestIsOver.']" maxlength="100" value="'.$translations[$l_ThePhotoContestIsOver].'">';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>'.$language_Yes.'</p>';
+echo '<input type="text" class="cg-long-input" name="translations['.$l_Yes.']" maxlength="100" value="'.$translations[$l_Yes].'">';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>'.$language_No.'</p>';
+echo '<input type="text" class="cg-long-input" name="translations['.$l_No.']" maxlength="100" value="'.$translations[$l_No].'">';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
+
+echo '<td colspan="2" class="translation-options-header"><p><b><u>Gallery</u></b></p></td>';
+
+echo "</tr>";
+
+include('translations-html/translations-html-gallery.php');
+
+echo "<tr>";
+
+echo '<td colspan="2" class="translation-options-header"><p><b><u>User Gallery</u></b></p></td>';
+
+echo "</tr>";
+
+include('translations-html/translations-html-gallery-user.php');
+
+echo "<tr>";
+
+echo '<td colspan="2" class="translation-options-header"><p><b><u>Comment area</u></b></p></td>';
+
+echo "</tr>";
+
+echo "<tr>";
+
+include('translations-html/translations-html-comment-area.php');
+
+echo "<tr>";
+
+echo '<td colspan="2" class="translation-options-header"><p><b><u>Upload/Registry form</u></b></p></td>';
+
+echo "</tr>";
+
+include('translations-html/translations-html-upload-registry.php');
+
+echo "<tr>";
+
+echo '<td colspan="2" class="translation-options-header"><p><b><u>Login form</u></b></p></td>';
+
+echo "</tr>";
+
+include('translations-html/translations-html-login.php');
+
+echo "</table>";
+echo <<<HEREDOC
+            </div>
+
+<input type="hidden" name="changeSize" value="true" />
+<p style="padding-left: 758px;margin-bottom: 0;margin-top: 20px;" id="cg_save_all_options" class="cg_hidden"><input  class="cg_backend_button_gallery_action" type="submit" value="Save all options" id="cgSaveOptionsButton" /></p>
+
+ </div>
+ 
 
             </div>
 HEREDOC;
 
-echo '<p style="padding-left:786px;" id="cg_save_all_options" class="cg_hidden"><input name="changeSize" type="submit" value="Save all options" style="text-align:center;width:150px;font-size:18px;" /></p>';
 
 echo "</form>";
+
+
 
 ?>

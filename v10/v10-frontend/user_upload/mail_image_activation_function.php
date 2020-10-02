@@ -10,7 +10,7 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
         $cc = $selectSQLemail->CC;
         $bcc = $selectSQLemail->BCC;
 
-        $url = $selectSQLemail->URL;
+        $url = trim(sanitize_text_field($selectSQLemail->URL));
         //$url = (strpos(@$url,'?')) ? $url.'&' : $url.'?';
 
         //$contentMail = nl2br($selectSQLemail->Content);
@@ -63,7 +63,13 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
         $headers[] = "MIME-Version: 1.0\r\n";
         $headers[] = "Content-Type: text/html; charset=utf-8\r\n";
 
-        @wp_mail($userMail, $Subject, $Msg, $headers);
+        global $cgMailAction;
+        global $cgMailGalleryId;
+        $cgMailAction = "Image activation e-mail frontend";
+        $cgMailGalleryId = $galeryID;
+        add_action( 'wp_mail_failed', 'cg_on_wp_mail_error', 10, 1 );
+
+        wp_mail($userMail, $Subject, $Msg, $headers);
 
     }
 }

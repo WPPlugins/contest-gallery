@@ -1,8 +1,10 @@
-cgJsClass.gallery.comment.setComment = function (realId,addCountC,gIndex) {
+cgJsClass.gallery.comment.setComment = function (realId,addCountC,gid,isJustSuccess) {
 
-        if(cgJsData[gIndex].options.general.AllowComments>=1){
+        if(isJustSuccess){return;}
 
-            var CountC = parseInt(cgJsData[gIndex].comment[realId]);
+        if(cgJsData[gid].options.general.AllowComments>=1){
+
+            var CountC = parseInt(cgJsData[gid].comment[realId]);
             if(CountC>=1 || addCountC>=1){
                 var starLook = 'cg_gallery_comments_div_icon_on';
             }else{
@@ -11,15 +13,15 @@ cgJsClass.gallery.comment.setComment = function (realId,addCountC,gIndex) {
 
             if(addCountC == 0) {
 
-                var imageObject = cgJsData[gIndex].imageObject[realId];
+                var imageObject = cgJsData[gid].imageObject[realId];
 
                 var position = '';
 
-                if(cgJsData[gIndex].options.visual['CommentPositionGallery']==2){
+                if(cgJsData[gid].options.visual['CommentPositionGallery']==2){
                     position = 'cg_center';
                 }
 
-                if(cgJsData[gIndex].options.visual['CommentPositionGallery']==3){
+                if(cgJsData[gid].options.visual['CommentPositionGallery']==3){
                     position = 'cg_right';
                 }
 
@@ -30,33 +32,46 @@ cgJsClass.gallery.comment.setComment = function (realId,addCountC,gIndex) {
                     '<div class="cg_gallery_comments_div_count'+realId+' cg_gallery_comments_div_count">'+CountC+'</div></div>';
                 imageObject.find('.cg_gallery_info').append(commentDiv);
 
-                var rowIdOfRealId = cgJsData[gIndex].vars.rawData[realId]['rowid'];
+                var rowIdOfRealId = cgJsData[gid].vars.rawData[realId]['rowid'];
 
-                for(var key in cgJsData[gIndex].fullImageData){
-                    if(cgJsData[gIndex].fullImageData[key]==rowIdOfRealId){
-                        cgJsData[gIndex].fullImageData[key][rowIdOfRealId]['CountC'] = CountC;
+                for(var key in cgJsData[gid].fullImageData){
+
+                    if(!cgJsData[gid].fullImageData.hasOwnProperty(key)){
+                        break;
+                    }
+
+                    if(cgJsData[gid].fullImageData[key]==rowIdOfRealId){
+                        cgJsData[gid].fullImageData[key][rowIdOfRealId]['CountC'] = CountC;
                     }
                 }
 
             }
 
-            if(addCountC > 0){
+            if(addCountC > 0 || addCountC < 0){
 
-                var CountC = parseInt(cgJsData[gIndex].comment[realId]);
+                var CountC = parseInt(cgJsData[gid].comment[realId]);
                 CountC = CountC+parseInt(addCountC);
-                cgJsData[gIndex].comment[realId] = CountC;
+                cgJsData[gid].comment[realId] = CountC;
 
-                cgJsClass.gallery.dynamicOptions.setNewCountToMainImageArray(realId,'CountC',CountC,gIndex);
+                cgJsClass.gallery.dynamicOptions.setNewCountToMainImageArray(realId,'CountC',CountC,gid);
+
+                if(CountC==0){
+                    var starLook = 'cg_gallery_comments_div_icon_off';
+                }
 
                 jQuery('.cg_gallery_comments_div_icon'+realId).removeClass('cg_gallery_comments_div_icon_on').removeClass('cg_gallery_comments_div_icon_off').addClass(starLook);
                 jQuery('.cg_gallery_comments_div_count'+realId).text(CountC);
 
-                for(var key in cgJsData[gIndex].fullImageData){
+                for(var key in cgJsData[gid].fullImageData){
 
-                    var firstKey = Object.keys(cgJsData[gIndex].fullImageData[key])[0];
+                    if(!cgJsData[gid].fullImageData.hasOwnProperty(key)){
+                        break;
+                    }
 
-                    if(cgJsData[gIndex].fullImageData[key][firstKey]['id']==realId){
-                        cgJsData[gIndex].fullImageData[key][firstKey]['CountC'] = CountC;
+                    var firstKey = Object.keys(cgJsData[gid].fullImageData[key])[0];
+
+                    if(cgJsData[gid].fullImageData[key][firstKey]['id']==realId){
+                        cgJsData[gid].fullImageData[key][firstKey]['CountC'] = CountC;
                         break;
                     }
 
@@ -67,6 +82,6 @@ cgJsClass.gallery.comment.setComment = function (realId,addCountC,gIndex) {
 
         }
 
-}
+};
 
 

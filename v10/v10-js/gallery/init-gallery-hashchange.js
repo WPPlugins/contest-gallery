@@ -13,7 +13,7 @@ cgJsClass.gallery.hashchange = {
             }*/
 
 
-            if(cgJsClass.gallery.vars.openedUploadFormGalleryId>=1){
+            if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
                 cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
             }
 

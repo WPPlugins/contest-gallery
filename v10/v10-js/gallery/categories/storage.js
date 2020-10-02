@@ -3,6 +3,11 @@ cgJsClass.gallery.categories.setSelectFromLocalStorage = function(){
     var cats = this.getLocalStorageCats();
 
     for(var cat in cats){
+
+        if(!cats.hasOwnProperty(cat)){
+            break;
+        }
+
         jQuery("#cgCatSelectArea [value='"+cat+"'].cg_select_cat").prop('checked',cats[cat]);
 
         if(cats[cat]==true){
@@ -98,9 +103,17 @@ cgJsClass.gallery.categories.changeObjectsFromLocalStorage = function(object) {
 
                 for(var catId in catIds){
 
+                    if(!catIds.hasOwnProperty(catId)){
+                        break;
+                    }
+
                     var catIdCheck = catIds[catId];
 
                     for(var imageId in imagesWithCatIds){
+
+                        if(!imagesWithCatIds.hasOwnProperty(imageId)){
+                            break;
+                        }
 
                         var catIdImage = imagesWithCatIds[imageId];
 
