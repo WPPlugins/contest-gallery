@@ -129,7 +129,13 @@ return array(
         'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 18.08.2018
         'FeControlsStyle' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update 16.04.2020
         'AllowSortOptions' => array('COLUMN_TYPE' => 'VARCHAR(256)','DEFAULT' => '""'),// Update 27.05.2020
-        'GalleryStyle' => array('COLUMN_TYPE' => 'VARCHAR(256)','DEFAULT' => '""')// Update 19.09.2020
+        'GalleryStyle' => array('COLUMN_TYPE' => 'VARCHAR(256)','DEFAULT' => '""'),// Update 19.09.2020
+        'BlogLook' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 22.09.2020
+        'BlogLookOrder' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 22.09.2020
+        'BlogLookFullWindow' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 06.10.2020
+        'ImageViewFullWindow' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 09.10.2020
+        'ImageViewFullScreen' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 09.10.2020
+        'SliderThumbNav' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1)// Update 11.10.2020
     ),
     $tablename_form_input => array(
         'Show_Slider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016

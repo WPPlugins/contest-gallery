@@ -5,8 +5,9 @@ cgJsClass.gallery.user.deleteImageConfirmShow = function($deleteButton){
 };
 cgJsClass.gallery.user.deleteImageConfirmProcess = function($deleteImageConfirmButton){
 
-    var gid = $deleteImageConfirmButton.data('processArguments')[0];
-    var imageId = $deleteImageConfirmButton.data('processArguments')[1];
+    var gid = $deleteImageConfirmButton.attr('data-cg-gid');
+    var imageId = $deleteImageConfirmButton.attr('data-cg-image-id');
+
     var $cgMessagesContainer = jQuery('#cgMessagesContainer');
     $cgMessagesContainer.height($cgMessagesContainer.height());
     $cgMessagesContainer.find('#cgMessagesClose, #cgMessagesContent').addClass('cg_hide');
@@ -38,8 +39,6 @@ cgJsClass.gallery.user.deleteImageConfirmProcess = function($deleteImageConfirmB
         var script = jQuery(parsedHtml).find('script[data-cg-processing="true"]').first().html();
 
         eval(script);
-
-        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.DeleteImageConfirm);
 
     }).fail(function(xhr, status, error) {
 

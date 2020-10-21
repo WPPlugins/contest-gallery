@@ -54,7 +54,6 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
             return false;
         }
 
-
         if(cgJsData[gid].options.pro.MinusVote==1 && jQuery(this).hasClass('cg_rate_minus')){
             minusVoteNow = 1;
         }
@@ -63,14 +62,29 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
         var cg_rate_value = 1;
 
-        var imageObject = cgJsData[gid].imageObject[cg_picture_id];
-        imageObject.find('.cg_gallery_rating_div_child').empty().addClass('cg-lds-dual-ring-star-loading');
+        if(cgJsData[gid].vars.currentLook=='blog'){
 
-        var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
-        if(cgCenterDiv.is(':visible')){
-            if(cgJsData[gid].vars.openedRealId==cg_picture_id){
-                cgCenterDiv.find('.cg_gallery_rating_div_child').empty().addClass('cg-lds-dual-ring-star-loading');
+            var cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[cg_picture_id];
+            var $cg_gallery_rating_div_child = cgCenterDiv.find('.cg_gallery_rating_div_child');
+            $cg_gallery_rating_div_child.height($cg_gallery_rating_div_child.height());
+            $cg_gallery_rating_div_child.empty().addClass('cg-lds-dual-ring-star-loading');
+
+        }else{
+
+            var imageObject = cgJsData[gid].imageObject[cg_picture_id];
+            var $cg_gallery_rating_div_childImageObject = imageObject.find('.cg_gallery_rating_div_child');
+            $cg_gallery_rating_div_childImageObject.height($cg_gallery_rating_div_childImageObject.height());
+            $cg_gallery_rating_div_childImageObject.empty().addClass('cg-lds-dual-ring-star-loading');
+
+            var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
+            if(cgCenterDiv.is(':visible')){
+                if(cgJsData[gid].vars.openedRealId==cg_picture_id){
+                    var $cg_gallery_rating_div_child = cgCenterDiv.find('.cg_gallery_rating_div_child');
+                    $cg_gallery_rating_div_child.height($cg_gallery_rating_div_child.height());
+                    $cg_gallery_rating_div_child.empty().addClass('cg-lds-dual-ring-star-loading');
+                }
             }
+
         }
 
         jQuery.ajax({
@@ -86,6 +100,10 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
                 galleryHash : cgJsData[gid].vars.galleryHash
             }
         }).done(function(response) {
+
+            if($cg_gallery_rating_div_childImageObject){
+                $cg_gallery_rating_div_childImageObject.height('auto');
+            }
 
             var parser = new DOMParser();
             var parsedHtml = parser.parseFromString(response, 'text/html');

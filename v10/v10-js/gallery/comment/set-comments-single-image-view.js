@@ -1,11 +1,10 @@
-cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCenterDiv,imageObject) {
+cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCenterDiv,imageObject,gidForElements) {
 
     var uploadFolderUrl = cgJsData[gid].vars.uploadFolderUrl;
     var galleryId = gid;
 
-
-    var $cgCenterImageCommentsDiv = jQuery('#cgCenterImageCommentsDiv'+gid);
-    var $cgCenterImageCommentsDivTitle = jQuery('#cgCenterImageCommentsDivTitle'+gid);
+    var $cgCenterImageCommentsDiv = cgCenterDiv.find('#cgCenterImageCommentsDiv'+gidForElements);
+    var $cgCenterImageCommentsDivTitle = cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements);
 
     $cgCenterImageCommentsDiv.addClass('cg_hide');
     var append = false;
@@ -27,7 +26,6 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
 
     }
 
-
     cgJsData[gid].vars.jsonGetComment.push(jQuery.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/image-comments/image-comments-"+realId+".json", {_: new Date().getTime()}).done(function( data ) {
 
     }).done(function(data){
@@ -39,7 +37,7 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
                 if(append == false){
                     $cgCenterImageCommentsDiv.removeClass('cg_hide');
                     $cgCenterImageCommentsDivTitle.removeClass('cg_hide');
-                    jQuery('#cgCenterInfoDiv'+gid).find('.cg-center-image-comments-div-parent-parent').removeClass('cg_hide');
+                    cgCenterDiv.find('#cgCenterInfoDiv'+gidForElements).find('.cg-center-image-comments-div-parent-parent').removeClass('cg_hide');
                     append = true;
                 }
 
@@ -64,21 +62,18 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
 
                 }
 
-                cgCenterDiv.find('#cgCenterImageCommentsDivParentParent'+gid).removeClass('cg_hide');
-                cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired(gid);
+                cgCenterDiv.find('#cgCenterImageCommentsDivParentParent'+gidForElements).removeClass('cg_hide');
+                cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired(gid,gidForElements);
 
             }else{
-
-                cgJsClass.gallery.views.singleViewFunctions.cloneCommentDiv(gid,realId,cgCenterDiv,imageObject);
 
                 //  cgCenterDiv.find('#cgCenterImageCommentsDivParentParent'+gid).removeClass('cg_hide');
                 $cgCenterImageCommentsDiv.removeClass('cg_hide');
                 $cgCenterImageCommentsDivTitle.removeClass('cg_hide');
-                jQuery('#cgCenterInfoDiv'+gid).find('.cg-center-image-comments-div-parent-parent').removeClass('cg_hide');
+                cgCenterDiv.find('#cgCenterInfoDiv'+gid).find('.cg-center-image-comments-div-parent-parent').removeClass('cg_hide');
                 append = true;
+
             }
-
-
 
         }
 
@@ -91,10 +86,13 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
 
 
 };
-cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired = function (gid) {
+cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired = function (gid,gidForElements) {
 
+    if(!gidForElements){
+        gidForElements = gid;
+    }
 
-    var $cgCenterInfoDiv = jQuery('#cgCenterInfoDiv'+gid);
+    var $cgCenterInfoDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterInfoDiv'+gidForElements);
 
     // falls diese funktion angwendet dann werden komments definitiv angzeigt und der separator kann auch angezeigt werden
     //$cgCenterInfoDiv.find('.cg-center-image-info-comments-separator').removeClass('cg_hide');
@@ -103,12 +101,12 @@ cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired = function (gid) {
 
         var collectedHeight = 0;
         // collect possible margin and padding here!
-        var marginTop = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).css('marginTop'));
-        var marginBottom = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).css('marginBottom'));
-        var paddingTop = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).css('paddingTop'));
-        var paddingBottom = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).css('paddingBottom'));
+        var marginTop = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('marginTop'));
+        var marginBottom = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('marginBottom'));
+        var paddingTop = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('paddingTop'));
+        var paddingBottom = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('paddingBottom'));
 
-        $cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gid).find('.cg-center-image-comments-div').each(function () {
+        $cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).find('.cg-center-image-comments-div').each(function () {
             collectedHeight = collectedHeight+jQuery(this).outerHeight(true);//include everything padding border margin
         });
 

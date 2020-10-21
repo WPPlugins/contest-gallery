@@ -345,7 +345,7 @@ cgJsClass.gallery.upload = {
             cgJsClass.gallery.upload.slowPercentageUpStartInitiated = false;
             cgJsClass.gallery.upload.activeGalleryId = 0;
 
-            var parser = new DOMParser();
+           var parser = new DOMParser();
             var parsedHtml = parser.parseFromString(response, 'text/html');
             jQuery(parsedHtml).find('script[data-cg-processing="true"]').each(function () {
 

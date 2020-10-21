@@ -204,10 +204,12 @@ cgJsClassAdmin.index.functions = {
                         cgJsClassAdmin.createRegistry.functions.load(jQuery,$formLinkObject,$response);
                     }
 
+                    if($wpBodyContent.find('#cgImgThumbContainerMain').length){
+                        cgJsClassAdmin.gallery.functions.cgRotateOnLoad(jQuery);
+                    }
 
                     jQuery("#cg_changes_saved").fadeOut(4000);
                     //cgJsClassAdmin.gallery.vars.cgLoadOptions(jQuery);
-
                     //window.scrollTo(0,0);
 
                 }

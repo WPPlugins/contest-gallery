@@ -14,7 +14,6 @@ cgJsClass.gallery.sorting.init = function () {
 
         cgJsClass.gallery.vars.hasToAppend = true;
 
-
         var sliderView = false;
 
         if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
@@ -25,10 +24,15 @@ cgJsClass.gallery.sorting.init = function () {
             sliderView = true;
         }
 
+        if(cgJsData[gid].vars.currentLook=='blog'){
+            cgJsClass.gallery.blogLogic.reset(gid);
+        }
+
         // falls ein Bild geöffnet ist, muss alles zurückgesetzt werden!!!!
-        if(cgJsData[gid].vars.openedRealId>0){
+        if(cgJsData[gid].vars.openedRealId>0 && cgJsData[gid].vars.currentLook!='blog'){
             cgJsClass.gallery.views.close(gid);
         }
+
         cgJsData[gid].vars.openedRealId = 0;
 
         if(jQuery(this).find('.cg_date_descend').prop('selected')==true){
@@ -93,7 +97,7 @@ cgJsClass.gallery.sorting.init = function () {
         if(length > PicsPerSite && sliderView == false){
 
             var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="'+cgJsData[gid].vars.currentStep+'"]').addClass('cg_sorting_changed');
-            $step.click();
+            $step.addClass('cg_view_change').click();// !important, otherwise no reaction (processing) because might click current selected step
 
           //  var step = cgJsClass.gallery.dynamicOptions.checkIfStepClick();
             //cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid);
@@ -124,6 +128,10 @@ cgJsClass.gallery.sorting.init = function () {
                 cgJsClass.gallery.thumbLogic.init(jQuery,gid);
             }
 
+        }
+
+        if(cgJsData[gid].vars.currentLook=='blog'){
+            cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true);
         }
 
         cgJsClass.gallery.vars.hasToAppend = false;

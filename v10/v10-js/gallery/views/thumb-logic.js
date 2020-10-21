@@ -1,5 +1,5 @@
 cgJsClass.gallery.thumbLogic = {
-    init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery) {
+    init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isFromResize,isFromFullWindowSliderOrBlogView) {
 
         if(typeof openPage == 'undefined'){
             openPage = false;
@@ -14,8 +14,19 @@ cgJsClass.gallery.thumbLogic = {
 
         var $ = jQuery;
 
-        var cg_gallery_resize = $('#cg_gallery_resize').val();
 
+        var DistancePicsX = parseInt(cgJsData[gid].options.general.DistancePics);
+        if(isNaN(DistancePicsX)){
+            DistancePicsX = 0;
+        }else{
+            DistancePicsX = parseInt(DistancePicsX);
+        }
+        var DistancePicsV = parseInt(cgJsData[gid].options.general.DistancePicsV);
+        if(isNaN(DistancePicsV)){
+            DistancePicsV = 0;
+        }else{
+            DistancePicsV = parseInt(DistancePicsV);
+        }
 
         // Ermitteln von Breite des parent Divs nach resize
 
@@ -34,8 +45,10 @@ cgJsClass.gallery.thumbLogic = {
         // Breite des divs in dem sich die Galerie befindet
         var widthmain = widthMainCGallery;
 
-        var $mainCGallery = $('#mainCGallery'+gid);
-        var $mainCGdiv = $('#mainCGdiv'+gid);
+
+        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
+        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
+        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
         $mainCGdiv.css('width',widthmain+'px');
         cgJsData[gid].vars.cgCenterDiv.css('width',widthmain+'px');
@@ -50,14 +63,12 @@ cgJsClass.gallery.thumbLogic = {
 
         cgJsClass.gallery.views.functions.destroyRangeSlider(gid);
 
-        var $mainCGslider = $('#mainCGslider'+gid);
         cgJsData[gid].vars.mainCGslider = $mainCGslider;
 
         if(cgJsData[gid].image.length<1){
             $mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid).addClass('cg_hide');
             $mainCGslider.addClass('cg_hide');
             $mainCGslider.find('#cgLdsDualRingMainCGdivHide'+gid).addClass('cg_hide');
-
             return;
         }else{
             if(sliderView){
@@ -66,8 +77,13 @@ cgJsClass.gallery.thumbLogic = {
             }
         }
 
+        if(cgJsData[gid].options.visual['SliderThumbNav']!=1){
+            $mainCGslider.addClass('cg_hide_slider');
+        }
 
         if(sliderView == true){
+
+            cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView = null;
 
             if(cgJsData[gid].image.length==0){
                 $mainCGslider.addClass('cg_hide');
@@ -147,9 +163,8 @@ cgJsClass.gallery.thumbLogic = {
 
         }else{
             //       cgJsData[gid].vars.cgCenterDivAppearenceHelper.removeClass('cg_hide');
-            $mainCGallery.css('width',widthmain+'px');
+            $mainCGallery.css('width',widthmain+DistancePicsX+'px');
             cgJsClass.gallery.views.functions.checkAndAppendFromSliderToGallery($mainCGallery,$mainCGslider);
-
         }
 
         cgJsData[gid].vars.cgCenterDiv.css('width',widthmain+'px');
@@ -226,12 +241,11 @@ cgJsClass.gallery.thumbLogic = {
         //var HeightThumb = parseInt($('#cg_HeightThumb').val());
         var WidthThumb = parseInt(cgJsData[gid].options.general.WidthThumb);
         var HeightThumb = parseInt(cgJsData[gid].options.general.HeightThumb);
+        var WidthThumbReal = parseInt(cgJsData[gid].options.general.WidthThumb);
+        var HeightThumbReal = parseInt(cgJsData[gid].options.general.HeightThumb);
 
         //var border = parseInt(cgJsData[gid].options.visual.ThumbViewBorderWidth);
         var border = 0;
-
-        var DistancePicsX = parseInt(cgJsData[gid].options.general.DistancePics);
-        var DistancePicsV = parseInt(cgJsData[gid].options.general.DistancePicsV);
 
 
         if(sliderView==true){
@@ -244,10 +258,10 @@ cgJsClass.gallery.thumbLogic = {
         // extra korrektur sonst fehler bei ansicht
         if(border>0){
             if(DistancePicsX==0){
-                DistancePicsX = 1;
+                DistancePicsX = 0;
             }
             if(DistancePicsV==0){
-                DistancePicsV = 1;
+                DistancePicsV = 0;
             }
         }
 
@@ -257,7 +271,6 @@ cgJsClass.gallery.thumbLogic = {
 
         //ACHTUNG!! Das hier wichtig. Int Value geht nach einem Lauf verloren.
         widthmain = parseInt(widthmain);
-        DistancePicsX = parseInt(DistancePicsX);
 
         //alert(widthmain+DistancePicsX);
 
@@ -267,11 +280,8 @@ cgJsClass.gallery.thumbLogic = {
         if(xMultiFull<=1){
             var xMulti1 = xMultiFull;
 
-
-
             //Wichtig! Zum Ausgleich in der Breite je nach Anzahl der Bilder.
             var xMultiFull1 = 0;
-
 
         }
 
@@ -295,15 +305,10 @@ cgJsClass.gallery.thumbLogic = {
         WidthThumb=Math.floor(WidthThumb)-xMultiFull1Adjustment;
 
         HeightThumb=HeightThumb*xMulti1;
-        DistancePicsX=DistancePicsX*xMulti1;
-        DistancePicsV=DistancePicsV*xMulti1;
+        //DistancePicsX=DistancePicsX*xMulti1;
+        //DistancePicsV=DistancePicsV*xMulti1;
 
         border=border*xMulti1;
-
-        //  var cg_pics_per_row = Math.floor(widthmain/(WidthThumb + DistancePicsX+border*2));
-        //alert(cg_gallery_resize);
-
-        // var aggregateWidth = parseInt($('.aggregateWidth').val()); // Hidden Feld zum sammeln und abrufen von aggregateWidth über Jquery
 
         var firstRow = 0;
 
@@ -311,12 +316,31 @@ cgJsClass.gallery.thumbLogic = {
 
         var firstRealId = null;
 
+        $mainCGdiv.find('#cgVerticalSpaceCreator'+gid).remove();
+
         // needs only for row logic!!!!
         cgJsClass.gallery.resize.galleryIcons($mainCGallery,openPage,true,gid,widthmain);
 
         if(sliderView == true){
             cgJsClass.gallery.resize.galleryIconsSlider($mainCGslider,openPage,false,gid,widthmain);
         }
+
+        var realIdBefore;
+        var offsetNow;
+        var offsetTopBefore;
+        var offsetLeftBefore;
+        var offsetNowNew = false;
+        var collectRealIdsLastRow = [];
+        var collectRealIdsForMarginTop0 = [];
+        var collectRealIdsForMarginRight0 = [];
+
+        if(sliderView){
+            $mainCGallery.removeClass('cg_thumb_look');
+        }else{
+            $mainCGallery.addClass('cg_thumb_look');
+        }
+
+        var lengthCgJsDataGidImage = Object.keys(cgJsData[gid].image).length;
 
         $.each(cgJsData[gid].image, function( index,value ) {
 
@@ -351,6 +375,24 @@ cgJsClass.gallery.thumbLogic = {
             //var imgSrcThumbWidth = parseInt(cgJsData[gid].image[index][objectKey].thumbnail_size_w);
             var realId = cgJsData[gid].image[index][firstKey]['id'];
 
+            if(cgJsData[gid].imageObject[realId]){
+                cgJsData[gid].imageObject[realId].removeClass('cg_margin_top_0');
+                // unset all values also here to go sure that not required are not set
+                cgJsData[gid].imageObject[realId].css({
+                    'border':'none',
+                    'width': 'unset',
+                    'vertical-align':'unset',
+                    'margin-top':'unset',
+                    'margin-left':'unset',
+                    'margin-bottom':'unset',
+                    'margin-right':'unset',
+                    'flex-basis': 'unset',
+                    'max-width': 'unset',
+                    'height': 'unset'
+                });
+            }
+
+
             // thumb wird nicht verwendet, da thumb quadratisches abgeschnittenes bild ist und somot nicht passen könnte
             var imgSrcMedium = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId].medium);
             // thumbnail_size_w, medium_size_w and large_size_w calculation will be done in init-gallery-getjson imageDataPreProcess with calculateSizeImageDataPreProcess function
@@ -370,15 +412,9 @@ cgJsClass.gallery.thumbLogic = {
             var cg_FullSizeImageOutGallery = cgJsData[gid].options.general.FullSizeImageOutGallery;
 
             //Achtung entspricht nicht der Anzahl der tatsächlich geladenen Bilder. Fängt mit 0 an. Wird auch für das gesammelte Height und Width Array verwendet.
-            var cg_pagination_position_count = $('#cg_pagination_position_count').val();
 
             // Wenn resize gemacht wurde gerade und logic läuft, dann sollen ALLE nochmal abgearbeitet werden
 
-            if(i<=cg_pagination_position_count && cgJsData[gid].options.general.InfiniteScroll==1 && cg_pagination_position_count!=0 && cg_gallery_resize!=1){
-                //var cg_do_nothing = 1;
-            }
-
-            else{
 
                 var realId = cgJsData[gid].image[index][firstKey]['id'];
 
@@ -434,8 +470,7 @@ cgJsClass.gallery.thumbLogic = {
                 }
 
 
-
-                var widthOriginalImg = parseInt(cgJsData[gid].image[index][objectKey].Width);
+               var widthOriginalImg = parseInt(cgJsData[gid].image[index][objectKey].Width);
                 var heightOriginalImg = parseInt(cgJsData[gid].image[index][objectKey].Height);
 
 
@@ -518,6 +553,7 @@ cgJsClass.gallery.thumbLogic = {
                 var check3849 = r-1;
 
 
+
                 // ACHTUNG DAS HIER IST NUR FÜR DistancePicX!
                 if(check3849 % picsInRow == 0){
 
@@ -539,23 +575,38 @@ cgJsClass.gallery.thumbLogic = {
 
                 }
 
-                // pauschal border none und margin unset
+                // have to be done here again to go sure
+                cgShowObject.removeClass('cg_margin_top_0');
+                // unset all values to go sure that not required are not set
+                cgShowObject.css({
+                    'border':'none',
+                    'width': 'unset',
+                    'vertical-align':'unset',
+                    'margin-top':'unset',
+                    'margin-left':'unset',
+                    'margin-bottom':'unset',
+                    'margin-right':'unset',
+                    'flex-basis': 'unset',
+                    'max-width': 'unset',
+                    'height': 'unset'
+                });
+
+            // pauschal border none und margin unset
                 // sonst falsche anzeige falls eine view davor margin und border hatte und diese nicht
                 cgShowObject.css({
                     'border':'none',
-                    'margin':'unset',
-                    'width': WidthThumb,
-                    'margin-left':putDistancePicsX,
-                    'margin-right':0
+                    //'width': WidthThumb,
+                    'margin-top':DistancePicsV,
+                    'margin-right':DistancePicsX,
+                    'flex-basis': WidthThumbReal+'px',
+                    'max-width': WidthThumbReal+2000+'px',// to go sure that always filled when resizing
+                    'height': HeightThumbReal+'px'
                 });
 
                 // cgShowObject.find( "[id*=cg_hide]").css('width',WidthThumb);
                 // cgShowObject.find( "[id*=cg_Field1IdGalleryView]").css('width',WidthThumb);
 
-                if(firstRow==0 && cg_pagination_position_count==0){
-                    cgShowObject.css('margin-top',0);
-                }
-                else{cgShowObject.css('margin-top',DistancePicsV);}
+                //cgShowObject.css('margin-top',DistancePicsV);
 
                 if(cg_CircleImages==1){cgShowObject.css({"border-radius": ""+cgJsData[gid].options.visual.ThumbViewBorderRadius+"%"}); var circleImagesOverflow = "overflow:hidden";}
 
@@ -741,7 +792,7 @@ cgJsClass.gallery.thumbLogic = {
                         imageObject.find('.cg_append').css({
                             // 'width': HeightThumb+'px',
                             //  'height': WidthThumb+3+'px',
-                            'width': 100+'%',
+                            'width': 66.66+'%',
                             'height': 150+'%'
                         });
                         imgSrc = imgSrcLarge;
@@ -757,8 +808,8 @@ cgJsClass.gallery.thumbLogic = {
                     }
 
                     cgShowObject.css({
-                        'width': WidthThumb+'px',
-                        'height': HeightThumb+'px'
+                    //    'width': WidthThumb+'px',
+                    //    'height': HeightThumb+'px'
                     });
 
 
@@ -803,14 +854,14 @@ cgJsClass.gallery.thumbLogic = {
                     cgJsData[gid].imageObject[realId] = cgShowObject;
                     cgJsData[gid].image[index][firstKey]['imageObject'] = cgJsData[gid].imageObject[realId];
 
-                    if(typeof cgJsData[gid].rating[realId] == 'undefined'){
+                    if(typeof cgJsData[gid].rateAndCommentNumbers[realId] == 'undefined'){
                         cgJsClass.gallery.dynamicOptions.getRatingAndComments(realId,arrIndex,objectKey,gid,openPage);
                     }else{
                         cgJsClass.gallery.dynamicOptions.setRatingAndComments(realId,arrIndex,objectKey,gid);
                     }
 
                     if(typeof cgJsData[gid].vars.info[realId] == 'undefined'){
-                        cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,openPage,sliderView);
+                        cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false);
                     }else{
                         cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId]);
                     }
@@ -887,7 +938,7 @@ cgJsClass.gallery.thumbLogic = {
                         cgShowObject.find('.cg_append').css({
                             "border": "rgba"+rgba+" solid "+border+"px",
                             "background":'url("'+imgSrcLarge+'") no-repeat center center',// always image large to go sure when rotated!!! Otherwsise could be looking washed because low resolution.
-                            'width': 100+'%',
+                            'width': 66.66+'%',
                             // 'width': HeightThumb+'px',
                             //  'height': WidthThumb+3+'px',
                             'height': 150+'%'
@@ -905,8 +956,8 @@ cgJsClass.gallery.thumbLogic = {
 
 
                     cgShowObject.css({
-                        'width': ''+WidthThumb+'px',
-                        'height': ''+HeightThumb+'px',
+                      //  'width': ''+WidthThumb+'px',
+                      //  'height': ''+HeightThumb+'px',
                         'border': 'none'
                     });
 
@@ -914,25 +965,125 @@ cgJsClass.gallery.thumbLogic = {
                         'data-cg-order': index
                     });
 
-
                 }
 
-
+/*
+            cgShowObject.find('.cg_append').css({
+                'flex-basis': HeightThumbReal+'px',
+                'max-width': HeightThumbReal+2000+'px',// to go sure that always filled when resizing
+                'height': WidthThumbReal+'px',
+                'width': HeightThumbReal+'px'
+            });*/
+/*
+            // set collectRealIdsForMarginTop0
+            if(offsetNowNew == false){
+                if(cgShowObject.offset().top == offsetTopBefore){
+                    //cgShowObject.addClass('cg_margin_top_0');
+                    collectRealIdsForMarginTop0.push(realId);
+                }else{
+                    if(index!==0){
+                        offsetNowNew = true;
+                    }
+                }
             }
+
+            // set collectRealIdsForMarginRight0
+            if(cgShowObject.offset().left < offsetLeftBefore){
+                //cgShowObject.addClass('cg_margin_top_0');
+                collectRealIdsForMarginRight0.push(realIdBefore);
+            }
+            if(index+1==lengthCgJsDataGidImage){
+                collectRealIdsForMarginRight0.push(realId);
+            }*/
+
+            // collectRealIdsLastRow
+            if(cgShowObject.offset().top > offsetTopBefore){
+                // reset here first because might be last row
+                collectRealIdsLastRow = [];
+                collectRealIdsLastRow.push(realId);
+            }else{
+                // set always collectRealIdsLastRow
+                collectRealIdsLastRow.push(realId);
+            }
+
+            offsetTopBefore = cgShowObject.offset().top;
+          //  offsetLeftBefore = cgShowObject.offset().left;
+
+           // realIdBefore = realId;
 
             i++;
 
         });
 
+        if(cgJsData[gid].vars.$cg_further_images_container_bottom){
+            cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView = $('<div id="cgVerticalSpaceCreator'+gid+'" style="clear:both;display:block;height:'+DistancePicsV+'px;"></div>').insertBefore(cgJsData[gid].vars.$cg_further_images_container_bottom);
+        }else{
+            cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView = $('<div id="cgVerticalSpaceCreator'+gid+'" style="clear:both;display:block;height:'+DistancePicsV+'px;"></div>').insertAfter($mainCGallery);
+        }
+
+
+        // this.setDistanceTopRightTo0();
+
+        //console.log(collectRealIdsLastRow);
+
+        if(isFromResize){
+            setTimeout(function (){
+                /*cgJsData[gid].imageObject[firstRealId].addClass('cg_margin_top_0');
+                collectRealIdsForMarginTop0.forEach(function (realId){
+                    cgJsData[gid].imageObject[realId].addClass('cg_margin_top_0');
+                });*/
+                var widthFirstImage = cgJsData[gid].imageObject[firstRealId].width();
+                // so no stretch last row images
+                collectRealIdsLastRow.forEach(function (realId){
+                    cgJsData[gid].imageObject[realId].css('max-width',widthFirstImage+'px');
+                });
+                var factor = widthFirstImage/WidthThumbReal;
+                $.each(cgJsData[gid].image, function( index,value ) {
+                    var firstKey = Object.keys(value)[0];
+                    var realId = cgJsData[gid].image[index][firstKey]['id'];
+                    cgJsData[gid].imageObject[realId].height(HeightThumbReal*factor);
+                    cgJsData[gid].imageObject[realId].css({
+                        'width':widthFirstImage,
+                        'max-width':widthFirstImage
+                    });// to go sure that always same width!!!!!
+                });
+            },10);
+        }else{
+            setTimeout(function (){
+               /* cgJsData[gid].imageObject[firstRealId].addClass('cg_margin_top_0');
+                collectRealIdsForMarginTop0.forEach(function (realId){
+                    cgJsData[gid].imageObject[realId].addClass('cg_margin_top_0');
+                });*/
+                var widthFirstImage = cgJsData[gid].imageObject[firstRealId].width();
+                // so no stretch last row images
+                collectRealIdsLastRow.forEach(function (realId){
+                    cgJsData[gid].imageObject[realId].css('max-width',widthFirstImage+'px');
+                });
+                var factor = widthFirstImage/WidthThumbReal;
+                $.each(cgJsData[gid].image, function( index,value ) {
+                    var firstKey = Object.keys(value)[0];
+                    var realId = cgJsData[gid].image[index][firstKey]['id'];
+                    cgJsData[gid].imageObject[realId].height(HeightThumbReal*factor);
+                    cgJsData[gid].imageObject[realId].css({
+                        'width':widthFirstImage,
+                        'max-width':widthFirstImage
+                    });// to go sure that always same width!!!!!
+                });
+            },10);
+        }
+
         // has to be done after gallery load!
         cgJsData[gid].vars.mainCGallery.find('.cg_position_hr_1, .cg_position_hr_2, .cg_position_hr_3').remove();
         cgJsData[gid].vars.mainCGallery.find('.cg-slider-range-container').remove();
-
 
         if(sliderView==true){
 
             var $cgSliderRangeContainer = $( "<div id='cgSliderRangeContainer"+gid+"' class='cg-slider-range-container'><div id='cgSliderRange"+gid+"' class='cg-slider-range'></div></div>");
             var $cgSliderRange = $cgSliderRangeContainer.find('.cg-slider-range');
+
+            if(cgJsData[gid].options.visual['SliderThumbNav']!=1){
+                $cgSliderRangeContainer.addClass('cg_hide_slider');
+            }
 
             var countImages = Object.keys(cgJsData[gid].image).length;
 
@@ -1004,129 +1155,9 @@ cgJsClass.gallery.thumbLogic = {
                 cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,maximumVisibleImagesInSlider,$mainCGslider);
             }
 
-
         }
-
 
         cgJsClass.gallery.vars.switchViewsClicked=false;
-
-        $(".checkFirstTimeWholeWidth").val(0);
-        $(".aggregateWidth").val(0);
-
-        var adjustThumbViewWidth = function () {
-
-            // Anpassung Breite hier!!!!!
-
-            var firstRealId = null;
-            var realIdBefore = 0;
-            var aggregateWidthSet = false;
-            var realId = 0;
-            var newXmulti = 1;
-            var realIdOffset = 0;
-
-            $.each(cgJsData[gid].image, function( index,value ) {
-
-                var firstKey = Object.keys(value)[0];
-                realId = cgJsData[gid].image[index][firstKey]['id'];
-
-                if(!firstRealId){
-                    firstRealId=realId;
-                }
-
-                // Exception. Sonderanpassung breite divs damit gallery container gleich breit ist wie single vie container
-                if(aggregateWidthSet==false){
-                    if(typeof offset1Top == 'undefined'){
-                        var offset1Left = $mainCGallery.find('#cg_show'+firstRealId).offset().left;
-                        var offset1Top = $mainCGallery.find('#cg_show'+firstRealId).offset().top;
-                    }
-
-                    var offsetToCompareTop = $mainCGallery.find('#cg_show'+realId).offset().top;
-                    if(offset1Top<offsetToCompareTop){
-
-                        var positionToCompareLeftRealIdBefore = $mainCGallery.find('#cg_show'+realIdBefore).position().left;// position function == position offset of parent element
-                        if(index<=1){// Dann wurde nur ein Bild durchgegangen, das nächste liegt schon drunter
-                            cgJsData[gid].vars.thumbViewWidth = $mainCGallery.find('#cg_show'+firstRealId).outerWidth();
-                        }else{
-                            // Achtung! In dieser Phase ist WidthThumb der durcschnitt zusammen mit border und distancePicsX!!!!
-                            // border/2 wegen cg_append border und border gilt immer für rechts und links bei thumb view
-
-                            if(border){
-                                var restWidth = Math.floor(widthmain-(positionToCompareLeftRealIdBefore+$mainCGallery.find('#cg_show'+realIdBefore).outerWidth()+DistancePicsX*2));
-                                newXmulti = restWidth/(index+1);
-                            }else if(DistancePicsX){
-                                var restWidth = Math.floor(widthmain-(positionToCompareLeftRealIdBefore+$mainCGallery.find('#cg_show'+realIdBefore).outerWidth()+DistancePicsX*2));
-                                newXmulti = restWidth/(index+1);
-                            }
-                            else{
-                                var restWidth = widthmain-(positionToCompareLeftRealIdBefore+$mainCGallery.find('#cg_show'+realIdBefore).width());
-                                newXmulti = restWidth/(index+1);
-                            }
-
-                            realIdOffset = realIdBefore;
-
-                            cgJsData[gid].vars.thumbViewWidth = positionToCompareLeftRealIdBefore+$mainCGallery.find('#cg_show'+realIdBefore).outerWidth()+DistancePicsX*2+border*2;
-                        }
-
-                        //    $('#mainCGdiv'+gid).css('width',cgJsData[gid].vars.thumbViewWidth+'px');
-                        aggregateWidthSet = true;
-                        return false;
-
-                    }
-
-                    realIdBefore = realId;
-
-                }
-
-            });
-
-            var newThumbWidth = newXmulti+WidthThumb;
-            $mainCGallery.find('.cg_show').css('width',newThumbWidth+'px');
-            if(realIdOffset){
-                cgJsData[gid].vars.thumbViewWidthFromLastImageInRow = $mainCGallery.find('#cg_show'+realIdOffset).position().left+$mainCGallery.find('#cg_show'+realIdOffset).outerWidth()+DistancePicsX;
-            }else{
-                cgJsData[gid].vars.thumbViewWidthFromLastImageInRow = $mainCGallery.find('#cg_show'+firstRealId).position().left+$mainCGallery.find('#cg_show'+firstRealId).outerWidth();
-            }
-
-            if(aggregateWidthSet==false){
-                cgJsData[gid].vars.thumbViewWidthFromLastImageInRow = false;
-                // last realId of each loop before
-                var positionLeft = cgJsData[gid].imageObject[realId].position().left;// position function == position offset of parent element
-                var processedWidth = positionLeft+cgJsData[gid].imageObject[realId].outerWidth()+DistancePicsX;
-                var compareWidth = $mainCGdiv.width()-processedWidth;
-                // Dann kann man davon ausgehen, dass nur noch ganz wenig Breite rechts fehlt
-                if(compareWidth<100){
-                    cgJsData[gid].vars.thumbViewWidth = processedWidth+DistancePicsX;
-                    //  $('#mainCGdiv'+gid).css('width',cgJsData[gid].vars.thumbViewWidth+'px');
-                }else{
-                    cgJsData[gid].vars.thumbViewWidth = $mainCGdiv.width();
-                }
-            }
-
-            // Anpassung Breite hier!!!!! --- ENDE
-
-
-        };
-
-        if(!sliderView){
-
-            if(openPage){
-
-                setTimeout(function(){
-                    // have to be done always with latency otherwise functionality might break, because of later appearence of images
-                    adjustThumbViewWidth();
-
-                },101);
-
-            }else{
-                // have to be done always with latency otherwise functionality might break, because of later appearence of images
-                setTimeout(function(){
-
-                    adjustThumbViewWidth();
-
-                },101);
-            }
-
-        }
 
         if(sliderView==true){
 
@@ -1182,7 +1213,7 @@ cgJsClass.gallery.thumbLogic = {
                     $mainCGdiv.find('.cg-lds-dual-ring-div-gallery-hide-mainCGallery').addClass('cg_hide');
                     $mainCGallery.css('visibility','visible').removeClass('cg_hidden');
                     $mainCGallery.removeClass('cg_hide').addClass('cg_fade_in');
-                    if(!isCopyUploadToAnotherGallery){
+                    if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
                         $mainCGslider.find('#cg_append'+cgJsData[gid].vars.openedRealId).addClass('cg_open_gallery_slider_look').click();
                     }
 
@@ -1192,7 +1223,7 @@ cgJsClass.gallery.thumbLogic = {
                 $mainCGdiv.find('.cg-lds-dual-ring-div-gallery-hide-mainCGallery').addClass('cg_hide');
                 $mainCGallery.removeClass('cg_hide').addClass('cg_fade_in');
 
-                if(!isCopyUploadToAnotherGallery){
+                if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
                     $mainCGslider.find('.cg_show:first-child .cg_append').addClass('cg_open_gallery_slider_look').click();
                 }
 
@@ -1207,7 +1238,9 @@ cgJsClass.gallery.thumbLogic = {
             if(openPage==true){
                 setTimeout(function () {
 
-                    $mainCGdiv.find('.cg-lds-dual-ring-div-gallery-hide-mainCGallery').addClass('cg_hide');
+                    if(!cgJsData[gid].vars.closeEventInitWithDataCGrealIdCloseButton){
+                        $mainCGdiv.find('.cg-lds-dual-ring-div-gallery-hide-mainCGallery').addClass('cg_hide');
+                    }
 
                     if(sliderView && calledFromUpload){
                         // do not remove cg_hide
@@ -1226,15 +1259,19 @@ cgJsClass.gallery.thumbLogic = {
                     }
 
                     if(!cgJsData[gid].vars.isRemoveImageSliderViewCheck){
-                        if(!isCopyUploadToAnotherGallery){
-                            $imageToClick.click();
+                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
+                       //     if($imageToClick){
+                                $imageToClick.click();
+                        //    }
                         }
                     }else{
 
-                        if(!isCopyUploadToAnotherGallery){
-                            // have to be done two times image image was deleted
-                            $imageToClick.click();
-                            $imageToClick.click();
+                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
+                       //     if($imageToClick){
+                                // have to be done two times image image was deleted
+                                $imageToClick.click();
+                                $imageToClick.click();
+                           // }
                         }
 
                         cgJsData[gid].vars.isRemoveImageSliderViewCheck = false;
@@ -1252,7 +1289,7 @@ cgJsClass.gallery.thumbLogic = {
                 $mainCGdiv.find('.cg-lds-dual-ring-div-gallery-hide-mainCGallery').addClass('cg_hide');
                 $mainCGallery.removeClass('cg_hide').addClass('cg_fade_in');
 
-                if(!isCopyUploadToAnotherGallery){
+                if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
                     $mainCGslider.find('.cg_show:first-child .cg_append').click();
                 }
 
@@ -1272,7 +1309,7 @@ cgJsClass.gallery.thumbLogic = {
 
                 if(!isCopyUploadToAnotherGallery){
 
-                    if(cgJsData[gid].vars.openedRealId >= 1){
+                    if(cgJsData[gid].vars.openedRealId >= 1 && !isFromFullWindowSliderOrBlogView){
                         setTimeout(function () {
                             if(openPage==true){
                                 $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).addClass('cg_open_gallery').click();
@@ -1299,7 +1336,7 @@ cgJsClass.gallery.thumbLogic = {
 
                     setTimeout(function () {
 
-                        if(!isCopyUploadToAnotherGallery){
+                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
                             $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
                         }
 
@@ -1314,6 +1351,9 @@ cgJsClass.gallery.thumbLogic = {
 
 
 
+
+    },
+    setDistanceTopRightTo0: function (){
 
     }
 };

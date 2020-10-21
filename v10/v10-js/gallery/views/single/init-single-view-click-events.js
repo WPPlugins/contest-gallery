@@ -36,7 +36,6 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'left');
             cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
 
-
             cgJsClass.gallery.views.singleView.openImage($,order,false,gid,'left');
 
             cgJsClass.gallery.hashchange.activateHashChangeEvent();
@@ -70,14 +69,22 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             if($(e.target).hasClass('cg_delete_user_image')){
                 return;
             }
+
             if($(this).hasClass('cg_gallery_info_href') || $(e.target).closest('.cg_gallery_info_href').length){
                 return;
             }
 
             var $mainCGallery = $(this).closest('.mainCGallery');
-            var $mainCGslider = $(this).closest('.mainCGslider');
+            var $mainCGslider = $mainCGallery.find('.mainCGslider');
 
             var gid = $mainCGallery.attr('data-cg-gid');
+
+            if(cgJsData[gid].vars.isUserGallery){
+                //  because click might in delete div which is placed in center div image parent
+                if($(e.target).closest('.cg-center-image-parent').length){
+                    return;
+                }
+            }
 
             if(cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsData[gid].options.general.RatingOutGallery==1 && cgJsClass.gallery.vars.isMobile && !$(this).hasClass('cg-pass-through') && !cgJsClass.gallery.vars.passThrough){
 
@@ -99,7 +106,6 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                     }
                 }
             }
-
 
             $(this).removeClass('cg-pass-through');
             cgJsClass.gallery.vars.passThrough = false;
@@ -139,23 +145,27 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             var initFullWindow = false;
 
-            if(cgJsData[gid].options.pro.SliderFullWindow==1){// has to be set to false then that always opens full window
+            if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){// has to be set to false then that always opens full window
                 initFullWindow = true;
             }
 
-            if(((cgJsData[gid].options.general.FullSizeSlideOutStart==1 || cgJsData[gid].options.pro.SliderFullWindow==1)
+          //  console.trace();
+
+            if(((cgJsData[gid].options.general.FullSizeSlideOutStart==1 || cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1)
                 && cgJsClass.gallery.vars.fullwindow==null
                 && cgJsData[gid].vars.galleryAlreadyFullWindow==false)
                 ||(!cgJsClass.gallery.vars.fullwindow && initFullWindow==true)
             ){// cgJsData[gid].vars.galleryAlreadyFullWindow ganz wichtig!
-                if(!sliderView){
+                // check if is not slider view or blog view already,
+                // has only to be done for thumb, row or height view
+                if(!sliderView && cgJsData[gid].vars.currentLook!='blog'){
 
                     // then rating must be clicked!!!!! SAME CONDITION IS BELOW, HAS TO BE SUMERRIZED
                     if(typeof $element.find('.cg_rate_star')[ 0 ] == 'undefined' && $element.hasClass('cg_gallery_info')){
 
                         if(cgJsData[gid].options.general.RatingOutGallery != '1'){
                             cgJsData[gid].vars.openedRealId = realId;
-                            cgJsClass.gallery.views.fullwindow.openFunction(gid);
+                            cgJsClass.gallery.views.fullwindow.openFunction(gid,$('<div data-cg-real-id="'+realId+'"></div>'));
                         }else{
                             return;
                         }
@@ -163,7 +173,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                     }else{
 
                         cgJsData[gid].vars.openedRealId = realId;
-                        cgJsClass.gallery.views.fullwindow.openFunction(gid);
+                        cgJsClass.gallery.views.fullwindow.openFunction(gid,$('<div data-cg-real-id="'+realId+'"></div>'));
 
                     }
 

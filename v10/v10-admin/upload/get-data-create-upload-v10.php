@@ -27,7 +27,7 @@ $optionsSql = $wpdb->get_row("SELECT GalleryName, FbLike FROM $tablenameoptions 
 $GalleryName = $optionsSql->GalleryName;
 $FbLike = $optionsSql->FbLike;
 
-$Version = '10.9.9.1.5.2';
+$Version = '11.0.4.2';
 
 if(!empty($_POST['upload'])){
 

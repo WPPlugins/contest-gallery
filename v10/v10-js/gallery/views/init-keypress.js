@@ -96,7 +96,6 @@ cgJsClass.gallery.views.keypress = {
 
                         // escape
                         if(e.which == 27) {
-
                             if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
                                 cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
                             }else{
@@ -104,8 +103,8 @@ cgJsClass.gallery.views.keypress = {
                                     cgJsClass.gallery.views.fullscreen.close(gid);
                                 }else if(cgJsClass.gallery.vars.fullwindow){
                                     var gid = cgJsClass.gallery.vars.fullwindow;
-                                    cgJsClass.gallery.views.fullwindow.closeFunction(gid);
-                                    location.href = '#mainCGdivContainer'+gid;
+                                    //cgJsData[gid].vars.openedRealId = 0; do not reset anymore since 08.10.2021
+                                    cgJsClass.gallery.views.fullwindow.closeFunction(gid,true);
                                 }
 
                             }
@@ -121,7 +120,6 @@ cgJsClass.gallery.views.keypress = {
 
                 // escape
                 if(e.which == 27) {
-
                     if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
                         cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
                     }else{
@@ -129,8 +127,8 @@ cgJsClass.gallery.views.keypress = {
                             cgJsClass.gallery.views.fullscreen.close(gid);
                         }else if(cgJsClass.gallery.vars.fullwindow){
                             var gid = cgJsClass.gallery.vars.fullwindow;
-                            cgJsClass.gallery.views.fullwindow.closeFunction(gid);
-                            location.href = '#mainCGdivContainer'+gid;
+                            //cgJsData[gid].vars.openedRealId = 0; do not reset anymore since 08.10.2021
+                            cgJsClass.gallery.views.fullwindow.closeFunction(gid,true);
                         }
 
                     }

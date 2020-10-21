@@ -44,8 +44,6 @@ if(is_user_logged_in()){
     $WpUserId = get_current_user_id();
 }
 
-//var_dump(md5(wp_salt( 'auth').'---cngl1---'.$galeryIDuser));
-
 $wp_upload_dir = wp_upload_dir();
 $jsonImagesFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json';
 $fp = fopen($jsonImagesFile, 'r');
@@ -67,7 +65,36 @@ if($isShowGallery == true){
     if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-sort-values.json")){
         cg_actualize_all_images_data_sort_values_file($galeryID,true);
     }else{
-        cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
+
+        $jsonImagesSortValuesFile = $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-sort-values.json";
+
+        if(filesize($jsonImagesSortValuesFile)<10){// then must be empty array or empty file and have to be repaired
+            cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
+        }else{
+
+            $frontendAddedVotesDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes';
+
+            if(is_dir($frontendAddedVotesDir)){
+                if(count(scandir($frontendAddedVotesDir)) != 2){
+                    $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-gallery-sort-values-tstamp.json';
+                    if(file_exists($tstampFile)){
+                        $fp = fopen($tstampFile, 'r');
+                        $tstamp = json_decode(fread($fp, filesize($tstampFile)));
+                        fclose($fp);
+                        if(is_numeric($tstamp)){
+                            if(time()>$tstamp+30){
+                                cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
+                            }
+                        }else{// then string was put in old versions before in 109900 or so, have to be checked
+                            cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
+                        }
+                    }
+                }
+            }
+
+        }
+
+
     }
     // check if sort values files exists --- ENDE
 
@@ -76,13 +103,32 @@ if($isShowGallery == true){
         cg_actualize_all_images_data_info_file($galeryID);
     }else{
 
-        $jsonImagesFile = $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-info-values.json";
-        $fp = fopen($jsonImagesFile, 'r');
-        $jsonInfoValues = json_decode(fread($fp,filesize($jsonImagesFile)),true);
-        fclose($fp);
+        $jsonImagesInfoValuesFile = $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-info-values.json";
 
-        if(empty($jsonInfoValues)){// then have to be repaired
+        if(filesize($jsonImagesInfoValuesFile)<10){// then must be empty array or empty file and have to be repaired
             cg_actualize_all_images_data_info_file($galeryID);
+        }else{
+
+            $frontendAddedImagesDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images';
+
+            if(is_dir($frontendAddedImagesDir)){
+                if(count(scandir($frontendAddedImagesDir)) != 2){
+                    $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-gallery-image-info-tstamp.json';
+                    if(file_exists($tstampFile)){
+                        $fp = fopen($tstampFile, 'r');
+                        $tstamp = json_decode(fread($fp, filesize($tstampFile)));
+                        fclose($fp);
+                        if(is_numeric($tstamp)){
+                            if(time()>$tstamp+60){
+                                cg_actualize_all_images_data_info_file($galeryID);
+                            }
+                        }else{// then string was put in old versions before in 109900 or so, have to be checked
+                            cg_actualize_all_images_data_info_file($galeryID);
+                        }
+                    }
+                }
+            }
+
         }
 
     }
@@ -99,6 +145,15 @@ if($isShowGallery == true){
     if(!file_exists($jsonGalleryTstampFile)){
         $fp = fopen($jsonGalleryTstampFile, 'w');
         fwrite($fp,json_encode(time()));
+        fclose($fp);
+    }
+
+    $jsonCategories = array();
+
+    $jsonCategoriesFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-categories.json';
+    if(file_exists($jsonCategoriesFile)){
+        $fp = fopen($jsonCategoriesFile, 'r');
+        $jsonCategories = json_decode(fread($fp,filesize($jsonCategoriesFile)),true);
         fclose($fp);
     }
 
@@ -169,7 +224,6 @@ if($isShowGallery == true){
         }
     }
 
-
     include('data/variables-javascript.php');
     $galeryID = $galeryID;
     include(__DIR__ ."/../../check-language.php");
@@ -238,7 +292,7 @@ if($isShowGallery == true){
                     echo "<div class='cgChangeTopControlsStyleText' style='margin-top:20px;'><b>NEW!</b> You can now switch between dark and bright background style for image view</div>";
                     echo "<div class='cgChangeTopControlsStyleText'>Switch option can be found in \"Image view options\"</div>";
                     echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeCenterToBlack $cgFeControlsStyleHideBlackSites' data-cg-gid='$galeryIDuser'>Test dark background style (open an image then)</div>";
-                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeCenterToWhite cg_hide' data-cg-gid='$galeryIDuser'>Test bright background style (open an image then)</div>";
+                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeCenterToWhite $cgFeControlsStyleHideWhiteSites' data-cg-gid='$galeryIDuser'>Test bright background style (open an image then)</div>";
                     //echo "<div>(dark style is old style, bright style is new one)</div>";
                     echo "</div>";
                     echo "</div>";
@@ -255,12 +309,6 @@ if($isShowGallery == true){
     echo "<span id='cgViewHelper$galeryIDuser' class='cg_view_helper'></span>";
 
     echo "<input type='hidden' id='cg_language_i_am_not_a_robot' value='$language_IamNotArobot' >";
-
-    echo "<input type='hidden' id='cg_gallery_resize' value='0'/>";
-    echo "<input type='hidden' id='cg_pagination_position_count' value='0'/>";
-    echo "<input type='hidden' id='cg_widthMainCGallery' value='0'/>"; // Wenn pagination an ist, dann muss der erste Width Wert hier eingetragen werden
-    echo "<input type='hidden' class='aggregateWidth' value='0'>";// Hidden Feld zum sammeln und abrufen von aggregateWidth �ber Jquery, wird gebrauht f�r Thumb Look
-
 
     echo "<div id='cg_ThePhotoContestIsOver_dialog' style='display:none;' class='cg_show_dialog'><p>$language_ThePhotoContestIsOver</p></div>";
     echo "<div id='cg_AlreadyRated_dialog' style='display:none;' class='cg_show_dialog'><p>$language_YouHaveAlreadyVotedThisPicture</p></div>";
@@ -289,10 +337,13 @@ if($isShowGallery == true){
         include('gallery/inside-gallery-single-image-view.php');
         echo "<div id='cgLdsDualRingCGcenterDivHide$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide $cgFeControlsStyle cg-lds-dual-ring-div-gallery-hide-cgCenterDiv cg_hide'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle cg-lds-dual-ring-gallery-hide-cgCenterDiv'></div></div>";
     echo "</div>";
-
+    echo "<div id='cgLdsDualRingCGcenterDivLazyLoader$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery $cgFeControlsStyle cg_hide'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle cg-lds-dual-ring-gallery-hide-mainCGallery'></div></div>";
     echo "</div>";
     echo "<div id='cgCenterDivAppearenceHelper$galeryIDuser' class='cgCenterDivAppearenceHelper'>
     </div>";
+
+
+
     echo "</div>";
 
 

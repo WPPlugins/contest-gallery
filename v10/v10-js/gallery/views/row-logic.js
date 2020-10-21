@@ -1,5 +1,5 @@
 cgJsClass.gallery.rowLogic = {
-    init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery) {
+    init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isFromResize,isFromFullWindowSliderOrBlogView) {
         // gallery index
         var gid = gid;
 
@@ -11,8 +11,6 @@ cgJsClass.gallery.rowLogic = {
         }
 
         var $ = jQuery;
-
-        var cg_gallery_resize = $('#cg_gallery_resize').val();
 
         // Wenn alle Bilder geladen wurden, sollten hinsichtlich pagination nichts mehr passieren
         //var cg_all_images_loaded = $('#cg_all_images_loaded').val();
@@ -48,8 +46,6 @@ cgJsClass.gallery.rowLogic = {
         //  var n = $( ".cg_show" ).length;
         var n = Object.keys(cgJsData[gid].image).length;
 
-        var cg_InfiniteScrollGallery = cgJsData[gid].options.general.InfiniteScroll;
-
      //   cgJsData[gid].vars.cgCenterDivAppearenceHelper.removeClass('cg_hide');
 
 
@@ -80,6 +76,7 @@ cgJsClass.gallery.rowLogic = {
         var rcolor = hex2rgb(borderColor);
 
         var rgba = "("+rcolor[0]+","+rcolor[1]+","+rcolor[2]+", "+opacity+")";
+        cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView = null;
 
         var cg_horizontalSpace = parseInt(cgJsData[gid].options.visual.RowViewSpaceWidth);
         var cg_verticalSpace = parseInt(cgJsData[gid].options.visual.RowViewSpaceHeight);
@@ -114,24 +111,10 @@ cgJsClass.gallery.rowLogic = {
 
         cgJsClass.gallery.views.functions.destroyRangeSlider(gid);
 
-        // Wenn pagination an ist, dann muss der erste Width Wert hier eingetragen werden
 
-        // resize old
-        /*        if(cg_gallery_resize==0 && check_cg_widthMainCGallery!=0){widthmain=$("#cg_widthMainCGallery").val(); }
-
-                else{widthmain=widthmain;}*/
-
-
-        //Width welches aktuell durchlaufen wurde, wird eingetragen
-        // $("#cg_widthMainCGallery").val(widthmain);
-
-        //var widthmainDiv = widthmain-5;
-
-        //Hauptwidth der cg_gallery wird als css eingetragen
-
-        var $mainCGallery = $('#mainCGallery'+gid);
-        var $mainCGslider = $('#mainCGslider'+gid);
-        var $mainCGdiv = $('#mainCGdiv'+gid);
+        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
+        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
+        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
 
 
@@ -143,6 +126,8 @@ cgJsClass.gallery.rowLogic = {
         cgJsData[gid].vars.cgCenterDiv.css('width',widthmain+'px');
 
         cgJsData[gid].vars.widthmain = widthmain;
+
+        $mainCGallery.removeClass('cg_thumb_look');
 
         cgJsClass.gallery.views.functions.checkAndAppendFromSliderToGallery($mainCGallery,$mainCGslider);
 
@@ -235,7 +220,20 @@ cgJsClass.gallery.rowLogic = {
         //console.log(cgJsData[gid].image)
      //   console.trace()
 
-       cgJsClass.gallery.resize.galleryIcons($mainCGallery,openPage,false,gid,widthmain);
+        $mainCGallery.find('#cgVerticalSpaceCreator'+gid).remove();
+
+        cgJsClass.gallery.resize.galleryIcons($mainCGallery,openPage,false,gid,widthmain);
+
+        var realIdBefore;
+        var offsetNow;
+        var offsetTopBefore;
+        var offsetLeftBefore;
+        var offsetNowNew = false;
+        var collectRealIdsLastRow = [];
+        var collectRealIdsForMarginTop0 = [];
+        var collectRealIdsForMarginRight0 = [];
+
+        var lengthCgJsDataGidImage = Object.keys(cgJsData[gid].image).length;
 
         $.each(cgJsData[gid].image, function( index,value ) {
 
@@ -249,6 +247,27 @@ cgJsClass.gallery.rowLogic = {
 
 
             var categoryId = cgJsData[gid].image[index][firstKey]['Category'];
+
+            var realId = cgJsData[gid].image[index][firstKey]['realId'];
+
+            if(cgJsData[gid].imageObject[realId]){
+                cgJsData[gid].imageObject[realId].removeClass('cg_margin_top_0');
+                // unset all values also here to go sure that not required are not set
+                cgJsData[gid].imageObject[realId].css({
+                    'border':'none',
+                    'width': 'unset',
+                    'vertical-align':'unset',
+                    'margin-top':'unset',
+                    'margin-left':'unset',
+                    'margin-bottom':'unset',
+                    'margin-right':'unset',
+                    'flex-basis': 'unset',
+                    'max-width': 'unset',
+                    'height': 'unset'
+                });
+
+            }
+
 
             if(typeof cgJsData[gid].vars.categories[categoryId] != 'undefined'){
 
@@ -338,26 +357,17 @@ cgJsClass.gallery.rowLogic = {
         cgJsData[gid].vars.mainCGallery.find('.cg_position_hr_1, .cg_position_hr_2, .cg_position_hr_3').remove();
         cgJsData[gid].vars.mainCGallery.find('.cg-slider-range-container').remove();
 
-        // Gibt an in welcher Zeile man sich befindet (Bezoggen auf den vorher ermittelten Array, bestimmte Anzahl an Bildern haben die gleiche Größe)
-        var h = 0;
+        // var h Gibt an in welcher Zeile man sich befindet (Bezoggen auf den vorher ermittelten Array, bestimmte Anzahl an Bildern haben die gleiche Größe)
 
-        var cg_pagination_position_count = parseInt($('#cg_pagination_position_count').val());
-        if(cg_pagination_position_count==0){var h = 0; }
+        if(cgJsData[gid].vars.rowLogicCount==0){var h = 0; }
         else{
-            if(cg_gallery_resize==1){
 
-                var h = 0;
+            var h = (cgJsData[gid].vars.rowLogicCount+1)/picsInRow;
 
-            }
-            else{
-
-                var h = (cg_pagination_position_count+1)/picsInRow;
-            }
-
-            var firstRow = cg_pagination_position_count;
+            var firstRow = cgJsData[gid].vars.rowLogicCount;
 
             //Für Border
-            var onlyFirstTime = cg_pagination_position_count;
+            var onlyFirstTime = cgJsData[gid].vars.rowLogicCount;
 
         }
 
@@ -382,6 +392,8 @@ cgJsClass.gallery.rowLogic = {
 
         // Sobald cg_pagination 1 erreicht hat, dann loading gif anzeigen und nicht mehr laden, bis weiter gescrollt wird
         var cg_pagination = 0;
+
+        var firstRealId;
 
 
         $.each(cgJsData[gid].image, function( index,value ) {
@@ -412,9 +424,6 @@ cgJsClass.gallery.rowLogic = {
             }
 
 
-
-
-
             r++;
 
             g++;
@@ -424,8 +433,12 @@ cgJsClass.gallery.rowLogic = {
             var widthOriginalImg = parseInt(cgJsData[gid].image[index][objectKey].Width);
             var heightOriginalImg = parseInt(cgJsData[gid].image[index][objectKey].Height);
 
-
             var realId = cgJsData[gid].image[index][firstKey]['id'];
+
+            if(!firstRealId){
+                firstRealId=realId;
+            }
+
 
             // thumb wird nicht verwendet, da thumb quadratisches abgeschnittenes bild ist und somot nicht passen könnte
             var imgSrcMedium = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId].medium);
@@ -438,26 +451,12 @@ cgJsClass.gallery.rowLogic = {
 
             var imgSrc = imgSrcLarge;
 
-
             if(cg_CircleImages==1){$(this).css({"border-radius": ""+cgJsClass.gallery.options.visual.RowViewBorderRadius+"%"}); var circleImagesOverflow = "overflow:hidden";}
 
             var cg_Use_as_URL = cgJsData[gid].vars.formHasUrlField;
             var cg_ForwardToURL = cgJsData[gid].options.general.ForwardToURL;
             var cg_ForwardFrom = cgJsData[gid].options.general.ForwardFrom;
             var cg_FullSizeImageOutGallery = cgJsData[gid].options.general.FullSizeImageOutGallery;
-
-            //Achtung entspricht nicht der Anzahl der tatsächlich geladenen Bilder. Fängt mit 0 an. Wird auch für das gesammelte Height und Width Array verwendet.
-            // Hier muss es nochmal sein, so wie es oben sein muss
-            var cg_pagination_position_count = $('#cg_pagination_position_count').val();
-
-
-            // Wenn resize gemacht wurde gerade und logic läuft, dann sollen ALLE nochmal abgearbeitet werden
-            if(count<=cg_pagination_position_count && cgJsData[gid].options.general.InfiniteScroll==1 && cg_pagination_position_count!=0 && cg_gallery_resize!=1){
-                //var cg_do_nothing = 1;
-            }
-            else{
-
-                var realId = cgJsData[gid].image[index][firstKey]['id'];
 
 
                 var imgDataWidth = parseInt(cgJsData[gid].vars.rawData[realId].Width);
@@ -517,7 +516,23 @@ cgJsClass.gallery.rowLogic = {
 
                 }
 
-                // pauschal border none und margin unset
+                // have to be done here again to go sure
+            cgShowObject.removeClass('cg_margin_top_0');
+            // unset all values to go sure that not required are not set
+            cgShowObject.css({
+                'border':'none',
+                'width': 'unset',
+                'vertical-align':'unset',
+                'margin-top':'unset',
+                'margin-left':'unset',
+                'margin-bottom':'unset',
+                'margin-right':'unset',
+                'flex-basis': 'unset',
+                'max-width': 'unset',
+                'height': 'unset'
+            });
+
+            // pauschal border none und margin unset
                 // sonst falsche anzeige falls eine view davor margin und border hatte und diese nicht
                 cgShowObject.css({
                     'border':'none',
@@ -563,34 +578,27 @@ cgJsClass.gallery.rowLogic = {
 
                 if(rowsDone==0){
 
-                    //Falls verticalSpace NULL und Pagination aktiviert ist, dann border-top nur dann setzten wenn cg_pagination_position_count NULL ist!!!!
-                    if(cg_pagination_position_count==0 && cg_verticalSpace==0 ){
+
+                    // Vertical Space nicht null ist, oder Circle border aktiviert ist, dann kann immer gesetzt werden!
+                    if(cg_verticalSpace!=0 || (cg_verticalSpace==0 && cg_horizontalSpace!=0 ) || cg_CircleImages==1){
                         cgShowObject.css({"border-top": "rgba"+rgba+"  solid "+border+"px"});
-                        //alert(1);
                     }
                     else{
-                        // Vertical Space nicht null ist, oder Circle border aktiviert ist, dann kann immer gesetzt werden!
-                        if(cg_verticalSpace!=0 || (cg_verticalSpace==0 && cg_horizontalSpace!=0 ) || cg_CircleImages==1){
+                        // Ansonsten nur beim ersten durchlauf!
+                        if(rowsDone==0){
                             cgShowObject.css({"border-top": "rgba"+rgba+"  solid "+border+"px"});
                         }
-                        else{
-                            // Ansonsten nur beim ersten durchlauf!
-                            if(rowsDone==0 && cg_InfiniteScrollGallery!=1){
-                                cgShowObject.css({"border-top": "rgba"+rgba+"  solid "+border+"px"});
-                            }
-                        }
-                        //alert(2);
                     }
 
                     cgShowObject.css({"border-bottom": "rgba"+rgba+"  solid "+border+"px"});
                     if(cg_verticalSpace!=0 || (cg_verticalSpace==0 && cg_horizontalSpace!=0 )){
-                        cgShowObject.css({"margin-bottom": ""+cg_verticalSpace+"px"});
+                        cgShowObject.css({"margin-top": ""+cg_verticalSpace+"px"});
                     }
                 }
                 else{
                     if(cg_verticalSpace!=0 || (cg_verticalSpace==0 && cg_horizontalSpace!=0) || cg_CircleImages==1){
 
-                        cgShowObject.css({"margin-bottom": ""+cg_verticalSpace+"px"});
+                        cgShowObject.css({"margin-top": ""+cg_verticalSpace+"px"});
                         cgShowObject.css({"border-top": "rgba"+rgba+"  solid "+border+"px"});
                         cgShowObject.css({"border-bottom": "rgba"+rgba+"  solid "+border+"px"});
                     }
@@ -709,7 +717,6 @@ cgJsClass.gallery.rowLogic = {
 
                 //   }
 
-            }
 
             // Prüfung und bestimmung der URL Weiterleitung, falls aktiviert ist
 
@@ -922,14 +929,14 @@ cgJsClass.gallery.rowLogic = {
                     cgJsData[gid].imageObject[realId] = cgShowObject ;
                     cgJsData[gid].image[index][firstKey]['imageObject'] = cgJsData[gid].imageObject[realId];
 
-                    if(typeof cgJsData[gid].rating[realId] == 'undefined'){
+                    if(typeof cgJsData[gid].rateAndCommentNumbers[realId] == 'undefined'){
                         cgJsClass.gallery.dynamicOptions.getRatingAndComments(realId,arrIndex,objectKey,gid);
                     }else{
                         cgJsClass.gallery.dynamicOptions.setRatingAndComments(realId,arrIndex,objectKey,gid);
                     }
 
                     if(typeof cgJsData[gid].vars.info[realId] == 'undefined'){
-                        cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,openPage);
+                        cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false);
                     }else{
                         cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId]);
                     }
@@ -1013,7 +1020,72 @@ cgJsClass.gallery.rowLogic = {
 
             }
 
+            // set collectRealIdsForMarginTop0
+           /* if(offsetNowNew == false){
+                if(cgShowObject.offset().top == offsetTopBefore){
+                    //cgShowObject.addClass('cg_margin_top_0');
+                    collectRealIdsForMarginTop0.push(realId);
+                }else{
+                    if(index!==0){
+                        offsetNowNew = true;
+                    }
+                }
+            }
+
+            // set collectRealIdsForMarginRight0
+            if(cgShowObject.offset().left < offsetLeftBefore){
+                //cgShowObject.addClass('cg_margin_top_0');
+                collectRealIdsForMarginRight0.push(realIdBefore);
+            }
+            if(index+1==lengthCgJsDataGidImage){
+                collectRealIdsForMarginRight0.push(realId);
+            }
+
+            // collectRealIdsLastRow
+            if(cgShowObject.offset().top > offsetTopBefore){
+                // reset here first because might be last row
+                collectRealIdsLastRow = [];
+                collectRealIdsLastRow.push(realId);
+            }else{
+                // set always collectRealIdsLastRow
+                collectRealIdsLastRow.push(realId);
+            }
+
+            offsetTopBefore = cgShowObject.offset().top;
+            offsetLeftBefore = cgShowObject.offset().left;
+
+            realIdBefore = realId;*/
+
         });
+
+        $mainCGallery.append('<div id="cgVerticalSpaceCreator'+gid+'" style="clear:both;display:block;height:'+cg_verticalSpace+'px;"></div>');
+
+       /* var timeoutTime = 1000;
+
+        if(cgJsClass.gallery.vars.isInitFullWindowOpen || cgJsClass.gallery.vars.isInitFullWindowClose){
+            isFromResize = true;
+            timeoutTime = 500;
+        }
+
+        if(isFromResize){
+            setTimeout(function (){
+                cgJsData[gid].imageObject[firstRealId].addClass('cg_margin_top_0');
+                collectRealIdsForMarginTop0.forEach(function (realId){
+                    cgJsData[gid].imageObject[realId].addClass('cg_margin_top_0');
+                });
+            },timeoutTime);
+        }else{
+            setTimeout(function (){
+                cgJsData[gid].imageObject[firstRealId].addClass('cg_margin_top_0');
+                collectRealIdsForMarginTop0.forEach(function (realId){
+                    cgJsData[gid].imageObject[realId].addClass('cg_margin_top_0');
+                });
+            },10);
+        }*/
+
+        cgJsClass.gallery.vars.isInitFullWindowOpen = false;
+        cgJsClass.gallery.vars.isInitFullWindowClose = false;
+
 
         $mainCGdiv.find('.cg-lds-dual-ring-div-gallery-hide-mainCGallery').addClass('cg_hide');
         $mainCGallery.removeClass('cg_hide').addClass('cg_fade_in');
@@ -1029,7 +1101,7 @@ cgJsClass.gallery.rowLogic = {
 
                 $mainCGallery.css('visibility','visible').removeClass('cg_hidden');
 
-                if(!isCopyUploadToAnotherGallery){
+                if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
                     if(cgJsData[gid].vars.openedRealId >= 1){
                         setTimeout(function () {
                             if(openPage==true){
@@ -1056,7 +1128,7 @@ cgJsClass.gallery.rowLogic = {
 
                     setTimeout(function () {
 
-                        if(!isCopyUploadToAnotherGallery){
+                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
                             $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
                         }
 

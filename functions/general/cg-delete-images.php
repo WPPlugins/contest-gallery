@@ -50,6 +50,10 @@ if(!function_exists('cg_delete_images')){
         }
 
 
+        if(!is_dir($upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-or-removed-images')){
+            mkdir($upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-or-removed-images',0755,true);
+        }
+
 
         foreach($deleteValuesArray as $key => $value){
             /*echo '<input type="hidden" disabled name="imageUnlinkOrigin[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.'.$value->ImgType.'" class="image-delete">';
@@ -59,6 +63,12 @@ if(!function_exists('cg_delete_images')){
             echo '<input type="hidden" disabled name="imageUnlink1600[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'-1600width.'.$value->ImgType.'" class="image-delete">';
             echo '<input type="hidden" disabled name="imageUnlink1920[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'-1920width.'.$value->ImgType.'" class="image-delete">';
             echo '<input type="hidden" disabled name="imageFbHTMLUnlink[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.html" class="image-delete">';*/
+
+            // simply create empty file for later check
+            $jsonFile = $upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-or-removed-images/'.$value.'.txt';
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, '');
+            fclose($fp);
 
             $imageData = $wpdb->get_row( "SELECT * FROM $tablename WHERE id = '$value' ");
 
@@ -174,6 +184,7 @@ if(!function_exists('cg_delete_images')){
         $fp = fopen($jsonFile, 'w');
         fwrite($fp, json_encode(time()));
         fclose($fp);
+
 
 
         if(file_exists($upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){

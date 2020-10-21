@@ -3,7 +3,7 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 10.9.9.1.5.2
+Stable tag: 11.0.4.2
 Tested up to: 5.5.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -117,11 +117,12 @@ Create responsive galleries and allow to vote images.
 * Random sort
 * Random sort button
 * Switch between total different gallery views without site reloading
-* Four different views
-* Slider look
+* Five different views
 * Real justified Flickr look, customize height
-* Same amount of pictures in a row look
 * Thumb look, define size and margin between thumbs
+* Same amount of pictures in a row look
+* Slider look
+* Blog look
 
 = Single image view options =
 * View images in a slider
@@ -227,9 +228,44 @@ lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
 
-= V10.9.9.1.5.2 =
+= V11.0.4.2 =
+* FIXED: Commenting opportunity append in "Blog view" even if commenting is deactivated.
+* FIXED: Not all images might be displayed in backend when using search input for some sorting options.
+
+= V11.0.4.1 =
+* FIXED: Behaviour of five star voting on mobiles might be not precise enough.
+
+= V11.0.4.0 =
+* NEW: Add own icons.
+* NEW: Count of how many images in each category will be shown in frontend.
+* NEW: Five star voting is optimized for mobile devices. Opens a five star overview when clicking on a vote.
+
+= V11.0.3.0 =
+* NEW: Enable/Disable thumbnail navigation option for Slider view.
+* FIXED: isNaN might be shown in voting counter in frontend if switching from five star to one star voting in some cases.
+
+= V11.0.2.0 =
+* NEW: Open "Enable full window button" and "Enable full screen button" for "Image view options".
+
+= V11.0.1.0 =
+* NEW: Open "Blog view" in full window option when using "Height", "Thumb" or "Row" view.
+* FIXED: Comments count will be duplicated in gallery view after adding a comment.
+* FIXED: Wrong voting count might be shown after voting uploading an image and reloading a page then.
+* FIXED: Buggy behaviour adding or deleting images in user gallery and then reloading the page.
+* FIXED: Not required close button for each blog might appear when opening blog view in full window.
+
+= V11.0.0 =
+* NEW: Blog view.
+* NEW: Go up button for all views.
+* NEW: Improved single image scaling.
+* NEW: Improved resizing behaviour all views.
+* NEW: Improved voting processing, voting caching and gallery actualizing behaviour.
+* FIXED: Thumb view sometimes broken when resizing.
+* FIXED: Categories are not shown if all header controls, like search or random sort button are deactivated.
+
+= V10.9.9.1.5.2  =
 * FIXED: Sorting by "Custom fields" in not working.
-* FIXED: Switching back to "Gallery slide out or slider view" was not possible if "Original source link only" or "Only gallery view" were activated for cg_gallery_user, cg_gallery_no_voting or cg_gallery winner shortcodes.
+* FIXED: Upload button is visible in single view when cg_winner_shortcode was used, what shouldn't be for cg_winner_shortcode.
 
 = V10.9.9.1.5.1 =
 * FIXED: If "Manipulation" is activated and rating is changed, numbers which are entered in the panel are added with each page refresh for "One star voting".
@@ -440,21 +476,5 @@ lift Contest Gallery off all another gallery plugins that are available today!
 * NEW: Refresh upload form button in "In gallery upload form" after upload.
 * NEW: Minimize "In gallery upload form" when uploading.
 * FIXED: Facebook button overlay when used in gallery view.
-
-= V10.9.7.8.1 =
-* FIXED: Check agreement which was required as default for users upload form was not handled as required in frontend after last update.
-
-= V10.9.7.8.0 =
-* NEW: Improved icons alignment frontend.
-* NEW: Improved width scaling top control elements frontend in normal view for small devices.
-* NEW: Check agreement is now not only required anymore and agreement status can be exported.
-* FIXED: Hovering five star rating in single view image of slider view did not show rating details.
-* FIXED: Saving fields right after adding saved them always as required in "Edit upload form" area.
-* FIXED: Gallery view information might disappear when switching row look and back.
-
-= V10.9.7.7.0 =
-* NEW: Settings button now available in full window mode in frontend. Settings button opens area which contains search, sort, random button and categories.
-* NEW: Full window mode now use full space.
-* NEW: Improved categories buttons look style.
 
 Full updates history can be found in changelog.txt in plugins directory.

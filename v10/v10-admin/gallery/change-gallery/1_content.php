@@ -437,23 +437,27 @@ if (!empty($content)) {
 
 /*        echo "all images info arra save here";
 
-
-
         echo "<pre>";
 
         print_r($allImagesInfoDataArray);
 
         echo "</pre>";*/
 
-        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, json_encode($allImagesInfoDataArray));
-        fclose($fp);
+        $actualizingFilePath = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-info-json-data-file.txt';
 
-        $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-image-info-tstamp.json';
-        $fp = fopen($tstampFile, 'w');
-        fwrite($fp, json_encode(time()));
-        fclose($fp);
+        // then will be currently actualized in cg_actualize_all_images_data_info_file
+        // this file will be unliked after full execution in cg_actualize_all_images_data_info_file
+        //if(!file_exists($actualizingFilePath)){ currently not using 23.09.2020
+            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, json_encode($allImagesInfoDataArray));
+            fclose($fp);
+
+            $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-image-info-tstamp.json';
+            $fp = fopen($tstampFile, 'w');
+            fwrite($fp, json_encode(time()));
+            fclose($fp);
+       // }
 
     }
 

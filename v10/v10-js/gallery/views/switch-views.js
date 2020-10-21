@@ -13,13 +13,17 @@ cgJsClass.gallery.views.switchView = {
             var gid = mainCGallery.attr('data-cg-gid');
 
             // falls ein Bild geöffnet ist, muss alles zurückgesetzt werden!!!!
-            if(cgJsData[gid].vars.openedRealId>0){
+            if(cgJsData[gid].vars.openedRealId>0 && cgJsData[gid].vars.currentLook!='blog'){
                 cgJsClass.gallery.views.close(gid);
             }
             cgJsData[gid].vars.openedRealId = 0;
 
-            cgJsData[gid].vars.cgCenterDivLastHeight = null;
+            // !important, because display flex might be set if thumb view was used!
+            cgJsData[gid].vars.mainCGallery.removeClass('cg_thumb_look');
+            // is used in blog view
+            cgJsData[gid].vars.mainCGdiv.removeClass('cg_margin_0_auto');
 
+            cgJsData[gid].vars.cgCenterDivLastHeight = null;
 
             cgJsClass.gallery.vars.switchViewsClicked = true;
             cgJsData[gid].vars.openedGalleryImageOrder = null;
@@ -28,7 +32,11 @@ cgJsClass.gallery.views.switchView = {
            // mainCGallery.find('.cg_view_switcher_off').removeClass('cg_hide');
             //mainCGallery.find('.cg_view_switcher_on').addClass('cg_hide');
 
-            var $mainCGdiv = mainCGallery.closest('.mainCGdiv');
+            var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
+
+            if(cgJsData[gid].vars.currentLook=='blog'){
+                cgJsClass.gallery.blogLogic.reset(gid);
+            }
 
        //     console.log($mainCGdiv.find('.cg_gallery_thumbs_control').height());
 
@@ -47,10 +55,16 @@ cgJsClass.gallery.views.switchView = {
             $element.addClass('cg_hide');
 
             // Cut data here or something like this if data length higher then PicsPerSite
-            var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]');
+            var $step = cgJsData[gid].vars.mainCGdiv.find('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]').removeClass('cg_further_images_selected');
            // var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step='+cgJsData[gid].vars.currentStep+']');
 
-            if($element.hasClass('cg_view_height')){
+            if(!$element.hasClass('cg_view_slider')){
+                cgJsData[gid].vars.mainCGdiv.removeClass('cg-slider-view');
+                cgJsData[gid].vars.mainCGallery.removeClass('cg_slider');
+            }
+
+
+           if($element.hasClass('cg_view_height')){
                 $mainCGdiv.find('.cg_further_images_container').removeClass('cg_hide');
                 mainCGallery.find('.cg_view_switcher.cg_view_height.cg_view_switcher_on').removeClass('cg_hide');
                 cgJsData[gid].options.general.SliderLook='0';
@@ -79,6 +93,29 @@ cgJsClass.gallery.views.switchView = {
                 }
 
             }
+
+            if($element.hasClass('cg_view_blog')){
+
+                if(cgJsClass.gallery.vars.fullwindow){
+                    cgJsData[gid].vars.mainCGdiv.removeClass('cg_display_inline_block');
+                    cgJsData[gid].vars.mainCGdiv.addClass('cg_margin_0_auto');
+                }
+
+                $mainCGdiv.find('.cg_further_images_container').removeClass('cg_hide');
+
+                mainCGallery.find('.cg_view_switcher.cg_view_blog.cg_view_switcher_on').removeClass('cg_hide');
+                cgJsData[gid].options.general.SliderLook='0';
+                cgJsData[gid].vars.currentLook='blog';
+                cgJsData[gid].vars.openedRealId = 0;
+
+                if($step.length>=1 && cgJsData[gid].vars.sorting != 'search'){
+                    $step.addClass('cg_view_change').click();
+                }else{
+                    cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true);
+                }
+
+            }
+
             if($element.hasClass('cg_view_row')){
                 $mainCGdiv.find('.cg_further_images_container').removeClass('cg_hide');
 

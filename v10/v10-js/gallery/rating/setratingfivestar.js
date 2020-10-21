@@ -29,7 +29,7 @@ cgJsClass.gallery.rating.setStars = function(average,gid){
 
 };
 cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,firstLoad,gid,stars,average,isFromSingleView){
-
+    //console.trace();
     var userVoted = false;
 
     if(typeof cgJsData[gid].cgJsCountRuser[realId] != 'undefined'){
@@ -64,7 +64,7 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         var cg_rate_minus = '';
     }
 
-    var ratingDivChild = jQuery('<div class="cg_gallery_rating_div_star">' +
+    var ratingDivChild = jQuery('<div class="cg_gallery_rating_div_star" data-cg-gid="' + gid + '" >' +
         '<div data-cg_rate_star="1" data-cg-gid="' + gid + '"  class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star1 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
         '<div data-cg_rate_star="2" data-cg-gid="' + gid + '" class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star2 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
         '<div data-cg_rate_star="3" data-cg-gid="' + gid + '" class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star3 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
@@ -78,7 +78,7 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
         //var averageRoundedOneDecimal = Math.round(average * 10)/10;
 
-        var ratingData = cgJsData[gid].rating[realId];
+        var ratingData = cgJsData[gid].rateAndCommentNumbers[realId];
 
         var percentageR1 = (ratingData['CountR1']==0 && ratingData['addCountR1']==0) ? 0 : Math.round((parseInt(ratingData['CountR1'])+parseInt(ratingData['addCountR1']))*100/parseInt(ratingData['CountRtotal']));
         var percentageR2 = (ratingData['CountR2']==0 && ratingData['addCountR2']==0) ? 0 : Math.round((parseInt(ratingData['CountR2'])+parseInt(ratingData['addCountR2']))*100/parseInt(ratingData['CountRtotal']));
@@ -102,6 +102,7 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
         var $ratingDivChildShowOnHover = jQuery('<div class="cg_gallery_rating_div_star_hover">^</div>' +
             '<div class="cg_gallery_rating_div_five_star_details '+cg_hide+'" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'" id="cgDetails'+realId+'">' +
+            '<div class="cg_gallery_rating_div_five_star_details_close_button"></div>' +
             '<div class="cg_five_star_details_average">'+average+' / 5</div>' +
             '<div class="cg_five_star_details_row">' +
             '<div class="cg_five_star_details_row_number">5</div><div class="cg_five_star_details_row_star"></div>' +
@@ -135,7 +136,20 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
     }
 
-    if(!imageObject){ // then must be not loaded on same gallery with same id like user gallery for example. It has to be found in dom then.
+    if(cgJsData[gid].vars.currentLook=='blog'){
+        var cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[realId];
+
+        var ratingDivContainer = cgCenterDiv.find('.cg-center-image-rating-div');
+        // have to be done if blog view otherwise still rating might be left from slider view
+        if(!isFromSingleView){
+            ratingDivContainer.empty();
+        }
+    }else{
+        var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
+        var ratingDivContainer = imageObject.find('.cg_gallery_info');
+    }
+
+    if(!imageObject && !cgJsData[gid].vars.currentLook=='blog'){ // then must be not loaded on same gallery with same id like user gallery for example. It has to be found in dom then.
         imageObject = cgJsData[gid].vars.mainCGallery.find('#cg_show'+realId);
         if(imageObject.length==0){// then simply not existing in dome, nothing has to be done
             return;
@@ -148,36 +162,52 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
             '<div class="cg_gallery_rating_div_child cg_gallery_rating_div_child_five_star '+position+'" id="cg_gallery_rating_div_child' + realId + '" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'">' +
             '</div>'+
             '</div>';
-        imageObject.find('.cg_gallery_info').append(ratingDiv);
-        imageObject.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
+
+      //  var ratingDivForSingleView = ratingDiv;
+
+       // cgJsData[gid].rateAndCommentNumbersObject[realId] = jQuery(ratingDivForSingleView);
+
+
+        ratingDivContainer.append(ratingDiv);
+        ratingDivContainer.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
+
     }
     else{
 
-        imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
+        ratingDivContainer.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
         if(!isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsClass.gallery.vars.isMobile && !firstLoad){
-            imageObject.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
+            ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
             jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
-            cgJsClass.gallery.vars['cg_gallery_rating_div_child'] = imageObject.find('.cg_gallery_rating_div_five_star_details');
+            cgJsClass.gallery.vars['cg_gallery_rating_div_child'] = ratingDivContainer.find('.cg_gallery_rating_div_five_star_details');
         }else if(!isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && !cgJsClass.gallery.vars.isMobile && !firstLoad){
             if(countR!=''){
-                imageObject.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide');
+                ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide');
                 setTimeout(function () {
-                    imageObject.find('.cg_gallery_rating_div_five_star_details').addClass('cg_fade_out');
+                    ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').addClass('cg_fade_out');
                 },10);
             }
         }
 
-        var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
         if(cgCenterDiv.is(':visible')){// then changed in center div! single view
 
-            if(cgJsData[gid].vars.openedRealId==realId){
+            if(cgJsData[gid].vars.openedRealId==realId || cgJsData[gid].vars.currentLook=='blog'){
                 cgCenterDiv.find('#cgCenterImageRatingDiv'+gid).empty();
-                imageObject.find('.cg_gallery_rating_div').clone().appendTo(cgCenterDiv.find('#cgCenterImageRatingDiv'+gid));
+                ratingDivContainer.find('.cg_gallery_rating_div').clone().appendTo(cgCenterDiv.find('#cgCenterImageRatingDiv'+gid));
                 cgCenterDiv.find('.cg_rate_star').removeClass('cg_rate_out_gallery_disallowed cg-lds-dual-ring-star-loading');
                 if(isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsClass.gallery.vars.isMobile && !firstLoad){
-                    cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
-                    jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
+
+                    if(cgJsClass.gallery.vars.isMobile && isFromSingleView){
+                        var $cg_gallery_rating_div = cgCenterDiv.find('.cg_gallery_rating_div').clone();
+                        $cg_gallery_rating_div.find('.cg_gallery_rating_div_star_hover').remove();
+                        $cg_gallery_rating_div.find('.cg_gallery_rating_div_five_star_details').remove();
+                        cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').prepend($cg_gallery_rating_div);
+                        cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide cg_voting_in_process').attr('id','cg_gallery_rating_div_five_star_details_is_opened').addClass('cg_opened_for_mobile_voting');
+                    }else{
+                        cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
+                        jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
+                    }
                     cgJsClass.gallery.vars['cg_gallery_rating_div_child'] = cgCenterDiv.find('.cg_gallery_rating_div_five_star_details');
+
                 }else if(isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && !cgJsClass.gallery.vars.isMobile && !firstLoad){
 
                     if(countR!=''){
@@ -237,6 +267,11 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
         return;
     }
 
+    // might happen when for example winner shortcode ist also on the page but without this realId (image)
+    if(!cgJsData[gid].vars.rawData[realId]){
+        return;
+    }
+
     if(isFromSingleView=='false'){
         isFromSingleView = false;
     }
@@ -259,7 +294,7 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
     var data;
 
     if(!ratingFileData){
-        data = cgJsData[gid].rating[realId];
+        data = cgJsData[gid].rateAndCommentNumbers[realId];
     }else{
         data = ratingFileData;
     }
@@ -343,7 +378,9 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
         data.CountR5 = cgJsData[gid].cgJsCountR5user[realId];
 
     }else{
-
+        //console.log(data);
+        //console.log(realId);
+        //console.trace();
         data.CountR1 = (isNaN(data.CountR1)) ? 0 : data.CountR1;
         data.CountR2 = (isNaN(data.CountR2)) ? 0 : data.CountR2;
         data.CountR3 = (isNaN(data.CountR3)) ? 0 : data.CountR3;
@@ -403,8 +440,8 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
 
 
         var tstamp = parseInt(new Date().getTime())/1000;
-        cgJsData[gid].rating[realId] = data;
-        cgJsClass.gallery.indexeddb.saveJsonSortValues(gid,cgJsData[gid].rating,tstamp,true);
+        cgJsData[gid].rateAndCommentNumbers[realId] = data;// take cate contains also other image data at this moment
+        cgJsClass.gallery.indexeddb.saveJsonSortValues(gid,cgJsData[gid].rateAndCommentNumbers,tstamp,true);
     }
 
     if(HideUntilVote == 1 && allVotesUsed==true && !onlyLoggedInUserImages){

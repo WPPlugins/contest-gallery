@@ -3,6 +3,7 @@
 add_action('cg_actualize_all_images_data_sort_values_file','cg_actualize_all_images_data_sort_values_file');
 
 function cg_actualize_all_images_data_sort_values_file($GalleryID,$isActualizeInstant = false,$IsModernFiveStar=false){
+
     // actualize timestamp here every 20 seconds!
     $wp_upload_dir = wp_upload_dir();
 
@@ -49,7 +50,7 @@ function cg_actualize_all_images_data_sort_values_file($GalleryID,$isActualizeIn
 
                         // actualize
                         $fp = fopen($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt', 'w');
-                        // in old versions before in 10.9.9.1.5.2 string 'cg-actualizing-all-images-sort-values-json-data' was put in
+                        // in old versions before in 11.0.4.2 string 'cg-actualizing-all-images-sort-values-json-data' was put in
                         fwrite($fp, time());
                         fclose($fp);
 
@@ -101,6 +102,15 @@ function cg_actualize_all_images_data_sort_values_file($GalleryID,$isActualizeIn
                             unlink($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt');
                         };
 
+
+                        $frontendAddedImagesDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-votes';
+
+                        if(is_dir($frontendAddedImagesDir)){
+                            if(count(scandir($frontendAddedImagesDir)) != 2){
+                                cg_delete_files_and_folder($frontendAddedImagesDir,true);
+                            }
+                        }
+
                     };
 
                 }
@@ -113,7 +123,7 @@ function cg_actualize_all_images_data_sort_values_file($GalleryID,$isActualizeIn
         $fp = fopen($actualizingFilePath, 'r');
         $tstamp = json_decode(fread($fp, filesize($actualizingFilePath)));
 
-        // then string was put in old versions before in 10.9.9.1.5.2
+        // then string was put in old versions before in 11.0.4.2
         if(!is_numeric($tstamp)){
             $fp = fopen($actualizingFilePath, 'w');
             fwrite($fp, time());

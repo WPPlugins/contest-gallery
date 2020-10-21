@@ -65,11 +65,18 @@ $AdjustThumbLook = 1;
 $HeightLook = 1;
 $RowLook = 1;
 $SliderLook = 1;
+$BlogLook = 1;
+$BlogLookFullWindow = 0;
+$SliderThumbNav = 1;
+
+$ImageViewFullWindow = 1;
+$ImageViewFullScreen = 1;
 
 $ThumbLookOrder = 2;
 $HeightLookOrder = 1;
 $RowLookOrder = 3;
 $SliderLookOrder = 4;
+$BlogLookOrder = 5;
 
 $HeightLookHeight = 300;
 $ThumbsInRow = 1;

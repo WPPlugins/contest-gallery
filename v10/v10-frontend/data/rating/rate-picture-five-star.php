@@ -109,6 +109,10 @@ else {
     $IsModernFiveStar = intval($options['pro']['IsModernFiveStar']);
     $countVotesOfUserPerGallery = 0;
 
+    if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes')){
+        mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes',0755,true);
+    }
+
     $ratingFileData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingFileData,$IsModernFiveStar);
 
     $cookieVotingJustActivated = false;
@@ -448,7 +452,13 @@ else {
             </script>
             <?php
 
-            cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
+            // simply create empty file for later check
+            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, '');
+            fclose($fp);
+
+            //cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
 
             return;
 
@@ -467,7 +477,13 @@ else {
             </script>
             <?php
 
-            cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
+            // simply create empty file for later check
+            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, '');
+            fclose($fp);
+
+            //cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
 
             return;
 
@@ -623,7 +639,6 @@ else {
                 );
             }
 
-
             $fp = fopen($jsonFile, 'w');
             $ratingFileData['CountR'] = intval($countR);
             $ratingFileData['Rating'] = intval($rating);
@@ -634,6 +649,7 @@ else {
 
             fwrite($fp,json_encode($ratingFileData));
             fclose($fp);
+
 
         }
 
@@ -658,12 +674,17 @@ else {
                 cgJsClass.gallery.function.message.show('Check Cookie voting activated');
             }
 
-
-
         </script>
         <?php
+
+        // simply create empty file for later check
+        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
+        $fp = fopen($jsonFile, 'w');
+        fwrite($fp, '');
+        fclose($fp);
+
         if($cookieVotingJustActivated == false){
-            cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
+           // cg_actualize_all_images_data_sort_values_file($galeryID,false,$IsModernFiveStar);
         }
 
     }

@@ -14,7 +14,7 @@ $checkWpMail = '';
 
 $isManipulated = false;
 
-$Version = '10.9.9.1.5.2';
+$Version = '11.0.4.2';
 
 $CookieId='';
 
@@ -571,7 +571,6 @@ if(!$isManipulated){
             $_FILES['data']['name'] = $CustomImageNamePathArrayValueToSet.$_FILES['data']['name'];
 
 
-
             //var_dump($_FILES);
             foreach ($_FILES as $file => $array) {
                 // $newupload = my_handle_attachment($file,$post_id);
@@ -588,8 +587,6 @@ if(!$isManipulated){
 
                 $attach_id = media_handle_upload($file,0,$post_data);
                 //  var_dump($attach_id);die;
-
-
 
                 if ( is_wp_error( $attach_id ) ) {
                     //    echo "There was an error uploading the image. Please contact site administrator."; die;
@@ -1281,7 +1278,6 @@ if(!$isManipulated){
 
         }
 
-
         if($ActivateUpload==1){
 
             // json File kreieren wenn instant upload activation an ist!!!
@@ -1322,9 +1318,19 @@ if(!$isManipulated){
                                                 echo "</pre>";*/
                     }
 
+                    if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images')){
+                        mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images',0755,true);
+                    }
+
+                    // simply create empty file for later check
+                    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images/'.$object->id.'.txt';
+                    $fp = fopen($jsonFile, 'w');
+                    fwrite($fp, '');
+                    fclose($fp);
+
                 }
 
-                cg_set_data_in_images_files_with_all_data($galeryID,$imageArray);
+                cg_set_data_in_images_files_with_all_data($galeryID,$imageArray,true);
 
                 cg_create_no_script_html($imageArray,$galeryID);
 

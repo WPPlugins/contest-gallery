@@ -1,4 +1,4 @@
-cgJsClass.gallery.views.initOrderGallery = function (gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked, sliderView,isCopyUploadToAnotherGallery) {
+cgJsClass.gallery.views.initOrderGallery = function (gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked, sliderView,isCopyUploadToAnotherGallery,isFromFullWindowSliderOrBlogView) {
 
   //  debugger
     // abort all actual requests for this gallery
@@ -8,13 +8,25 @@ cgJsClass.gallery.views.initOrderGallery = function (gid,openPage,calledFromUplo
 
     var sliderFullWindow = false;
 
-    if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+    if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow && cgJsData[gid].vars.currentLook!='blog'){
         sliderFullWindow = true;
     }
 
     // if current Look already defined then this can be init
+    if(cgJsData[gid].vars.currentLook=='blog' && !sliderFullWindow){
+        cgJsClass.gallery.blogLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery);
+       // cgJsClass.gallery.resize.resizeInfo(gid);
+        cgJsClass.gallery.views.cloneFurtherImagesStep(gid);
+
+      //  cgJsClass.gallery.dynamicOptions.getCurrentRatingAndCommentsData(gid); MUST BE NOT REQUIRED ANYMORE 21.03.2020
+
+        return;
+
+    }
+
+    // if current Look already defined then this can be init
     if(cgJsData[gid].vars.currentLook=='row' && !sliderFullWindow){
-        cgJsClass.gallery.rowLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery);
+        cgJsClass.gallery.rowLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,false,isFromFullWindowSliderOrBlogView);
        // cgJsClass.gallery.resize.resizeInfo(gid);
         cgJsClass.gallery.views.cloneFurtherImagesStep(gid);
 
@@ -24,7 +36,7 @@ cgJsClass.gallery.views.initOrderGallery = function (gid,openPage,calledFromUplo
 
     }
     if(cgJsData[gid].vars.currentLook=='height' && !sliderFullWindow){
-        cgJsClass.gallery.heightLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery);
+        cgJsClass.gallery.heightLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,false,isFromFullWindowSliderOrBlogView);
     //    cgJsClass.gallery.resize.resizeInfo(gid);
         cgJsClass.gallery.views.cloneFurtherImagesStep(gid);
 
@@ -33,7 +45,7 @@ cgJsClass.gallery.views.initOrderGallery = function (gid,openPage,calledFromUplo
         return;
     }
     if((cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook!='1') || sliderFullWindow==true){
-        cgJsClass.gallery.thumbLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery);
+        cgJsClass.gallery.thumbLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,false,isFromFullWindowSliderOrBlogView);
     //   cgJsClass.gallery.resize.resizeInfo(gid);
         cgJsClass.gallery.views.cloneFurtherImagesStep(gid);
 
@@ -43,7 +55,7 @@ cgJsClass.gallery.views.initOrderGallery = function (gid,openPage,calledFromUplo
     }
 
     if((cgJsData[gid].options.general.SliderLook=='1' && cgJsData[gid].vars.orderGalleries[1]=='SliderLookOrder') || sliderView==true){
-        cgJsClass.gallery.thumbLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery);
+        cgJsClass.gallery.thumbLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,false,isFromFullWindowSliderOrBlogView);
         return;
     }
 
@@ -75,8 +87,14 @@ cgJsClass.gallery.views.checkOrderGallery = function (gid) {
             cgJsData[gid].options.general.SliderLook='0';
             return;
         }
+
         if(cgJsData[gid].vars.currentLook=='row'){
             cgJsData[gid].options.general.SliderLook='0';
+            return;
+        }
+
+        if(cgJsData[gid].vars.currentLook=='blog'){
+            cgJsData[gid].options.general.BlogLook='0';
             return;
         }
 
@@ -85,6 +103,7 @@ cgJsClass.gallery.views.checkOrderGallery = function (gid) {
     // Check wich view to start
     // WIRD NUR BEIM ERSTEN LOAD GEMACHT
     // DANACH SIND LOOKS GESETZT
+
     for(var property in cgJsData[gid].vars.orderGalleries){
 
         if(!cgJsData[gid].vars.orderGalleries.hasOwnProperty(property)){
@@ -102,7 +121,6 @@ cgJsClass.gallery.views.checkOrderGallery = function (gid) {
             cgJsData[gid].vars.currentLook='thumb';
             cgJsData[gid].options.general.SliderLook='0';
             //     cgJsClass.gallery.resize.resizeInfo(gid,openPage);
-
             break;
         }
 
@@ -118,6 +136,13 @@ cgJsClass.gallery.views.checkOrderGallery = function (gid) {
             cgJsData[gid].vars.currentLook='row';
             cgJsData[gid].options.general.SliderLook='0';
             //    cgJsClass.gallery.resize.resizeInfo(gid,openPage);
+            break;
+        }
+
+        if(cgJsData[gid].vars.orderGalleries[property]=='BlogLookOrder' && cgJsData[gid].options.visual.BlogLook=='1'){
+
+            cgJsData[gid].vars.currentLook='blog';
+            cgJsData[gid].options.general.SliderLook='0';
             break;
         }
 

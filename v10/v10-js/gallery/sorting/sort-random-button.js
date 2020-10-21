@@ -23,6 +23,10 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
             sliderView = true;
         }
 
+        if(cgJsData[gid].vars.currentLook=='blog'){
+            cgJsClass.gallery.blogLogic.reset(gid);
+        }
+
         cgJsData[gid].vars.sorting = 'random';
 
         // falls ein Bild geöffnet ist, muss alles zurückgesetzt werden!!!!
@@ -32,7 +36,6 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
 
         if(cgJsData[gid].options.general.AllowSort==1){
             if(cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid).find('.cg_random_sort').length){// only if random option exists
-
                 cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid).val("7");
             }
         }
@@ -47,8 +50,8 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
         // Cut data here or something like this if data length higher then PicsPerSite
         if(cgJsData[gid].image.length>PicsPerSite && sliderView == false){
             // click always step 1
-            var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]').addClass('cg_sorting_changed');
-            $step.addClass('cg_random_button_clicked').click();
+            var $step = cgJsData[gid].vars.mainCGdiv.find('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]').addClass('cg_sorting_changed').removeClass('cg_further_images_selected');
+            $step.addClass('cg_view_change').addClass('cg_random_button_clicked').click();// !important cg_view_change class, otherwise no reaction (processing) because might click current selected step
           //  var step = cgJsClass.gallery.dynamicOptions.checkIfStepClick();
            // cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid);
             cgJsClass.gallery.vars.hasToAppend = false;
@@ -91,6 +94,10 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
                 cgJsClass.gallery.thumbLogic.init(jQuery,gid);
             }
 
+        }
+
+        if(cgJsData[gid].vars.currentLook=='blog'){
+            cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true);
         }
 
         cgJsClass.gallery.vars.hasToAppend = false;

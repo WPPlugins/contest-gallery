@@ -76,7 +76,7 @@ if($doNotProcess!=1){
 
     $userIP = cg_get_user_ip();
 
-    $Version = "10.9.9.1.5.2";
+    $Version = "11.0.4.2";
     $uploadFolder = wp_upload_dir();
 
     $dirHTML = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/'.$unixadd."_".$NamePic."413.html";
@@ -127,6 +127,16 @@ if($doNotProcess!=1){
         unlink($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt');
     };
 
+    if(!is_dir($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images')){
+        mkdir($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images',0755,true);
+    }
+
+    // simply create empty file for later check
+    $jsonFile = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images/'.$galeryID.'.txt';
+    $fp = fopen($jsonFile, 'w');
+    fwrite($fp, '');
+    fclose($fp);
+
     //  cg_create_json_files_when_activating($galeryID,$nextId,$cgTableData,$wp_image_info,false);
 
 	if(!get_option("p_cgal1ery_uploadscounter_reminder")){
@@ -138,22 +148,21 @@ if($doNotProcess!=1){
 		$p_cgal1ery_uploadscounter_reminder++;
 		update_option( "p_cgal1ery_uploadscounter_reminder", $p_cgal1ery_uploadscounter_reminder);
 	}
-	
 
-		if(get_option( "p_cgal1ery_reg_code" )==false || intval(get_option( "p_cgal1ery_reg_code" )) % 44 != 0 && intval(get_option( "p_cgal1ery_reg_code" )) != 0){
+    if(get_option( "p_cgal1ery_reg_code" )==false || intval(get_option( "p_cgal1ery_reg_code" )) % 44 != 0 && intval(get_option( "p_cgal1ery_reg_code" )) != 0){
 
-			if(get_option("p_cgal1ery_count_uploads")==true){
-				$p_cgal1ery_count_uploads = get_option( "p_cgal1ery_count_uploads" );
-					
-				$p_cgal1ery_count_uploads--;
-	
-				update_option( "p_cgal1ery_count_uploads", $p_cgal1ery_count_uploads );
-			}
-			else{
-				add_option( "p_cgal1ery_count_uploads", 100 );
-			}
-		
-		}
+        if(get_option("p_cgal1ery_count_uploads")==true){
+            $p_cgal1ery_count_uploads = get_option( "p_cgal1ery_count_uploads" );
+
+            $p_cgal1ery_count_uploads--;
+
+            update_option( "p_cgal1ery_count_uploads", $p_cgal1ery_count_uploads );
+        }
+        else{
+            add_option( "p_cgal1ery_count_uploads", 100 );
+        }
+
+    }
 }
 else{
 	echo "One of your selected file types is unsupported. Only JPG, PNG and GIF are allowed.";

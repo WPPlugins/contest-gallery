@@ -267,6 +267,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         // leeres Info file wird kreiert falls noch nicht existiert
         if(!is_file($uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json")){
 
+            // images-info-values.json which collects all image-infos data will be modified every minute when page loads in the moment 29.09.2020
             $jsonFile = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json";
             $fp = fopen($jsonFile, 'w');
             fwrite($fp, json_encode(array()));

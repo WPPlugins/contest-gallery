@@ -273,15 +273,28 @@
 
     // v10 adaption
     if ($cgVersion < 10) {
+
         $valueCollect['OriginalSourceLinkInSlider'] = 1;
         $valueCollect['FeControlsStyle'] = 'white';
         $valueCollect['AllowSortOptions'] = 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random';
         $valueCollect['GalleryStyle'] = 'center-white';
+        $valueCollect['BlogLook'] = 1;
+        $valueCollect['BlogLookOrder'] = 5;
+        $valueCollect['BlogLookFullWindow'] = 0;
+        $valueCollect['ImageViewFullWindow'] = 1;
+        $valueCollect['ImageViewFullScreen'] = 1;
+        $valueCollect['SliderThumbNav'] = 1;
 
         $jsonOptions['visual']['OriginalSourceLinkInSlider'] = $valueCollect['OriginalSourceLinkInSlider'];
         $jsonOptions['visual']['FeControlsStyle'] = $valueCollect['FeControlsStyle'];
         $jsonOptions['visual']['AllowSortOptions'] = $valueCollect['AllowSortOptions'];
-        $jsonOptions['visual']['GalleryStyle'] = $valueCollect['GalleryStyle'];
+        $jsonOptions['visual']['BlogLook'] = $valueCollect['BlogLook'];
+        $jsonOptions['visual']['BlogLookOrder'] = $valueCollect['BlogLookOrder'];
+        $jsonOptions['visual']['BlogLookFullWindow'] = $valueCollect['BlogLookFullWindow'];
+        $jsonOptions['visual']['ImageViewFullWindow'] = $valueCollect['ImageViewFullWindow'];
+        $jsonOptions['visual']['ImageViewFullScreen'] = $valueCollect['ImageViewFullScreen'];
+        $jsonOptions['visual']['SliderThumbNav'] = $valueCollect['SliderThumbNav'];
+
     }
 
     $wpdb->insert(
@@ -292,8 +305,11 @@
             '%s', '%s', '%s', '%s', '%s', '%s',
             '%d', '%d', '%s', '%d', '%d', '%d', '%s', '%d', '%d', '%d',
             '%d', '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d', '%d', '%d',
-            '%s', '%s', '%s'
-        )// GalleryStyle is last one
+            '%s', '%s', '%s',
+            '%d', '%d', '%d',
+            '%d', '%d',
+            '%d'
+        )// SliderThumbNav is last one
     );
 
     // Create Options Input
@@ -646,6 +662,10 @@
                 $jsonOptions[$nextIDgallery.'-w']['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
             }
 
+        }
+
+        if(!empty($jsonOptionsPrev['icons'])){
+            $jsonOptions['icons'] = $jsonOptionsPrev['icons'];
         }
 
     }

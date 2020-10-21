@@ -47,6 +47,8 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
     // get realIds out of search input
     cgJsData[gid].vars.searchInput = (cgJsData[gid].vars.searchInput==null) ? '': cgJsData[gid].vars.searchInput;
 
+    cgJsData[gid].vars.searchInputCollectedIdsWithoutCategoryDependency = [];
+
     if(cgJsData[gid].vars.searchInput.trim()!='' && cgJsData[gid].options.pro.Search==1){
         var val = cgJsData[gid].vars.searchInput;
 
@@ -85,6 +87,7 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
                 if(cgJsData[gid].fullImageInfoData[realId].toLowerCase().indexOf(valArrayNew[key].toLowerCase())>=0){
 
                     ids[realId] = val;
+                    cgJsData[gid].vars.searchInputCollectedIdsWithoutCategoryDependency.push(realId);
 
                 }
 
@@ -141,6 +144,7 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
             }
 
             ids[realId] = '';
+            cgJsData[gid].vars.searchInputCollectedIdsWithoutCategoryDependency.push(realId);
         }
 
         // wenn es kategorien gibt eine der ids nicht in kategorien ist dann rausnehmen

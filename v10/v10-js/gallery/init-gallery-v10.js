@@ -110,5 +110,4 @@ jQuery(document).ready(function($){ //   return false;
     cgJsClass.gallery.upload.init(jQuery);
     cgJsClass.gallery.user.events(jQuery);
 
-
 });

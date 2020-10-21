@@ -104,26 +104,7 @@ echo "<td>";
 echo '<p>Preselect order when page loads:<br><span class="cgPreselectSortMessage">(Random sort has to be deactivated)</span></p>';
 echo "</td>";
 echo "<td>";
-echo "<select name='multiple-pics[cg_gallery_no_voting][pro][PreselectSort]' class='PreselectSort'>";
 
-$PreselectSort_date_descend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='date_descend') ? 'selected' : '';
-$PreselectSort_date_ascend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='date_ascend') ? 'selected' : '';
-$PreselectSort_rating_descend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_descend') ? 'selected' : '';
-$PreselectSort_rating_ascend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_ascend') ? 'selected' : '';
-$PreselectSort_rating_descend_average_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_descend_average') ? 'selected' : '';
-$PreselectSort_rating_ascend_average_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_ascend_average') ? 'selected' : '';
-$PreselectSort_comments_descend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='comments_descend') ? 'selected' : '';
-$PreselectSort_comments_ascend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='comments_ascend') ? 'selected' : '';
-
-echo "<option value='date_descend' $PreselectSort_date_descend_selected>Date descending</option>";
-echo "<option value='date_ascend' $PreselectSort_date_ascend_selected>Date ascending</option>";
-//echo "<option value='rating_descend' $PreselectSort_rating_descend_selected>Rating descending</option>";
-//echo "<option value='rating_ascend' $PreselectSort_rating_ascend_selected>Rating ascending</option>";
-//echo "<option value='rating_descend_average' $PreselectSort_rating_descend_average_selected>Rating average descending</option>";
-//echo "<option value='rating_ascend_average' $PreselectSort_rating_ascend_average_selected>Rating average ascending</option>";
-echo "<option value='comments_descend' $PreselectSort_comments_descend_selected>Comments descending</option>";
-echo "<option value='comments_ascend' $PreselectSort_comments_ascend_selected>Comments ascending</option>";
-echo "</select>";
 echo "<select name='multiple-pics[cg_gallery_no_voting][pro][PreselectSort]' class='PreselectSort'>";
 
 $PreselectSort_date_descend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='date_descend') ? 'selected' : '';
@@ -234,6 +215,13 @@ if(!in_array("SliderLookOrder",$order)){
     $showSliderViewOption = true;
 }
 
+$showBlogViewOption = false;
+$showBlogViewOptionSet = false;
+
+if(!in_array("BlogLookOrder",$order)){
+    $showBlogViewOption = true;
+}
+
 $i = 0;
 
 if(!empty($jsonOptions[$GalleryID.'-nv']['general']['ThumbLookOrder'])){
@@ -242,22 +230,62 @@ if(!empty($jsonOptions[$GalleryID.'-nv']['general']['ThumbLookOrder'])){
     $order[$jsonOptions[$GalleryID.'-nv']['general']['SliderLookOrder']] = 'SliderLookOrder';
     $order[$jsonOptions[$GalleryID.'-nv']['general']['HeightLookOrder']] = 'HeightLookOrder';
     $order[$jsonOptions[$GalleryID.'-nv']['general']['RowLookOrder']] = 'RowLookOrder';
+
+    if(empty($jsonOptions[$GalleryID.'-nv']['visual']['BlogLookOrder'])){
+        $jsonOptions[$GalleryID.'-nv']['visual']['BlogLookOrder'] = 5;
+    }
+
+    $order[$jsonOptions[$GalleryID.'-nv']['visual']['BlogLookOrder']] = 'BlogLookOrder';
     ksort($order);
 }else{
     $order = $order;
 }
 
+// add BlogLook here
+$jsonOptions[$GalleryID.'-nv']['visual']['BlogLook'] = (!empty($jsonOptions[$GalleryID.'-nv']['visual']['BlogLook'])) ? $jsonOptions[$GalleryID.'-nv']['visual']['BlogLook'] : 0;
+
 foreach($order as $key => $value){
 
     $i++;
 
+    if($value=="BlogLookOrder" or $showBlogViewOption==true && $showBlogViewOptionSet==false){
+
+        $showBlogViewOptionSet = true;
+
+        echo "<div class='cg_options_sortableContainer'>";
+        echo '<input type="hidden" name="multiple-pics[cg_gallery_no_voting][general][order][]" value="b" >';
+        echo "<table>";
+        echo "<tr><td>";
+        //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
+        echo '<p><strong>NEW! Blog view</strong></p>';
+        echo "</td>";
+        echo "<td class='cg_options_sortableDiv'>";
+
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
+        echo "</td>";
+        echo "</tr>";
+        echo "<tr>";
+        echo "<td>";
+        echo '<p>Activate Blog View:</p>';
+        echo "</td>";
+        echo "<td>";
+        echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][BlogLook]" class="cg_shortcode_checkbox BlogLook" checked="' . $jsonOptions[$GalleryID.'-nv']['visual']['BlogLook']  . '"><br/>';
+        echo "</td>";
+        echo "</tr>";
+
+
+        echo "</table>";
+        echo "<br>";
+        echo "<hr>";
+        echo "<br>";
+        echo "</div>";
+
+    }
+
     if($value=="SliderLookOrder" or $showSliderViewOption==true && $showSliderViewOptionSet==false){
 
         $showSliderViewOptionSet = true;
-
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($jsonOptions[$GalleryID.'-nv']['general']['SliderLook'] ==2){$InfiniteScrollThumb="checked";}
-        else{$InfiniteScrollThumb="";}
 
         echo "<div class='cg_options_sortableContainer'>";
         echo '<input type="hidden" name="multiple-pics[cg_gallery_no_voting][general][order][]" value="s" >';
@@ -267,15 +295,9 @@ foreach($order as $key => $value){
         echo '<p><strong>Slider view</strong></p>';
         echo "</td>";
         echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
         echo "</td>";
         echo "</tr>";
         echo "<tr>";
@@ -284,6 +306,17 @@ foreach($order as $key => $value){
         echo "</td>";
         echo "<td>";
         echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][SliderLook]" class="cg_shortcode_checkbox SliderLook" checked="' . $jsonOptions[$GalleryID.'-nv']['general']['SliderLook']  . '"><br/>';
+        echo "</td>";
+        echo "</tr>";
+
+        $jsonOptions[$GalleryID.'-nv']['visual']['SliderThumbNav'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['SliderThumbNav'])) ? 1 : $jsonOptions[$GalleryID.'-nv']['visual']['SliderThumbNav'];
+
+        echo "<tr>";
+        echo "<td>";
+        echo '<p>Enable thumbnail navigation:</p>';
+        echo "</td>";
+        echo "<td>";
+        echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][SliderThumbNav]" class="cg_shortcode_checkbox SliderThumbNav" checked="' . $jsonOptions[$GalleryID.'-nv']['visual']['SliderThumbNav']  . '"><br/>';
         echo "</td>";
         echo "</tr>";
 
@@ -298,10 +331,6 @@ foreach($order as $key => $value){
 
     if($value=="ThumbLookOrder"){
 
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==2){$InfiniteScrollThumb="checked";}
-        else{$InfiniteScrollThumb="";}
-
         echo "<div class='cg_options_sortableContainer'>";
         echo '<input type="hidden" name="multiple-pics[cg_gallery_no_voting][general][order][]" value="t" >';
         echo "<table>";
@@ -310,15 +339,9 @@ foreach($order as $key => $value){
         echo '<p><b>Gallery Thumb View</b></p>';
         echo "</td>";
         echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
         echo "</td>";
         echo "</tr>";
         echo "<tr>";
@@ -372,10 +395,6 @@ foreach($order as $key => $value){
 
     if($value=="HeightLookOrder"){
 
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==1){$InfiniteScrollHeight="checked";}
-        else{$InfiniteScrollHeight="";}
-
         echo "<div class='cg_options_sortableContainer'>";
         echo '<input type="hidden" name="multiple-pics[cg_gallery_no_voting][general][order][]" value="h" >';
         echo "<table>";
@@ -383,15 +402,9 @@ foreach($order as $key => $value){
         echo '<p><b>Gallery Height View:</b></p>';
         echo "</td>";
         echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
         echo "</td>";
         echo "</tr>";
         echo "<tr>";
@@ -439,10 +452,6 @@ foreach($order as $key => $value){
 
     if($value=="RowLookOrder"){
 
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==3){$InfiniteScrollRow="checked";}
-        else{$InfiniteScrollRow="";}
-
         echo "<div class='cg_options_sortableContainer'>";
         echo '<input type="hidden" name="multiple-pics[cg_gallery_no_voting][general][order][]" value="r" >';
         echo "<table>";
@@ -450,15 +459,9 @@ foreach($order as $key => $value){
         echo '<p><b>Gallery Row View:<br/>(Same amount of images in each row)</b></p>';
         echo "</td>";
         echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
         echo "</td>";
         echo "</tr>";
         echo "<tr>";

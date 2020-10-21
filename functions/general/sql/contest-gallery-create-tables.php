@@ -344,7 +344,13 @@ if(!function_exists('contest_gal1ery_create_table')){
         PreviewInSlider TINYINT,
         FeControlsStyle VARCHAR(20),
         AllowSortOptions VARCHAR(256),
-        GalleryStyle VARCHAR(256)
+        GalleryStyle VARCHAR(256),
+		BlogLook TINYINT DEFAULT 0,
+		BlogLookOrder TINYINT DEFAULT 0,
+		BlogLookFullWindow TINYINT DEFAULT 0,
+		ImageViewFullWindow TINYINT DEFAULT 0,
+		ImageViewFullScreen TINYINT DEFAULT 0,
+		SliderThumbNav TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
 
 
@@ -363,18 +369,27 @@ if(!function_exists('contest_gal1ery_create_table')){
 								ThumbViewBorderWidth,ThumbViewBorderRadius,ThumbViewBorderColor,ThumbViewBorderOpacity,HeightViewBorderWidth,HeightViewBorderRadius,HeightViewBorderColor,HeightViewBorderOpacity,HeightViewSpaceWidth,HeightViewSpaceHeight,
 								RowViewBorderWidth,RowViewBorderRadius,RowViewBorderColor,RowViewBorderOpacity,RowViewSpaceWidth,RowViewSpaceHeight,TitlePositionGallery,RatingPositionGallery,CommentPositionGallery,
 								ActivateGalleryBackgroundColor,GalleryBackgroundColor,GalleryBackgroundOpacity,OriginalSourceLinkInSlider,PreviewInSlider,
-								FeControlsStyle,AllowSortOptions,GalleryStyle)
+								FeControlsStyle,AllowSortOptions,GalleryStyle,
+								BlogLook,BlogLookOrder,BlogLookFullWindow,
+								ImageViewFullWindow,ImageViewFullScreen,
+								SliderThumbNav)
 								VALUES ( %s,%d,%s,%s,
 								%s,%s,%s,%s,%s,%s,
 								%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
 								%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,
-								%s,%s,%s)
+								%s,%s,%s,
+								%d,%d,%d,
+								%d,%d,
+								%d)
 							",
                         '',$value,'left','left',
                         '','left','','left','','left',
                         0,0,'#000000',1,0,0,'#000000',1,0,0,
                         0,0,'#000000',1,0,0,1,1,1,0,'#000000',1,1,1,
-                        'white','date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random','center-white'
+                        'white','date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random','center-white',
+                        0,0,0,
+                        1,1,
+                        1
                     ) );
 
                 }
@@ -384,7 +399,6 @@ if(!function_exists('contest_gal1ery_create_table')){
         }
 
         //if($wpdb->get_var('SHOW TABLES LIKE ' . $tablename_options_visual) == $tablename_options_visual){}
-
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_options_input'") != $tablename_options_input){
             $sql = "CREATE TABLE $tablename_options_input(

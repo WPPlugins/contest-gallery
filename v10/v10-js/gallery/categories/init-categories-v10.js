@@ -56,7 +56,7 @@ cgJsClass.gallery.categories = {
                             $labelContainer.attr('data-cg-cat-id',catId);
                             $labelContainer.attr('data-cg-gid',gid);
                          //   $labelContainer.find('input').attr('data-cg-cat-id',catId).val(data[i]['id']).prop('checked',true).attr('data-cg-gid',gid);
-                            $labelContainer.find('span.cg_select_cat').text(data[i]['Name']);
+                            $labelContainer.find('span.cg_select_cat').html(data[i]['Name']+' <span class="cg_select_cat_count">(0)</span>');
                             // wichtig!!! mit clone ansonsten verweißt die referenz immer auf $labelContainerOrigin !!!!!
                             $labelContainer.clone().appendTo($cgCatSelectArea);
                         }
@@ -78,7 +78,7 @@ cgJsClass.gallery.categories = {
                         $labelContainerOrigin.attr('data-cg-cat-id',0);
                         $labelContainerOrigin.attr('data-cg-gid',gid);
                      //   $labelContainerOrigin.find('input').attr('data-cg-cat-id',0).val(0).prop('checked',true).attr('data-cg-gid',gid);
-                        $labelContainerOrigin.find('span.cg_select_cat').text(cgJsClass.gallery.language.Other);
+                        $labelContainerOrigin.find('span.cg_select_cat').html(cgJsClass.gallery.language.Other+' <span class="cg_select_cat_count">(0)</span>');
                         $cgCatSelectArea.append($labelContainerOrigin);
                     }
 
@@ -114,6 +114,10 @@ cgJsClass.gallery.categories = {
 
             if(cgJsClass.gallery.function.general.tools.setWaitingForValues(gid,$element,'click')){
                 return;
+            }
+
+            if(cgJsData[gid].vars.currentLook=='blog'){
+                cgJsClass.gallery.blogLogic.reset(gid);
             }
 
             cgJsClass.gallery.categories.processCategories(gid,$element);
@@ -182,23 +186,79 @@ cgJsClass.gallery.categories = {
         cgJsClass.gallery.vars.categoryClicked = false;
 
     },
-    checkAndSetCategoriesAfterUploadIfNecessary: function (gid,data,newImageIdsArray) {
+    addCategoriesImagesCount: function (gid) {
+
+        if(cgJsData[gid].vars.showCategories && cgJsData[gid].options.pro.CatWidget==1){
+            if(Object.keys(cgJsData[gid].vars.categoriesImagesCount).length>=1){
+                for(var categoryId in cgJsData[gid].vars.categoriesImagesCount){
+                    if(!cgJsData[gid].vars.categoriesImagesCount.hasOwnProperty(categoryId)){
+                        break;
+                    }
+                    cgJsData[gid].vars.mainCGdiv.find('#cgCatSelectArea'+gid+' .cg_select_cat_label[data-cg-cat-id="'+categoryId+'"] .cg_select_cat_count').html('('+cgJsData[gid].vars.categoriesImagesCount[categoryId]+')');
+                }
+            }
+        }
+
+    },
+    prepareAndAddCategoriesImagesCountAfterSearch: function (gid,searchInputCollectedIdsWithoutCategoryDependency,data) {
+
+        if(cgJsData[gid].vars.showCategories && cgJsData[gid].options.pro.CatWidget==1){
+            if(Object.keys(cgJsData[gid].vars.categoriesImagesCount).length>=1){
+                // reset categories count first
+                for(var categoryId in cgJsData[gid].vars.categoriesImagesCount){
+                    if(!cgJsData[gid].vars.categoriesImagesCount.hasOwnProperty(categoryId)){
+                        break;
+                    }
+                    cgJsData[gid].vars.categoriesImagesCount[categoryId] = 0;
+                }
+                for(var realId in data){
+                    if(!data.hasOwnProperty(realId)){
+                        break;
+                    }
+
+                    if(searchInputCollectedIdsWithoutCategoryDependency.indexOf(realId)>=0){
+                        var category = data[realId].Category;
+
+                        if(typeof category == 'undefined'){
+                            category = 0;
+                            data[realId].Category = 0;
+                        }else if(cgJsData[gid].vars.existingCategories.indexOf(parseInt(category))=='-1'){//if from some unexsting category then correct it here and set to 0, Important parseInt: because indexOf compare type always!
+                            category = 0;
+                            data[realId].Category = 0;
+                        }
+
+                        if(!cgJsData[gid].vars.categoriesImagesCount[category]){
+                            cgJsData[gid].vars.categoriesImagesCount[category] = 1;
+                        }else{
+                            cgJsData[gid].vars.categoriesImagesCount[category] = cgJsData[gid].vars.categoriesImagesCount[category]+1;
+                        }
+                    }
+
+                }
+                // reset to 0 first
+                cgJsData[gid].vars.mainCGdiv.find('#cgCatSelectArea'+gid+' .cg_select_cat_label .cg_select_cat_count').html('(0)');
+                cgJsClass.gallery.categories.addCategoriesImagesCount(gid);
+            }
+        }
+
+    },
+    checkAndSetCategoriesAfterUploadIfNecessary: function (gid,data,newImageIdsArrayFromUpload) {
 
         var processingInitiated = false;
 
         var $categoryElement = null
 
 
-        for(var i in newImageIdsArray){
+        for(var i in newImageIdsArrayFromUpload){
 
-            if(!newImageIdsArray.hasOwnProperty(i)){
+            if(!newImageIdsArrayFromUpload.hasOwnProperty(i)){
                 break;
             }
 
-            if(data[newImageIdsArray[i]]){
+            if(data[newImageIdsArrayFromUpload[i]]){
 
                 // has to be changed then otherwise image can not appear and gallery can not load
-                if(cgJsData[gid].vars.showCategories && parseInt(data[newImageIdsArray[i]].Category) && cgJsData[gid].options.pro.CatWidget==1){
+                if(cgJsData[gid].vars.showCategories && parseInt(data[newImageIdsArrayFromUpload[i]].Category) && cgJsData[gid].options.pro.CatWidget==1){
 
                     if(cgJsData[gid].options.pro.ShowCatsUnchecked==1){// nothing to do if not one is checked!
 
@@ -213,13 +273,13 @@ cgJsClass.gallery.categories = {
 
                         if(oneCategoriesIsChecked){
                             // check the boxes here first
-                            $categoryElement = cgJsData[gid].vars.mainCGdiv.find('.cg-cat-select-area .cg_select_cat_label[data-cg-cat-id="'+data[newImageIdsArray[i]].Category+'"]');
+                            $categoryElement = cgJsData[gid].vars.mainCGdiv.find('.cg-cat-select-area .cg_select_cat_label[data-cg-cat-id="'+data[newImageIdsArrayFromUpload[i]].Category+'"]');
                             processingInitiated = true;
                         }
 
                     }else{// then can be done anyway!!!!!!
 
-                        $categoryElement = cgJsData[gid].vars.mainCGdiv.find('.cg-cat-select-area .cg_select_cat_label[data-cg-cat-id="'+data[newImageIdsArray[i]].Category+'"]');
+                        $categoryElement = cgJsData[gid].vars.mainCGdiv.find('.cg-cat-select-area .cg_select_cat_label[data-cg-cat-id="'+data[newImageIdsArrayFromUpload[i]].Category+'"]');
                         processingInitiated = true;
 
                     }

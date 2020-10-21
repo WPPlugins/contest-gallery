@@ -107,33 +107,62 @@ cgJsClass.gallery.indexeddb = {
         }
 
     },
-    saveJsonSortValues: function (gid,data,tstamp,isFromSaveAfterRating) {
+    saveJsonSortValues: function (gid,data,tstamp,isFromSaveAfterRatingOrCommenting) {
 
-        var dataToSave = data;
+        // see cg_check_and_repair_image_file_data php function get all required values
+        // CountSreal is for correcting of CountS if addCountS was added
+        var valuesToSaveForSortArray = cgJsClass.gallery.vars.ratingAndCommentsProperties;
 
-        if(isFromSaveAfterRating){
+        var dataNew = {};
+
+        // filter here for all values that are just required for sorting
+        // and don't destroy the current data object it might be processed in further functions
+
+        for(var realId in data){
+            if(!data.hasOwnProperty(realId)){
+                break;
+            }
+            for(var property in data[realId]){
+                if(!data[realId].hasOwnProperty(property)){
+                    break;
+                }
+                if(!dataNew[realId]){
+                    dataNew[realId] = {};
+                }
+                if(valuesToSaveForSortArray.indexOf(property)>-1){
+                    // parse existing values here to go sure
+                    data[realId][property] = parseInt(data[realId][property]);
+                    dataNew[realId][property] = data[realId][property];
+                }
+            }
+        }
+
+        var dataToSave = dataNew;
+
+        if(isFromSaveAfterRatingOrCommenting){
 
             // recreate object for saving here
             var dataToSave = {};
 
             // save right values for indexDB:
             // so addCount not considered
-            for(var realId in data){
+            for(var realId in dataNew){
 
-                if(!data.hasOwnProperty(realId)){
+                if(!dataNew.hasOwnProperty(realId)){
                     break;
                 }
 
-                dataToSave[realId] = {};
+                if(!dataToSave[realId]){
+                    dataToSave[realId] = {};
+                }
 
-                for(var property in data[realId]){
+                for(var property in dataNew[realId]){
 
-                    if(!data[realId].hasOwnProperty(property)){
+                    if(!dataNew[realId].hasOwnProperty(property)){
                         break;
                     }
 
-                    dataToSave[realId][property] = data[realId][property];
-
+                    dataToSave[realId][property] = dataNew[realId][property];
                 }
 
                 if(dataToSave[realId].CountSreal){
@@ -143,8 +172,11 @@ cgJsClass.gallery.indexeddb = {
 
             }
 
-        }
+            // overwrite the current one with the new one cleaned, that does not contain not required image-data
+            // this image-data will be only added when setratingone, setratingfive or setcomment is done, file data comes frome there
+            cgJsData[gid].rateAndCommentNumbers = dataToSave;
 
+        }
 
         try{
 
@@ -162,7 +194,7 @@ cgJsClass.gallery.indexeddb = {
         }
 
     },
-    getJsonSortValues: function (uploadFolderUrl,gid,tstamp,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues) {
+    getJsonSortValues: function (uploadFolderUrl,gid,tstamp,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,newImageIdsArrayFromUpload) {
 
         if(cgJsClass.gallery.indexeddb.instances[gid]){
 
@@ -176,6 +208,9 @@ cgJsClass.gallery.indexeddb = {
 
                 var data = event.target.result;
 
+                //console.log('data');
+                //console.log(data);
+
                 if(!Object.keys(data).length>=1){
                     cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
                     return;
@@ -184,10 +219,10 @@ cgJsClass.gallery.indexeddb = {
                 if(!data.hasOwnProperty('tstamp')){
                     cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
                 }
-                else if(parseInt(data.tstamp)<tstamp){
+                else if(parseInt(data.tstamp)<tstamp && !newImageIdsArrayFromUpload){// if from upload then timestamp was set already and this processing is irrelevant, because might overwrite right values if get json!!!!!!
                     cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
                 }else{// then database tstamp is higher then checked tstamp and database data should be used
-                    cgJsClass.gallery.getJson.setSortingData(gid,data.data,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
+                    cgJsClass.gallery.getJson.setSortingData(gid,data.data,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,false,newImageIdsArrayFromUpload);
                 }
 
             };

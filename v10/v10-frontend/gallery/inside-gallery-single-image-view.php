@@ -11,11 +11,12 @@ $heredoc = <<<HEREDOC
                     <div class="cg-center-arrow cg-center-arrow-left" id="cgCenterArrowLeft$galeryIDuser"></div>
                     <div class="cg-center-arrow cg-center-arrow-right" id="cgCenterArrowRight$galeryIDuser" ></div>
                     <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>
-                    <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
                     <div class="cg-center-image-fullwindow cg-inside-center-image-div" id="cgCenterImageFullwindow$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
+                    <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
                     <div class="cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterDivCenterImageFullWindowConfiguration$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
                     <span class="cg-center-image-download"></span>
-                    <div class="cg-center-image-div-buttons-border"></div>
+                                        <div class="cg-center-go-up-button cg_hide" id="cgCenterGoUpButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
+                    <div id="cgCenterImageDivButtonsBorder$galeryIDuser" class="cg-center-image-div-buttons-border cg_hide"></div>
             </div>
             
             <div id="cgCenterDivHelperHelper$galeryIDuser" class="cg-center-div-helper-helper" data-cg-gid="$galeryIDuser">
@@ -24,7 +25,7 @@ $heredoc = <<<HEREDOC
                 
                         <div id="cgCenterImageDiv$galeryIDuser" class="cg-center-image-div">
             
-                            <div id="cgCenterShowNicknameParent$galeryIDuser" class="cg-center-show-nickname-parent" >
+                            <div id="cgCenterShowNicknameParent$galeryIDuser" class="cg-center-show-nickname-parent cg_hide" >
                                 <div id="cgCenterShowNickname$galeryIDuser" class="cg-center-show-nickname" >
                                         <span id="cgCenterShowNicknameAvatar$galeryIDuser" class="cg-center-show-nickname-avatar"></span>
                                         <span id="cgCenterShowNicknameText$galeryIDuser" class="cg-center-show-nickname-text"></span>
@@ -126,7 +127,7 @@ $heredoc = <<<HEREDOC
                                         <p id="cgCenterImageCommentsDivEnterTextareaError$galeryIDuser" class="cg_hide cg-center-image-comments-div-enter-textarea-error"></p>
                                     </div>
                                     <div id="cgCenterImageCommentsDivEnterSubmitDiv$galeryIDuser" class="cg-center-image-comments-div-enter-submit-div">
-                                        <button id="cgCenterImageCommentsDivEnterSubmit$galeryIDuser" class="cg-center-image-comments-div-enter-submit">
+                                        <button id="cgCenterImageCommentsDivEnterSubmit$galeryIDuser" class="cg-center-image-comments-div-enter-submit" data-cg-gid="$galeryIDuser">
                                             <script type="text/javascript">
                                                 var index = Object.keys(cgJsClass).length;
                                                 document.write(cgJsClass.gallery.language.Send)

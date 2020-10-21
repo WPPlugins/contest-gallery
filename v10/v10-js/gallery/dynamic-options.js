@@ -171,7 +171,7 @@ cgJsClass.gallery.dynamicOptions = {
 
             var AllowComments = cgJsData[gid].options.general.AllowComments;
 
-            data = cgJsClass.gallery.dynamicOptions.configureRating(gid,realId,data);
+            data = cgJsClass.gallery.dynamicOptions.configureRatingAndCommentsNumbers(gid,realId,data);
 
             if(data.hasOwnProperty('Exif')){
 
@@ -181,7 +181,8 @@ cgJsClass.gallery.dynamicOptions = {
             }
 
             if(AllowComments==1){
-                cgJsData[gid].comment[realId] = (isNaN(data.CountC) || typeof data.CountC == 'undefined') ? 0 : parseInt(data.CountC);
+                data.CountC = (isNaN(data.CountC) || typeof data.CountC == 'undefined') ? 0 : parseInt(data.CountC);
+                cgJsData[gid].rateAndCommentNumbers[realId] = data;
             //    cgJsData[gid].fullImageData[arrIndex][objectKey]['CountC'] = data['CountC'];
             }
 
@@ -218,15 +219,15 @@ cgJsClass.gallery.dynamicOptions = {
                     cgJsData[gid].vars.rawData[realId]['Exif'] = 0;
                 }
 
-                data = cgJsClass.gallery.dynamicOptions.configureRating(gid,realId,data);
+                data = cgJsClass.gallery.dynamicOptions.configureRatingAndCommentsNumbers(gid,realId,data);
 
                 if(AllowComments==1){
-                    cgJsData[gid].comment[realId] = (isNaN(data.CountC) || typeof data.CountC == 'undefined') ? 0 : parseInt(data.CountC);
+                    data.CountC = (isNaN(data.CountC) || typeof data.CountC == 'undefined') ? 0 : parseInt(data.CountC);
+                    cgJsData[gid].rateAndCommentNumbers[realId] = data;
                 }
 
                 // full image data has to be modifiyed exactly here!!!!
                 cgJsClass.gallery.function.general.tools.modifyFullImageData(gid,realId,data);
-
 
                 if(AllowRating==1){
                     cgJsClass.gallery.rating.setRatingFiveStar(realId,0,0,true,gid);
@@ -256,16 +257,26 @@ cgJsClass.gallery.dynamicOptions = {
         }
 
     },
-    configureRating:function(gid,realId,data){
+    configureRatingAndCommentsNumbers:function(gid,realId,data){
+
+        cgJsClass.gallery.vars.ratingAndCommentsProperties.forEach(function (property){
+            data[property] = (isNaN(data[property])) ? 0 : data[property];
+        });
 
         var AllowRating = cgJsData[gid].options.general.AllowRating;
+        var AllowComments = cgJsData[gid].options.general.AllowComments;
         var Manipulate = cgJsData[gid].options.pro.Manipulate;
         var ShowOnlyUsersVotes = cgJsData[gid].options.general.ShowOnlyUsersVotes;
         var CheckLogin = cgJsData[gid].options.general.CheckLogin; // allow only registred uses to vote
 
         var onlyLoggedInUserImages = false;
+
         if(typeof cgJsData[gid].onlyLoggedInUserImages != 'undefined'){
             onlyLoggedInUserImages = true;
+        }
+
+        if(!cgJsData[gid].rateAndCommentNumbers[realId]){
+            cgJsData[gid].rateAndCommentNumbers[realId] = {};
         }
 
         if(AllowRating==1){
@@ -325,7 +336,6 @@ cgJsClass.gallery.dynamicOptions = {
 
             }
 
-
             // ORDER IMPORTANT HERE!!!!!
             data.CountRtotal = cgJsClass.gallery.rating.getCountRtotal(gid,data);
             data.RatingTotal  = cgJsClass.gallery.rating.getRatingTotal(gid,data);
@@ -352,7 +362,7 @@ cgJsClass.gallery.dynamicOptions = {
             dataForRating.addCountR5 = data.addCountR5;
 
             // ab hier dann data weiter vergeben
-            cgJsData[gid].rating[realId] = dataForRating;
+            cgJsData[gid].rateAndCommentNumbers[realId] = dataForRating;
 
         }
 
@@ -384,8 +394,13 @@ cgJsClass.gallery.dynamicOptions = {
             dataForRating.addCountS = data.addCountS;
 
             // ab hier dann data weiter vergeben
-            cgJsData[gid].rating[realId] = dataForRating;
+            cgJsData[gid].rateAndCommentNumbers[realId] = dataForRating;
 
+        }
+
+       // Do not forget to add comments data here!!!
+        if(AllowComments==1){
+            cgJsData[gid].rateAndCommentNumbers[realId].CountC = parseInt(data.CountC);
         }
 
         return data;
@@ -405,7 +420,7 @@ cgJsClass.gallery.dynamicOptions = {
             cgJsClass.gallery.rating.setRatingOneStar(realId,0,true,gid);
         }
 
-        if(AllowComments==1){
+        if(AllowComments==1 && cgJsData[gid].vars.currentLook!='blog'){
             cgJsClass.gallery.comment.setComment(realId,0,gid);
         }
 
@@ -634,10 +649,9 @@ cgJsClass.gallery.dynamicOptions = {
                 sliderView = true;
             }
 
-            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow && cgJsData[gid].vars.currentLook!='blog'){
                 sliderView = true;
             }
-
 
             if(cgJsData[gid].options.general.SliderLook==1 && cgJsData[gid].vars.orderGalleries[1]=='SliderLookOrder'){// happens only if isOpenPage first time
                 // cgJsData[gid].image will be set here
@@ -660,6 +674,7 @@ cgJsClass.gallery.dynamicOptions = {
             }else{
                 var $cg_further_images_container = $mainCGdiv.find('.cg_further_images_container').first();
                     $cg_further_images_container.removeClass('cg_hide');
+                cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
 
                 cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,$cg_further_images_container);
 

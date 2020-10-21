@@ -45,6 +45,8 @@ __('Thumb view');$l_ThumbView = "Thumb view"; $language_ThumbView = (!empty($tra
 
 __('Row view');$l_RowView = "Row view"; $language_RowView = (!empty($translations[$l_RowView]) && $is_frontend) ? $translations[$l_RowView] : ((empty(trim(__($l_RowView,$domain)))) ? __($l_RowView,$domainDefault) : __($l_RowView,$domain)); if(empty($translations[$l_RowView])){$translations[$l_RowView]='';}
 
+__('Blog view');$l_BlogView = "Blog view"; $language_BlogView = (!empty($translations[$l_BlogView]) && $is_frontend) ? $translations[$l_BlogView] : ((empty(trim(__($l_BlogView,$domain)))) ? __($l_BlogView,$domainDefault) : __($l_BlogView,$domain)); if(empty($translations[$l_BlogView])){$translations[$l_BlogView]='';}
+
 __('Random');$l_RandomSortSorting = "Random"; $language_RandomSortSorting = (!empty($translations[$l_RandomSortSorting]) && $is_frontend) ? $translations[$l_RandomSortSorting] : (empty((trim(__($l_RandomSortSorting,$domain)))) ? __($l_RandomSortSorting,$domainDefault) : __($l_RandomSortSorting,$domain)); if(empty($translations[$l_RandomSortSorting])){$translations[$l_RandomSortSorting]='';}
 
 __('Date descend');$l_DateDescend = "Date descend"; $language_DateDescend = (!empty($translations[$l_DateDescend]) && $is_frontend) ? $translations[$l_DateDescend] : ((empty(trim(__($l_DateDescend,$domain)))) ? __($l_DateDescend,$domainDefault) : __($l_DateDescend,$domain)); if(empty($translations[$l_DateDescend])){$translations[$l_DateDescend]='';}

@@ -140,7 +140,7 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         $optionID
     ));
 
-    // SINCE 10.9.9.1.5.2 Do not delete $contest_gal1ery_create_user_entries main-user
+    // SINCE 11.0.4.2 Do not delete $contest_gal1ery_create_user_entries main-user
     // maybe delete some days (IREGENDWANNMAL) users who registered multiple times with same data but and then are then confirmed after multiple registrations
     // Delete only information fields first
     $wpdb->query($wpdb->prepare(

@@ -71,7 +71,7 @@ $imagesDataArray = array();
 $oldIdsToCopyStringCollect = '';
 $newIdsToCopyStringCollect = '';
 
-$Version = '10.9.9.1.5.2';
+$Version = '11.0.4.2';
 
 foreach($galleryToCopy as $key => $value){
 

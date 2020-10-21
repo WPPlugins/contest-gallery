@@ -13,23 +13,27 @@ echo "</tr>";
 echo "<tr>";
 echo "<td>";
 echo 'View images as gallery slide out:<br>';
-echo 'View images as full window slider:';
+echo 'View images as full window slider:<br>';
+echo '<b>NEW!</b> View images as full window blog view:';
 echo "</td>";
 
 echo "<td>";
 
 $AllowGalleryScriptNoVoting = (!empty($jsonOptions[$GalleryID.'-nv']['general']['AllowGalleryScript'])) ? 'checked' : '';
 $SliderFullWindowNoVoting = (!empty($jsonOptions[$GalleryID.'-nv']['pro']['SliderFullWindow'])) ? 'checked' : '';
+$BlogLookFullWindowNoVoting = (!empty($jsonOptions[$GalleryID.'-nv']['visual']['BlogLookFullWindow'])) ? 'checked' : '';
 
 echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][general][AllowGalleryScript]" ' . $AllowGalleryScriptNoVoting . ' class="AllowGalleryScript"> <br/>';
 echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][pro][SliderFullWindow]" ' . $SliderFullWindowNoVoting . ' class="SliderFullWindow"><br/>';
+echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][BlogLookFullWindow]" ' . $BlogLookFullWindowNoVoting . ' class="BlogLookFullWindow"><br/>';
+
 echo "</td>";
 echo "</tr>";
 
 
 echo "<tr class='cg_image_view_background_style'>";
 echo "<td style='padding-top: 10px;'>";
-echo '<b>NEW!</b> Image view background bright style:<br>';
+echo 'Image view background bright style:<br>';
 echo 'Image view background dark style:';
 echo "</td>";
 
@@ -59,32 +63,6 @@ echo '<input type="radio"  name="multiple-pics[cg_gallery_no_voting][visual][Gal
 echo "</td>";
 echo "</tr>";
 
-
-echo "<tr>";
-
-if(function_exists('exif_read_data')){
-
-
-    echo "<td>";
-    echo '<p>Show EXIF data:</p>';
-    echo "</td>";
-
-    echo "<td>";
-    echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowExif]" checked="' . $jsonOptions[$GalleryID.'-nv']['pro']['ShowExif'] . '" class="ShowExif"><br/>';
-    echo "</td>";
-
-}else{
-
-    echo "<td colspan='2'>";
-    echo "<p><b>Show EXIF data can not be activated. <br>Please contact your provider<br>to enable exif_read_data function.</b></p>";
-    echo "</td>";
-
-}
-
-
-
-echo "</tr>";
-
 echo "<tr>";
 echo "<td>";
 echo 'Slide effect horizontal:<br/>';
@@ -112,6 +90,55 @@ echo "</td>";
 echo "<td>";
 //echo "source:".$OriginalSourceLinkInSlider;
 echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][FullSizeSlideOutStart]" checked="' . $jsonOptions[$GalleryID.'-nv']['general']['FullSizeSlideOutStart'] . '" class="cg_shortcode_checkbox FullSizeSlideOutStart"><br/>';
+echo "</td>";
+echo "</tr>";
+
+
+echo "<tr>";
+
+if(function_exists('exif_read_data')){
+
+
+    echo "<td>";
+    echo '<p>Show EXIF data:</p>';
+    echo "</td>";
+
+    echo "<td>";
+    echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowExif]" checked="' . $jsonOptions[$GalleryID.'-nv']['pro']['ShowExif'] . '" class="ShowExif"><br/>';
+    echo "</td>";
+
+}else{
+
+    echo "<td colspan='2'>";
+    echo "<p><b>Show EXIF data can not be activated. <br>Please contact your provider<br>to enable exif_read_data function.</b></p>";
+    echo "</td>";
+
+}
+echo "</tr>";
+
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Enable full window button:</p>';
+echo "</td>";
+
+$jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'])) ? 1 : $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'];
+
+echo "<td>";
+echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ImageViewFullWindow]" checked="' . $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'] . '" class="cg_shortcode_checkbox ImageViewFullWindow"><br/>';
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Enable full screen button:<br>
+<strong>(Will appear when joining full window)</strong></p>';
+echo "</td>";
+
+$jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'])) ? 1 : $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'];
+
+echo "<td>";
+echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ImageViewFullScreen]" checked="' . $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'] . '" class="cg_shortcode_checkbox ImageViewFullScreen"><br/>';
 echo "</td>";
 echo "</tr>";
 

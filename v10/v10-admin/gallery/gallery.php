@@ -29,13 +29,12 @@ if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$Gall
 if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
     cg_actualize_all_images_data_info_file($GalleryID);
 }
+
 // check if image-info-values-file-exists
 //  CHECK FIRST  ---- END !!!!
 
 if(!empty($_POST['cgGalleryFormSubmit']) && !empty($_POST['cgIsRealFormSubmit'])){
-
     include('change-gallery/0_change-gallery.php');
-
 }
 
 if(!isset($_POST['cg_copy'])){

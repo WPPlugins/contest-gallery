@@ -24,6 +24,7 @@
             cgJsClass.gallery.language.ThumbView = <?php echo json_encode($language_SortBy); ?>;
             cgJsClass.gallery.language.HeightView = <?php echo json_encode($language_SortBy); ?>;
             cgJsClass.gallery.language.RowView = <?php echo json_encode($language_RowView); ?>;
+            cgJsClass.gallery.language.BlogView = <?php echo json_encode($language_BlogView); ?>;
             cgJsClass.gallery.language.RandomSortSorting = <?php echo json_encode($language_RandomSortSorting); ?>;
             cgJsClass.gallery.language.DateDescend = <?php echo json_encode($language_DateDescend); ?>;
             cgJsClass.gallery.language.DateAscend = <?php echo json_encode($language_DateAscend); ?>;

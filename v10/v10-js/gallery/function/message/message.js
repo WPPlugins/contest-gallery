@@ -15,13 +15,21 @@ cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functi
     var $cgMessagesContent = $cgMessagesContainer.find('#cgMessagesContent');
     $cgMessagesContainer.css('height','unset');
 
-    // values will be reseted this way
-    if(cgJsClass.gallery.user.isEventinProcess){
-        $cgMessagesContainer.find('.cg-lds-dual-ring-div-gallery-hide').remove();
+    if(isShowConfirm){
         $cgMessagesContainer.find('#cgMessagesContent').css({
             'display': 'table-cell',// required to position center user asking message
             'padding-top': '15px'
         });
+    }else{
+        $cgMessagesContainer.find('#cgMessagesContent').css({
+            'display': 'block',// required to position center user asking message
+            'padding-top': '7px'
+        });
+    }
+
+    // values will be reseted this way
+    if(cgJsClass.gallery.user.isEventinProcess){
+        $cgMessagesContainer.find('.cg-lds-dual-ring-div-gallery-hide').remove();
         $cgMessagesContainer.removeClass('cg_confirm');
         $cgMessagesContainer.find('#cgMessagesClose, #cgMessagesContent').removeClass('cg_hide');
         $cgMessagesContent.html(message);
@@ -43,11 +51,14 @@ cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functi
     $cgMessagesContent.html(message);
 
     if(isShowConfirm){
-        $cgMessagesContainer.addClass('cg_confirm')
-            .append('<span id="cgMessagesConfirm">' +
+        $cgMessagesContainer.addClass('cg_confirm');
+        if($cgMessagesContainer.find('#cgMessagesConfirm').length){
+            $cgMessagesContainer.find('#cgMessagesConfirm').remove();
+        }
+        $cgMessagesContainer.append('<span id="cgMessagesConfirm">' +
                 '<span class="cg_messages_confirm_answer cg_messages_confirm_answer_yes" data-cg-gid="'+$clickedButton.attr('data-cg-gid')+'" data-cg-image-id="'+$clickedButton.attr('data-cg-image-id')+'" data-function-to-process="'+functionToProcess+'">'+cgJsClass.gallery.language.Yes+'</span>' +
                 '<span class="cg_messages_confirm_answer cg_messages_confirm_answer_no">'+cgJsClass.gallery.language.No+'</span></span>');
-        $cgMessagesContainer.find('.cg_messages_confirm_answer_yes').data('processArguments',processArguments);
+        //$cgMessagesContainer.find('.cg_messages_confirm_answer_yes').data('processArguments',processArguments);
         $clickedButton.closest('.cg_show').addClass('cg_opacity_0_3');
     }
 
@@ -73,8 +84,12 @@ cgJsClass.gallery.function.message.clickConfirm = function(){
 
         var fullLiteralFunctionObjectPath = window;
 
+        var fullLiteralFunctionObjectPathFirstFromNameSpaceToDeleteLater;
         functionsArray.forEach(function(functionName){
             fullLiteralFunctionObjectPath = fullLiteralFunctionObjectPath[functionName]
+            if(!fullLiteralFunctionObjectPathFirstFromNameSpaceToDeleteLater){
+                fullLiteralFunctionObjectPathFirstFromNameSpaceToDeleteLater = functionName;
+            }
         });
 
         fullLiteralFunctionObjectPath.call(null,$element);

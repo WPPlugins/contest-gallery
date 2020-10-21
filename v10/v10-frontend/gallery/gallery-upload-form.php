@@ -13,12 +13,6 @@ $fp = fopen($jsonFile, 'r');
 $jsonUploadForm = json_decode(fread($fp,filesize($jsonFile)),true);
 fclose($fp);
 
-$jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-categories.json';
-$fp = fopen($jsonFile, 'r');
-$jsonCategories = json_decode(fread($fp,filesize($jsonFile)),true);
-fclose($fp);
-
-
 
 echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm cg_hide $cgFeControlsStyle'>";
 

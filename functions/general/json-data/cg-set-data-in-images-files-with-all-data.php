@@ -2,7 +2,7 @@
 
 add_action('cg_set_data_in_images_files_with_all_data','cg_set_data_in_images_files_with_all_data');
 
-function cg_set_data_in_images_files_with_all_data($galleryID,&$imagesDataArray){
+function cg_set_data_in_images_files_with_all_data($galleryID,&$imagesDataArray,$isFromFrontendUpload = false){
 
     $uploadFolder = wp_upload_dir();
 
@@ -37,10 +37,12 @@ function cg_set_data_in_images_files_with_all_data($galleryID,&$imagesDataArray)
         fwrite($fp, json_encode($allImagesDataSortValuesArray));
         fclose($fp);
 
-        $jsonFile = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$galleryID.'/json/'.$galleryID.'-gallery-sort-values-tstamp.json';
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, time());
-        fclose($fp);
+        if(!$isFromFrontendUpload){// if from frontend upload then it is better it does not actualize this because some voting or commenting might done and it is better it will be reloaded on frontend page load
+            $jsonFile = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$galleryID.'/json/'.$galleryID.'-gallery-sort-values-tstamp.json';
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, time());
+            fclose($fp);
+        }
 
         // !IMPORTANT otherwise all values will be saved in one file
         unset($imagesDataArray['imagesDataSortValuesArray']);

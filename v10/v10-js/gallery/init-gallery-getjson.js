@@ -5,17 +5,24 @@ cgJsClass.gallery.getJson = {
 
         var gid = $gallery.attr('data-cg-gid');
 
+        cgJsClass.gallery.vars.loadedGalleryIDs.push(gid);
+
         if(typeof cgJsData=='undefined'){
             return;
         }
+
         if(typeof cgJsData[gid]=='undefined'){
             return;
         }
 
         cgJsData[gid].vars.mainCGallery = $gallery;
         cgJsData[gid].vars.mainCGdiv = $gallery.closest('#mainCGdiv'+gid);
+        cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader = cgJsData[gid].vars.mainCGdiv.find('#cgLdsDualRingCGcenterDivLazyLoader'+gid);
+        cgJsData[gid].vars.cgLdsDualRingMainCGdivHide = cgJsData[gid].vars.mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid);
+        cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide = cgJsData[gid].vars.mainCGallery.find('#cgLdsDualRingCGcenterDivHide'+gid);
         cgJsData[gid].vars.mainCGdivContainer = $gallery.closest('#mainCGdivContainer'+gid);
         cgJsData[gid].vars.mainCGdivHelperParent = $gallery.closest('#mainCGdivHelperParent'+gid);
+        cgJsData[gid].vars.cgLdsDualRingDivGalleryHide = cgJsData[gid].vars.mainCGdivHelperParent.find('#cgLdsDualRingDivGalleryHide'+gid);
         cgJsData[gid].vars.cgCenterDivAppearenceHelper = jQuery('#cgCenterDivAppearenceHelper'+gid).removeClass('cg_hide');
 
         cgJsData[gid].vars.cgCenterDiv = $gallery.find('.cgCenterDiv');
@@ -24,12 +31,13 @@ cgJsClass.gallery.getJson = {
         cgJsData[gid].categories = {};
         cgJsData[gid].image = {};
         cgJsData[gid].imageObject = {};
+        cgJsData[gid].fbLikeContent = {};
+        cgJsData[gid].cgCenterDivBlogObject = {};
         cgJsData[gid].images = {};
         cgJsData[gid].forms = {};
         cgJsData[gid].steps = {};
         cgJsData[gid].forms.upload = {};
-        cgJsData[gid].rating = {};
-        cgJsData[gid].comment = {};
+        cgJsData[gid].rateAndCommentNumbers = {};
         cgJsData[gid].infoGalleryViewAppended = {};
         cgJsData[gid].imageCheck = {};
 
@@ -40,11 +48,17 @@ cgJsClass.gallery.getJson = {
             cgJsData[gid].vars.mainCGallery.addClass('cg_center_white');
         }
 
+        if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+            cgJsData[gid].vars.mainCGdivHelperParent.addClass('cg_no_voting');
+        }
+
         cgJsClass.gallery.function.general.tools.setBackgroundColor(gid);
 
         if(cgJsData[gid].vars.imageDataLength<1 && cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length==0){
 
-            $('#mainCGdivContainer'+gid).empty().html('<p><strong>There are no activated images for this gallery (id: '+gid+')</strong></p>');
+            cgJsData[gid].vars.mainCGdivContainer.empty().html('<p>There are no activated images for this gallery (id: '+gid+')<br> and "In gallery upload form button" is deactivated also. <br><strong>So there is nothing to display.</strong><br><br>' +
+                'You can activate "In gallery upload form button" in<br>"Gallery view options" for each gallery shortcode, except cg_gallery_winner shortcode.</p>');
+
             i = i+1;
             if(typeof $mainCGallery[i] != 'undefined'){
                 cgJsClass.gallery.getJson.init($,$mainCGallery,i,length);
@@ -70,7 +84,11 @@ cgJsClass.gallery.getJson = {
 
         }).done(function(data){
 
+            cgJsClass.gallery.function.general.tools.checkAndSetCustomIconsStyle($,data,gid);
+
             cgJsData[gid].options = (data[gid]) ? data[gid] : data;
+
+            cgJsClass.gallery.function.general.tools.correctNewAddedOptionsIfRequired(cgJsData[gid].options);
 
             // NULL options in 0 umwandeln
             // correct options
@@ -142,7 +160,6 @@ cgJsClass.gallery.getJson = {
 
 
             if(cgJsData[gid].options.general.CheckCookie==1){
-
 
                 var cookieName = 'contest-gal1ery-'+gid+'-voting';
                 var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
@@ -234,9 +251,7 @@ cgJsClass.gallery.getJson = {
     galleryTstampCheckIntervallSet: function (uploadFolderUrl,gid){
 
         cgJsClass.gallery.getJson.galleryTstampCheckIntervall = setInterval(function () {
-
             cgJsClass.gallery.getJson.galleryTstampCheck(uploadFolderUrl,gid);
-
         },5000);
 
     },
@@ -257,7 +272,7 @@ cgJsClass.gallery.getJson = {
         });
 
     },
-    getImagesOnlyForPreProcessing: function(gid,processedFilesCounter,newImageIdsArray,isCopyUploadToAnotherGallery){
+    getImagesOnlyForPreProcessing: function(gid,processedFilesCounter,newImageIdsArrayFromUpload,isCopyUploadToAnotherGallery){
 
         //jQuery('#cgLdsDualRingDivGalleryHide'+gid).removeClass('cg_hide');
         jQuery.ajax({
@@ -265,12 +280,30 @@ cgJsClass.gallery.getJson = {
             url: cgJsData[gid].vars.uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-images.json",
             dataType: "json",
         }).done(function(data) {
-            cgJsClass.gallery.getJson.imageDataPreProcess(gid,data,false,processedFilesCounter,true,newImageIdsArray,true,isCopyUploadToAnotherGallery);
+            cgJsClass.gallery.getJson.imageDataPreProcess(gid,data,false,processedFilesCounter,true,newImageIdsArrayFromUpload,true,isCopyUploadToAnotherGallery);
         });
 
     },
-    newImageIdsArray: [],
-    imageDataPreProcess: function(gid,data,isOpenedPage,processedFilesCounter,calledFromUpload,newImageIdsArray,isCalledFromSameFunction,isCopyUploadToAnotherGallery){
+    newImageIdsArrayFromUpload: [],
+    imageDataPreProcess: function(gid,data,isOpenedPage,processedFilesCounter,calledFromUpload,newImageIdsArrayFromUpload,isCalledFromSameFunction,isCopyUploadToAnotherGallery){
+
+        if(calledFromUpload){
+
+            // create empty rating data and save to dbjson for right processing!
+            if(newImageIdsArrayFromUpload){
+                newImageIdsArrayFromUpload.forEach(function (realId){
+                    cgJsData[gid].rateAndCommentNumbers[realId] = {};
+                    cgJsClass.gallery.vars.ratingAndCommentsProperties.forEach(function (property){
+                        cgJsData[gid].rateAndCommentNumbers[realId][property] = 0;
+                    });
+                });
+            }
+            var tstamp = parseInt(new Date().getTime())/1000;
+            cgJsClass.gallery.indexeddb.saveJsonSortValues(gid,cgJsData[gid].rateAndCommentNumbers,tstamp);
+
+            cgJsClass.gallery.function.general.tools.resetGallery(gid);
+
+        }
 
         // then unset all not winner
         if(String(gid).indexOf('-w')>=0){
@@ -295,9 +328,9 @@ cgJsClass.gallery.getJson = {
 
         data = cgJsClass.gallery.function.general.tools.calculateSizeImageDataPreProcess(data,gid);
 
-        if(newImageIdsArray){
+        if(newImageIdsArrayFromUpload){
 
-            this.newImageIdsArray = newImageIdsArray;
+            this.newImageIdsArrayFromUpload = newImageIdsArrayFromUpload;
 
             var sliderView = false;
 
@@ -327,13 +360,15 @@ cgJsClass.gallery.getJson = {
         var onlyLoggedInUserImages = false;
         if(typeof cgJsData[gid].wpUserImageIds != 'undefined'){// then is only user gallery!!!!!
             onlyLoggedInUserImages = true;
-            if(newImageIdsArray){
-                newImageIdsArray.forEach(function (id) {
+            if(newImageIdsArrayFromUpload){
+                newImageIdsArrayFromUpload.forEach(function (id) {
                     cgJsData[gid].wpUserImageIds.push(id);
                 });
                 cgJsData[gid].vars.imageDataLength = cgJsData[gid].wpUserImageIds.length;
             }
         }
+
+        cgJsData[gid].vars.categoriesImagesCount = {};
 
         for(var index in data){
 
@@ -368,6 +403,12 @@ cgJsClass.gallery.getJson = {
                     data[index].Category = 0;
                 }
 
+                if(!cgJsData[gid].vars.categoriesImagesCount[category]){
+                    cgJsData[gid].vars.categoriesImagesCount[category] = 1;
+                }else{
+                    cgJsData[gid].vars.categoriesImagesCount[category] = cgJsData[gid].vars.categoriesImagesCount[category]+1;
+                }
+
                 var showInGallery = false;
 
                 for(var categoriesIndex in cgJsData[gid].vars.categories){
@@ -393,8 +434,8 @@ cgJsClass.gallery.getJson = {
             // check if is in user image ids array
             if(onlyLoggedInUserImages){
 
-                if(newImageIdsArray){
-                    if(cgJsData[gid].wpUserImageIds.indexOf(index)===-1 && newImageIdsArray.indexOf(index)===-1){
+                if(newImageIdsArrayFromUpload){
+                    if(cgJsData[gid].wpUserImageIds.indexOf(index)===-1 && newImageIdsArrayFromUpload.indexOf(index)===-1){
                         delete data[index];
                         continue;
                     }
@@ -412,7 +453,9 @@ cgJsClass.gallery.getJson = {
 
         }
 
-        this.imageData(gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArray);
+        cgJsClass.gallery.categories.addCategoriesImagesCount(gid);
+
+        this.imageData(gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload);
 
         // then must be from upload and all galleries with same real gallery id have to be actualized
         // check if further galleries exists which have to be update user or normal, both ways
@@ -422,21 +465,21 @@ cgJsClass.gallery.getJson = {
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
                 // check if no voting gallery exists
                 var gidToCheck = gid.split('-u')[0]+'-nv';
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
                 // check if winner gallery exists
                 var gidToCheck = gid.split('-u')[0]+'-w';
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
            }
            else if(String(gid).indexOf('-nv')>=0){// then must be no voting gallery, check for normal gallery then
@@ -444,21 +487,21 @@ cgJsClass.gallery.getJson = {
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
                 // check if no voting gallery exists
                 var gidToCheck = gid.split('-nv')[0]+'-u';
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
                 // check if winner gallery exists
                 var gidToCheck = gid.split('-nv')[0]+'-w';
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
            }
            else if(String(gid).indexOf('-w')>=0){// then must be no voting gallery, check for normal gallery then
@@ -466,21 +509,21 @@ cgJsClass.gallery.getJson = {
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
                 // check if no voting gallery exists
                 var gidToCheck = gid.split('-w')[0]+'-u';
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
                 // check if no voting gallery exists
                 var gidToCheck = gid.split('-w')[0]+'-nv';
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
                     cgJsClass.gallery.views.close(gidToCheck);
-                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
            }
            else if(String(gid).indexOf('-u')==-1 && String(gid).indexOf('-nv')==-1 && String(gid).indexOf('-w')==-1){// then must be normal gallery, check for user gallery then
@@ -488,19 +531,19 @@ cgJsClass.gallery.getJson = {
                // then gallery must be existing
                if(cgJsData[gidToCheck]){
                    cgJsClass.gallery.views.close(gidToCheck);
-                   cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                   cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                }
                // check if no voting gallery exists
                var gidToCheck = gid+'-nv';
                if(cgJsData[gidToCheck]){
                    cgJsClass.gallery.views.close(gidToCheck);
-                   cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                   cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                }
                // check if winner gallery exists
                var gidToCheck = gid+'-w';
                if(cgJsData[gidToCheck]){
                    cgJsClass.gallery.views.close(gidToCheck);
-                   cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArray,true);// false here important to preserve iteration!!!
+                   cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                }
            }
         }
@@ -509,6 +552,8 @@ cgJsClass.gallery.getJson = {
     removeImageFromImageData: function(gid,realIdToDelete,isCalledFromUserDeleteAjaxRequest,isCopyUploadToAnotherGallery){
 
         cgJsData[gid].vars.openedRealId = 0;
+
+        cgJsClass.gallery.function.general.tools.resetGallery(gid);
 
         // remove from user image ids array
         if(typeof cgJsData[gid].wpUserImageIds != 'undefined'){
@@ -520,6 +565,11 @@ cgJsClass.gallery.getJson = {
         }
 
         for(var realId in cgJsData[gid].vars.rawData){
+
+            if(!cgJsData[gid].vars.rawData.hasOwnProperty(realId)){
+                break;
+            }
+
             if(realId==realIdToDelete){
                 delete cgJsData[gid].vars.rawData[realId];
                 cgJsData[gid].vars.mainCGallery.find('#cg_show'+realId).remove();
@@ -539,12 +589,12 @@ cgJsClass.gallery.getJson = {
             cgJsClass.gallery.views.close(gid);
 
         cgJsData[gid].vars.mainCGallery.find('.cg-slider-range-container').addClass('cg_hide');
-        jQuery('#mainCGslider'+gid).find('.cg_show').addClass('cg_hide');
+        cgJsData[gid].vars.mainCGdiv.find('#mainCGslider'+gid).find('.cg_show').addClass('cg_hide');
         cgJsData[gid].vars.cgCenterDivAppearenceHelper.removeClass('cg_hide');
 
         // otherwise show message inner container will not appear centered
             setTimeout(function () {
-                jQuery('#mainCGslider'+gid).addClass('cg_hide');
+                cgJsData[gid].vars.mainCGdiv.find('#mainCGslider'+gid).addClass('cg_hide');
             },100);
          //
         //}
@@ -610,9 +660,9 @@ cgJsClass.gallery.getJson = {
         }
 
     },
-    imageData: function (gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArray,isDoNotCheckSortValues) {//if isDoNotCheckSortValues, then must be sorted and everything is fine
+    imageData: function (gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload,isDoNotCheckSortValues) {//if isDoNotCheckSortValues, then must be sorted and everything is fine
 
-        var imageDataPassedArgumentsWithoutIsDoNotCheckSortValues= [gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArray];
+        var imageDataPassedArgumentsWithoutIsDoNotCheckSortValues= [gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload];
 
         var $ = cgJsClass.gallery.vars.jQuery;
         var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
@@ -712,12 +762,11 @@ cgJsClass.gallery.getJson = {
             cgJsData[gid].image = cgJsClass.gallery.sorting.desc(newData);
             cgJsData[gid].fullImageData = cgJsData[gid].image;
             cgJsData[gid].fullImageDataFiltered = cgJsData[gid].image;
-            this.getSortValuesTstamp(gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
+            this.getSortValuesTstamp(gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,newImageIdsArrayFromUpload);
             return;
         }
 
     //    }
-
 
         // ELEMENTS CONTROL HERE
 
@@ -792,7 +841,7 @@ cgJsClass.gallery.getJson = {
                         $mainCGallery.find('.cg_show:nth-child('+nthChildToRemove+')').remove();
                     }
                 }else{
-                    $mainCGdiv.find('.cg_further_images:first-child').click();
+                    $mainCGdiv.removeClass('cg_further_images_selected').find('.cg_further_images:first-child').click();
                 }
 
             }
@@ -841,11 +890,11 @@ cgJsClass.gallery.getJson = {
         $mainCGdiv.css('display','block').removeClass('cg_hide');
 
         // set opened real id here first
-        if(calledFromUpload && cgJsClass.gallery.getJson.newImageIdsArray.length){
+        if(calledFromUpload && cgJsClass.gallery.getJson.newImageIdsArrayFromUpload.length){
             // will be clicked in logic processing then
-            cgJsData[gid].vars.openedRealId = cgJsClass.gallery.getJson.newImageIdsArray[cgJsClass.gallery.getJson.newImageIdsArray.length - 1];
+            cgJsData[gid].vars.openedRealId = cgJsClass.gallery.getJson.newImageIdsArrayFromUpload[cgJsClass.gallery.getJson.newImageIdsArrayFromUpload.length - 1];
             realId = cgJsData[gid].vars.openedRealId ;
-            cgJsClass.gallery.getJson.newImageIdsArray = [];//reset then
+            cgJsClass.gallery.getJson.newImageIdsArrayFromUpload = [];//reset then
         }
 
         if(isDoNotCheckSortValues){// then everything must be sorted already and can go on
@@ -862,7 +911,9 @@ cgJsClass.gallery.getJson = {
                 }
             }
 
-            var processingInitated = cgJsClass.gallery.categories.checkAndSetCategoriesAfterUploadIfNecessary(gid,data,newImageIdsArray);
+            if(!calledFromUpload){// since 07.10.2020 willl be not done if calledFromUpload, because categories data reset is done in imageDataPreProcess
+                var processingInitated = cgJsClass.gallery.categories.checkAndSetCategoriesAfterUploadIfNecessary(gid,data,newImageIdsArrayFromUpload);
+            }
 
             // third parameter true initStepChange makes initOrder and initLogic later
             if(!processingInitated){
@@ -889,7 +940,6 @@ cgJsClass.gallery.getJson = {
       //  cgJsClass.gallery.views.fullwindow.checkIfGalleryAlreadyFullWindow(gid);
 
         cgJsClass.gallery.getJson.hideGalleryLoader(gid);
-
 
         // prüfen ob die unteren steps auch agezeigt werden sollen
         setTimeout(function () {
@@ -923,16 +973,14 @@ cgJsClass.gallery.getJson = {
         }
 
     },
-    getSortValuesTstamp: function(gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues){
+    getSortValuesTstamp: function(gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,newImageIdsArrayFromUpload){
 
         //allow first step data to process. Then initiate get all image-rating
         var uploadFolderUrl = cgJsData[gid].vars.uploadFolderUrl;
 
-        jQuery.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-gallery-sort-values-tstamp.json", {_: new Date().getTime()}).done(function( data ) {
-        }).done(function(tstamp) {
-
+        if(newImageIdsArrayFromUpload){
             try{
-                cgJsClass.gallery.indexeddb.getJsonSortValues(uploadFolderUrl,gid,tstamp,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
+                cgJsClass.gallery.indexeddb.getJsonSortValues(uploadFolderUrl,gid,undefined,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,newImageIdsArrayFromUpload);
             }catch(e){
 
                 cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
@@ -941,8 +989,23 @@ cgJsClass.gallery.getJson = {
                 console.log(e);
 
             }
+        }else{
+            jQuery.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-gallery-sort-values-tstamp.json", {_: new Date().getTime()}).done(function( data ) {
+            }).done(function(tstamp) {
 
-        });
+                try{
+                    cgJsClass.gallery.indexeddb.getJsonSortValues(uploadFolderUrl,gid,tstamp,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
+                }catch(e){
+
+                    cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
+
+                    console.log('indexeddb for sort values init did not work')
+                    console.log(e);
+
+                }
+
+            });
+        }
 
     },
     getSortValuesRequest: function(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues){
@@ -993,10 +1056,10 @@ cgJsClass.gallery.getJson = {
 
         });
 
-
     },
-    setSortingData: function(gid,data,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,isFailedProcessingIdsCorrected){
-
+    setSortingData: function(gid,data,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,isFailedProcessingIdsCorrected,newImageIdsArrayFromUpload){
+     //   console.trace();
+      //  debugger
         if(!isFailedProcessingIdsCorrected){
 
             // check if some data is NaN because of processing error and the get it from image-data-... then
@@ -1027,10 +1090,8 @@ cgJsClass.gallery.getJson = {
                 this.getSortValuesFailedProcessingIdsData(gid,data,dataFailedProcessingIds,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
                 return;
             }
-        }
 
-        // !!!IMPORTANT!!! fullImageData and fullImageDataFiltered, both has to be always modified!!!!!
-        var AllowComments = cgJsData[gid].options.general.AllowComments;
+        }
 
         // !IMPORTANT: Configure rating of data first:
         for(var realId in data){
@@ -1039,11 +1100,7 @@ cgJsClass.gallery.getJson = {
                 break;
             }
 
-            if(AllowComments==1){
-                cgJsData[gid].comment[realId] = (isNaN(data[realId].CountC) || typeof data[realId].CountC == 'undefined') ? 0 : parseInt(data[realId].CountC);
-            }
-
-            data[realId] = cgJsClass.gallery.dynamicOptions.configureRating(gid,realId,data[realId]);
+            data[realId] = cgJsClass.gallery.dynamicOptions.configureRatingAndCommentsNumbers(gid,realId,data[realId]);
 
         }
 
@@ -1163,7 +1220,7 @@ cgJsClass.gallery.getJson = {
 
         // cg_fade_in
         setTimeout(function () {
-            $mainCGdiv.find('.cg-lds-dual-ring-div-gallery-hide-mainCGallery').addClass('cg_hide');
+            $mainCGdiv.find('> .cg-lds-dual-ring-div-gallery-hide-mainCGallery').addClass('cg_hide');
             $mainCGdiv.find('.mainCGallery').removeClass('cg_hide').addClass('cg_fade_in');
         },700);
 

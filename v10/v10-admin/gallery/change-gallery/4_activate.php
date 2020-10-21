@@ -1,6 +1,5 @@
 <?php
 
-
     $collect = "";
 
         $imageRatingArray = array();
@@ -28,6 +27,7 @@
             $wpdb->query($querySETrowActive);
 
         }
+
         // Dann die bearbeiten, die geschickt wurden und nicht DEAKTIVIERT wurden!!!
         if(!empty($_POST['cg_activate'])){
 

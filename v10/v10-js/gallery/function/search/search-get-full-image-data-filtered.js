@@ -16,7 +16,6 @@ cgJsClass.gallery.function.search.getFullImageDataFiltered = function(gid,ids){
                 obj[firstKey] = cgJsData[gid].fullImageData[arrKey][firstKey];
 
                 cgJsData[gid].fullImageDataFiltered.push(obj);
-
             }
 
         }

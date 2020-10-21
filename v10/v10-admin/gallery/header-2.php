@@ -183,7 +183,7 @@ echo "<input type='hidden' id='cg_rating_star_on' value='$starOn' >";
 echo "<input type='hidden' id='cg_rating_star_off' value='$starOff' >";
 
 
-$cgVersionScripts = '10.9.9.1.5.2';
+$cgVersionScripts = '11.0.4.2';
 
 echo "<input type='hidden' name='cgVersionScripts' id='cgVersionCgSortableContainer' value='$cgVersionScripts'>";
 

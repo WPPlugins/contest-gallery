@@ -20,10 +20,8 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 <div id="cgMessagesContainer" class="cg_hide $cgFeControlsStyle cg_messages_container">
    <div id="cgMessagesDiv">
        <span id="cgMessagesClose">
-   
         </span>
        <span id="cgMessagesContent">
-            Photo contest ist over
         </span>
     </div>
 </div>

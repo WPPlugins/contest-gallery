@@ -138,22 +138,28 @@ if(!empty($_POST['cg_create'])){
 					ThumbViewBorderWidth,ThumbViewBorderRadius,ThumbViewBorderColor,ThumbViewBorderOpacity,HeightViewBorderWidth,HeightViewBorderRadius,HeightViewBorderColor,HeightViewBorderOpacity,HeightViewSpaceWidth,HeightViewSpaceHeight,
 					RowViewBorderWidth,RowViewBorderRadius,RowViewBorderColor,RowViewBorderOpacity,RowViewSpaceWidth,RowViewSpaceHeight,TitlePositionGallery,RatingPositionGallery,CommentPositionGallery,
 					ActivateGalleryBackgroundColor,GalleryBackgroundColor,GalleryBackgroundOpacity,OriginalSourceLinkInSlider,PreviewInSlider,
-					FeControlsStyle,AllowSortOptions,GalleryStyle)
+					FeControlsStyle,AllowSortOptions,GalleryStyle,
+					BlogLook,BlogLookOrder,BlogLookFullWindow,
+					ImageViewFullWindow,ImageViewFullScreen,
+					SliderThumbNav)
 					VALUES ( %s,%d,%s,%s,
 					%s,%s,%s,%s,%s,%s,
 					%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
 					%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,
-					%s,%s,%s)
+					%s,%s,%s,
+					%d,%d,%d,
+					%d,%d,
+					%d)
 				",
         '',$nextIDgallery,$CommentsAlignGallery,$RatingAlignGallery,
         $Field1IdGalleryView,$Field1AlignGalleryView,$Field2IdGalleryView,$Field2AlignGalleryView,$Field3IdGalleryView,$Field3AlignGalleryView,
         $ThumbViewBorderWidth,$ThumbViewBorderRadius,$ThumbViewBorderColor,$ThumbViewBorderOpacity,$HeightViewBorderWidth,$HeightViewBorderRadius,'#000000',$HeightViewBorderOpacity,$HeightViewSpaceWidth,$HeightViewSpaceHeight,
         $RowViewBorderWidth,$RowViewBorderRadius,$RowViewBorderColor,$RowViewBorderOpacity,$RowViewSpaceWidth,$RowViewSpaceHeight,$TitlePositionGallery,$RatingPositionGallery,$CommentPositionGallery,$ActivateGalleryBackgroundColor,$GalleryBackgroundColor,$GalleryBackgroundOpacity,$OriginalSourceLinkInSlider,$PreviewInSlider,
-        $FeControlsStyle,$AllowSortOptions,$GalleryStyle
+        $FeControlsStyle,$AllowSortOptions,$GalleryStyle,
+        $BlogLook,$BlogLookOrder,$BlogLookFullWindow,
+        $ImageViewFullWindow,$ImageViewFullScreen,
+        $SliderThumbNav
     ) );
-
-
-
 
     // $wpdb->insert( $tablename_options_input, array( 'id' => '', 'Forward' => 0, 'Forward_URL' => '', 'Confirmation_Text' => "$confirmationText" ));
 
@@ -598,17 +604,25 @@ if(!empty($_POST['cg_create'])){
         fwrite($fp, json_encode(time()));
         fclose($fp);
 
-
         $tstampJson = array();
         $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-sort-values-tstamp.json', 'w');
         fwrite($fp, json_encode(time()));
         fclose($fp);
 
         $tstampJson = array();
+        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-images-sort-values.json', 'w');
+        fwrite($fp, json_encode(array()));
+        fclose($fp);// !important otherwise gallery will not load if there are no images
+
+        $tstampJson = array();
         $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-image-info-tstamp.json', 'w');
         fwrite($fp, json_encode(time()));
         fclose($fp);
 
+        $tstampJson = array();
+        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-images-info-values.json', 'w');
+        fwrite($fp, json_encode(array()));
+        fclose($fp);// !important otherwise gallery will not load if there are no images
 
         // empty translations file
         $translations = array();

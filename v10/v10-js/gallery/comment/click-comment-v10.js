@@ -35,12 +35,17 @@ cgJsClass.gallery.comment.clickComment = function () {
         e.preventDefault();
         e.stopPropagation();
 
-        var gid = jQuery(this).closest('.mainCGallery').attr('data-cg-gid');
+        var gid = jQuery(this).attr('data-cg-gid');
 
-        var order = cgJsData[gid].vars.openedGalleryImageOrder;
+        if(cgJsData[gid].vars.currentLook=='blog'){
+            var order = jQuery(this).closest('.cgCenterDiv').attr('data-cg-order');
+        }else{
+            var order = cgJsData[gid].vars.openedGalleryImageOrder;
+        }
         var firstKey = Object.keys(cgJsData[gid].image[order])[0];
         var realId = cgJsData[gid].image[order][firstKey]['id'];
-        cgJsClass.gallery.comment.showSetComments(realId,gid);
+
+        cgJsClass.gallery.comment.showSetComments(realId,gid,false,jQuery(this).closest('.cgCenterDiv').attr('data-cg-gid-with-order'));
 
     });
 

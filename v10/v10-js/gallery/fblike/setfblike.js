@@ -1,4 +1,4 @@
-cgJsClass.gallery.fbLike.setFbLike= function (realId,arrIndex,objectKey,gid) {
+cgJsClass.gallery.fbLike.setFbLike = function (realId,arrIndex,objectKey,gid) {
 
     if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
         return;
@@ -14,7 +14,7 @@ cgJsClass.gallery.fbLike.setFbLike= function (realId,arrIndex,objectKey,gid) {
         sliderView = true;
     }
 
-    if(cgJsData[gid].options.general.FbLike>=1 && cgJsData[gid].options.general.FbLikeGallery>=1){
+    if(cgJsData[gid].options.general.FbLike>=1 && cgJsData[gid].options.general.FbLikeGallery>=1 && cgJsData[gid].vars.currentLook!='blog'){
 
         var $cgFacebookDiv = cgJsClass.gallery.fbLike.createFbLike(realId,gid);
 

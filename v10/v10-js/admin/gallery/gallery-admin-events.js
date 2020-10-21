@@ -1277,8 +1277,76 @@ jQuery(document).ready(function ($) {
             $(this).closest('.cg_sortable_div').find('.cg_status_winner_checkbox').prop('disabled', false);
         }
 
-
     });
+
+    // rotate events
+    $(document).on('click','#cgRotateSource',function () {
+        if($('#cgImgThumbContainerMain').length){
+            //   cgSameHeightDivImage();
+            if(!$('#cgImgSource').hasClass('cg90degree') && !$('#cgImgSource').hasClass('cg180degree') && !$('#cgImgSource').hasClass('cg270degree')){
+                $('#cgImgSource').addClass('cg90degree');
+                $('#rSource').val(90);
+            }
+            else if($('#cgImgSource').hasClass('cg90degree')){
+                $('#cgImgSource').removeClass('cg90degree');
+                $('#cgImgSource').addClass('cg180degree');
+                $('#rSource').val(180);
+            }
+            else if($('#cgImgSource').hasClass('cg180degree')){
+                $('#cgImgSource').removeClass('cg180degree');
+                $('#cgImgSource').addClass('cg270degree');
+                $('#rSource').val(270);
+            }
+            else if($('#cgImgSource').hasClass('cg270degree')){
+                $('#cgImgSource').removeClass('cg270degree');
+                $('#rSource').val(0);
+            }
+        }
+    });
+
+    $(document).on('click','#cgResetSource',function () {
+        if($('#cgImgThumbContainerMain').length){
+            cgJsClassAdmin.gallery.functions.cgRotateSameHeightDivImage($);
+            $('#cgImgSource').removeClass('cg90degree');
+            $('#cgImgSource').removeClass('cg180degree');
+            $('#cgImgSource').removeClass('cg270degree');
+            $('#rSource').val(0);
+        }
+    });
+
+    $(document).on('click','#cgRotateThumb',function () {
+        if($('#cgImgThumbContainerMain').length){
+            if(!$('#cgImgThumb').hasClass('cg90degree') && !$('#cgImgThumb').hasClass('cg180degree') && !$('#cgImgThumb').hasClass('cg270degree')){
+                $('#cgImgThumb').addClass('cg90degree');
+                $('#rThumb').val(90);
+            }
+            else if($('#cgImgThumb').hasClass('cg90degree')){
+                $('#cgImgThumb').removeClass('cg90degree');
+                $('#cgImgThumb').addClass('cg180degree');
+                $('#rThumb').val(180);
+            }
+            else if($('#cgImgThumb').hasClass('cg180degree')){
+                $('#cgImgThumb').removeClass('cg180degree');
+                $('#cgImgThumb').addClass('cg270degree');
+                $('#rThumb').val(270);
+            }
+            else if($('#cgImgThumb').hasClass('cg270degree')){
+                $('#cgImgThumb').removeClass('cg270degree');
+                $('#rThumb').val(0);
+            }
+        }
+    });
+
+    $(document).on('click','#cgResetThumb',function () {
+        if($('#cgImgThumbContainerMain').length){
+            $('#cgImgThumb').removeClass('cg90degree');
+            $('#cgImgThumb').removeClass('cg180degree');
+            $('#cgImgThumb').removeClass('cg270degree');
+            $('#rThumb').val(0);
+        }
+    });
+
+    // rotate events end
 
 
 });

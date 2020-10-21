@@ -2,41 +2,56 @@ cgJsClass.gallery.function.search.input = function(){
 
         jQuery(document).on('input','.cg_search_input',function () {
 
-            var gid = jQuery(this).attr('data-cg-gid');
-
             var $element = jQuery(this);
 
-            if(cgJsClass.gallery.function.general.tools.setWaitingForValues(gid,$element,'input',true)){
+            var gid = $element.attr('data-cg-gid');
+            var searchInputValue = this.value;
+
+            if(searchInputValue==cgJsData[gid].vars.searchInput){
+                // then must be same value, must be empty and then can be returned, otherwise broken gallery might appear
                 return;
             }
 
-            cgJsClass.gallery.vars.inputWritten = true;
-            cgJsClass.gallery.vars.hasToAppend = true;
+            // has to be done with timeout otherwise gallery might be broken if fast input remove with remove/back button
+            setTimeout(function (){
+                if(cgJsClass.gallery.function.general.tools.setWaitingForValues(gid,$element,'input',true)){
+                    return;
+                }
 
+                cgJsClass.gallery.vars.inputWritten = true;
+                cgJsClass.gallery.vars.hasToAppend = true;
 
-            cgJsData[gid].vars.mainCGallery.css('height',cgJsData[gid].vars.mainCGallery.height()+'px');
+                if(cgJsData[gid].vars.currentLook=='blog'){
+                    cgJsClass.gallery.blogLogic.reset(gid);
+                }
 
-            //   cgJsClass.gallery.getJson.abortGetJson(gid);
+                cgJsData[gid].vars.mainCGallery.css('height',cgJsData[gid].vars.mainCGallery.height()+'px');
 
-            cgJsData[gid].vars.searchInput = this.value;
+                //   cgJsClass.gallery.getJson.abortGetJson(gid);
 
-            // falls ein Bild geöffnet ist, muss alles zurückgesetzt werden!!!!
-            if(cgJsData[gid].vars.openedRealId>0){
-                cgJsClass.gallery.views.close(gid);
-            }
+                cgJsData[gid].vars.searchInput = searchInputValue;
 
-            var ids = cgJsClass.gallery.function.search.collectData(gid);
-            cgJsClass.gallery.function.search.getFullImageDataFiltered(gid,ids);
+                // falls ein Bild geöffnet ist, muss alles zurückgesetzt werden!!!!
+                if(cgJsData[gid].vars.openedRealId>0){
+                    cgJsClass.gallery.views.close(gid);
+                }
 
-            var step = 1; // Weil fängt mit erstem Schritt an
-            cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid);
-            //var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]');
-            //$step.click();
+                var ids = cgJsClass.gallery.function.search.collectData(gid);
 
-            cgJsClass.gallery.vars.inputWritten = false;
+                cgJsClass.gallery.categories.prepareAndAddCategoriesImagesCountAfterSearch(gid,cgJsData[gid].vars.searchInputCollectedIdsWithoutCategoryDependency,cgJsData[gid].vars.rawData);
 
-            cgJsData[gid].vars.mainCGallery.css('height','auto');
+                cgJsClass.gallery.function.search.getFullImageDataFiltered(gid,ids);
 
+                var step = 1; // Weil fängt mit erstem Schritt an
+                cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid);
+                //var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]');
+                //$step.click();
+
+                cgJsClass.gallery.vars.inputWritten = false;
+
+                cgJsData[gid].vars.mainCGallery.css('height','auto');
+            },1);
 
         });
+
 };

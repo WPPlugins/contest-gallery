@@ -13,7 +13,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
 
     var imageObject = cgJsData[gid].imageObject[realId];
 
-    if(!imageObject){ // then must be not loaded on same gallery with same id like user gallery for example. It has to be found in dom then.
+    if(!imageObject && cgJsData[gid].vars.currentLook!='blog'){ // then must be not loaded on same gallery with same id like user gallery for example. It has to be found in dom then.
         imageObject = cgJsData[gid].vars.mainCGallery.find('#cg_show'+realId);
         if(imageObject.length==0){// then simply not existing in dome, nothing has to be done
             return;
@@ -53,26 +53,46 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
             '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count">' + countS + '</div>'
         ;
 
-        imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
+        if(cgJsData[gid].vars.currentLook!='blog'){
 
+            imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
 
-        if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
-            imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
-            imageObject.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
-        }else{
-            imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
-        }
-
-        var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
-        if(cgCenterDiv.is(':visible')){
-
-            if(cgJsData[gid].vars.openedRealId==realId){
-                cgCenterDiv.find('#cgCenterImageRatingDiv'+gid).empty();
-                imageObject.find('.cg_gallery_rating_div').clone().appendTo(cgCenterDiv.find('#cgCenterImageRatingDiv'+gid));
-                cgCenterDiv.find('.cg_gallery_rating_div_star').removeClass('cg_rate_out_gallery_disallowed cg-lds-dual-ring-star-loading');
+            if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
+                imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
+                imageObject.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
+            }else{
+                imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
             }
 
         }
+
+        if(cgJsData[gid].vars.currentLook=='blog'){
+
+            var cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[realId];
+
+            var ratingDivContainer = cgCenterDiv.find('.cg-center-image-rating-div');
+            // have to be done if blog view otherwise still rating might be left from slider view
+             ratingDivContainer.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
+            if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
+                ratingDivContainer.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
+                ratingDivContainer.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
+            }else{
+                ratingDivContainer.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
+            }
+
+        }else{
+            var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
+            if(cgCenterDiv.is(':visible')){
+
+                if(cgJsData[gid].vars.openedRealId==realId){
+                    cgCenterDiv.find('#cgCenterImageRatingDiv'+gid).empty();
+                    imageObject.find('.cg_gallery_rating_div').clone().appendTo(cgCenterDiv.find('#cgCenterImageRatingDiv'+gid));
+                    cgCenterDiv.find('.cg_gallery_rating_div_star').removeClass('cg_rate_out_gallery_disallowed cg-lds-dual-ring-star-loading');
+                }
+
+            }
+        }
+
 
     }
     else{
@@ -98,7 +118,13 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
             cg_rate_minus+
             '</div>' +
             '</div>';
-        imageObject.find('.cg_gallery_info').append(ratingDiv);
+
+        if(cgJsData[gid].vars.currentLook=='blog'){
+            var cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[realId];
+            cgCenterDiv.find('.cg-center-image-rating-div').empty().append(ratingDiv);
+        }else{
+            imageObject.find('.cg_gallery_info').append(ratingDiv);
+        }
 
     }
 
@@ -134,6 +160,11 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
         return;
     }
 
+    // might happen when for example winner shortcode ist also on the page but without this realId (image)
+    if(!cgJsData[gid].vars.rawData[realId]){
+        return;
+    }
+
     var onlyLoggedInUserImages = false;
     if(typeof cgJsData[gid].onlyLoggedInUserImages != 'undefined'){
         onlyLoggedInUserImages = true;
@@ -149,7 +180,7 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
         cgJsData[gid].cgJsCountSuser[realId]=1;
     }
 
-    var data = cgJsData[gid].rating[realId];
+    var data = cgJsData[gid].rateAndCommentNumbers[realId];
     var CheckLogin = cgJsData[gid].options.general.CheckLogin; // allow only registered uses to vote
     var ShowOnlyUsersVotes = cgJsData[gid].options.general.ShowOnlyUsersVotes;
     var Manipulate = cgJsData[gid].options.pro.Manipulate;
@@ -205,8 +236,8 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
         }
 
         var tstamp = parseInt(new Date().getTime())/1000;
-        cgJsData[gid].rating[realId] = data;
-        cgJsClass.gallery.indexeddb.saveJsonSortValues(gid,cgJsData[gid].rating,tstamp,true);
+        cgJsData[gid].rateAndCommentNumbers[realId] = data;
+        cgJsClass.gallery.indexeddb.saveJsonSortValues(gid,cgJsData[gid].rateAndCommentNumbers,tstamp,true);
     }
 
 

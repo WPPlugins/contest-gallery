@@ -212,19 +212,57 @@ if(!in_array("SliderLookOrder",$order)){
     $showSliderViewOption = true;
 }
 
+$showBlogViewOption = false;
+$showBlogViewOptionSet = false;
+
+if(!in_array("BlogLookOrder",$order)){
+    $showBlogViewOption = true;
+}
+
 $i = 0;
 
 foreach($order as $key => $value){
 
     $i++;
 
+    if($value=="BlogLookOrder" or $showBlogViewOption==true && $showBlogViewOptionSet==false){
+
+        $showBlogViewOptionSet = true;
+
+        echo "<div class='cg_options_sortableContainer'>";
+        echo '<input type="hidden" name="order[]" value="b" >';
+        echo "<table>";
+        echo "<tr><td>";
+        //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
+        echo '<p><strong>NEW! Blog view</strong></p>';
+        echo "</td>";
+        echo "<td class='cg_options_sortableDiv'>";
+
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
+        echo "</td>";
+        echo "</tr>";
+        echo "<tr>";
+        echo "<td>";
+        echo '<p>Activate Blog View:</p>';
+        echo "</td>";
+        echo "<td>";
+        echo '<input type="checkbox" name="BlogLook" class="BlogLook" ' . $BlogLook  . '><br/>';
+        echo "</td>";
+        echo "</tr>";
+
+
+        echo "</table>";
+        echo "<br>";
+        echo "<hr>";
+        echo "<br>";
+        echo "</div>";
+
+    }
+
     if($value=="SliderLookOrder" or $showSliderViewOption==true && $showSliderViewOptionSet==false){
 
         $showSliderViewOptionSet = true;
-
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==2){$InfiniteScrollThumb="checked";}
-        else{$InfiniteScrollThumb="";}
 
         echo "<div class='cg_options_sortableContainer'>";
         echo '<input type="hidden" name="order[]" value="s" >';
@@ -234,23 +272,28 @@ foreach($order as $key => $value){
         echo '<p><strong>Slider view</strong></p>';
         echo "</td>";
         echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
         echo "</td>";
         echo "</tr>";
+
         echo "<tr>";
         echo "<td>";
         echo '<p>Activate Slider View:</p>';
         echo "</td>";
         echo "<td>";
         echo '<input type="checkbox" name="SliderLook" class="SliderLook" ' . $SliderLook  . '><br/>';
+        echo "</td>";
+        echo "</tr>";
+
+        echo "<tr>";
+        echo "<td>";
+        echo '<p>Enable thumbnail navigation:</p>';
+        echo "</td>";
+        echo "<td>";
+        echo '<input type="checkbox" name="SliderThumbNav" class="SliderThumbNav" ' . $SliderThumbNav  . '><br/>';
         echo "</td>";
         echo "</tr>";
 
@@ -265,9 +308,6 @@ foreach($order as $key => $value){
 
     if($value=="ThumbLookOrder"){
 
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==2){$InfiniteScrollThumb="checked";}
-        else{$InfiniteScrollThumb="";}
 
         echo "<div class='cg_options_sortableContainer'>";
         echo '<input type="hidden" name="order[]" value="t" >';
@@ -277,15 +317,10 @@ foreach($order as $key => $value){
         echo '<p><b>Gallery Thumb View</b></p>';
         echo "</td>";
         echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
         echo "</td>";
         echo "</tr>";
         echo "<tr>";
@@ -340,10 +375,6 @@ foreach($order as $key => $value){
 
     if($value=="HeightLookOrder"){
 
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==1){$InfiniteScrollHeight="checked";}
-        else{$InfiniteScrollHeight="";}
-
         echo "<div class='cg_options_sortableContainer'>";
         echo '<input type="hidden" name="order[]" value="h" >';
         echo "<table>";
@@ -351,15 +382,10 @@ foreach($order as $key => $value){
         echo '<p><b>Gallery Height View:</b></p>';
         echo "</td>";
         echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
         echo "</td>";
         echo "</tr>";
         echo "<tr>";
@@ -408,10 +434,6 @@ foreach($order as $key => $value){
 
     if($value=="RowLookOrder"){
 
-        // 1 = Height, 2 = Thumb, 3 = Row
-        if($InfiniteScroll==3){$InfiniteScrollRow="checked";}
-        else{$InfiniteScrollRow="";}
-
         echo "<div class='cg_options_sortableContainer'>";
         echo '<input type="hidden" name="order[]" value="r" >';
         echo "<table>";
@@ -419,15 +441,10 @@ foreach($order as $key => $value){
         echo '<p><b>Gallery Row View:<br/>(Same amount of images in each row)</b></p>';
         echo "</td>";
         echo "<td class='cg_options_sortableDiv'>";
-        if($key==1 or $key==2){ $cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom'.$cgHideClass.'"><i></i></div>';
-        if($key==2 or $key==3){$cgHideClass = '';}
-        else{$cgHideClass = ' cg_hide';}
-        $cgHideClass = '';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top'.$cgHideClass.'"><i></i></div>';
+        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
+
+        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
         echo "</td>";
         echo "</tr>";
         echo "<tr>";

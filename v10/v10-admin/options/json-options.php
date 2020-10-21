@@ -76,6 +76,12 @@ $jsonOptions['visual']['PreviewInSlider'] = $PreviewInSlider;
 $jsonOptions['visual']['FeControlsStyle'] = $FeControlsStyle;
 $jsonOptions['visual']['GalleryStyle'] = $GalleryStyle;
 $jsonOptions['visual']['AllowSortOptions'] = $AllowSortOptions;
+$jsonOptions['visual']['BlogLook'] = $BlogLook;
+$jsonOptions['visual']['BlogLookOrder'] = $BlogLookOrder;
+$jsonOptions['visual']['BlogLookFullWindow'] = $BlogLookFullWindow;
+$jsonOptions['visual']['ImageViewFullWindow'] = $ImageViewFullWindow;
+$jsonOptions['visual']['ImageViewFullScreen'] = $ImageViewFullScreen;
+$jsonOptions['visual']['SliderThumbNav'] = $SliderThumbNav;
 
 $jsonOptions['general']['WidthThumb'] = $WidthThumb;
 $jsonOptions['general']['HeightThumb'] = $HeightThumb;

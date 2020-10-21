@@ -170,17 +170,6 @@ $selectSQLemailAdmin = $wpdb->get_row( "SELECT * FROM $tablename_email_admin WHE
 $ContentAdminMail = $selectSQLemailAdmin->Content;
 $ContentAdminMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentAdminMail);
 
-$selectGalleryLookOrder = $wpdb->get_results( "SELECT SliderLookOrder, ThumbLookOrder, HeightLookOrder, RowLookOrder  FROM $tablenameOptions WHERE id = '$galeryNR'" );
-
-// Reihenfolge der Gallerien wird ermittelt
-
-$order = array();
-
-foreach($selectGalleryLookOrder[0] as $key => $value){
-    $order[$value]=$key;
-}
-
-ksort($order);
 
 // Reihenfolge der Gallerien wird ermittelt --- ENDE
 
@@ -293,9 +282,7 @@ foreach($selectSQL1 as $value){
     @$ForwardFromGallery = ($ForwardFrom==2) ? 'checked' : '';
     @$ForwardFromSinglePic = ($ForwardFrom==3) ? 'checked' : '';
 
-
     // Forward images to URL options --- ENDE
-
 
     $ThumbLook = ($value->ThumbLook==1) ? 'checked' : '';
     $SliderLook = ($value->SliderLook==1) ? 'checked' : '';
@@ -344,7 +331,6 @@ foreach($selectSQL1 as $value){
     $GalleryName = $value->GalleryName;
 
 }
-
 
 
 //print_r($selectSQL2);
@@ -404,11 +390,16 @@ foreach($selectSQL3 as $value3){
     $GalleryStyleCenterWhiteChecked = ($value3->GalleryStyle=='center-white') ? 'checked' : '';
     $GalleryStyleCenterBlackChecked = ($value3->GalleryStyle=='center-black' OR empty($value3->GalleryStyle)) ? 'checked' : '';
     $AllowSortOptions = (!empty($value3->AllowSortOptions)) ? $value3->AllowSortOptions : 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random';
+    $BlogLook = (!empty($value3->BlogLook)) ? 'checked' : '';
+    $BlogLookOrder = (!empty($value3->BlogLookOrder)) ? $value3->BlogLookOrder : 5;
+    $BlogLookFullWindow = ($value3->BlogLookFullWindow==1) ? 'checked' : '';
+    $ImageViewFullWindow = ($value3->ImageViewFullWindow==1) ? 'checked' : '';
+    $ImageViewFullScreen = ($value3->ImageViewFullScreen==1) ? 'checked' : '';
+    $SliderThumbNav = ($value3->SliderThumbNav==1) ? 'checked' : '';
 
 }
 
 $AllowSortOptionsArray = explode(',',$AllowSortOptions);
-
 
 //echo "source:".$OriginalSourceLinkInSlider;
 
@@ -427,8 +418,6 @@ $selectedTitlePositionGalleryRight = ($TitlePositionGallery==3) ? "checked" : ""
 
 if(@$Field1IdGalleryView and @$Field1IdGalleryView!=0){$enabledTitlePositionGalleryLeft = 'enabled';}
 else{$enabledTitlePositionGalleryLeft = 'disabled';}
-
-
 
 $GalleryBackgroundColorFields = ($value3->ActivateGalleryBackgroundColor==0) ? 'disabled' : '' ;
 //$ThumbLookFieldsChecked = ($value->RowLook==0) ? 'checked' : '' ;
@@ -449,6 +438,24 @@ $ThumbLookFields = ($value->ThumbLook==0) ? 'disabled' : '' ;
 $ThumbLookFieldsStyle = ($value->ThumbLook==0) ? 'background-color:#e0e0e0;' : '' ;
 
 // Disable enable RowLook Fields  --------- END
+
+// set order
+
+$selectGalleryLookOrder = $wpdb->get_results( "SELECT SliderLookOrder, ThumbLookOrder, HeightLookOrder, RowLookOrder  FROM $tablenameOptions WHERE id = '$galeryNR'" );
+
+// Reihenfolge der Gallerien wird ermittelt
+
+$order = array();
+
+$selectGalleryLookOrder[0]->BlogLookOrder = $BlogLookOrder;
+
+foreach($selectGalleryLookOrder[0] as $key => $value){
+    $order[$value]=$key;
+}
+
+ksort($order);
+
+// set order --- END
 
 // Inform set or not
 
@@ -554,7 +561,6 @@ if(!empty($_POST['changeSize'])){
 
 echo <<<HEREDOC
 
-		
     <div id="cg_main_options" class="cg_hidden">
         <div id="cg_main_options_tab">
             <ul class="tabs" data-persist="true">
@@ -573,6 +579,7 @@ HEREDOC;
                         <li class='cg_view_select' data-view="#view8" data-count="8"><a data-view="#view8" data-href="cgViewHelper8">E-mail confirmation e-mail</a></li>
                         <li class='cg_view_select' data-view="#view9" data-count="9"><a data-view="#view9" data-href="cgViewHelper9">Image activation e-mail</a></li>
                         <li class='cg_view_select' data-view="#view10" data-count="10"><a data-view="#view10" data-href="cgViewHelper10">Translations</a></li>
+                        <li class='cg_view_select' data-view="#view11" data-count="11"><a data-view="#view11" data-href="cgViewHelper11">Icons</a></li>
                         <li id="cgSaveOptionsNavButton"><input type="button" class="cg_backend_button_gallery_action" value="Save all options"></li>
                     </div>
                 </div>
@@ -2096,6 +2103,8 @@ echo "<br/>";
 echo '</div>';
 
 echo "</div>";
+
+
 echo <<<HEREDOC
             <h4 id="view9" class="cg_view_header">Image activation e-mail</h4>
 	<div class="cg_view  cgViewHelper9">
@@ -2187,107 +2196,6 @@ echo '</div>';
 
 echo "</div>";
 
-/*
-//echo <<<HEREDOC
-//	<div id="view9" style="position:relative;">
-//HEREDOC;
-/*
-// Wenn aktiviert werden die User beim Activaten benachrichtigt
-echo "<div style='padding-left:20px;padding-right:20px;'>";
-echo "<br/>";
-//echo '<input type="text" hidden name="id" value="' . @$id . '" method="post" >';
-echo '<h2>Send an e-mail to all users of this gallery with activated image</h2>If an e-mail has several images only one e-mail will be send. No spam :)';
-echo "</div>";
-// Wenn aktiviert werden die User beim Activaten benachrichtigt
-echo "<div style='padding-left:20px;padding-right:20px;'>";
-echo  "<br/>";echo  "<br/>";
-echo 'Send also e-mail to users who\'s images is not activated: &nbsp;&nbsp;<input type="checkbox" name="mGallerySendToImageOff"  value="1" '.$mGallerySendToImageOff.'>';
-echo "</div>";
-// Wenn aktiviert werden die User beim Activaten benachrichtigt
-echo "<div style='padding-left:20px;padding-right:20px;'>";
-echo  "<br/>";
-echo 'Send also e-mail to users who\'s email is not confirmed: &nbsp;&nbsp;<input type="checkbox" name="mGallerySendToNotConfirmedUsers"  value="1" '.$mGallerySendToNotConfirmedUsers.'>';
-echo "</div>";
-echo  "<br/>";
-echo  "<hr/>";
-// Absender Feld
-echo "<div style='padding-left:20px;display:inline;float:left;width:450px;'>";
-echo "<br/>";
-echo 'Addressor (From):<br/>';
-echo '<input type="text" name="mGalleryAdmin" value="'.$selectSQLmailGallery->Admin.'" size="60" maxlength="200" ><br/>';
-echo "</div>";
-
-// Reply Feld
-echo "<div style='padding-left:20px;display:inline;float:left;width:450px;'>";
-echo "<br/>";
-echo 'Reply mail:<br/>';
-echo '<input type="text" name="mGalleryReply" value="'.$selectSQLmailGallery->Reply.'" size="60" maxlength="200"><br/>';
-echo "</div>";
-
-// CC Feld
-echo "<div style='padding-left:20px;display:inline;float:left;width:450px;'>";
-echo "<br/>";
-echo 'Cc mail:<br/>';
-echo '<input type="text" name="mGalleryCC" value="'.$selectSQLmailGallery->CC.'" size="60" maxlength="200"><br/>';
-echo "</div>";
-
-
-// BCC Feld
-echo "<div style='padding-left:20px;display:inline;float:left;width:450px;'>";
-echo "<br/>";
-echo 'Bcc mail:<br/>';
-echo '<input type="text" name="mGalleryBCC" value="'.$selectSQLmailGallery->BCC.'" size="60" maxlength="200"><br/>';
-echo "</div>";
-
-// Blacklist
-echo "<div style='padding-left:20px;display:inline;float:right;height:280px;width:400px;position:absolute;left:480px;top: 197px;'>";
-echo "<br/>";
-echo 'Blacklist:<br/>';
-echo '<textarea name="mGalleryBlacklist" style="height:236px;width:354px;">'.$selectSQLmailGallery->Blacklist.'</textarea>';
-echo "</div>";
-
-// Header Feld
-echo "<div style='padding-left:20px;clear:both;'>";
-echo "<br/>";
-echo "<div id='answerUrl' style='position:absolute;margin-left:55px;width:200px;background-color:white;border:1px solid;padding:5px;display:none;'>Fill in this field the url of the ";
-echo "site where you inserted the short code of this gallery.</div>";
-echo 'Subject:<br/>';
-echo '<input type="text" name="mGalleryHeader" value="'.$selectSQLmailGallery->Header.'"  maxlength="200"><br/>';
-echo "</div>";
-
-echo "<br/>";
-
-
-// TinyMCE Editor
-echo "<div style='padding-left:20px;padding-right:20px;'>";
-
-$editor_id = 'mGalleryContent';
-
-wp_editor( $selectSQLmailGallery->Content, $editor_id,  $settings);
-echo "</div>";
-
-// TinyMCE Editor
-echo "<div style='padding-left:735px;padding-right:20px;'>";
-
-echo '<p><input type="button" value="Send e-mail" style="text-align:center;width:120px;" /></p>';
-
-echo "</div>";
-// TinyMCE Editor
-echo "<div style='margin-left:20px;margin-right:18px;padding-left:20px;padding-right:20px;border:1px solid #ddd;'>";
-
-echo '<p style="text-align:center;">No e-mails were send so far</p>';
-
-echo "</div>";
-
-// Speichern Feld
-echo "<div>";
-echo "<br/>";
-echo '</div>';
-
-echo "</div>";*/
-
-
-
 echo <<<HEREDOC
 
             <h4 id="view10" class="cg_view_header">Translations</h4>
@@ -2296,7 +2204,7 @@ HEREDOC;
 
 echo "<div>";
 //echo '<input type="text" hidden name="id" value="' . @$id . '" method="post" >';
-echo '<h2>Translations here will replace language files translations.
+echo '<h2 style="text-align:center;">Translations here will replace language files translations.
        </h2>';
 echo "<hr/>";
 
@@ -2387,6 +2295,47 @@ include('translations-html/translations-html-login.php');
 echo "</table>";
 echo <<<HEREDOC
             </div>
+            
+HEREDOC;
+
+echo <<<HEREDOC
+            <h4 id="view11" class="cg_view_header">Icons</h4>
+	<div class="cg_view  cgViewHelper11">
+HEREDOC;
+
+
+echo "<div>";
+//echo '<input type="text" hidden name="id" value="' . @$id . '" method="post" >';
+echo '<h2 style="text-align:center;">Generally all frontend icons are base64 encoded and placed via CSS.<br>Most important can be changed here.<br>Others can be changed via CSS.<br>CSS support service will be not provided.
+       </h2>';
+echo "<hr/>";
+
+echo "</div>";
+
+echo "<br>";
+echo <<<HEREDOC
+<div style="
+    text-align: center;
+    margin-bottom: 10px;
+    margin-top: 0;
+    font-size: 14px;
+    line-height: 20px;
+"><b>Note:</b> Maximum 64px width and height and less then 10kb</div>
+
+HEREDOC;
+
+include(__DIR__.'/views-content/view-icons.php');
+
+
+// Speichern Feld
+echo "<div>";
+echo "<br/>";
+echo '</div>';
+
+echo "</div>";
+
+
+echo <<<HEREDOC
 
 <input type="hidden" name="changeSize" value="true" />
 <p style="padding-left: 758px;margin-bottom: 0;margin-top: 20px;" id="cg_save_all_options" class="cg_hidden"><input  class="cg_backend_button_gallery_action" type="submit" value="Save all options" id="cgSaveOptionsButton" /></p>
@@ -2396,6 +2345,7 @@ echo <<<HEREDOC
 
             </div>
 HEREDOC;
+
 
 
 echo "</form>";

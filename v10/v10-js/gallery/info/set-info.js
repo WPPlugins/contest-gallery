@@ -1,4 +1,4 @@
-cgJsClass.gallery.info.setInfo = function (realId,gid,setInfoSingleView,arrIndex,data,firstLoad,collectInfo) {
+cgJsClass.gallery.info.setInfo = function (realId,gid,setInfoSingleView,arrIndex,data,firstLoad,collectInfo,gidForSingleViewElements) {
 
     var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
     cgCenterDiv.find('.cg-top-bottom-arrow').addClass('cg_hide');// wichtig! ansonsten arrows kurz über dem Bild zu sehen!
@@ -72,11 +72,10 @@ cgJsClass.gallery.info.setInfo = function (realId,gid,setInfoSingleView,arrIndex
         }
 
         if(setInfoSingleView == true){
-            cgJsClass.gallery.views.setInfoSingleImageView(realId,gid,true);
+            cgJsClass.gallery.views.setInfoSingleImageView(realId,gid,true,gidForSingleViewElements);
         }
 
         cgJsClass.gallery.info.setDeleteImageIcon(realId,gid);
-
 
         return;
 
@@ -106,22 +105,17 @@ cgJsClass.gallery.info.setInfo = function (realId,gid,setInfoSingleView,arrIndex
     }
 
 };
-cgJsClass.gallery.info.setDeleteImageIcon = function (realId,gid) {
+cgJsClass.gallery.info.setDeleteImageIcon = function (realId,gid,gidForSingleViewElements,isForCenterDivImage) {
 
     var imageObject = cgJsData[gid].imageObject[realId];
 
-    if(imageObject){
-        var hideTillHover = '';
-
-        if(cgJsData[gid].options.general.ShowAlways!=1) {
-
-            hideTillHover = 'cg_hide_till_hover';
-
-        }
-
-
+    if(imageObject && !isForCenterDivImage){
         if(cgJsData[gid].vars.isUserGallery){
             if(!imageObject.find('.cg_delete_user_image').length){
+                var hideTillHover = '';
+                if(cgJsData[gid].options.general.ShowAlways!=1) {
+                    hideTillHover = 'cg_hide_till_hover';
+                }
                 var infoTitleDiv = imageObject.find('.cg_gallery_info_title');
                 if(!infoTitleDiv.length){
                     infoTitleDiv = jQuery('<div data-cg-id="'+realId+'" data-cg-gid="'+gid+'" class="cg_gallery_info_title '+hideTillHover+'"></div>');
@@ -131,10 +125,30 @@ cgJsClass.gallery.info.setDeleteImageIcon = function (realId,gid) {
                 imageObject.find('figure').append(infoTitleDiv);
             }
         }
+    }else{
+        // then must be for blog view
+        if(cgJsData[gid].vars.isUserGallery && isForCenterDivImage){
+            var hideTillHover = '';
+            if(cgJsData[gid].options.general.ShowAlways!=1) {
+                hideTillHover = 'cg_hide_till_hover';
+            }
+            infoTitleDiv = jQuery('<div data-cg-id="'+realId+'" data-cg-gid="'+gid+'" class="cg_gallery_info_title '+hideTillHover+'"></div>');
+            infoTitleDiv.addClass('cg_gallery_info_title_no_title');
+            infoTitleDiv.addClass('cg_is_user_gallery').append('<div class="cg_delete_user_image" data-cg-gid="'+gid+'" data-cg-image-id="'+realId+'">X</div>');
+            if(cgJsData[gid].vars.currentLook=='blog'){
+                if(cgJsData[gid].cgCenterDivBlogObject[realId]){
+                    if(cgJsData[gid].cgCenterDivBlogObject[realId].find('#cgCenterImage'+gidForSingleViewElements+' .cg_gallery_info_title').length){// important to check and remove otherwise wrong real id might be added and removed
+                        cgJsData[gid].cgCenterDivBlogObject[realId].find('#cgCenterImage'+gidForSingleViewElements+' .cg_gallery_info_title').remove();
+                    }
+                    cgJsData[gid].cgCenterDivBlogObject[realId].find('#cgCenterImage'+gidForSingleViewElements).prepend(infoTitleDiv);
+                }
+            }else{
+                if(cgJsData[gid].vars.cgCenterDiv.find('#cgCenterImage'+gidForSingleViewElements+' .cg_gallery_info_title').length){// important to check and remove otherwise wrong real id might be added and removed
+                    cgJsData[gid].vars.cgCenterDiv.find('#cgCenterImage'+gidForSingleViewElements+' .cg_gallery_info_title').remove();
+                }
+                cgJsData[gid].vars.cgCenterDiv.find('#cgCenterImage'+gidForSingleViewElements).prepend(infoTitleDiv);
+            }
+        }
     }
-
-
-
-
 
 };

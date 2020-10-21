@@ -21,12 +21,13 @@
                 cgJsClass.gallery.vars.adminUrl = <?php echo json_encode( admin_url('admin-ajax.php')); ?>;
                 cgJsClass.gallery.vars.wpNickname = <?php echo json_encode($wpNickname); ?>;
                 cgJsClass.gallery.vars.wpUserId = <?php echo json_encode($WpUserId); ?>;
-                cgJsClass.gallery.vars.pluginVersion = <?php echo json_encode('10.9.9.1.5.2'); ?>;
+                cgJsClass.gallery.vars.pluginVersion = <?php echo json_encode('11.0.4.2'); ?>;
                 cgJsClass.gallery.vars.userIP = <?php echo json_encode($userIP); ?>;
                 cgJsClass.gallery.vars.userIPtype = <?php echo json_encode($userIPtype); ?>;
                 cgJsClass.gallery.vars.userIPisPrivate = <?php echo json_encode($userIPisPrivate); ?>;
                 cgJsClass.gallery.vars.userIPtypesArray = <?php echo json_encode($userIPtypesArray); ?>;
                 cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
+                cgJsClass.gallery.vars.loadedGalleryIDs = <?php echo json_encode(array()); ?>;
 
             }
 
@@ -79,6 +80,7 @@
             cgJsData[index].vars.maximumVisibleImagesInSlider = 0;
             cgJsData[index].vars.currentStep = 1;
             cgJsData[index].vars.sortedRandomFullData = null;
+            cgJsData[index].vars.rowLogicCount = 0;
             cgJsData[index].vars.sortedDateDescFullData = null;
             cgJsData[index].vars.sortedDateAscFullData = null;
             cgJsData[index].vars.sortedRatingDescFullData = null;
@@ -97,6 +99,7 @@
             cgJsData[index].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
             cgJsData[index].vars.upload.cg_upload_form_e_prevent_default_file_not_loaded = 0;
             cgJsData[index].vars.centerWhite = <?php echo json_encode($cgCenterWhite); ?>;
+            cgJsData[index].vars.blogViewImagesLoadedCount = <?php echo json_encode(0); ?>;
             cgJsData[index].fullImageInfoData = {};
 
     </script>

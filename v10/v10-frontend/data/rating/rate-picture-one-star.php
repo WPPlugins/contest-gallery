@@ -105,6 +105,10 @@ else {
     $VoteNotOwnImage = (!empty($options['pro']['VoteNotOwnImage'])) ? $options['pro']['VoteNotOwnImage'] : 0;
     $countVotesOfUserPerGallery = 0;
 
+    if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes')){
+        mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes',0755,true);
+    }
+
     $cookieVotingJustActivated = false;
     $OptionSet = '';
 
@@ -440,7 +444,13 @@ else {
             </script>
             <?php
 
-            cg_actualize_all_images_data_sort_values_file($galeryID);
+            // simply create empty file for later check
+            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, '');
+            fclose($fp);
+
+            //cg_actualize_all_images_data_sort_values_file($galeryID);
 
             return;
 
@@ -469,7 +479,13 @@ else {
             </script>
             <?php
 
-            cg_actualize_all_images_data_sort_values_file($galeryID);
+            // simply create empty file for later check
+            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, '');
+            fclose($fp);
+
+            //cg_actualize_all_images_data_sort_values_file($galeryID);
 
             return;
 
@@ -648,9 +664,14 @@ else {
         </script>
         <?php
 
+        // simply create empty file for later check
+        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
+        $fp = fopen($jsonFile, 'w');
+        fwrite($fp, '');
+        fclose($fp);
 
         if($cookieVotingJustActivated == false){
-            cg_actualize_all_images_data_sort_values_file($galeryID);
+           // cg_actualize_all_images_data_sort_values_file($galeryID);
         }
 
 

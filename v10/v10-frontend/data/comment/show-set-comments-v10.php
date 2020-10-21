@@ -79,8 +79,6 @@ $fp = fopen($dataFile, 'r');
 $ratingCommentsData =json_decode(fread($fp,filesize($dataFile)),true);
 fclose($fp);
 
-
-
 $ratingCommentsData['CountC'] = count($commentsFileData);
 
 // process rating comments data file --- ENDE
@@ -94,14 +92,23 @@ $wpdb->update(
     array('%d')
 );
 
-
 $ratingCommentsData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingCommentsData,false);
 
 $fp = fopen($dataFile, 'w');
 fwrite($fp,json_encode($ratingCommentsData));
 fclose($fp);
 
-do_action('cg_actualize_all_images_data_sort_values_file',$galeryID);
+if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes')){
+    mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes',0755,true);
+}
+
+// simply create empty file for later check
+$jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
+$fp = fopen($jsonFile, 'w');
+fwrite($fp, '');
+fclose($fp);
+
+//do_action('cg_actualize_all_images_data_sort_values_file',$galeryID);
 
 ?>
 
@@ -109,7 +116,8 @@ do_action('cg_actualize_all_images_data_sort_values_file',$galeryID);
 
         var gid = <?php echo json_encode($galeryID);?>;
         var pictureID = <?php echo json_encode($pictureID);?>;
-        cgJsClass.gallery.comment.setComment(pictureID,0,gid,true);
+        var ratingCommentsDataFromJustCommented = <?php echo json_encode($ratingCommentsData);?>;
+        cgJsClass.gallery.comment.setComment(pictureID,0,gid,false,false,false,ratingCommentsDataFromJustCommented);
 
     </script>
 

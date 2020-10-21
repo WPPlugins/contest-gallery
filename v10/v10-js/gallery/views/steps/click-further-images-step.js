@@ -4,7 +4,9 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
         jQuery(document).on('click','.cg_further_images',function () {
 
-
+            if(jQuery(this).hasClass('cg_further_images_selected') && !jQuery(this).hasClass('cg_view_change')){// then already active and can be returned
+                return;
+            }
 
             var $element = jQuery(this);
 
@@ -14,6 +16,10 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
                 return;
             }
 
+            if(cgJsData[gid].vars.currentLook=='blog'){
+                cgJsClass.gallery.blogLogic.reset(gid);
+            }
+            cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.addClass('cg_hide');
             cgJsClass.gallery.vars.dom.body.addClass('cg_body_overflow_hidden');
             cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll cg_body_overflow_hidden');
 
@@ -42,12 +48,12 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
             var sliderView = false;
 
-            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow && cgJsData[gid].vars.currentLook != 'blog'){
                 sliderView = true;
             }
 
 
-            if(cgJsData[gid].options.general.SliderLook==1 || sliderView==true){
+            if((cgJsData[gid].options.general.SliderLook==1 || sliderView==true)  && cgJsData[gid].vars.currentLook != 'blog'){
 
                 var PicsPerSite = parseInt(cgJsData[gid].options.general.PicsPerSite);
 
@@ -93,9 +99,11 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
 
                 // falls ein Bild geöffnet ist, muss alles zurückgesetzt werden!!!!
-                if(cgJsData[gid].vars.openedRealId>0){
+                if(cgJsData[gid].vars.openedRealId>0 && cgJsData[gid].vars.currentLook!='blog'){
                     cgJsClass.gallery.views.close(gid);
                 }
+
+                cgJsData[gid].vars.openedRealId = 0;
 
                 // hier am Anfang machen sonst funktioniert es nicht!
                 // spring zum oberen further images falls das untere geklickt wurde
@@ -131,14 +139,18 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
                         cgJsData[gid].vars.mainCGdiv.find('.cg_header').addClass('cg_pointer_events_none');
                         cgJsData[gid].vars.mainCGdiv.find('.cg_further_images_container').add('cg_pointer_events_none');
+                        // to go sure that user does not click an image if fast clicking
+                        cgJsData[gid].vars.mainCGallery.find('.cg_show').addClass('cg_pointer_events_none');
+
                         jQuery('html').removeClass('cg_scroll_behaviour_initial');
                         jQuery('body').removeClass('cg_scroll_behaviour_initial');
                         // to go sure remove it here also
                         setTimeout(function () {
                             cgJsData[gid].vars.mainCGdiv.find('.cg_header').removeClass('cg_pointer_events_none');
                             cgJsData[gid].vars.mainCGdiv.find('.cg_further_images_container').removeClass('cg_pointer_events_none');
+                            // to go sure that user does not click an image if fast clicking
+                            cgJsData[gid].vars.mainCGallery.find('.cg_show').removeClass('cg_pointer_events_none');
                             // cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
-
                         },700);
                     },1);
                 }
@@ -218,15 +230,31 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
         });
 
     },
-    cloneStep: function (gid,$cg_further_images_container) {
+    cloneStep: function (gid,$cg_further_images_container,isFromBlogLogicNotFromScroll) {
 
-        if(cgJsData[gid].vars.$cg_further_images_container_bottom){
-            cgJsData[gid].vars.$cg_further_images_container_bottom.remove();
-            cgJsData[gid].vars.$cg_further_images_container_bottom = null;
+        if($cg_further_images_container){
+
+            if(cgJsData[gid].vars.$cg_further_images_container_bottom){
+                cgJsData[gid].vars.$cg_further_images_container_bottom.remove();
+                cgJsData[gid].vars.$cg_further_images_container_bottom = null;
+            }
+
+            setTimeout(function (){
+                if(cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView){
+                    cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
+                    cgJsData[gid].vars.$cg_further_images_container_bottom = $cg_further_images_container.clone().removeAttr('id').addClass('cg_further_images_container_bottom').insertAfter(cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView);
+                }else{
+                    cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
+                    cgJsData[gid].vars.$cg_further_images_container_bottom = $cg_further_images_container.clone().removeAttr('id').addClass('cg_further_images_container_bottom').insertAfter(cgJsData[gid].vars.mainCGallery);
+                }
+                if(cgJsData[gid].vars.currentLook=='blog' && !isFromBlogLogicNotFromScroll){
+                    cgJsData[gid].vars.$cg_further_images_container_bottom.addClass('cg_hide');
+                }else if(cgJsData[gid].vars.currentLook=='blog' && isFromBlogLogicNotFromScroll){
+                    cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
+                }
+            },80);
+
         }
-        setTimeout(function (){
-            cgJsData[gid].vars.$cg_further_images_container_bottom = $cg_further_images_container.clone().removeAttr('id').addClass('cg_further_images_container_bottom').insertAfter(cgJsData[gid].vars.mainCGallery);
-        },80);
 
     }
 };

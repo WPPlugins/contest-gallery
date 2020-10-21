@@ -55,8 +55,6 @@ jQuery(document).ready(function($){
             $(this).append('<u>'+v+'. Order</u>');
             $(this).fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
             $(this).attr('id','cg_options_order'+v+'');
-
-
         });
 
         var sortableViewIndex = sortableView.index()+1;
@@ -365,7 +363,6 @@ jQuery(document).ready(function($){
 
 // Check preselect --- END
 
-
 // Check if slider is activated or not
 
     $(document).on('click',".AllowGalleryScript",function () {
@@ -383,6 +380,14 @@ jQuery(document).ready(function($){
 
 // Check if SliderFullWindow is activated or not --- END
 
+// Check if BlogLookFullWindow is activated or not
+
+    $(document).on('click',".BlogLookFullWindow",function () {
+        cgJsClassAdmin.options.functions.cg_BlogLookFullWindow(true,$,$(this));
+    });
+
+// Check if BlogLookFullWindow is activated or not --- END
+
 
 
 // Check if Full Size Image is activated or not
@@ -390,7 +395,6 @@ jQuery(document).ready(function($){
     $(document).on('click',".FullSizeImageOutGallery",function () {
         cgJsClassAdmin.options.functions.cg_FullSizeImageOutGallery(true,$,$(this));
     });
-
 
 // Check if Full Size Image is activated or not --- END
 
@@ -544,7 +548,6 @@ jQuery(document).ready(function($){
     });
 
 
-
 //GIF
 
     $(document).on('click',"#allowRESgif",function(){
@@ -595,7 +598,6 @@ jQuery(document).ready(function($){
 
         cgJsClassAdmin.options.functions.cg_RowLook(true,$,$(this));
 
-
     });
 
 
@@ -605,6 +607,11 @@ jQuery(document).ready(function($){
 
     });
 
+    $(document).on('click',".BlogLook",function(){
+
+        cgJsClassAdmin.options.functions.cg_BlogLook(true,$,$(this));
+
+    });
 
 // Check if Height Look fields are checked or not
 
@@ -1346,5 +1353,75 @@ jQuery(document).ready(function($){
 
     // modify unmodify imageNamePath --- END
 
+    // change cg_icon_upload_input_button and cg_icon_upload_input_yours_remove
+    $(document).on('change', '.cg_icon_upload_input_button', function (e) {
+
+        var $field = $(this);
+        var $cg_icon_upload_input_container = $field.closest('.cg_icon_upload_input_container');
+
+        $cg_icon_upload_input_container.find('.cg_icon_upload_input_yours_remove ').addClass('cg_hide');
+        $cg_icon_upload_input_container.find('.cg_input_error').remove();
+
+        if(!$field[0].files[0]){
+            $cg_icon_upload_input_container.find('.cg_icon_upload_input_yours .cg_icon_upload_input_image').removeAttr('style');
+            $cg_icon_upload_input_container.find('.cg_icon_upload_input_button_base_64').val('');
+            return;
+        }
+
+        var file = $field[0].files[0];
+        var fileType = file.type;
+        var fileSize = file.size;
+
+        if (fileType != 'image/png') {
+            $('<p class="cg_input_error">Only PNG allowed</p>').insertAfter($field);
+            return;
+        }
+        if (fileSize > 10000) {
+            $('<p class="cg_input_error">Only 10kb maximum size allowed</p>').insertAfter($field);
+            return;
+        }
+
+        var fileReaderBase64 = new FileReader(file);
+        fileReaderBase64.readAsDataURL(file);
+
+        fileReaderBase64.onload = function () {
+
+            var base64url = this.result;
+
+            //Initiate the JavaScript Image object.
+            var image = new Image();
+            image.src = base64url;
+            image.onload = function () {
+                var height = this.height;
+                var width = this.width;
+                if (width > 64) {
+                    $('<p class="cg_input_error">Only 64px maximum width allowed</p>').insertAfter($field);
+                    return;
+                }
+                if (height > 64) {
+                    $('<p class="cg_input_error">Only 64px maximum height allowed</p>').insertAfter($field);
+                    return;
+                }
+                $cg_icon_upload_input_container.find('.cg_icon_upload_input_yours .cg_icon_upload_input_image').css({
+                    'background': 'url("' + base64url + '") no-repeat center',
+                    'background-size': 'cover'
+                });
+                $cg_icon_upload_input_container.find('.cg_icon_upload_input_button_base_64').val(base64url);
+                $cg_icon_upload_input_container.find('.cg_icon_upload_input_yours_remove ').removeClass('cg_hide');
+            };
+
+        };
+
+    });
+
+    $(document).on('click', '.cg_icon_upload_input_yours_remove ', function (e) {
+        var $field = $(this);
+        var $cg_icon_upload_input_container = $field.closest('.cg_icon_upload_input_container');
+        $cg_icon_upload_input_container.find('.cg_icon_upload_input_yours .cg_icon_upload_input_image').removeAttr('style');
+        $cg_icon_upload_input_container.find('.cg_icon_upload_input_button_base_64').val('');
+        $cg_icon_upload_input_container.find('.cg_icon_upload_input_button').val('');
+        $field.addClass('cg_hide');
+    });
+    // change cg_icon_upload_input_button and cg_icon_upload_input_yours_remove --- END
 
 });

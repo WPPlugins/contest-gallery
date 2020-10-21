@@ -52,6 +52,13 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>'.$language_BlogView.'</p>';
+echo '<input type="text" class="cg-long-input" name="translations['.$l_BlogView.']" maxlength="100" value="'.$translations[$l_BlogView].'">';
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
 echo '<p>'.$language_RandomSortSorting.'</p>';
 echo '<input type="text" class="cg-long-input" name="translations['.$l_RandomSortSorting.']" maxlength="100" value="'.$translations[$l_RandomSortSorting].'">';
 echo "</td>";

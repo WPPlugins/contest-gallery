@@ -45,7 +45,7 @@ if(!empty($_GET['option_id'])){
 
 
 $start = 0; // Startwert setzen (0 = 1. Zeile)
-$step =10;
+$step = 10;
 $order ='date_desc';
 
 
@@ -301,7 +301,6 @@ if($isAjaxCall){
         //   var_dump('new gallery');
         $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC LIMIT $start, $step " );
     }else{
-
         // dann muss es ein ajax call sein!!!
         if($search==='' && !($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-without-search-and-average.php');
@@ -309,6 +308,7 @@ if($isAjaxCall){
         }else if(($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-by-average-with-and-without-search.php');
         }else if(strpos($order, '_for_id_') !== false){
+           // var_dump('_for_id_');
             include ('order-gallery/order-custom-fields-with-and-without-search.php');
         }else{
             include ('order-gallery/order-with-search-and-without-average.php');

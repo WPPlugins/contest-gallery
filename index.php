@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 10.9.9.1.5.2
+Version: 11.0.4.2
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -366,17 +366,17 @@ function contest_gal1ery_users_upload($atts){
 
         wp_enqueue_script( 'jquery-ui-dialog' );
         wp_enqueue_script( 'jquery-ui-datepicker' );
-        wp_enqueue_style( 'cg_contest_style',  plugins_url('/v10/v10-css/style.css', __FILE__), false, '10.9.9.1.5.2' );
-        wp_enqueue_style( 'cg_datepicker_frontend',  plugins_url('/v10/v10-css/cg_datepicker_frontend.css', __FILE__), false, '10.9.9.1.5.2' );
-        wp_enqueue_style( 'cg_form_style', plugins_url('/v10/v10-css/cg_form_style.css', __FILE__), false , '10.9.9.1.5.2' );
-        wp_enqueue_style( 'cg_general_form_style', plugins_url('/v10/v10-css/cg_general_form_style.css', __FILE__), false , '10.9.9.1.5.2' );
-        wp_enqueue_script( 'cg_js_general_frontend', plugins_url( '/v10/v10-js/general_frontend.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2' );
-        wp_enqueue_script( 'cg_js_upload_init_upload', plugins_url( '/v10/v10-js/upload/init-upload.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2' );
-        wp_enqueue_script( 'cg_js_upload_users_upload', plugins_url( '/v10/v10-js/upload/users_upload.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2' );
-        wp_enqueue_script( 'cg_gallery_form_upload_functions', plugins_url( '/v10/v10-js/gallery/upload/functions.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2');
-        wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_message_show_message', plugins_url( '/v10/v10-js/gallery/function/message/message.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2');
+        wp_enqueue_style( 'cg_contest_style',  plugins_url('/v10/v10-css/style.css', __FILE__), false, '11.0.4.2' );
+        wp_enqueue_style( 'cg_datepicker_frontend',  plugins_url('/v10/v10-css/cg_datepicker_frontend.css', __FILE__), false, '11.0.4.2' );
+        wp_enqueue_style( 'cg_form_style', plugins_url('/v10/v10-css/cg_form_style.css', __FILE__), false , '11.0.4.2' );
+        wp_enqueue_style( 'cg_general_form_style', plugins_url('/v10/v10-css/cg_general_form_style.css', __FILE__), false , '11.0.4.2' );
+        wp_enqueue_script( 'cg_js_general_frontend', plugins_url( '/v10/v10-js/general_frontend.js', __FILE__ ), array('jquery'), '11.0.4.2' );
+        wp_enqueue_script( 'cg_js_upload_init_upload', plugins_url( '/v10/v10-js/upload/init-upload.js', __FILE__ ), array('jquery'), '11.0.4.2' );
+        wp_enqueue_script( 'cg_js_upload_users_upload', plugins_url( '/v10/v10-js/upload/users_upload.js', __FILE__ ), array('jquery'), '11.0.4.2' );
+        wp_enqueue_script( 'cg_gallery_form_upload_functions', plugins_url( '/v10/v10-js/gallery/upload/functions.js', __FILE__ ), array('jquery'), '11.0.4.2');
+        wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_message_show_message', plugins_url( '/v10/v10-js/gallery/function/message/message.js', __FILE__ ), array('jquery'), '11.0.4.2');
         // cg_v10_show_gallery_jquery_gallery_dynamic_options take care of order, have to be bottom. Do not rename, because will be also used for gallery same name (if both shortcodes are on the site)
-        wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_dynamic_options', plugins_url( '/v10/v10-js/gallery/dynamic-options.js', __FILE__ ), array('jquery'), '10.9.9.1.5.2' );
+        wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_dynamic_options', plugins_url( '/v10/v10-js/gallery/dynamic-options.js', __FILE__ ), array('jquery'), '11.0.4.2' );
 
         ob_start();
         include('v10/v10-frontend/user_upload/users-upload.php');
@@ -577,7 +577,7 @@ function post_cg_gallery_view_control_backend() {
 
     contest_gal1ery_db_check();
 
-    $cgVersion = '10.9.9.1.5.2';
+    $cgVersion = '11.0.4.2';
 
     if(!empty($_POST['cgVersionScripts'])){
 
@@ -875,7 +875,7 @@ include('functions/general/json-data/cg-set-data-in-images-files-with-all-data.p
 
 add_action('cg_delete_files_and_folder','cg_delete_files_and_folder');
 
-function cg_delete_files_and_folder($folderName){
+function cg_delete_files_and_folder($folderName,$isDeleteFilesOnly = false){
 
     if(is_dir($folderName)){
 
@@ -886,7 +886,10 @@ function cg_delete_files_and_folder($folderName){
                 unlink($folderName.'/'.$item);
             }
         }
-        rmdir($folderName);
+
+        if(!$isDeleteFilesOnly){
+            rmdir($folderName);
+        }
 
     }
 
@@ -938,7 +941,7 @@ function post_contest_gallery_action_ajax() {
             }
 
             $isGalleryAjaxBackendLoad = true;
-            $cgVersion = '10.9.9.1.5.2';
+            $cgVersion = '11.0.4.2';
 
             include('index-functions.php');
 
@@ -961,7 +964,7 @@ if(!function_exists('contest_gallery_action')){
 
     function contest_gallery_action() {
 
-        $cgVersion = '10.9.9.1.5.2';
+        $cgVersion = '11.0.4.2';
 
         include('index-scripts.php');
         include('index-functions.php');

@@ -514,5 +514,34 @@ cgJsClassAdmin.gallery.functions = {
             $('#cgSortable .'+$cgOrderSelectCustomFieldsSelectedInput.attr('data-cg-input-fields-class')).addClass('cg_by_search_sorted');
         }
 
+    },
+    cgRotateSameHeightDivImage: function ($){
+        if($('#cgImgThumbContainerMain').length){
+            $('#cgSortable .cg_short_text').removeClass('cg_by_search_sorted');
+            $('#cgSortable .cg_category_select').removeClass('cg_by_search_sorted');
+            $('#cgSortable .cg_for_id_wp_username_by_search_sort').removeClass('cg_by_search_sorted');
+
+            var $cgOrderSelectCustomFieldsSelectedInput = $('#cgOrderSelectCustomFields option:selected,#cgOrderSelectFurtherFields option:selected');
+
+            if($cgOrderSelectCustomFieldsSelectedInput.length){
+                $('#cgSortable .'+$cgOrderSelectCustomFieldsSelectedInput.attr('data-cg-input-fields-class')).addClass('cg_by_search_sorted');
+            }
+        }
+
+    },
+    cgRotateOnLoad: function ($){
+        if($('#cgImgSource').height()>=$('#cgImgSource').width()){
+            //console.log(0);
+            $('#cgImgSourceContainerMain').height($('#cgImgSource').height());
+        }
+        else{//console.log(1);
+            $('#cgImgSourceContainerMain').height($('#cgImgSource').width());
+        }
+        if($('#cgImgThumb').height()>=$('#cgImgThumb').width()){//console.log(2);
+            $('#cgImgThumbContainerMain').height($('#cgImgThumb').height());
+        }
+        else{//console.log(3);
+            $('#cgImgThumbContainerMain').height($('#cgImgThumb').width());
+        }
     }
 };

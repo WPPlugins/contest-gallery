@@ -1,8 +1,21 @@
-cgJsClass.gallery.views.close = function (gid,closeAnotherGallery,realId) {
-
+cgJsClass.gallery.views.close = function (gid,closeAnotherGallery,realId,isNoOpenedRealIdReset) {
 
     if(typeof gid == 'undefined'){
       gid = cgJsClass.gallery.vars.openedGallery;
+    }
+
+    if(cgJsData[gid].vars.currentLook=='blog'){
+        // remove hash
+        history.pushState("", document.title, window.location.pathname);
+        cgJsData[gid].vars.openedGalleryImageOrder = null;
+
+        cgJsClass.gallery.vars.openedRealId = 0;
+        cgJsData[gid].vars.openedRealId = 0;
+        if(closeAnotherGallery != true){
+            //  jQuery('#cgCenterDiv'+gid).cgGoTo();
+            cgJsClass.gallery.vars.openedGallery = null;
+        }
+        return;
     }
 
     var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
@@ -21,10 +34,10 @@ cgJsClass.gallery.views.close = function (gid,closeAnotherGallery,realId) {
 
     cgJsData[gid].vars.openedGalleryImageOrder = null;
 
-    cgJsClass.gallery.vars.openedRealId = 0;
-    cgJsData[gid].vars.openedRealId = 0;
-
-
+    if(!isNoOpenedRealIdReset){
+        cgJsClass.gallery.vars.openedRealId = 0;
+        cgJsData[gid].vars.openedRealId = 0;
+    }
 
     // remove hash
     history.pushState("", document.title, window.location.pathname);
