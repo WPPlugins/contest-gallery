@@ -1,119 +1,120 @@
 <?php
 add_action( 'delete_user', 'cg1l_pre_delete_user');
+if(!function_exists('cg1l_pre_delete_user')){
+    function cg1l_pre_delete_user( $user_id) {
 
-function cg1l_pre_delete_user( $user_id) {
+        /*    echo "<pre>";
+        print_r($_POST);
+        echo "</pre>";
+        die;*/
 
-    /*    echo "<pre>";
-    print_r($_POST);
-    echo "</pre>";
-    die;*/
+        if($_POST['delete_option'] == 'delete' OR $_POST['delete_option'] == 'reassign'){
 
-    if($_POST['delete_option'] == 'delete' OR $_POST['delete_option'] == 'reassign'){
+            global $wpdb;
 
-        global $wpdb;
+            $tablename = $wpdb->prefix . "contest_gal1ery";
+            $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
+            $tablenameIp = $wpdb->prefix . "contest_gal1ery_ip";
+            $contest_gal1ery_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
+            $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
 
-        $tablename = $wpdb->prefix . "contest_gal1ery";
-        $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
-        $tablenameIp = $wpdb->prefix . "contest_gal1ery_ip";
-        $contest_gal1ery_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
-        $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
+            // do json files before by selecting all image ids with galleries, group by galleries
+            // insert in all galeries user id which was deleted, files imporved then by load in frontend
+            // also all json info file repair if empty frontend
+            $galleryIDsOfUser = $wpdb->get_results("SELECT DISTINCT id, GalleryID FROM $tablename WHERE WpUserId = $user_id group by id order by GalleryID ASC");
 
-        // do json files before by selecting all image ids with galleries, group by galleries
-        // insert in all galeries user id which was deleted, files imporved then by load in frontend
-        // also all json info file repair if empty frontend
-        $galleryIDsOfUser = $wpdb->get_results("SELECT DISTINCT id, GalleryID FROM $tablename WHERE WpUserId = $user_id group by id order by GalleryID ASC");
+            $wp_upload_dir = wp_upload_dir();
 
-        $wp_upload_dir = wp_upload_dir();
+            $collect = '';
+            $collectGalleryIDsAndImagesArray = array();
 
-        $collect = '';
-        $collectGalleryIDsAndImagesArray = array();
+            foreach ($galleryIDsOfUser as $rowObject){// collect query here also
 
-        foreach ($galleryIDsOfUser as $rowObject){// collect query here also
+                if(empty($collectGalleryIDsAndImagesArray[$rowObject->GalleryID])){
+                    $collectGalleryIDsAndImagesArray[$rowObject->GalleryID] = array();
+                }
 
-            if(empty($collectGalleryIDsAndImagesArray[$rowObject->GalleryID])){
-                $collectGalleryIDsAndImagesArray[$rowObject->GalleryID] = array();
-            }
+                // collect image ids for gallery
+                $collectGalleryIDsAndImagesArray[$rowObject->GalleryID][]=$rowObject->id;
 
-            // collect image ids for gallery
-            $collectGalleryIDsAndImagesArray[$rowObject->GalleryID][]=$rowObject->id;
-
-            // collect query here also
-            if($collect==''){
-                $collect .= "pid = $rowObject->id";
-            }else{
-                $collect .= " OR pid = $rowObject->id";
-            }
-
-        }
-
-        if($_POST['delete_option'] == 'delete'){
-
-            foreach ($collectGalleryIDsAndImagesArray as $GalleryID => $imageIDs){
-
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-deleted-image-ids.json';
-                if(file_exists($jsonFile)){
-                    $fp = fopen($jsonFile, 'r');
-                    $json = json_decode(fread($fp, filesize($jsonFile)),true);
-                    fclose($fp);
+                // collect query here also
+                if($collect==''){
+                    $collect .= "pid = $rowObject->id";
                 }else{
-                    $json = array();
+                    $collect .= " OR pid = $rowObject->id";
                 }
-
-                foreach ($imageIDs as $imageID){
-                    $json[] = $imageID;
-                }
-
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-deleted-image-ids.json';
-                $fp = fopen($jsonFile, 'w');
-                fwrite($fp, json_encode($json));
-                fclose($fp);
 
             }
 
-            // search for WpUserId
-            $wpdb->query($wpdb->prepare(
-                "
+            if($_POST['delete_option'] == 'delete'){
+
+                foreach ($collectGalleryIDsAndImagesArray as $GalleryID => $imageIDs){
+
+                    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-deleted-image-ids.json';
+                    if(file_exists($jsonFile)){
+                        $fp = fopen($jsonFile, 'r');
+                        $json = json_decode(fread($fp, filesize($jsonFile)),true);
+                        fclose($fp);
+                    }else{
+                        $json = array();
+                    }
+
+                    foreach ($imageIDs as $imageID){
+                        $json[] = $imageID;
+                    }
+
+                    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-deleted-image-ids.json';
+                    $fp = fopen($jsonFile, 'w');
+                    fwrite($fp, json_encode($json));
+                    fclose($fp);
+
+                }
+
+                // search for WpUserId
+                $wpdb->query($wpdb->prepare(
+                    "
 				DELETE FROM $tablename WHERE WpUserId = %d
 			",
-                $user_id
-            ));
+                    $user_id
+                ));
 
-            // search for wp_user_id
-            $wpdb->query($wpdb->prepare(
-                "
+                // search for wp_user_id
+                $wpdb->query($wpdb->prepare(
+                    "
 				DELETE FROM $contest_gal1ery_create_user_entries WHERE wp_user_id = %d
 			",
-                $user_id
-            ));
+                    $user_id
+                ));
 
-            $wpdb->query( "DELETE FROM  $tablenameEntries WHERE $collect");
-            $wpdb->query( "DELETE FROM  $tablenameIp WHERE $collect");
-            $wpdb->query( "DELETE FROM  $tablenameComments WHERE $collect");
+                $wpdb->query( "DELETE FROM  $tablenameEntries WHERE $collect");
+                $wpdb->query( "DELETE FROM  $tablenameIp WHERE $collect");
+                $wpdb->query( "DELETE FROM  $tablenameComments WHERE $collect");
+
+            }
+
+            if($_POST['delete_option'] == 'reassign' AND !empty($_POST['reassign_user'])){
+
+                $reassign_user_id = $_POST['reassign_user'];
+
+                // User "Edit options" >>> "Status and repair" >>> "Repair frontend" if somebeody asks relating display_name of images in frontend
+
+                $wpdb->query("UPDATE $tablename SET WpUserId=$reassign_user_id WHERE WpUserId = $user_id");
+
+                // search for wp_user_id
+                $wpdb->query($wpdb->prepare(
+                    "
+				DELETE FROM $contest_gal1ery_create_user_entries WHERE wp_user_id = %d
+			",
+                    $user_id
+                ));
+
+                // User "Edit options" >>> "Status and repair" >>> "Repair frontend" if somebeody asks relating display_name of images in frontend
+
+            }
 
         }
 
-        if($_POST['delete_option'] == 'reassign' AND !empty($_POST['reassign_user'])){
-
-            $reassign_user_id = $_POST['reassign_user'];
-
-            // User "Edit options" >>> "Status and repair" >>> "Repair frontend" if somebeody asks relating display_name of images in frontend
-
-            $wpdb->query("UPDATE $tablename SET WpUserId=$reassign_user_id WHERE WpUserId = $user_id");
-
-            // search for wp_user_id
-            $wpdb->query($wpdb->prepare(
-                "
-				DELETE FROM $contest_gal1ery_create_user_entries WHERE wp_user_id = %d
-			",
-                $user_id
-            ));
-
-            // User "Edit options" >>> "Status and repair" >>> "Repair frontend" if somebeody asks relating display_name of images in frontend
-
-        }
 
     }
-
-
 }
 

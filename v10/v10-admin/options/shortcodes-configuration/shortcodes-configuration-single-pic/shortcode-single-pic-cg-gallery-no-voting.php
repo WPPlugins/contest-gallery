@@ -14,7 +14,7 @@ echo "<tr>";
 echo "<td>";
 echo 'View images as gallery slide out:<br>';
 echo 'View images as full window slider:<br>';
-echo '<b>NEW!</b> View images as full window blog view:';
+echo 'View images as full window blog view:';
 echo "</td>";
 
 echo "<td>";
@@ -104,7 +104,7 @@ if(function_exists('exif_read_data')){
     echo "</td>";
 
     echo "<td>";
-    echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowExif]" checked="' . $jsonOptions[$GalleryID.'-nv']['pro']['ShowExif'] . '" class="ShowExif"><br/>';
+    echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowExif]" checked="' . $jsonOptions[$GalleryID.'-nv']['pro']['ShowExif'] . '" class="cg_shortcode_checkbox ShowExif"><br/>';
     echo "</td>";
 
 }else{
@@ -173,7 +173,7 @@ echo "</tr>";
 echo "<tr>";
 
 echo "<td>";
-echo '<p>Forward directly to original source<br> after clicking an image:<br><b>(Only for gallery views.<br>Slider view will work as usual.)</b></p>';
+echo '<p>Forward directly to original source<br> after clicking an image:<br><b>(Only for gallery views.<br>Slider and blog view will work as usual.)</b></p>';
 echo "</td>";
 
 echo "<td>";
@@ -231,7 +231,7 @@ echo "</tr>";
 echo "<tr>";
 
 echo "<td>";
-echo '<p>Make images unclickable: <br><strong>(Images can not be clicked.<br>Configuration of rating out of gallery is possible.<br>Only for gallery views.<br>Slider view will work as usual.)</strong></p>';
+echo '<p>Make images unclickable: <br><strong>(Images can not be clicked.<br>Configuration of rating out of gallery is possible.<br>Only for gallery views.<br>Slider and blog view will work as usual.)</strong></p>';
 echo "</td>";
 
 echo "<td>";

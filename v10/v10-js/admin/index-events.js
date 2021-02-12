@@ -1,10 +1,12 @@
 jQuery(document).ready(function($){
 
-    cgJsClassAdmin.index.vars.cgVersionLocalStorageName = 'cgVersionLocalStorage'+'/'+location.hostname+location.pathname;
+    // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+    //cgJsClassAdmin.index.vars.cgVersionLocalStorageName = 'cgVersionLocalStorage'+'/'+location.hostname+location.pathname;
 
     cgJsClassAdmin.index.functions.checkIfIsIE();
 
-    cgJsClassAdmin.index.indexeddb.init();
+    // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+    //cgJsClassAdmin.index.indexeddb.init();
 
     cgJsClassAdmin.index.vars.wpVersion = cgJsClassAdmin.index.functions.getWpVersionAsInteger();
 
@@ -16,7 +18,7 @@ jQuery(document).ready(function($){
         formPostData.append('action', 'post_contest_gallery_action_ajax');
         formPostData.append('cgBackendHash',cgBackendHashVal);
 
-        cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page=contest-gallery/index.php&'+location.hash.split('#')[1],formPostData);
+        cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php&'+location.hash.split('#')[1],formPostData);
 
     }else{// then must be main menu load
 
@@ -28,9 +30,9 @@ jQuery(document).ready(function($){
 
         if(location.search.indexOf('option_id') >= 0 && location.search.indexOf('index.php&') >= 0){
             cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
-            cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page=contest-gallery/index.php&'+location.search.split('index.php&')[1],formPostData);
+            cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php&'+location.search.split('index.php&')[1],formPostData);
         }else{
-            cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page=contest-gallery/index.php',formPostData);
+            cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php',formPostData);
         }
 
     }
@@ -44,9 +46,9 @@ jQuery(document).ready(function($){
             formPostData.append('action', 'post_contest_gallery_action_ajax');
             formPostData.append('cgBackendHash',$('#cgBackendHash').val());
             if(location.hash.split('#')[1]){
-                cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page=contest-gallery/index.php&'+location.hash.split('#')[1],formPostData);
+                cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php&'+location.hash.split('#')[1],formPostData);
             }else{
-                cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page=contest-gallery/index.php',formPostData);
+                cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php',formPostData);
             }
         }
     };

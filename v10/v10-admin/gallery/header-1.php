@@ -53,14 +53,6 @@ if($cgVersion<7){
     <?php
 }
 
-/*echo <<<HEREDOC
-<form action="?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true" method="POST" enctype="multipart/form-data">
-<input type="hidden" name="upload_pics" value="true" />
-<input type="file" name="files[]" multiple />
-<input type="submit" value="Upload" style='text-align:center;width:95px;'/><br/><br/>
-</form>
-HEREDOC;
-*/
 
 //add_action( 'admin_enqueue_scripts', 'load_wp_media_files' );
 $admin_url = admin_url();
@@ -77,7 +69,7 @@ echo "<div style='margin-top: 7px; height:35px;'>";
 <?php
 
 $plugins_url = plugins_url();
-echo "&nbsp;&nbsp;&nbsp;&nbsp;<img src='".$plugins_url."/contest-gallery/v10/v10-css/loading.gif' width='25px' style='display:none;margin-left: 261px !important;margin-top: -17px;' id='cg_uploading_gif'/>
+echo "&nbsp;&nbsp;&nbsp;&nbsp;<img src='".$plugins_url."/".cg_get_version()."/v10/v10-css/loading.gif' width='25px' style='display:none;margin-left: 261px !important;margin-top: -17px;' id='cg_uploading_gif'/>
       <div style='position:absolute;display:none;vertical-align:middle;height:28px !important;line-height:28px !important;margin-left: 190px !important;margin-bottom: 5px;' id='cg_uploading_div'>
       &nbsp;&nbsp;(adding images please wait)</div>";
 
@@ -107,10 +99,7 @@ echo "</td>";
 
 echo "<td align='center'><div>";
 
-
-
-
-if(@$_POST['contest_gal1ery_post_create_data_csv']  or (@$_POST['chooseAction1'] == 4 and (@$_POST['informId']==true or @$_POST['resetInformId']==true))){
+if($_POST['contest_gal1ery_post_create_data_csv']  or ($_POST['chooseAction1'] == 4 and ($_POST['informId']==true or $_POST['resetInformId']==true))){
     //echo "works";
 
     die('please contact site administrator if you see this, code 273');
@@ -261,8 +250,8 @@ if(@$_POST['contest_gal1ery_post_create_data_csv']  or (@$_POST['chooseAction1']
             $csvData[$i][$r]=$wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '".$value->WpUpload."'");
             $pictureUrl  = $csvData[$i][$r];
         }
-        else{
-            $csvData[$i][$r]=''.$content_url.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.'.$value->ImgType.'';
+        else{// in case before version 7!
+            $csvData[$i][$r]='';
         }
         $r++;
         $csvData[$i][$r]=$value->CountC;
@@ -388,16 +377,13 @@ if(@$_POST['contest_gal1ery_post_create_data_csv']  or (@$_POST['chooseAction1']
 
     $userDataCSVsource = plugins_url( '/'.$code.'_userdata.csv', __FILE__ );
 
-
-
-    //cg_action_create_zip($allPics,''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip');
     echo '<p style="text-align:center;width:180px;"><a href="'.$userDataCSVsource.'">Download csv file</a></p>';
-    echo '<p style="text-align:center;width:180px;"><a href="?page=contest-gallery/index.php&option_id='.$GalleryID.'&delete_data_csv=true&edit_gallery=true">Delete csv file</a></p>';
+    echo '<p style="text-align:center;width:180px;"><a href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&delete_data_csv=true&edit_gallery=true">Delete csv file</a></p>';
 
 
 }
 
-else if (@$_POST['contest_gal1ery_create_zip']==true or (@$_POST['chooseAction1'] == 4 and (@$_POST['informId']==true or @$_POST['resetInformId']==true))) {
+else if ($_POST['contest_gal1ery_create_zip']==true or ($_POST['chooseAction1'] == 4 and ($_POST['informId']==true or $_POST['resetInformId']==true))) {
 
 
     $allPics=array();
@@ -446,8 +432,8 @@ else if (@$_POST['contest_gal1ery_create_zip']==true or (@$_POST['chooseAction1'
                 $check = explode($baseurl,$image_url);
                 $dl_image_original = $pfad.$check[1];
             }
-            else{
-                $dl_image_original = $pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.'.$value->ImgType.'';
+            else{// in case before version 7
+                $dl_image_original = '';
             }
 
             //$imageGalery = $pfad.'/wp-content/uploads/contest-gallery/'.$value->ImageGalery;
@@ -490,15 +476,6 @@ else if (@$_POST['contest_gal1ery_create_zip']==true or (@$_POST['chooseAction1'
 
         $selectPICSzip = $wpdb->get_results("$selectPICS");
 
-        foreach($selectPICSzip as $value){
-            $dl_image_original = $pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.'.$value->ImgType.'';
-            //$imageGalery = $pfad.'/wp-content/uploads/contest-gallery/'.$value->ImageGalery;
-            //$imageThumb = $pfad.'/wp-content/uploads/contest-gallery/'.$value->ImageThumb;
-            $allPics[] = $dl_image_original;
-            //$allPics[] = $imageGalery;
-            //$allPics[] = $imageThumb;
-        }
-
     }*/
 
 
@@ -525,13 +502,13 @@ else if (@$_POST['contest_gal1ery_create_zip']==true or (@$_POST['chooseAction1'
 <input type="hidden" class="cg_shortcode_copy_text" value="'.$downloadZipFileLink.'">
 
 <p style="text-align:center;width:180px;" id="cgDeleteZipFileHint">
-<span class="cg-info-icon">info</span>
-    <span class="cg-info-container cg-info-container-gallery-user" style="display: none;"><strong>The generated zip file link is unique coded for your page</strong><br>
+<span class="cg-info-icon">READ INFO</span>
+    <span class="cg-info-container cg-info-container-gallery-user" style="display: none;"><strong>Info Windows users!!!</strong><br>A <strong>ZIP file</strong> can not be opened by standard Windows Software.<br>You have to download for example WinRAR (which is free)<br>to be able to open a <strong>ZIP file</strong> in Windows.<br><br><strong>The generated zip file link is unique coded for your page</strong><br>
     You can use the zip file link for sharing<br>or<br>You can delete the zip file from server space</span>
 <a href="'.$downloadZipFileLink.'">
 <input type="submit" class="cg_backend_button cg_backend_button_general" value="Download zip file">
 </a></p>';
-    echo '<p style="text-align:center;width:180px;" ><form action="?page=contest-gallery/index.php&option_id='.$GalleryID.'&edit_gallery=true" style="text-align: left;" method="POST" class="cg_load_backend_submit" >
+    echo '<p style="text-align:center;width:180px;" ><form action="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&edit_gallery=true" style="text-align: left;" method="POST" class="cg_load_backend_submit" >
 <input type="hidden" name="cg_delete_zip" value="true">
 <input class="cg_backend_button cg_backend_button_back" type="submit" value="Delete zip file">
 </form>
@@ -567,16 +544,16 @@ else {
         }
     }
 
-    echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true' class='cg_load_backend_submit'><input type='hidden' name='contest_gal1ery_create_zip' value='true' /><input class='cg_backend_button_gallery_action' type='submit' value='Zip all pictures' /></form></a>";
+    echo "<form method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true' class='cg_load_backend_submit'><input type='hidden' name='contest_gal1ery_create_zip' value='true' /><input class='cg_backend_button_gallery_action' type='submit' value='Zip all pictures' /></form></a>";
     echo "<br/>";
-    echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true'><input type='hidden' name='contest_gal1ery_post_create_data_csv' value='true' /><input class='cg_backend_button_gallery_action' type='submit' value='Create data CSV' /></form></a>";
+    echo "<form method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true'><input type='hidden' name='contest_gal1ery_post_create_data_csv' value='true' /><input class='cg_backend_button_gallery_action' type='submit' value='Create data CSV' /></form></a>";
 }
 echo "</div></td>";
 
 echo "<td align='center'>
 <div id='cgResetAllInformed'>";
 
-echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true' class='cg_load_backend_submit cg_load_backend_submit_form_submit cg_reset_all_informed'>
+echo "<form method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true' class='cg_load_backend_submit cg_load_backend_submit_form_submit cg_reset_all_informed'>
 <input type='submit' class='cg_backend_button_gallery_action' value='Reset all informed' />";
 echo "<input type='hidden'  name='reset_all' value='true'>";
 echo "</form></a>";

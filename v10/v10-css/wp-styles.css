@@ -19677,7 +19677,7 @@ body.locale-he-il .press-this a.wp-switch-editor {
     left: 50%;
     top: 50%;
     margin: -10px 0 0 -10px;
-    background: url(../wp-includes/images/spinner.gif) no-repeat center;
+    background: url(../../../../../wp-includes/images/spinner.gif) no-repeat center;
     background-size: 20px 20px;
     transform: translateZ(0)
 }
@@ -19686,7 +19686,7 @@ body.locale-he-il .press-this a.wp-switch-editor {
 (-webkit-min-device-pixel-ratio:1.25),
 (min-resolution:120dpi) {
     #wp-auth-check-form.loading:before {
-        background-image: url(../wp-includes/images/spinner-2x.gif)
+        background-image: url(../../../../../wp-includes/images/spinner-2x.gif)
     }
 }
 
@@ -19975,7 +19975,7 @@ body.locale-he-il .press-this a.wp-switch-editor {
 }
 
 .wp-core-ui .media-modal-icon {
-    background-image: url(../wp-includes/images/uploader-icons.png);
+    background-image: url(../../../../../wp-includes/images/uploader-icons.png);
     background-repeat: no-repeat
 }
 
@@ -21202,7 +21202,7 @@ body.locale-he-il .press-this a.wp-switch-editor {
 }
 
 .media-frame .spinner {
-    background: url(../wp-includes/images/spinner.gif) no-repeat;
+    background: url(../../../../../wp-includes/images/spinner.gif) no-repeat;
     background-size: 20px 20px;
     float: right;
     display: inline-block;
@@ -22167,11 +22167,11 @@ screen and (max-height:400px) {
 (-webkit-min-device-pixel-ratio:1.25),
 (min-resolution:120dpi) {
     .wp-core-ui .media-modal-icon {
-        background-image: url(../wp-includes/images/uploader-icons-2x.png);
+        background-image: url(../../../../../../../wp-includes/images/uploader-icons-2x.png);
         background-size: 134px 15px
     }
     .media-frame .spinner {
-        background-image: url(../wp-includes/images/spinner-2x.gif)
+        background-image: url(../../../../../wp-includes/images/spinner-2x.gif)
     }
 }
 

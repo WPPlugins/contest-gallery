@@ -38,7 +38,7 @@ else {$GalleryNameOrId = "id $GalleryID";}
 echo "<div style='width:935px;background-color:#fff;border: thin solid black;padding-bottom:15px;' id='cg-search-results-container'>";
 echo "<div  id='cgManagementShowUsers' style='clear:both;padding:20px;margin:20px;padding-top:20px;border:thin solid black;padding-right: 20px;'>";
 
-echo "<form method='POST' action='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$wpUserId&edit_registration_entries=true' class='cg_load_backend_submit'>";
+echo "<form method='POST' action='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$wpUserId&edit_registration_entries=true' class='cg_load_backend_submit'>";
 echo "<input type='hidden' name='get-data-management' value='true' >";
 
 
@@ -75,7 +75,7 @@ foreach($userEntries as $entry){
         echo "<strong>$formFieldName:</strong>";
         echo "</div>";
         echo "<div style='float:right;display:inline;width:50%;text-align:right;$checkAgreementBorder'>";
-        echo "<a href='?page=contest-gallery/index.php&create_user_form=true&option_id=$formFieldIdGalleryID' ><button type=\"button\" class='cg-show-fields'>Gallery - $formFieldIdGalleryID</button></a>";
+        echo "<a href='?page=".cg_get_version()."/index.php&create_user_form=true&option_id=$formFieldIdGalleryID' ><button type=\"button\" class='cg-show-fields'>Gallery - $formFieldIdGalleryID</button></a>";
 
         echo "</div>";
 

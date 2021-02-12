@@ -171,7 +171,7 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;"><b>NEW!</b> Opened image background color<br>can be configured here</p></a>';
+echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;">Opened image background color<br>can be configured here</p></a>';
 echo "</td>";
 echo "<td>";
 echo "</td>";
@@ -182,12 +182,12 @@ echo "<td>";
 echo '<p>In gallery upload form button:</p>';
 echo "</td>";
 echo "<td>";
-
+//var_dump($GalleryUploadOnlyUser);
 if($isModernOptionsNew){
-    $jsonOptions[$GalleryID.'-u']['pro']['GalleryUpload'] = 0;
-    if($GalleryUploadOnlyUser){
-        $jsonOptions[$GalleryID.'-u']['pro']['GalleryUpload'] = 1;
-    }
+    $jsonOptions[$GalleryID.'-u']['pro']['GalleryUpload'] = 1;
+ //   if($GalleryUploadOnlyUser){
+     //   $jsonOptions[$GalleryID.'-u']['pro']['GalleryUpload'] = 1;
+   // }
 }
 
 echo "<input class='cg_shortcode_checkbox GalleryUpload' type='checkbox' name='multiple-pics[cg_gallery_user][pro][GalleryUpload]' checked=\"" . $jsonOptions[$GalleryID.'-u']['pro']['GalleryUpload'] . "\" >";

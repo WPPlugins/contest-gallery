@@ -428,6 +428,13 @@ cgJsClass.gallery.dynamicOptions = {
             cgJsClass.gallery.fbLike.setFbLike(realId,arrIndex, objectKey,gid);
         }
 
+        if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+            // then cg_gallery_info can get cg_hide, because nothing to display there
+            if(AllowComments != 1 && cgJsData[gid].options.general.FbLikeGallery!=1){
+                cgJsData[gid].imageObject[realId].find('.cg_gallery_info').addClass('cg_hide');
+            }
+        }
+
     },
     setNewCountToMainImageArray: function (realId, countProperty, newCount,gid) {
 
@@ -645,29 +652,17 @@ cgJsClass.gallery.dynamicOptions = {
 
             var sliderView = false;
 
-            if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
+            if(cgJsData[gid].vars.currentLook=='slider'){
                 sliderView = true;
-            }
-
-            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow && cgJsData[gid].vars.currentLook!='blog'){
-                sliderView = true;
-            }
-
-            if(cgJsData[gid].options.general.SliderLook==1 && cgJsData[gid].vars.orderGalleries[1]=='SliderLookOrder'){// happens only if isOpenPage first time
-                // cgJsData[gid].image will be set here
                 cgJsClass.gallery.views.switchView.sortViewSlider(gid,cuttedDataSorted);
             }else{
-                if(!sliderView){
-                    cgJsData[gid].image = cuttedDataSorted;
-                }
+                cgJsData[gid].image = cuttedDataSorted;
                 cgJsData[gid].steps[step] = cuttedDataSorted;
             }
-
 
             if(lazy === false){
                 $mainCGdiv.find('#mainCGallery'+gid).find('.cg_show').remove();
             }
-
 
             if(sliderView){
                 $mainCGdiv.find('.cg_further_images_container').addClass('cg_hide');
@@ -676,13 +671,14 @@ cgJsClass.gallery.dynamicOptions = {
                     $cg_further_images_container.removeClass('cg_hide');
                 cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
 
+
                 cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,$cg_further_images_container);
 
             }
 
             if(initStepChange===true){
           //      debugger
-                cgJsClass.gallery.views.initOrderGallery(gid,isOpenPage,calledFromUpload,true,null,viewChange,false,sliderView,isCopyUploadToAnotherGallery);
+                cgJsClass.gallery.views.initOrderGallery(gid,isOpenPage,calledFromUpload,true,null,viewChange,false,sliderView,isCopyUploadToAnotherGallery,false,true);
             }
 
         }

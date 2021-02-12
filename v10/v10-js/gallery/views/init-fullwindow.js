@@ -48,6 +48,21 @@ cgJsClass.gallery.views.fullwindow = {
 
         });
 
+        jQuery(document).on('click', '.mainCGdivFullWindowConfigurationAreaCloseButtonContainer', function () {
+
+            var $element = jQuery(this);
+
+            var gid = $element.attr('data-cg-gid');
+
+            cgJsClass.gallery.upload.close(gid);
+
+            var $mainCGdivHelperParent = $element.closest('.mainCGdivHelperParent');
+
+            $mainCGdivHelperParent.find('.mainCGdivFullWindowConfigurationArea').removeClass('cg_opened');
+            cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
+
+        });
+
         jQuery(document).on("click", "body > .mainCGdivHelperParent .mainCGdivFullWindowConfigurationArea .cg_select_order", function(){
             var $mainCGdivFullWindowConfigurationArea = jQuery(this).closest('.mainCGdivFullWindowConfigurationArea');
             $mainCGdivFullWindowConfigurationArea.addClass('cg_cant_be_closed');// otherwise will close settings
@@ -97,11 +112,7 @@ cgJsClass.gallery.views.fullwindow = {
 
                 var sliderView = false;
 
-                if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
-                    sliderView = true;
-                }
-
-                if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+                if(cgJsData[gid].vars.currentLook=='slider'){
                     sliderView = true;
                 }
 
@@ -115,7 +126,7 @@ cgJsClass.gallery.views.fullwindow = {
                     if(!$element.find('#mainCGdivFullWindowConfigurationArea'+gid).hasClass('cg_cant_be_closed')){
                         $element.find('#mainCGdivFullWindowConfigurationArea'+gid).removeClass('cg_opened');
                     }
-                    cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
+                    cgJsClass.gallery.vars. fullWindowConfigurationAreaIsOpened = false;
                 }
 
             }
@@ -125,6 +136,27 @@ cgJsClass.gallery.views.fullwindow = {
 
     },
     openFunction: function (gid,$openButton) {
+
+        // remember, then switch views in full window is not possible, thats why that can be done!
+        if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
+            cgJsData[gid].vars.previousLook = cgJsData[gid].vars.currentLook;
+        }
+
+        cgJsData[gid].vars.widthmainPrevious = cgJsData[gid].vars.widthmain;
+
+        var BlogLookFullWindowInitiated = false;
+
+        //if slider then open as slider
+        if(cgJsData[gid].options.visual.BlogLookFullWindow==1 && cgJsData[gid].vars.currentLook!='slider'){
+            if(cgJsData[gid].vars.currentLook!='blog'){
+                BlogLookFullWindowInitiated = true;
+            }
+            cgJsData[gid].vars.currentLook='blog';
+        }// if blog then still open as blog
+        else if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsData[gid].vars.currentLook!='blog'){
+            cgJsData[gid].vars.currentLook='slider';
+            sliderView = true;
+        }
 
         cgJsClass.gallery.upload.close(gid);
 
@@ -155,38 +187,10 @@ cgJsClass.gallery.views.fullwindow = {
         // is required because full window might clicked right after load!
         cgJsClass.gallery.sorting.showRandomButtonInstantly(gid);
 
-        cgJsData[gid].vars.previousLookBlog = false;
-        cgJsData[gid].vars.SliderFullWindowWasTrue = false;
-
-        if(cgJsData[gid].vars.currentLook=='blog'){
-            cgJsData[gid].vars.previousLookBlog = true;
-        }
-
         var sliderView = false;
-        cgJsData[gid].vars.previousLookSlider = false;
-        cgJsData[gid].vars.previousLookSimpleThumb = false;
 
-        if((cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1)){
-            cgJsData[gid].vars.previousLookSlider = true;
-        }
-
-        if((cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook!=1)){
-            cgJsData[gid].vars.previousLookSimpleThumb = true;
-        }
-
-        if((cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1) || (cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsData[gid].vars.currentLook!='blog')){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
-        }
-
-        // can be done always!!!
-        cgJsData[gid].vars.previousLook = cgJsData[gid].vars.currentLook;
-
-        var BlogLookFullWindowInitiated = false;
-
-        if(cgJsData[gid].options.visual.BlogLookFullWindow==1 && cgJsData[gid].vars.currentLook!='blog' && !sliderView && cgJsData[gid].vars.currentLook!='blog'){
-            cgJsData[gid].vars.previousLook = cgJsData[gid].vars.currentLook;
-            cgJsData[gid].vars.currentLook = 'blog';
-            BlogLookFullWindowInitiated = true;
         }
 
         if(sliderView){
@@ -245,7 +249,6 @@ cgJsClass.gallery.views.fullwindow = {
         }
 
         if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
-
             cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg-gallery-upload, .cg_header .cg-fullwindow-configuration-button').addClass('cg_hide');// upload button and categoriesSearchSortButton can be also removed then in header
             $mainCGdivHelperParent.find('.cg_gallery_thumbs_control').addClass('cg_hide');// switch views can be removed then
             $mainCGdivHelperParent.find('.cg_header .cg-center-image-close-fullwindow, .cg_header .cg-fullscreen-button').addClass('cg_hide');// full screen and close button can be also removed then, because available in single view, same behaviour like open in full window slider
@@ -257,7 +260,45 @@ cgJsClass.gallery.views.fullwindow = {
             }
         }
 
+        cgJsClass.gallery.views.fullwindow.checkAndHideFullWindowConfigurationButton(gid);
+
+        if($openButton.attr('data-cg-real-id') && cgJsData[gid].vars.currentLook=='blog'){
+
+            cgJsData[gid].vars.mainCGdiv.addClass('cg_hidden');
+            //cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.removeClass('cg_hide').addClass('cg_padding_top_75');
+            cgJsData[gid].vars.mainCGdivHelperParent.addClass('cg_no_scroll');
+
+            setTimeout(function () {
+                cgJsData[gid].vars.mainCGdivHelperParent.removeClass('cg_no_scroll');
+                if(cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')]){
+                    cgJsData[gid].vars.mainCGdivHelperParent.animate({
+                        //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.height()+75+'px'
+                        scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+'px'
+                    }, 0, function () {
+                        cgJsData[gid].vars.mainCGdiv.removeClass('cg_hidden');
+                        cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
+                    });
+                }else{
+                    cgJsData[gid].vars.mainCGdiv.removeClass('cg_hidden');
+                    cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
+                }
+
+                cgJsClass.gallery.views.singleView.createImageUrl(gid,$openButton.attr('data-cg-real-id'));
+                cgJsClass.gallery.views.currentScrollImageDataImageIdBlogViewFullWindow = 0;// ! reset here!
+                cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow = undefined;// ! reset here!
+                //cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindowCalculation(gid,$openButton.attr('data-cg-real-id'));
+
+            },0);
+
+        }
+
+        cgJsData[gid].vars.mainCGdiv.css('height','unset');
+
+    },
+    checkAndHideFullWindowConfigurationButton: function (gid,$cgCenterDiv) {
+
         var categoriesCheck = false;
+
         if(cgJsData[gid].vars.showCategories){
             if(Object.keys(cgJsData[gid].vars.categories).length>=2){
                 categoriesCheck = true;// then at least 2 categories will be displayed in header controls
@@ -265,35 +306,19 @@ cgJsClass.gallery.views.fullwindow = {
         }
 
         if(!categoriesCheck && cgJsData[gid].options.general.AllowSort!=1 && cgJsData[gid].options.pro.Search!=1 && cgJsData[gid].options.general.RandomSortButton!=1){
-            cgJsData[gid].vars.mainCGdivHelperParent.find('.cg-fullwindow-configuration-button').addClass('cg_hide');
+            if($cgCenterDiv){
+                $cgCenterDiv.find('.cg-fullwindow-configuration-button').addClass('cg_hide');
+            }else{
+                cgJsData[gid].vars.mainCGdivHelperParent.find('.cg-fullwindow-configuration-button').addClass('cg_hide');
+            }
         }
-
-        if($openButton.attr('data-cg-real-id') && cgJsData[gid].vars.currentLook=='blog'){
-
-            cgJsData[gid].vars.mainCGdiv.addClass('cg_hidden');
-            cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.removeClass('cg_hide').addClass('cg_padding_top_75');
-            cgJsData[gid].vars.mainCGdivHelperParent.addClass('cg_no_scroll');
-
-            setTimeout(function () {
-                cgJsData[gid].vars.mainCGdivHelperParent.removeClass('cg_no_scroll');
-                cgJsData[gid].vars.mainCGdivHelperParent.animate({
-                    scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.height()+75+'px'
-                }, 0, function () {
-                    cgJsData[gid].vars.mainCGdiv.removeClass('cg_hidden');
-                    cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
-                });
-            },1500);
-
-        }
-
-        cgJsData[gid].vars.mainCGdiv.css('height','unset');
 
     },
     closeEvent: function () {
 
         jQuery(document).on('click', '.cg-center-image-close-fullwindow', function () {
 
-            jQuery('html').removeClass('cg_no_scroll');
+            cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
 
             var gid = jQuery(this).attr('data-cg-gid');
 
@@ -310,41 +335,38 @@ cgJsClass.gallery.views.fullwindow = {
     },
     closeFunction: function (gid,openImage,$closeButton) {
 
+        // remember, then switch views in full window is not possible, thats why that can be done!
+        if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
+            cgJsData[gid].vars.currentLook = cgJsData[gid].vars.previousLook;
+        }
+
         if(!$closeButton){// then must be from escape button for example
             $closeButton = jQuery('<div></div>');
             $closeButton.attr('data-cg-real-gid',gid);
-        }
-
-        // blog view might have slider classes
-        if(cgJsData[gid].vars.currentLook!='blog' && cgJsData[gid].vars.mainCGdiv.hasClass('cg-slider-view')){
-            if(cgJsData[gid].vars.openedRealId){// slider view close should always have real id for right processing
-                // this might happen fi close button at top was clicked or escape was clicked
+            cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.addClass('cg_hide');// do this also first otherwise might be still visible
+            if(cgJsData[gid].vars.previousLook=='slider'){// if escape button was clicked and slider view was opened, then this here is required
                 $closeButton.attr('data-cg-real-id',cgJsData[gid].vars.openedRealId);
             }
         }
 
+        // blog view might have slider classes
+        /*if(cgJsData[gid].vars.currentLook!='blog' && cgJsData[gid].vars.mainCGdiv.hasClass('cg-slider-view')){
+            if(cgJsData[gid].vars.openedRealId){// slider view close should always have real id for right processing
+                // this might happen if close button at top was clicked or escape was clicked
+                $closeButton.attr('data-cg-real-id',cgJsData[gid].vars.openedRealId);
+            }
+        }*/
+
         cgJsData[gid].vars.openedGalleryImageOrder = null;
         cgJsClass.gallery.vars.switchViewsClicked = true;
 
-        // then will be opened in blog or slider view again if this tests are done:
-        //  && !cgJsData[gid].vars.previousLookBlog && !cgJsData[gid].vars.previousLookSlider
-        if((cgJsData[gid].options.visual.BlogLookFullWindow==1 || cgJsData[gid].options.pro.SliderFullWindow==1)){
-            cgJsData[gid].vars.currentLook = cgJsData[gid].vars.previousLook;
-        }
-
-        cgJsData[gid].vars.openedRealId = $closeButton.attr('data-cg-real-id');
+        cgJsData[gid].vars.openedRealId = parseInt($closeButton.attr('data-cg-real-id'));
 
         var sliderView = false;
 
-        if((cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1) || (cgJsData[gid].options.pro.SliderFullWindow==1)){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
-            cgJsData[gid].vars.previousLookBlog = false;
         }
-
-        if(cgJsData[gid].vars.currentLook!='blog'){
-            cgJsData[gid].vars.previousLookBlog = false;
-        }
-
 
         if($closeButton.attr('data-cg-real-id')){
             cgJsData[gid].vars.closeEventInitWithDataCGrealIdCloseButton = true;
@@ -365,7 +387,6 @@ cgJsClass.gallery.views.fullwindow = {
         cgJsClass.gallery.vars.isInitFullWindowClose = true;
 
         if(cgJsData[gid].vars.currentLook=='blog'){
-            var widthBeforeForBlogView = cgJsData[gid].vars.widthmain;
             cgJsData[gid].vars.openedRealId = cgJsData[gid].vars.firstOrderRealIdBlogView;// !important, otherwise broken scroll behaviour to blog view!
         }
 
@@ -388,10 +409,10 @@ cgJsClass.gallery.views.fullwindow = {
 
         history.pushState("", document.title, window.location.pathname + window.location.search);
 
-        cgJsClass.gallery.vars.dom.html.animate({
-            scrollTop: $mainCGdivHelperParent.offset().top - 70+'px'
-            }, 0, function () {
-        });
+        /* cgJsClass.gallery.vars.dom.html.animate({
+             scrollTop: $mainCGdivHelperParent.offset().top - 70+'px'
+             }, 0, function () {
+         });*/
 
         $mainCGdivHelperParent.prependTo(cgJsData[gid].vars.mainCGdivContainer).slideDown();
         $mainCGdivHelperParent.find('.cg_gallery_thumbs_control').removeClass('cg_hide');
@@ -418,25 +439,8 @@ cgJsClass.gallery.views.fullwindow = {
 
         var sliderView = false;
 
-        if((cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1) || (cgJsData[gid].options.pro.SliderFullWindow==1)){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
-        }
-
-        if(cgJsData[gid].vars.previousLook=='height' || cgJsData[gid].vars.previousLook=='thumb' || cgJsData[gid].vars.previousLook=='row' || cgJsData[gid].vars.previousLook=='row'){
-            sliderView = false;
-        }
-
-        if(cgJsData[gid].vars.mainCGdiv.hasClass('cg-slider-view') && cgJsData[gid].vars.currentLook!='blog' && cgJsData[gid].vars.previousLook!='blog' && !cgJsData[gid].vars.mainCGallery.find('.mainCGslider').is(':empty')){
-            sliderView = true;
-        }
-
-        if(cgJsData[gid].vars.previousLookSlider){
-            sliderView = true;
-        }
-
-        if((cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1) &&
-            (cgJsData[gid].vars.previousLook=='blog' || cgJsData[gid].vars.previousLook=='height'  || cgJsData[gid].vars.previousLook=='height' || cgJsData[gid].vars.previousLookSimpleThumb==true)){
-            sliderView = false;
         }
 
         // have to be done here because escape button might be clicked for closing full window
@@ -445,25 +449,15 @@ cgJsClass.gallery.views.fullwindow = {
             cgJsData[gid].vars.cgCenterDiv.addClass('cg_slider_view_hidden');
         }
 
-        if((cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1) && cgJsData[gid].vars.currentLook!='blog'){
+        if((cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1) && cgJsData[gid].vars.previousLook!='blog'){
             if(cgJsData[gid].options.visual.BlogLookFullWindow==1){
                 cgJsClass.gallery.blogLogic.reset(gid);// reset for sure
             }
-            cgJsData[gid].vars.currentLook = cgJsData[gid].vars.previousLook;
-            if(!(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1)){
-            //    var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]');
-            //    if($step.length>=1 && cgJsData[gid].vars.sorting != 'search' && cgJsData[gid].options.pro.SliderFullWindow==1){// same behaviour as when views switched, first step has to appear when closing slider
-          //          $step.addClass('cg_view_change').click();
-              //  }else{
-                if(!sliderView){
-                    var $step = cgJsClass.gallery.dynamicOptions.getCurrentStep(gid,cgJsData[gid].vars.openedRealId); // If blog view then current step will appear and image will be opened
-                    cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,$step,false,true,gid);// <<< no append here and no cg show remove with this parameters
-                    $mainCGslider.find('.cg_show').remove();
-                    cgJsClass.gallery.vars.hasToAppend=true;
-                }
-
-            }
             if(!sliderView){
+                var $step = cgJsClass.gallery.dynamicOptions.getCurrentStep(gid,cgJsData[gid].vars.openedRealId); // If blog view then current step will appear and image will be opened
+                cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,$step,false,true,gid);// <<< no append here and no cg show remove with this parameters
+                $mainCGslider.find('.cg_show').remove();
+                cgJsClass.gallery.vars.hasToAppend=true;
                 cgJsData[gid].vars.openedRealId = 0;// !important!!! Otherwise will open SliderFullWindow right again :)
             }
         }
@@ -479,26 +473,31 @@ cgJsClass.gallery.views.fullwindow = {
 
         /*        var sliderView = false;
 
-                if((cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1) || (cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsData[gid].vars.currentLook=='thumb')){
+                if(cgJsData[gid].vars.currentLook=='slider'){
                     sliderView = true;
                 }*/
 
         if(cgJsData[gid].vars.previousLookSlider==false){
-          //  cgJsData[gid].vars.openedRealId = 0;
+            //  cgJsData[gid].vars.openedRealId = 0;
         }
 
         $mainCGdivHelperParent.find('.mainCGdiv').css('width','unset');
         $mainCGdivHelperParent.find('.mainCGallery ').css('width','unset');
         $mainCGdivHelperParent.find('.cg-slider-range-container').remove();
 
-
         if(cgJsData[gid].vars.currentLook!='blog'){
             // Important to close ipened view false, otherwise complete dom template might be broken!!!
             cgJsClass.gallery.views.close(gid,false,false,true);
             if(sliderView){
                 cgJsClass.gallery.views.initOrderGallery(gid,true,null,openImage,false,false,false,sliderView,false,false);
-            }else{// then isFromFullWindowSliderOrBlogView
-                cgJsClass.gallery.views.initOrderGallery(gid,true,null,openImage,false,false,false,sliderView,false,true);
+            }else{
+                var openPage = false;
+                var isFromFullWindowSliderOrBlogView = false;
+                if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
+                    openPage = true;
+                    isFromFullWindowSliderOrBlogView = true;
+                }
+                cgJsClass.gallery.views.initOrderGallery(gid,openPage,null,openImage,false,false,false,sliderView,false,isFromFullWindowSliderOrBlogView);
             }
         }
 
@@ -509,32 +508,52 @@ cgJsClass.gallery.views.fullwindow = {
         cgJsClass.gallery.vars.dom.html.removeClass('cg_scroll_behaviour_initial');
         cgJsClass.gallery.vars.dom.body.removeClass('cg_scroll_behaviour_initial');
 
+        cgJsData[gid].vars.mainCGdiv.removeClass('cg_fade_in cg_fade_in_2');
+
+        // first timeout here
+        // second might be required at if close button of some image was used and it have to be scrolled to the image
         setTimeout(function () {
 
             if(cgJsData[gid].vars.currentLook!='blog'){
-                cgJsData[gid].vars.mainCGdivContainer.css('height','unset');
+                // only then can be unsetted, otherwise do not do this, otherwise jump!
+                if(!$closeButton.attr('data-cg-real-id')){
+                    cgJsData[gid].vars.mainCGdivContainer.css('height','unset');
+                    cgJsData[gid].vars.mainCGallery.removeClass('cg_hidden cg_invisible cg_blog_view_hidden cg_blog_view_hidden cg_slider_view_hidden');// otherwise gallery will be not displayed!!!
+                    cgJsData[gid].vars.mainCGdiv.removeClass('cg_center_pointer_event_none');// otherwise controll elements can not be clicked!
+                }
+                //  debugger
             }else{
                 setTimeout(function () {
                     cgJsClass.gallery.vars.dom.html.addClass('cg_scroll_behaviour_initial');// !important!!! do this
                     cgJsClass.gallery.vars.dom.body.addClass('cg_scroll_behaviour_initial');
                     cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');// first it has to scroll
-                    cgJsData[gid].vars.mainCGdivContainer.css('height','unset');
+                    // do not do this, otherwise jump!
+                    if(!$closeButton.attr('data-cg-real-id')){// only then can be unsetted, otherwise do not do this, otherwise jump!
+                        cgJsData[gid].vars.mainCGdiv.addClass('cg_fade_in_2');
+                        setTimeout(function () {
+                            cgJsData[gid].vars.mainCGdiv.removeClass('cg_fade_in_2');
+                        },2200);// remove this again otherwise might be executed again and again
+
+                        cgJsData[gid].vars.mainCGdivContainer.css('height','unset');// do it only for blog view!
+
+                    }
                     //setTimeout(function () {
-                        cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');// first it has to scroll
-                            cgJsClass.gallery.vars.dom.html.animate({
-                                scrollTop: cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header').offset().top+'px'
-                            }, 0, function () {
-                                cgJsClass.gallery.vars.dom.html.removeClass('cg_scroll_behaviour_initial');// !important!!! do this
-                                cgJsClass.gallery.vars.dom.body.removeClass('cg_scroll_behaviour_initial');// !important!!! do this
-                            });
-                  //  },10);
-                },100);// important!!! This has to be 200, otherwise to slow if to an image has to be scrolled
+                    cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');// first it has to scroll
+                    cgJsClass.gallery.vars.dom.html.animate({
+                        //    scrollTop: cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header').offset().top+'px'
+                    }, 0, function () {
+                        cgJsClass.gallery.vars.dom.html.removeClass('cg_scroll_behaviour_initial');// !important!!! do this
+                        cgJsClass.gallery.vars.dom.body.removeClass('cg_scroll_behaviour_initial');// !important!!! do this
+                    });
+                    //  },10);
+
+                },50);// important!!! This has to be 200, otherwise to slow if to an image has to be scrolled
             }
 
             if(!cgJsData[gid].vars.openedRealId && cgJsData[gid].vars.currentLook!='blog'){
                 cgJsData[gid].vars.mainCGallery.removeClass('cg_invisible').css('height','unset').addClass('cg_fade_in');
             }else if($closeButton && cgJsData[gid].vars.currentLook=='blog'){
-                    cgJsData[gid].vars.mainCGallery.removeClass('cg_invisible').css('height','unset').addClass('cg_fade_in');
+                cgJsData[gid].vars.mainCGallery.removeClass('cg_invisible').css('height','unset').addClass('cg_fade_in');
             }else if(cgJsData[gid].vars.currentLook=='blog'){
                 cgJsData[gid].vars.mainCGallery.removeClass('cg_invisible').css('height','unset').addClass('cg_fade_in');
             }else{
@@ -556,7 +575,7 @@ cgJsClass.gallery.views.fullwindow = {
                 }
             }
 
-        },400);
+        },100);
 
         /*
                     var order = cgJsData[gid].vars.openedGalleryImageOrder;
@@ -579,22 +598,21 @@ cgJsClass.gallery.views.fullwindow = {
 
         if(cgJsData[gid].vars.currentLook=='blog'){
             cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true,false,false,false,true);
-            var factor = cgJsData[gid].vars.widthmain/widthBeforeForBlogView;
+            var factor = cgJsData[gid].vars.widthmain/cgJsData[gid].vars.widthmainPrevious;
             cgJsClass.gallery.blogLogic.changeWidth(cgJsData[gid].vars.widthmain,factor,$mainCGdivHelperParent,gid);
         }
 
-
-
-
         cgJsData[gid].vars.cgCenterDivLastHeight = null;
 
+        // second timeout here
+        // second might be required at if close button of some image was used and it have to be scrolled to the image
         if($closeButton.attr('data-cg-real-id')){
 
             cgJsData[gid].vars.mainCGallery.addClass('cg_invisible cg_hidden cg_blog_view_hidden cg_slider_view_hidden');
             if(sliderView){
                 cgJsData[gid].vars.cgCenterDiv.addClass('cg_slider_view_hidden');
             }
-            cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.addClass('cg_margin_top_0').removeClass('cg_hide');
+            cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.removeClass('cg_hide');
             if(sliderView){
                 cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.addClass('cg_slider_view_visible_and_display_table');
             }
@@ -603,16 +621,24 @@ cgJsClass.gallery.views.fullwindow = {
             cgJsClass.gallery.vars.dom.body.addClass('cg_scroll_behaviour_initial');
 
             cgJsClass.gallery.vars.dom.html.animate({
-                scrollTop: cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.offset().top-cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.height()-200+'px'
+                //     scrollTop: cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.offset().top-cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.height()-200+'px'
             }, 0, function () {
                 cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');// first it has to scroll
+
             });
+
+            var timeout = 200;
+
+            if(sliderView){// for nice loading
+                timeout = 1000;
+            }
 
             if(cgJsData[gid].vars.currentLook=='blog'){// then with animation  scroll!
 
                 var $cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[$closeButton.attr('data-cg-real-id')];
 
                 setTimeout(function () {
+
                     cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
                     // important flex and height unset, otherwise height might be set and break the gallery
                     if(cgJsData[gid].vars.currentLook=='thumb' && !sliderView){
@@ -621,11 +647,11 @@ cgJsClass.gallery.views.fullwindow = {
                     cgJsData[gid].vars.mainCGallery.css('height','unset');
 
                     // animating here at top and at the bottom, seems to be best behvaiour
-                    cgJsClass.gallery.vars.dom.html.animate({
+                    /*cgJsClass.gallery.vars.dom.html.animate({
                         scrollTop: $cgCenterDiv.offset().top-50+'px'
                     }, 0, function () {
 
-                    });
+                    });*/
 
                     if(sliderView){// !mportant to do it also here because of previous look slider might was
                         cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.removeClass('cg_slider_view_visible_and_display_table');
@@ -641,17 +667,44 @@ cgJsClass.gallery.views.fullwindow = {
                     cgJsClass.gallery.vars.dom.html.removeClass('cg_scroll_behaviour_initial');
                     cgJsClass.gallery.vars.dom.body.removeClass('cg_scroll_behaviour_initial');
 
-                    // animating here at top and at the bottom, seems to be best behvaiour
-                    cgJsClass.gallery.vars.dom.html.animate({
-                        scrollTop: $cgCenterDiv.offset().top-50+'px'
-                    }, 0, function () {
 
-                    });
+                    $mainCGdivHelperParent.find('#cgViewHelper'+gid).get(0).scrollIntoView();
+
+                    var $cgHeightController = jQuery('<div id="cgHeightController"></div>').height(cgJsData[gid].vars.mainCGdivContainer.outerHeight());// for proper scroll displaying!
+                    //$cgHeightController.insertBefore(cgJsData[gid].vars.mainCGdivContainer);// for proper scroll displaying!
+                    // debugger
+                    cgJsData[gid].vars.mainCGdiv.addClass('cg_fade_in_2');// do it only for blog view!
+                    setTimeout(function () {
+                        cgJsData[gid].vars.mainCGdiv.removeClass('cg_fade_in_2');
+                    },2200);// remove this again otherwise might be executed again and again
+
+                    // then unset here
+                    cgJsData[gid].vars.mainCGdivContainer.css('height','unset');
+
+
+
+                    // scroll into view
+                    setTimeout(function () {
+                        $cgCenterDiv.get(0).scrollIntoView();
+                    },200);
+                    //  $cgHeightController.remove();
+
+
+                    //jQuery(window).scrollTop($cgCenterDiv.offset().top-50+'px');// make instant animation for this case!
+
+                    // animating here at top and at the bottom, seems to be best behvaiour
+                    /* cgJsClass.gallery.vars.dom.html.animate({
+                         scrollTop: $cgCenterDiv.offset().top-50+'px'
+                     }, 0, function () {
+
+                     });*/
 
                 },1500);
             }else{// no animation scroll required because image will be opened
 
                 // all variants should be considered this way for $divToScroll
+
+                cgJsClass.gallery.vars.isFromFullWindowAndDataCgRealIdHasToBeOpened = true;
 
                 if(cgJsData[gid].options.visual.BlogLookFullWindow==1){
                     cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.addClass('cg_hide');
@@ -660,7 +713,7 @@ cgJsClass.gallery.views.fullwindow = {
                 var $divToScroll = cgJsData[gid].vars.cgCenterDiv;
 
                 // then has to scroll where it was opened
-                if((cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1 || cgJsData[gid].vars.SliderFullWindowWasTrue) && !sliderView){
+                if((cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1) && !sliderView){
                     $divToScroll = cgJsData[gid].imageObject[$closeButton.attr('data-cg-real-id')];
                 }
                 if(sliderView){
@@ -674,36 +727,54 @@ cgJsClass.gallery.views.fullwindow = {
                         cgJsData[gid].vars.mainCGallery.addClass('cg_thumb_look');
                     }
                     cgJsData[gid].vars.mainCGallery.css('height','unset');
+                    cgJsData[gid].vars.mainCGdivContainer.css('height','unset');
 
-                    cgJsClass.gallery.vars.dom.html.animate({
-                        scrollTop: $divToScroll.offset().top-50+'px'
-                    }, 0, function () {
+                    cgJsData[gid].vars.mainCGallery.removeClass('cg_hidden cg_invisible cg_blog_view_hidden cg_blog_view_hidden cg_slider_view_hidden');
+
+                    var setRemoveClassClasses = function (){
                         if(sliderView){
                             cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.removeClass('cg_slider_view_visible_and_display_table');
                         }
                         cgJsData[gid].vars.cgLdsDualRingMainCGdivHide.removeClass('cg_margin_top_0').addClass('cg_hide');
-                        cgJsData[gid].vars.mainCGallery.removeClass('cg_hidden cg_invisible cg_blog_view_hidden cg_blog_view_hidden cg_slider_view_hidden');
                         if(sliderView){
                             cgJsData[gid].vars.cgCenterDiv.removeClass('cg_slider_view_hidden');
                         }
+                        cgJsData[gid].vars.mainCGallery.removeClass('cg_fade_in');
+                        cgJsData[gid].vars.mainCGallery.addClass('cg_fade_in');
                         cgJsData[gid].vars.cgCenterDiv.addClass('cg_fade_in');
                         cgJsData[gid].vars.closeEventInitWithDataCGrealIdCloseButton = false;
                         cgJsData[gid].vars.mainCGdiv.removeClass('cg_center_pointer_event_none');
+
                         cgJsClass.gallery.vars.dom.html.removeClass('cg_scroll_behaviour_initial');
                         cgJsClass.gallery.vars.dom.body.removeClass('cg_scroll_behaviour_initial');
-                    });
-                },1500);
+
+                    }
+
+                    if(cgJsData[gid].vars.currentLook=='slider'){
+                        /*cgJsClass.gallery.vars.dom.html.animate({
+                            scrollTop: $divToScroll.offset().top-50+'px'
+                        }, 0, function () {
+                            setClasses();
+                        });*/
+                        setRemoveClassClasses();
+                    }else{//
+                        if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
+                            cgJsClass.gallery.vars.dom.html.animate({
+                                scrollTop: $divToScroll.offset().top-50+'px'
+                            }, 0, function () {
+                                setRemoveClassClasses();
+                            });
+                        }else{
+                            setRemoveClassClasses();
+                        }
+                    }
+
+                    // latest here it can be removed to go sure
+                    cgJsClass.gallery.vars.isFromFullWindowAndDataCgRealIdHasToBeOpened = false;
+
+                },timeout);
             }
 
-        }
-
-        // has to be reseted here!
-        cgJsData[gid].vars.previousLookBlog = false;
-        cgJsData[gid].vars.previousLookSlider = false;
-        cgJsData[gid].vars.previousLookSimpleThumb = false;
-
-        if(cgJsData[gid].vars.SliderFullWindowWasTrue){
-            cgJsData[gid].options.pro.SliderFullWindow = 1;
         }
 
     },
@@ -715,10 +786,10 @@ cgJsClass.gallery.views.fullwindow = {
             var windowWidth = jQuery(window).width();
         }
 
-       // var widthMainCGallery = parseInt(jQuery('#mainCGdivContainer'+gid).parent().width());
-     //   var cssWidth = jQuery('#mainCGdivContainer'+gid).parent().css('width');
+        // var widthMainCGallery = parseInt(jQuery('#mainCGdivContainer'+gid).parent().width());
+        //   var cssWidth = jQuery('#mainCGdivContainer'+gid).parent().css('width');
         var mainCGdivContainerWidth = jQuery('#mainCGdivContainer'+gid).width();
-     //   debugger
+        //   debugger
         var widthDifferenceCheck = windowWidth-mainCGdivContainerWidth;
 
         if(widthDifferenceCheck<100){

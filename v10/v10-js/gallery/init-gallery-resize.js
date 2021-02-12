@@ -31,8 +31,7 @@ cgJsClass.gallery.resize = {
                 // prüfen ob sich die Breite überhaupt verändert hat!
                 //  if(cgJsClass.gallery.vars.isMobile==true){
 
-
-                if(cgJsClass.gallery.vars.isMobile==true){
+                if(cgJsClass.gallery.vars.isMobile){
                     var screenWidth = screen.width;
                 }else{
                     var screenWidth = $(window).width();
@@ -40,6 +39,7 @@ cgJsClass.gallery.resize = {
 
                 var screenWidthMore = screenWidth+4;
                 var screenWidthLess = screenWidth-4;
+
                 if(cgJsClass.gallery.vars.windowWidthLastResize>screenWidthLess && cgJsClass.gallery.vars.windowWidthLastResize<screenWidthMore){
                     // cgJsClass.gallery.vars.windowWidthLastResize=screenWidth;
                     return;
@@ -47,7 +47,6 @@ cgJsClass.gallery.resize = {
                 cgJsClass.gallery.vars.windowWidthLastResize=screenWidth;
 
                 cgJsClass.gallery.categories.setRemoveTitleAttributeForSmallWindow();
-
 
                 // fullScreen condition. Im Moment irrelevant.
                 if(cgJsClass.gallery.vars.fullscreenStartOpenImage==true){
@@ -57,10 +56,20 @@ cgJsClass.gallery.resize = {
 
                     var gid = $(this).attr('data-cg-gid');
 
+                    if(cgJsClass.gallery.vars.isMobile){
+                        cgJsData[gid].vars.mainCGdiv.addClass('cg_is_mobile');
+                    }else{
+                        cgJsData[gid].vars.mainCGdiv.removeClass('cg_is_mobile');
+                    }
+
                     //cgJsClass.gallery.views.fullwindow.checkIfGalleryAlreadyFullWindow(gid);
 
                     if(cgJsClass.gallery.vars.messageContainerShown==true){
                         cgJsClass.gallery.function.message.resize();
+                    }
+
+                    if(cgJsClass.gallery.vars.cgMessagesContainerProIsVisible){
+                        cgJsClass.gallery.function.message.resize(true);
                     }
 
                     //cgJsClass.gallery.views.closeCenterDiv(gid);
@@ -69,6 +78,9 @@ cgJsClass.gallery.resize = {
                         cgJsClass.gallery.heightLogic.init($,gid,false,false,false,false,false,false,false,true);
                     }
                     if(cgJsData[gid].vars.currentLook=='thumb'){
+                        cgJsClass.gallery.thumbLogic.init($,gid,false,false,false,false,false,false,false,true);
+                    }
+                    if(cgJsData[gid].vars.currentLook=='slider'){
                         cgJsClass.gallery.thumbLogic.init($,gid,false,false,false,false,false,false,false,true);
                     }
                     if(cgJsData[gid].vars.currentLook=='row'){

@@ -169,7 +169,7 @@ echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;"><b>NEW!</b> Opened image background color<br>can be configured here</p></a>';
+echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;">Opened image background color<br>can be configured here</p></a>';
 echo "</td>";
 echo "<td>";
 echo "</td>";

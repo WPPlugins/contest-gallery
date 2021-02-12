@@ -8,6 +8,8 @@ cgJsClassAdmin.index.indexeddb = {
     adminData: 1,
     init: function (cgVersionFromSiteLoad) {
 
+        // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+        return;
         if(cgJsClassAdmin.index.indexeddb.initiated){
             return;
         }

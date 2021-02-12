@@ -21,8 +21,6 @@ $GalleryID = $galeryNR;
 include(__DIR__."/../nav-menu.php");
 
 
-
-
 // SQL zum Ermitteln von allen Komments mit gesendeter picture id
 
 
@@ -107,6 +105,21 @@ include(__DIR__."/../nav-menu.php");
         fwrite($fp,json_encode($ratingCommentsData));
         fclose($fp);
 
+        $dataFile = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $galeryNR . '/json/' . $galeryNR . '-images-sort-values.json';
+        $fp = fopen($dataFile, 'r');
+        $ratingCommentsDataAllImages =json_decode(fread($fp,filesize($dataFile)),true);
+        $ratingCommentsDataAllImages[$pid]['CountC'] = $countCommentsSQL;
+
+        $dataFile = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $galeryNR . '/json/' . $galeryNR . '-images-sort-values.json';
+        $fp = fopen($dataFile, 'w');
+        fwrite($fp,json_encode($ratingCommentsDataAllImages));
+        fclose($fp);
+
+        $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/'.$galeryNR.'-gallery-sort-values-tstamp.json';
+        $fp = fopen($tstampFile, 'w');
+        fwrite($fp, json_encode(time()));
+        fclose($fp);
+
         // process rating comments data file --- ENDE
 
 
@@ -124,7 +137,7 @@ include(__DIR__."/../nav-menu.php");
 
 		
 		if($select_comments){
-            echo "<form action='?page=contest-gallery/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
+            echo "<form action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
 
 
             echo "<div id='cgShowComments' >";

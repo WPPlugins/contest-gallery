@@ -339,7 +339,7 @@ cgJsClass.gallery.function.general.tools = {
 
             jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
             jQuery('#mainCGdivHelperParent'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
-            jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
+            //jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
         }
 
     },
@@ -372,6 +372,7 @@ cgJsClass.gallery.function.general.tools = {
             $mainCGdivHelperParent.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
             $mainCGdivHelperParent.find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
             $('#cgMessagesContainer').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+            $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
             $(this).addClass('cg_hide');
             $(this).closest('.cgChangeTopControlsStyleOptionMessage').find('.cgChangeTopControlsStyleOptionTestBlackSites').removeClass('cg_hide');
         });
@@ -385,6 +386,7 @@ cgJsClass.gallery.function.general.tools = {
             $mainCGdivHelperParent.addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
             $mainCGdivHelperParent.find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
             $('#cgMessagesContainer').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+            $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
             $(this).addClass('cg_hide');
             $(this).closest('.cgChangeTopControlsStyleOptionMessage').find('.cgChangeTopControlsStyleOptionTestWhiteSites').removeClass('cg_hide');
         });

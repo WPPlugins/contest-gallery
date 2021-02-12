@@ -42,7 +42,6 @@ if (!empty($_GET['edit_options']) OR !empty($_POST['edit_options']) OR !empty($_
 
 if (!empty($_GET['show_votes']) && !empty($_GET['image_id']) && !empty($_GET['option_id'])){
 
-
     require_once('v10-admin/votes/show-votes.php');
 
 }
@@ -127,16 +126,6 @@ if (!empty($_POST['inform_user'] ) OR !empty($_GET['inform_user'])) {
 
 //}
 
-
-//------------------------------------------------------------
-// ----------------------------------------------------------- Upload several pics to a certain galery ----------------------------------------------------------
-//------------------------------------------------------------
-
-if(!empty($_GET['option_id']) AND !empty($_POST['upload_pics'])){
-
-    require_once('v10-admin/gallery/upload-pics.php');
-
-}
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- Reset informed for all pictures ----------------------------------------------------------

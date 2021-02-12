@@ -21,7 +21,7 @@
                 cgJsClass.gallery.vars.adminUrl = <?php echo json_encode( admin_url('admin-ajax.php')); ?>;
                 cgJsClass.gallery.vars.wpNickname = <?php echo json_encode($wpNickname); ?>;
                 cgJsClass.gallery.vars.wpUserId = <?php echo json_encode($WpUserId); ?>;
-                cgJsClass.gallery.vars.pluginVersion = <?php echo json_encode('11.0.4.2'); ?>;
+                cgJsClass.gallery.vars.pluginVersion = <?php echo json_encode(cg_get_version_for_scripts()); ?>;
                 cgJsClass.gallery.vars.userIP = <?php echo json_encode($userIP); ?>;
                 cgJsClass.gallery.vars.userIPtype = <?php echo json_encode($userIPtype); ?>;
                 cgJsClass.gallery.vars.userIPisPrivate = <?php echo json_encode($userIPisPrivate); ?>;
@@ -101,6 +101,9 @@
             cgJsData[index].vars.centerWhite = <?php echo json_encode($cgCenterWhite); ?>;
             cgJsData[index].vars.blogViewImagesLoadedCount = <?php echo json_encode(0); ?>;
             cgJsData[index].fullImageInfoData = {};
+           cgJsData[index].vars.language = {};
+           cgJsData[index].vars.language.pro = {};
+           cgJsData[index].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage = <?php echo json_encode($language_VotesPerUserAllVotesUsedHtmlMessage); ?>;
 
     </script>
 

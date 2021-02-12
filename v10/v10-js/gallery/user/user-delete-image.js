@@ -8,12 +8,14 @@ cgJsClass.gallery.user.deleteImageConfirmProcess = function($deleteImageConfirmB
     var gid = $deleteImageConfirmButton.attr('data-cg-gid');
     var imageId = $deleteImageConfirmButton.attr('data-cg-image-id');
 
-    var $cgMessagesContainer = jQuery('#cgMessagesContainer');
+    /*var $cgMessagesContainer = jQuery('#cgMessagesContainer');
     $cgMessagesContainer.height($cgMessagesContainer.height());
     $cgMessagesContainer.find('#cgMessagesClose, #cgMessagesContent').addClass('cg_hide');
     $cgMessagesContainer.find('#cgMessagesConfirm').remove();
     $cgMessagesContainer.append(jQuery(cgJsClass.gallery.function.message.loaderTemplate));
-    $cgMessagesContainer.css('display','flex');
+    $cgMessagesContainer.css('display','flex');*/
+
+    var $cgMessagesContainer = cgJsClass.gallery.function.message.show(false,false,false,false,false,true);
 
     cgJsClass.gallery.user.isEventinProcess = true;
 
@@ -30,6 +32,11 @@ cgJsClass.gallery.user.deleteImageConfirmProcess = function($deleteImageConfirmB
         }
     }).done(function(response) {
 
+        cgJsClass.gallery.user.isEventinProcess = false;
+
+        $cgMessagesContainer.find('#cgMessagesClose').removeClass('cg_hide');
+        $cgMessagesContainer.removeClass('cg-lds-dual-ring-star-loading');
+
         cgJsData[gid].vars.UploadedFilesAmountTotal = parseInt(cgJsData[gid].vars.UploadedFilesAmountTotal)-1;
         jQuery('#cg_upload_form_container[data-cg-gid="'+cgJsData[gid].vars.gidReal+'"]').find('#cgRegUserMaxUploadCount').val(cgJsData[gid].vars.UploadedFilesAmountTotal);// for gallery form normal
         jQuery('#cgRegUserMaxUploadCountInGallery'+gid).val(cgJsData[gid].vars.UploadedFilesAmountTotal); // for in gallery form
@@ -41,6 +48,9 @@ cgJsClass.gallery.user.deleteImageConfirmProcess = function($deleteImageConfirmB
         eval(script);
 
     }).fail(function(xhr, status, error) {
+
+        $cgMessagesContainer.find('#cgMessagesClose').removeClass('cg_hide');
+        $cgMessagesContainer.removeClass('cg-lds-dual-ring-star-loading');
 
         cgJsClass.gallery.function.message.show('Something went wrong, please contact adminstrator');
         jQuery('#cg_show'+imageId).removeClass('cg_opacity_0_3');

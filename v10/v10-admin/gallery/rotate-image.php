@@ -20,18 +20,14 @@
     $content_url = wp_upload_dir();
     $content_url = $content_url['baseurl']; // Pfad zum Bilderordner angeben
 
-    if($cgVersion>=7){
-        $thumbUrl = wp_get_attachment_image_src($wpImageId, 'medium');
-        $thumbUrl = $thumbUrl[0];
-    }
-    else{
-        $thumbUrl = $content_url.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$cgImage->Timestamp.'_'.$cgImage->NamePic.'-300width.'.$cgImage->ImgType;
-    }
+    $thumbUrl = wp_get_attachment_image_src($wpImageId, 'medium');
+    $thumbUrl = $thumbUrl[0];
+
 
 echo "<div id='cg_rotate_image' style='padding: 20px 20px;'>";
 
 
-echo "<form action='?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true' method='POST' class='cg_load_backend_submit'>";
+echo "<form action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true' method='POST' class='cg_load_backend_submit'>";
 echo "<input type='hidden' name='cg_image_rotate_save_values' value='true' >";
 echo "<input type='hidden' name='cg_image_rotate_id' value='$cgImageId' >";
 /*
@@ -57,7 +53,7 @@ echo "</div>";
 echo "</div>";*/
 
 echo "<h2 style='margin-bottom: 0;'>Image rotation gallery view:</h2>";
-echo "<p style='margin-top: 5px;margin-bottom:15px;' ><b>Note:</b> Image rotation is CSS based. The original image source will be not rotated.</p>";
+echo "<p style='margin-top: 5px;margin-bottom:15px;' ><b>NOTE:</b> Image rotation is CSS based. The original image source will be not rotated.</p>";
 echo "<div id='cgRotateThumb'><img src='".plugins_url()."/contest-gallery/v10/v10-admin/gallery/rotate_icon.svg'>";
 echo "</div>";
 echo "<input type='button' id='cgResetThumb' class='cg_backend_button_gallery_action' value='Reset to original'/>";
@@ -80,14 +76,5 @@ echo "</form>";
 
 echo "<div id='cg_rotate_do_not_save_changes'>";
 
-/*echo "<div id='cg_rotate_save_changes'>";
-
-echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true' ><input type='submit' value='Back to gallery without saving changes'  /></form>";
-
-echo "</div>";*/
-
-/*	echo "<div id='cgImgSourceContainer'>";
-	    echo "<img id='cgImgSource' src='$wpImageUrl' />";
-	echo "</div>";*/
 
 ?>

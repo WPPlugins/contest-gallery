@@ -449,6 +449,7 @@ cgJsClassAdmin.options.functions = {
             $("#FbLikeGalleryVote").removeClass("cg_disabled");
             $("#FbLikeGoToGalleryLink").removeClass("cg_disabled");
             $("#FbLikeNoShare").removeClass("cg_disabled");
+            $("#FbLikeOnlyShare").removeClass("cg_disabled");
 
         }
         else{
@@ -457,6 +458,25 @@ cgJsClassAdmin.options.functions = {
             $("#FbLikeGalleryVote").addClass("cg_disabled");
             $("#FbLikeGoToGalleryLink").addClass("cg_disabled");
             $("#FbLikeNoShare").addClass("cg_disabled");
+            $("#FbLikeOnlyShare").addClass("cg_disabled");
+
+        }
+
+    },
+    cg_FbLikeNoShare: function ($,$element) {
+
+        if($("#FbLikeOnlyShare").is( ":checked" ) && $element.prop('checked')){
+
+            $("#FbLikeOnlyShare").prop("checked",false);
+
+        }
+
+    },
+    cg_FbLikeOnlyShare: function ($,$element) {
+
+        if($("#FbLikeNoShare").is( ":checked" ) && $element.prop('checked')){
+
+            $("#FbLikeNoShare").prop("checked",false);
 
         }
 

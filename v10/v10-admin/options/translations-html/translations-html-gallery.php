@@ -140,8 +140,6 @@ echo '<input type="text" class="cg-long-input" name="translations['.$l_RatingAve
 echo "</td>";
 echo "</tr>";
 
-
-
 echo "<tr>";
 echo "<td class='cg-small-textarea-container' colspan='2'>";
 echo '<p>'.$language_YouHaveAlreadyVotedThisPicture.'</p>';
@@ -150,7 +148,21 @@ echo "</td>";
 echo "</tr>";
 
 echo "<tr>";
-echo "<td class='cg-small-textarea-container' colspan='2' id='cgTranslationOtherHashLink'>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>'.$language_YouHaveAlreadyVotedThisCategory.'</p>';
+echo '<input type="text" class="cg-long-input" name="translations['.$l_YouHaveAlreadyVotedThisCategory.']" maxlength="100" value="'.$translations[$l_YouHaveAlreadyVotedThisCategory].'">';
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container' colspan='2'>";
+echo '<p>'.$language_YouHaveNoMoreVotesInThisCategory.'</p>';
+echo '<input type="text" class="cg-long-input" name="translations['.$l_YouHaveNoMoreVotesInThisCategory.']" maxlength="100" value="'.$translations[$l_YouHaveNoMoreVotesInThisCategory].'">';
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container cg_go_to_target' colspan='2' id='cgTranslationOtherHashLink' data-cg-go-to-target='l_AllVotesUsed'>";
 echo '<p>'.$language_AllVotesUsed.'</p>';
 echo '<input type="text" class="cg-long-input" name="translations['.$l_AllVotesUsed.']" maxlength="100" value="'.$translations[$l_AllVotesUsed].'">';
 echo "</td>";

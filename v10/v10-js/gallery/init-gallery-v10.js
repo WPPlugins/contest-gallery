@@ -66,7 +66,7 @@ jQuery(document).ready(function($){ //   return false;
 
     cgJsClass.gallery.function.general.mobile.check();
 
-    if(cgJsClass.gallery.vars.isMobile==true){
+    if(cgJsClass.gallery.vars.isMobile){
         cgJsClass.gallery.vars.windowWidthLastResize=screen.width;
     }else{
         cgJsClass.gallery.vars.windowWidthLastResize=$(window).width();
@@ -101,6 +101,9 @@ jQuery(document).ready(function($){ //   return false;
     cgJsClass.gallery.vars.dom = {};
     cgJsClass.gallery.vars.dom.body = $('body');
     cgJsClass.gallery.vars.dom.html = $('html');
+
+    contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOne($);
+    contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOnePro($);
 
     cgJsClass.gallery.getJson.init($,$mainCGallery,0,length);
 

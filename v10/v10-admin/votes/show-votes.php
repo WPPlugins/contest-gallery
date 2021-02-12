@@ -21,14 +21,37 @@ $end = intval($end) ? $end : 50;
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+$tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
 $table_posts = $wpdb->prefix."posts";
-$table_wp_users = $wpdb->prefix."users";
+$table_wp_users = $wpdb->base_prefix."users";
 
 $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$imageId'");
 $WpUserId = $imageData->WpUserId;
 $user_login = $wpdb->get_var("SELECT user_login  FROM $table_wp_users WHERE ID = $WpUserId ORDER BY ID ASC");
 
+$categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
+
+$galeryID = $GalleryID;
+
+// for check-language.php
+include(__DIR__ ."/../../../check-language.php");
+
+$categoriesUidsNames = array();
+
+if(count($categories)){
+
+    $categoriesUidsNames = array();
+
+    $categoriesUidsNames[0] = $language_Other;
+
+    foreach ($categories as $category) {
+
+        $categoriesUidsNames[$category->id] = $category->Name;
+
+    }
+
+}
 
 $generalOptions = $wpdb->get_row("SELECT * FROM $tablename_options WHERE id = '$GalleryID'");
 $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
@@ -151,7 +174,7 @@ if ($heightScaledThumb > $HeightThumb) {
 // Bild wird mittig und passend zum Div angezeigt	--------  ENDE
 
 // Notwendig um sp�ter die star Icons anzuzeigen
-$iconsURL = plugins_url().'/contest-gallery/v10/v10-css';
+$iconsURL = plugins_url().'/'.cg_get_version().'/v10/v10-css';
 
 $starOn = $iconsURL.'/star_48_reduced.png';
 $starOff = $iconsURL.'/star_off_48_reduced.png';
@@ -194,18 +217,17 @@ if(!empty($imageData->CookieId)){
     $CookieId = '';
 }
 
-
 echo "<div id='cgVotes'>";
 
 echo '<div id=\'cgVotesExport\'>
-<form method="POST" action="?page=contest-gallery/index.php&cg_picture_id='.$imageId.'&cg_export_votes">
+<form method="POST" action="?page='.cg_get_version().'/index.php&cg_picture_id='.$imageId.'&cg_export_votes">
 <input type="hidden" name="cg_export_votes" value="true">
 <input type="hidden" name="cg_picture_id" value="'.$imageId.'">
 <input type="hidden" name="cg_option_id" value="'.$GalleryID.'">
 <input class="cg_backend_button_gallery_action" type="submit" value="Export votes"></form>
 </div>';
 
-echo "<form action='?page=contest-gallery/index.php&show_votes=true&show_votes=true&image_id=$imageId&option_id=$GalleryID' method=\"post\" class=\"cg_load_backend_submit\">";
+echo "<form action='?page=".cg_get_version()."/index.php&show_votes=true&show_votes=true&image_id=$imageId&option_id=$GalleryID' method=\"post\" class=\"cg_load_backend_submit\">";
 echo '<input type="hidden" name="cg_remove_votes" value="true">';
 
 
@@ -229,7 +251,7 @@ echo "<div id='cgVotesImage'>";
         echo "<strong>picture id:</strong> $imageData->id";
         echo "<strong>status:</strong> $status";
         echo "<br>";
-        echo "<strong>IP:</strong><br><span style='font-size:12px;'>$userIP</span>";
+        echo "<strong>IP:</strong><span style='font-size:12px;'>$userIP</span>";
         if($proOptions->RegUserUploadOnly==2){
             echo "<br>";
             echo "<strong>Cookie ID:</strong><br><span style='font-size:12px;'>$CookieId</span>";
@@ -239,7 +261,7 @@ echo "<div id='cgVotesImage'>";
 
             echo "<br>";
             echo "<div class='cg_backend_info_user_link_container'>";
-            echo "<span style='display:table;'><strong>Added by:</strong></span><a style=\"display:flex;margin-top:5px;\"class=\"cg_image_action_href cg_load_backend_link\" href='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$WpUserId."'><span class=\"cg_image_action_span\" >".$user_login."</span></a>";
+            echo "<span style='display:table;'><strong>Added by:</strong></span><a style=\"display:flex;margin-top:5px;\"class=\"cg_image_action_href cg_load_backend_link\" href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$WpUserId."'><span class=\"cg_image_action_span\" >".$user_login."</span></a>";
             echo '</div>';
 
         }
@@ -313,7 +335,7 @@ echo "<div id='cgVotesImage'>";
 
 
         echo "<div id='cgVotesNote'>";
-        echo "<p>Note: Vote date will be tracked only since plugin version 10.3.0</p>";
+        echo "<p>NOTE: Vote date will be tracked only since plugin version 10.3.0</p>";
         echo "</div>";
     echo "</div>";
 
@@ -340,7 +362,7 @@ if($votingDataLength>50){
             }
 
             echo "<div class='cg-votes-step $checked'>";
-            echo "[ <a class='cg-votes-step-link' href='?page=contest-gallery/index.php&image_id=$imageId&show_votes=true&option_id=$GalleryID&start=$stepStart&end=$stepEnd'>$stepStartToStart-$stepEnd</a> ]";
+            echo "[ <a class='cg-votes-step-link' href='?page=".cg_get_version()."/index.php&image_id=$imageId&show_votes=true&option_id=$GalleryID&start=$stepStart&end=$stepEnd'>$stepStartToStart-$stepEnd</a> ]";
             echo "</div>";
 
         $i++;
@@ -357,11 +379,12 @@ if($votingDataLength>50){
         echo "<div class='cg-votes-header'>vote id</div>";
         echo "<div class='cg-votes-header'>IP</div>";
         echo "<div class='cg-votes-header'>Cookie id</div>";
+        echo "<div class='cg-votes-header'>Category of image as voting was done<br>id (name)</div>";
         echo "<div class='cg-votes-header'>Rating<br>one star</div>";
         echo "<div class='cg-votes-header'>Rating<br>five star</div>";
         echo "<div class='cg-votes-header'>WordPress<br>user id</div>";
-        echo "<div class='cg-votes-header'>WordPress<br>username</div>";
-        echo "<div class='cg-votes-header'>WordPress<br>email</div>";
+        echo "<div class='cg-votes-header'>WordPress<br>user name</div>";
+        echo "<div class='cg-votes-header'>WordPress<br>user email</div>";
         echo "<div class='cg-votes-header'>Vote date <br>(server time)</div>";
         echo "<div class='cg-votes-header'>Select all <br/><input type='checkbox' id='cgVotesSelectAll'><br/><br/>Remove vote</div>";
 
@@ -371,6 +394,13 @@ if($votingDataLength>50){
                 echo "<div class='cg-votes-row'>$row->id</div>";
                 echo "<div class='cg-votes-row'>$row->IP</div>";
                 echo "<div class='cg-votes-row cg-votes-row-cookie-id-parent' data-title='$row->CookieId'><div class='cg-votes-row-cookie-id'>$row->CookieId</div></div>";
+                // Categories were available in that time when CategoriesOn not empty
+            if (!empty($row->CategoriesOn)){
+                $category = (!empty($categoriesUidsNames[$row->Category])) ? $row->Category.' ('.$categoriesUidsNames[$row->Category].')' : $row->Category.' (deleted category)';
+            }else{
+                $category = '';
+            }
+                echo "<div class='cg-votes-row'>$category</div>";
                 $row->RatingS = (empty($row->RatingS)) ? '&nbsp;' : $row->RatingS;
                 echo "<div class='cg-votes-row'>$row->RatingS</div>";
                 $row->Rating = (empty($row->Rating)) ? '&nbsp;' : $row->Rating;

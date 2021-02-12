@@ -3,14 +3,14 @@
 require_once('get-data-define-output.php');
 // Path to jquery Lightbox Script
 
-//$pathJquery = plugins_url().'/contest-gallery/js/jquery.js';
-//$pathPlugin1 = plugins_url().'/contest-gallery/js/lightbox-2.6.min.js';
-//$pathPlugin2 = plugins_url().'/contest-gallery/css/lightbox.css';
-//$pathPlugin3 = plugins_url().'/contest-gallery/css/star_off_48.png';
-//$pathPlugin4 = plugins_url().'/contest-gallery/css/star_48.png';
-//$pathCss = plugins_url().'/contest-gallery/css/style.css';
-//$pathJqueryUI = plugins_url().'/contest-gallery/js/jquery-ui.js';
-//$pathJqueryUIcss = plugins_url().'/contest-gallery/js/jquery-ui.css';
+//$pathJquery = plugins_url().'/'.cg_get_version().'/js/jquery.js';
+//$pathPlugin1 = plugins_url().'/'.cg_get_version().'/js/lightbox-2.6.min.js';
+//$pathPlugin2 = plugins_url().'/'.cg_get_version().'/css/lightbox.css';
+//$pathPlugin3 = plugins_url().'/'.cg_get_version().'/css/star_off_48.png';
+//$pathPlugin4 = plugins_url().'/'.cg_get_version().'/css/star_48.png';
+//$pathCss = plugins_url().'/'.cg_get_version().'/css/style.css';
+//$pathJqueryUI = plugins_url().'/'.cg_get_version().'/js/jquery-ui.js';
+//$pathJqueryUIcss = plugins_url().'/'.cg_get_version().'/js/jquery-ui.css';
 //$cssPng = content_url().'/plugins/contest-gallery/css/lupe.png';// URL for zoom pic
 
 
@@ -42,7 +42,7 @@ HEREDOC;*/
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
 
-echo "<form name='defineUpload' id='defineUpload' enctype='multipart/form-data' action='?page=contest-gallery/index.php&option_id=$GalleryID&define_output=true' method='post'>";
+echo "<form name='defineUpload' id='defineUpload' enctype='multipart/form-data' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&define_output=true' method='post'>";
 
 //print_r($getOutput);
 
@@ -408,9 +408,3 @@ echo "<br/>";
 
 ?>
 </form>
-<!--
-<br/>
-<div style="display:block;">
-<p><form method='POST' action='?page=contest-gallery/index.php&optionID=<?php echo "$GalleryID";?>&defineUpload=true'><input type='submit' value='Definiere Uploadformular' /></form></p>
-</div>
-</form>-->

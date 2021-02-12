@@ -27,6 +27,12 @@ jQuery(document).ready(function($){ //   return false;
 
     cgJsClass.gallery.uploadGeneral.functions.events($);
 
+    cgJsClass.gallery.vars.dom = {};
+    cgJsClass.gallery.vars.dom.body = $('body');
+    cgJsClass.gallery.vars.dom.html = $('html');
+
+    contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOne($);
+
     if($('#cgRegUserUploadOnly').val()==2 && $('#cgRegUserMaxUpload').val()>=1){
 
         var gid = $('#cgUploadFormGalleryId').val();

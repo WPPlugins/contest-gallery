@@ -24,8 +24,7 @@ $dirHTML = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/
 $fbImgSrc = wp_get_attachment_image_src($WpUpload, 'large');
 $fbImgSrc = $fbImgSrc[0];
 
-
-if(!file_exists($dirHTML)){
+if(!file_exists($dirHTML) OR !empty($isCorrectAndImprove)){
 
     $scrImgMeta624 = $fbImgSrc;
     $scrImgMeta1024 = $fbImgSrc;
@@ -45,11 +44,20 @@ if(!file_exists($dirHTML)){
                                                 <meta property="og:image"         content="'.$scrImgMeta624.'" />
                                                 <meta charset="utf-8">
                                                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                                                <!--FBLIKE-WIDTH-CORRECTION-START-->
+                                                <style>
+                                                    .fb_iframe_widget iframe {
+                                                        width: unset !important;
+                                                    }
+                                                </style>
+                                                <!--FBLIKE-WIDTH-CORRECTION-END-->
                                                  </head>
                                                 <body  onload="checkIfIframe()">
                                                  
                                                  <div id="fb-root"></div>
-                                                <script src="backtogalleryurl.js"></script>
+                                                 
+                                                <script>document.write("<script type=\'text/javascript\' src=\'backtogalleryurl.js?v=" + Date.now() + "\'><\/script>");</script>
+                                                
                                                 <script>
                                                 
                                                 galleryId = "'.$GalleryID.'";
@@ -82,7 +90,6 @@ if(!file_exists($dirHTML)){
                                                 
                                                 checkIfIframe(galleryId,pictureId,backToGalleryUrl,namePic);
                                         
-                                                
                                                 var userBrowserLang = navigator.language || navigator.userLanguage;
     
                                                 if(userBrowserLang.indexOf("en")==0){var userLang = "en_US";}
@@ -104,10 +111,9 @@ if(!file_exists($dirHTML)){
                                                 }(document, "script", "facebook-jssdk"));
                                                 </script>
                                                 
-                                                <div class="fb-like" data-href="'.$urlForFacebook.'" data-layout="button_count" data-action="like" data-share="'.$DataShare.'" style="float:left;display:inline;width:76px;vertical-align: middle;position:absolute;top:0px;height: 30px;width:400px;overflow:hidden;"></div>
+                                                <div class="'.$DataClass.'" data-href="'.$urlForFacebook.'" data-layout="'.$DataLayout.'" data-action="like" data-share="'.$DataShare.'" style="float:left;display:inline;vertical-align: middle;position:absolute;top:0;height: 30px;width:400px;overflow:hidden;"></div>
                                                 <div style="margin-top:40px;" id="cgimg"></div>
                                                 <div id="cgBackToGallery"></div>
-                                                  
                                                   
                                                 </body>
                                                 </html>';

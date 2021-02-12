@@ -14,6 +14,7 @@ cgJsClass.gallery.function.search.input = function(){
 
             // has to be done with timeout otherwise gallery might be broken if fast input remove with remove/back button
             setTimeout(function (){
+
                 if(cgJsClass.gallery.function.general.tools.setWaitingForValues(gid,$element,'input',true)){
                     return;
                 }

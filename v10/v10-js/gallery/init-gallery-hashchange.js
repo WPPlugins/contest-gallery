@@ -180,7 +180,7 @@ cgJsClass.gallery.hashchange = {
 
 
 
-            if(cgJsData[gid].options.general.SliderLook==1){
+            if(cgJsData[gid].vars.currentLook=='slider'){
                 cgJsData[gid].vars.openedRealId = realId;
             }
 
@@ -211,7 +211,7 @@ cgJsClass.gallery.hashchange = {
                                                         console.log('result')
                                                         console.log(result)*/
 
-                        if(cgJsData[gid].options.general.SliderLook!=1){
+                        if(cgJsData[gid].vars.currentLook!=1){
 
                             jQuery('#mainCGdiv'+gid).find('.cg_further_images[data-cg-step='+step+']').first().click();
 
@@ -259,7 +259,7 @@ cgJsClass.gallery.hashchange = {
                         // var order = $('#cg_show' + realId).attr('data-cg-order');
                         jQuery('#mainCGdiv'+gid).find('.cg-lds-dual-ring-div').addClass('cg_hide').removeClass('cg_fade_in_loader');
 
-                        if(cgJsData[gid].options.general.SliderLook!=1){
+                        if(cgJsData[gid].vars.currentLook!=1){
 
                             if(cgJsData[gid].options.general.FullSizeImageOutGallery==1){
                                 return;

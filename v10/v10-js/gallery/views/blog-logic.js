@@ -1,5 +1,5 @@
 cgJsClass.gallery.blogLogic = {
-    init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isJustSetWidth,fullWindowRealIdToShow) {
+    init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isJustSetWidth,fullWindowRealIdToShow,isFromCheckStepsCutImageData) {
 
         // gallery index
         var gid = gid;
@@ -108,6 +108,16 @@ cgJsClass.gallery.blogLogic = {
             });
         }
 
+        // set URL of first image in image data then
+        if(isFromCheckStepsCutImageData && cgJsClass.gallery.vars.fullwindow){
+            $.each(cgJsData[gid].image, function( index,value ) {
+                var firstKey = Object.keys(value)[0];
+                var realId = cgJsData[gid].image[index][firstKey]['id'];
+                cgJsClass.gallery.views.singleView.createImageUrl(gid,realId);
+                return false;
+            });
+        }
+
       //  console.log('indexClicked');
      //   console.log(indexToStart);
 
@@ -121,18 +131,29 @@ cgJsClass.gallery.blogLogic = {
         var indexTotal;
         var blogViewImagesLoadedCount = 0;
 
-        cgJsData[gid].vars.blogViewImagesLoadedFirstOrder = indexToStart;
+        var isLoopStarted = false;
 
         if(!isJustSetWidth){
             $.each(cgJsData[gid].image, function( index,value ) {
-                if(index < indexToStart){return;}
+                if(index < indexToStart && !(indexToStart <= 5)){return;}
+                if(!isLoopStarted){
+                    cgJsData[gid].vars.blogViewImagesLoadedFirstOrder = index;
+                    isLoopStarted = true;
+                }
                 //console.log('blogViewImagesLoadedCount')
                 //console.log(blogViewImagesLoadedCount)
-                cgJsClass.gallery.views.singleView.openImage($,index,false,gid,'right',true,false,true,false,false,blogViewImagesLoadedCount);
+
+                cgJsClass.gallery.views.singleView.openImage($,index,false,gid,'right',true,false,true,false,false,blogViewImagesLoadedCount,false);
               //  if(index>indexToStart+10){return;}// then no further processing required
                 blogViewImagesLoadedCount = blogViewImagesLoadedCount + 1;
                 indexTotal = index;
             });
+        }
+
+        if(cgJsData[gid].vars.blogViewImagesLoadedFirstOrder===0){
+            cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.addClass('cg_hide');
+        }else{
+            cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.removeClass('cg_hide');
         }
 
         // has to be done after gallery load!
@@ -151,25 +172,25 @@ cgJsClass.gallery.blogLogic = {
             cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
         }
 
-        if(!cgJsData[gid].vars.blogViewImagesLoadedLastOrder && indexTotal+1 == Object.keys(cgJsData[gid].image).length){// then must be loaded less then 10
+        if(! cgJsData[gid].vars.blogViewImagesLoopOneTimeLoaded && indexTotal+1 == Object.keys(cgJsData[gid].image).length){// then must be loaded less then 10
             cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
         }
 
         if(Object.keys(cgJsData[gid].image).length <= 10){
-            if(cgJsData[gid].vars.$cg_further_images_container_bottom){
-                cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
-            }
-            cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
+          //  if(cgJsData[gid].vars.$cg_further_images_container_bottom){
+         //       cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
+           // }
+        //    cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
         }
 
         if(Object.keys(cgJsData[gid].image).length == 11){// exception for 11, because then all images can be loaded, otherwise 11 is not shown, research why
-            if(cgJsData[gid].vars.$cg_further_images_container_bottom){
-                cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
-            }
-            cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
+       //     if(cgJsData[gid].vars.$cg_further_images_container_bottom){
+       //         cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
+         //   }
+     //       cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
         }
 
-        if(Object.keys(cgJsData[gid].image).length <= 11){// exception for 11, because then all images can be loaded, otherwise 11 is not shown, research why
+        if(Object.keys(cgJsData[gid].image).length <= 21 && isFromCheckStepsCutImageData){// exception for 11, because then all images can be loaded, otherwise 11 is not shown, research why
             cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,cgJsData[gid].vars.$cg_further_images_container_top,true);
         }
 
@@ -220,10 +241,13 @@ cgJsClass.gallery.blogLogic = {
     reset: function (gid){
 
         cgJsData[gid].vars.mainCGdiv.find('.cgCenterDivForBlogView').remove();
+        cgJsData[gid].vars.blogViewImagesLoadedFirstOrder = null;
         cgJsData[gid].vars.blogViewImagesLoaded = false;
         cgJsData[gid].vars.blogViewImagesLoadedGid = 0;
         cgJsData[gid].vars.blogViewImagesLoadedLastOrder = 0;
         cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
+        cgJsData[gid].vars.blogViewImagesLoopOneTimeLoaded = false;
+        cgJsData[gid].vars.blogViewImagesLoadedFirstRealId = false;
 
 
     }

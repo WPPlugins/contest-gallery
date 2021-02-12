@@ -118,6 +118,9 @@ cgJsClassAdmin.gallery.functions = {
             processData: false
         }).done(function(response) {
 
+            // to go sure remove it on every load
+            $('#cgDeleteOriginalImageSourceAlso').remove();
+
             if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
 
             $('#cgAddFieldsPressedAfterContentModification, #cgAddFieldsPressedAfterContentModificationContent').removeClass('cg_active');
@@ -209,7 +212,6 @@ cgJsClassAdmin.gallery.functions = {
         }
         //console.log($('#cgStepsNavigationTop .cg_step.cg_step_selected').first().attr('data-cg-start'));
         //console.log($('#cgStepsNavigationTop .cg_step.cg_step_selected'));
-        //debugger
 
         if($cgStart){
             $('#cgStartValue').val($cgStart.attr('data-cg-start'));
@@ -265,7 +267,7 @@ cgJsClassAdmin.gallery.functions = {
             $(window).scrollTop(scrollTop);
         }
 
-      //  console.trace();
+         //  console.trace();
         // AJAX Call - Submit Form
         cgJsClassAdmin.gallery.functions.requests.push($.ajax({
             url: 'admin-ajax.php',
@@ -275,6 +277,9 @@ cgJsClassAdmin.gallery.functions = {
             contentType: false,
             processData: false
         }).done(function(response) {
+
+            // to go sure remove it on every load
+            $('#cgDeleteOriginalImageSourceAlso').remove();
 
             if(response=='newversion'){
 
@@ -389,6 +394,12 @@ cgJsClassAdmin.gallery.functions = {
             $cgOrderSelect.removeClass('cg_searched_value');
         }
 
+        if(cgOrderSelectValue=='comments_desc'){
+            $('.cg_image_action_comments').addClass('cg_searched_value');
+        }else{
+            $('.cg_image_action_comments').removeClass('cg_searched_value');
+        }
+
     },
     missingRights: function($,response){
         if(response.indexOf('MISSINGRIGHTS')>=0){
@@ -426,13 +437,11 @@ cgJsClassAdmin.gallery.functions = {
         });
 
         $( ".cg_input_date_class" ).each(function () {
-
             var cgDateFormat =  $(this).closest('.cg_image_title_container').find('.cg_date_format').val().toLowerCase().replace('yyyy','yy');
             var value = $( this ).val();
             // have to be done in extra row here
             $( this ).datepicker("option", "dateFormat", cgDateFormat);
             $( this ).val(value);// value has to be set again after format is set!
-
         });
 
         $( "#ui-datepicker-div" ).hide();

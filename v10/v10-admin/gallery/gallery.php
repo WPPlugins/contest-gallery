@@ -1,6 +1,28 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
+
+if(!isset($_POST['contest_gal1ery_post_create_data_csv'])){
+    $_POST['contest_gal1ery_post_create_data_csv'] = false;
+}
+
+if(!isset($_POST['chooseAction1'])){
+    $_POST['chooseAction1'] = false;
+}
+
+
+if(!isset($_POST['informId'])){
+    $_POST['informId'] = false;
+}
+
+if(!isset($_POST['resetInformId'])){
+    $_POST['resetInformId'] = false;
+}
+
+if(!isset($_POST['contest_gal1ery_create_zip'])){
+    $_POST['contest_gal1ery_create_zip'] = false;
+}
+
 if(!empty($_GET['option_id'])){
     $GalleryID = sanitize_text_field($_GET['option_id']);
 }else{
@@ -93,7 +115,7 @@ if($IsModernFiveStar==0 && $AllowRating==1){
     padding-top: 17px;
     margin-top: 20px;margin-bottom: 20px;padding-bottom: 15px;">
     <div style="text-align: center;font-size: 14px; width: 100%; font-weight: bold;margin-bottom: 10px;">You are using old 5 stars gallery frontend look. You can correct it here:</div>
-    <div style="margin: 0 auto;width:230px;"><a href="?page=contest-gallery/index.php&amp;corrections_and_improvements=true&amp;option_id='.$GalleryID.'" class="cg_load_backend_link"><input type="hidden" name="option_id" value="5"><input class="cg_backend_button cg_backend_button_general" type="button" value="Corrections and Improvements" style="width:230px;"></a><br></div></div>';
+    <div style="margin: 0 auto;width:230px;"><a href="?page='.cg_get_version().'/index.php&amp;corrections_and_improvements=true&amp;option_id='.$GalleryID.'" class="cg_load_backend_link"><input type="hidden" name="option_id" value="5"><input class="cg_backend_button cg_backend_button_general" type="button" value="Corrections and Improvements" style="width:230px;"></a><br></div></div>';
 
 }
 
@@ -292,18 +314,19 @@ if($isAjaxCall){
                 }
                 $imageThumb = $imageThumb[0];
             }
-            else{
-                $imageThumb = $content_url.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType;
+            else{// in case before version 7
+                $imageThumb = '';
             }
 
 
             // Bestimmung von Breite des Bildes
             $WidthThumbPic = $HeightThumb*$widthOriginalImg/$heightOriginalImg;
+            $WidthThumbPicForCalculation = $WidthThumbPic;
             $WidthThumbPic = $WidthThumbPic.'px';
 
             // Bestimmung wie viel links und rechts abgeschnitten werden soll
-            @$paddingLeftRight = ($WidthThumbPic-$WidthThumb)/2;
-            @$paddingLeftRight = $paddingLeftRight.'px';
+            $paddingLeftRight = ($WidthThumbPicForCalculation-$WidthThumb)/2;
+            $paddingLeftRight = $paddingLeftRight.'px';
 
             $padding = "left: -$paddingLeftRight;right: -$paddingLeftRight";
 
@@ -321,8 +344,8 @@ if($isAjaxCall){
                 }
                 $imageThumb = $imageThumb[0];
             }
-            else{
-                $imageThumb = $content_url.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType;
+            else{// in case before version 7
+                $imageThumb = '';
             }
 
 
@@ -392,12 +415,13 @@ if($isAjaxCall){
             echo "<input type='hidden' class='cg_image_id' value='$id'>";
         }
         echo "<div class='cg_backend_rotate_image'>";
-        echo "<a class='cg_image_action_href cg_load_backend_link' href=\"?page=contest-gallery/index.php&option_id=$GalleryID&cg_image_rotate=true&cg_image_id=$id&cg_image_wp_id=$WpUpload\"><span class='cg_image_action_span'>Rotate Image</span></a>";
+        echo "<a class='cg_image_action_href cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&cg_image_rotate=true&cg_image_id=$id&cg_image_wp_id=$WpUpload\"><span class='cg_image_action_span'>Rotate Image</span></a>";
         echo "</div>";
         echo '<div class="cg_backend_picture_id_container" >
 id: '.$id.'
 </div>';
-        echo '<div style="width:160px;height:106px;overflow: hidden !important;position: relative;float:left;display:inline;">';
+
+        echo '<div class="cg_backend_image_full_size_target" style="width:160px;height:106px;overflow: hidden !important;position: relative;float:left;display:inline;">';
 
         echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
         //echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img src="'.$WPdestination.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
@@ -699,13 +723,9 @@ id: '.$id.'
 
             echo "</div>";
 
-
-            echo "<div class='cg-show-votes cg-show-votes-five-stars-area'><a class='cg_image_action_href cg_load_backend_link' href='?page=contest-gallery/index.php&image_id=$id&show_votes=true&option_id=$GalleryID'><span class='cg_image_action_span'>Show votes</span></a></div>";
-
+            echo "<div class='cg-show-votes cg-show-votes-five-stars-area'><a class='cg_image_action_href cg_load_backend_link' href='?page=".cg_get_version()."/index.php&image_id=$id&show_votes=true&option_id=$GalleryID'><span class='cg_image_action_span'>Show votes</span></a></div>";
 
             echo '</div>';
-
-
 
 
         }
@@ -755,7 +775,7 @@ id: '.$id.'
 
             echo '</div>';
 
-            echo "<div class='cg-show-votes'><a class='cg_image_action_href cg_load_backend_link' href='?page=contest-gallery/index.php&image_id=$id&show_votes=true&option_id=$GalleryID'><div class='cg_image_action_span' style='width: 110px;text-align: center;margin-left: 20px;'>Show votes</div></a></div>";
+            echo "<div class='cg-show-votes'><a class='cg_image_action_href cg_load_backend_link' href='?page=".cg_get_version()."/index.php&image_id=$id&show_votes=true&option_id=$GalleryID'><div class='cg_image_action_span' style='width: 110px;text-align: center;margin-left: 20px;'>Show votes</div></a></div>";
 
             echo '</div>';
 
@@ -764,13 +784,13 @@ id: '.$id.'
 
             echo '<div class="cg_backend_info_show_votes_fb_like">';
 
-            echo "<div class='cg-show-votes'><a class='cg_image_action_href cg_load_backend_link' href='?page=contest-gallery/index.php&image_id=$id&show_votes=true&option_id=$GalleryID'><div class='cg_image_action_span' style='width: 110px;text-align: center;margin-left: 20px;'>Show votes</div></a></div>";
+            echo "<div class='cg-show-votes'><a class='cg_image_action_href cg_load_backend_link' href='?page=".cg_get_version()."/index.php&image_id=$id&show_votes=true&option_id=$GalleryID'><div class='cg_image_action_span' style='width: 110px;text-align: center;margin-left: 20px;'>Show votes</div></a></div>";
 
             echo '</div>';
 
         }
 
-        if($CountC>0){ echo "<div style='display: flex;justify-content: center;position: relative;    float: left;width: 160px;margin-top: 15px;margin-bottom: 10px;'><a class=\"cg_image_action_href cg_load_backend_link\" href=\"?page=contest-gallery/index.php&option_id=$GalleryID&show_comments=true&id=$id\"><div class=\"cg_image_action_span\" style='font-size:14px;width:110px;text-align:center;'>Comments (<b>$CountC</b>)</div></a></div>"; }
+        if($CountC>0){ echo "<div style='display: flex;justify-content: center;position: relative;    float: left;width: 160px;margin-top: 15px;margin-bottom: 10px;'><a class=\"cg_image_action_href cg_load_backend_link\" href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&show_comments=true&id=$id\"><div class=\"cg_image_action_span cg_image_action_comments\" style='font-size:14px;width:110px;text-align:center;'>Comments (<b>$CountC</b>)</div></a></div>"; }
         else{ echo ""; }
 
         /*
@@ -919,7 +939,7 @@ id: '.$id.'
             if(!empty($allWpUsersByIdArray[$WpUserId])){
                 echo "<div class='cg_backend_info_user_link_container'>";
 
-                echo "<span style='margin-bottom: 4px !important;'>Added by</span><a class=\"cg_image_action_href cg_load_backend_link\" href='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$allWpUsersByIdArray[$WpUserId]['ID']."'>
+                echo "<span style='margin-bottom: 4px !important;'>Added by</span><a class=\"cg_image_action_href cg_load_backend_link\" href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$allWpUsersByIdArray[$WpUserId]['ID']."'>
 <div class=\"cg_image_action_span cg_for_id_wp_username_by_search_sort\" style='width:110px;margin-left:20px;text-align:center;overflow:hidden;text-overflow: ellipsis;'>".$allWpUsersByIdArray[$WpUserId]['user_login']."</div></a>";
 
                 if(in_array($WpUserId,$wpUsersIdsWithNotConfirmedMailArray)){
@@ -959,12 +979,14 @@ id: '.$id.'
             if(!empty($selectContentFieldArray)){
                 foreach($selectContentFieldArray as $key => $formvalue){
 
-
                     // 1. Feld Typ
                     // 2. ID des Feldes in F_INPUT
                     // 3. Feld Reihenfolge
                     // 4. Feld Content
 
+                    if(!isset($fieldtype)){
+                        $fieldtype = '';
+                    }
 
                     if(@$formvalue=='text-f'){$fieldtype="nf"; $i=1; continue;}
                     if(@$fieldtype=="nf" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
@@ -1505,7 +1527,7 @@ id: '.$id.'
 
             echo "<hr class='cg_fields_div_divider' style='margin-bottom: 15px;'>";
 
-            echo "<a class=\"cg_image_action_href cg_fields_div_add_fields\" href='?page=contest-gallery/index.php&define_upload=true&option_id=$GalleryID'><span class=\"cg_image_action_span\">Add fields</span></a>";
+            echo "<a class=\"cg_image_action_href cg_fields_div_add_fields\" href='?page=".cg_get_version()."/index.php&define_upload=true&option_id=$GalleryID'><span class=\"cg_image_action_span\">Add fields</span></a>";
 
 
             if ($r>=4) {
@@ -1701,29 +1723,29 @@ HEREDOC;
 
             if ($anf == $nr1 AND ($start+$step) > $rows AND $start==0) {
                 continue;
-                echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
+                echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
             }
 
             elseif ($anf == $nr1 AND ($start+$step) > $rows AND $anf==$end) {
 
-                echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$end</a></div>";
+                echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$end</a></div>";
             }
 
 
             elseif ($anf == $nr1 AND ($start+$step) > $rows) {
-                echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
+                echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
             }
 
             elseif ($anf == $nr1) {
-                echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
+                echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
             }
 
             elseif ($anf == $end) {
-                echo "<div data-cg-start='$i' class='cg_step'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$end</a></div>";
+                echo "<div data-cg-start='$i' class='cg_step'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$end</a></div>";
             }
 
             else {
-                echo "<div data-cg-start='$i' class='cg_step'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
+                echo "<div data-cg-start='$i' class='cg_step'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
             }
         }
         echo "</div>";

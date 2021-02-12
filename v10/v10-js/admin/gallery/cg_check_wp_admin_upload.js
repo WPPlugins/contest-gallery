@@ -16,7 +16,17 @@ jQuery(document).ready(function($){
 		  file_frame.uploader.uploader.param( 'post_id', cg_media_uploader_set_to_post_id );
 		  // Open frame
 		  file_frame.open();
-		  return;
+            try {// do it here for sure, file_frame.open has to be done before
+          //      wp.media.frame.content.get('gallery').collection.props.set({ignore: (+ new Date())});// <<< old code, reload, because images might be deleted (or added) from storage
+                //https://wordpress.stackexchange.com/questions/325886/update-media-library-attachments
+                // this forces a refresh of the content
+                wp.media.frame.content.get().collection._requery(true);
+                // optional: reset selection
+                wp.media.frame.content.get().options.selection.reset();
+            } catch(e) {
+                console.log(e);
+            }
+            return;
 		} else {
 		  // Set the wp.media post id so the uploader grabs the ID we want when initialised
 		  wp.media.model.settings.post.id = cg_media_uploader_set_to_post_id;
@@ -39,13 +49,22 @@ jQuery(document).ready(function($){
 		cgMediaUploadGallery(attachment);
 		
 			//$("#cg_wp_upload_ids").append("<input class='cg_wp_upload_id' value="+attachment.id+" />");	
-	
-	
+
 		});
 
 		// Finally, open the modal
 		file_frame.open();
-	  });
+          try {// do it here for sure, file_frame.open has to be done before
+    //          wp.media.frame.content.get('gallery').collection.props.set({ignore: (+ new Date())});// <<< old code, reload, because images might be deleted (or added) from storage
+              //https://wordpress.stackexchange.com/questions/325886/update-media-library-attachments
+              // this forces a refresh of the content
+              wp.media.frame.content.get().collection._requery(true);
+              // optional: reset selection
+              wp.media.frame.content.get().options.selection.reset();
+          } catch(e) {
+              console.log(e);
+          }
+      });
 	  
 	  // Restore the main ID when the add media button is pressed
 	//  jQuery('a.add_media').on('click', function() {

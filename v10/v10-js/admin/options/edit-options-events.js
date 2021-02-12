@@ -346,6 +346,24 @@ jQuery(document).ready(function($){
 
 // Check if facebook like button is activated or not --- END
 
+
+// Check FbLikeNoShare
+
+    $(document).on('click',"#FbLikeNoShare",function () {
+        cgJsClassAdmin.options.functions.cg_FbLikeNoShare($,$(this));
+    });
+
+// Check FbLikeNoShare --- END
+
+
+// Check FbLikeOnlyShare
+
+    $(document).on('click',"#FbLikeOnlyShare",function () {
+        cgJsClassAdmin.options.functions.cg_FbLikeOnlyShare($,$(this));
+    });
+
+// Check FbLikeOnlyShare --- END
+
 // Check if commenting is activated or not
 
     $(document).on('click',"#AllowComments",function () {
@@ -429,7 +447,7 @@ jQuery(document).ready(function($){
 
 
     $(document).on('keypress',"#ScaleSizesGalery1, #ScaleSizesGalery2, #DistancePicsV, #DistancePicsV, #PicsInRow, #PicsPerSite,#ThumbViewBorderRadius,#RowViewBorderRadius,#HeightViewBorderRadius,#HeightViewSpaceHeight,#WidthThumb,"+
-        "#PostMaxMB, #VotesPerUser, #RegUserMaxUpload, #VotesInTimeQuantity, #BulkUploadQuantity,#BulkUploadMinQuantity, #DistancePics, #MaxResJPGwidth, #MaxResJPGheight, #MaxResPNGwidth, #MaxResPNGheight, #MaxResGIFwidth, #MaxResGIFheight, #cg_row_look_border_width,#cg_height_look_border_width,#HeightViewBorderWidth",function (e) {
+        "#PostMaxMB, #VotesPerUser, #VotesPerCategory, #RegUserMaxUpload, #VotesInTimeQuantity, #BulkUploadQuantity,#BulkUploadMinQuantity, #DistancePics, #MaxResJPGwidth, #MaxResJPGheight, #MaxResPNGwidth, #MaxResPNGheight, #MaxResGIFwidth, #MaxResGIFheight, #cg_row_look_border_width,#cg_height_look_border_width,#HeightViewBorderWidth",function (e) {
         //if the letter is not digit then display error and don't type anything
         if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
             //display error message
@@ -1094,7 +1112,7 @@ jQuery(document).ready(function($){
 
     // go to and blink --- END
 
-    // go to and blink
+    // go to cgInGalleryUploadFormButton and blink
 
     $(document).on('click','a[href="#cgInGalleryUploadFormButton"]',function (e) {
         e.preventDefault();
@@ -1107,7 +1125,22 @@ jQuery(document).ready(function($){
         },2000);
     });
 
-    // go to and blink --- END
+    // go to cgInGalleryUploadFormButton and blink --- END
+
+    // general go to and blink
+
+    $(document).on('click','.cg_go_to_link',function (e) {
+        e.preventDefault();
+        var $cgGoToTarget = $('.cg_go_to_target'+'[data-cg-go-to-target="'+$(this).attr('data-cg-go-to-link')+'"]');
+        var offsetTop = $cgGoToTarget.offset().top;
+        $(window).scrollTop(offsetTop-300);
+        $cgGoToTarget.addClass('cg_blink');
+        setTimeout(function (){
+            $cgGoToTarget.removeClass('cg_blink');
+        },2000);
+    });
+
+    // general go to and blink --- END
 
     // allow sort options
     $(document).on('click','.cg-allow-sort-option',function (e) {
@@ -1423,5 +1456,15 @@ jQuery(document).ready(function($){
         $field.addClass('cg_hide');
     });
     // change cg_icon_upload_input_button and cg_icon_upload_input_yours_remove --- END
+
+    // change VotesPerCategory and uncheck VotePerCategory when changing and vica versa
+    $(document).on('input', '#VotePerCategory ', function (e) {
+       $('#VotesPerCategory').val('');
+    });
+    $(document).on('input', '#VotesPerCategory ', function (e) {
+       $('#VotePerCategory').prop('checked',false);
+    });
+    // change VotesPerCategory and uncheck VotePerCategory when changing and vica versa --- END
+
 
 });

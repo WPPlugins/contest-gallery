@@ -1,5 +1,6 @@
 cgJsClass.gallery.heightLogic = {
     init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isFromResize,isFromFullWindowSliderOrBlogView) {
+
       //  debugger
         // gallery index
         var gid = gid;
@@ -1194,7 +1195,7 @@ cgJsClass.gallery.heightLogic = {
                         imageTarget = 'target="_blank"';
                         imageHref = imgSrcOriginal;
 
-                        var contentWrapped =  $("<a href='"+imageHref+"' "+imageTarget+"></a>");
+                        var contentWrapped =  $("<a href='"+imageHref+"' class='cg_show_href_target_blank' "+imageTarget+"></a>");
                         contentWrapped.append(imageObject);
                         contentWrapped.append(ratingCommentDiv);
                         cgShowObject.append(contentWrapped);
@@ -1255,7 +1256,7 @@ cgJsClass.gallery.heightLogic = {
                         if(!cgJsData[gid].image[index][firstKey]['imageObject'].find('>a').length){
                             imageTarget = 'target="_blank"';
                             imageHref = imgSrcOriginal;
-                            cgJsData[gid].image[index][firstKey]['imageObject'].find('figure').wrap( "<a href='"+imageHref+"' "+imageTarget+"></a>" );
+                            cgJsData[gid].image[index][firstKey]['imageObject'].find('figure').wrap( "<a href='"+imageHref+"' class='cg_show_href_target_blank' "+imageTarget+"></a>" );
                         }
 
                     }
@@ -1354,7 +1355,7 @@ cgJsClass.gallery.heightLogic = {
 
                     setTimeout(function () {
 
-                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
+                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView && !calledFromUpload){
                             $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
                         }
 

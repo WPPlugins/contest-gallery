@@ -229,3 +229,5 @@ $jsonOptions['pro']['RegMailOptional'] = $RegMailOptional;
 
 $jsonOptions['pro']['CustomImageName'] = $CustomImageName;
 $jsonOptions['pro']['CustomImageNamePath'] = $CustomImageNamePath;
+$jsonOptions['pro']['VotePerCategory'] = $VotePerCategory;
+$jsonOptions['pro']['VotesPerCategory'] = $VotesPerCategory;

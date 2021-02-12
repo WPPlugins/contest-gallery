@@ -4,6 +4,7 @@
     width: 17em;
     background-color: white;
     border: 1px solid;
+    font-size: 15px;
 }
 .cg_upload_form_container.ui-datepicker.cg_fe_controls_style_black {
     background-color: black;
@@ -142,7 +143,7 @@
 }
 
 .cg_upload_form_container.ui-datepicker .ui-datepicker-title select {
-    font-size: 1em;
+    font-size: 15px;
     margin: 1px 0;
     padding: 0.2em 0.3em;
     height: auto;
@@ -157,7 +158,7 @@
 
 .cg_upload_form_container.ui-datepicker table {
     border-collapse: collapse;
-    font-size: .9em;
+    font-size: 15px;
     margin: 0 0 .4em;
     width: 100%;
 }
@@ -303,4 +304,113 @@
     top: -4px; /*must have*/
     width: 200px; /*must have*/
     z-index: -1; /*must have*/
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container{
+    background-color: #222222;
+    font-size: 14px;
+    color: #d6d6d6;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container{
+    background-color: #f0f2f5;
+    font-size: 14px;
+    color: #000;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-widget-header{
+    background-color: #222222;
+    color: #d6d6d6;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container .ui-widget-header{
+    background-color: #f0f2f5;
+    color: #000;
+    border: unset;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container table{
+    background-color: #f0f2f5;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container table{
+    background-color: #222222;
+    font-size: 14px;
+}
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container table{
+    background-color: #f0f2f5;
+}
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-calendar{
+    background-color: #222222;
+}
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container .ui-datepicker-calendar{
+    background-color: #f0f2f5;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-calendar td{
+    background-color: #222222;
+}
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container .ui-datepicker-calendar td{
+    background-color: #f0f2f5;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-calendar tr td.ui-datepicker-unselectable{
+    background-color: #222222;
+    opacity: 1;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container .ui-datepicker-calendar tr td.ui-datepicker-unselectable{
+    background-color: #f0f2f5;
+    opacity: 1;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-calendar tr td .ui-state-default{
+    background-color: #222222;
+    opacity: 1;
+    color: #d6d6d6;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container .ui-datepicker-calendar tr td .ui-state-default{
+    background-color: #f0f2f5;
+    opacity: 1;
+    color: #000;
+    border: unset;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-calendar tr td{
+    border: thin solid #222222;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-calendar tr td .ui-state-active{
+    border: unset;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-calendar tr td .ui-state-highlight{
+    border: thin solid #d6d6d6;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container select{
+    background-color: #222222;
+    font-size: 14px;
+    color: #d6d6d6;
+}
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-next{
+    filter: invert(77%);
+}
+.ui-datepicker.cg_center_div_image_edit.cg_upload_form_container .ui-datepicker-prev{
+    filter: invert(77%);
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container select{
+    background-color: #f0f2f5;
+    font-size: 14px;
+    color: #000;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container .ui-datepicker-next{
+    filter: unset;
+}
+
+.ui-datepicker.cg_center_div_image_edit.cg_center_white.cg_upload_form_container .ui-datepicker-prev{
+    filter: unset;
 }

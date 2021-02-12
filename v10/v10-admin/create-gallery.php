@@ -67,7 +67,7 @@ if(!empty($_POST['cg_create'])){
     $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the photo contest.';
     $RegUserUploadOnlyText = 'You have to be registered and logged in to upload your images.';
     // Determine email of blog admin and variables for email table
-    $RegMailAddressor = get_option('blogname');
+    $RegMailAddressor = trim(get_option('blogname'));
     $RegMailReply = get_option('admin_email');
     $RegMailSubject = 'Please confirm your registration';
 
@@ -560,7 +560,8 @@ if(!empty($_POST['cg_create'])){
                     HideRegFormAfterLogin,HideRegFormAfterLoginShowTextInstead,HideRegFormAfterLoginTextToShow,
 					RegUserGalleryOnly,RegUserGalleryOnlyText,RegUserMaxUpload,IsModernFiveStar,
 					GalleryUploadOnlyUser,FbLikeNoShare,VoteNotOwnImage,PreselectSort,
-					UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional
+					UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,FbLikeOnlyShare,
+					DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory
 					)
 					VALUES (%s,%d,%s,%s,
 					%d,%s,
@@ -573,7 +574,8 @@ if(!empty($_POST['cg_create'])){
                     %d,%d,%s,
                     %d,%s,%d,%d,
                     %d,%d,%d,%s,
-                    %s,%d,%d
+                    %s,%d,%d,%d,
+                    %d,%d,%d
 					)
 				",
             '',$nextIDgallery,$ForwardAfterRegUrl,$ForwardAfterRegText,
@@ -587,7 +589,8 @@ if(!empty($_POST['cg_create'])){
             $HideRegFormAfterLogin,$HideRegFormAfterLoginShowTextInstead,$HideRegFormAfterLoginTextToShow,
             $RegUserGalleryOnly,$RegUserGalleryOnlyText,$RegUserMaxUpload,$IsModernFiveStar,
             $GalleryUploadOnlyUser,$FbLikeNoShare,$VoteNotOwnImage,$PreselectSort,
-            $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional
+            $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,$FbLikeOnlyShare,
+            $DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory
         ) );
 
         include('options/json-options.php');

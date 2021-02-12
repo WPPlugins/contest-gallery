@@ -2,7 +2,7 @@
 if(!defined('ABSPATH')){exit;}
 require_once('get-data-create-upload-v10.php');
 
-$iconsURL = plugins_url().'/contest-gallery/v10/v10-css';
+$iconsURL = plugins_url().'/'.cg_get_version().'/v10/v10-css';
 
 $cgRecaptchaIconUrl = $iconsURL.'/backend/re-captcha.png';
 $cgDragIcon = $iconsURL.'/backend/cg-drag-icon.png';
@@ -13,14 +13,14 @@ echo "<input type='hidden' id='cgRecaptchaKey' value='6LeIxAcTAAAAAJcZVRqyHh71UM
 
 // Path to jquery Lightbox Script
 
-// $pathJquery = plugins_url().'/contest-gallery/js/jquery.js';
-//$pathPlugin1 = plugins_url().'/contest-gallery/js/lightbox-2.6.min.js';
-//$pathPlugin2 = plugins_url().'/contest-gallery/css/lightbox.css';
-//$pathPlugin3 = plugins_url().'/contest-gallery/css/star_off_48.png';
-//$pathPlugin4 = plugins_url().'/contest-gallery/css/star_48.png';
-//$pathCss = plugins_url().'/contest-gallery/css/style.css';
-// $pathJqueryUI = plugins_url().'/contest-gallery/js/jquery-ui.js';
-// $pathJqueryUIcss = plugins_url().'/contest-gallery/js/jquery-ui.css';
+// $pathJquery = plugins_url().'/'.cg_get_version().'/js/jquery.js';
+//$pathPlugin1 = plugins_url().'/'.cg_get_version().'/js/lightbox-2.6.min.js';
+//$pathPlugin2 = plugins_url().'/'.cg_get_version().'/css/lightbox.css';
+//$pathPlugin3 = plugins_url().'/'.cg_get_version().'/css/star_off_48.png';
+//$pathPlugin4 = plugins_url().'/'.cg_get_version().'/css/star_48.png';
+//$pathCss = plugins_url().'/'.cg_get_version().'/css/style.css';
+// $pathJqueryUI = plugins_url().'/'.cg_get_version().'/js/jquery-ui.js';
+// $pathJqueryUIcss = plugins_url().'/'.cg_get_version().'/js/jquery-ui.css';
 //$cssPng = content_url().'/plugins/contest-gallery/css/lupe.png';// URL for zoom pic
 
 
@@ -53,10 +53,13 @@ HEREDOC;*/
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
-function cg_cg_set_default_editor() {
-    $r = 'html';
-    return $r;
+if(!function_exists('cg_cg_set_default_editor')){
+    function cg_cg_set_default_editor() {
+        $r = 'html';
+        return $r;
+    }
 }
+
 add_filter( 'wp_default_editor', 'cg_cg_set_default_editor' );
 
 //$tinymceStyle = '<style type="text/css">
@@ -126,7 +129,7 @@ echo '</select>';
 
 echo '<div id="cgUploadForm">';
 
-//echo "<form name='defineUpload' enctype='multipart/form-data' action='?page=contest-gallery/index.php&optionID=$GalleryID&defineUpload=true' id='form' method='post'>";
+//echo "<form name='defineUpload' enctype='multipart/form-data' action='?page='.cg_get_version().'/index.php&optionID=$GalleryID&defineUpload=true' id='form' method='post'>";
 
 $fbLikeTitleAndDesc = '';
 
@@ -157,7 +160,7 @@ $heredoc = <<<HEREDOC
 	<input id="cg_create_upload_add_field" class="cg_upload_dauswahl" type="button" name="plus" value="+" >
 	<span style="font-size: 22px;margin-left:auto;">Upload form</span>
 	<div style="flex-basis:100%;height:0;"></div>
-	<div id="cgUploadFormDescription" style="margin: 0 auto;padding-top: 15px;"><b>Note:</b> added fields will be available as content fields for all images in the gallery</div>
+	<div id="cgUploadFormDescription" style="margin: 0 auto;padding-top: 15px;"><b>NOTE:</b> added fields will be available as content fields for all images in the gallery</div>
 	</div>
 HEREDOC;
 
@@ -167,7 +170,7 @@ if(!empty($_POST['upload'])){
     echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 }
 
-echo "<form class='cg_load_backend_submit' name='defineUpload' enctype='multipart/form-data' action='?page=contest-gallery/index.php&option_id=$GalleryID&define_upload=true' id='form' method='post'>";
+echo "<form class='cg_load_backend_submit' name='defineUpload' enctype='multipart/form-data' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&define_upload=true' id='form' method='post'>";
 wp_nonce_field( 'cg_admin');
 
 echo "<input type='hidden' name='option_id' value='$GalleryID'>";
@@ -222,36 +225,36 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
         $ft ='';*/
 
         // IDs of the div boxes
-        @$nfCount = 10;
-        @$kfCount = 20;
-        @$efCount = 30;
-        @$bhCount = 40;
-        @$htCount = 50;
-        @$cbCount = 60;
-        @$seCount = 70;
-        @$caRoCount = 80;
-        @$secCount = 90;
-        @$urlCount = 100;
-        @$caRoReCount = 110;
-        @$fbtCount = 120;
-        @$fbdCount = 130;
-        @$dtCount = 140;
+        $nfCount = 10;
+        $kfCount = 20;
+        $efCount = 30;
+        $bhCount = 40;
+        $htCount = 50;
+        $cbCount = 60;
+        $seCount = 70;
+        $caRoCount = 80;
+        $secCount = 90;
+        $urlCount = 100;
+        $caRoReCount = 110;
+        $fbtCount = 120;
+        $fbdCount = 130;
+        $dtCount = 140;
 
 
         // Further IDs of the div boxes
-        @$nfHiddenCount = 100;
-        @$kfHiddenCount = 200;
-        @$efHiddenCount = 300;
-        @$bhHiddenCount = 400;
-        @$htHiddenCount = 500;
-        @$cbHiddenCount = 600;
-        @$seHiddenCount = 700;
-        @$caRoHiddenCount = 800;
-        @$urlHiddenCount = 1000;
-        @$caRoReHiddenCount = 1100;
-        @$fbtHiddenCount = 1200;
-        @$fbdHiddenCount = 1300;
-        @$dtHiddenCount = 1400;
+        $nfHiddenCount = 100;
+        $kfHiddenCount = 200;
+        $efHiddenCount = 300;
+        $bhHiddenCount = 400;
+        $htHiddenCount = 500;
+        $cbHiddenCount = 600;
+        $seHiddenCount = 700;
+        $caRoHiddenCount = 800;
+        $urlHiddenCount = 1000;
+        $caRoReHiddenCount = 1100;
+        $fbtHiddenCount = 1200;
+        $fbdHiddenCount = 1300;
+        $dtHiddenCount = 1400;
 
         // FELDBENENNUNGEN
 
@@ -306,14 +309,14 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mitschicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
                         // 1 = Feldtitel
                         if($key=='titel'){
                             echo "<strong>Image upload </strong><br/>";
-                            echo "<input type='text' name='upload[$id][title]' value='$value' size='30'><br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<input type='text' name='upload[$id][title]' value='$valueFieldContent' size='30'><br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
 
                             echo "<input type='file' id='bh' disabled /><br/>";
                             echo "<br>Required <input type='checkbox' checked disabled /><br/>"; // Bildupload ist so oder so immer notwendig
@@ -373,17 +376,17 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mitschicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
                         // 2. Feldtitel
                         if($key=='titel'){
-                            $value = html_entity_decode(stripslashes($value));
+                            $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
                             echo "<strong>Check agreement</strong><br/>";
                             echo "<div class='cg_name_field_and_delete_button_container'>";
 
-                            echo "<input type='text' name='upload[$id][title]' value='$value' maxlength='100' size='30'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<input type='text' name='upload[$id][title]' value='$valueFieldContent' maxlength='100' size='30'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
 
                         }
 
@@ -409,11 +412,11 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                                 "dfw" => true,
                                 'editor_css' => $tinymceStyle
                             );*/
-                            $value = contest_gal1ery_convert_for_html_output_without_nl2br($value);
-                            echo "<textarea class='cg-wp-editor-template' id='$editor_id' name='upload[$id][content]'>$value</textarea>";
-                            //wp_editor( $value, $editor_id, $settingsHTMLarea);
+                            $valueFieldContent = contest_gal1ery_convert_for_html_output_without_nl2br($valueFieldContent);
+                            echo "<textarea class='cg-wp-editor-template' id='$editor_id' name='upload[$id][content]'>$valueFieldContent</textarea>";
+                            //wp_editor( $valueFieldContent, $editor_id, $settingsHTMLarea);
 
-                            //  echo "<input type='text' name='upload[$id][content]' class='cb'  maxlength='1000' style='width:832px;' placeholder='HTML tags allowed' value='$value'><br/>";
+                            //  echo "<input type='text' name='upload[$id][content]' class='cb'  maxlength='1000' style='width:832px;' placeholder='HTML tags allowed' value='$valueFieldContent'><br/>";
                             echo "</div>";
                             echo "</div>";
                         }
@@ -421,7 +424,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                         // 3. Felderfordernis
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
                             if(empty($fieldVersion)){// then must be old field and not saved before
                                 $checked = 'checked';
                             }
@@ -442,8 +445,6 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
 
                 }
-
-
 
                 if(@$value->Field_Type == 'date-f'){
 
@@ -481,7 +482,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 
                     // Feld l�schen M�glichkeit
-                    @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$ftCount' titel='$id'>";
+                    @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$dtCount' titel='$id'>";
 
                     if($id==@$Field1IdGalleryView){$checked='checked';}
                     else{$checked='';}
@@ -537,27 +538,27 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mitschicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
                         if($key=='titel'){
                             //ID wird dazu mitgegeben als compareID f�r sp�ter
                             echo "<strong>Date </strong><br/>";
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$value'  size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$valueFieldContent'  size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         if($key=='format'){
 
-                            $selected1 = ($value == 'YYYY-MM-DD') ? 'selected' : '';
-                            $selected2 = ($value == 'DD-MM-YYYY') ? 'selected' : '';
-                            $selected3 = ($value == 'MM-DD-YYYY') ? 'selected' : '';
-                            $selected4 = ($value == 'YYYY/MM/DD') ? 'selected' : '';
-                            $selected5 = ($value == 'DD/MM/YYYY') ? 'selected' : '';
-                            $selected6 = ($value == 'MM/DD/YYYY') ? 'selected' : '';
-                            $selected7 = ($value == 'YYYY.MM.DD') ? 'selected' : '';
-                            $selected8 = ($value == 'DD.MM.YYYY') ? 'selected' : '';
-                            $selected9 = ($value == 'MM.DD.YYYY') ? 'selected' : '';
+                            $selected1 = ($valueFieldContent == 'YYYY-MM-DD') ? 'selected' : '';
+                            $selected2 = ($valueFieldContent == 'DD-MM-YYYY') ? 'selected' : '';
+                            $selected3 = ($valueFieldContent == 'MM-DD-YYYY') ? 'selected' : '';
+                            $selected4 = ($valueFieldContent == 'YYYY/MM/DD') ? 'selected' : '';
+                            $selected5 = ($valueFieldContent == 'DD/MM/YYYY') ? 'selected' : '';
+                            $selected6 = ($valueFieldContent == 'MM/DD/YYYY') ? 'selected' : '';
+                            $selected7 = ($valueFieldContent == 'YYYY.MM.DD') ? 'selected' : '';
+                            $selected8 = ($valueFieldContent == 'DD.MM.YYYY') ? 'selected' : '';
+                            $selected9 = ($valueFieldContent == 'MM.DD.YYYY') ? 'selected' : '';
 
                             echo "Format:&nbsp; <select name='upload[$id][format]'>
                             <option value='YYYY-MM-DD' $selected1>YYYY-MM-DD</option>
@@ -575,7 +576,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";
@@ -629,12 +630,10 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 
                     // Feld l�schen M�glichkeit
-                    @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'>";
+                    $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'>";
 
                     if($id==@$Field1IdGalleryView){$checked='checked';}
                     else{$checked='';}
-
-
 
                     //echo "<br>id: $id<br>";
                     //echo "<br>Use_as_URL_id: $Use_as_URL_id<br>";
@@ -685,32 +684,32 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mitschicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
                         if($key=='titel'){
                             //ID wird dazu mitgegeben als compareID f�r sp�ter
                             echo "<strong>Input </strong><br/>";
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$value'  size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$valueFieldContent'  size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         if($key=='content'){
 
-                            echo "<input type='text' name='upload[$id][content]' value='$value' maxlength='1000' placeholder='Placeholder'  style='width:855px;'><br/>";
+                            echo "<input type='text' name='upload[$id][content]' value='$valueFieldContent' maxlength='1000' placeholder='Placeholder'  style='width:855px;'><br/>";
                         }
 
                         if($key=='min-char'){
-                            echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[$id][min-char]' value='$value' size='7' maxlength='3' ><br/>";
+                            echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[$id][min-char]' value='$valueFieldContent' size='7' maxlength='3' ><br/>";
                         }
 
                         if($key=='max-char'){
-                            echo "Max. number of characters: <input type='text' name='upload[$id][max-char]' class='Max_Char' value='$value' size='7' maxlength='3' ><br/>";
+                            echo "Max. number of characters: <input type='text' name='upload[$id][max-char]' class='Max_Char' value='$valueFieldContent' size='7' maxlength='3' ><br/>";
                         }
 
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";
@@ -820,32 +819,32 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mitschicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
                         if($key=='titel'){
                             //ID wird dazu mitgegeben als compareID f�r sp�ter
                             echo "<strong>Facebook share button title </strong><br/>";
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$value'  size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$valueFieldContent'  size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         if($key=='content'){
 
-                            echo "<input type='text' name='upload[$id][content]' value='$value' maxlength='1000' placeholder='Placeholder'  style='width:855px;'><br/>";
+                            echo "<input type='text' name='upload[$id][content]' value='$valueFieldContent' maxlength='1000' placeholder='Placeholder'  style='width:855px;'><br/>";
                         }
 
                         if($key=='min-char'){
-                            echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[$id][min-char]' value='$value' size='7' maxlength='3' ><br/>";
+                            echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[$id][min-char]' value='$valueFieldContent' size='7' maxlength='3' ><br/>";
                         }
 
                         if($key=='max-char'){
-                            echo "Max. number of characters: <input type='text' name='upload[$id][max-char]' class='Max_Char' value='$value' size='7' maxlength='3' ><br/>";
+                            echo "Max. number of characters: <input type='text' name='upload[$id][max-char]' class='Max_Char' value='$valueFieldContent' size='7' maxlength='3' ><br/>";
                         }
 
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";
@@ -960,24 +959,24 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mitschicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
                         if($key=='titel'){
                             //ID wird dazu mitgegeben als compareID f�r sp�ter
                             echo "<strong>URL</strong><br/>";
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$value'  size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$valueFieldContent'  size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         if($key=='content'){
 
-                            echo "<input type='text' name='upload[$id][content]' value='$value' id='url' maxlength='1000' placeholder='www.example.com'  style='width:855px;'><br/>";
+                            echo "<input type='text' name='upload[$id][content]' value='$valueFieldContent' id='url' maxlength='1000' placeholder='www.example.com'  style='width:855px;'><br/>";
                         }
 
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";
@@ -1030,7 +1029,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
 
                     echo "<div style='margin-bottom:5px;'>";
-                    echo "<b>Note:</b> Do not appear if user is registered and logged. Because e-mail is already provided then.<br/><br><strong>E-Mail </strong>";
+                    echo "<b>NOTE:</b> Do not appear if user is registered and logged. Because e-mail is already provided then.<br/><br><strong>E-Mail </strong>";
                     echo "</div>";
 
                     echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
@@ -1067,27 +1066,27 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mit schicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
                         // 1 = Feldtitel
                         if($key=='titel'){
                             echo "<input  type='hidden'/>";
                             //ID wird dazu mitgegeben als compareID f�r sp�ter
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$value' size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$valueFieldContent' size='30' maxlength='100'>$deleteField<br/></div>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         // 2 = Feldinhalt
                         if($key=='content'){
 
-                            echo "<input type='text' name='upload[$id][content]' value='$value' id='ef' style='width:858px;' placeholder='Placeholder'  maxlength='100'><br/>";
+                            echo "<input type='text' name='upload[$id][content]' value='$valueFieldContent' id='ef' style='width:858px;' placeholder='Placeholder'  maxlength='100'><br/>";
                         }
 
                         // 3. Felderfordernis
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";
@@ -1190,32 +1189,32 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mit schicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
 
                         if($key=='titel'){
                             echo "<strong>Textarea </strong><br/>";
                             //ID wird dazu mitgegeben als compareID f�r sp�ter
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$value' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$valueFieldContent' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         if($key=='content'){
-                            echo "<textarea name='upload[$id][content]' maxlength='10000' style='width:858px;' placeholder='Placeholder'  rows='10'>$value</textarea><br/>";
+                            echo "<textarea name='upload[$id][content]' maxlength='10000' style='width:858px;' placeholder='Placeholder'  rows='10'>$valueFieldContent</textarea><br/>";
                         }
 
                         if($key=='min-char'){
-                            echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[$id][min-char]' value='$value' size='7' maxlength='3' ><br/>";
+                            echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[$id][min-char]' value='$valueFieldContent' size='7' maxlength='3' ><br/>";
                         }
 
                         if($key=='max-char'){
-                            echo "Max. number of characters: <input type='text' class='Max_Char' name='upload[$id][max-char]' value='$value' size='7' maxlength='4' ><br/>";
+                            echo "Max. number of characters: <input type='text' class='Max_Char' name='upload[$id][max-char]' value='$valueFieldContent' size='7' maxlength='4' ><br/>";
                         }
 
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";
@@ -1317,31 +1316,31 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mit schicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
 
                         if($key=='titel'){
                             echo "<strong>Facebook share button description </strong><br/>";
                             //ID wird dazu mitgegeben als compareID f�r sp�ter
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$value' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$valueFieldContent' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         if($key=='content'){
-                            echo "<textarea name='upload[$id][content]' maxlength='10000' style='width:858px;' placeholder='Placeholder'  rows='10'>$value</textarea><br/>";
+                            echo "<textarea name='upload[$id][content]' maxlength='10000' style='width:858px;' placeholder='Placeholder'  rows='10'>$valueFieldContent</textarea><br/>";
                         }
 
                         if($key=='min-char'){
-                            echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[$id][min-char]' value='$value' size='7' maxlength='3' ><br/>";
+                            echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='upload[$id][min-char]' value='$valueFieldContent' size='7' maxlength='3' ><br/>";
                         }
 
                         if($key=='max-char'){
-                            echo "Max. number of characters: <input type='text' class='Max_Char' name='upload[$id][max-char]' value='$value' size='7' maxlength='4' ><br/>";
+                            echo "Max. number of characters: <input type='text' class='Max_Char' name='upload[$id][max-char]' value='$valueFieldContent' size='7' maxlength='4' ><br/>";
                         }
 
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";
@@ -1406,11 +1405,12 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mit schicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
+
                         if($key=='titel'){
-                            $value = html_entity_decode(stripslashes($value));
+                            $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
                             echo "<strong>HTML </strong><br/>";
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$value' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' value='$valueFieldContent' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
                             echo "<hr>";
                         }
                         if($key=='content'){
@@ -1429,10 +1429,10 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                                 "dfw" => true,
                                 'editor_css' => $tinymceStyle
                             );*/
-                            $value = contest_gal1ery_convert_for_html_output_without_nl2br($value);
-                            echo "<textarea class='cg-wp-editor-template' id='$editor_id'  name='upload[$id][content]'>$value</textarea>";
+                            $valueFieldContent = contest_gal1ery_convert_for_html_output_without_nl2br($valueFieldContent);
+                            echo "<textarea class='cg-wp-editor-template' id='$editor_id'  name='upload[$id][content]'>$valueFieldContent</textarea>";
 
-                            //wp_editor( $value, $editor_id, $settingsHTMLarea);
+                            //wp_editor( $valueFieldContent, $editor_id, $settingsHTMLarea);
                             echo "</div>";
                         }
 
@@ -1492,11 +1492,11 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
 
-                    foreach($fieldContent as $key => $value){
-                        $value = html_entity_decode(stripslashes($value));
+                    foreach($fieldContent as $key => $valueFieldContent){
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
                         if($key=='titel'){
                             echo "<strong>Simple Captcha - I am not a robot</strong><br/>";
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='checkbox' disabled> <input type='text' name='upload[$id][title]' value='$value' size='30' maxlength='1000'/>$deleteField</div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='checkbox' disabled> <input type='text' name='upload[$id][title]' value='$valueFieldContent' size='30' maxlength='1000'/>$deleteField</div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                     }
@@ -1561,8 +1561,8 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
 
-                    foreach($fieldContent as $key => $value){
-                        $value = html_entity_decode(stripslashes($value));
+                    foreach($fieldContent as $key => $valueFieldContent){
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
                         if($key=='titel'){
 
                             /*                    if (($handle = fopen(__DIR__."/recaptcha-lang-options.csv", "r")) !== FALSE) {
@@ -1703,24 +1703,24 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     // Aktuelle Feld ID mit schicken
                     echo "<input type='hidden' name='actualID[]' value='$id' >";
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
                         if($key=='titel'){
                             echo "<strong>Select </strong><br/>";
-                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' placeholder='Title of your select box' value='$value' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[$id][title]' placeholder='Title of your select box' value='$valueFieldContent' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         if($key=='content'){
 
-                            //$value = nl2br(htmlspecialchars($value, ENT_QUOTES, 'UTF-8'));
-                            echo "<textarea name='upload[$id][content]' maxlength='10000' style='width:856px;' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6'  rows='10'>$value</textarea><br/>";
+                            //$valueFieldContent = nl2br(htmlspecialchars($valueFieldContent, ENT_QUOTES, 'UTF-8'));
+                            echo "<textarea name='upload[$id][content]' maxlength='10000' style='width:856px;' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6'  rows='10'>$valueFieldContent</textarea><br/>";
 
                         }
 
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";
@@ -1810,7 +1810,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     echo "<br>";
                     echo "<hr>";
 
-                    echo '<div style="padding-top: 7px;text-align: center;padding-bottom: 6px;"><b>Note:</b> you can control which categories should be displayed in backend images area of this gallery</div>';
+                    echo '<div style="padding-top: 7px;text-align: center;padding-bottom: 6px;"><b>NOTE:</b> you can control which categories should be displayed in backend images area of this gallery</div>';
 
                     // Formularfelder unserializen
                     $fieldContent = unserialize($value->Field_Content);
@@ -1820,13 +1820,13 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
                     $checkCategory = false;
 
-                    foreach($fieldContent as $key => $value){
+                    foreach($fieldContent as $key => $valueFieldContent){
 
-                        $value = html_entity_decode(stripslashes($value));
+                        $valueFieldContent = html_entity_decode(stripslashes($valueFieldContent));
                         if($key=='titel'){
                             echo "<strong>Select Categories</strong><br/>";
                             echo "<div class='cg_name_field_and_delete_button_container'><input class='cg_add_category cg_backend_button_gallery_action' type='button' value='Add Category'>";
-                            echo "<input type='text' name='upload[$id][title]' value='$value' placeholder='Title of your select category box' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<input type='text' name='upload[$id][title]' value='$valueFieldContent' placeholder='Title of your select category box' size='30' maxlength='1000'/>$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
                         }
 
                         if($checkCategory==false){
@@ -1840,7 +1840,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                         <div class="cg_category_change_order cg_move_view_to_top"></div>
                         <div class="cg_category_change_order cg_move_view_to_bottom"></div>
                         <div class="cg_name_field_and_delete_button_container">
-                            <input class="cg_category_field" placeholder="Category'.$cOrder.'" value="'.$category->Name.'" name="cg_category[id]['.$category->id.']" type="text" />
+                            <input class="cg_category_field" placeholder="Category'.$cOrder.'" value="'.$category->Name.'" name="cg_category[]['.$category->id.']" type="text" />
                             <input class="cg_delete_category_field" type="button" value="-" data-delete="'.$category->id.'">
                         </div>
                         </div>';
@@ -1851,7 +1851,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                          echo '<div id="cgCategoryFieldDivOther">
                         <input class="cg_category_field cg_disabled" value="Other" type="text" />
                          &nbsp;All uncategorized images has category Other. Frontend translation for Other in  can be found <a 
-                          href="?page=contest-gallery/index.php&edit_options=true&option_id='.$GalleryID.'&cg_go_to=cgTranslationOtherHashLink" target="_blank">here...</a>
+                          href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$GalleryID.'&cg_go_to=cgTranslationOtherHashLink" target="_blank">here...</a>
                         </div>';
 
 
@@ -1863,7 +1863,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
                         if($key=='mandatory'){
 
-                            $checked = ($value=='on') ? "checked" : "";
+                            $checked = ($valueFieldContent=='on') ? "checked" : "";
 
                             echo "<br/>Required <input type='checkbox' class='necessary-check' name='upload[$id][required]' $checked >";
                             echo "<span class='cg-active'>Hide <input type='checkbox' name='upload[$id][hide]' $hideChecked ></span>";

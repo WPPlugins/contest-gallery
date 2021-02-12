@@ -13,6 +13,8 @@ margin-left: 100px;
 
 add_action('admin_head', 'cg_css_new_editor_change_text_inform_user');
 
+if(!function_exists('cg_css_new_editor_change_text_inform_user')){
+
 function cg_css_new_editor_change_text_inform_user() {
   echo '<style>
 .neweditor{
@@ -22,14 +24,23 @@ margin-left: 100px;
 }
 
 
- </style>';}
+ </style>';
 
-
-function cg_css_change_text_inform_user() {
-//wp_enqueue_script( 'jquery' );
-wp_register_style( 'contest-style', plugins_url('css/style.css', __FILE__) );
-wp_enqueue_style( 'contest-style' );
 }
+
+}
+
+if(!function_exists('cg_css_change_text_inform_user')){
+
+    function cg_css_change_text_inform_user() {
+    //wp_enqueue_script( 'jquery' );
+    wp_register_style( 'contest-style', plugins_url('css/style.css', __FILE__) );
+    wp_enqueue_style( 'contest-style' );
+    }
+
+}
+
+
 add_action('wp_enqueue_scripts','cg_css_change_text_inform_user');
 
 	//Check all GET Variables
@@ -120,18 +131,22 @@ add_action('wp_enqueue_scripts','cg_css_change_text_inform_user');
 		$content = preg_replace('/\\\\/', '', $content);
 		
 		//$content = htmlentities($content, ENT_QUOTES, 'UTF-8');
-		
-				// Magic Quotes on?
-			if (get_magic_quotes_gpc()) { // eingeschaltet?
-			@$_POST["from"] = stripslashes(@$_POST["from"]);
-			@$_POST["reply"] = stripslashes(@$_POST["reply"]);
-			@$_POST["cc"] = stripslashes(@$_POST["cc"]);
-			@$_POST["bcc"] = stripslashes(@$_POST["bcc"]);
-			@$_POST["header"] = stripslashes(@$_POST["header"]);
-			@$_POST["url"] = stripslashes(@$_POST["url"]);
-		//	@$_POST["content"] = stripslashes($content);
-		//	echo "<br>ja<br>";
-		    }
+            // for old PHP versions less then 5.4.0
+            // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
+       if(function_exists('get_magic_quotes_gpc')){
+                // Magic Quotes on?
+                if (get_magic_quotes_gpc()) { // eingeschaltet?
+                    @$_POST["from"] = stripslashes(@$_POST["from"]);
+                    @$_POST["reply"] = stripslashes(@$_POST["reply"]);
+                    @$_POST["cc"] = stripslashes(@$_POST["cc"]);
+                    @$_POST["bcc"] = stripslashes(@$_POST["bcc"]);
+                    @$_POST["header"] = stripslashes(@$_POST["header"]);
+                    @$_POST["url"] = stripslashes(@$_POST["url"]);
+                    //	@$_POST["content"] = stripslashes($content);
+                    //	echo "<br>ja<br>";
+                }
+       }
+
 	//	stripslashes($content);	
 	//	echo "<br>content2: $content<br>";
 	
@@ -213,7 +228,7 @@ require_once(dirname(__FILE__) . "/../nav-menu.php");
 //--------------------------------- ANFANG FORMULAR --------------------------------------------	
 	
 		// Formular Anfang
-		echo "<form action='?page=contest-gallery/index.php&option_id=$GalleryID&inform_user=$GalleryID' method='post'>";
+		echo "<form action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&inform_user=$GalleryID' method='post'>";
 		
 		// Main Div
 		echo '<div style="display:table;width:914px !important;border: thin solid black;padding:10px;background-color:#fff;font-size:16px;">';

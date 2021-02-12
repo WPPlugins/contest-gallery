@@ -38,6 +38,17 @@ $GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameoptions WHERE i
 // L�schen Ddaten in Tablename f_output
 
 
+if(!isset($_POST['deleteFieldnumber'])){
+    $_POST['deleteFieldnumber'] = false;
+}
+
+
+if(!isset($_POST['Necessary'])){
+    $_POST['Necessary'] = 0;
+}
+
+
+
 if(!empty($_POST['deleteFieldnumber'])){
 
 
@@ -129,13 +140,17 @@ foreach($get_Field_Type as $key => $value){
                 $Active = 1;
             }
 
+            if(!isset($get_Necessary[$i])){
+                $get_Necessary[$i] = false;
+            }
+
             if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
             else{@$update_Necessary=0;}
 
             $get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
             $get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
 
-            if(@$get_Field_Id[$i]){
+            if(isset($get_Field_Id[$i])){
                 $wpdb->update(
                     "$tablename_create_user_form",
                     array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
@@ -177,17 +192,27 @@ foreach($get_Field_Type as $key => $value){
                         $Active = 1;
                     }
 
+
+            if(!isset($get_Necessary[$i])){
+                $get_Necessary[$i] = false;
+            }
+
             if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
             else{@$update_Necessary=0;}
 			
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
                     $get_Field_Content[$i] = contest_gal1ery_htmlentities_and_preg_replace($get_Field_Content[$i]);
 
+
+            if(!isset($get_Field_Content[$i])){
+                $get_Field_Content[$i] = '';
+            }
+
             if(isset($get_Field_Id[$i])){
 						$wpdb->update(
 						"$tablename_create_user_form",
 						array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-						'Field_Content' => @$get_Field_Content[$i],'Min_Char' => @$get_Min_Char[$i],'Max_Char' => @$get_Max_Char[$i], 'Required' => $update_Necessary, 'Active' => $Active),
+						'Field_Content' => @$get_Field_Content[$i],'Min_Char' => 0,'Max_Char' => 0, 'Required' => $update_Necessary, 'Active' => $Active),
 						array('id' => $get_Field_Id[$i]),
 						array('%d','%s',
 						'%s','%s','%s','%d','%d'),
@@ -270,7 +295,7 @@ foreach($get_Field_Type as $key => $value){
                         $Active = 1;
                     }
 
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities((isset($get_Field_Name[$i])) ? $get_Field_Name[$i] : '', ENT_QUOTES, 'UTF-8'));
 
 					if(isset($get_Field_Id[$i])){
 
@@ -316,11 +341,16 @@ foreach($get_Field_Type as $key => $value){
 				
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
 					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
-				
+
+
+                if(!isset($get_Necessary[$i])){
+                    $get_Necessary[$i] = false;
+                }
+
 				if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
 				else{@$update_Necessary=0;}
 			
-					if(@$get_Field_Id[$i]){						
+					if(isset($get_Field_Id[$i])){
 						$wpdb->update(
 						"$tablename_create_user_form",
 						array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
@@ -362,13 +392,23 @@ foreach($get_Field_Type as $key => $value){
             $Active = 1;
         }
 
+
+        if(!isset($get_Necessary[$i])){
+            $get_Necessary[$i] = false;
+        }
+
+
+        if(!isset($get_Necessary[$i])){
+            $get_Necessary[$i] = false;
+        }
+
 				if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
 				else{@$update_Necessary=0;}
 
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
 					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
 
-					if(@$get_Field_Id[$i]){
+					if(isset($get_Field_Id[$i])){
 						$wpdb->update(
 						"$tablename_create_user_form",
 						array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
@@ -423,12 +463,17 @@ foreach($get_Field_Type as $key => $value){
 		
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
 					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
-					
+
+
+        if(!isset($get_Field_Content[$i])){
+            $get_Field_Content[$i] = '';
+        }
+
 					if($get_Field_Id[$i]){
 							$wpdb->update(
 							"$tablename_create_user_form",
 							array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-							'Field_Content' => @$get_Field_Content[$i],'Min_Char' => @$get_Min_Char[$i],'Max_Char' => @$get_Max_Char[$i]),
+							'Field_Content' => @$get_Field_Content[$i],'Min_Char' => 0,'Max_Char' => 0),
 							array('id' => $get_Field_Id[$i]),
 							array('%d','%s',
 							'%s','%s','%s'),
@@ -500,7 +545,7 @@ foreach($get_Field_Type as $key => $value){
                     $get_Field_Content[$i] = contest_gal1ery_htmlentities_and_preg_replace($get_Field_Content[$i]);
 
 
-        if(@$get_Field_Id[$i]){
+        if(!empty($get_Field_Id[$i])){
 
 						$wpdb->update(
 						"$tablename_create_user_form",

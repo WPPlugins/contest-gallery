@@ -52,7 +52,7 @@ $CheckCookieAlertMessage = 'Please allow cookies to vote';
 $FbLike = 0;
 $FbLikeGallery = 0;
 $FbLikeGalleryVote = 0;
-$AllowGalleryScript = 1;
+$AllowGalleryScript = 0;
 $InfiniteScroll = 0;
 $FullSizeImageOutGallery = 0;
 $FullSizeImageOutGalleryNewTab = 0;
@@ -66,7 +66,7 @@ $HeightLook = 1;
 $RowLook = 1;
 $SliderLook = 1;
 $BlogLook = 1;
-$BlogLookFullWindow = 0;
+$BlogLookFullWindow = 1;
 $SliderThumbNav = 1;
 
 $ImageViewFullWindow = 1;
@@ -194,6 +194,7 @@ $ContestStartTime = '';
 $IsModernFiveStar = 1;// all new created galleries are modern five star
 
 $FbLikeNoShare = 0;
+$FbLikeOnlyShare = 0;
 $VoteNotOwnImage = 0;
 
 $PreselectSort = 'date_descend';
@@ -208,3 +209,7 @@ $RegMailOptional = 0;
 
 $CustomImageName = 0;
 $CustomImageNamePath = '';
+
+$DeleteFromStorageIfDeletedInFrontend = 0;
+$VotePerCategory = 0;
+$VotesPerCategory = 0;

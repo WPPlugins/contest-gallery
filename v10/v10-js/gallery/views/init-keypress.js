@@ -5,6 +5,12 @@ cgJsClass.gallery.views.keypress = {
 
             if(jQuery('.cgCenterDiv').is(':visible')){
 
+                // should be no movement if editing field
+                if(jQuery(e.target).hasClass('cg-field-id-input-content') || jQuery(e.target).hasClass('cg-cat-id-input-content')){
+                    return;
+                }
+
+
                 if(e.which == 37 || e.which == 39 || e.which == 27) {
 
                     var gid = cgJsClass.gallery.vars.openedGallery;
@@ -13,12 +19,22 @@ cgJsClass.gallery.views.keypress = {
 
                     if(gid){
 
-                        if((cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow) || cgJsData[gid].options.general.SliderLook==1 ){
+                        var cgCenterDiv = cgJsData[gid].vars.mainCGallery.find('#cgCenterDiv'+gid);
+
+                        if(cgCenterDiv.find('.cg-field-id-input-content').length || cgCenterDiv.find('.cg-cat-id-input-content').length){
+                            return;
+                        }
+
+                        if(cgJsData[gid].vars.currentLook=='slider'){
                             sliderView = true;
                         }
 
                         // left
                         if(e.which == 37) {
+
+                            if(cgJsData[gid].vars.currentLook=='blog'){
+                                return;
+                            }
 
                             jQuery(window).off('hashchange');
 
@@ -44,6 +60,10 @@ cgJsClass.gallery.views.keypress = {
 
                         // right
                         if(e.which == 39) {
+
+                            if(cgJsData[gid].vars.currentLook=='blog'){
+                                return;
+                            }
 
                             jQuery(window).off('hashchange');
 

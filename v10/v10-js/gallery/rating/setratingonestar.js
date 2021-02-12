@@ -28,7 +28,6 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
         var cg_rate_out_gallery_disallowed = 'cg_rate_out_gallery_disallowed';
     }else{
         var cg_rate_out_gallery_disallowed = '';
-
     }
 
     if(cgJsData[gid].options.visual['RatingPositionGallery']==2){
@@ -53,18 +52,19 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
             '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count">' + countS + '</div>'
         ;
 
-        if(cgJsData[gid].vars.currentLook!='blog'){
+        // does not load image rating in gallery if this condition is active
+        //  if(cgJsData[gid].vars.currentLook!='blog'){
 
-            imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
+        imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
 
-            if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
-                imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
-                imageObject.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
-            }else{
-                imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
-            }
-
+        if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
+            imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
+            imageObject.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
+        }else{
+            imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
         }
+
+       // }
 
         if(cgJsData[gid].vars.currentLook=='blog'){
 

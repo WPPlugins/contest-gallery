@@ -1,18 +1,33 @@
 <?php
 
-function cg1l_sanitize_post ($POST) {
+if(!function_exists('cg1l_sanitize_post')){
 
-    if(is_array($POST)){
-        foreach($POST as $key => $value){
-            if(is_array($POST[$key])){
-                $POST[$key] = cg1l_sanitize_post($POST[$key] );
-            }else{
-                $POST[$key] = sanitize_text_field($value);
+    function cg1l_sanitize_post ($POST) {
+
+        if(is_array($POST)){
+            foreach($POST as $key => $value){
+                if(is_array($POST[$key])){
+                    $POST[$key] = cg1l_sanitize_post($POST[$key] );
+                }else{
+                    if(strpos($value, "\n") !== FALSE) {
+                        // possible manual method
+                        /*$value = explode( "\n", $value );
+                        foreach($value as $key => $valueToSanitize){
+                            $value[$key] = sanitize_text_field($valueToSanitize);
+                        }
+                        $value = implode( "\n", $value);
+                        $POST[$key] = $value;*/
+                        $POST[$key] = sanitize_textarea_field($value);// sanitize_textarea_field is like sanitize_text_field but preserves new lines (\n) and other whitespace, which are legitimate input in textarea elements.
+                        // source https://developer.wordpress.org/reference/functions/sanitize_textarea_field/
+                    }else{
+                        $POST[$key] = sanitize_text_field($value);
+                    }
+                }
             }
         }
+        return $POST;
+
     }
-
-    return $POST;
-
 }
+
 

@@ -1,15 +1,35 @@
 cgJsClass.gallery.views.singleViewClickEvents = {
     init: function ($) {
 
-        $(document).on('click','.cg-center-image-info-div-title .cg-center-image-comments-div-add-comment',function () {
-            $(this).hide();
-            $(this).closest('.cg-center-image-comments-div-parent').find('.cg-center-image-comments-div-enter').slideDown();
+        $(document).on('click','.cg-center-image-info-edit-icon-container',function () {
+
+            if(!$(this).hasClass('cg_edit_started')){
+                var $cgCenterDiv = $(this).closest('.cgCenterDiv ');
+                cgJsClass.gallery.views.singleViewFunctions.editOpenInfoUserGallery($,this,$cgCenterDiv);
+            }else{
+                var $cgCenterDiv = $(this).closest('.cgCenterDiv ');
+                cgJsClass.gallery.views.singleViewFunctions.editCloseInfoUserGallery($cgCenterDiv);
+            }
 
         });
-        $(document).on('click','.cg-center-image-comments-div-parent > .cg-center-image-comments-div-add-comment',function () {
-            $(this).hide();
-            $(this).closest('.cg-center-image-comments-div-parent').find('.cg-center-image-comments-div-enter').slideDown();
 
+        $(document).on('click','.cg-center-image-info-save-text',function () {
+
+            cgJsClass.gallery.user.editImageDataProcess($(this));
+
+        });
+
+        $(document).on('input paste','.cg-field-id-input-content.hasDatepicker',function (e) {
+            this.value = '';
+            return;
+        });
+
+        $(document).on('click','.cg-center-image-info-div-title .cg-center-image-comments-div-add-comment',function () {
+            cgJsClass.gallery.views.singleViewFunctions.showCommentsAreaOnAddCommentClick($(this));
+        });
+
+        $(document).on('click','.cg-center-image-comments-div-parent > .cg-center-image-comments-div-add-comment',function () {
+            cgJsClass.gallery.views.singleViewFunctions.showCommentsAreaOnAddCommentClick($(this));
         });
 
         $(document).on('click','.cg-center-image-close',function () {
@@ -54,7 +74,6 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             var order = parseInt(cgJsData[gid].vars.openedGalleryImageOrder)+1;
 
-
             // cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(order,gid,'right');
             cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
 
@@ -62,6 +81,14 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             cgJsClass.gallery.hashchange.activateHashChangeEvent();
 
+        });
+
+        $(document).on('click','.cg_show_href_target_blank',function (e) {
+
+            if(cgJsClass.gallery.vars.dom.body.hasClass('cg_gallery_rating_div_five_star_details_is_opened') || $(e.target).closest('.cg_gallery_rating_div_five_star_details').length){
+                e.preventDefault();
+                return;
+            }
         });
 
         $(document).on('click', '.cg_append, .cg_gallery_info, .cg_gallery_info_title, div[id^="cg_show"] .cg_gallery_info', function(e){
@@ -102,7 +129,9 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                 if($mainCGslider.length>=1){
                     var $cg_show = $(this).closest('.cg_show');
                     if($cg_show.length>=1){
-                        $cg_show.find('.cg_gallery_rating_div_five_star_details').addClass('cg_hide');
+                        if(cgJsData[gid].options.general.FullSizeImageOutGallery!=1 && cgJsData[gid].options.general.OnlyGalleryView!=1){
+                            $cg_show.find('.cg_gallery_rating_div_five_star_details').addClass('cg_hide');
+                        }
                     }
                 }
             }
@@ -113,16 +142,11 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             // braucht man zur Orientierung zwecks hash change
             cgJsClass.gallery.vars.showImageClicked = true;
 
-
             cgJsClass.gallery.function.general.tools.checkErrorAbort(gid);
 
             var sliderView = false;
 
-            if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
-                sliderView = true;
-            }
-
-            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+            if(cgJsData[gid].vars.currentLook=='slider'){
                 sliderView = true;
             }
 
@@ -152,10 +176,12 @@ cgJsClass.gallery.views.singleViewClickEvents = {
           //  console.trace();
 
             if(((cgJsData[gid].options.general.FullSizeSlideOutStart==1 || cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1)
-                && cgJsClass.gallery.vars.fullwindow==null
-                && cgJsData[gid].vars.galleryAlreadyFullWindow==false)
+                && !cgJsClass.gallery.vars.fullwindow
+                && !cgJsData[gid].vars.galleryAlreadyFullWindow)
                 ||(!cgJsClass.gallery.vars.fullwindow && initFullWindow==true)
-            ){// cgJsData[gid].vars.galleryAlreadyFullWindow ganz wichtig!
+            ){
+
+                // cgJsData[gid].vars.galleryAlreadyFullWindow ganz wichtig!
                 // check if is not slider view or blog view already,
                 // has only to be done for thumb, row or height view
                 if(!sliderView && cgJsData[gid].vars.currentLook!='blog'){

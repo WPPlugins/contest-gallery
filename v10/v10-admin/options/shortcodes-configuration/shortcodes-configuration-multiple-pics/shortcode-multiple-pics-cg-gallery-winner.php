@@ -171,7 +171,7 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;"><b>NEW!</b> Opened image background color<br>can be configured here</p></a>';
+echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;">Opened image background color<br>can be configured here</p></a>';
 echo "</td>";
 echo "<td>";
 echo "</td>";
@@ -184,10 +184,10 @@ echo "</td>";
 echo "<td>";
 
 if($isModernOptionsNew){
-    $jsonOptions[$GalleryID.'-w']['pro']['GalleryUpload'] = 0;
-    if($GalleryUploadOnlyUser){
-        $jsonOptions[$GalleryID.'-w']['pro']['GalleryUpload'] = 1;
-    }
+    $jsonOptions[$GalleryID.'-w']['pro']['GalleryUpload'] = 0;// do it just to be gettable
+   // if($GalleryUploadOnlyUser){
+     //   $jsonOptions[$GalleryID.'-w']['pro']['GalleryUpload'] = 1;
+   // }
 }
 
 echo '<p><b>is not available for cg_gallery_winner shortcode</b></p>';

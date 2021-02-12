@@ -2,7 +2,7 @@
 // 1. ID
 // 2. Feldreihenfolge
 // 3. Feldart
-// 4. Content
+// 4. Content/
 /*echo "<pre>";
 
 print_r($content);
@@ -160,15 +160,15 @@ if (!empty($content)) {
 
                 }
 
-
             }
 
             // 5. Content
             if (($field_type=='comment-f') && array_key_exists('long-text',$value)) {
-
+              //  var_dump($value);
                 $field_content = stripslashes($value['long-text']);
                 $field_content = nl2br(htmlspecialchars($field_content, ENT_QUOTES, 'UTF-8'));
                 $field_content = $sanitize_textarea_field($field_content);
+              //  var_dump($field_content);
 
                 $imageInfoArray[$formFieldId]['field-content'] = $field_content;
                 $imageInfoArray[$formFieldId]['to-update'] = true;
@@ -311,9 +311,10 @@ if (!empty($content)) {
 
             }
 
-
-            if(!in_array($formFieldId,$fieldsForFrontendArray)){
-                unset($imageInfoArray[$formFieldId]);
+            if(empty($isFromFrontendGalleryImageEdit)){
+                if(!in_array($formFieldId,$fieldsForFrontendArray)){
+                    unset($imageInfoArray[$formFieldId]);
+                }
             }
 
             $i++;

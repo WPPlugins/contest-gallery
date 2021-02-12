@@ -648,12 +648,122 @@ jQuery(document).ready(function ($) {
 
     });
 
+    // cgPreviewToDelete logic
 
+    $(document).on('click', '#cgGallerySubmit #cg_gallery_backend_submit', function (e) {
+
+        var $highlightedRemoveable = $(' .cg_sortable_div.highlightedRemoveable');
+
+        if($highlightedRemoveable.length){
+            e.preventDefault();
+
+            var $cgPreviewImagesToDeleteContainer = $('#cgPreviewImagesToDeleteContainer');
+            var $cgPreviewImagesToDeleteContainerFadeBackground = $('#cgPreviewImagesToDeleteContainerFadeBackground');
+            var $cgPreviewImagesToDeleteContainerOverview = $cgPreviewImagesToDeleteContainer.find('#cgPreviewImagesToDeleteContainerOverview');
+            $cgPreviewImagesToDeleteContainerOverview.empty();
+
+            $highlightedRemoveable.find('.cg_backend_image_full_size_target').each(function (){
+
+                var $element = $(this).clone();
+
+                $element.removeAttr('style');
+
+                var $img = $element.find('img');
+                var backgroundUrl = $img.attr('src');
+                $img.remove();
+                $element.find('a').remove();
+
+                var $divContainer = $('<div class="cg_backend_image_full_size_target_container"></div>');
+                $element.css('background','url("'+backgroundUrl+'") center center no-repeat');
+
+                $divContainer.append($element);
+                $divContainer.find('.cg_backend_image_full_size_target');
+
+                $cgPreviewImagesToDeleteContainerOverview.append($divContainer);
+
+            });
+
+            $cgPreviewImagesToDeleteContainer.removeClass('cg_hide');$cgPreviewImagesToDeleteContainerFadeBackground.removeClass('cg_hide');
+            $cgPreviewImagesToDeleteContainer.addClass('cg_active');$cgPreviewImagesToDeleteContainerFadeBackground.addClass('cg_active');
+            $('#cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxMessage').addClass('cg_hide');
+
+            $('#cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckbox').prop('checked',false);
+
+            $("#cgPreviewImagesToDeleteContainer").animate({scrollTop: jQuery('#cgPreviewImagesToDeleteButtonContinueWithDeletingOriginalSource').position().top}, 0);
+
+        }
+
+    });
+
+    var getCgPreviewToDeleteBoxes = function (){
+
+       var cgPreviewToDeleteBoxes = $('#cgPreviewImagesToDeleteContainer, #cgPreviewImagesToDeleteContainerFadeBackground');
+
+        return cgPreviewToDeleteBoxes;
+
+    }
+
+    // without cgGalleryBackendContainer this one!!!! because is over!
+    $(document).on('click', '#cgPreviewImagesToDeleteContainerFadeBackground.cg_active', function (e) {
+
+        if ($(e.target).closest('#cgPreviewImagesToDeleteContainer').length || $(e.target).is('#cgPreviewImagesToDeleteContainer')) {
+
+        } else {
+
+            getCgPreviewToDeleteBoxes().addClass('cg_hide');
+            getCgPreviewToDeleteBoxes().removeClass('cg_active');
+
+        }
+
+    });
+
+    $(document).on('click', '#cgPreviewImagesToDeleteContainer .cg_message_close', function (e) {
+
+        getCgPreviewToDeleteBoxes().addClass('cg_hide');
+        getCgPreviewToDeleteBoxes().removeClass('cg_active');
+
+    });
+
+    $(document).on('click', '#cgPreviewImagesToDeleteButtonGoBackToEdit', function (e) {
+
+        getCgPreviewToDeleteBoxes().addClass('cg_hide');
+        getCgPreviewToDeleteBoxes().removeClass('cg_active');
+
+    });
+
+    $(document).on('click', '#cgPreviewImagesToDeleteButtonContinue', function (e) {
+
+        $('#cgGalleryForm').submit();
+        getCgPreviewToDeleteBoxes().addClass('cg_hide');
+        getCgPreviewToDeleteBoxes().removeClass('cg_active');
+
+    });
+
+    $(document).on('click', '#cgPreviewImagesToDeleteButtonContinueWithDeletingOriginalSource .cg_image_action_span', function (e) {
+
+        if(!$('#cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckbox').prop('checked')){
+            e.preventDefault();
+            $('#cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxMessage').removeClass('cg_hide');
+        }else{
+            var $cgGalleryForm = $('#cgGalleryForm');
+            $cgGalleryForm.prepend('<input type="hidden" name="cgDeleteOriginalImageSourceAlso" id="cgDeleteOriginalImageSourceAlso" value="true">');
+            $cgGalleryForm.submit();
+
+           setTimeout(function (){
+               // to go sure remove it straight away
+               $('#cgDeleteOriginalImageSourceAlso').remove();
+           },10);
+
+            getCgPreviewToDeleteBoxes().addClass('cg_hide');
+            getCgPreviewToDeleteBoxes().removeClass('cg_active');
+        }
+
+    });
+
+    // cgPreviewToDelete logic --- END
 
     $(document).on('change', '#cgGalleryBackendContainer .cg_long_text, #cgGalleryBackendContainer .cg_short_text, #cgGalleryBackendContainer .cg_category_select', function () {
-
         $(this).removeClass('cg_disabled_send');
-
     });
 
 

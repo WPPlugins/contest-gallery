@@ -73,10 +73,10 @@ foreach($selectSQL4 as $value4){
     $ForwardAfterLoginText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->ForwardAfterLoginText);
     $TextEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextEmailConfirmation);
     $TextAfterEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextAfterEmailConfirmation);
-    $RegMailAddressor = $value4->RegMailAddressor;
-    $RegMailReply = $value4->RegMailReply;
-    $RegMailSubject = $value4->RegMailSubject;
-    $UploadRequiresCookieMessage = $value4->UploadRequiresCookieMessage;
+    $RegMailAddressor = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailAddressor);
+    $RegMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailReply);
+    $RegMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailSubject);
+    $UploadRequiresCookieMessage = contest_gal1ery_convert_for_html_output_without_nl2br($value4->UploadRequiresCookieMessage);
     $RegUserUploadOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegUserUploadOnlyText);
 
     $RegUserGalleryOnly = ($value4->RegUserGalleryOnly==1) ? 'checked' : '';
@@ -90,6 +90,9 @@ foreach($selectSQL4 as $value4){
     $PreselectSort = (empty($value4->PreselectSort)) ? 'date_descend' : $value4->PreselectSort;
 
     $FbLikeNoShare = ($value4->FbLikeNoShare==1) ? 'checked' : '';
+    $FbLikeOnlyShare = ($value4->FbLikeOnlyShare==1) ? 'checked' : '';
+
+    $DeleteFromStorageIfDeletedInFrontend = ($value4->DeleteFromStorageIfDeletedInFrontend==1) ? 'checked' : '';
 
     $Manipulate = ($value4->Manipulate==1) ? 'checked' : '';
     $MinusVote = ($value4->MinusVote==1) ? 'checked' : '';
@@ -114,6 +117,9 @@ foreach($selectSQL4 as $value4){
     $SlideVertical = ($value4->SlideTransition=='slideDown') ? 'checked' : '';
     $Search = ($value4->Search==1) ? 'checked' : '';
     $GalleryUpload = ($value4->GalleryUpload==1) ? 'checked' : '';
+    $VotePerCategory = ($value4->VotePerCategory==1) ? 'checked' : '';
+    $VotesPerCategory = $value4->VotesPerCategory;
+    if($VotesPerCategory==0){$VotesPerCategory='';}
 
     $GalleryUploadOnlyUser = ($value4->GalleryUploadOnlyUser==1) ? 'checked' : '';
     $ShowNickname = ($value4->ShowNickname==1) ? 'checked' : '';
@@ -517,8 +523,11 @@ if(empty($jsonOptions[$galeryID.'-u'])){
     $isModernOptionsNew = true;
 }
 
-
 // JSON options KORREKTUR SCRIPT HIER --- END
+
+// get JSON PRO values here
+// already converted for html output here (in check-language) if exists
+$VotesPerUserAllVotesUsedHtmlMessage = (!empty($translations['pro']['VotesPerUserAllVotesUsedHtmlMessage'])) ? $translations['pro']['VotesPerUserAllVotesUsedHtmlMessage'] : '';
 
 //$content = html_entity_decode(stripslashes($content));
 
@@ -526,11 +535,29 @@ if(empty($jsonOptions[$galeryID.'-u'])){
 
 // Get email text options --- ENDE
 
+// get mail exception logs
+
+$mailExceptions = '';
+$fileName = md5(wp_salt( 'auth').'---cnglog---'.$GalleryID);
+$fileMailExceptions = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/logs/errors/mail-'.$fileName.'.log';
+if(file_exists($fileMailExceptions)){
+    $mailExceptions = file_get_contents($fileMailExceptions);
+}
+// get mail exception logs --- END
+
+
+// get possible domain mail ending
+$bloginfo_wpurl = get_bloginfo('wpurl');
+$cgYourDomainName = 'your domain name';
+
+if(strpos($bloginfo_wpurl,'www.')!==false){
+    $cgYourDomainName = 'your domain @'.substr($bloginfo_wpurl,strpos($bloginfo_wpurl,'www.')+4,strlen($bloginfo_wpurl));
+}
+// get possible domain mail ending --- END
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
-
-echo "<form action='?page=contest-gallery/index.php&edit_options=true&option_id=$galeryNR' method='post' class='cg_load_backend_submit cg_load_backend_submit_save_data'>";
+echo "<form action='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$galeryNR' method='post' class='cg_load_backend_submit cg_load_backend_submit_save_data'>";
 
 
 wp_nonce_field( 'cg_admin');
@@ -571,8 +598,8 @@ echo <<<HEREDOC
                 <li class='cg_view_select' data-view="#view5" data-count="5"><a data-view="#view5" data-href="cgViewHelper5">Upload options</a></li>
                 <li class='cg_view_select' data-view="#view6" data-count="6"><a data-view="#view6" data-href="cgViewHelper6">Registration options</a></li>
 HEREDOC;
-    $styleTabContents="style='border-radius:none !important;position:relative;'";
-    echo <<<HEREDOC
+$styleTabContents="style='border-radius:none !important;position:relative;'";
+echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row">
                     <div id="cg_main_options_tab_second_row_inner">
                         <li class='cg_view_select' data-view="#view7" data-count="7"><a data-view="#view7" data-href="cgViewHelper7">Login options</a></li>
@@ -585,7 +612,7 @@ HEREDOC;
                 </div>
 HEREDOC;
 
-    echo <<<HEREDOC
+echo <<<HEREDOC
             </ul>
         </div>
         <div id="cg_main_options_content" class="tabcontents" $styleTabContents>
@@ -605,7 +632,7 @@ HEREDOC;
     margin-top: 20px;
     font-size: 14px;
     line-height: 20px;
-"><b>Note:</b> "Gallery view options" can be configured for every gallery shortcode</div>
+"><b>NOTE:</b> "Gallery view options" can be configured for every gallery shortcode</div>
             
             
 HEREDOC;
@@ -658,7 +685,7 @@ echo <<<HEREDOC
     margin-top: 20px;
     font-size: 14px;
     line-height: 20px;
-"><b>Note:</b> "Image view options" can be configured for every gallery shortcode</div>               
+"><b>NOTE:</b> "Image view options" can be configured for every gallery shortcode</div>               
 
 HEREDOC;
 
@@ -686,7 +713,7 @@ echo "</tr>";
 
 
 echo "<tr><td colspan='2'>";
-echo '<p><b><u>Photo contest start options</u></b></p>';
+echo '<p><b><u>Photo contest start options for voting and uploading</u><br>cg_gallery_no_voting shortcode can be used to display gallery without voting</b></p>';
 echo "</td>";
 echo "</tr>";
 
@@ -717,7 +744,7 @@ echo "</tr>";
 
 
 echo "<tr><td colspan='2'>";
-echo '<p><b><u>Photo contest end options</u></b></p>';
+echo '<p><b><u>Photo contest end options for voting and uploading</u><br>cg_gallery_no_voting shortcode can be used to display gallery without voting</b></p>';
 echo "</td>";
 echo "</tr>";
 
@@ -909,9 +936,9 @@ echo '<p class="cg_margin-bottom-5 cg_margin-top-0">Check by IP:<br><strong>(IP 
 echo "</td>";
 echo "<td class='cg_vertical-align-top'>";
 //if(!$cgProVersion){
-  //  $CheckIp = '';
+//  $CheckIp = '';
 //}
-echo '<input type="radio" name="CheckMethod" class="'.$cgProFalse.' CheckMethod" id="CheckIp" value="ip" ' . @$CheckIp  . '> '.$cgProFalseText.'<br/>';
+echo '<input type="radio" name="CheckMethod" class="CheckMethod" id="CheckIp" value="ip" ' . @$CheckIp  . '><br/>';
 echo "</td>";
 echo "</tr>";
 
@@ -934,7 +961,7 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p>Check if is registered user:<br/>(User have to be registered<br> and logged in to be able to vote <br>User WordPress ID based voting  – uncheatable<br><strong>User WordPress ID will be always tracked if user is logged in</strong>)</p>';
+echo '<p>Check if is registered user:<br/>(User have to be registered<br> and logged in to be able to vote <br>User WordPress ID based voting  – uncheatable<br><strong>User WordPress ID will be always tracked<br>if user is logged in</strong>)</p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="radio" name="CheckMethod" class="'.$cgProFalse.' CheckMethod" id="CheckMethod" value="login" ' . @$CheckLogin  . '> '.$cgProFalseText.'<br/>';
@@ -951,13 +978,21 @@ echo '';
 echo "</td>";
 echo "</tr>";
 
+echo "<tr>";
+echo "<td>";
+echo '<p>One vote per category:<br><b>(For every category can be voted<br>only one time by a user.<br>Categories field with categories<br>has to be added in "Edit upload form".)</b></p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="checkbox" name="VotePerCategory"  id="VotePerCategory" ' . $VotePerCategory . '>';
+echo "</td>";
+echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p class="cg_margin-top-0">Votes per user:<br><b>(0 or empty = no limit)</b></p>';
+echo '<p class="cg_margin-top-0"><b>NEW!!!</b> Votes per category:<br><b>(0 or empty = no limit)</b></p>';
 echo "</td>";
 echo "<td>";
-echo '<input type="text" class="'.$cgProFalse.'" name="VotesPerUser" id="VotesPerUser" maxlength="3" value="'.$VotesPerUser.'"> '.$cgProFalseText;
+echo '<input type="text" class="'.$cgProFalse.'" name="VotesPerCategory" id="VotesPerCategory" maxlength="3" value="'.$VotesPerCategory.'"> '.$cgProFalseText;
 echo "</td>";
 echo "</tr>";
 
@@ -969,6 +1004,27 @@ echo "<td>";
 echo '<input type="checkbox" class="'.$cgProFalse.'" name="IpBlock"  id="IpBlock" ' . $selectedCheckIp . '> '.$cgProFalseText;
 echo "</td>";
 echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p class="cg_margin-top-0">Votes per user:<br><b>(0 or empty = no limit)</b></p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="text" class="'.$cgProFalse.'" name="VotesPerUser" id="VotesPerUser" maxlength="3" value="'.$VotesPerUser.'"> '.$cgProFalseText;
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td class='cg-small-textarea-container $cgProFalseContainer' colspan='2'>";
+
+echo '<p><b>NEW!</b> Show this HTML content instead of translation message when user used all votes: &nbsp;'.$cgProFalseText.'<br><b>(if empty then 
+<a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="l_AllVotesUsed">translation</a> will be shown)</b></p>';
+//wp_editor( $RegUserGalleryOnlyText, 'RegUserGalleryOnlyText',  $settingsHTMLarea);
+echo "<textarea class='cg-wp-editor-template' id='VotesPerUserAllVotesUsedHtmlMessage'  name='VotesPerUserAllVotesUsedHtmlMessage'>$VotesPerUserAllVotesUsedHtmlMessage</textarea>";
+
+echo "</td>";
+echo "</tr>";
+
 
 echo "<tr>";
 echo "<td>";
@@ -994,12 +1050,12 @@ echo 'Allow vote via 1 star rating:';
 echo "</td>";
 echo "<td class='cg-info-container-reset-votes'>";
 echo '<input type="checkbox" name="AllowRating2" id="AllowRating2" ' . $selectedCheckRating2 . '> &nbsp;&nbsp;&nbsp; 
-<a class="cg-rating-reset" href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_votes2=true" id="cg_reset_votes2" >
+<a class="cg-rating-reset" href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$galeryNR.'&reset_votes2=true" id="cg_reset_votes2" >
 <button type="button">Reset votes completely</button></a>&nbsp;&nbsp;&nbsp; <a class="cg-rating-reset"
- href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_users_votes2=true" id="cg_reset_users_votes2">
+ href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$galeryNR.'&reset_users_votes2=true" id="cg_reset_users_votes2">
 <button type="button">Reset users votes only</button></a><br/>';
 echo '<a class="cg-rating-reset cg-rating-reset-administrator-votes"
- href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_admin_votes2=true" id="cg_reset_admin_votes2">
+ href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$galeryNR.'&reset_admin_votes2=true" id="cg_reset_admin_votes2">
 <button type="button">Reset administrator votes only</button></a><br/><br/>';
 
 echo "<span class='cg-info-container' id='cg_reset_votes2_explanation' style='display: none;'>
@@ -1023,11 +1079,11 @@ echo 'Allow vote via 5 star rating:';
 echo "</td>";
 echo "<td class='cg-info-container-reset-votes'>";
 echo '<input type="checkbox" name="AllowRating" id="AllowRating" ' . $selectedCheckRating . '> &nbsp;&nbsp;&nbsp; <a class="cg-rating-reset"
- href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_votes=true" id="cg_reset_votes">
+ href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$galeryNR.'&reset_votes=true" id="cg_reset_votes">
 <button type="button">Reset votes completely</button></a>&nbsp;&nbsp;&nbsp; <a class="cg-rating-reset" 
-href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_users_votes=true" id="cg_reset_users_votes"><button type="button">Reset users votes only</button></a> <br/>';
+href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$galeryNR.'&reset_users_votes=true" id="cg_reset_users_votes"><button type="button">Reset users votes only</button></a> <br/>';
 echo '<a class="cg-rating-reset cg-rating-reset-administrator-votes"
-  href="?page=contest-gallery/index.php&edit_options=true&option_id='.$galeryNR.'&reset_admin_votes=true" id="cg_reset_admin_votes">
+  href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$galeryNR.'&reset_admin_votes=true" id="cg_reset_admin_votes">
 <button type="button">Reset administrator votes only</button></a><br/><br/>';
 
 
@@ -1153,7 +1209,7 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<p>Vote via Facebook like buttton<br><b>(New fields will be added to images<br> backend area and also new field types<br> will be added to upload form<br> if activated.<br>Upload form field types are connected<br>to images backend area fields.)</b>:</p>';
+echo '<p>Vote via Facebook like button<br><b>(New fields will be added to images<br> backend area and also new field types<br> will be added to upload form<br> if activated.<br>Upload form field types are connected<br>to images backend area fields.)</b>:</p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="checkbox" name="FbLike" id="FbLike" ' . @$selectedCheckFbLike . '><br/>';
@@ -1175,6 +1231,15 @@ echo '<p>Hide Facebook share button:</p>';
 echo "</td>";
 echo "<td>";
 echo '<input type="checkbox" class="'.$cgProFalse.'" name="FbLikeNoShare"  id="FbLikeNoShare" ' . $FbLikeNoShare . '> '.$cgProFalseText;
+echo "</td>";
+echo "</tr>";
+
+echo "<tr>";
+echo "<td>";
+echo '<p>Show Facebook share button only:</p>';
+echo "</td>";
+echo "<td>";
+echo '<input type="checkbox" class="'.$cgProFalse.'" name="FbLikeOnlyShare"  id="FbLikeOnlyShare" ' . $FbLikeOnlyShare . '> '.$cgProFalseText;
 echo "</td>";
 echo "</tr>";
 
@@ -1588,7 +1653,7 @@ echo "</td>";
 echo "</tr>";
 echo "<tr>";
 echo "<td>";
-echo '<p><b>NEW!</b> Modify image name frontend upload:</p>';
+echo '<p>Modify image name frontend upload:</p>';
 echo "</td>";
 echo "<td>";
 echo "<input id='CustomImageName' type='checkbox' class='$cgProFalse' name='CustomImageName' $CustomImageName > $cgProFalseText";
@@ -1631,7 +1696,36 @@ echo "<hr>";
 echo "<table>";
 echo "<tr>";
 echo "<td colspan='2'>";
+echo '<p><strong><u>NEW! Delete by frontend user deleted images from storage also</u></strong></p>';
+echo "</td>";
+echo "</tr>";
+echo "<tr>";
+echo "<td>";
+echo '<p><b>NEW!</b> When <b>[cg_gallery_user id="'.$GalleryID.'"]</b> shortcode<br>is used and user delete images in frontend<br>images should be deleted from storage too:<br><b>(from storage deleted images can not be restored<br>they are permanently deleted)</b></p>';
+echo "</td>";
+echo "<td>";
+echo "<input id='DeleteFromStorageIfDeletedInFrontend' type='checkbox' name='DeleteFromStorageIfDeletedInFrontend' $DeleteFromStorageIfDeletedInFrontend >";
+echo "</td>";
+echo "</tr>";
+
+echo "<table>";
+
+echo "<br>";
+echo "<hr>";
+
+echo "<table>";
+echo "<tr>";
+echo "<td colspan='2'>";
 echo '<p><strong><u>E-mail to administator after upload</u></strong></p>';
+
+if(strpos($mailExceptions,'E-mail to administrator after upload') !== false){
+    echo "<div style=\"width:330px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_warning\" type=\"button\" value=\"There were mail exceptions for this mailing type\" style=\"width:330px;\"></a>
+</div>";
+}else{
+    echo "<div style=\"width:280px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_success\" type=\"button\" value=\"No mail exceptions for this mailing type\" style=\"width:280px;\"></a>
+</div>";
+}
+
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
@@ -1652,22 +1746,23 @@ echo '&nbsp;&nbsp;<input type="checkbox" name="inform"  value="1" '.$checkedInfo
 echo "</div>";*/
 // Absender Feld
 echo "<div>";
-echo 'Addressor (From):<br/>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="from" id="cgInformAdminFrom" value="'.$selectSQLemailAdmin->Admin.'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
+echo 'Header (like your company name or something like that, not an e-mail):<br/>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="from" id="cgInformAdminFrom" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->Admin).'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // Admin Mail
 echo "<div>";
 echo "<br/>";
-echo 'Admin mail (To):<br/><b>(Should not be the same as "Reply mail")</b>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="AdminMail" id="cgInformAdminAdminMail" value="'.$selectSQLemailAdmin->AdminMail.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+
+echo 'Admin mail (To):<br/><span class="cg_mail_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain '.$cgYourDomainName.'.<br>Many servers can not send to own domain.</span>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="AdminMail" id="cgInformAdminAdminMail" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->AdminMail).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // Reply Feld
 echo "<div>";
 echo "<br/>";
-echo 'Reply mail:<br/><b>(Should not be the same as "Admin mail")</b>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="reply" id="cgInformAdminReply" value="'.$selectSQLemailAdmin->Reply.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo 'Reply mail (address From):<br/><b>(Should not be the same as "Admin mail")</b>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="reply" id="cgInformAdminReply" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->Reply).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // CC Feld
@@ -1675,7 +1770,7 @@ echo "<div>";
 echo "<br/>";
 echo 'Cc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="cc" id="cgInformAdminCc" value="'.$selectSQLemailAdmin->CC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="cc" id="cgInformAdminCc" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->CC).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 
@@ -1684,7 +1779,7 @@ echo "<div>";
 echo "<br/>";
 echo 'Bcc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="bcc"  id="cgInformAdminBcc" value="'.$selectSQLemailAdmin->BCC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="bcc"  id="cgInformAdminBcc" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->BCC).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // Header Feld
@@ -1693,7 +1788,7 @@ echo "<br/>";
 echo "<div id='answerUrl' style='position:absolute;margin-left:55px;width:200px;background-color:white;border:1px solid;padding:5px;display:none;'>Fill in this field the url of the ";
 echo "site where you inserted the short code of this gallery.</div>";
 echo 'Subject:<br/>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="header" id="cgInformAdminHeader" value="'.$selectSQLemailAdmin->Header.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="header" id="cgInformAdminHeader" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->Header).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 
@@ -1715,8 +1810,8 @@ echo "</div>";		*/
 
 // TinyMCE Editor
 echo "<div style='' class='cg-small-textarea-container $cgProFalseContainer'>";
-echo '<p>Mail content: '.$cgProFalseText.'</p>';
-echo "(Use <strong>\$info$</strong> in the editor<br/> if you like to attach user info)</p>";
+echo '<p><br>Mail content: '.$cgProFalseText.'</p>';
+echo "<br>(Use <strong>\$info$</strong> in the editor<br/> if you like to attach user info)</p>";
 
 $editor_id = 'InformAdminText';
 
@@ -1894,19 +1989,29 @@ echo "</div>";
 echo "<div>";
 echo "<br/>";
 echo '<strong><u>Confirmation e-mail options</u></strong><br/>';
+echo '<span class="cg_mail_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain '.$cgYourDomainName.'.<br>Many servers can not send to own domain.</span>';
+
+if(strpos($mailExceptions,'User registration e-mail') !== false){
+    echo "<div style=\"width:330px;margin-top:18px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_warning\" type=\"button\" value=\"There were mail exceptions for this mailing type\" style=\"width:330px;\"></a>
+</div>";
+}else{
+    echo "<div style=\"width:280px;margin-top:18px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_success\" type=\"button\" value=\"No mail exceptions for this mailing type\" style=\"width:280px;\"></a>
+</div>";
+}
+
 echo "</div>";
 
 // Absender Feld
 echo "<div>";
 echo "<br/>";
-echo 'Addressor (From):<br/>';
+echo 'Header (like your company name or something like that, not an e-mail):<br/>';
 echo '<input type="text" name="RegMailAddressor" class="cg-long-input" value="'.$RegMailAddressor.'"  maxlength="1000" ><br/>';
 echo "</div>";
 
 // Reply Feld
 echo "<div>";
 echo "<br/>";
-echo 'Reply mail:<br/>'.$replyMailNote;
+echo 'Reply mail (address From):<br/>';
 echo '<input type="text" name="RegMailReply" class="cg-long-input" value="'.$RegMailReply.'"  maxlength="1000"><br/>';
 echo "</div>";
 
@@ -1924,7 +2029,7 @@ echo "</div>";
 
 // TinyMCE Editor
 echo "<div class='cg-small-textarea-container $cgProFalseContainer'>";
-echo "<p>Mail content: $cgProFalseText</p>";
+echo "<p><br>Mail content: $cgProFalseText</p>";
 //wp_editor( $TextEmailConfirmation, 'TextEmailConfirmation',  $settingsHTMLarea);
 echo "<textarea class='cg-wp-editor-template' id='TextEmailConfirmation'  name='TextEmailConfirmation'>$TextEmailConfirmation</textarea>";
 
@@ -1994,6 +2099,15 @@ echo <<<HEREDOC
 	<div class='cg_view cgEmailConfirmationEmail cgViewHelper8'>
 HEREDOC;
 
+
+if(strpos($mailExceptions,'E-mail confirmation e-mail') !== false){
+    echo "<div style=\"width:330px;margin: 0 auto 18px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_warning\" type=\"button\" value=\"There were mail exceptions for this mailing type\" style=\"width:330px;\"></a>
+</div>";
+}else{
+    echo "<div style=\"width:280px;margin: 0 auto 18px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_success\" type=\"button\" value=\"No mail exceptions for this mailing type\" style=\"width:280px;\"></a>
+</div>";
+}
+
 echo "<div>";
 //echo '<input type="text" hidden name="id" value="' . @$id . '" method="post" >';
 echo '<h2>Create e-mail field in "Edit upload form" to send this confirmation e-mail after an upload.
@@ -2013,7 +2127,14 @@ echo '<p>Activate this confirmation e-mail:</p>';
 
 echo "</td>";
 echo "<td>";
-echo '<input type="checkbox" class="'.$cgProFalse.'" name="mConfirmSendConfirm" id="mConfirmSendConfirm" value="1" ' . @$mConfirmSendConfirm  . '> '.$cgProFalseText.'<br/>';
+echo '<input type="checkbox" class="'.$cgProFalse.'" name="mConfirmSendConfirm" id="mConfirmSendConfirm" value="1" ' . $mConfirmSendConfirm  . '> '.$cgProFalseText.'<br/>';
+echo "</td>";
+echo "</tr>";
+echo "<tr>";
+echo "<tr>";
+echo "<td colspan='2' style='position:relative;padding-bottom: 20px;'>";
+echo '<span class="cg_mail_note" style="position: absolute;top: -15px;"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain '.$cgYourDomainName.'.<br>Many servers can not send to own domain.</span>';
+
 echo "</td>";
 echo "</tr>";
 echo "<tr>";
@@ -2026,15 +2147,15 @@ echo "</div>";
 
 // Absender Feld
 echo "<div>";
-echo 'Addressor (From):<br/>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmAdmin" id="mConfirmAdmin" value="'.$selectSQLmailConfirmation->Admin.'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
+echo 'Header (like your company name or something like that, not an e-mail):<br/>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmAdmin" id="mConfirmAdmin" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->Admin).'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // Reply Feld
 echo "<div>";
 echo "<br/>";
-echo 'Reply mail:<br/>'.$replyMailNote;
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmReply" id="mConfirmReply" value="'.$selectSQLmailConfirmation->Reply.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo 'Reply mail (address From):<br/>'.$replyMailNote;
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmReply" id="mConfirmReply" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->Reply).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 
@@ -2043,7 +2164,7 @@ echo "<div>";
 echo "<br/>";
 echo 'Cc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmCC" id="mConfirmCC" value="'.$selectSQLmailConfirmation->CC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmCC" id="mConfirmCC" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->CC).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 
@@ -2052,7 +2173,7 @@ echo "<div>";
 echo "<br/>";
 echo 'Bcc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmBCC" id="mConfirmBCC" value="'.$selectSQLmailConfirmation->BCC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" name="mConfirmBCC" id="mConfirmBCC" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->BCC).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // Header Feld
@@ -2072,7 +2193,7 @@ echo "<div id='answerLink' style='position:absolute;margin-left:315px;width:440p
 echo "You have to fill the url in the field abovve where you inserted the shortcode of this gallery. Then you have to put this variable in the editor. If user has an e-mail he will and inform user option is activated";
 echo "then user will receive the url of their image which have been activated. Test it.</div>";
 echo '<div id="questionUrl" style="display:inline;">URL to confirmation page: URL of same page where the shortcode [cg_mail_confirm id="'.$GalleryID.'"] is inserted</div><br/>';
-echo '<input type="text" class="cg-long-input '.$cgProFalse.'" id="mConfirmURL" name="mConfirmURL" placeholder="'.get_site_url().'" value="'.$selectSQLmailConfirmation->URL.'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
+echo '<input type="text" class="cg-long-input '.$cgProFalse.'" id="mConfirmURL" name="mConfirmURL" placeholder="'.get_site_url().'" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->URL).'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
 //echo $inputUrlLink;
 echo 'Put this variable in the mail content editor: <strong>$url$</strong><br>(Link to confirmation page will appear in the e-mail)';
 echo '<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a>';
@@ -2083,7 +2204,7 @@ echo "</div>";
 // TinyMCE Editor
 echo "<div class='cg-small-textarea-container $cgProFalseContainer'>";
 
-echo "<p>Mail content: $cgProFalseText</p>";
+echo "<p><br>Mail content: $cgProFalseText</p>";
 //wp_editor(contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->Content), 'mConfirmContent',  $settingsHTMLarea);
 echo "<textarea class='cg-wp-editor-template' id='mConfirmContent'  name='mConfirmContent'>".contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->Content)."</textarea>";
 
@@ -2091,7 +2212,7 @@ echo "<textarea class='cg-wp-editor-template' id='mConfirmContent'  name='mConfi
 echo "</div>";
 
 echo "<div class='cg-small-textarea-container $cgProFalseContainer'>";
-echo '<p>Text after e-mail confirmation: '.$cgProFalseText.'</p>';
+echo '<p><br>Text after e-mail confirmation: '.$cgProFalseText.'</p>';
 //wp_editor(contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->ConfirmationText), 'mConfirmConfirmationText',  $settingsHTMLarea);
 echo "<textarea class='cg-wp-editor-template' id='mConfirmConfirmationText'  name='mConfirmConfirmationText'>".contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLmailConfirmation->ConfirmationText)."</textarea>";
 
@@ -2109,7 +2230,19 @@ echo <<<HEREDOC
             <h4 id="view9" class="cg_view_header">Image activation e-mail</h4>
 	<div class="cg_view  cgViewHelper9">
 HEREDOC;
+
+if(strpos($mailExceptions,'Image activation e-mail frontend') !== false){
+    echo "<div style=\"width:330px;margin: 0 auto 18px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_warning\" type=\"button\" value=\"There were mail exceptions for this mailing type\" style=\"width:330px;\"></a>
+</div>";
+}else{
+    echo "<div style=\"width:280px;margin: 0 auto 18px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_success\" type=\"button\" value=\"No mail exceptions for this mailing type\" style=\"width:280px;\"></a>
+</div>";
+}
+
 echo "<div>";
+
+// For future development
+
 //echo '<input type="text" hidden name="id" value="' . @$id . '" method="post" >';
 echo '<h2>Create e-mail field in "Edit upload form" to inform users when activating their image.</h2>';
 echo "<hr/>";
@@ -2122,22 +2255,31 @@ echo "<td>";
 echo '<p>Send this activation e-mail<br> when activating users images:</p>';
 echo "</td>";
 echo "<td>";
-echo '<input type="checkbox" name="InformUsers" class="'.$cgProFalse.'" id="InformUsers" value="1" ' . @$checkInform  . '> '.$cgProFalseText.'<br/>';
+echo '<input type="checkbox" name="InformUsers" class="'.$cgProFalse.'" id="InformUsers" value="1" ' . $checkInform  . '> '.$cgProFalseText.'<br/>';
 echo "</td>";
 echo "</tr>";
+
+echo "<tr>";
+echo "<td colspan='2' style='position:relative;padding-bottom:20px;'>";
+echo '<span class="cg_mail_note" style="position: absolute;top: -15px;"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain '.$cgYourDomainName.'.<br>Many servers can not send to own domain.</span>';
+echo '<br>';
+echo "</td>";
+echo "</tr>";
+echo "<tr>";
+
 echo "</table>";
 
 // Absender Feld
 echo "<div>";
-echo 'Addressor (From):<br/>';
-echo '<input type="text" name="from_user_mail" id="from_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.$selectSQLemail->Admin.'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
+echo 'Header (like your company name or something like that, not an e-mail):<br/>';
+echo '<input type="text" name="from_user_mail" id="from_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->Admin).'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // Reply Feld
 echo "<div>";
 echo "<br/>";
-echo 'Reply mail:<br/>'.$replyMailNote;
-echo '<input type="text" name="reply_user_mail" id="reply_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.$selectSQLemail->Reply.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo 'Reply mail (address From):<br/>'.$replyMailNote;
+echo '<input type="text" name="reply_user_mail" id="reply_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->Reply).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // CC Feld
@@ -2145,7 +2287,7 @@ echo "<div>";
 echo "<br/>";
 echo 'Cc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
-echo '<input type="text" name="cc_user_mail" id="cc_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.$selectSQLemail->CC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo '<input type="text" name="cc_user_mail" id="cc_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->CC).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 
@@ -2154,7 +2296,7 @@ echo "<div>";
 echo "<br/>";
 echo 'Bcc mail:<br/><b>(Should not be the same as "Reply mail")</b><br/>';
 echo '<small>Sending to multiple recipients example (mail1@example.com; mail2@example.com; mail3@example.com)</small><br>';
-echo '<input type="text" name="bcc_user_mail" id="bcc_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.$selectSQLemail->BCC.'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
+echo '<input type="text" name="bcc_user_mail" id="bcc_user_mail" class="cg-long-input '.$cgProFalse.'" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->BCC).'"  maxlength="1000"> '.$cgProFalseText.'<br/>';
 echo "</div>";
 
 // Header Feld
@@ -2174,7 +2316,7 @@ echo "<div id='answerLink' style='position:absolute;margin-left:315px;width:440p
 echo "You have to fill the url in the field abovve where you inserted the shortcode of this gallery. Then you have to put this variable in the editor. If user has an e-mail he will and inform user option is activated";
 echo "then user will receive the url of their image which have been activated. Test it.</div>";
 echo '<div id="questionUrl" style="display:inline;">URL: (URL of same page where shortcode [cg_gallery id="'.$GalleryID.'"] of this gallery is inserted)</div><br/>';
-echo '<input type="text" name="url_user_mail" id="url_user_mail" class="cg-long-input '.$cgProFalse.'" placeholder="'.get_site_url().'" value="'.$selectSQLemail->URL.'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
+echo '<input type="text" name="url_user_mail" id="url_user_mail" class="cg-long-input '.$cgProFalse.'" placeholder="'.get_site_url().'" value="'.contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->URL).'"  maxlength="1000" > '.$cgProFalseText.'<br/>';
 //echo $inputUrlLink;
 echo 'Put this variable in the mail content editor: <strong>$url$</strong><br>(Link to users image in confirmation mail will appear when the image is activated)';
 echo '<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a>';
@@ -2183,7 +2325,7 @@ echo "</div>";
 // TinyMCE Editor
 echo "<div class='cg-small-textarea-container $cgProFalseContainer'>";
 
-echo "<p>Mail content: $cgProFalseText</p>";
+echo "<p><br>Mail content: $cgProFalseText</p>";
 //wp_editor( $contentUserMail, 'cgEmailImageActivating',  $settingsHTMLarea);
 echo "<textarea class='cg-wp-editor-template' id='cgEmailImageActivating'  name='cgEmailImageActivating'>$contentUserMail</textarea>";
 
@@ -2320,7 +2462,7 @@ echo <<<HEREDOC
     margin-top: 0;
     font-size: 14px;
     line-height: 20px;
-"><b>Note:</b> Maximum 64px width and height and less then 10kb</div>
+"><b>NOTE:</b> Maximum 64px width and height and less then 10kb</div>
 
 HEREDOC;
 

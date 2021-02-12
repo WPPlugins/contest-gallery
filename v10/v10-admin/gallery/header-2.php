@@ -9,7 +9,7 @@ if($cgVersion<7){
 if(!empty($categories)){
 
 // form start has to be done after get data!!!
-    echo "<form id='cgCategoriesForm' action='?page=contest-gallery/index.php' method='POST'>";
+    echo "<form id='cgCategoriesForm' action='?page=".cg_get_version()."/index.php' method='POST'>";
 
     // authentification
     echo "<input type='hidden' name='cgGalleryHash' value='".md5(wp_salt( 'auth').'---cngl1---'.$GalleryID)."'>";
@@ -113,7 +113,7 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
     }
 
     echo '<div class="cg_category_checkbox_images_area" style="width: 100%;padding-top:5px;">Total activated images shown in frontend: <span id="cgCategoryTotalActiveImagesValue" style="font-weight:bold;padding-right: 10px;">'.$totalCountActiveImages.'</span>
-                <a class="cg_image_action_href cg_load_backend_link" href="?page=contest-gallery/index.php&define_upload=true&option_id='.$GalleryID.'&cg_go_to=cgSelectCategoriesField"><span class="cg_image_action_span" style="text-align:center;padding: 5px 10px;">Edit categories</span></a>
+                <a class="cg_image_action_href cg_load_backend_link" href="?page='.cg_get_version().'/index.php&define_upload=true&option_id='.$GalleryID.'&cg_go_to=cgSelectCategoriesField"><span class="cg_image_action_span" style="text-align:center;padding: 5px 10px;">Edit categories</span></a>
                 
                 </div>';
 
@@ -133,8 +133,45 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
 }
 
 
+
+echo "<div id='cgPreviewImagesToDeleteContainer' class='cg_hide'>
+<span class='cg_message_close'></span>
+
+<div  id='cgPreviewImagesToDeleteContainerOverview' >
+
+</div>
+
+<div id='cgPreviewImagesToDeleteContainerExplanation'>
+You are about to delete the images shown above from Contest Gallery database.<br>You can delete the original file source from storage also if you like.<br>Take care of doing this. When deleted from storage it can not be restored.<br>If  from storage deleted images are in another Contest Gallery galleries<br>their database entries will be deleted there also.
+<br><div id='cgPreviewImagesToDeleteContainerExplanationFrontendOptionNote'><b>note:</b> \"Delete by frontend user deleted images from storage also\" option<br>
+for [cg_gallery_user id=\"".$GalleryID."'\"] shortcode can be configured in \"Upload options\"</div>
+</div>
+
+<div class='cg_preview_images_to_delete_button_container' id='cgPreviewImagesToDeleteButtonContinue'>
+<span class='cg_image_action_span'>Continue without deleting original source from storage</span>
+</div>
+
+<div  class='cg_preview_images_to_delete_button_container' id='cgPreviewImagesToDeleteButtonGoBackToEdit'>
+<span class='cg_image_action_span'>Forgot something, let me edit again</span>
+</div>
+
+<div  class='cg_preview_images_to_delete_button_container'>
+<input type='checkbox' id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckbox' /><label for='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckbox' id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxLabel'>Please delete original source from storage also</label>
+<p id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxMessage' class='cg_hide'>Please confirm that you want to delete orignal source also (deleted images can not be restored)</p>
+</div>
+
+<div  class='cg_preview_images_to_delete_button_container' id='cgPreviewImagesToDeleteButtonContinueWithDeletingOriginalSource'>
+<span class='cg_image_action_span'>Yes, delete original source from storage also and continue</span>
+</div>
+
+</div>";
+
+
+echo "<div id='cgPreviewImagesToDeleteContainerFadeBackground' class='cg_hide'></div>";
+
+
 // form start has to be done after get data!!!
-echo "<form id='cgGalleryForm' action='?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true' method='POST'>";
+echo "<form id='cgGalleryForm' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true' method='POST'>";
 
 
 $totalCountActiveImagesForHiddenInput = 0;
@@ -183,7 +220,7 @@ echo "<input type='hidden' id='cg_rating_star_on' value='$starOn' >";
 echo "<input type='hidden' id='cg_rating_star_off' value='$starOff' >";
 
 
-$cgVersionScripts = '11.0.4.2';
+$cgVersionScripts = cg_get_version_for_scripts();
 
 echo "<input type='hidden' name='cgVersionScripts' id='cgVersionCgSortableContainer' value='$cgVersionScripts'>";
 
@@ -199,13 +236,13 @@ echo "<input type='hidden' name='cgVersionScripts' id='cgVersionCgSortableContai
 
 		echo"&nbsp;&nbsp;Show pics per Site:";
 
-		echo"&nbsp;<a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a>&nbsp;";
-		echo"&nbsp;<a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a>&nbsp;";
-		echo"&nbsp;<a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a>&nbsp;";
-		//echo"&nbsp;<a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=100&start=$i&edit_gallery=true\">100</a>&nbsp;";
-	//	echo"&nbsp;<a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=200&start=$i&edit_gallery=true\">200</a>&nbsp;";
+		echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a>&nbsp;";
+		echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a>&nbsp;";
+		echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a>&nbsp;";
+		//echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=100&start=$i&edit_gallery=true\">100</a>&nbsp;";
+	//	echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=200&start=$i&edit_gallery=true\">200</a>&nbsp;";
 	/*
-		echo "<form style='font-size: 16px;display:inline;' method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&edit_gallery=true'>";
+		echo "<form style='font-size: 16px;display:inline;' method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true'>";
 
 		echo '<input type="text" placeholder="Username/Email" style="width:182px;margin-left:153px;" name="cg-user-name" />';
 		$iconUrl = plugins_url('icon.png', __FILE__ )."";
@@ -380,6 +417,8 @@ $heredoc = <<<HEREDOC
             $orderByRatingWithManip
             $orderByAverage
             $orderByAverageWithManip
+            <option value="comments_desc" id="cg_comments_desc">Comments descend</option>
+            <option value="comments_asc" id="cg_comments_asc">Comments ascend</option>
         </optgroup>
             $selectFormInputOptGroup
             $selectFurtherFieldsOptGroup
@@ -486,11 +525,11 @@ echo "</div>";
 
 echo "<div id='cgPicsPerSite' class='cg_pics_per_site'>";
 echo"<div class='cg_show_all_pics_text'>&nbsp;&nbsp;Show pics per Site:</div>";
-echo "<div data-cg-step-value='10' class='cg_step' id='cg_step_10'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a></div>";
-echo "<div data-cg-step-value='20' class='cg_step' id='cg_step_20'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a></div>";
-echo "<div data-cg-step-value='30' class='cg_step' id='cg_step_30'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a></div>";
+echo "<div data-cg-step-value='10' class='cg_step' id='cg_step_10'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a></div>";
+echo "<div data-cg-step-value='20' class='cg_step' id='cg_step_20'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a></div>";
+echo "<div data-cg-step-value='30' class='cg_step' id='cg_step_30'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a></div>";
 if($max_input_vars>=2000){
-    echo "<div data-cg-step-value='50' class='cg_step' id='cg_step_50'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=50&start=$i&edit_gallery=true\">50</a></div>";
+    echo "<div data-cg-step-value='50' class='cg_step' id='cg_step_50'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=50&start=$i&edit_gallery=true\">50</a></div>";
 }
 ?>
 
@@ -586,27 +625,27 @@ if($isAjaxCall){
 
         if ($anf == $nr1 AND ($start+$step) > $rows AND $start==0) {
             continue;
-            echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
+            echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
         }
         elseif ($anf == $nr1 AND ($start+$step) > $rows AND $anf==$end) {
 
-            echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$end</a></div>";
+            echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$end</a></div>";
         }
         elseif ($anf == $nr1 AND ($start+$step) > $rows) {
 
-            echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
+            echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
         }
 
         elseif ($anf == $nr1) {
-            echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
+            echo "<div data-cg-start='$i' class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
         }
 
         elseif ($anf == $end) {
-            echo "<div data-cg-start='$i' class='cg_step'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$end</a></div>";
+            echo "<div data-cg-start='$i' class='cg_step'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$end</a></div>";
         }
 
         else {
-            echo "<div data-cg-start='$i' class='cg_step'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
+            echo "<div data-cg-start='$i' class='cg_step'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&edit_gallery=true\">$anf-$end</a></div>";
         }
     }
     echo "</div>";

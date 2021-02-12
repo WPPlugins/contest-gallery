@@ -21,11 +21,7 @@ cgJsClass.gallery.views.functions = {
 
         var sliderView = false;
 
-        if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
-            sliderView = true;
-        }
-
-        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
         }
 

@@ -8,12 +8,17 @@ cgJsClass.gallery.thumbLogic = {
         // gallery index
         var gid = gid;
 
-        //!IMPORTANT current view look for resize
-        cgJsData[gid].vars.currentLook='thumb';
+        var sliderView = false;
 
+        if(cgJsData[gid].vars.currentLook=='slider'){
+            sliderView = true;
+        }else{
+            cgJsData[gid].vars.currentLook='thumb';
+        }
+
+        //!IMPORTANT current view look for resize
 
         var $ = jQuery;
-
 
         var DistancePicsX = parseInt(cgJsData[gid].options.general.DistancePics);
         if(isNaN(DistancePicsX)){
@@ -45,19 +50,12 @@ cgJsClass.gallery.thumbLogic = {
         // Breite des divs in dem sich die Galerie befindet
         var widthmain = widthMainCGallery;
 
-
         var $mainCGallery = cgJsData[gid].vars.mainCGallery;
         var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
         var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
         $mainCGdiv.css('width',widthmain+'px');
         cgJsData[gid].vars.cgCenterDiv.css('width',widthmain+'px');
-
-        var sliderView = false;
-
-        if((cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow == gid) || cgJsData[gid].options.general.SliderLook==1 ){
-            sliderView = true;
-        }
 
         cgJsData[gid].vars.widthmain = widthmain;
 
@@ -553,7 +551,6 @@ cgJsClass.gallery.thumbLogic = {
                 var check3849 = r-1;
 
 
-
                 // ACHTUNG DAS HIER IST NUR FÜR DistancePicX!
                 if(check3849 % picsInRow == 0){
 
@@ -1021,54 +1018,62 @@ cgJsClass.gallery.thumbLogic = {
             cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView = $('<div id="cgVerticalSpaceCreator'+gid+'" style="clear:both;display:block;height:'+DistancePicsV+'px;"></div>').insertAfter($mainCGallery);
         }
 
-
         // this.setDistanceTopRightTo0();
 
         //console.log(collectRealIdsLastRow);
 
-        if(isFromResize){
-            setTimeout(function (){
-                /*cgJsData[gid].imageObject[firstRealId].addClass('cg_margin_top_0');
-                collectRealIdsForMarginTop0.forEach(function (realId){
-                    cgJsData[gid].imageObject[realId].addClass('cg_margin_top_0');
-                });*/
-                var widthFirstImage = cgJsData[gid].imageObject[firstRealId].width();
-                // so no stretch last row images
-                collectRealIdsLastRow.forEach(function (realId){
-                    cgJsData[gid].imageObject[realId].css('max-width',widthFirstImage+'px');
-                });
+        var collectLastRow = function (){
+
+            /*cgJsData[gid].imageObject[firstRealId].addClass('cg_margin_top_0');
+               collectRealIdsForMarginTop0.forEach(function (realId){
+                   cgJsData[gid].imageObject[realId].addClass('cg_margin_top_0');
+               });*/
+            var widthFirstImage = cgJsData[gid].imageObject[firstRealId].width();
+            // so no stretch last row images
+            collectRealIdsLastRow.forEach(function (realId){
+                cgJsData[gid].imageObject[realId].css('max-width',widthFirstImage+'px');
+            });
+            if(picsInRow > cgJsData[gid].image.length){
+                if(xMulti1){
+                    var factor = xMulti1;
+                }else{
+                    var factor = 1;
+                }
+            }else{
                 var factor = widthFirstImage/WidthThumbReal;
-                $.each(cgJsData[gid].image, function( index,value ) {
-                    var firstKey = Object.keys(value)[0];
-                    var realId = cgJsData[gid].image[index][firstKey]['id'];
+            }
+            $.each(cgJsData[gid].image, function( index,value ) {
+                var firstKey = Object.keys(value)[0];
+                var realId = cgJsData[gid].image[index][firstKey]['id'];
+                if(picsInRow > cgJsData[gid].image.length){
+                    cgJsData[gid].imageObject[realId].height(HeightThumbReal*factor);
+                    cgJsData[gid].imageObject[realId].css({
+                        'width':WidthThumbReal*factor+'px',
+                        'max-width':WidthThumbReal*factor+'px'
+                    });// to go sure that always same width!!!!!
+                }else{
                     cgJsData[gid].imageObject[realId].height(HeightThumbReal*factor);
                     cgJsData[gid].imageObject[realId].css({
                         'width':widthFirstImage,
                         'max-width':widthFirstImage
                     });// to go sure that always same width!!!!!
-                });
+                }
+
+            });
+
+        }
+
+        if(isFromResize){
+            setTimeout(function (){
+
+                collectLastRow();
+
             },10);
         }else{
             setTimeout(function (){
-               /* cgJsData[gid].imageObject[firstRealId].addClass('cg_margin_top_0');
-                collectRealIdsForMarginTop0.forEach(function (realId){
-                    cgJsData[gid].imageObject[realId].addClass('cg_margin_top_0');
-                });*/
-                var widthFirstImage = cgJsData[gid].imageObject[firstRealId].width();
-                // so no stretch last row images
-                collectRealIdsLastRow.forEach(function (realId){
-                    cgJsData[gid].imageObject[realId].css('max-width',widthFirstImage+'px');
-                });
-                var factor = widthFirstImage/WidthThumbReal;
-                $.each(cgJsData[gid].image, function( index,value ) {
-                    var firstKey = Object.keys(value)[0];
-                    var realId = cgJsData[gid].image[index][firstKey]['id'];
-                    cgJsData[gid].imageObject[realId].height(HeightThumbReal*factor);
-                    cgJsData[gid].imageObject[realId].css({
-                        'width':widthFirstImage,
-                        'max-width':widthFirstImage
-                    });// to go sure that always same width!!!!!
-                });
+
+                collectLastRow();
+
             },10);
         }
 
@@ -1260,18 +1265,25 @@ cgJsClass.gallery.thumbLogic = {
 
                     if(!cgJsData[gid].vars.isRemoveImageSliderViewCheck){
                         if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
-                       //     if($imageToClick){
+                            if($imageToClick){
                                 $imageToClick.click();
-                        //    }
+                            }else{// happens when really fast clicking through views and slider and then closing from full window
+                                $imageToClick = $mainCGslider.find('.cg_show:first-child .cg_append').addClass('cg_open_gallery_slider_look');
+                                $imageToClick.click();
+                            }
                         }
                     }else{
 
                         if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
-                       //     if($imageToClick){
+                            if($imageToClick){
                                 // have to be done two times image image was deleted
                                 $imageToClick.click();
                                 $imageToClick.click();
-                           // }
+                            }else{// happens when really fast clicking through views and slider and then closing from full window
+                                $imageToClick = $mainCGslider.find('.cg_show:first-child .cg_append').addClass('cg_open_gallery_slider_look');
+                                $imageToClick.click();
+                                $imageToClick.click();
+                            }
                         }
 
                         cgJsData[gid].vars.isRemoveImageSliderViewCheck = false;
@@ -1336,7 +1348,7 @@ cgJsClass.gallery.thumbLogic = {
 
                     setTimeout(function () {
 
-                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
+                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView && !calledFromUpload){
                             $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
                         }
 

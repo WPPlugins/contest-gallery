@@ -61,63 +61,26 @@ $arrayNew = array(
     '36d317c7fef770852b4ccf420855b07b'
 );
 
-if(isset($_POST['cgKey'])){
-
-    $newKey = trim($_POST["cgKey"]);
-    $newKeyMd5 = md5($newKey);
-
-    // Verarbeitung alter Key!!!
-    if(strpos(floatval($newKey)/44,".") == false
-        && strpos($newKey,"pro") == false
-        && floatval($newKey)!=0
-        && floatval($newKey)>=986798789
-    ){
-
-        if(get_option( "p_cgal1ery_reg_code" )){
-            update_option( "p_cgal1ery_reg_code", $_POST['cgKey'] );
-        }
-        else{
-            delete_option( "p_cgal1ery_reg_code" );
-            add_option( "p_cgal1ery_reg_code", $_POST['cgKey'] );
-        }
-
-
-    }
-    // Ganz wichtig! Prüfen ob pro im key mitgeschickt wird. Wenn nicht dann endet die Condition. Wenn ja geht der Verarbeitungstest weiter
-    else if(in_array($newKeyMd5, $arrayNew)){
-
-        if(get_option( "p_c1_k_g_r_9" )){
-            update_option( "p_c1_k_g_r_9", $_POST['cgKey'] );
-        }
-        else{
-
-            delete_option( "p_c1_k_g_r_9" );
-            add_option("p_c1_k_g_r_9", $newKey );
-
-
-        }
-
-    }
-    else{
-        echo "<p id='cg_changes_saved' style='font-size:18px;color: black;'><strong>Wrong Key</strong></p>";
-    }
-
-
-}
+echo "<input type='hidden' id='cgGetVersionForUrlJs' value='".cg_get_version()."' />";
 
 $cgPro = false;
 $cgProStyle = '';
 // Check start von hier:
 $p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
 $p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
-$p_c1_k_g_r_8 = md5($p_c1_k_g_r_8);
-if((strpos(floatval($p_cgal1ery_reg_code)/44,".") == false
-        && floatval($p_cgal1ery_reg_code)!=0
-        && floatval($p_cgal1ery_reg_code)>=986798739)
-    or in_array($p_c1_k_g_r_8, $arrayNew)
-){
+
+if((!empty($p_cgal1ery_reg_code) AND $p_cgal1ery_reg_code!='1') OR (!empty($p_c1_k_g_r_8) AND $p_c1_k_g_r_8!='1')){
     $cgPro = true;
     $cgProStyle = 'width: 169px;';
+}
+
+if($cgPro){
+    if(!file_exists($uploadFolder['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt')){
+        if (!is_dir($uploadFolder['basedir'].'/contest-gallery/changes-messages-frontend')) {
+            mkdir($uploadFolder['basedir'].'/contest-gallery/changes-messages-frontend', 0755);
+        }
+        file_put_contents($uploadFolder['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt','true');
+    }
 }
 
 
@@ -141,10 +104,51 @@ if($cgPro){
     echo "<td style='padding-left:23px;overflow:hidden;'><p style='display:inline;font-size: 13px;font-weight: bold;'>You are using PRO version. For any issues on PRO version please contact <a href='mailto:support-pro@contest-gallery.com' target='_blank'>support-pro@contest-gallery.com</a></p></td>";
 }
 else{
-    echo "<td style='padding-left:80px;overflow:hidden;text-align: right; padding-right: 33px;'><p style='display:inline;font-size: 13px;font-weight: bold;'>PRO Version Key: </p><form action='?page=contest-gallery/index.php' method='POST' style='display:inline;'  class='cg_load_backend_submit'>";
-    echo "<input type='text' name='cgKey' id='cgKey' value='' /><input type='submit' value='Enter' id='cgSubmitProKey' class='cg_backend_button_gallery_action' /></form></td>";
+    echo "<td style='padding-left:80px;overflow:hidden;text-align: right; padding-right: 33px;'><p style='display:inline;font-size: 13px;font-weight: bold;'>PRO version key enter: <a href='https://www.contest-gallery.com/pro-version-area/' target='_blank'>www.contest-gallery.com/pro-version-area</a></p></td>";
 }
 echo "</tr>";
+
+###NORMAL###
+if($cgPro){
+    $plugin_data = get_plugin_data( __DIR__.'/index.php' );
+    $plugin_version = $plugin_data['Version'];
+
+
+    $keyToSend = '';
+
+    $p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
+    $p_c1_k_g_r_8_real = get_option("p_c1_k_g_r_9");
+    $p_c1_k_g_r_8 = md5($p_c1_k_g_r_8_real);
+
+
+    $arrayNew = array(
+        '824f6b8e4d606614588aa97eb8860b7e',
+        'add4012c56f21126ba5a58c9d3cffcd7',
+        'bfc5247f508f427b8099d17281ecd0f6',
+        'a29de784fb7699c11bf21e901be66f4e',
+        'e5a8cb2f536861778aaa2f5064579e29',
+        '36d317c7fef770852b4ccf420855b07b'
+    );
+
+    if(in_array($p_c1_k_g_r_8, $arrayNew)){
+        $keyToSend = $p_c1_k_g_r_8_real;
+    }else{
+        $keyToSend = $p_cgal1ery_reg_code;
+    }
+
+  /*  $p_cgal1ery_pro_version_main_key_to_show = '';
+    if(strlen($keyToSend)>3){
+        foreach (str_split(substr($keyToSend,0,strlen($keyToSend)-3)) as $value){
+            $p_cgal1ery_pro_version_main_key_to_show .= 'x';
+        }
+        $p_cgal1ery_pro_version_main_key_to_show .= substr($keyToSend,strlen($keyToSend)-3,3);
+    }*/
+
+    $cgLinkTextForProVersionNote = '<a href="https://www.contest-gallery.com/pro-version-area/?key='.$keyToSend.'&current-version='.$plugin_version.'&upgrade-from-normal-version=true" target="_blank">www.contest-gallery.com/pro-version-area</a>';
+    echo '<tr><td style="padding:5px 20px 5px 20px;position:relative;" colspan="2"><div id="cgDownloadProperProVersionInfoMainMenu">In order to continue to use PRO version functions<br> you require to change your PRO version.<br> Please do it here:<br>'.$cgLinkTextForProVersionNote.'<br><span style="font-weight:normal;">(It will take you two minutes)</span></div></td></tr>';
+}
+###NORMAL-END###
+
 echo "</table>";
 echo "<br/>";
 
@@ -219,14 +223,14 @@ foreach($selectSQL as $value){
 
     // EDIT GALLERY
 
-    echo '<td align="center" class="cg_button_edit"><p><a href="?page=contest-gallery/index.php&option_id='.$option_id.'
+    echo '<td align="center" class="cg_button_edit"><p><a href="?page='.cg_get_version().'/index.php&option_id='.$option_id.'
 			&edit_gallery=true" class="cg_load_backend_link" ><input class=\'cg_backend_button\' name="" value="Edit" type="button" ></a></p></td>';
 
 
     // COPY GALLERY
 
     // NO cg_load_backend_submit class here for form!!!!
-    echo '<td align="center" class="cg_button_copy"><p><form action="?page=contest-gallery/index.php&edit_gallery=true" method="POST" class="cg_load_backend_copy_gallery" >';
+    echo '<td align="center" class="cg_button_copy"><p><form action="?page='.cg_get_version().'/index.php&edit_gallery=true" method="POST" class="cg_load_backend_copy_gallery" >';
     echo '<input type="hidden" name="cg_copy" value="true" >';
     echo '<input type="hidden" name="cg_copy_id" value="'.$option_id.'" >';
     echo '<input type="hidden" name="cg_copy_start" class="cg_copy_start" value="0" >';
@@ -251,15 +255,14 @@ foreach($selectSQL as $value){
 
     echo $prevV7text;
 
-    echo '<input type="hidden" name="page" value="contest-gallery/index.php"><input name="" value="Copy" type="Submit" id="cgCopySubmit'.$option_id.'" class="'.$cg_copy_submit.'" data-cg-version-to-copy="'.$Version.'"
+    echo '<input type="hidden" name="page" value="'.cg_get_version().'/index.php"><input name="" value="Copy" type="Submit" id="cgCopySubmit'.$option_id.'" class="'.$cg_copy_submit.'" data-cg-version-to-copy="'.$Version.'"
     data-cg-copy-fb-on="'.$FbLike.'" data-cg-copy-id="'.$option_id.'"></form></p></td>';
 
     // DELETE GALLERY
 
-    echo '<td align="center" class="cg_button_delete"><p><form action="?page=contest-gallery/index.php" method="GET"  class="cg_load_backend_submit" >
+    echo '<td align="center" class="cg_button_delete"><p><form action="?page='.cg_get_version().'/index.php" method="GET"  class="cg_load_backend_submit" >
             <input type="hidden" name="option_id" value="'.$option_id.'">';
     echo '<input  type="hidden" name="cg_delete_gallery" value="true"><input class=\'cg_backend_button\' type="button" value="Delete" onClick="return cgJsClassAdmin.mainMenu.functions.cgCheckDelete('.$option_id.','.$Version.',this)"></form></p></td>';
-    //echo '<td style="padding-left:100px;padding-right:20px;"><p><form action="?page=contest-gallery/index.php&option_id=' . $option_id . '&delete=true" method="GET" ><input value="L&ouml;schen" type="Submit"></form></p></td>';
 
     echo "</tr>";
 
@@ -274,13 +277,11 @@ echo "<br/>";
 
 
 echo "<table style='border: thin solid black;background-color:#ffffff;' width='937px'>";
-echo '<tr><td style="padding-left:20px;overflow:hidden;" colspan="4"><p><form action="?page=contest-gallery/index.php&option_id='.$nextID.'&edit_gallery=true" method="POST" class="cg_load_backend_submit cg_load_backend_create_gallery" >';
+echo '<tr><td style="padding-left:20px;overflow:hidden;" colspan="4"><p><form action="?page='.cg_get_version().'/index.php&option_id='.$nextID.'&edit_gallery=true" method="POST" class="cg_load_backend_submit cg_load_backend_create_gallery" >';
 echo '<input type="hidden" name="cg_create" value="true">';
 echo '<input type="hidden" name="option_id" value="'.$nextID.'">';
-echo '<input type="hidden" name="create" value="true"><input type="hidden" name="page" value="contest-gallery/index.php">
+echo '<input type="hidden" name="create" value="true"><input type="hidden" name="page" value="'.cg_get_version().'/index.php">
     <input class=\'cg_backend_button cg_button_new_gallery\' name="" value="New gallery" type="Submit"></form></p></td></tr>';
-//echo '<tr><td style="padding-left:20px;overflow:hidden;" colspan="4"><p><a href="?page=contest-gallery/index.php&option_id=' . $option_id . '&create=true" class="classname">Neue Galerie</a></p></td></tr>';
-//echo '<tr><td style="padding-left:20px;overflow:hidden;" colspan="4"><p><a href="?page=contest-gallery/index.php&option_id=' . $option_id . '&create=true" class="classname">Neue Galerie</a></p></td></tr>';
 
 echo "</table>";
 

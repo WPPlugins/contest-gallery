@@ -83,6 +83,19 @@ else {
         return;
     }
 
+    $categoriesArray = array();
+
+    $jsonCategoriesFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-categories.json';
+
+    if(file_exists($jsonCategoriesFile)){
+        $fp = fopen($jsonCategoriesFile, 'r');
+        $categoriesArray = json_decode(fread($fp,filesize($jsonCategoriesFile)),true);
+        fclose($fp);
+        if(empty($categoriesArray) OR !is_array($categoriesArray)){
+            $categoriesArray = array();
+        }
+    }
+
     // $getOptions = $wpdb->get_row( "SELECT AllowGalleryScript, CheckLogin, AllowRating, ShowOnlyUsersVotes, IpBlock, VotesPerUser, HideUntilVote, RatingOutGallery, ContestEnd, ContestEndTime FROM $tablenameOptions WHERE id = '$galeryID'" );
     $ShowOnlyUsersVotes = $options['general']['ShowOnlyUsersVotes'];
     $CheckLogin = $options['general']['CheckLogin'];
@@ -103,6 +116,24 @@ else {
     $VotesInTimeQuantity = $options['pro']['VotesInTimeQuantity'];
     $VotesInTimeIntervalSeconds = $options['pro']['VotesInTimeIntervalSeconds'];
     $VoteNotOwnImage = (!empty($options['pro']['VoteNotOwnImage'])) ? $options['pro']['VoteNotOwnImage'] : 0;
+    $countVotesOfUserPerGallery = 0;
+
+    $CategoriesOn = 0;// means that it was visible for user in that time that he votes for this category
+
+    if(!empty($categoriesArray)){
+        $CategoriesOn = 1;
+    }
+
+    if(!empty($options['pro']['VotePerCategory'])){
+        $VotePerCategory = $options['pro']['VotePerCategory'];
+    }else{
+        $VotePerCategory = 0;
+    }
+    if(!empty($options['pro']['VotesPerCategory'])){
+        $VotesPerCategory = $options['pro']['VotesPerCategory'];
+    }else{
+        $VotesPerCategory = 0;
+    }
     $countVotesOfUserPerGallery = 0;
 
     if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes')){
@@ -321,8 +352,8 @@ else {
     }
 
 
-    // Prüfen wieviele Bewertungen der user insgesamt abgegeben hat
-    if($VotesPerUser!=0 AND $VotesPerUser!=''){
+    // Check how many votings a certail user has
+    if(!empty($VotesPerUser)){
 
         if ($CheckLogin == 1)
         {
@@ -364,6 +395,52 @@ else {
         }
 
     }
+
+    $countVotesOfUserPerCategory = 0;
+
+    if(!empty($VotePerCategory) OR !empty($VotesPerCategory)){
+
+        if ($CheckLogin == 1)
+        {
+            if(is_user_logged_in()){
+                $countVotesOfUserPerCategory = $wpdb->get_var( $wpdb->prepare(
+                    "
+                    SELECT COUNT(*) AS NumberOfRows
+                    FROM $tablenameIP 
+                    WHERE GalleryID = %d and WpUserId = %s and RatingS > %d and Category = %d and CategoriesOn = %d
+                ",
+                    $galeryID,$wpUserId,0,$ratingFileData['Category'],1
+                ) );
+            }
+
+        }
+        else if ($CheckCookie == 1)
+        {
+            if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
+                $countVotesOfUserPerCategory = $wpdb->get_var( $wpdb->prepare(
+                    "
+                    SELECT COUNT(*) AS NumberOfRows
+                    FROM $tablenameIP 
+                    WHERE GalleryID = %d and CookieId = %s and RatingS > %d and Category = %d and CategoriesOn = %d
+                ",
+                    $galeryID,$CookieId,0,$ratingFileData['Category'],1
+                ) );
+            }
+        }
+        else
+        {
+            $countVotesOfUserPerCategory = $wpdb->get_var( $wpdb->prepare(
+                "
+						SELECT COUNT(*) AS NumberOfRows
+						FROM $tablenameIP 
+						WHERE GalleryID = %d and IP = %s and RatingS = %d and Category = %d and CategoriesOn = %d
+					",
+                $galeryID,$userIP,1,$ratingFileData['Category'],1
+            ) );
+        }
+
+    }
+
 
     $allVotesUsed = 0;
     if(($countVotesOfUserPerGallery >= $VotesPerUser) && ($VotesPerUser!=0)){
@@ -536,11 +613,12 @@ else {
 
     }
 
-
-    // THREE CASES HERE:
+    // FIVE CASES HERE:
     // 1. One vote per picture
     // 2. All votes used
-    // 3. No restrictions. Vote always.
+    // 3. One vote per Category.
+    // 4. Votes per Category.
+    // 5. No restrictions. Vote always.
 
     // ATTENTION!!! IpBlock means show only vote per Picture Configuration
     if (!empty($getRatingPicture) and $IpBlock==1){
@@ -575,7 +653,47 @@ else {
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
             cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,true,false,ratingFileData);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.AllVotesUsed);
+
+            if(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage){
+                cgJsClass.gallery.function.message.showPro(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage);
+            }else{
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.AllVotesUsed);
+            }
+
+        </script>
+        <?php
+
+    } else if (($countVotesOfUserPerCategory >= 1) && (!empty($VotePerCategory))){
+
+        // All votes used case
+
+        ?>
+        <script data-cg-processing="true">
+
+            var gid = <?php echo json_encode($galeryID);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,true,false,ratingFileData);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisCategory);
+            //    cgJsData[gid].vars.allVotesUsed = 1;
+
+        </script>
+        <?php
+
+    } else if (($countVotesOfUserPerCategory >= $VotesPerCategory) && (!empty($VotesPerCategory))){
+
+        // All votes used case
+
+        ?>
+        <script data-cg-processing="true">
+
+            var gid = <?php echo json_encode($galeryID);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,true,false,ratingFileData);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveNoMoreVotesInThisCategory);
             //    cgJsData[gid].vars.allVotesUsed = 1;
 
         </script>
@@ -606,10 +724,10 @@ else {
             $wpdb->query( $wpdb->prepare(
                 "
 					INSERT INTO $tablenameIP
-					( id, IP, GalleryID, pid, Rating, RatingS,WpUserId,VoteDate,Tstamp,OptionSet,CookieId)
-					VALUES ( %s,%s,%d,%d,%d,%d,%d,%s,%d,%s,%s)
+					( id, IP, GalleryID, pid, Rating, RatingS,WpUserId,VoteDate,Tstamp,OptionSet,CookieId,Category,CategoriesOn)
+					VALUES ( %s,%s,%d,%d,%d,%d,%d,%s,%d,%s,%s,%d,%d )
 				",
-                '',$userIP,$galeryID,$pictureID,0,1,$wpUserId,$VoteDate,$Tstamp,$OptionSet,$CookieId
+                '',$userIP,$galeryID,$pictureID,0,1,$wpUserId,$VoteDate,$Tstamp,$OptionSet,$CookieId,$ratingFileData['Category'],$CategoriesOn
             ) );
 
 
@@ -626,7 +744,6 @@ else {
             $ratingFileData['CountS'] = intval($countS);
             fwrite($fp,json_encode($ratingFileData));
             fclose($fp);
-
 
         }
 

@@ -37,7 +37,7 @@ global $wpdb;
 // Set table names
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $table_posts = $wpdb->prefix . "posts";
-$table_users = $wpdb->prefix . "users";
+$table_users = $wpdb->base_prefix . "users";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
@@ -302,6 +302,8 @@ $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE Gallery
 $Manipulate = $proOptions->Manipulate;
 $FbLikeNoShare = $proOptions->FbLikeNoShare;
 $DataShare = ($FbLikeNoShare == 1) ? 'true' : 'false';
+$DataClass = ($proOptions->FbLikeOnlyShare==1) ? 'fb-share-button' : 'fb-like';
+$DataLayout = ($proOptions->FbLikeOnlyShare==1) ? 'button' : 'button_count';
 
 $Subject = contest_gal1ery_convert_for_html_output($selectSQLemail->Header);
 $Admin = $selectSQLemail->Admin;

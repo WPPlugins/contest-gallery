@@ -13,7 +13,10 @@ echo "
     <div class='cg_shortcode_copy cg_shortcode_copy_gallery_user_images cg_tooltip'></div><span class='cg_shortcode_copy_text'>[cg_gallery_user id=\"$galeryNR\"]</span><span class=\"cg-info-icon\">info</span>
     <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Display only uploaded images of logged in user
     <br>Voting is not possible<br>Show always all votes<br>\"Hide until vote\" and \"Show only user votes\" options are disabled<br>\"Delete votes\" is not possible<br>User can delete own images if they are activated
-    <br>Can be added multiple times on a page with different id’s</span>
+    <br><strong>User can edit edit image fields information if<br>\"Show as info in single view\" or \"Show as title in gallery\"<br>for a field is activated.</strong>
+    <br>Can be added multiple times on a page with different id’s
+    <br><b>\"Delete by frontend user deleted images from storage also\"</b> option<br>can be configured in \"Upload options\"
+    </span>
     </div>
     <div style='width:214px;'><div class='cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip' ></div><span class='cg_shortcode_copy_text'>[cg_gallery_no_voting id=\"$galeryNR\"]</span><span class=\"cg-info-icon\">info</span>
     <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:86px;\">All images are visible<br>Voting, sort by voting and preselect by voting is not possible and not visible<br>Can be used as normal gallery without voting

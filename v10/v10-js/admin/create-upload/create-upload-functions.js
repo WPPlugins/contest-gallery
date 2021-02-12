@@ -137,7 +137,7 @@ cgJsClassAdmin.createUpload.functions = {
             }
         }
 
-        if(location.hash.indexOf('cgSelectCategoriesField') >= 0){
+        if(location.hash.indexOf('cgSelectCategoriesField') >= 0 || location.search.indexOf('cgSelectCategoriesField') >= 0){
             jQuery('html, body').animate({
                 scrollTop: jQuery('#cgSelectCategoriesField').offset().top - 70+'px'
             }, 0, function () {

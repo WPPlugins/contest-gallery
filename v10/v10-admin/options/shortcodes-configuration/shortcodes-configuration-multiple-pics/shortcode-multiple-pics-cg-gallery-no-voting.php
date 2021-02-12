@@ -9,7 +9,7 @@ if(!empty($jsonOptions[$galeryNR.'-nv']['visual']['AllowSortOptions'])){
 //	echo '<input type="hidden" name="order[]" value="t" >';
 echo '<div class="cg_view cgMultiplePicsOptions cg_short_code_multiple_pics_configuration_cg_gallery_no_voting_container cg_short_code_multiple_pics_configuration_container cg_hide cgViewHelper1">';
 
-echo '<p style="text-align: center;font-size: 14px;margin-bottom: 15px;margin-top:0;"><b>Note:</b> Sort by voting and preselect by voting is not possible and not visible for cg_gallery_no_voting shortcode</p>';
+echo '<p style="text-align: center;font-size: 14px;margin-bottom: 15px;margin-top:0;"><b>NOTE:</b> Sort by voting and preselect by voting is not possible and not visible for cg_gallery_no_voting shortcode</p>';
 
 echo "<table>";
 echo "<tr>";
@@ -174,7 +174,7 @@ echo "</tr>";
 
 echo "<tr>";
 echo "<td>";
-echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;"><b>NEW!</b> Opened image background color<br>can be configured here</p></a>';
+echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;">Opened image background color<br>can be configured here</p></a>';
 echo "</td>";
 echo "<td>";
 echo "</td>";
@@ -185,7 +185,7 @@ echo '<p>In gallery upload form button:</p>';
 echo "</td>";
 echo "<td>";
 if($isModernOptionsNew){
-    $jsonOptions[$GalleryID.'-nv']['pro']['GalleryUpload'] = 0;
+    $jsonOptions[$GalleryID.'-nv']['pro']['GalleryUpload'] = 0;// do it just to be gettable
 }
 echo "<input class='cg_shortcode_checkbox GalleryUpload' type='checkbox' name='multiple-pics[cg_gallery_no_voting][pro][GalleryUpload]' checked=\"" . $jsonOptions[$GalleryID.'-nv']['pro']['GalleryUpload'] . "\" >";
 echo "</td>";

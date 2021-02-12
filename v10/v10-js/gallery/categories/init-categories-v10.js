@@ -11,6 +11,22 @@ cgJsClass.gallery.categories = {
 
             if(Object.keys(data).length>=1){
 
+                // sort by field order
+                var newData = [];
+
+                for(var i in data){
+                    if(!data.hasOwnProperty(i)){
+                        break;
+                    }
+                    newData.push(data[i]);
+                }
+
+                newData.sort(function(a, b) {
+                    return a.Field_Order - b.Field_Order;
+                });
+
+                // sort by field order --- END
+
                 // get categories id
                 for(var property in cgJsData[gid].forms.upload){
 
@@ -20,6 +36,11 @@ cgJsClass.gallery.categories = {
 
                     if(cgJsData[gid].forms.upload[property].Field_Type=='selectc-f'){
                         cgJsData[gid].vars.categoriesUploadFormId = property;
+                        if(cgJsData[gid].options.visual['Field1IdGalleryView']==property){
+                            cgJsData[gid].vars.categoriesUploadFormField_Show_Slider = 1;
+                        }else{
+                            cgJsData[gid].vars.categoriesUploadFormField_Show_Slider = cgJsData[gid].forms.upload[property].Show_Slider;
+                        }
                         cgJsData[gid].vars.categoriesUploadFormTitle = cgJsData[gid].forms.upload[property].Field_Content.titel;
                     }
                 }
@@ -37,17 +58,17 @@ cgJsClass.gallery.categories = {
 
                 }
 
-                for(var i in data){
+                for(var i in newData){
 
-                    if(!data.hasOwnProperty(i)){
+                    if(!newData.hasOwnProperty(i)){
                         break;
                     }
 
-                    var catId = data[i]['id'].toString();
+                    var catId = newData[i]['id'].toString();
 
                     cgJsData[gid].vars.existingCategories.push(parseInt(catId));//Important parseInt: because indexOf compare type always!
 
-                    if(data[i]['Active']==1){
+                    if(newData[i]['Active']==1){
 
                         active = 1;
 
@@ -56,12 +77,12 @@ cgJsClass.gallery.categories = {
                             $labelContainer.attr('data-cg-cat-id',catId);
                             $labelContainer.attr('data-cg-gid',gid);
                          //   $labelContainer.find('input').attr('data-cg-cat-id',catId).val(data[i]['id']).prop('checked',true).attr('data-cg-gid',gid);
-                            $labelContainer.find('span.cg_select_cat').html(data[i]['Name']+' <span class="cg_select_cat_count">(0)</span>');
+                            $labelContainer.find('span.cg_select_cat').html(newData[i]['Name']+' <span class="cg_select_cat_count">(0)</span>');
                             // wichtig!!! mit clone ansonsten verweißt die referenz immer auf $labelContainerOrigin !!!!!
                             $labelContainer.clone().appendTo($cgCatSelectArea);
                         }
 
-                        cgJsData[gid].vars.categories[catId] = data[i];
+                        cgJsData[gid].vars.categories[catId] = newData[i];
                         cgJsData[gid].vars.categories[catId]['Checked'] = true;
 
                         if(cgJsData[gid].vars.categories[catId]['isShowTagInGallery']){
@@ -127,7 +148,6 @@ cgJsClass.gallery.categories = {
     },
     processCategories: function (gid,$element,isCalledFromUpload) {
 
-
         // weil der selbe effekt wie bei sorting, bilder müssen appenden
         cgJsClass.gallery.vars.hasToAppend = true;
 
@@ -184,6 +204,20 @@ cgJsClass.gallery.categories = {
 
 
         cgJsClass.gallery.vars.categoryClicked = false;
+
+    },
+    resetCategoriesCheckedStatusAfterUploadBeforeSorting: function (gid) {
+
+        var $cgCatSelectArea = cgJsData[gid].vars.mainCGdiv.find('.cg-cat-select-area');
+
+        $cgCatSelectArea.find('.cg_select_cat_label').each(function () {
+            cgJsData[gid].vars.categories[jQuery(this).attr('data-cg-cat-id')]['Checked'] = true;
+            if(cgJsData[gid].options.pro.ShowCatsUnchecked==1){
+                jQuery(this).removeClass('cg_cat_checkbox_checked');
+            }else{
+                jQuery(this).addClass('cg_cat_checkbox_checked');
+            }
+        });
 
     },
     addCategoriesImagesCount: function (gid) {

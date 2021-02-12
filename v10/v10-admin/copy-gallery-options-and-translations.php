@@ -89,6 +89,14 @@
 
     }
 
+
+###NORMAL###
+if(empty($cgPro)){
+    $jsonOptions['general']['IpBlock'] = 0;
+    $valueCollect['IpBlock'] = 0;
+}
+###NORMAL-END###
+
     // !IMPORTANT: The last %s is RegistryUserRole
     $wpdb->insert(
         $tablenameOptions,
@@ -139,10 +147,10 @@
         mkdir($galleryJsonCommentsDir, 0755);
     }
 
-    $galleryJsonFolderReadMeFile = $galleryJsonFolder . '/do not remove json files manually.txt';
+    $galleryJsonFolderReadMeFile = $galleryJsonFolder . '/do not remove json or txt files manually.txt';
 
     $fp = fopen($galleryJsonFolderReadMeFile, 'w');
-    fwrite($fp, 'Removing json files manually will break functionality of your gallery');
+    fwrite($fp, 'Removing json or txt files manually will break functionality of your gallery');
     fclose($fp);
 
     $fp = fopen($galleryUpload . '/json/' . $nextIDgallery . '-categories.json', 'w');
@@ -297,18 +305,19 @@
 
     }
 
+    // copy all as %s string here
     $wpdb->insert(
         $tablename_options_visual,
         $valueCollect,
-        array(// AllowSortOptions is last one!
-            '%s', '%d', '%s', '%s',
+        array(
+            '%s', '%s', '%s', '%s',
             '%s', '%s', '%s', '%s', '%s', '%s',
-            '%d', '%d', '%s', '%d', '%d', '%d', '%s', '%d', '%d', '%d',
-            '%d', '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d', '%d', '%d',
+            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s',
+            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s',
             '%s', '%s', '%s',
-            '%d', '%d', '%d',
-            '%d', '%d',
-            '%d'
+            '%s', '%s', '%s',
+            '%s', '%s',
+            '%s' // copy all as %s string here
         )// SliderThumbNav is last one
     );
 
@@ -460,6 +469,7 @@
                     $valueCollect[$key1] = $value1;
 
                 }
+
                 $wpdb->insert(
                     $tablenameCategories,
                     $valueCollect,
@@ -593,6 +603,7 @@
         $jsonOptions['pro']['GalleryUploadOnlyUser'] = 0;
 
         $jsonOptions['pro']['FbLikeNoShare'] = 0;
+        $jsonOptions['pro']['FbLikeOnlyShare'] = 0;
         $jsonOptions['pro']['VoteNotOwnImage'] = 0;
         $jsonOptions['pro']['PreselectSort'] = '';
         $jsonOptions['pro']['UploadRequiresCookieMessage'] = 'Please allow cookies to upload';
@@ -601,6 +612,10 @@
 
         $jsonOptions['pro']['CustomImageName'] = 0;
         $jsonOptions['pro']['CustomImageNamePath'] = '';
+
+        $jsonOptions['pro']['DeleteFromStorageIfDeletedInFrontend'] = 0;
+        $jsonOptions['pro']['VotePerCategory'] = 0;
+        $jsonOptions['pro']['VotesPerCategory'] = 0;
 
     }
 
@@ -620,8 +635,9 @@
             '%d', '%s', '%d', '%d',
             '%d', '%d', '%d', '%s',
             '%s', '%d', '%d',
-            '%d', '%s'
-        )// CustomImageNamePath was last one
+            '%d', '%s', '%d',
+            '%d', '%d', '%d'
+        )// VotesPerCategory was last one
     );
 
     $shortcodeSpecificToSetArray = include(__DIR__.'/../../vars/general/short-code-specific-to-set-array.php');

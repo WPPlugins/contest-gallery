@@ -2,10 +2,13 @@ var cgJsClassAdmin = cgJsClassAdmin || {};
 cgJsClassAdmin.index = {};
 
 cgJsClassAdmin.index.vars = {
-    cgVersionLocalStorageName: '',
+    // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+    //cgVersionLocalStorageName: '',
     isIE: false,
     wpVersion: '',
-    wpVersionForTinyMCE: 480 // as integer (4.8)
+    wpVersionForTinyMCE: 480, // as integer (4.8)
+    cgVersion: 0, // cgVersionCurrent will be set after first backend load
+    cgVersionForUrlJs: '' // cgVersionForUrlJs will be set after first backend load
 };
 
 cgJsClassAdmin.index.functions = {
@@ -73,18 +76,23 @@ cgJsClassAdmin.index.functions = {
 
         if(!isSaveData){
             cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
-            if(urlString.split('?page=contest-gallery/index.php&')[1]){
-                location.hash = '#'+urlString.split('?page=contest-gallery/index.php&')[1];
+            if(urlString.split('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php&')[1]){
+                location.hash = '#'+urlString.split('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php&')[1];
             }else{
                 location.hash = '';
             }
             //var newUrlForHistory = location.protocol + '//' + location.host + location.pathname + location.search + location.hash;
             //window.location.href = newUrlForHistory;
-
         }
 
         // window.history.replaceState({'action':urlString},'',location.pathname+location.hash);
         cgJsClassAdmin.index.functions.cgLoadBackendAjax(urlString,formPostData,$formLinkObject);
+    },
+    cgGetVersionForUrlJs: function (){
+        return cgJsClassAdmin.index.vars.cgVersionForUrlJs;
+    },
+    cgSetVersionForUrlJs: function (cgVersionForUrlJs){
+        cgJsClassAdmin.index.vars.cgVersionForUrlJs = cgVersionForUrlJs;
     },
     cgLoadBackendAjax: function (urlString,formPostData,$formLinkObject) {
 
@@ -111,8 +119,14 @@ cgJsClassAdmin.index.functions = {
             var $response = jQuery(new DOMParser().parseFromString(response, 'text/html'));
             var cgVersionCurrent = $response.find('#cgVersion').val();
 
+            cgJsClassAdmin.index.functions.cgSetVersionForUrlJs($response.find('#cgGetVersionForUrlJs').val());
+
+            if(cgJsClassAdmin.index.vars.cgVersion===0){
+                cgJsClassAdmin.index.vars.cgVersion = cgVersionCurrent;
+            }
+
             // check first some indexdb error
-            if(cgJsClassAdmin.index.indexeddb.error && localStorage.getItem('cgVersionLocalStorage')!=cgVersionCurrent && sessionStorage.getItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName)!=cgVersionCurrent){
+            /*if(cgJsClassAdmin.index.indexeddb.error && localStorage.getItem('cgVersionLocalStorage')!=cgVersionCurrent && sessionStorage.getItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName)!=cgVersionCurrent){
 
                 var $wpBodyContent = jQuery('#wpbody-content');
 
@@ -131,7 +145,10 @@ cgJsClassAdmin.index.functions = {
                     location.reload();
                 },1000);
 
-            }else if(!cgJsClassAdmin.index.indexeddb.error && (!cgJsClassAdmin.index.indexeddb.cgVersion || cgJsClassAdmin.index.indexeddb.cgVersion!=cgVersionCurrent && !cgJsClassAdmin.index.indexeddb.error)){
+            }*///if(!cgJsClassAdmin.index.indexeddb.error && (!cgJsClassAdmin.index.indexeddb.cgVersion || cgJsClassAdmin.index.indexeddb.cgVersion!=cgVersionCurrent && !cgJsClassAdmin.index.indexeddb.error)){
+            // if cgJsClassAdmin.index.vars.cgVersion !== 0, then it must be loaded already and then can be can be checked for new version
+            // if it is 0 then it was just loaded and scripts are new and can simply continue
+            if(cgJsClassAdmin.index.vars.cgVersion !== 0 && (cgJsClassAdmin.index.vars.cgVersion!=cgVersionCurrent)){
 
                 var $wpBodyContent = jQuery('#wpbody-content');
 
@@ -139,17 +156,22 @@ cgJsClassAdmin.index.functions = {
 
                 setTimeout(function () {
                     // set always this as backup! Before set in indexedDB
-                    localStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
-                    cgJsClassAdmin.index.indexeddb.setAdminData(cgVersionCurrent,true);
+                    // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+                    //localStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
+                    //cgJsClassAdmin.index.indexeddb.setAdminData(cgVersionCurrent,true);
+                    location.reload();
                 },4000);
 
             }else{
 
                 // set always this as backup! Before set in indexedDB
-                localStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
+
+                // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+                //localStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
 
                 // IMPORTANT!!!! Has to be set everytime here!!!!!
-                cgJsClassAdmin.index.indexeddb.setAdminData(cgVersionCurrent);
+                // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+                //cgJsClassAdmin.index.indexeddb.setAdminData(cgVersionCurrent);
 
                 var $wpBodyContent = jQuery('#wpbody-content').empty();
 
@@ -260,6 +282,9 @@ cgJsClassAdmin.index.functions = {
            // },100);
         }
 
+        setTimeout(function (){
+            jQuery('.wp-editor-wrap').find('iframe').css('height','100px');
+        },100);
 
     },
     setEditors: function($, $textareas){

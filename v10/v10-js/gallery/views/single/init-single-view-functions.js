@@ -1,4 +1,117 @@
 cgJsClass.gallery.views.singleViewFunctions = {
+    editCloseInfoUserGallery: function($cgCenterDiv){
+        $cgCenterDiv.find('.cg-center-image-info-edit-icon-container').removeClass('cg_edit_started');
+        var gid = $cgCenterDiv.attr('data-cg-gid');
+        var realId = $cgCenterDiv.attr('data-cg-real-id');
+        //var dataCgOrder = $cgCenterDiv.attr('data-cg-order');
+        var gidForCenterDivElements = $cgCenterDiv.attr('data-cg-gid-for-center-div-elements');
+        cgJsClass.gallery.views.setInfoSingleImageView(realId,gid,false,gidForCenterDivElements);
+        cgJsClass.gallery.info.setInfoGalleryView(realId, gid, true);
+        var $cgCenterImageInfoDivParent = $cgCenterDiv.find('.cg-center-image-info-div-parent');
+        $cgCenterImageInfoDivParent.removeClass('cg_edit');
+    },
+    editOpenInfoUserGallery: function($,object,$cgCenterDiv){
+
+        $cgCenterDiv.find('.cg-center-image-info-edit-icon-container').addClass('cg_edit_started');
+        var $cgCenterImageInfoDivParent = $(object).closest('.cg-center-image-info-div-parent');
+        $cgCenterImageInfoDivParent.addClass('cg_edit');
+        $cgCenterDiv.css({'height':'unset','min-height':'unset'});
+        var realId = $cgCenterDiv.attr('data-cg-real-id');
+        var gid = $cgCenterDiv.attr('data-cg-gid');
+
+        var $cgCenterImageInfoDivContainer = $cgCenterImageInfoDivParent.find('.cg-center-image-info-div-container');
+        $cgCenterImageInfoDivContainer.empty();
+
+        for(var index in cgJsData[gid].singleViewOrder){
+            if(!cgJsData[gid].singleViewOrder.hasOwnProperty(index)){
+                break;
+            }
+            var fieldIdToBeEdited = cgJsData[gid].singleViewOrder[index]['id'];
+            for(var fieldId in cgJsData[gid].forms.upload){
+                if(!cgJsData[gid].forms.upload.hasOwnProperty(fieldId)){
+                    break;
+                }
+                if(fieldIdToBeEdited==fieldId){
+                    var Field_Type = cgJsData[gid].forms.upload[fieldId]['Field_Type'];
+                    var content = '';
+                    if(cgJsData[gid].vars.info[realId]){
+                        if(cgJsData[gid].vars.info[realId][fieldId]){
+                            content = cgJsData[gid].vars.info[realId][fieldId]['field-content'];
+                        }
+                    }
+
+                    var fieldTitle = cgJsData[gid].forms.upload[fieldId]['Field_Content']['titel'];
+
+                    var $cgCenterImageInfoDiv = $('<div class="cg-center-image-info-div"><p>'+cgJsData[gid].forms.upload[fieldId]['Field_Content']['titel']+':</p></div>');
+                    //if(Field_Type=='url-f' || Field_Type=='select-f' || Field_Type=='date-f' || Field_Type=='selectc-f' || Field_Type=='text-f' || Field_Type=='comment-f'){// then there are fields to edit for user gallery
+                    if(Field_Type=='text-f' || Field_Type=='url-f'){
+                        $cgCenterImageInfoDiv.append('<div class="cg-center-image-info-div-content-input"><input type="text" name="cg-field-id['+fieldId+']" data-cg-input-field-id="'+fieldId+'" data-cg-input-field-title="'+fieldTitle+'" data-cg-input-field-type="'+Field_Type+'"  class="cg-field-id-input-content" value="'+content+'" /></div>');
+                    }
+                    if(Field_Type=='comment-f'){
+                        $cgCenterImageInfoDiv.append('<div class="cg-center-image-info-div-content-input"><textarea name="cg-field-id['+fieldId+']" data-cg-input-field-id="'+fieldId+'" data-cg-input-field-title="'+fieldTitle+'" data-cg-input-field-type="'+Field_Type+'"  rows="4" class="cg-field-id-input-content" >'+content+'</textarea></div>');
+                    }
+                    if(Field_Type=='select-f'){
+                        var content = cgJsData[gid].forms.upload[fieldId]['Field_Content']['content'];
+                        content = content.replace( /\n/g, " " ).split(" ");
+                        var $contentForSelect = $('<select class="cg-field-id-input-content"  data-cg-input-field-id="'+fieldId+'"  data-cg-input-field-title="'+fieldTitle+'" data-cg-input-field-type="'+Field_Type+'"  ><option value="0">'+cgJsClass.gallery.language.pleaseSelect+'</option></select>');
+                        content.forEach(function (selectValue){
+                            var selected = '';
+                            if(cgJsData[gid].vars.info[realId]){
+                                if(cgJsData[gid].vars.info[realId][fieldId]){
+                                    // trim important here
+                                    if(cgJsData[gid].vars.info[realId][fieldId]['field-content'].trim() == selectValue.trim()){
+                                        selected = 'selected';
+                                    }
+                                }
+                            }
+                            $contentForSelect.append('<option value="'+selectValue+'" '+selected+'>'+selectValue+'</option>');
+                        });
+                        var $cgCenterImageInfoDivContentInput = $('<div class="cg-center-image-info-div-content-input"></div>');
+                        $cgCenterImageInfoDivContentInput.append($contentForSelect);
+                        $cgCenterImageInfoDiv.append($cgCenterImageInfoDivContentInput);
+                    }
+                    if(Field_Type=='selectc-f'){
+                        var $contentForSelect = $('<select name="cg-cat-id" class="cg-cat-id-input-content"><option value="0">'+cgJsClass.gallery.language.pleaseSelect+'</option></select>');
+                        for(var categoryId in cgJsData[gid].vars.categories){
+                            if(!cgJsData[gid].vars.categories.hasOwnProperty(categoryId)){
+                                break;
+                            }
+                            if(categoryId>0){
+                                var selected = '';
+                                if(cgJsData[gid].vars.rawData[realId].Category==categoryId){
+                                    selected = 'selected';
+                                }
+                                $contentForSelect.append('<option value="'+categoryId+'" '+selected+'>'+cgJsData[gid].vars.categories[categoryId]['Name']+'</option>');
+                            }
+                        }
+                        var $cgCenterImageInfoDivContentInput = $('<div class="cg-center-image-info-div-content-input"></div>');
+                        $cgCenterImageInfoDivContentInput.append($contentForSelect);
+                        $cgCenterImageInfoDiv.append($cgCenterImageInfoDivContentInput);
+                    }
+                    if(Field_Type=='date-f'){
+                        var inputSelector = 'cg_input_date_id_'+realId;
+                        var format = cgJsData[gid].forms.upload[fieldId]['Field_Content']['format'];
+                        var content = '';
+                        if(cgJsData[gid].vars.info[realId]){
+                            if(cgJsData[gid].vars.info[realId][fieldId]){
+                                content = cgJsData[gid].vars.info[realId][fieldId]['field-content'];
+                            }
+                        }
+                        var $inputSelector = $('<input type="text" id="'+inputSelector+'" autocomplete="off" data-cg-date-format="'+format+'" data-cg-input-field-id="'+fieldId+'" data-cg-input-field-title="'+fieldTitle+'" data-cg-input-field-type="'+Field_Type+'"  value="'+content+'" name="cg-field-id['+fieldId+']" class="cg-field-id-input-content" />');
+                        var cgCenterDivClass = 'cg_center_div_image_edit';
+                        if(cgJsData[gid].vars.centerWhite){
+                            cgCenterDivClass = cgCenterDivClass+' cg_center_white';
+                        }
+                        cgJsClass.gallery.uploadGeneral.functions.initInputDate($,$inputSelector,content,cgCenterDivClass);
+                        $cgCenterImageInfoDiv.append($('<div class="cg-center-image-info-div-content-input"></div>').append($inputSelector));
+                    }
+
+                    $cgCenterImageInfoDivContainer.append($cgCenterImageInfoDiv);
+                }
+            }
+        }
+
+    },
     showExif: function(gid,realId,$cgCenterDiv,gidForCenterDivElements){
 
         if(cgJsData[gid].options.pro.hasOwnProperty('ShowExif')){
@@ -114,7 +227,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
             sliderView = true;
         }
 
-        if(cgJsData[gid].options.general.SliderLook==1 || sliderView){
+        if(cgJsData[gid].vars.currentLook=='slider'){
 
             /*            if(cgJsClass.gallery.vars.isEdge){
 
@@ -310,7 +423,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
         var sliderView = false;
 
-        if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
         }
 
@@ -329,7 +442,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
         var sliderView = false;
 
-        if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
         }
 
@@ -401,6 +514,20 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
         if(cgJsData[gid].rateAndCommentNumbers[realId].CountC >= 1){
             cgCenterDiv.find('.cg-center-image-comments-div-parent > .cg-center-image-comments-div-add-comment').show();
+        }
+
+    },
+    showCommentsAreaOnAddCommentClick: function ($object) {
+
+        $object.hide();
+
+        var $cgCenterDiv = $object.closest('.cgCenterDiv');
+        var gid = $cgCenterDiv.attr('data-cg-gid');
+
+        if(cgJsData[gid].vars.isUserGallery){
+            $cgCenterDiv.find('#cgCenterImageCommentsDivEnter'+gid).empty().append(jQuery('<p class="cg-center-image-comments-div-enter-you-can-not-comment-in-own-gallery">'+cgJsClass.gallery.language.YouCanNotCommentInOwnGallery+'</p>')).show();
+        }else{
+            $cgCenterDiv.find('.cg-center-image-comments-div-parent').find('.cg-center-image-comments-div-enter').slideDown();
         }
 
     }

@@ -16,7 +16,13 @@ cgJsClass.gallery.getJson = {
         }
 
         cgJsData[gid].vars.mainCGallery = $gallery;
+        if(cgJsData[gid].vars.isUserGallery){
+            $gallery.addClass('cg_is_user_gallery');
+        }
         cgJsData[gid].vars.mainCGdiv = $gallery.closest('#mainCGdiv'+gid);
+        if(cgJsClass.gallery.vars.isMobile){
+            cgJsData[gid].vars.mainCGdiv.addClass('cg_is_mobile');
+        }
         cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader = cgJsData[gid].vars.mainCGdiv.find('#cgLdsDualRingCGcenterDivLazyLoader'+gid);
         cgJsData[gid].vars.cgLdsDualRingMainCGdivHide = cgJsData[gid].vars.mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid);
         cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide = cgJsData[gid].vars.mainCGallery.find('#cgLdsDualRingCGcenterDivHide'+gid);
@@ -41,7 +47,6 @@ cgJsClass.gallery.getJson = {
         cgJsData[gid].infoGalleryViewAppended = {};
         cgJsData[gid].imageCheck = {};
 
-        var gid = gid;
         var uploadFolderUrl = cgJsData[gid].vars.uploadFolderUrl;
 
         if(cgJsData[gid].vars.centerWhite){
@@ -181,6 +186,29 @@ cgJsClass.gallery.getJson = {
             }).done(function(data) {
 
                 cgJsData[gid].forms.upload = data;
+                cgJsData[gid].vars.isUserGalleryAndHasFieldsToEdit = false;
+                cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder = {};
+                if(cgJsData[gid].vars.isUserGallery){
+                    for(var fieldId in cgJsData[gid].forms.upload){
+                        if(!cgJsData[gid].forms.upload.hasOwnProperty(fieldId)){
+                            break;
+                        }
+                        var Field_Type = cgJsData[gid].forms.upload[fieldId]['Field_Type'];
+                        var Field_Order = cgJsData[gid].forms.upload[fieldId]['Field_Order'];
+                        var Show_Slider = cgJsData[gid].forms.upload[fieldId]['Show_Slider'];
+                        var canBeEdited = false;
+                        if((Field_Type=='url-f' || Field_Type=='select-f' || Field_Type=='date-f' || Field_Type=='selectc-f' || Field_Type=='text-f' || Field_Type=='comment-f') && Show_Slider == 1){// then there are fields to edit for user gallery
+                            canBeEdited = true;
+                        }else if (fieldId == cgJsData[gid].options.visual['Field1IdGalleryView']) {
+                            canBeEdited = true;
+                        }
+                        if(canBeEdited){
+                            cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[Field_Order] = cgJsData[gid].forms.upload[fieldId];
+                            cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[Field_Order].fieldId = fieldId;
+                            cgJsData[gid].vars.isUserGalleryAndHasFieldsToEdit = true;
+                        }
+                    }
+                }
 
                 $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-categories.json", {_: new Date().getTime()}).done(function( data ) {
                 }).done(function(data) {
@@ -197,7 +225,6 @@ cgJsClass.gallery.getJson = {
 
                         try{
                             cgJsClass.gallery.indexeddb.init(uploadFolderUrl,gid,tstamp);
-
                         }catch(e){
 
                             cgJsClass.gallery.getJson.getImages(uploadFolderUrl,gid);
@@ -221,8 +248,6 @@ cgJsClass.gallery.getJson = {
 
                     cgJsClass.gallery.getJson.init($,$mainCGallery,i,length);
                 }
-
-
 
             });
             });
@@ -298,8 +323,16 @@ cgJsClass.gallery.getJson = {
                     });
                 });
             }
+
             var tstamp = parseInt(new Date().getTime())/1000;
             cgJsClass.gallery.indexeddb.saveJsonSortValues(gid,cgJsData[gid].rateAndCommentNumbers,tstamp);
+
+            if(cgJsData[gid].vars.showCategories){
+                cgJsClass.gallery.categories.resetCategoriesCheckedStatusAfterUploadBeforeSorting(gid);
+            }
+
+            // sort data here before otherwise new added images might be not displayed if for example sorting random was before
+            cgJsClass.gallery.sorting.initSort(gid);
 
             cgJsClass.gallery.function.general.tools.resetGallery(gid);
 
@@ -313,17 +346,13 @@ cgJsClass.gallery.getJson = {
             cgJsData[gid].options.pro.MinusVote = 0;
 
             for(var index in data){
-
                 if(!data.hasOwnProperty(index)){
                     break;
                 }
-
                 if(data[index].Winner!=1){
                     delete data[index];
                 }
-
             }
-
         }
 
         data = cgJsClass.gallery.function.general.tools.calculateSizeImageDataPreProcess(data,gid);
@@ -334,11 +363,7 @@ cgJsClass.gallery.getJson = {
 
             var sliderView = false;
 
-            if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
-                sliderView = true;
-            }
-
-            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+            if(cgJsData[gid].vars.currentLook=='slider'){
                 sliderView = true;
             }
 
@@ -809,11 +834,7 @@ cgJsClass.gallery.getJson = {
 
         var sliderView = false;
 
-        if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
-            sliderView = true;
-        }
-
-        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
         }
 

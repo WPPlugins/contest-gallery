@@ -13,13 +13,14 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
             return;
         }
 
+        $element.addClass('cg_hide');
+        var $cg_random_button_loader = $element.parent().find('.cg_random_button_loader');
+        $cg_random_button_loader.removeClass('cg_hide');
+
+
         var sliderView = false;
 
-        if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
-            sliderView = true;
-        }
-
-        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
         }
 
@@ -81,24 +82,28 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
         if(cgJsData[gid].vars.currentLook=='height'){
             cgJsClass.gallery.heightLogic.init(jQuery,gid);
         }
+
+        if(cgJsData[gid].vars.currentLook=='slider'){
+            cgJsData[gid].vars.openedRealId = 0;
+            jQuery('#mainCGdiv'+gid).find('#mainCGslider'+gid).find('.cg_show').remove();
+            cgJsClass.gallery.thumbLogic.init(jQuery,gid,null,null,true,null,null,true);
+        }
+
         if(cgJsData[gid].vars.currentLook=='thumb'){
-
-            if(sliderView==true){
-                cgJsData[gid].vars.openedRealId = 0;
-                jQuery('#mainCGdiv'+gid).find('#mainCGslider'+gid).find('.cg_show').remove();
-            }
-
-            if(cgJsData[gid].options.general.SliderLook==1){
-                cgJsClass.gallery.thumbLogic.init(jQuery,gid,null,null,true,null,null,true);
-            }else{
-                cgJsClass.gallery.thumbLogic.init(jQuery,gid);
-            }
-
+            cgJsClass.gallery.thumbLogic.init(jQuery,gid);
         }
 
         if(cgJsData[gid].vars.currentLook=='blog'){
             cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true);
         }
+
+        setTimeout(function (){
+
+            $element.removeClass('cg_hide');
+            $cg_random_button_loader.addClass('cg_hide');
+
+        },1000);
+
 
         cgJsClass.gallery.vars.hasToAppend = false;
 

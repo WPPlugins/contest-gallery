@@ -26,7 +26,7 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 //$tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
 $table_posts = $wpdb->prefix."posts";
-$table_users = $wpdb->prefix."users";
+$table_users = $wpdb->base_prefix."users";
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
@@ -38,6 +38,8 @@ $proOptions = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE Galler
 $options = $wpdb->get_row( "SELECT * FROM $tablename_options WHERE id = '$GalleryID'" );
 
 $DataShare = ($proOptions->FbLikeNoShare==1) ? 'false' : 'true';
+$DataClass = ($proOptions->FbLikeOnlyShare==1) ? 'fb-share-button' : 'fb-like';
+$DataLayout = ($proOptions->FbLikeOnlyShare==1) ? 'button' : 'button_count';
 
 // Correct 1 from HERE
 
@@ -155,7 +157,7 @@ if(isset($_POST['action_correct_not_shown_for_frontend'])){
             <div class="cg_corrections_description">If you missing images in frontend you can correct it here.</div>
         </div>
         <div class="cg_corrections_action $correctStatusClass3">
-            <form method="POST" action="?page=contest-gallery/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID">
+            <form method="POST" action="?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID">
                 <input type="hidden" name="action_correct_not_shown_for_frontend" value="true">
                 <input type="hidden" name="option_id" value="$GalleryID">
                 <span class="cg_corrections_action_submit">$correctStatusText3</span>
@@ -447,7 +449,7 @@ if($proOptions->IsModernFiveStar == 0 AND $options->AllowRating == 1){
             <div class="cg_corrections_description">Correct it to see percentage for each star by hovering rating and to be able to sort by average rating in frontend.</div>
         </div>
         <div class="cg_corrections_action '.$correctStatusClass5.'">                
-            <form method="POST" action="?page=contest-gallery/index.php&amp;corrections_and_improvements=true&amp;option_id='.$GalleryID.'" class="cg_load_backend_submit">
+            <form method="POST" action="?page='.cg_get_version().'/index.php&amp;corrections_and_improvements=true&amp;option_id='.$GalleryID.'" class="cg_load_backend_submit">
                 <input type="hidden" name="action_correct_to_modern_five_star" value="true">
                 <input type="hidden" name="option_id" value="'.$GalleryID.'">
                 <span class="cg_corrections_action_submit">'.$correctStatusText5.'</span>
@@ -538,6 +540,9 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
     foreach($picsSQL as $object){
 
         $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$wpUserIdsAndDisplayNames);
+
+        $isCorrectAndImprove = true;
+
         include(__DIR__.'/../../../v10/v10-admin/gallery/change-gallery/4_2_fb-creation.php');
 
     }
@@ -563,21 +568,28 @@ $fileName = md5(wp_salt( 'auth').'---cnglog---'.$GalleryID);
 $file = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/logs/errors/mail-'.$fileName.'.log';
 
 if(file_exists($file)){
-    $cg_file_name_mail_log = $fileName;
-    $correctStatusTextFull7 = 'Some mail exceptions happend';
-    $correctStatusText7 = 'Show exceptions';
-    $correctStatusClass7 = 'cg_corrections_container_exception';
-    $correctStatusDownloadClass7 = '';
-    $fp = fopen($file, 'r');
-    $correctStatusExceptions7 = fread($fp, 30000);
-    fclose($fp);
+    if(!empty($_POST['cg_remove_mail_exceptions_log'])){
+        unlink($file);
+    }else{
+        $cg_file_name_mail_log = $fileName;
+        $correctStatusTextFull7 = 'Some mail exceptions happend';
+        $correctStatusText7 = 'Show exceptions';
+        $correctStatusClass7 = 'cg_corrections_container_exception';
+        $correctStatusDownloadClass7 = '';
+        $fp = fopen($file, 'r');
+        $correctStatusExceptions7 = fread($fp, 30000);
+        fclose($fp);
 
-    ob_start();
-    echo "<pre>";
-    print_r($correctStatusExceptions7);
-    echo "</pre>";
-    $correctStatusExceptionsReturn7 = ob_get_clean();
+        ob_start();
+        echo "<pre>";
+        print_r($correctStatusExceptions7);
+        echo "</pre>";
+        $correctStatusExceptionsReturn7 = ob_get_clean();
+    }
+
 }
+
+$cgGetVersion = cg_get_version();
 
 echo <<<HEREDOC
 <div id="cgCorrections">
@@ -587,7 +599,7 @@ echo <<<HEREDOC
             <div class="cg_corrections_description">For big data it might happen that a server was not able to finish processing.<br>Then not all images might be visible in frontend or some data in frontend is missing. You can correct such here.</div>
         </div>
         <div class="cg_corrections_action $correctStatusClass6">                
-            <form method="POST" action="?page=contest-gallery/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID" class="cg_load_backend_submit">
+            <form method="POST" action="?page=$cgGetVersion/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID" class="cg_load_backend_submit">
                 <input type="hidden" name="action_correct_not_visible_for_frontend" value="true">
                 <input type="hidden" name="option_id" value="$GalleryID">
                 <span class="cg_corrections_action_submit">$correctStatusText6</span>
@@ -600,7 +612,7 @@ echo <<<HEREDOC
             <div class="cg_corrections_description">$correctStatusTextFull4</div>
         </div>
         <div class="cg_corrections_action $correctStatusClass4">                
-            <form method="POST" action="?page=contest-gallery/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID" class="cg_load_backend_submit">
+            <form method="POST" action="?page=$cgGetVersion/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID" class="cg_load_backend_submit">
                 <input type="hidden" name="action_check_and_correct_database" value="true">
                 <input type="hidden" name="option_id" value="$GalleryID">
                 <span class="cg_corrections_action_submit">$correctStatusText4</span>
@@ -619,11 +631,18 @@ echo <<<HEREDOC
         <div id="cgCorrect7exceptions" class="cg_hide" style="width:100%;">
             <div>$correctStatusExceptionsReturn7</div>
             <div class="cg_corrections_action $correctStatusDownloadClass7" style="width:40%;text-align:center;">
-                 <form method="POST" action="?page=contest-gallery/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID">
+                 <form method="POST" action="?page=$cgGetVersion/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID">
                     <input type="hidden" name="cg_action_check_and_download_mail_log_for_gallery" value="true">
                     <input type="hidden" name="cg_file_name_mail_log" value="$cg_file_name_mail_log">
                     <input type="hidden" name="option_id" value="$GalleryID">
                     <span class="cg_corrections_action_submit">Download full log</span>
+                </form>
+            </div>
+            <div class="cg_corrections_action $correctStatusClass7" style="width:40%;text-align:center;margin-top:30px;">
+                <form method="POST" action="?page=$cgGetVersion/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID" class="cg_load_backend_submit">
+                    <input type="hidden" name="cg_remove_mail_exceptions_log" value="true">
+                    <input type="hidden" name="option_id" value="$GalleryID">
+                    <span class="cg_corrections_action_submit">Remove exceptions log</span>
                 </form>
             </div>
         </div>

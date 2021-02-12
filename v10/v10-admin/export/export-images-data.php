@@ -368,11 +368,11 @@ if(!function_exists('cg_images_data_csv_export')){
                 $csvData[$i][$r]=$wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '".$value->WpUpload."'");
             }
             else{
-                $csvData[$i][$r]=''.$content_url.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.'.$value->ImgType.'';
+                $csvData[$i][$r]='';
             }
             $r++;
             $CheckSetElse = (intval(str_replace('.','',$value->Version)) < 109830) ? '' : 'Admin backend upload';
-            $csvData[$i][$r]= (!empty($value->CheckSet)) ? $value->CheckSet : $CheckSetElse;//plugin version 11.0.4.2 will be compared, CheckSet mightn ot be set before this version if RegUserUploadOnly==0.
+            $csvData[$i][$r]= (!empty($value->CheckSet)) ? $value->CheckSet : $CheckSetElse;//plugin "some version" will be compared, CheckSet mightn ot be set before this version if RegUserUploadOnly==0.
             $r++;
             $csvData[$i][$r]= (!empty($value->IP)) ? $value->IP : 'will be tracked since plugin version 10.9.3.7';
             $r++;

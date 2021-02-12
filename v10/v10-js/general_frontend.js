@@ -39,3 +39,39 @@ var contGallSubmitLoaderHide = function ($,$field,value) {
     $loader.addClass('cg_hide');
 
 };
+
+var contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOne = function ($) {
+
+    if(!cgJsClass.gallery.vars.isCgMessagesContainerPrepared){
+
+        // create unique and only one messages container!
+        var $cg_messages_container = $('.cg_messages_container');
+        var $cgMessagesContainer = $cg_messages_container.first().clone();
+        cgJsClass.gallery.vars.dom.body.prepend($cgMessagesContainer);
+        $cg_messages_container.remove();
+
+        cgJsClass.gallery.vars.cgMessagesContainer = $cgMessagesContainer;
+
+        cgJsClass.gallery.vars.isCgMessagesContainerPrepared = true;
+
+    }
+
+};
+
+var contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOnePro = function ($) {
+
+    if(!cgJsClass.gallery.vars.isCgMessagesContainerPreparedPro){
+
+        // create unique and only one messages container!
+        var $cg_messages_container = $('.cg_messages_container_pro');
+        var $cgMessagesContainer = $cg_messages_container.first().clone();
+        cgJsClass.gallery.vars.dom.body.prepend($cgMessagesContainer);
+        $cg_messages_container.remove();
+
+        cgJsClass.gallery.vars.cgMessagesContainerPro = $cgMessagesContainer;
+
+        cgJsClass.gallery.vars.isCgMessagesContainerPreparedPro = true;
+
+    }
+
+};

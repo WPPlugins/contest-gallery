@@ -69,7 +69,4 @@ if ($order == 'comments_asc') {
     $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY CountC ASC, rowid DESC LIMIT $start, $step ");
 }
 
-
-
-
 ?>

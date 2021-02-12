@@ -57,13 +57,15 @@ if (!is_numeric($pictureID) or !is_numeric($galeryID) or !is_numeric($userId) or
 else {
 
     $tablename = $wpdb->prefix ."contest_gal1ery";
+    $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+
     $isUserImage = $wpdb->get_var( $wpdb->prepare(
         "
         SELECT COUNT(*) AS UserImages
         FROM $tablename 
-        WHERE id = %d and GalleryID = %d and WpUserId = %d
+        WHERE id = %d and GalleryID = %d and WpUserId = %d and Active = %d
     ",
-        $pictureID,$galeryID,$userId
+        $pictureID,$galeryID,$userId,1
     ) );
 
     if(empty($isUserImage)){
@@ -81,8 +83,22 @@ else {
 
     }else{
 
-        $valuesToDeleteArray = array($pictureID);
-        cg_delete_images($galeryID,$valuesToDeleteArray);
+        $valuesToDeleteArray = array($pictureID => $pictureID);
+
+        $DeleteFromStorageIfDeletedInFrontend = $wpdb->get_var("SELECT DeleteFromStorageIfDeletedInFrontend FROM $tablename_pro_options WHERE GalleryID = '$galeryID'");
+
+        if(!empty($DeleteFromStorageIfDeletedInFrontend)){
+            $DeleteFromStorageIfDeletedInFrontend = true;
+        }else{
+            $DeleteFromStorageIfDeletedInFrontend = false;
+        }
+
+        $deletedWpUploads = array();
+        $deletedWpUploads = cg_delete_images($galeryID,$valuesToDeleteArray,$deletedWpUploads,$DeleteFromStorageIfDeletedInFrontend);
+
+        if(!empty($deletedWpUploads)){
+            cg_delete_images_of_deleted_wp_uploads($deletedWpUploads);
+        }
 
         ?>
         <script data-cg-processing="true">

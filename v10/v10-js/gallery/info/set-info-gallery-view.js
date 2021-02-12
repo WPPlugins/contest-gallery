@@ -1,6 +1,4 @@
-cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, arrIndex, firstLoad) {
-
-    //  if(firstLoad===true){
+cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeTextAfterEdit) {
 
     if (typeof cgJsData[gid].infoGalleryViewAppended[realId] == 'undefined' && typeof cgJsData[gid].imageObject[realId] != 'undefined') {
 
@@ -15,23 +13,25 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, arrIndex, fir
 
         }
 
-        var position = '';
+        var position = 'class="cg_gallery_info_content"';
 
         if (cgJsData[gid].options.visual['TitlePositionGallery'] == 2) {
-            position = 'class="cg_center"';
+            position = 'class="cg_gallery_info_content cg_center"';
         }
 
         if (cgJsData[gid].options.visual['TitlePositionGallery'] == 3) {
-            position = 'class="cg_right"';
+            position = 'class="cg_gallery_info_content cg_right"';
         }
 
 
         if (cgJsData[gid].options.visual['Field1IdGalleryView'] == cgJsData[gid].vars.categoriesUploadFormId) {
 
-            var infoTitleDiv = jQuery('<div data-cg-id="' + realId + '" data-cg-gid="' + gid + '" class="cg_gallery_info_title ' + hideTillHover + '"></div>');
+            var infoTitleDiv = cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title');
+            if(!infoTitleDiv.length){
+                infoTitleDiv = jQuery('<div data-cg-id="' + realId + '" data-cg-gid="' + gid + '" class="cg_gallery_info_title ' + hideTillHover + '"></div>');
+            }
 
             var categoryId = cgJsData[gid].vars.rawData[realId]['Category'];
-
 
             if (categoryId > 0) {
                 var content = cgJsData[gid].vars.categories[categoryId].Name;
@@ -39,7 +39,24 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, arrIndex, fir
                 var content = cgJsClass.gallery.language.Other;
             }
 
-            infoTitleDiv.append('<div ' + position + '>' + content + '</div>');
+            if(isJustChangeTextAfterEdit){
+                if(cgJsData[gid].imageObject[realId]){
+                    if(cgJsData[gid].imageObject[realId].find('.cg_gallery_info_content').length){
+                        cgJsData[gid].imageObject[realId].find('.cg_gallery_info_content').empty().text(content);
+                    }else{
+                        cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title').removeClass('cg_gallery_info_title_no_title').prepend('<div ' + position + '>'+content+'</div>');
+                    }
+                }
+                return;
+            }else{
+                if(!cgJsData[gid].imageObject[realId].find('.cg_gallery_info_content').length){
+                    infoTitleDiv.removeClass('cg_gallery_info_title_no_title').prepend('<div ' + position + '>' + content + '</div>');
+                }
+            }
+
+            if(cgJsData[gid].vars.isUserGallery){
+                infoTitleDiv.addClass('cg_is_user_gallery');
+            }
 
             var cgShowObject = cgJsData[gid].imageObject[realId];
             cgShowObject.find('figure').append(infoTitleDiv);
@@ -51,18 +68,36 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, arrIndex, fir
         if (infoData) {
             if (infoData.hasOwnProperty(inputFieldId)) {
 
-
-                var infoTitleDiv = jQuery('<div data-cg-id="' + realId + '" data-cg-gid="' + gid + '" class="cg_gallery_info_title ' + hideTillHover + '"></div>');
+                var infoTitleDiv = cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title');
+                if(!infoTitleDiv.length){
+                    infoTitleDiv = jQuery('<div data-cg-id="' + realId + '" data-cg-gid="' + gid + '" class="cg_gallery_info_title ' + hideTillHover + '"></div>');
+                }
+                infoTitleDiv.removeClass('cg_gallery_info_title_no_title');
 
                 var content = infoData[inputFieldId]['field-content'];
-                var position = '';
+                var position = 'class="cg_gallery_info_content"';
 
                 if (cgJsData[gid].options.visual['TitlePositionGallery'] == 2) {
-                    position = 'class="cg_center"';
+                    position = 'class="cg_gallery_info_content cg_center"';
                 }
 
                 if (cgJsData[gid].options.visual['TitlePositionGallery'] == 3) {
-                    position = 'class="cg_right"';
+                    position = 'class="cg_gallery_info_content cg_right"';
+                }
+
+                if(isJustChangeTextAfterEdit){
+                    if(cgJsData[gid].imageObject[realId]){
+                        if(infoData[inputFieldId]['field-type'] == 'url-f'){
+                            cgJsData[gid].imageObject[realId].find('.cg_gallery_info_href').attr('href',content);
+                        }else{
+                            if(cgJsData[gid].imageObject[realId].find('.cg_gallery_info_content').length){
+                                cgJsData[gid].imageObject[realId].find('.cg_gallery_info_content').empty().text(content);
+                            }else{
+                                cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title').removeClass('cg_gallery_info_title_no_title').prepend('<div ' + position + '>'+content+'</div>');
+                            }
+                        }
+                    }
+                    return;
                 }
 
                 if (infoData[inputFieldId]['field-content'] != '') {
@@ -71,22 +106,26 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, arrIndex, fir
                         if(infoData[inputFieldId]['field-content'].indexOf('http')==-1){
                             infoData[inputFieldId]['field-content'] = 'http://'+infoData[inputFieldId]['field-content'].trim();
                         }
-                        infoTitleDiv.append('<div ' + position + '><a class="cg_gallery_info_href" href="' + infoData[inputFieldId]['field-content'] + '" target="_href">' + infoData[inputFieldId]['field-title'].trim() + '</a></div>');
+                        infoTitleDiv.removeClass('cg_gallery_info_title_no_title').prepend('<div ' + position + '><a class="cg_gallery_info_href" href="' + infoData[inputFieldId]['field-content'] + '" target="_href">' + infoData[inputFieldId]['field-title'].trim() + '</a></div>');
 
                     }else{
-                        infoTitleDiv.append('<div ' + position + '>' + content + '</div>');
+                        infoTitleDiv.removeClass('cg_gallery_info_title_no_title').prepend('<div ' + position + '>' + content + '</div>');
                     }
                 }else{// set empty div for right look espcially user gallery where images can be deleted
                     if(!cgJsData[gid].vars.isUserGallery){
-                        infoTitleDiv.append('<div ' + position + ' style="height:0;padding:0;"></div>');
+                        infoTitleDiv.removeClass('cg_gallery_info_title_no_title').prepend('<div ' + position + ' style="height:0;padding:0;"></div>');
                         infoTitleDiv.css({
                             'height':0,
                             'padding':0
                         });
                     }
                     if(cgJsData[gid].vars.isUserGallery){
-                        infoTitleDiv.append('<div ' + position + '></div>');
+                        infoTitleDiv.removeClass('cg_gallery_info_title_no_title').prepend('<div ' + position + '></div>');
                     }
+                }
+
+                if(cgJsData[gid].vars.isUserGallery){
+                    infoTitleDiv.addClass('cg_is_user_gallery');
                 }
 
                 var cgShowObject = cgJsData[gid].imageObject[realId];
@@ -100,7 +139,6 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, arrIndex, fir
         }
 
     }
-    //  }
 
 
 };

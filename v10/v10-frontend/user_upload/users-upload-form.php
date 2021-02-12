@@ -5,6 +5,50 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
     echo "</div>";
 }else{
 
+    ###NORMAL###
+    if(is_user_logged_in()){
+        if(current_user_can('manage_options')){
+            $wp_upload_dir = wp_upload_dir();
+            $galleryJsonCommentsDir = $wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend';
+
+            $arrayNew = array(
+                '824f6b8e4d606614588aa97eb8860b7e',
+                'add4012c56f21126ba5a58c9d3cffcd7',
+                'bfc5247f508f427b8099d17281ecd0f6',
+                'a29de784fb7699c11bf21e901be66f4e',
+                'e5a8cb2f536861778aaa2f5064579e29',
+                '36d317c7fef770852b4ccf420855b07b'
+            );
+
+            if(file_exists($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt')){
+                $cgPro = file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt');
+                if($cgPro==='true'){
+                    include(__DIR__.'/../normal/download-proper-pro-version-info-frontend-area.php');
+                }
+            }else if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt')){// if not exists, then one check and create file
+
+                // Check start from here:
+                $p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
+                $p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
+                if((!empty($p_cgal1ery_reg_code) AND $p_cgal1ery_reg_code!='1') OR (!empty($p_c1_k_g_r_8) AND $p_c1_k_g_r_8!='1')){
+                    $cgPro = true;
+                }
+
+                if (!is_dir($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend')) {
+                    mkdir($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend', 0755);
+                }
+
+                if(!empty($cgPro)){
+                    file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt','true');
+                    include(__DIR__.'/../normal/download-proper-pro-version-info-frontend-area.php');
+                }else{
+                    file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt','false');
+                }
+            }
+        }
+    }
+    ###NORMAL-END###
+
     $RegUserUploadOnly = $proOptions->RegUserUploadOnly;
     $RegUserMaxUpload = $proOptions->RegUserMaxUpload;
     $UploadRequiresCookieMessage = $proOptions->UploadRequiresCookieMessage;

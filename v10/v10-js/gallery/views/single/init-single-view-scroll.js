@@ -27,7 +27,7 @@ cgJsClass.gallery.views.initSingleViewScroll = function (){
     // mousehold actions
     var interval;
 
-    jQuery(document).on('mousedown','.cg-scroll-info-single-image-view .cg-top-bottom-arrow:first-child',function () {
+    jQuery(document).on('mousedown touchstart','.cg-scroll-info-single-image-view .cg-top-bottom-arrow:first-child',function () {
 
         var $object = jQuery(this);
 
@@ -36,7 +36,7 @@ cgJsClass.gallery.views.initSingleViewScroll = function (){
         },100);
 
     });
-    jQuery(document).on('mousedown','.cg-scroll-info-single-image-view .cg-top-bottom-arrow:last-child',function () {
+    jQuery(document).on('mousedown touchstart','.cg-scroll-info-single-image-view .cg-top-bottom-arrow:last-child',function () {
 
         var $object = jQuery(this);
 
@@ -46,11 +46,12 @@ cgJsClass.gallery.views.initSingleViewScroll = function (){
 
     });
 
-    jQuery(document).on('mouseup',function () {
+    jQuery(document).on('mouseup touchend',function () {
 
         clearInterval(interval);
 
     });
+
 
     jQuery( window ).scroll(function() {
 
@@ -103,10 +104,20 @@ cgJsClass.gallery.views.scrollBlogView = function (object,isWindowScroll){
 
         if(windowScrollTop>cgJsClass.gallery.vars.lastScrollTopCurrentScrollObject){// then scroll to bottom
             cgJsClass.gallery.views.scrollBlogViewBottom(gid,object,windowScrollTop);
+
+            if(cgJsClass.gallery.vars.fullwindow == gid){
+                cgJsClass.gallery.views.setUrl(gid,windowScrollTop,'bottom');
+            }
+
         }
 
         if(windowScrollTop<cgJsClass.gallery.vars.lastScrollTopCurrentScrollObject){// then scroll to top
             cgJsClass.gallery.views.scrollBlogViewTop(gid,object,windowScrollTop);
+
+            if(cgJsClass.gallery.vars.fullwindow == gid){
+                cgJsClass.gallery.views.setUrl(gid,windowScrollTop,'top');
+            }
+
         }
 
     });
@@ -114,6 +125,98 @@ cgJsClass.gallery.views.scrollBlogView = function (object,isWindowScroll){
     cgJsClass.gallery.vars.lastScrollTopCurrentScrollObject = windowScrollTop;
 
 };
+
+cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow = undefined;
+cgJsClass.gallery.views.currentScrollImageDataImageIdBlogViewFullWindow = 0;
+
+cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindowCalculation = function (gid,realIdToCompare){
+
+    var partOfWindowHeightForCalculation = jQuery(window).height()/8;
+
+    jQuery.each(cgJsData[gid].image, function( index ) {
+
+        var firstKey = Object.keys(cgJsData[gid].image[index])[0];
+        var realId = cgJsData[gid].image[index][firstKey]['id'];
+
+        if(cgJsData[gid].cgCenterDivBlogObject[realId]){
+            if(realId==realIdToCompare){
+               // cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow = index;
+                //cgJsClass.gallery.views.currentScrollImageDataImageIdBlogViewFullWindow = realId;
+                //cgJsClass.gallery.views.currentScrollImageDataImageIdBlogViewFullWindowForLoop = 0;// reset here
+                //console.log('currentScrollImageDataOrderBlogViewFullWindow start');
+                //console.log(index);
+                return false;
+            }
+        }
+
+    });
+
+}
+
+cgJsClass.gallery.views.setUrl = function (gid,windowScrollTop,scrollDirection){
+
+    if(cgJsClass.gallery.vars.fullwindow){
+
+        var fullWindowHeight = jQuery(window).height();
+        var partOfWindowHeightForCalculationForScrollTop = fullWindowHeight/2;
+        var partOfWindowHeightForCalculationForScrollBottom = fullWindowHeight/3;
+
+        jQuery.each(cgJsData[gid].image, function( index ) {
+
+            var firstKey = Object.keys(cgJsData[gid].image[index])[0];
+            var realId = cgJsData[gid].image[index][firstKey]['id'];
+
+            if(cgJsData[gid].cgCenterDivBlogObject[realId]){
+                var positionTop = cgJsData[gid].cgCenterDivBlogObject[realId].position().top;
+
+                if(scrollDirection=='top'){
+                    if(windowScrollTop <= positionTop+partOfWindowHeightForCalculationForScrollTop){
+
+                        var isHigherRealIdIndex = false;
+
+                        if(cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow!==undefined){
+                            if(index>=cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow){
+                                isHigherRealIdIndex = true;
+                            }
+                        }
+
+                        if(isHigherRealIdIndex){
+                            return;
+                        }else{
+                            cgJsClass.gallery.views.currentScrollImageDataImageIdBlogViewFullWindow = realId;
+                            cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow = index;
+                            cgJsClass.gallery.views.singleView.createImageUrl(gid,realId);
+                        }
+                    }
+                }
+
+                if(scrollDirection=='bottom'){
+                    if(windowScrollTop > positionTop-partOfWindowHeightForCalculationForScrollBottom){
+
+                        var isLowerRealIdIndex = false;
+
+                        if(cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow!==undefined){
+                            if(index<=cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow){
+                                isLowerRealIdIndex = true;
+                            }
+                        }
+
+                        if(isLowerRealIdIndex){
+                            return;
+                        }else{
+                            cgJsClass.gallery.views.currentScrollImageDataImageIdBlogViewFullWindow = realId;
+                            cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow = index;
+                            cgJsClass.gallery.views.singleView.createImageUrl(gid,realId);
+                        }
+                    }
+                }
+            }
+
+        });
+
+    }
+
+}
 
 cgJsClass.gallery.views.scrollBlogViewBottom = function (gid,object,windowScrollTop){
 
@@ -130,7 +233,6 @@ cgJsClass.gallery.views.scrollBlogViewBottom = function (gid,object,windowScroll
         }
 
         if(windowScrollTop+factorToCheck>distanceToTop && !cgJsData[gid].vars.blogViewImagesLoadFromScrollStarted && !cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.hasClass('cg_hide')){
-
             cgJsData[gid].vars.blogViewImagesLoadFromScrollStarted = true;
             cgJsData[gid].vars.blogViewImagesLoaded = false;
             cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
@@ -141,7 +243,7 @@ cgJsClass.gallery.views.scrollBlogViewBottom = function (gid,object,windowScroll
 
             jQuery.each(cgJsData[gid].image, function( index,value ) {
 
-                if(index<cgJsData[gid].vars.blogViewImagesLoadedLastOrder){return;}
+                if(index<=cgJsData[gid].vars.blogViewImagesLoadedLastOrder){return;}
                 order = index;
                 //    console.log('scroll');
                 //    console.log(index);
@@ -160,7 +262,7 @@ cgJsClass.gallery.views.scrollBlogViewBottom = function (gid,object,windowScroll
 
             });
 
-            if(order + 1 == Object.keys(cgJsData[gid].image).length){
+            if(cgJsData[gid].vars.blogViewImagesLoadedLastOrder + 1 == Object.keys(cgJsData[gid].image).length){
                 if(cgJsData[gid].vars.$cg_further_images_container_bottom){
                     cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
                 }
@@ -175,6 +277,7 @@ cgJsClass.gallery.views.scrollBlogViewBottom = function (gid,object,windowScroll
             cgJsData[gid].vars.blogViewImagesLoadFromScrollStarted = false;
 
         }
+
     }
 
 }
@@ -201,53 +304,55 @@ cgJsClass.gallery.views.scrollBlogViewTop = function (gid,object,windowScrollTop
             cgJsData[gid].vars.blogViewImagesLoadFromScrollStarted = true;
             cgJsData[gid].vars.blogViewImagesLoaded = false;
             cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.addClass('cg_hide');
+            cgJsData[gid].vars.blogViewImagesLoadedLastRealIdForTopScroll = null; // reset here!
+
+            var $current_top_element = cgJsData[gid].vars.mainCGallery.find('.cgCenterDivForBlogView').first();// for later offset
 
             var order;
             var isFirstScrollOrder = true;
             var blogViewImagesLoadedCount = 0;
 
-            var orderToStartForScrollTop = cgJsData[gid].vars.blogViewImagesLoadedFirstOrder-1;
+            var isLoopBreak = false;
 
+            // go from top to bottom!!!!!!
+            for (var i=cgJsData[gid].image.length-1; i>=0; i--) {
+                order = i;
+                if(i>=cgJsData[gid].vars.blogViewImagesLoadedFirstOrder){continue;}// take care, have to be smaller then first order last-first order thats why equal compare
 
-            var firstKey = Object.keys(cgJsData[gid].image[orderToStartForScrollTop])[0];
-            var realId = cgJsData[gid].image[orderToStartForScrollTop][firstKey]['id'];
-
-            jQuery.each(cgJsData[gid].image, function( index,value ) {
-
-                cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.removeClass('cg_hide');
-
-                if(index>=cgJsData[gid].vars.blogViewImagesLoadedFirstOrder){return;}// take care, have to be smaller then first order last-first order thats why equal compare
-
-                order = orderToStartForScrollTop-index;
-               // console.log(order);
+                // console.log(order);
 
                 if(isFirstScrollOrder){
-                    var returnedValue = cgJsClass.gallery.views.singleView.openImage(jQuery,order,false,gid,'right',true,false,true,false,true,blogViewImagesLoadedCount,true);
+                    var returnedValue = cgJsClass.gallery.views.singleView.openImage(jQuery,i,false,gid,'right',true,false,true,false,true,blogViewImagesLoadedCount,true);
                     isFirstScrollOrder = false;
                 }else{
-                    var returnedValue = cgJsClass.gallery.views.singleView.openImage(jQuery,order,false,gid,'right',true,false,true,false,false,blogViewImagesLoadedCount,true);
+                    var returnedValue = cgJsClass.gallery.views.singleView.openImage(jQuery,i,false,gid,'right',true,false,true,false,false,blogViewImagesLoadedCount,true);
                 }
 
                 blogViewImagesLoadedCount = blogViewImagesLoadedCount + 1;
 
                 if(returnedValue=='break'){
-                    return false;
+
+                    cgJsData[gid].vars.blogViewImagesLoadedFirstOrder = i-1;// because i was not processed!
+                    isLoopBreak = true
+                    break;
                 }
 
-            });
+            }
 
-            var $current_top_element = cgJsData[gid].cgCenterDivBlogObject[realId];
+            if(!isLoopBreak){// then must be first image, and order must be 0
+                cgJsData[gid].vars.blogViewImagesLoadedFirstOrder = i;
+            }
 
-            var previous_height = 0;
-            $current_top_element.prevAll().each(function() {
-                previous_height += jQuery(this).outerHeight();
-            });
-            console.log('previous_height');
-            console.log(previous_height);
+        //    setTimeout(function (){
+                var previous_height = 0;
+                $current_top_element.prevAll().each(function() {
+                    if(jQuery(this).hasClass('cg_hide')){return;}
+                    previous_height += jQuery(this).outerHeight();
+                });
 
-            jQuery(object).scrollTop(previous_height);
+                jQuery(object).scrollTop(previous_height-650);// +650 because of loader height!
+        //    },100);
 
-            cgJsData[gid].vars.blogViewImagesLoadedFirstOrder = order;
 
             if(order==0){
                 if(cgJsData[gid].vars.$cg_further_images_container_top){
@@ -264,7 +369,9 @@ cgJsClass.gallery.views.scrollBlogViewTop = function (gid,object,windowScrollTop
             cgJsData[gid].vars.blogViewImagesLoaded = true;
             cgJsData[gid].vars.blogViewImagesLoadFromScrollStarted = false;
 
+
         }
+
     }
 
 }

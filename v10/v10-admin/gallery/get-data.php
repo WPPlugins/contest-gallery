@@ -45,7 +45,7 @@ if(!empty($_GET['option_id'])){
 
 
 $start = 0; // Startwert setzen (0 = 1. Zeile)
-$step = 10;
+$step =10;
 $order ='date_desc';
 
 
@@ -259,24 +259,26 @@ if(!empty($_POST['cg_image_rotate_save_values'])){
 // Reset Informed
 
 // Reset von allen Informed
-if(@$_GET['resetInformed']=='true'){
+if(!empty($_GET['resetInformed'])){
+    if($_GET['resetInformed']=='true'){
 
-    //echo "<br>resetInformed: $resetInformed<br>";
+        //echo "<br>resetInformed: $resetInformed<br>";
 
-    //$querySEToptions = "UPDATE $tablename SET Informed='0' WHERE Informed = '1' AND GalleryID = '$GalleryID' ";
-    //$updateSQL = $wpdb->query($querySEToptions);
+        //$querySEToptions = "UPDATE $tablename SET Informed='0' WHERE Informed = '1' AND GalleryID = '$GalleryID' ";
+        //$updateSQL = $wpdb->query($querySEToptions);
 
-    $wpdb->update(
-        "$tablename",
-        array('Informed' => '0'),
-        array(
-            'id' => '1',
-            'GalleryID' => "$GalleryID"
-        ),
-        array('%d'),
-        array('%d','%d')
-    );
+        $wpdb->update(
+            "$tablename",
+            array('Informed' => '0'),
+            array(
+                'id' => '1',
+                'GalleryID' => "$GalleryID"
+            ),
+            array('%d'),
+            array('%d','%d')
+        );
 
+    }
 }
 
 // Reset Informed --- ENDE
@@ -301,6 +303,7 @@ if($isAjaxCall){
         //   var_dump('new gallery');
         $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC LIMIT $start, $step " );
     }else{
+
         // dann muss es ein ajax call sein!!!
         if($search==='' && !($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-without-search-and-average.php');
@@ -622,9 +625,9 @@ if($isAjaxCall){
         }
     }
 
-    // echo "<pre>";
-    //   print_r($allWpPostsByIdArray);
-    //   echo "</pre>";
+     /*echo "<pre>";
+       print_r($allWpPostsByWpUploadIdArray);
+       echo "</pre>";*/
 
 }
 
@@ -679,7 +682,13 @@ $HeightGalery = $optionsSQL->HeightGallery;
 $DistancePics = $optionsSQL->DistancePics;
 $DistancePicsV = $optionsSQL->DistancePicsV;
 $AllowComments = $optionsSQL->AllowComments;
-@$ScalePics = $optionsSQL->ScalePics;
+
+if(!empty($optionsSQL->ScalePics)){
+    $ScalePics = $optionsSQL->ScalePics;
+}else{
+    $ScalePics = 0;
+}
+
 $ScaleAndCut = $optionsSQL->ScaleAndCut;
 $AllowGalleryScript = $optionsSQL->AllowGalleryScript;
 $ThumbsInRow = $optionsSQL->ThumbsInRow; // Anzahl der Bilder in einer Reihe bei Auswahl von ReihenAnsicht (Semi-Flickr-Ansicht)
@@ -691,14 +700,18 @@ $FullSize = $optionsSQL->FullSize;
 $IpBlock = $optionsSQL->IpBlock;
 $FbLike = $optionsSQL->FbLike;
 $ScaleOnly = $optionsSQL->ScaleOnly;
-@$JqgGalery = $optionsSQL->JqgGalery;
+if(!empty($optionsSQL->JqgGalery)){
+    $JqgGalery = $optionsSQL->JqgGalery;
+}else{
+    $JqgGalery = 0;
+}
 $Inform = $optionsSQL->Inform;
 $ForwardToURL = $optionsSQL->ForwardToURL;
 $ForwardType = $optionsSQL->ForwardType;
 $cgVersion = $optionsSQL->Version;
 
 // Notwendig um sp�ter die star Icons anzuzeigen
-$iconsURL = plugins_url().'/contest-gallery/v10/v10-css';
+$iconsURL = plugins_url().'/'.cg_get_version().'/v10/v10-css';
 
 $starOn = $iconsURL.'/star_48_reduced.png';
 $starOff = $iconsURL.'/star_off_48_reduced_with_border.png';
@@ -970,58 +983,6 @@ if(!function_exists('cg_action_create_zip')){
 
 }
 
-//echo $rows;
-
-// rausfinden wie viel Mega-/Kilobyte hochgeladen werden k�nnen und es anzeigen lassen
-
-
-/*	function return_bytes1($val) {
-    $val = trim($val);
-    $last = strtolower($val[strlen($val)-1]);
-    switch($last) {
-        // The 'G' modifier is available since PHP 5.1.0
-        case 'g':
-            $val *= 1024;
-        case 'm':
-            $val *= 1024;
-        case 'k':
-            $val *= 1024;
-    }
-
-    return $val;
-}
-
-$maxsize = return_bytes1(ini_get('post_max_size'));
-
-function formatBytes1($bytes, $precision = 2) {
-    $units = array('B', 'KB', 'MB', 'GB', 'TB');
-
-    $bytes = max($bytes, 0);
-    $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
-    $pow = min($pow, count($units) - 1);
-
-    $bytes /= pow(1024, $pow);
-
-    return round($bytes, $precision) . ' ' . $units[$pow];
-}
-
-$maxsizeConverted = formatBytes1($maxsize,2);
-
-
-
-echo formatBytes1(memory_get_peak_usage(),2);
-
-echo "<br/>";
-
-echo formatBytes1(memory_get_usage(),2);
-echo "<br/>";
-
-
-
-
-echo "<br/>";*/
-
-// rausfinden wie viel Mega-/Kilobyte hochgeladen werden k�nnen und es anzeigen lassen ---- ENDE
 
 // Maximal m�glich eingestellter Upload wird ermittelt
 $upload_max_filesize = (int)(ini_get('upload_max_filesize'));

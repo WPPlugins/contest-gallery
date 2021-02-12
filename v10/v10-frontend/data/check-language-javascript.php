@@ -44,6 +44,8 @@
             cgJsClass.gallery.language.PlzCheckTheCheckboxToProveThatYouAreNotArobot = <?php echo json_encode($language_PlzCheckTheCheckboxToProveThatYouAreNotArobot); ?>;
             cgJsClass.gallery.language.ThankYouForYourComment = <?php echo json_encode($language_ThankYouForYourComment); ?>;
             cgJsClass.gallery.language.YouHaveAlreadyVotedThisPicture = <?php echo json_encode($language_YouHaveAlreadyVotedThisPicture); ?>;
+            cgJsClass.gallery.language.YouHaveAlreadyVotedThisCategory = <?php echo json_encode($language_YouHaveAlreadyVotedThisCategory); ?>;
+            cgJsClass.gallery.language.YouHaveNoMoreVotesInThisCategory = <?php echo json_encode($language_YouHaveNoMoreVotesInThisCategory); ?>;
             cgJsClass.gallery.language.AllVotesUsed = <?php echo json_encode($language_AllVotesUsed); ?>;
             cgJsClass.gallery.language.ItIsNotAllowedToVoteForYourOwnPicture = <?php echo json_encode($language_ItIsNotAllowedToVoteForYourOwnPicture); ?>;
             cgJsClass.gallery.language.OnlyRegisteredUsersCanVote = <?php echo json_encode($language_OnlyRegisteredUsersCanVote); ?>;
@@ -132,6 +134,10 @@
 
             cgJsClass.gallery.language.Yes = <?php echo json_encode($language_Yes); ?>;
             cgJsClass.gallery.language.No = <?php echo json_encode($language_No); ?>;
+
+            cgJsClass.gallery.language.Edit = <?php echo json_encode($language_Edit); ?>;
+            cgJsClass.gallery.language.Save = <?php echo json_encode($language_Save); ?>;
+            cgJsClass.gallery.language.DataSaved = <?php echo json_encode($language_DataSaved); ?>;
 
         }
 

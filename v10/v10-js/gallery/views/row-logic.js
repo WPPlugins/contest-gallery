@@ -1128,7 +1128,7 @@ cgJsClass.gallery.rowLogic = {
 
                     setTimeout(function () {
 
-                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
+                        if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView && !calledFromUpload){
                             $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
                         }
 

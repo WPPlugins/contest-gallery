@@ -2,7 +2,6 @@
 if (!defined('ABSPATH')) {
     exit;
 }
-if (isset($_POST['cg_Fields'])) {
 
     $_POST = cg1l_sanitize_post($_POST);
 
@@ -11,8 +10,8 @@ if (isset($_POST['cg_Fields'])) {
     $tablenameCreateUserForm = $wpdb->prefix . "contest_gal1ery_create_user_form";
     $tablenameCreateUserEntries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
     $tablenameProOptions = $wpdb->prefix . "contest_gal1ery_pro_options";
-    $tablenameWpUsers = $wpdb->prefix . "users";
-    $tablenameWpUserMeta = $wpdb->prefix . "usermeta";
+    $tablenameWpUsers = $wpdb->base_prefix . "users";
+    $tablenameWpUserMeta = $wpdb->base_prefix . "usermeta";
 
     $proOptions = $wpdb->get_row("SELECT * FROM $tablenameProOptions WHERE GalleryID = '" . $GalleryID . "'");
 
@@ -104,7 +103,7 @@ if (isset($_POST['cg_Fields'])) {
             $Field_Content = $Field_Content->Field_Name . ' --- required:' . $Field_Content->Required . ' --- ' . $Field_Content->Field_Content;// get both in this case name and content for better documentation
         }
 
-        $Version = '10.9.8.7.0';
+        $Version = cg_get_version_for_scripts();
 
         $wpdb->query($wpdb->prepare(
             "
@@ -140,7 +139,7 @@ if (isset($_POST['cg_Fields'])) {
         $cgReply = get_option('admin_email');
     }
 
-    $headers = array();
+$headers = array();
     $headers[] = "From: " . strip_tags($proOptions->RegMailAddressor) . " <" . strip_tags($cgReply) . ">";
     $headers[] = "Reply-To: " . strip_tags($cgReply) . "";
     $headers[] = "MIME-Version: 1.0";
@@ -162,7 +161,6 @@ if (isset($_POST['cg_Fields'])) {
     //  var_dump($cg_main_mail);
     //    var_dump($proOptions->RegMailSubject);
     //  var_dump($TextEmailConfirmation);
-    //    var_dump($headers);
 
     global $cgMailAction;
     global $cgMailGalleryId;
@@ -170,7 +168,7 @@ if (isset($_POST['cg_Fields'])) {
     $cgMailGalleryId = $GalleryID;
     add_action('wp_mail_failed', 'cg_on_wp_mail_error', 10, 1);
 
-    if (!wp_mail($cg_main_mail, contest_gal1ery_convert_for_html_output($proOptions->RegMailSubject), $TextEmailConfirmation, @$headers)) {
+    if (!wp_mail($cg_main_mail, contest_gal1ery_convert_for_html_output($proOptions->RegMailSubject), $TextEmailConfirmation, $headers)) {
         if (empty($proOptions->RegMailOptional)) {
             echo "Failed sending mail, please contact administrator";
             die;
@@ -230,6 +228,7 @@ if (isset($_POST['cg_Fields'])) {
         // headers already sent, this why it does not work!
       //  wp_redirect($currentURL.'?cg_gallery_id_registry='.$GalleryID.'&cg_login_user_after_registration=true&cg_activation_key='.$activation_key);
 
+        // TAKE CARE! User login happens in cg_custom_login_direct_after_reg in include-functions-v10!!!! $_GET Requests will be checked
         $url = $currentURL.'?cg_gallery_id_registry='.$GalleryID.'&cg_login_user_after_registration=true&cg_activation_key='.$activation_key;
 
        // var_dump($url);die;
@@ -266,5 +265,4 @@ if (isset($_POST['cg_Fields'])) {
 
     }
 
-}
 ?>

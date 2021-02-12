@@ -50,6 +50,45 @@ $fp = fopen($jsonImagesFile, 'r');
 $jsonImages = json_decode(fread($fp,filesize($jsonImagesFile)),true);
 fclose($fp);
 
+/*FBLIKE-WIDTH-CORRECTION-START*/
+if($options['general']['FbLike']==1){
+    if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/fblike-width-correction-done.txt')){
+
+        $htmlFiles = glob($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $galeryID . '/*.html');
+
+        $replace = '                        <!--FBLIKE-WIDTH-CORRECTION-START-->
+                                                <style>
+                                                    .fb_iframe_widget iframe {
+                                                        width: unset !important;
+                                                    }
+                                                </style>
+                                                <!--FBLIKE-WIDTH-CORRECTION-END-->
+                                                 </head>';
+
+        foreach ($htmlFiles as $htmlFile) {
+
+            $fp = fopen($htmlFile, 'r');
+            $htmlFileData = fread($fp, filesize($htmlFile));
+            fclose($fp);
+
+            if(strpos($htmlFileData,'<!--FBLIKE-WIDTH-CORRECTION-START-->')===false){
+                $htmlFileDataNew = str_replace('</head>', $replace, $htmlFileData);
+                $fp = fopen($htmlFile, 'w');
+                fwrite($fp, $htmlFileDataNew);
+                fclose($fp);
+            }
+
+        }
+
+        $fp = fopen($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/fblike-width-correction-done.txt', 'w');
+        fwrite($fp, 'do not remove this txt file if you read this otherwise might break frontend gallery functionality');
+        fclose($fp);
+
+    }
+}
+/*FBLIKE-WIDTH-CORRECTION-END*/
+
+
 $is_user_logged_in = is_user_logged_in();
 $isShowGallery = true;
 
@@ -176,6 +215,10 @@ if($isShowGallery == true){
     if($options['general']['HeightLook'] == 1){$LooksCount++;}
     if($options['general']['RowLook'] == 1){$LooksCount++;}
     if($options['general']['SliderLook'] == 1){$LooksCount++;}
+    if(empty($options['visual']['BlogLook'])){
+        $options['visual']['BlogLook'] = 0;
+    }
+    if($options['visual']['BlogLook'] == 1){$LooksCount++;}
 
     if(empty($options['pro']['SlideTransition'])){
         $options['pro']['SlideTransition']='translateX';
@@ -224,9 +267,9 @@ if($isShowGallery == true){
         }
     }
 
-    include('data/variables-javascript.php');
     $galeryID = $galeryID;
     include(__DIR__ ."/../../check-language.php");
+    include('data/variables-javascript.php');
     include('data/check-language-javascript.php');
 
     if(empty($options['general']['CheckIp']) && empty($options['general']['CheckLogin']) && empty($options['general']['CheckCookie'])){
@@ -277,6 +320,48 @@ if($isShowGallery == true){
                 mkdir($galleryJsonCommentsDir, 0755, true);
             }
 
+            ###NORMAL###
+            $cgPro = false;
+
+            $arrayNew = array(
+                '824f6b8e4d606614588aa97eb8860b7e',
+                'add4012c56f21126ba5a58c9d3cffcd7',
+                'bfc5247f508f427b8099d17281ecd0f6',
+                'a29de784fb7699c11bf21e901be66f4e',
+                'e5a8cb2f536861778aaa2f5064579e29',
+                '36d317c7fef770852b4ccf420855b07b'
+            );
+
+            if(file_exists($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt')){
+                $cgPro = file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt');
+                if($cgPro=='true'){
+                    include('normal/download-proper-pro-version-info-frontend-area.php');
+                }
+            }else if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt')){// if not exists, then one check and create file
+
+                // Check start from here:
+                $p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
+                $p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
+                if((!empty($p_cgal1ery_reg_code) AND $p_cgal1ery_reg_code!='1') OR (!empty($p_c1_k_g_r_8) AND $p_c1_k_g_r_8!='1')){
+                    $cgPro = true;
+                }
+
+                if (!is_dir($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend')) {
+                    mkdir($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend', 0755);
+                }
+
+                if($cgPro){
+                    file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt','true');
+                    include('normal/download-proper-pro-version-info-frontend-area.php');
+                }else{
+                    file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/changes-messages-frontend/pro-check.txt','false');
+                }
+            }
+            ###NORMAL-END###
+
+
+
+
             // general recognized file
             if(!file_exists($galleryJsonCommentsDir.'/cg-change-top-controls-style-option-recognized.txt')){
                 if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/cg-change-top-controls-style-option-recognized.txt')){
@@ -284,7 +369,7 @@ if($isShowGallery == true){
                     echo "<input type='hidden' class='cgChangeTopControlsStyleOptionStartingStyle' value='$cgFeControlsStyle' />";
                     echo "<div class='cgChangeTopControlsStyleOptionClose' data-cg-gid='$galeryIDuser'></div>";
                     echo "<div class='cgChangeTopControlsStyleOptionMessage' data-cg-gid='$galeryIDuser'>";
-                    echo "<div class='cgChangeTopControlsStyleText' ><strong>Only visible for administrators</strong></div>";
+                    echo "<div class='cgChangeTopControlsStyleText' ><strong>Contest Gallery information only visible for administrators:</strong></div>";
                     echo "<div class='cgChangeTopControlsStyleText'>You can switch between top controls styles</div>";
                     echo "<div class='cgChangeTopControlsStyleText'>Switch option can be found in \"Gallery view options\"</div>";
                     echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeTopControlsStyleOptionTestBlackSites $cgFeControlsStyleHideBlackSites' data-cg-gid='$galeryIDuser'>Test dark sites style</div>";
@@ -304,7 +389,9 @@ if($isShowGallery == true){
 
     echo "<div id='mainCGdivHelperChild$galeryIDuser' class='mainCGdivHelperChild' data-cg-gid='$galeryIDuser'>";
 
-    echo "<div id='mainCGdivFullWindowConfigurationArea$galeryIDuser' class='mainCGdivFullWindowConfigurationArea cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'></div>";
+    echo "<div id='mainCGdivFullWindowConfigurationArea$galeryIDuser' class='mainCGdivFullWindowConfigurationArea cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
+    echo "<div class='mainCGdivFullWindowConfigurationAreaCloseButtonContainer'><div class='mainCGdivFullWindowConfigurationAreaCloseButton'></div></div>";
+    echo "</div>";
 
     echo "<span id='cgViewHelper$galeryIDuser' class='cg_view_helper'></span>";
 

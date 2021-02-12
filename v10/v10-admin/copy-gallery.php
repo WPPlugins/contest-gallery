@@ -2,6 +2,15 @@
 
 $idToCopy = $_POST['cg_copy_id'];
 
+###NORMAL###
+$cgPro = false;
+$p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
+$p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
+if((!empty($p_cgal1ery_reg_code) AND $p_cgal1ery_reg_code!='1') OR (!empty($p_c1_k_g_r_8) AND $p_c1_k_g_r_8!='1')){
+    $cgPro = true;
+}
+###NORMAL-END###
+
 $wp_upload_dir = wp_upload_dir();
 
 $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$idToCopy' ");

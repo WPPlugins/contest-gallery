@@ -16,11 +16,7 @@ cgJsClass.gallery.sorting.init = function () {
 
         var sliderView = false;
 
-        if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
-            sliderView = true;
-        }
-
-        if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
         }
 
@@ -96,7 +92,7 @@ cgJsClass.gallery.sorting.init = function () {
             // Cut data here or something like this if data length higher then PicsPerSite
         if(length > PicsPerSite && sliderView == false){
 
-            var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="'+cgJsData[gid].vars.currentStep+'"]').addClass('cg_sorting_changed');
+            var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]').addClass('cg_sorting_changed');
             $step.addClass('cg_view_change').click();// !important, otherwise no reaction (processing) because might click current selected step
 
           //  var step = cgJsClass.gallery.dynamicOptions.checkIfStepClick();
@@ -109,25 +105,21 @@ cgJsClass.gallery.sorting.init = function () {
          //   jQuery('#mainCGallery'+gid).find('.cg_show').remove();// Absolut wichtig für Thumb view! Sonst Width problem!
         }
 
-
         if(cgJsData[gid].vars.currentLook=='row'){
             cgJsClass.gallery.rowLogic.init(jQuery,gid);
         }
+
         if(cgJsData[gid].vars.currentLook=='height'){
             cgJsClass.gallery.heightLogic.init(jQuery,gid);
         }
+
         if(cgJsData[gid].vars.currentLook=='thumb'){
+            cgJsClass.gallery.thumbLogic.init(jQuery,gid);
+        }
 
-            if(sliderView==true){
-                jQuery('#mainCGdiv'+gid).find('#mainCGslider'+gid).find('.cg_show').remove();
-            }
-
-            if(cgJsData[gid].options.general.SliderLook==1){
-                cgJsClass.gallery.thumbLogic.init(jQuery,gid,null,null,true,null,null,true);
-            }else{
-                cgJsClass.gallery.thumbLogic.init(jQuery,gid);
-            }
-
+        if(cgJsData[gid].vars.currentLook=='slider'){
+            jQuery('#mainCGdiv'+gid).find('#mainCGslider'+gid).find('.cg_show').remove();
+            cgJsClass.gallery.thumbLogic.init(jQuery,gid,null,null,true,null,null,true);
         }
 
         if(cgJsData[gid].vars.currentLook=='blog'){
@@ -143,7 +135,7 @@ cgJsClass.gallery.sorting.init = function () {
 cgJsClass.gallery.sorting.initSort = function(gid,filtered){
 
     if(typeof filtered == 'undefined'){
-        var filtered = cgJsClass.gallery.function.general.checkFiltered(gid);
+        filtered = cgJsClass.gallery.function.general.checkFiltered(gid);
     }
 
     if(cgJsData[gid].vars.sorting=='date-desc'){

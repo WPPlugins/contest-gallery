@@ -8,7 +8,7 @@ cgJsClass.gallery.views.cloneFurtherImagesStep = function (gid,isInit) {
 
     if($mainCGdiv.find('.cg_further_images_container').first().is(':visible')){
 
-        if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             return;
         }
 

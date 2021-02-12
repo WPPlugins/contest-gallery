@@ -5,26 +5,26 @@ if(!function_exists('contest_gal1ery_create_table')){
 
         global $wpdb;
 
-        $tablename = $wpdb->prefix . "$i"."contest_gal1ery";
-        $tablename_ip = $wpdb->prefix . "$i"."contest_gal1ery_ip";
-        $tablename_comments = $wpdb->prefix . "$i"."contest_gal1ery_comments";
-        $tablename_options = $wpdb->prefix . "$i"."contest_gal1ery_options";
-        $tablename_options_input = $wpdb->prefix . "$i"."contest_gal1ery_options_input";
-        $tablename_options_visual = $wpdb->prefix . "$i"."contest_gal1ery_options_visual";
-        $tablename_email = $wpdb->prefix . "$i"."contest_gal1ery_mail";
-        $tablename_email_admin = $wpdb->prefix . "$i"."contest_gal1ery_mail_admin";
-        $tablename_entries = $wpdb->prefix . "$i"."contest_gal1ery_entries";
-        $tablename_create_user_entries = $wpdb->prefix . "$i"."contest_gal1ery_create_user_entries";
-        $tablename_pro_options = $wpdb->prefix . "$i"."contest_gal1ery_pro_options";
-        $tablename_create_user_form = $wpdb->prefix . "$i"."contest_gal1ery_create_user_form";
-        $tablename_form_input = $wpdb->prefix . "$i"."contest_gal1ery_f_input";
-        $tablename_form_output = $wpdb->prefix . "$i"."contest_gal1ery_f_output";
-        //  $tablename_mail_gallery = $wpdb->prefix . "$i"."contest_gal1ery_mail_gallery";
-        //  $tablename_mail_gallery_users_history = $wpdb->prefix . "$i"."contest_gal1ery_mail_gallery_users_history";
-        $tablename_mails_collected = $wpdb->prefix . "$i"."contest_gal1ery_mails_collected";
-        $tablename_mail_confirmation = $wpdb->prefix . "$i"."contest_gal1ery_mail_confirmation";
-        $tablename_categories = $wpdb->prefix . "$i"."contest_gal1ery_categories";
-//    $tablename_mails_users_relations = $wpdb->prefix . "$i"."contest_gal1ery_mails_users_realations";
+        $tablename = $wpdb->base_prefix . "$i"."contest_gal1ery";
+        $tablename_ip = $wpdb->base_prefix . "$i"."contest_gal1ery_ip";
+        $tablename_comments = $wpdb->base_prefix . "$i"."contest_gal1ery_comments";
+        $tablename_options = $wpdb->base_prefix . "$i"."contest_gal1ery_options";
+        $tablename_options_input = $wpdb->base_prefix . "$i"."contest_gal1ery_options_input";
+        $tablename_options_visual = $wpdb->base_prefix . "$i"."contest_gal1ery_options_visual";
+        $tablename_email = $wpdb->base_prefix . "$i"."contest_gal1ery_mail";
+        $tablename_email_admin = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_admin";
+        $tablename_entries = $wpdb->base_prefix . "$i"."contest_gal1ery_entries";
+        $tablename_create_user_entries = $wpdb->base_prefix . "$i"."contest_gal1ery_create_user_entries";
+        $tablename_pro_options = $wpdb->base_prefix . "$i"."contest_gal1ery_pro_options";
+        $tablename_create_user_form = $wpdb->base_prefix . "$i"."contest_gal1ery_create_user_form";
+        $tablename_form_input = $wpdb->base_prefix . "$i"."contest_gal1ery_f_input";
+        $tablename_form_output = $wpdb->base_prefix . "$i"."contest_gal1ery_f_output";
+        //  $tablename_mail_gallery = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_gallery";
+        //  $tablename_mail_gallery_users_history = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_gallery_users_history";
+        $tablename_mails_collected = $wpdb->base_prefix . "$i"."contest_gal1ery_mails_collected";
+        $tablename_mail_confirmation = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_confirmation";
+        $tablename_categories = $wpdb->base_prefix . "$i"."contest_gal1ery_categories";
+//    $tablename_mails_users_relations = $wpdb->base_prefix . "$i"."contest_gal1ery_mails_users_realations";
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_categories'") != $tablename_categories){
             $sql = "CREATE TABLE $tablename_categories (
@@ -102,7 +102,9 @@ if(!function_exists('contest_gal1ery_create_table')){
 		VoteDate VARCHAR (30),
 		Tstamp INT (11),
         OptionSet VARCHAR (30),
-        CookieId VARCHAR (99)
+        CookieId VARCHAR (99),
+        Category INT (11) DEFAULT 0,
+        CategoriesOn TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -485,13 +487,17 @@ if(!function_exists('contest_gal1ery_create_table')){
 			IsModernFiveStar TINYINT DEFAULT 0,
 			GalleryUploadOnlyUser TINYINT DEFAULT 0,
 			FbLikeNoShare TINYINT DEFAULT 0,
+			FbLikeOnlyShare TINYINT DEFAULT 0,
 			VoteNotOwnImage TINYINT DEFAULT 0,
 			PreselectSort VARCHAR(30) DEFAULT '',
 			UploadRequiresCookieMessage VARCHAR(1000) DEFAULT '',
 			ShowCatsUnchecked TINYINT DEFAULT 0,
 			RegMailOptional TINYINT DEFAULT 0,
 			CustomImageName TINYINT DEFAULT 0,
-			CustomImageNamePath VARCHAR(200) DEFAULT ''
+			CustomImageNamePath VARCHAR(200) DEFAULT '',
+			DeleteFromStorageIfDeletedInFrontend TINYINT DEFAULT 0,
+			VotePerCategory TINYINT DEFAULT 0,
+			VotesPerCategory INT(11) DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
@@ -511,8 +517,8 @@ HEREDOC;
                     $RegUserGalleryOnlyText = 'You have to be registered and logged in to see the gallery.';
 
                     // Determine email of blog admin and variables for email table
-                    $RegMailAddressor = get_option('blogname');
-                    $RegMailReply = get_option('admin_email');
+                    $RegMailAddressor = trim(get_option('blogname'));
+                    $RegMailReply = trim(get_option('admin_email'));
                     $RegMailSubject = 'Please confirm your registration';
 
                     $CatWidget = 0;
@@ -545,6 +551,7 @@ HEREDOC;
                     $HideRegFormAfterLoginTextToShow = '';
                     $GalleryUploadOnlyUser = 0;
                     $FbLikeNoShare = 0;
+                    $FbLikeOnlyShare = 0;
                     $VoteNotOwnImage = 0;
                     $PreselectSort = '';
                     $UploadRequiresCookieMessage = 'Please allow cookies to upload';
@@ -553,6 +560,11 @@ HEREDOC;
 
                     $CustomImageName = 0;
                     $CustomImageNamePath = '';
+
+                    $DeleteFromStorageIfDeletedInFrontend = 0;
+
+                    $VotePerCategory = 0;
+                    $VotesPerCategory = 0;
 
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(
@@ -569,7 +581,7 @@ HEREDOC;
 								HideRegFormAfterLogin,HideRegFormAfterLoginShowTextInstead,HideRegFormAfterLoginTextToShow,
 								RegUserGalleryOnly,RegUserGalleryOnlyText,RegUserMaxUpload,IsModernFiveStar,GalleryUploadOnlyUser,FbLikeNoShare,VoteNotOwnImage,PreselectSort,
 								UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,
-								CustomImageName,CustomImageNamePath)
+								CustomImageName,CustomImageNamePath,FbLikeOnlyShare,DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory)
                                 VALUES (%s,%d,%s,%s,
                                 %d,%s,
                                 %d,%s,
@@ -582,7 +594,7 @@ HEREDOC;
                                 %d,%s,%d,%d,
                                 %d,%d,%d,%s,
                                 %s,%d,%d,
-                                %d,%s
+                                %d,%s,%d,%d,%d,%d
                                 )
                             ",
                             '',$value,'',$ForwardAfterRegText,
@@ -596,7 +608,7 @@ HEREDOC;
                             $RegUserGalleryOnly,$RegUserGalleryOnlyText,$RegUserMaxUpload,$IsModernFiveStar,
                             $GalleryUploadOnlyUser,$FbLikeNoShare,$VoteNotOwnImage,$PreselectSort,
                             $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,
-                            $CustomImageName,$CustomImageNamePath
+                            $CustomImageName,$CustomImageNamePath,$FbLikeOnlyShare,$DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory
                         ) );
                     }
                 }
@@ -903,15 +915,11 @@ HEREDOC;
             mkdir($checkUploads,0755);
         }
 
-
-
         // check database update requirements here
 
-
-
 // Pauschal codes hinzufügen damit später alles glatt läuft:
-        add_option("p_cgal1ery_reg_code",1);
-        add_option("p_c1_k_g_r_9",1);
+        //add_option("p_cgal1ery_reg_code",1);
+        //add_option("p_c1_k_g_r_9",1);
 
 // Update Tables if already created --- END
 

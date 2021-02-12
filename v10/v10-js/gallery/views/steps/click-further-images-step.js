@@ -4,6 +4,8 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
         jQuery(document).on('click','.cg_further_images',function () {
 
+            cgJsClass.gallery.vars.cgFurtherImagesClickedInfoForCloneStep = true;
+
             if(jQuery(this).hasClass('cg_further_images_selected') && !jQuery(this).hasClass('cg_view_change')){// then already active and can be returned
                 return;
             }
@@ -48,12 +50,11 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
             var sliderView = false;
 
-            if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsClass.gallery.vars.fullwindow && cgJsData[gid].vars.currentLook != 'blog'){
+            if(cgJsData[gid].vars.currentLook=='slider' && cgJsData[gid].vars.currentLook != 'blog'){
                 sliderView = true;
             }
 
-
-            if((cgJsData[gid].options.general.SliderLook==1 || sliderView==true)  && cgJsData[gid].vars.currentLook != 'blog'){
+            if(cgJsData[gid].vars.currentLook=='slider' && cgJsData[gid].vars.currentLook != 'blog'){
 
                 var PicsPerSite = parseInt(cgJsData[gid].options.general.PicsPerSite);
 
@@ -126,8 +127,8 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
                 if($element.hasClass('cg-center-arrow-right-next-step') || $element.hasClass('cg-center-arrow-right-next-step') || $element.closest('.cg_further_images_container_bottom').length){
                     setTimeout(function () {
-                        jQuery('html').addClass('cg_scroll_behaviour_initial');
-                        jQuery('body').addClass('cg_scroll_behaviour_initial');
+                        cgJsClass.gallery.vars.dom.html.addClass('cg_scroll_behaviour_initial');
+                        cgJsClass.gallery.vars.dom.body.addClass('cg_scroll_behaviour_initial');
                         // cgJsData[gid].vars.cgCenterDivAppearenceHelper.removeClass('cg_hide');
 
                         // is done at the bottom also!!!
@@ -142,8 +143,8 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
                         // to go sure that user does not click an image if fast clicking
                         cgJsData[gid].vars.mainCGallery.find('.cg_show').addClass('cg_pointer_events_none');
 
-                        jQuery('html').removeClass('cg_scroll_behaviour_initial');
-                        jQuery('body').removeClass('cg_scroll_behaviour_initial');
+                        cgJsClass.gallery.vars.dom.html.removeClass('cg_scroll_behaviour_initial');
+                        cgJsClass.gallery.vars.dom.body.removeClass('cg_scroll_behaviour_initial');
                         // to go sure remove it here also
                         setTimeout(function () {
                             cgJsData[gid].vars.mainCGdiv.find('.cg_header').removeClass('cg_pointer_events_none');
@@ -250,6 +251,10 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
                 if(cgJsData[gid].vars.currentLook=='blog' && !isFromBlogLogicNotFromScroll){
                     cgJsData[gid].vars.$cg_further_images_container_bottom.addClass('cg_hide');
                 }else if(cgJsData[gid].vars.currentLook=='blog' && isFromBlogLogicNotFromScroll){
+                    if(cgJsClass.gallery.vars.cgFurtherImagesClickedInfoForCloneStep){
+                        cgJsClass.gallery.vars.cgFurtherImagesClickedInfoForCloneStep = false;
+                        return;
+                    }
                     cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
                 }
             },80);

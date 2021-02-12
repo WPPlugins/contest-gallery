@@ -2,7 +2,7 @@
 
 add_action('cg_delete_images','cg_delete_images');
 if(!function_exists('cg_delete_images')){
-    function cg_delete_images($GalleryID,$deleteValuesArray){
+    function cg_delete_images($GalleryID,$deleteValuesArray,$deletedWpUploads = array(),$DeleteFromStorageIfDeletedInFrontend = false,$isConsecutiveDeletionOfDeletedWpUploads = false){
 
         global $wpdb;
 
@@ -166,6 +166,11 @@ if(!function_exists('cg_delete_images')){
                 $deleteParameters
             ));
 
+            if((!empty($_POST['cgDeleteOriginalImageSourceAlso']) OR $DeleteFromStorageIfDeletedInFrontend) AND !$isConsecutiveDeletionOfDeletedWpUploads){
+                  wp_delete_attachment($imageData->WpUpload);
+                $deletedWpUploads[] = $imageData->WpUpload;
+            }
+
         }
 
         // korrekturskript wegen update 10.9.5.0.0 wo galery id nicht mitgechickt wurde und deswegen images nicht gelöscht worden sind
@@ -205,7 +210,46 @@ if(!function_exists('cg_delete_images')){
 
         }
 
+        return $deletedWpUploads;
 
+    }
+}
+
+add_action('cg_delete_images_of_deleted_wp_uploads','cg_delete_images_of_deleted_wp_uploads');
+if(!function_exists('cg_delete_images_of_deleted_wp_uploads')){
+    function cg_delete_images_of_deleted_wp_uploads($deletedWpUploads){
+
+        global $wpdb;
+
+        $tablename = $wpdb->prefix . "contest_gal1ery";
+        $collect = '';
+
+        foreach ($deletedWpUploads as $value){
+            if(empty($collect)){
+                $collect .= 'WpUpload='.$value;
+            }else{
+                $collect .= ' OR WpUpload='.$value;
+            }
+        }
+
+        $deletedImages = $wpdb->get_results( "SELECT id, GalleryID FROM $tablename WHERE ($collect) ORDER BY GalleryID DESC, id DESC");
+
+        $deletedImagesSortedByGalleryIdArrayWithObjects = array();
+
+        if(count($deletedImages)){
+
+            foreach ($deletedImages as $rowObject){
+                if(empty($deletedImagesSortedByGalleryIdArrayWithObjects[$rowObject->GalleryID])){
+                    $deletedImagesSortedByGalleryIdArrayWithObjects[$rowObject->GalleryID] = array();
+                }
+                $deletedImagesSortedByGalleryIdArrayWithObjects[$rowObject->GalleryID][$rowObject->id] = $rowObject->id;// $rowObject->id as key because same system as always
+            }
+
+            foreach ($deletedImagesSortedByGalleryIdArrayWithObjects as $GalleryID => $deleteValuesArray){
+                cg_delete_images($GalleryID,$deleteValuesArray,array(),false,true);
+            }
+
+        }
 
     }
 }

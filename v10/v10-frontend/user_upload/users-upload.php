@@ -42,7 +42,6 @@ if(!empty($_GET["cg_upload"])){
 
 }
 else if(isset($_POST['cg_form_submit'])){
-
     include('users-upload-check.php');
 
 }
@@ -119,7 +118,7 @@ else{
 
         //$MemoryLimit = intval($picsSQL1->MemoryLimit);
 
-        if(!function_exists('formatBytes2')){function formatBytes2($bytes, $precision = 2) {
+        if(!function_exists('cg_formatBytes2')){function cg_formatBytes2($bytes, $precision = 2) {
             $units = array('B', 'KB', 'MB', 'GB', 'TB');
 
             $bytes = max($bytes, 0);
@@ -133,10 +132,10 @@ else{
 
         }
 
-        if(!function_exists('return_bytes1')){
-            function return_bytes1($val) {
+        if(!function_exists('cg_return_bytes1')){
+            function cg_return_bytes1($val) {
+                $last = strtolower(substr($val,strlen($val)-1,1));
                 $val = intval(trim($val));
-                $last = strtolower($val[strlen($val)-1]);
                 switch($last) {
                     // The 'G' modifier is available since PHP 5.1.0
                     case 'g':
@@ -155,18 +154,18 @@ else{
         }
 
         //echo "Return Bytes: <br>";
-        //echo return_bytes1($max_post);
+        //echo cg_return_bytes1($max_post);
         //echo "<br>";
 
 
 
-        $max_post = return_bytes1($max_post);
+        $max_post = cg_return_bytes1($max_post);
 
         //echo "<br>max_post: $max_post<br>";
 
         //echo "<br/>Post Max Size: $post_max_size<br/>";
 
-        $memoryPeak = intval(formatBytes2(memory_get_peak_usage(),2));
+        $memoryPeak = intval(cg_formatBytes2(memory_get_peak_usage(),2));
 
         //echo "<br/>";
         //echo formatBytes2(memory_get_peak_usage(),2);
@@ -199,20 +198,20 @@ else{
         $ContestEnd = intval($picsSQL1->ContestEnd);
         $ContestEndTime = intval($picsSQL1->ContestEndTime);
 
-        @$MaxResJPGon = intval($picsSQL1->MaxResJPGon);
-        @$MaxResPNGon = intval($picsSQL1->MaxResPNGon);
-        @$MaxResGIFon = intval($picsSQL1->MaxResGIFon);
+        $MaxResJPGon = intval($picsSQL1->MaxResJPGon);
+        $MaxResPNGon = intval($picsSQL1->MaxResPNGon);
+        $MaxResGIFon = intval($picsSQL1->MaxResGIFon);
 
-        @$MaxResJPGwidth = intval($picsSQL1->MaxResJPGwidth);
-        @$MaxResJPGheight = intval($picsSQL1->MaxResJPGheight);
-        @$MaxResPNGwidth = intval($picsSQL1->MaxResPNGwidth);
-        @$MaxResPNGheight = intval($picsSQL1->MaxResPNGheight);
-        @$MaxResGIFwidth = intval($picsSQL1->MaxResGIFwidth);
-        @$MaxResGIFheight = intval($picsSQL1->MaxResGIFheight);
+        $MaxResJPGwidth = intval($picsSQL1->MaxResJPGwidth);
+        $MaxResJPGheight = intval($picsSQL1->MaxResJPGheight);
+        $MaxResPNGwidth = intval($picsSQL1->MaxResPNGwidth);
+        $MaxResPNGheight = intval($picsSQL1->MaxResPNGheight);
+        $MaxResGIFwidth = intval($picsSQL1->MaxResGIFwidth);
+        $MaxResGIFheight = intval($picsSQL1->MaxResGIFheight);
 
-        @$ContestEnd = $picsSQL1->ContestEnd;
-        @$ContestEndTime = $picsSQL1->ContestEndTime;
-        @$cgVersion = $picsSQL1->Version;
+        $ContestEnd = $picsSQL1->ContestEnd;
+        $ContestEndTime = $picsSQL1->ContestEndTime;
+        $cgVersion = $picsSQL1->Version;
 
 
         //echo "<br>ContestEnd: $ContestEnd<br>";

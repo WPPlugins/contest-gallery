@@ -7,7 +7,6 @@
 
 // Empfangen von Galerie OptiOns ID
 
-
 $GalleryID = intval(@$_GET['option_id']);
 
 global $wpdb;
@@ -27,7 +26,17 @@ $optionsSql = $wpdb->get_row("SELECT GalleryName, FbLike FROM $tablenameoptions 
 $GalleryName = $optionsSql->GalleryName;
 $FbLike = $optionsSql->FbLike;
 
-$Version = '11.0.4.2';
+$Version = cg_get_version_for_scripts();
+
+if(!isset($_POST['deleteFieldnumber'])){
+    $_POST['deleteFieldnumber'] = false;
+}
+
+
+
+// Pr�fen ob es ein Feld gibt welches als Images URL genutzt werden soll
+$Use_as_URL = $wpdb->get_var("SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
+$Use_as_URL_id = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
 
 if(!empty($_POST['upload'])){
 
@@ -47,10 +56,6 @@ if(!empty($_POST['upload'])){
     $optionsFileData =json_decode(fread($fp,filesize($optionsFile)),true);
     fclose($fp);
 
-
-    // Pr�fen ob es ein Feld gibt welches als Images URL genutzt werden soll
-    $Use_as_URL = $wpdb->get_var("SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
-    $Use_as_URL_id = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
 
     $infoInSliderId = null;
     $infoInGalleryId = null;
@@ -188,13 +193,22 @@ if(!empty($_POST['upload'])){
 
         }
 
+        /*
+         * Forwarding cg_category example
+         * [14] => Array
+        (
+            [2758] => Category14 <<< such looks
+        )
+            [15] => brax <<< such looks new
+         *
+         * */
 
         foreach($_POST['cg_category'] as $key => $value){
 
-            if($key=='id' && is_array($value)){
+            if(is_array($value)){
 
                 foreach($value as $id => $name){
-
+                    $name = contest_gal1ery_htmlentities_and_preg_replace($name);
                     $wpdb->update(
                         "$tablename_categories",
                         array('Name' => $name,'Field_Order' => $order),
@@ -209,6 +223,8 @@ if(!empty($_POST['upload'])){
             }
             else{
 
+                $value = contest_gal1ery_htmlentities_and_preg_replace($value);
+
                 $wpdb->query( $wpdb->prepare(
                     "
                       INSERT INTO $tablename_categories
@@ -219,7 +235,6 @@ if(!empty($_POST['upload'])){
                 ) );
 
                 $order++;
-
 
             }
 

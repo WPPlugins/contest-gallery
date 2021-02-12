@@ -175,10 +175,24 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
     else{
 
         ratingDivContainer.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
-        if(!isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsClass.gallery.vars.isMobile && !firstLoad){
+
+        if(!isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsClass.gallery.vars.isMobile && !firstLoad && (cgJsData[gid].options.general.FullSizeImageOutGallery!=1 && cgJsData[gid].options.general.OnlyGalleryView!=1)){
             ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
             jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
             cgJsClass.gallery.vars['cg_gallery_rating_div_child'] = ratingDivContainer.find('.cg_gallery_rating_div_five_star_details');
+        }else if((cgJsData[gid].options.general.FullSizeImageOutGallery==1 || cgJsData[gid].options.general.OnlyGalleryView==1) && (cgJsData[gid].vars.currentLook!='blog' && cgJsData[gid].vars.currentLook!='slider') && cgJsClass.gallery.vars.isMobile){
+
+            jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
+
+            var $cg_gallery_rating_div_five_star_details = ratingDivContainer.find('.cg_gallery_rating_div_five_star_details');
+
+            var $cg_gallery_rating_div = imageObject.find('.cg_gallery_rating_div').clone();
+            $cg_gallery_rating_div.find('.cg_gallery_rating_div_star_hover').remove();
+            $cg_gallery_rating_div.find('.cg_gallery_rating_div_five_star_details').remove();
+
+            $cg_gallery_rating_div_five_star_details.prepend($cg_gallery_rating_div.clone());
+            $cg_gallery_rating_div_five_star_details.removeClass('cg_hide cg_voting_in_process').attr('id','cg_gallery_rating_div_five_star_details_is_opened').addClass('cg_opened_for_mobile_voting');
+
         }else if(!isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && !cgJsClass.gallery.vars.isMobile && !firstLoad){
             if(countR!=''){
                 ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide');
@@ -193,6 +207,12 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
             if(cgJsData[gid].vars.openedRealId==realId || cgJsData[gid].vars.currentLook=='blog'){
                 cgCenterDiv.find('#cgCenterImageRatingDiv'+gid).empty();
                 ratingDivContainer.find('.cg_gallery_rating_div').clone().appendTo(cgCenterDiv.find('#cgCenterImageRatingDiv'+gid));
+
+                // important!!! otherwise does not actualize in gallery if blog view is active, clone has to  append!
+                if(cgJsData[gid].vars.currentLook=='blog' && imageObject){
+                    imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild.clone());
+                }
+
                 cgCenterDiv.find('.cg_rate_star').removeClass('cg_rate_out_gallery_disallowed cg-lds-dual-ring-star-loading');
                 if(isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsClass.gallery.vars.isMobile && !firstLoad){
 
@@ -214,7 +234,7 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
                         var $cg_gallery_rating_div_five_star_details =  cgCenterDiv.find('.cg_gallery_rating_div_five_star_details');
 
-                        if(cgJsData[gid].vars.mainCGallery.hasClass('cg_slider') && (cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen)){
+                        if(cgJsData[gid].vars.mainCGallery.hasClass('cg_slider') && (cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen) &&  cgJsData[gid].vars.currentLook!='blog'){
                             $cg_gallery_rating_div_five_star_details.addClass('cg_hidden').removeClass('cg_hide');// this way real outerHeight can be get
                             var topToSet = $cg_gallery_rating_div_five_star_details.outerHeight()+4;
                             $cg_gallery_rating_div_five_star_details.css('top','-'+topToSet+'px');

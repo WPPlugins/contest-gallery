@@ -3,25 +3,25 @@
 global $wpdb;
 
 
-$tablename = $wpdb->prefix . "$i"."contest_gal1ery";
-$tablename_ip = $wpdb->prefix . "$i"."contest_gal1ery_ip";
-$tablename_comments = $wpdb->prefix . "$i"."contest_gal1ery_comments";
-$tablename_options = $wpdb->prefix . "$i"."contest_gal1ery_options";
-$tablename_options_input = $wpdb->prefix . "$i"."contest_gal1ery_options_input";
-$tablename_options_visual = $wpdb->prefix . "$i"."contest_gal1ery_options_visual";
-$tablename_email = $wpdb->prefix . "$i"."contest_gal1ery_mail";
-$tablename_email_admin = $wpdb->prefix . "$i"."contest_gal1ery_mail_admin";
-$tablename_entries = $wpdb->prefix . "$i"."contest_gal1ery_entries";
-$tablename_create_user_entries = $wpdb->prefix . "$i"."contest_gal1ery_create_user_entries";
-$tablename_pro_options = $wpdb->prefix . "$i"."contest_gal1ery_pro_options";
-$tablename_create_user_form = $wpdb->prefix . "$i"."contest_gal1ery_create_user_form";
-$tablename_form_input = $wpdb->prefix . "$i"."contest_gal1ery_f_input";
-$tablename_form_output = $wpdb->prefix . "$i"."contest_gal1ery_f_output";
-//  $tablename_mail_gallery = $wpdb->prefix . "$i"."contest_gal1ery_mail_gallery";
-//  $tablename_mail_gallery_users_history = $wpdb->prefix . "$i"."contest_gal1ery_mail_gallery_users_history";
-$tablename_mails_collected = $wpdb->prefix . "$i"."contest_gal1ery_mails_collected";
-$tablename_mail_confirmation = $wpdb->prefix . "$i"."contest_gal1ery_mail_confirmation";
-$tablename_categories = $wpdb->prefix . "$i"."contest_gal1ery_categories";
+$tablename = $wpdb->base_prefix . "$i"."contest_gal1ery";
+$tablename_ip = $wpdb->base_prefix . "$i"."contest_gal1ery_ip";
+$tablename_comments = $wpdb->base_prefix . "$i"."contest_gal1ery_comments";
+$tablename_options = $wpdb->base_prefix . "$i"."contest_gal1ery_options";
+$tablename_options_input = $wpdb->base_prefix . "$i"."contest_gal1ery_options_input";
+$tablename_options_visual = $wpdb->base_prefix . "$i"."contest_gal1ery_options_visual";
+$tablename_email = $wpdb->base_prefix . "$i"."contest_gal1ery_mail";
+$tablename_email_admin = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_admin";
+$tablename_entries = $wpdb->base_prefix . "$i"."contest_gal1ery_entries";
+$tablename_create_user_entries = $wpdb->base_prefix . "$i"."contest_gal1ery_create_user_entries";
+$tablename_pro_options = $wpdb->base_prefix . "$i"."contest_gal1ery_pro_options";
+$tablename_create_user_form = $wpdb->base_prefix . "$i"."contest_gal1ery_create_user_form";
+$tablename_form_input = $wpdb->base_prefix . "$i"."contest_gal1ery_f_input";
+$tablename_form_output = $wpdb->base_prefix . "$i"."contest_gal1ery_f_output";
+//  $tablename_mail_gallery = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_gallery";
+//  $tablename_mail_gallery_users_history = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_gallery_users_history";
+$tablename_mails_collected = $wpdb->base_prefix . "$i"."contest_gal1ery_mails_collected";
+$tablename_mail_confirmation = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_confirmation";
+$tablename_categories = $wpdb->base_prefix . "$i"."contest_gal1ery_categories";
 
 $columnsToRepairArray = array();
 

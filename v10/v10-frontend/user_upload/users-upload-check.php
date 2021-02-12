@@ -14,7 +14,7 @@ $checkWpMail = '';
 
 $isManipulated = false;
 
-$Version = '11.0.4.2';
+$Version = cg_get_version_for_scripts();
 
 $CookieId='';
 
@@ -43,7 +43,11 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $RegUserUploadOnly = $proOptions->RegUserUploadOnly;
     $RegUserMaxUpload = $proOptions->RegUserMaxUpload;
     $UploadRequiresCookieMessage = $proOptions->UploadRequiresCookieMessage;
+
     $DataShare = ($proOptions->FbLikeNoShare==1) ? 'false' : 'true';
+    $DataClass = ($proOptions->FbLikeOnlyShare==1) ? 'fb-share-button' : 'fb-like';
+    $DataLayout = ($proOptions->FbLikeOnlyShare==1) ? 'button' : 'button_count';
+
     $CustomImageName = $proOptions->CustomImageName;
     $CustomImageNamePath = $proOptions->CustomImageNamePath;
 
@@ -131,16 +135,16 @@ if(!$isManipulated){
     $unix = time();
     $unixadd = $unix+2;
 
-    if(!function_exists('return_bytes1')){
-        function return_bytes1($val) {
+    if(!function_exists('cg_return_bytes1')){
+        function cg_return_bytes1($val) {
+            $last = strtolower(substr($val,strlen($val)-1,1));
             $val = intval(trim($val));
-            $last = strtolower($val{strlen($val)-1});
             switch($last) {
                 // The 'G' modifier is available since PHP 5.1.0
                 case 'g':
-                    $val *= 1024;
+                    $val *= 1024;break;
                 case 'm':
-                    $val *= 1024;
+                    $val *= 1024;break;
                 case 'k':
                     $val *= 1024;
             }
@@ -153,7 +157,7 @@ if(!$isManipulated){
 
     $uploadFolder = wp_upload_dir();
 
-    $maxigroesse = return_bytes1(ini_get('upload_max_filesize'));
+    $maxigroesse = cg_return_bytes1(ini_get('upload_max_filesize'));
 
     //----------------------------Prove if user tries to reload ---------------->
 
@@ -247,6 +251,7 @@ if(!$isManipulated){
 
         echo "Please don't manipulate upload quantity.";die;
     }
+
     if($ActivateBulkUpload==0 && $uploadQuantity > 1){
 
         ?>
@@ -731,36 +736,6 @@ if(!$isManipulated){
                     $galeryID,'','',$wp_image_id,$current_width,$current_height,$WpUserId,$userIP,
                     0,0,0,0,0,0
                 ) );
-
-                // $idOfInsertedImage = $wpdb->insert_id;
-
-
-
-                if(!get_option("p_cgal1ery_uploadscounter_reminder")){
-                    add_option( "p_cgal1ery_uploadscounter_reminder", 0 );
-                }
-
-                if(get_option("p_cgal1ery_uploadscounter_reminder")){
-                    $p_cgal1ery_uploadscounter_reminder = get_option("p_cgal1ery_uploadscounter_reminder");
-                    $p_cgal1ery_uploadscounter_reminder++;
-                    update_option( "p_cgal1ery_uploadscounter_reminder", $p_cgal1ery_uploadscounter_reminder);
-                }
-
-                if(get_option( "p_cgal1ery_reg_code" )==false || intval(get_option( "p_cgal1ery_reg_code" )) % 44 != 0 && intval(get_option( "p_cgal1ery_reg_code" )) != 0){
-
-                    if(get_option("p_cgal1ery_count_uploads")==true){
-                        $p_cgal1ery_count_uploads = get_option( "p_cgal1ery_count_uploads" );
-
-                        $p_cgal1ery_count_uploads--;
-
-                        update_option( "p_cgal1ery_count_uploads", $p_cgal1ery_count_uploads );
-
-                    }
-                    else{
-                        add_option( "p_cgal1ery_count_uploads", 100 );
-                    }
-
-                }
 
                 // Insert Upload Fields for pic if exists
 

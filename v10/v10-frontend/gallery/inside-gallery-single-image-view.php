@@ -7,15 +7,15 @@ $heredoc = <<<HEREDOC
          <div id="cgCenterDivHelper$galeryIDuser" class="cg-center-div-helper" data-cg-gid="$galeryIDuser">
          
              <div id="cgCenterImageDivButtons$galeryIDuser" class="cg-center-image-div-buttons">
-                    <span class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser"></span>
+                    <div class="cg-center-go-up-button cg_hide" id="cgCenterGoUpButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
+                    <div class="cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterDivCenterImageFullWindowConfiguration$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
                     <div class="cg-center-arrow cg-center-arrow-left" id="cgCenterArrowLeft$galeryIDuser"></div>
                     <div class="cg-center-arrow cg-center-arrow-right" id="cgCenterArrowRight$galeryIDuser" ></div>
                     <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>
                     <div class="cg-center-image-fullwindow cg-inside-center-image-div" id="cgCenterImageFullwindow$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
                     <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
-                    <div class="cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterDivCenterImageFullWindowConfiguration$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
-                    <span class="cg-center-image-download"></span>
-                                        <div class="cg-center-go-up-button cg_hide" id="cgCenterGoUpButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
+                    <div class="cg-center-image-download"></div>
+                    <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser"></div>
                     <div id="cgCenterImageDivButtonsBorder$galeryIDuser" class="cg-center-image-div-buttons-border cg_hide"></div>
             </div>
             
@@ -60,13 +60,22 @@ $heredoc = <<<HEREDOC
                         <div id="cgCenterInfoDiv$galeryIDuser" class="cg-center-info-div">
                         
                             <div id="cgCenterImageInfoDivParent$galeryIDuser" class="cg-center-image-info-div-parent">
-                            
+                                
                                 <span id="cgCenterImageInfoDivTitle$galeryIDuser" class="cg-center-image-info-div-title cg-center-image-info-info-separator">
                                     <div class="cg-center-image-info-icon">
                                     
                                     </div>
                                     <hr>
                                 </span>
+                                
+                                <div id="cgCenterImageInfoEditIconContainer$galeryIDuser" class="cg-center-image-info-edit-icon-container">
+                                    <div id="cgCenterImageInfoEditIcon$galeryIDuser" class="cg-center-image-info-edit-icon">
+                                    </div>
+                                    <div id="cgCenterImageInfoSaveText$galeryIDuser" class="cg-center-image-info-edit-text">
+                                           $language_Edit
+                                    </div>
+                                </div>
+                                
                                 <div class="cg-scroll-info-single-image-view cg-center-image-info-div-parent-parent">
                                     <span class="cg-top-bottom-arrow cg_hide cg_no_scroll" data-cg-gid="$galeryIDuser">
                                         
@@ -78,7 +87,14 @@ $heredoc = <<<HEREDOC
                                         
                                     </span> 
                                 </div>
-                            
+                                
+                                <div id="cgCenterImageInfoSaveIconTextContainer$galeryIDuser" class="cg-center-image-info-save-icon-text-container">
+                                    <div id="cgCenterImageInfoSaveIcon$galeryIDuser" class="cg-center-image-info-save-icon">                                        
+                                    </div>
+                                    <div id="cgCenterImageInfoSaveText$galeryIDuser" class="cg-center-image-info-save-text">
+                                        $language_Save                                        
+                                    </div>
+                                </div>
                             </div>
                             
                             

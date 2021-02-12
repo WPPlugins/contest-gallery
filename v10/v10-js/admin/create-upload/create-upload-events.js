@@ -57,31 +57,17 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click', '#ausgabe1.cg_create_upload .cg_info_show_gallery', function (e) {
 
-        if ($(this).is(":checked") && cgJsClassAdmin.createUpload.vars.isChecked == 1) {
-            cgJsClassAdmin.createUpload.vars.isChecked = 0;
-        }
+        var id = $(this).closest('.formField').attr('id');
 
+        $(".cg_info_show_gallery").each(function () {
 
-        if (cgJsClassAdmin.createUpload.vars.isChecked == 1) {
+            var idToCompare = $(this).closest('.formField').attr('id');
 
+            if(id != idToCompare){
+                $(this).prop("checked", false);
+            }
 
-            $(this).prop("checked", false);
-            cgJsClassAdmin.createUpload.vars.isChecked = 0;
-        }
-
-        else {
-            $(".cg_info_show_gallery").each(function () {
-
-                $(".cg_info_show_gallery").prop("checked", false);
-
-            });
-
-            $(this).prop("checked", true);
-
-
-            cgJsClassAdmin.createUpload.vars.isChecked = 1;
-
-        }
+        });
 
     });
 
@@ -840,7 +826,7 @@ jQuery(document).ready(function ($) {
                     "</div>" +
                     "<br>" +
                     "<hr>" +
-                    '<div style="padding-top: 7px;text-align: center;padding-bottom: 6px;"><b>Note:</b> you can control which categories should be displayed in backend images area of this gallery</div>' +
+                    '<div style="padding-top: 7px;text-align: center;padding-bottom: 6px;"><b>NOTE:</b> you can control which categories should be displayed in backend images area of this gallery</div>' +
                     "<input type='hidden' name='upload[-" + secCount + "][type]' value='sec'>" +
                     "<input type='hidden' name='upload[-" + secCount + "][new]' value='sec'>" +
                     "<input type='hidden' class='fieldOrder' name='upload[-" + secCount + "][order]' value=''>" +
@@ -860,7 +846,7 @@ jQuery(document).ready(function ($) {
                     "<br/><div class='cg_categories_arena'>" +
                     "<div id=\"cgCategoryFieldDivOther\">\n" +
                     "                        <input class=\"cg_category_field cg_disabled\" value=\"Other\" type=\"text\">\n" +
-                    "                         &nbsp;All uncategorized images has category Other. Frontend translation for Other in  can be found <a href=\"?page=contest-gallery/index.php&amp;edit_options=true&amp;option_id=185&amp;cg_go_to=cgTranslationOtherHashLink\" target=\"_blank\">here...</a>\n" +
+                    "                         &nbsp;All uncategorized images has category Other. Frontend translation for Other in  can be found <a href=\"?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php&amp;edit_options=true&amp;option_id=185&amp;cg_go_to=cgTranslationOtherHashLink\" target=\"_blank\">here...</a>\n" +
                     "                        </div>" +
                     "</div>" +
                     "<br>Required <input type='checkbox' class='necessary-check' name='upload[-" + secCount + "][required]' >" +
@@ -904,7 +890,7 @@ jQuery(document).ready(function ($) {
                     "<input type='hidden' name='upload[-" + efCount + "][new]' value='ef'>" +
                     "<input type='hidden' class='fieldOrder' name='upload[-" + efCount + "][order]' value=''>" +
 
-                    "<div style='margin-bottom:5px;'><b>Note:</b> Do not appear if user is registered and logged in. Because e-mail is already provided then.<br><br><strong>E-Mail </strong></div>" +
+                    "<div style='margin-bottom:5px;'><b>NOTE:</b> Do not appear if user is registered and logged in. Because e-mail is already provided then.<br><br><strong>E-Mail </strong></div>" +
                     "<input type='hidden' value='" + cgJsClassAdmin.createUpload.vars.countChildren + "' name='addField[]' class='fieldValue'>" + // Nummer des neuen Feldes wird extra versendet
                     "<input type='hidden' value='ef' name='addField[]'>" +
                     //"<input type='hidden' name='upload[-"+efCount+"][type]' class='fieldnumber' value='"+ cgJsClassAdmin.createUpload.vars.countChildren +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank
@@ -1150,7 +1136,7 @@ jQuery(document).ready(function ($) {
             '</div>');
 
         if ($('#cgCategoryFieldDivOther').length) {
-            $cg_category_field_div.prependTo($('#cgCategoryFieldDivOther'));
+            $cg_category_field_div.insertBefore($('#cgCategoryFieldDivOther'));
         } else {
             cg_categories_arena.append($cg_category_field_div);
         }
@@ -1158,7 +1144,6 @@ jQuery(document).ready(function ($) {
         cg_categories_arena.find('.cg_category_field_div').find('.cg_category_change_order').removeClass('cg_hide');
 
         cg_categories_arena.find('.cg_category_field_div').first().find('.cg_move_view_to_top').addClass('cg_hide');
-
 
         if (cg_categories_arena.find('.cg_category_field_div').length >= 2) {
             cg_categories_arena.find('.cg_category_field_div').last().find('.cg_move_view_to_bottom').addClass('cg_hide');

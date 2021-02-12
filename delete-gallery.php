@@ -2,7 +2,7 @@
 
 if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
 
-    $optionID = @$_GET["option_id"];
+    $optionID = $_GET["option_id"];
 
     global $wpdb;
 
@@ -24,14 +24,6 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
     $contest_gal1ery_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
 
     $galleryVersion = $wpdb->get_var("SELECT Version FROM $tablenameOptions WHERE id = '$optionID'");
-
-    $upload_dir = wp_upload_dir();
-    do_action('cg_delete_files_and_folder', $upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '/json/image-comments');
-    do_action('cg_delete_files_and_folder', $upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '/json/image-data');
-    do_action('cg_delete_files_and_folder', $upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '/json/image-info');
-    do_action('cg_delete_files_and_folder', $upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '/json');
-    do_action('cg_delete_files_and_folder', $upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '');
-
 
     $wpdb->query($wpdb->prepare(
         "
@@ -140,7 +132,7 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         $optionID
     ));
 
-    // SINCE 11.0.4.2 Do not delete $contest_gal1ery_create_user_entries main-user
+    // SINCE 11100 or so Do not delete $contest_gal1ery_create_user_entries main-user
     // maybe delete some days (IREGENDWANNMAL) users who registered multiple times with same data but and then are then confirmed after multiple registrations
     // Delete only information fields first
     $wpdb->query($wpdb->prepare(
@@ -150,20 +142,11 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         $optionID,'password','password-confirm','main-user-name','main-mail'
     ));
 
-    /*
-    $wpdb->query($sql1);
-    $wpdb->query($sql2);
-    $wpdb->query($sql3);
-    $wpdb->query($sql4);
-    $wpdb->query($sql5);
-    $wpdb->query($sql6);
-    $wpdb->query($sql7);
-    $wpdb->query($sql8);
-    $wpdb->query($sql9);*/
+    $upload_dir = wp_upload_dir();
 
-    //$location = admin_url()."?page=contest-gallery/index.php";
+    cg_remove_folder_recursively($upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '');
 
-    //@header("Location: $location");
+
 
 }
 

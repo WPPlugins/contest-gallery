@@ -40,6 +40,8 @@ HEREDOC;
         $fileName = md5(wp_salt( 'auth').'---cnglog---'.$cgMailGalleryId);
         $file = $galleryErrorsFolder.'/mail-'.$fileName.'.log';
 
+        $errorsFileContentBefore = '';
+
         if(file_exists($file)){
             $fp = fopen($file, 'r');
             $errorsFileContentBefore = fread($fp, filesize($file));

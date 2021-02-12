@@ -10,6 +10,8 @@ if(!function_exists('cg_create_fb_sites')){
 
         $proOptions = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$nextIDgallery'" );
         $DataShare = ($proOptions->FbLikeNoShare==1) ? 'false' : 'true';
+        $DataClass = ($proOptions->FbLikeOnlyShare==1) ? 'fb-share-button' : 'fb-like';
+        $DataLayout = ($proOptions->FbLikeOnlyShare==1) ? 'button' : 'button_count';
 
         $picsSQL = $wpdb->get_results("SELECT id, Timestamp, NamePic, ImgType, WpUpload FROM $tablename WHERE GalleryID = '$nextIDgallery' AND Active='1' ");
         $GalleryID = $nextIDgallery;

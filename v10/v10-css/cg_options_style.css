@@ -1583,14 +1583,14 @@ td input, td input:focus, td input:hover{
 	margin-top: 0px;
 }
 #cgVotes .cg-votes-header{
-	width: 10%;
+	width: 9%;
 	border-bottom: thin solid black;
 	display: inline-block;
 	text-align: center;
 }
 
 #cgVotes .cg-votes-row-container .cg-votes-row{
-	width: 10%;
+	width: 9%;
 	display: inline-block;
 	text-align: center;
 	word-break: break-word;
@@ -1755,6 +1755,7 @@ td input, td input:focus, td input:hover{
 }
 #cgVotesContent{
 	clear: both;
+	font-size: 12px;
 }
 #cgVotesContent p{
 	text-align: center;
@@ -2100,7 +2101,7 @@ td input, td input:focus, td input:hover{
 	z-index: 10;
 	left: 0;
 	margin-left: -144px !important;
-	margin-top: -90px;
+	margin-top: -187px;
 }
 
 #cg_shortcode_table .cg-info-container.cg-info-container-gallery-user{
@@ -2221,6 +2222,7 @@ td input, td input:focus, td input:hover{
 #cgGalleryBackendDataManagement .cg_backend_button_gallery_action:active, .cg_backend_button_general:active, .cg_backend_button:active, .cg_backend_button_gallery_action:active{
 	transform: translateY(1px);
 }
+
 .cg_backend_button_back{
 	width:180px;
 	background:linear-gradient(0deg, #fef050 50%, #fef050 50%);
@@ -2232,6 +2234,17 @@ td input, td input:focus, td input:hover{
 	border-radius: unset;
 	font-size: 14px;
 }
+
+.cg_backend_button_success{
+	background:linear-gradient(0deg, #2d7400 50%, #2d7400 50%);
+	color: white;
+	padding-right:0;
+}
+
+.cg_backend_button_warning{
+	padding-right:0;
+}
+
 #cgGalleryBackendDataManagement .cg_backend_button_gallery_action,.cg_backend_button_gallery_action{
 	text-align: center;
 	width: 180px;
@@ -2506,11 +2519,11 @@ td input, td input:focus, td input:hover{
 }
 
 .mce-tinymce .mce-edit-area iframe{
-	height: 200px !important;
+	min-height: 100px !important;
 }
 
 .cg-wp-editor-template{
-	height: 200px !important;
+	min-height: 100px !important;
 	width: 100% !important;
 }
 
@@ -2966,3 +2979,53 @@ td input, td input:focus, td input:hover{
 	color: white;
 	font-size: 13px;
 }
+
+
+#cgDownloadProperProVersionInfoGeneralHeadersArea{
+	width: 935px;
+	border: thin solid black;
+	background-color: white;
+	color: black;
+}
+
+#cgDownloadProperProVersionInfoGeneralHeadersArea #cgDownloadProperProVersionInfoGeneralHeadersAreaBox{
+	text-align: center;
+	font-weight: bold;
+	margin: 0 auto;
+	position: relative;
+	width: 500px;
+	border: thin solid black;
+	padding: 10px 0;
+}
+
+.cg_ #cgDownloadProperProVersionInfoGeneralHeadersAreaBox{
+	text-align: center;
+	font-weight: bold;
+	margin: 0 auto;
+	position: relative;
+	width: 500px;
+	border: thin solid black;
+	padding: 10px 0;
+}
+
+.cg_mail_warning{
+	color: red;
+	font-weight: bold;
+	font-size: 12px;
+}
+
+.cg_mail_note{
+	color: black;
+	font-weight: bold;
+	font-size: 12px;
+	display: inline-block;
+}
+
+.cg_color_black{
+	color: black;
+}
+
+.cg_color_red{
+	color: red;
+}
+

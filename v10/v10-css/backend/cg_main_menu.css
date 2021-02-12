@@ -90,3 +90,15 @@ input.cg_button_new_gallery{
 #cgWpEditorJustPlaceHolderForTinymceInit{
     display: none !important;
 }
+
+
+#cgDownloadProperProVersionInfoMainMenu{
+    text-align: center;
+    font-weight: bold;
+    margin: 0 auto;
+    position: relative;
+    width: 500px;
+    border: thin solid black;
+    padding: 10px 0;
+    color: black;
+}

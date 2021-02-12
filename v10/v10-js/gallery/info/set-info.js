@@ -1,7 +1,13 @@
+cgJsClass.gallery.info.setInfoFromEditImageData = function (gid,realId,data,catId) {
+    cgJsData[gid].vars.info[realId] = data;
+    if(catId!==null){
+        cgJsData[gid].vars.rawData[realId]['Category'] = catId;
+    }
+};
 cgJsClass.gallery.info.setInfo = function (realId,gid,setInfoSingleView,arrIndex,data,firstLoad,collectInfo,gidForSingleViewElements) {
 
     var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
-    cgCenterDiv.find('.cg-top-bottom-arrow').addClass('cg_hide');// wichtig! ansonsten arrows kurz über dem Bild zu sehen!
+    cgCenterDiv.find('.cg-top-bottom-arrow').addClass('cg_hide');// important! otherwise might be visible for a short moment over the image!
 
     if(data==null){
         data = [];
@@ -68,7 +74,7 @@ cgJsClass.gallery.info.setInfo = function (realId,gid,setInfoSingleView,arrIndex
 
         // set info in gallery for SEO --- END.vars.info
         if(collectInfo!==true){
-            cgJsClass.gallery.info.setInfoGalleryView(realId,gid,arrIndex,firstLoad);
+            cgJsClass.gallery.info.setInfoGalleryView(realId,gid);
         }
 
         if(setInfoSingleView == true){
@@ -100,7 +106,7 @@ cgJsClass.gallery.info.setInfo = function (realId,gid,setInfoSingleView,arrIndex
     cgJsClass.gallery.info.setDeleteImageIcon(realId,gid);
 
     if((cgJsData[gid].options.visual['Field1IdGalleryView']==cgJsData[gid].vars.categoriesUploadFormId && infoSetDone==false && firstLoad != true)|| (cgJsData[gid].vars.showCategories==true)){
-        cgJsClass.gallery.info.setInfoGalleryView(realId,gid,arrIndex);
+        cgJsClass.gallery.info.setInfoGalleryView(realId,gid);
         return;
     }
 
@@ -121,8 +127,13 @@ cgJsClass.gallery.info.setDeleteImageIcon = function (realId,gid,gidForSingleVie
                     infoTitleDiv = jQuery('<div data-cg-id="'+realId+'" data-cg-gid="'+gid+'" class="cg_gallery_info_title '+hideTillHover+'"></div>');
                     infoTitleDiv.addClass('cg_gallery_info_title_no_title');
                 }
-                infoTitleDiv.addClass('cg_is_user_gallery').append('<div class="cg_delete_user_image" data-cg-gid="'+gid+'" data-cg-image-id="'+realId+'">X</div>');
-                imageObject.find('figure').append(infoTitleDiv);
+                if(imageObject.find('.cg_gallery_info_content').length){
+                    infoTitleDiv.append('<div class="cg_delete_user_image" data-cg-gid="'+gid+'" data-cg-image-id="'+realId+'">X</div>');
+                }else{
+                    infoTitleDiv.addClass('cg_is_user_gallery').append('<div class="cg_gallery_info_content"></div><div class="cg_delete_user_image" data-cg-gid="'+gid+'" data-cg-image-id="'+realId+'">X</div>');
+                    imageObject.find('figure').append(infoTitleDiv);
+                }
+
             }
         }
     }else{

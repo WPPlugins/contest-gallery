@@ -11,8 +11,8 @@ cgJsClass.gallery.touch = {
 
             if(cgJsClass.gallery.vars.isMobile==true){
 
-                jQuery('html').addClass('cg_no_scroll');
-                jQuery('body').addClass('cg_body_overflow_hidden');
+              //  jQuery('html').addClass('cg_no_scroll');
+             //   jQuery('body').addClass('cg_body_overflow_hidden');
 
             }
 
@@ -67,12 +67,11 @@ cgJsClass.gallery.touch = {
 
             cgJsClass.gallery.hashchange.activateHashChangeEvent();
 
-
             if(cgJsClass.gallery.vars.isMobile==true){
 
                 setTimeout(function () {
-                    jQuery('html').removeClass('cg_no_scroll');
-                    jQuery('body').removeClass('cg_body_overflow_hidden');
+                  //  cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+                //    cgJsClass.gallery.vars.dom.body.removeClass('cg_body_overflow_hidden');
                 },300);
 
             }

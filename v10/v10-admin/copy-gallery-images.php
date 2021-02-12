@@ -71,7 +71,7 @@ $imagesDataArray = array();
 $oldIdsToCopyStringCollect = '';
 $newIdsToCopyStringCollect = '';
 
-$Version = '11.0.4.2';
+$Version = cg_get_version_for_scripts();
 
 foreach($galleryToCopy as $key => $value){
 
@@ -319,7 +319,7 @@ if($cgCopyType=='cg_copy_type_all'){
 
 if($cg_processed_images<$imagesToProcess){
 
-    //   ?page=contest-gallery/index.php&option_id=137
+    //   ?page=".cg_get_version()."/index.php&option_id=137
     //    &edit_gallery=true&copy=true
     $cg_copy_start = $cg_processed_images;
 

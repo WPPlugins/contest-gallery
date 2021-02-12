@@ -121,7 +121,7 @@ if(empty($_POST['cg_show_only_winners']) AND empty($_POST['cg_show_only_active']
     $selectWinnersOnly = "";
 }
 
-  //  var_dump("$selectWinnersOnly$selectActiveOnly$selectInactiveOnly" );
+//    var_dump("$selectWinnersOnly$selectActiveOnly$selectInactiveOnly" );
 //  var_dump("$search" );
 
 // partial connect with max two tables at same time, otherwise load to long!!!
@@ -183,7 +183,6 @@ $countSearchSQL = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM (
                                                   $tablename.id LIKE '%$search%' 
                                                   ) A
                                             ");
-
 
 // partial connect with max two tables at same time, otherwise load to long!!!
 $selectSQL = $wpdb->get_results( "SELECT * FROM (

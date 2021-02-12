@@ -11,7 +11,7 @@ cgJsClass.gallery.comment.clickComment = function () {
 
         var gid = jQuery(this).closest('.mainCGallery').attr('data-cg-gid');
 
-        if(cgJsData[gid].vars.currentLook=='thumb' && cgJsData[gid].options.general.SliderLook==1){
+        if(cgJsData[gid].vars.currentLook=='slider'){
             return;
         }
 

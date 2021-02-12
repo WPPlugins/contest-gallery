@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 11.0.4.2
-Tested up to: 5.5.1
+Stable tag: 11.1.5.2
+Tested up to: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,10 +15,9 @@ Create responsive galleries and allow to vote images.
 
 == Plugin limitations ==
 * **Since 2019: No uploads limitation anymore**
-* **Since 2019: No registrations limitation anymore**
-* (No 100 uploads and 10 registrations limitation anymore)
+* **(No 100 uploads limitation anymore)**
 * Some options available in PRO version only
-* To have all options available please purchase [PRO version](https://www.contest-gallery.com/pro-version/) for just 39$
+* To have all options available please purchase [PRO version](https://www.contest-gallery.com/pro-version/)
 
 = Multiple photo contests example =
 * [Different galleries with different options](https://www.contest-gallery.com/multiple-photo-contests/)
@@ -227,6 +226,101 @@ EVEN MORE! An enormous amount of options to configure the look of you gallery an
 lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V11.1.5.2 =
+* FIXED: Scrolling from bottom to top in full window of "Blog view" might not work in some cases.
+* FIXED: Last image might not always in appear in "Blog view".
+
+= V11.1.5.1 =
+* FIXED: Broken linebreak of a note in "Edit options".
+
+= V11.1.5 =
+* NEW: "Votes per category" option in "Voting options".
+
+= V11.1.4.3 =
+* NEW: Improved wording for e-mail options in "Edit options" for better understanding of mail exceptions if there were some.
+
+= V11.1.4.2 =
+* NEW: Mail exceptions hint will be shown in "Edit options" if there were an exception for appropriate mail type.
+* FIXED: Changing categories order in "Edit upload form" does not affect frontend order.
+
+= V11.1.4.1 =
+* FIXED: Voting in "Blog view" was note possible if "Allow vote out of gallery" was deactivated.
+
+= V11.1.4 =
+* NEW: "Show HTML content instead of translation message when user used all votes" available in "Voting options".
+* NEW: Open gallery controls button (for search, random button, categories and sort) in full window is on left side now. Area which comes from left has close button now.
+* FIXED: Rating images in "Blog view" does not transfer rating visually in gallery view.
+* FIXED: Open gallery controls button (for search, random button, categories and sort) in full window appears only if one of controls is activated.
+
+= V11.1.3.1 =
+* NEW: "View images as full window blog view" frontend opening animation and duration improved.
+* NEW: Image URLs will be generated if "View images as full window blog view" after click on a gallery picture or scroll in full window.
+* NEW: Image URLs will be generated if "Slider view" is active and by clicking through slider view.
+* FIXED: Opened full window without message after uploading in frontend when "View images as full window blog view" or "View images as full window slider".
+* FIXED: Last images in a row of "Thumb view" are sometimes full width size scaled.
+* FIXED: Opening blog view in full window did not show up as expected if 11th image of gallery was clicked.
+* FIXED: Checking database status on a multisite from a subsite did not work correctly.
+
+= V11.1.3 =
+* NEW: "One vote per category" option in "Voting options".
+
+= V11.1.2 =
+* NEW: Delete original source from storage option when deleting images in backend.
+* NEW: "Delete by frontend user deleted images from storage when cg_gallery_user shortcode is used" option is available in "Update options".
+
+= V11.1.1.4 =
+* NEW: Sort by comments quantity is available in backend images area.
+
+= V11.1.1.3 =
+* FIXED: Update script did not work on a subsite of a multisite if directly executed first time on a subsite of a multisite.
+* FIXED: Switching from slider view to other gallery views does not show all images if slider view is first view.
+
+= V11.1.1.2 =
+* FIXED: Wrong IP in frontend getter might show wrong votes calculation in frontend if "Show only user votes" or "Hide until user voted" is activated.
+* FIXED: Uninstalling plugin did not remove complete contest-gallery folder in "uploads-folder".
+
+= V11.1.1.1 =
+* NEW: "Show Facebook share button only" option.
+* FIXED: Frontend messages did not appear in case certain viewport CSS settings were set.
+
+= V11.1.1.0 =
+* FIXED: get_magic_quotes_gpc() did not work for some servers. Options could not be saved because of this.
+* FIXED: Some undefined variables removed.
+
+= V11.1.0.9 =
+* FIXED: "Show EXIF data" not possible to uncheck for cg_gallery_no_voting shortcode.
+
+= V11.1.0.8 =
+* FIXED: "...Page needs to be reloaded..." message might not disappear in backend in some cases.
+
+= V11.1.0.7 =
+* FIXED: Some not compatible code which might cause errors with new PHP versions removed.
+
+= V11.1.0.6 =
+* FIXED: Unevenly scrolling on mobiles in frontend galleries in some cases.
+* FIXED: Five stars voting not possible if "Original source link only" or "Only gallery view" were activated.
+
+= V11.1.0.5 =
+* FIXED: Changing "Votes in time interval per user amount" did not work.
+* FIXED: Last image was not shown for "Blog view" if exactly 10 images in the gallery.
+* FIXED: First five images in "Blog view" view were not shown in if "View images as full window blog view" was activated and one of first five images were clicked in the gallery.
+
+= V11.1.0.4 =
+* FIXED: Saving certain options did not work in some cases.
+
+= V11.1.0.3 =
+* NEW: Improved uninstall plugin processing.
+* FIXED: Sorting new added categories in "Edit upload form" did not work properly.
+
+= V11.1.0.2 =
+* FIXED: From Facebook caused cutting of share button visibility corrected.
+
+= V11.1.0.1 =
+* FIXED: Two views switch in frontend is not visible if only two views are activated and one if this is blog view.
+
+= V11.1.0 =
+* NEW: Editing available image information fields in frontend when using cg_gallery_user shortcode.
 
 = V11.0.4.2 =
 * FIXED: Commenting opportunity append in "Blog view" even if commenting is deactivated.
@@ -465,16 +559,5 @@ lift Contest Gallery off all another gallery plugins that are available today!
 * FIXED: High width images were cropped in single view.
 * FIXED: Very large 5 stars progress bars in Edge or Internet Explorer.
 * FIXED: Not required files removed.
-
-= V10.9.7.9.1 =
-* FIXED: Finished AJAX requests were not processed in some cases.
-* FIXED: Show meta image title by hovering as default, if "Show as HTML title attribute in gallery" in "Edit upload form" is not configured.
-* FIXED: Gallery functionality might suddenly stop in some cases.
-
-= V10.9.7.9.0 =
-* NEW: "Show upload form again after upload" option for cg_users_upload shortcode.
-* NEW: Refresh upload form button in "In gallery upload form" after upload.
-* NEW: Minimize "In gallery upload form" when uploading.
-* FIXED: Facebook button overlay when used in gallery view.
 
 Full updates history can be found in changelog.txt in plugins directory.

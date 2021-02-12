@@ -11,7 +11,7 @@ if(!defined('ABSPATH')){exit;}
 
 if($cg_check==$galleryHashToCompare){
 		global $wpdb;
-		$tablenameWpUsers = $wpdb->prefix . "users";
+		$tablenameWpUsers = $wpdb->base_prefix . "users";
 
 		$cg_main_mail = sanitize_text_field($_REQUEST['action1']);
 		$cg_main_user_name = sanitize_text_field($_REQUEST['action2']);

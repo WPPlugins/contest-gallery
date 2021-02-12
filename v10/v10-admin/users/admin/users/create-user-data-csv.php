@@ -153,7 +153,7 @@ die('please contact site administrator if you see this, code 274');
 
     //cg_action_create_zip($allPics,''.$pfad.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip');
     echo '<p style="text-align:center;width:180px;"><a href="'.$userDataCSVsource.'">Download csv file</a></p>';
-    echo '<p style="text-align:center;width:180px;"><a href="?page=contest-gallery/index.php&option_id='.$GalleryID.'&delete_data_csv=true&users_management=true">Delete csv file</a></p>';
+    echo '<p style="text-align:center;width:180px;"><a href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&delete_data_csv=true&users_management=true">Delete csv file</a></p>';
 
 
 

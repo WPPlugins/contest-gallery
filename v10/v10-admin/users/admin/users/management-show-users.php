@@ -132,25 +132,16 @@ if(isset($_GET['delete_data_csv'])){
     ?><script>alert('CSV data file deleted.');</script><?php
 }
 
-//if(strpos(floatval(get_option("p_cgal1ery_reg_code"))/44,".") == false && floatval(get_option("p_cgal1ery_reg_code"))!=0 && floatval(get_option("p_cgal1ery_reg_code"))>=986798739){
 $versionColor = "#444";
-//}
-//else{
-//	$versionColor = "#c2c2c2";
-//	}
-
-
 
 echo "<div id='cgRegistrationSearch'>";/*
 echo"&nbsp;&nbsp;Show users per Site:";
 
-echo"&nbsp;<a href=\"?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&step=10&start=0\">10</a>&nbsp;";
-echo"&nbsp;<a href=\"?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&step=20&start=0\">20</a>&nbsp;";
-echo"&nbsp;<a href=\"?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&step=50&start=0\">30</a>&nbsp;";*/
+*/
 
 $iconUrl = plugins_url('icon.png', __FILE__ )."";
 
-echo "<form id='cgUsersManagementForm' style='font-size: 16px;display:inline;' method='POST' action='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID#cg-search-results-container' class='cg_load_backend_submit'>";
+echo "<form id='cgUsersManagementForm' style='font-size: 16px;display:inline;' method='POST' action='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID#cg-search-results-container' class='cg_load_backend_submit'>";
 
 
 if(!empty($_GET['wp_user_id'])){
@@ -226,33 +217,34 @@ for ($i = 0; $rows > $i; $i = $i + $step) {
     if ($end > $rows) {
         $end = $rows;
     }
-   // ?page=contest-gallery/index.php&users_management=true&option_id=14
+
+
     if ($anf == $nr1 AND ($start+$step) > $rows AND $start==0) {
         continue;
-        echo "<div class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$anf-$end</a></div>";
+        echo "<div class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$anf-$end</a></div>";
     }
 
     elseif ($anf == $nr1 AND ($start+$step) > $rows AND $anf==$end) {
 
-        echo "<div class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$end</a></div>";
+        echo "<div class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$end</a></div>";
     }
 
 
     elseif ($anf == $nr1 AND ($start+$step) > $rows) {
 
-        echo "<div class='cg_step cg_step_selected'><a href=\?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$anf-$end</a></div>";
+        echo "<div class='cg_step cg_step_selected'><a href=\?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$anf-$end</a></div>";
     }
 
     elseif ($anf == $nr1) {
-        echo "<div class='cg_step cg_step_selected'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$anf-$end</a></div>";
+        echo "<div class='cg_step cg_step_selected'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$anf-$end</a></div>";
     }
 
     elseif ($anf == $end) {
-        echo "<div class='cg_step'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$end</a></div>";
+        echo "<div class='cg_step'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$end</a></div>";
     }
 
     else {
-        echo "<div class='cg_step'><a href=\"?page=contest-gallery/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$anf-$end</a></div>";
+        echo "<div class='cg_step'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$i&users_management=true$cgUserNameGetParam$cgSearchGalleryIdParam\">$anf-$end</a></div>";
     }
 }
 echo "</div>";
@@ -360,7 +352,7 @@ HEREDOC;
 
             if(!empty($cgEntriesCheck)){
 
-                $contestGalleryEntriesEditLink =  "<span><a href='?page=contest-gallery/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$userId&edit_registration_entries=true' class='cg_load_backend_link' >Edit Contest Gallery registration form entries</a></span>";
+                $contestGalleryEntriesEditLink =  "<span><a href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$userId&edit_registration_entries=true' class='cg_load_backend_link' >Edit Contest Gallery registration form entries</a></span>";
 
             }else{
                 $contestGalleryEntriesEditLink = "<span>(No Contest Gallery registration form entries to edit)</span>";

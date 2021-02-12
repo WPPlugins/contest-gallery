@@ -30,6 +30,13 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
     var data = cgJsData[gid].vars.info[realId];
 
+    // then edit info icon can disappear for this image if user gallery and no info to edit
+    if(!cgJsData[gid].vars.isUserGalleryAndHasFieldsToEdit){
+        $cgCenterInfoDiv.find('#cgCenterImageInfoEditIcon'+gid).addClass('cg_hide');
+    }else{
+        $cgCenterInfoDiv.find('#cgCenterImageInfoEditIcon'+gid).removeClass('cg_hide');
+    }
+
     for(var index in cgJsData[gid].singleViewOrder){
 
         if(!cgJsData[gid].singleViewOrder.hasOwnProperty(index)){
@@ -67,13 +74,12 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
                     var content = data[i]['field-content'];
 
                     if(data[i]['field-type']=='url-f'){
-
                         if(content.indexOf('http')==-1){
                             content = 'http://'+content;
                         }
-                        var infoContent = '<div class="cg-center-image-info-div"><p><a href="'+content+'" target="_blank">'+title+'</a></p></div>';
+                        var $infoContent = jQuery('<div class="cg-center-image-info-div"><p><a href="'+content+'" target="_blank">'+title+'</a></p></div>');
                     }else{
-                        var infoContent = '<div class="cg-center-image-info-div"><p>'+title+':</p><p>'+content+'</p></div>';
+                        var $infoContent = jQuery('<div class="cg-center-image-info-div"><p>'+title+':</p><p class="cg-center-image-info-div-content">'+content+'</p></div>');
                     }
 
                     for(var index in cgJsData[gid].singleViewOrder){
@@ -83,12 +89,10 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
                         }
 
                         if(cgJsData[gid].singleViewOrder[index].id==fieldId){
-                            cgJsData[gid].singleViewOrder[index].append = infoContent;
+                            cgJsData[gid].singleViewOrder[index].append = $infoContent.attr('data-cg-single-view-order',index);
                         }
 
                     }
-
-                    // jQuery('#cgCenterImageInfoDiv'+gid).append(jQuery(infoContent));
 
                 }
 
@@ -99,16 +103,17 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
     }
 
     var Category = cgJsData[gid].vars.rawData[realId]['Category'];
+    var categoryContentToAppear = '';
 
-    if((Category>0 && cgJsData[gid].vars.showCategories==true) || (cgJsData[gid].vars.showCategories==true && Category==0)){
-
+    if(((Category>0 && cgJsData[gid].vars.showCategories==true) || (cgJsData[gid].vars.showCategories==true && Category==0)) && (cgJsData[gid].vars.categoriesUploadFormField_Show_Slider == 1)){
         var title = cgJsData[gid].vars.categoriesUploadFormTitle;
         if(Category>0){
             var content = cgJsData[gid].vars.categories[Category].Name;
         }else{
             var content = cgJsClass.gallery.language.Other;
         }
-        var infoContent = '<div class="cg-center-image-info-div"><p>'+title+':</p><p>'+content+'</p></div>';
+        categoryContentToAppear = content;
+        var $infoContent = jQuery('<div class="cg-center-image-info-div"><p>'+title+':</p><p class="cg-center-image-info-div-content">'+content+'</p></div>');
         // jQuery('#cgCenterImageInfoDiv'+gid).append(jQuery(infoContent));
 
         for(var index in cgJsData[gid].singleViewOrder){
@@ -116,30 +121,23 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
             if(!cgJsData[gid].singleViewOrder.hasOwnProperty(index)){
                 break;
             }
-
             if(cgJsData[gid].singleViewOrder[index].id==cgJsData[gid].vars.categoriesUploadFormId){
-                cgJsData[gid].singleViewOrder[index].append = infoContent;
+                cgJsData[gid].singleViewOrder[index].append = $infoContent.attr('data-cg-single-view-order',index);
                 append = true;
             }
 
         }
-
-
     }
 
     if(append==true){
 
-
         for(var index in cgJsData[gid].singleViewOrder){
-
             if(!cgJsData[gid].singleViewOrder.hasOwnProperty(index)){
                 break;
             }
-
             if(cgJsData[gid].singleViewOrder[index].append!=null){
                 $cgCenterInfoDiv.find('#cgCenterImageInfoDiv'+gidForElements).append(jQuery(cgJsData[gid].singleViewOrder[index].append));
             }
-
         }
 
         if(cgJsData[gid].vars.translateX){
@@ -148,7 +146,6 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
             $cgCenterInfoDiv.find('#cgCenterImageInfoDivTitle'+gidForElements).removeClass('cg_hide');
         }
 
-
         // old logic 2019 03 09
         /*        jQuery('#cgCenterImageInfoDiv'+gid).hide().removeClass('cg_hide').slideDown().add(
                     setTimeout(function () {
@@ -156,8 +153,48 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
                     },400)
                 );*/
         $cgCenterInfoDiv.find('#cgCenterImageInfoDiv'+gidForElements).removeClass('cg_hide');
-
     }
+
+    if(cgJsData[gid].vars.isUserGallery && cgJsData[gid].vars.isUserGalleryAndHasFieldsToEdit){
+        $cgCenterInfoDiv.find('#cgCenterImageInfoDiv'+gidForElements).empty();
+        for(var fieldOrder in cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder){
+            if(!cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder.hasOwnProperty(fieldOrder)){
+                break;
+            }
+
+            var fieldId = cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[fieldOrder]['fieldId'];
+            var Field_Type = cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[fieldOrder]['Field_Type'];
+            var $infoContent = jQuery('<div class="cg-center-image-info-div"><p>'+cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[fieldOrder].Field_Content.titel+':</p></div>');
+
+            if(Field_Type=='selectc-f'){
+                if(categoryContentToAppear){
+                    $infoContent.append('<p class="cg-center-image-info-div-content">'+categoryContentToAppear+'</p>');
+                }else{
+                    $infoContent.append('<p class="cg-center-image-info-div-content">...</p>');
+                }
+            }else{
+                if(cgJsData[gid].vars.info[realId]){
+                    if(cgJsData[gid].vars.info[realId][fieldId]){
+                        if(cgJsData[gid].vars.info[realId][fieldId]['field-content']){
+                            $infoContent.append('<p class="cg-center-image-info-div-content">'+cgJsData[gid].vars.info[realId][fieldId]['field-content']+'</p>');
+                        }else{
+                            $infoContent.append('<p class="cg-center-image-info-div-content">...</p>');
+                        }
+                    }else{
+                        $infoContent.append('<p class="cg-center-image-info-div-content">...</p>');
+                    }
+                }else{
+                    $infoContent.append('<p class="cg-center-image-info-div-content">...</p>');
+                }
+            }
+
+
+
+            $cgCenterInfoDiv.find('#cgCenterImageInfoDiv'+gidForElements).append($infoContent);
+            $cgCenterInfoDiv.find('#cgCenterImageInfoDiv'+gidForElements).removeClass('cg_hide');
+        }
+    }
+
     if(thereIsImageInfo==true){
         cgJsClass.gallery.views.checkIfTopBottomArrowsRequired(gid,gidForElements);
     }

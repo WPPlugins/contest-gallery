@@ -50,7 +50,9 @@ return array(
         'VoteDate' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update am 17.03.2019
         'Tstamp' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update am 17.03.2019
         'OptionSet' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update 11.06.2019
-        'CookieId' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""')// Update 11.06.2019
+        'CookieId' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""'),// Update 11.06.2019
+        'Category' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' =>0),// Update 27.01.2021
+        'CategoriesOn' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' =>0)// Update 27.01.2021
     ),
     $tablename_options => array(
         'HideUntilVote' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0), // first update
@@ -75,7 +77,7 @@ return array(
         'ActivateBulkUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),
         'BulkUploadQuantity' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 3),
         'InformAdmin' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 13.03.2016
-        'BulkUploadMinQuantity' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 23.04.2016
+        'BulkUploadMinQuantity' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),// Update ab 23.04.2016
         'ShowAlwaysInfoSlider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),
         'FullSizeImageOutGallery' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 26.0.54.2016
         'FullSizeImageOutGalleryNewTab' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),
@@ -91,7 +93,6 @@ return array(
         'ShowOnlyUsersVotes' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update am 29.2.13.2017
         'FbLikeGoToGalleryLink' => array('COLUMN_TYPE' => 'VARCHAR(1000)','DEFAULT' => '""'),
         'Version' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update 27.01.2018
-        'CatWidget' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),//Update 22.07.2018
         'RandomSortButton' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),//Update 17.12.2018
         'FullSizeGallery' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),//Update 18.12.2018
         'FullSizeSlideOutStart' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 18.12.2018
@@ -126,7 +127,6 @@ return array(
         'FormInputWidth' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),
         'OriginalSourceLinkInSlider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 24.12.2017
         'PreviewInSlider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),
-        'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 18.08.2018
         'FeControlsStyle' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update 16.04.2020
         'AllowSortOptions' => array('COLUMN_TYPE' => 'VARCHAR(256)','DEFAULT' => '""'),// Update 27.05.2020
         'GalleryStyle' => array('COLUMN_TYPE' => 'VARCHAR(256)','DEFAULT' => '""'),// Update 19.09.2020
@@ -182,13 +182,17 @@ return array(
         'IsModernFiveStar' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 01.03.2020
         'GalleryUploadOnlyUser' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 05.03.2020
         'FbLikeNoShare' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 26.03.2020
+        'FbLikeOnlyShare' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 05.01.2021
         'VoteNotOwnImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 13.04.2020
         'PreselectSort' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update 03.05.2020 // might need 30 var char because of length of some sorting strings
         'UploadRequiresCookieMessage' => array('COLUMN_TYPE' => 'VARCHAR(1000)','DEFAULT' => '""'),// Update 19.05.2020 // might need 30 var char because of length of some sorting strings
         'ShowCatsUnchecked' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 07.06.2020
         'RegMailOptional' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 13.07.2020
         'CustomImageName' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 03.09.2020
-        'CustomImageNamePath' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""')//Update 03.09.2020
+        'CustomImageNamePath' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),//Update 03.09.2020
+        'DeleteFromStorageIfDeletedInFrontend' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 23.01.2021
+        'VotePerCategory' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 27.01.2021
+        'VotesPerCategory' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0)//Update 07.02.2021
     ),
     $tablename_create_user_entries => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019

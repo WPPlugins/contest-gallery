@@ -178,7 +178,7 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
             }
 
             if($options['general']['RandomSortButton']==1){
-                echo "<div class='cg-lds-dual-ring $cgFeControlsStyle cg_gallery_control_element'></div>";
+                echo "<div class='cg-lds-dual-ring cg_random_button_loader $cgFeControlsStyle cg_gallery_control_element'></div>";
                 echo "<span class='cg_random_button cg_hide cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuser'></span>";
             }
 
@@ -210,23 +210,23 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
 
         foreach($orderGalleries as $key => $value){
 
-            if($value=="SliderLookOrder" AND $options['general']['SliderLook'] == 1 AND ($options['general']['HeightLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['ThumbLook'] == 1) or $options['visual']['BlogLook'] == 1){
+            if($value=="SliderLookOrder" AND $options['general']['SliderLook'] == 1 AND ($options['general']['HeightLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['ThumbLook'] == 1 or $options['visual']['BlogLook'] == 1)){
                 $showThumbsControl=true;
                 break;
             }
-            if($value=="ThumbLookOrder" AND $options['general']['ThumbLook'] == 1 AND ($options['general']['HeightLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['SliderLook'] == 1) or $options['visual']['BlogLook'] == 1){
+            if($value=="ThumbLookOrder" AND $options['general']['ThumbLook'] == 1 AND ($options['general']['HeightLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['visual']['BlogLook'] == 1)){
                 $showThumbsControl=true;
                 break;
             }
-            if($value=="HeightLookOrder" AND $options['general']['HeightLook'] == 1 AND ($options['general']['ThumbLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['SliderLook'] == 1) or $options['visual']['BlogLook'] == 1){
+            if($value=="HeightLookOrder" AND $options['general']['HeightLook'] == 1 AND ($options['general']['ThumbLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['visual']['BlogLook'] == 1)){
                 $showThumbsControl=true;
                 break;
             }
-            if($value=="RowLookOrder" AND $options['general']['RowLook'] == 1  AND ($options['general']['ThumbLook'] == 1 or $options['general']['HeightLook'] == 1 or $options['general']['SliderLook'] == 1) or $options['visual']['BlogLook'] == 1){
+            if($value=="RowLookOrder" AND $options['general']['RowLook'] == 1  AND ($options['general']['ThumbLook'] == 1 or $options['general']['HeightLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['visual']['BlogLook'] == 1)){
                 $showThumbsControl=true;
                 break;
             }
-            if($value=="BlogLookOrder" AND $options['visual']['BlogLook'] == 1  AND ($options['general']['ThumbLook'] == 1 or $options['general']['HeightLook'] == 1 or $options['general']['SliderLook'] == 1) or $options['general']['RowLook'] == 1){
+            if($value=="BlogLookOrder" AND $options['visual']['BlogLook'] == 1  AND ($options['general']['ThumbLook'] == 1 or $options['general']['HeightLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['general']['RowLook'] == 1)){
                 $showThumbsControl=true;
                 break;
             }

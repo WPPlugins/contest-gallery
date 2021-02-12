@@ -2,7 +2,7 @@
 require_once('get-data-create-registry.php');
 require_once(dirname(__FILE__) . "/../../../nav-menu.php");
 
-$iconsURL = plugins_url().'/contest-gallery/v10/v10-css';
+$iconsURL = plugins_url().'/'.cg_get_version().'/v10/v10-css';
 
 $cgRecaptchaIconUrl = $iconsURL.'/backend/re-captcha.png';
 $cgDragIcon = $iconsURL.'/backend/cg-drag-icon.png';
@@ -12,10 +12,13 @@ echo "<input type='hidden' id='cgDragIcon' value='$cgDragIcon'/>";
 echo "<input type='hidden' id='cgRecaptchaIconUrl' value='$cgRecaptchaIconUrl'/>";
 echo "<input type='hidden' id='cgRecaptchaKey' value='6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'/>";
 
+if(!function_exists('cg_cg_set_default_editor')){
 
-function cg_cg_set_default_editor() {
-    $r = 'html';
-    return $r;
+    function cg_cg_set_default_editor() {
+        $r = 'html';
+        return $r;
+    }
+
 }
 add_filter( 'wp_default_editor', 'cg_cg_set_default_editor' );
 
@@ -99,9 +102,9 @@ echo '</select>';
 
 echo '<div id="cgRegForm">';
 /*if ($checkDataFormOutput){
-echo "<form method='POST' action='?page=contest-gallery/index.php&option_id=$GalleryID&define_output=true'><input type='submit' value='Single pic info' style='float:right;text-align:center;width:180px;'/></form>";
+echo "<form method='POST' action='?page='.cg_get_version().'/index.php&option_id=$GalleryID&define_output=true'><input type='submit' value='Single pic info' style='float:right;text-align:center;width:180px;'/></form>";
 }*/
-//echo "<form name='defineUpload' enctype='multipart/form-data' action='?page=contest-gallery/index.php&optionID=$GalleryID&defineUpload=true' id='form' method='post'>";
+//echo "<form name='defineUpload' enctype='multipart/form-data' action='?page='.cg_get_version().'/index.php&optionID=$GalleryID&defineUpload=true' id='form' method='post'>";
 
 		//<option value="ef">E-Mail</option>
 		//<option value="cb">Check agreement</option>
@@ -134,7 +137,7 @@ if (!empty($_POST['submit'])) {
 }
 
 
-echo "<form name='create_user_form' enctype='multipart/form-data' class='cg_load_backend_submit' action='?page=contest-gallery/index.php&option_id=$GalleryID&create_user_form=true' id='form' method='post'>";
+echo "<form name='create_user_form' enctype='multipart/form-data' class='cg_load_backend_submit' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&create_user_form=true' id='form' method='post'>";
 wp_nonce_field( 'cg_admin');
 echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 ?>
@@ -170,26 +173,26 @@ $key = 0;
 $ft ='';*/
 
 // IDs of the div boxes   
-@$nfCount = 10;
-@$kfCount = 20;
-@$efCount = 30;
-@$bhCount = 40;
-@$htCount = 50;
-@$cbCount = 60;
-@$seCount = 70;
-@$caRoCount = 80;
-@$caRoReCount = 90;
+$nfCount = 10;
+$kfCount = 20;
+$efCount = 30;
+$bhCount = 40;
+$htCount = 50;
+$cbCount = 60;
+$seCount = 70;
+$caRoCount = 80;
+$caRoReCount = 90;
 
 // Further IDs of the div boxes
-@$nfHiddenCount = 100;
-@$kfHiddenCount = 200;
-@$efHiddenCount = 300;
-@$bhHiddenCount = 400;
-@$htHiddenCount = 500;
-@$cbHiddenCount = 600;
-@$seHiddenCount = 700;
-@$caRoHiddenCount = 800;
-@$caRoReHiddenCount = 900;
+$nfHiddenCount = 100;
+$kfHiddenCount = 200;
+$efHiddenCount = 300;
+$bhHiddenCount = 400;
+$htHiddenCount = 500;
+$cbHiddenCount = 600;
+$seHiddenCount = 700;
+$caRoHiddenCount = 800;
+$caRoReHiddenCount = 900;
 
 
 // FELDBENENNUNGEN
@@ -945,9 +948,9 @@ if ($selectFormInput) {
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";		
 		
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
-		
+
 		// Feld l�schen M�glichkeit
-		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$htfCount' titel='$id'> &nbsp; (HTML Field - Title is invisible)<input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$htCount' titel='$id'> &nbsp; (HTML Field - Title is invisible)<input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 				
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
