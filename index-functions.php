@@ -28,6 +28,11 @@ if(!empty($_POST['edit_gallery'])){
     $_GET['edit_gallery'] = $_POST['edit_gallery'];
 }
 
+/**###NORMAL###**/
+// here is good, because $_GET['option_id'] must already exists here
+cg_reset_to_normal_version_options_if_required();
+/**###NORMAL-END###**/
+
 // include always to get the contained ajax action later
 include('index-hash-backend.php');
 

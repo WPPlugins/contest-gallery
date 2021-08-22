@@ -335,7 +335,7 @@
             // add all json files and generate images array
             foreach($picsSQL as $object){
 
-                $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$wpUserIdsAndDisplayNames);
+                $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$wpUserIdsAndDisplayNames,$galeryrow->Version);
 
                 include('4_2_fb-creation.php');
 

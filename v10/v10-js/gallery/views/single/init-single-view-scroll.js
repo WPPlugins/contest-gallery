@@ -353,7 +353,6 @@ cgJsClass.gallery.views.scrollBlogViewTop = function (gid,object,windowScrollTop
                 jQuery(object).scrollTop(previous_height-650);// +650 because of loader height!
         //    },100);
 
-
             if(order==0){
                 if(cgJsData[gid].vars.$cg_further_images_container_top){
                     cgJsData[gid].vars.$cg_further_images_container_top.removeClass('cg_hide');

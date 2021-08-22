@@ -139,7 +139,7 @@ if(isset($_POST['action_correct_not_shown_for_frontend'])){
     // add all json files and generate images array
     foreach($picsSQL as $object){
 
-        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$upload_dir,$imageArray,null);
+        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$upload_dir,$imageArray,$options->Version);
 
     }
 
@@ -539,7 +539,7 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
     // add all json files and generate images array
     foreach($picsSQL as $object){
 
-        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$wpUserIdsAndDisplayNames);
+        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$wpUserIdsAndDisplayNames,true);
 
         $isCorrectAndImprove = true;
 

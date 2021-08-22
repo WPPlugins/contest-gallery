@@ -53,17 +53,19 @@ echo "<div id='mainCGdivUploadFormResult$galeryIDuser' class='mainCGdivUploadFor
     echo "</div>";
 echo "</div>";
 
-
 echo "<div id='mainCGdivUploadFormResultFailed$galeryIDuser' class='mainCGdivUploadFormResultFailed cg_hide' data-cg-gid='$galeryIDuser'>";
 
 echo "</div>";
-
 
 echo "<div id='mainCGdivUploadFormContainer$galeryIDuser' class='mainCGdivUploadFormContainer $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
 
 if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
     echo "<div class='cg_photo_contest_is_over'>";
     echo "<p>$language_ThePhotoContestIsOver</p>";
+    echo "</div>";
+} else if(time() < $ContestStartTime && $ContestStart==1){
+    echo "<div class='cg_photo_contest_has_not_started_yet'>";
+    echo "<p>$language_ThePhotoContestHasNotStartedYet</p>";
     echo "</div>";
 }else{
 
@@ -146,7 +148,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]' value='fbt'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                 echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."'  maxlength='$maxLength' class='cg_input_text_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
                 echo "<input type='hidden' class='minsize' value='$minLength'>"; // Pr�fen minimale Anzahl zeichen
                 echo "<input type='hidden' class='maxsize' value='$maxLength'>"; // Pr�fen maximale Anzahl zeichen
@@ -171,7 +173,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]' value='nf'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                 echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."'  maxlength='$maxLength' class='cg_input_text_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
                 echo "<input type='hidden' class='minsize' value='$minLength'>"; // Pr�fen minimale Anzahl zeichen
                 echo "<input type='hidden' class='maxsize' value='$maxLength'>"; // Pr�fen maximale Anzahl zeichen
@@ -195,9 +197,9 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]' value='dt'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                 echo "<input type='text' autocomplete='off' class='cg_upload_form_field_in_gallery cg_input_date_class' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
-                echo "<input type='hidden' class='cg_date_format' value='$format'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' class='cg_date_format' value='$format'>";// Fieldorder will be provided
                 echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed' >";// Pr�fen ob Pflichteingabe
                 echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
                 echo "</div>";
@@ -217,7 +219,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]' value='url'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                 echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' class='cg_input_url_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser'  id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
                 echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
                 echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
@@ -239,7 +241,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                     echo "<div class='cg_form_div'>";
                     echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                     echo "<input type='hidden' name='form_input[]'  value='ef'><input type='hidden' name='form_input[]' value='$fieldId'>";//Formart und FormfeldID hidden
-                    echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                    echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                     echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' value='' class='cg_input_email_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser'  id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
                     echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
                     echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
@@ -260,7 +262,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]'  value='fbd'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                 echo "<textarea maxlength='".$Field_Content['max-char']."' class='cg_textarea_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
                 echo "<input type='hidden' class='minsize' value='".$Field_Content['min-char']."'>"; // Pr�fen minimale Anzahl zeichen
                 echo "<input type='hidden' class='maxsize' value='".$Field_Content['max-char']."'>"; // Pr�fen maximale Anzahl zeichen
@@ -282,7 +284,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]'  value='kf'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                 echo "<textarea maxlength='".$Field_Content['max-char']."' class='cg_textarea_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
                 echo "<input type='hidden' class='minsize' value='".$Field_Content['min-char']."'>"; // Pr�fen minimale Anzahl zeichen
                 echo "<input type='hidden' class='maxsize' value='".$Field_Content['max-char']."'>"; // Pr�fen maximale Anzahl zeichen
@@ -314,7 +316,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]'  value='cb'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                 echo "<div class='cg-check-agreement-container'>";
                 echo "<div class='cg-check-agreement-checkbox'>";
                 echo "<input type='checkbox' class='cg_check_agreement_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' name='form_input[]' value='checked' >";
@@ -340,7 +342,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".$Field_Content['titel']." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]'  value='se'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
 
                 $textAr = explode("\n", $Field_Content['content']);
 
@@ -374,7 +376,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".$Field_Content['titel']." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]'  value='sec'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
 
 
                 echo "<select name='form_input[]' class='cg_input_select_class cg_upload_form_field_in_gallery' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' data-cg-gid='$galeryIDuser' >";
@@ -468,7 +470,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                     }
 
                 </script>
-                <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadCallbackInGallery&render=explicit&hl=<?php echo $field['ReCaLang']; ?>"
+                <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadCallbackInGallery&render=explicit&hl=<?php echo (!empty($field['ReCaLang'])) ? $field['ReCaLang'] : 'en'; ?>"
                         async defer>
                 </script>
 

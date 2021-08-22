@@ -6,9 +6,10 @@ jQuery(document).ready(function($){
 
         if($(this).closest('.cg_shortcode_parent').attr('id')=='cgDeleteZipFileHintContainer'){
             $(this).append('<span class="cg_tooltiptext" style="width: 140px;margin-left:-71px;">Copy zip file link</span>');
-        }
-        else{
-            $(this).append('<span class="cg_tooltiptext">Copy</span>');
+        }else if($(this).hasClass('td_gallery_info_name_edit')){
+            $(this).append('<span class="cg_tooltiptext">Edit gallery name</span>');
+        }else{
+            $(this).append('<span class="cg_tooltiptext">Copy shortcode</span>');
         }
 
     });
@@ -21,7 +22,12 @@ jQuery(document).ready(function($){
 
     $(document).on('click','.cg_tooltip',function () {
 
+        if($(this).closest('.td_gallery_info_shortcode').length){
+            var $containerWithToCopyValue = $(this).closest('.td_gallery_info_shortcode').find('.td_gallery_info_name_span');
+        }else{
         var $containerWithToCopyValue = $(this).parent().find('.cg_shortcode_copy_text');
+        }
+
 
         if($containerWithToCopyValue.is('input')){
             var copyText = $containerWithToCopyValue.val();
@@ -39,7 +45,9 @@ jQuery(document).ready(function($){
         document.execCommand('copy');
         document.body.removeChild(el);
 
+        if(!$(this).hasClass('td_gallery_info_name_edit')){// otherwise will be forwarded to edit options page
         $(this).find('.cg_tooltiptext').text('Copied');
+        }
 
     });
 

@@ -4,13 +4,12 @@ if(!defined('ABSPATH')){exit;}
 $siteURL = get_site_url()."/wp-admin/admin.php";
 
 $uploadFolder = wp_upload_dir();
+
 if(file_exists($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt')){
     unlink($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt');
 };
 
 $permalinkURL = get_site_url()."/wp-admin/admin.php";
-
-//echo "$permalinkURL 2323242";
 
 global $wpdb;
 
@@ -18,11 +17,6 @@ $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 
 $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename_options ORDER BY id ASC" );
-/*	$selectSQL = $wpdb->get_results(
-	        "
-SELECT $tablename_options.*,(SELECT COUNT(*) FROM $tablename.*) as total FROM $tablename_options, $tablename WHERE $tablename_options.id = $tablename.GalleryID ORDER BY id DESC LIMIT 20
-"
-    );  */
 
 $imagesTotal = $wpdb->get_results(
     "SELECT GalleryID,COUNT(*) as count FROM $tablename GROUP BY GalleryID ORDER BY count DESC;"
@@ -101,7 +95,7 @@ echo "<td style='padding:5px 0 5px 20px;overflow:hidden;$cgProStyle'><p style='d
 
 
 if($cgPro){
-    echo "<td style='padding-left:23px;overflow:hidden;'><p style='display:inline;font-size: 13px;font-weight: bold;'>You are using PRO version. For any issues on PRO version please contact <a href='mailto:support-pro@contest-gallery.com' target='_blank'>support-pro@contest-gallery.com</a></p></td>";
+    // echo "<td style='padding-left:23px;overflow:hidden;'><p style='display:inline;font-size: 13px;font-weight: bold;'>You are using PRO version. For any issues on PRO version please contact <a href='mailto:support-pro@contest-gallery.com' target='_blank'>support-pro@contest-gallery.com</a></p></td>";
 }
 else{
     echo "<td style='padding-left:80px;overflow:hidden;text-align: right; padding-right: 33px;'><p style='display:inline;font-size: 13px;font-weight: bold;'>PRO version key enter: <a href='https://www.contest-gallery.com/pro-version-area/' target='_blank'>www.contest-gallery.com/pro-version-area</a></p></td>";
@@ -172,6 +166,7 @@ foreach($selectSQL as $value){
     $ContestEndTime = $value->ContestEndTime;
     $Version = $value->Version;
     $FbLike = $value->FbLike;
+    $AllowRating = $value->AllowRating;
 
     if ($option_id % 2 != 0) {
         $backgroundColor = "#DFDFDF";
@@ -179,20 +174,22 @@ foreach($selectSQL as $value){
         $backgroundColor = "#ECECEC";
     }
 
-    echo "<table class='table_gallery_info'>";
+        echo "<div class='table_gallery_info'>";
 
     $phpDateOffset = date('Z');
     echo "<input type='hidden' id='cgPhpDateOffset' value='$phpDateOffset'>";
 
-    echo "<tr style='background-color:#ffffff;'>";
-
-    echo "<td style='padding-left:15px;width:55px;' ><p>ID: $option_id</p></td>";
-
-    if($GalleryName){$GalleryName="<div><strong>$GalleryName</strong></div>";}
+        if($GalleryName){$GalleryName="<strong>$GalleryName</strong>";}
     else {$GalleryName="";}
 
-    echo "<td align='center' class='td_gallery_info'>$GalleryName";
-    echo "<div class='cg_shortcode_parent tg_gallery_info_shortcode'>Shortcode: <span class='cg_main_menu_shortcode cg_shortcode_copy_text'>[cg_gallery id=\"".$option_id."\"]</span><div class=\"cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip\"></div></div>";
+
+        echo "<div class='td_gallery_info_content'>";
+
+        echo "<div class='td_gallery_info_name'><p>Gallery name<br>$GalleryName</p><a class='cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&edit_options=true&option_id=".$option_id."&cg_go_to=cgEditGalleryNameLink\" ><div class='td_gallery_info_name_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div></a></div>";
+        echo "<div class='td_gallery_info_shortcode'><p>Gallery shortcode<br><strong><span class='td_gallery_info_name_span'>[cg_gallery id=\"".$option_id."\"]</span></strong></p><div class='td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div></div>";
+       // echo "<div class='cg_shortcode_parent tg_gallery_info_shortcode'>Shortcode: <span class='cg_main_menu_shortcode cg_shortcode_copy_text'>[cg_gallery id=\"".$option_id."\"]</span><div class=\"cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip\"></div></div>";
+
+        echo "</div>";
 
     $imagesTotal = 0;
     $imagesActive = 0;
@@ -204,33 +201,59 @@ foreach($selectSQL as $value){
         }
     }
 
-    echo "<div>Total images: <span class='cg_main_menu_shortcode'>".$imagesTotal."</span></div>";
-    echo "<div>Activated images: <span class='cg_main_menu_shortcode'>".$imagesActive."</span></div>";
+        echo "<div class='td_gallery_info_buttons'>";
+
+        echo "<div class='td_gallery_info'>";
+
+        echo "<div class='td_gallery_info_label'>Total images <strong>".$imagesTotal."</strong></div>";
+        echo "<div class='td_gallery_info_label'>Activated images <strong>".$imagesActive."</strong></div>";
+
+        if($AllowRating==1 OR $AllowRating==2 OR $FbLike==1){
+
+            $VotingConfigurationString = '';
+
+            if($AllowRating==2){
+                $VotingConfigurationString = 'via 1 star';
+            }
+
+            if($AllowRating==1){
+                $VotingConfigurationString = 'via 5 stars';
+            }
+
+            if($FbLike==1){
+                if(!empty($VotingConfigurationString)){
+                    $VotingConfigurationString .= ', via FbLike button';
+                }else{
+                    $VotingConfigurationString = 'via FbLike button';
+                }
+            }
+
+            echo "<div class='td_gallery_info_label'>Voting <strong>$VotingConfigurationString</strong></div>";
+
+        }
 
     if((($unix > $ContestEndTime && $ContestEnd == 1) or $ContestEnd == 2) && $Version<10){
-        echo "<div><i>contest ended</i></div>";
+            echo "<div class='td_gallery_info_label'><strong>contest ended</strong></div>";
     }
 
     if((($unix>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2) && $Version>=10){
-        echo "<div id='cgContestEnded$option_id' class='cg-contest-ended'>";
-        echo "<input type='hidden' class='cg-contest-end-time' value='$ContestEndTime'>";
-        echo "<i>contest ended</i>";
+            echo "<div  id='cgContestEnded$option_id' class='td_gallery_info_label cg-contest-ended'><input type='hidden' class='cg-contest-end-time' value='$ContestEndTime'><strong>contest ended</strong></div>";
+        }
+
         echo "</div>";
-    }
 
-    echo "</td>";
 
+        echo "<div class='td_gallery_buttons'>";
 
     // EDIT GALLERY
 
-    echo '<td align="center" class="cg_button_edit"><p><a href="?page='.cg_get_version().'/index.php&option_id='.$option_id.'
-			&edit_gallery=true" class="cg_load_backend_link" ><input class=\'cg_backend_button\' name="" value="Edit" type="button" ></a></p></td>';
+        echo '<div class="cg_button_edit"><p><a href="?page='.cg_get_version().'/index.php&option_id='.$option_id.'&edit_gallery=true" class="cg_load_backend_link" ><input class=\'cg_backend_button\' name="" value="Edit gallery" type="button" ></a></p></div>';
 
 
     // COPY GALLERY
 
     // NO cg_load_backend_submit class here for form!!!!
-    echo '<td align="center" class="cg_button_copy"><p><form action="?page='.cg_get_version().'/index.php&edit_gallery=true" method="POST" class="cg_load_backend_copy_gallery" >';
+        echo '<div class="cg_button_copy"><p><form action="?page='.cg_get_version().'/index.php&edit_gallery=true" method="POST" class="cg_load_backend_copy_gallery" >';
     echo '<input type="hidden" name="cg_copy" value="true" >';
     echo '<input type="hidden" name="cg_copy_id" value="'.$option_id.'" >';
     echo '<input type="hidden" name="cg_copy_start" class="cg_copy_start" value="0" >';
@@ -255,23 +278,22 @@ foreach($selectSQL as $value){
 
     echo $prevV7text;
 
-    echo '<input type="hidden" name="page" value="'.cg_get_version().'/index.php"><input name="" value="Copy" type="Submit" id="cgCopySubmit'.$option_id.'" class="'.$cg_copy_submit.'" data-cg-version-to-copy="'.$Version.'"
-    data-cg-copy-fb-on="'.$FbLike.'" data-cg-copy-id="'.$option_id.'"></form></p></td>';
+        echo '<input type="hidden" name="page" value="'.cg_get_version().'/index.php"><input name="" value="Copy gallery" type="Submit" id="cgCopySubmit'.$option_id.'" class="'.$cg_copy_submit.'" data-cg-version-to-copy="'.$Version.'"
+        data-cg-copy-fb-on="'.$FbLike.'" data-cg-copy-id="'.$option_id.'"></form></p></div>';
 
     // DELETE GALLERY
 
-    echo '<td align="center" class="cg_button_delete"><p><form action="?page='.cg_get_version().'/index.php" method="GET"  class="cg_load_backend_submit" >
+        echo '<div class="cg_button_delete"><p><form action="?page='.cg_get_version().'/index.php" method="GET"  class="cg_load_backend_submit" >
             <input type="hidden" name="option_id" value="'.$option_id.'">';
-    echo '<input  type="hidden" name="cg_delete_gallery" value="true"><input class=\'cg_backend_button\' type="button" value="Delete" onClick="return cgJsClassAdmin.mainMenu.functions.cgCheckDelete('.$option_id.','.$Version.',this)"></form></p></td>';
+        echo '<input  type="hidden" name="cg_delete_gallery" value="true"><input class=\'cg_backend_button\' type="button" value="Delete gallery" onClick="return cgJsClassAdmin.mainMenu.functions.cgCheckDelete('.$option_id.','.$Version.',this)"></form></p></div>';
 
-    echo "</tr>";
+        echo "</div>";
+        echo "</div>";
 
-    echo "</table>";
+        echo "</div>";
 
     @$option_id++;
 }
-
-
 
 echo "<br/>";
 

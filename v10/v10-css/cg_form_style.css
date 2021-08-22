@@ -73,8 +73,16 @@
 #cg_upload_form > div{
 	margin-bottom:10px;
 }
-#cg_upload_form {
-	clear:both;
+#cg_upload_form > div{
+	margin-bottom:10px;
+}
+
+#cg_upload_form .cg_form_div{
+	position: relative;
+}
+
+#cg_upload_form .cg_form_div .ui-datepicker{
+	left: 0 !important;
 }
 
 #cg_upload_form #cg_captcha_not_a_robot_field label{
@@ -194,7 +202,8 @@
 #cg_upload_form_container .cg_form_div_image_upload_preview {
 	display: block;
 	width: 100%;
-	margin-top: 20px;
+	margin-top: 15px;
+	margin-bottom: 12px;
 }
 
 #cg_upload_form_container .cg_form_div_image_upload_preview{

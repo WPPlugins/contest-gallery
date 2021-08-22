@@ -1,7 +1,7 @@
 <?php
 
 ?>
-    <script>
+    <script data-cg-processing="true">
 
      //   console.log('here');
       //  console.log(typeof cgJsClass.gallery.language);
@@ -138,6 +138,9 @@
             cgJsClass.gallery.language.Edit = <?php echo json_encode($language_Edit); ?>;
             cgJsClass.gallery.language.Save = <?php echo json_encode($language_Save); ?>;
             cgJsClass.gallery.language.DataSaved = <?php echo json_encode($language_DataSaved); ?>;
+            cgJsClass.gallery.language.ImageLinkCopied = <?php echo json_encode($language_ImageLinkCopied); ?>;
+
+            cgJsClass.gallery.language.PleaseUseAvailableEmoticons = <?php echo json_encode($language_PleaseUseAvailableEmoticons); ?>;
 
         }
 

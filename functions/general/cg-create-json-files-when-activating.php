@@ -1,7 +1,7 @@
 <?php
 
 if(!function_exists('cg_create_json_files_when_activating')){
-    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$wpUserIdsAndDisplayNames=null){
+    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$wpUserIdsAndDisplayNames=null,$galleryDBversion = 0){
 
         if($imagesDataArray!=null){
             $imagesDataArray[$rowObject->id] = array();
@@ -149,36 +149,28 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $hasExif = true;
         $exifDataArray = array();
 
+        $correctDateTimeOriginal = false;
+        $possibleCorrectDateTimeOriginal = false;
+        if(!empty($galleryDBversion)){
+            if(floatval($galleryDBversion)<12.23){
+                $possibleCorrectDateTimeOriginal = true;
+            }
+        }
+
         if($rowObject->Exif == '' or $rowObject->Exif == NULL){
             $hasExif = false;
         }
         else if($rowObject->Exif != '' && $rowObject->Exif != '0'){
             $exifDataArray = @unserialize($rowObject->Exif);
+            if(empty($exifDataArray['DateTimeOriginal']) && $possibleCorrectDateTimeOriginal){// this EXIF value DateTimeOriginal comes later, is for possible correction required
+                $correctDateTimeOriginal = true;
+            }
         }
 
         // set exif data
-        if($hasExif==false && empty($exifDataArray)){
+        if(($hasExif==false && empty($exifDataArray)) OR $correctDateTimeOriginal){
 
-            $imageRatingArray['Exif'] = cg_create_exif_data($rowObject->WpUpload);
-
-            if(empty($imageRatingArray['Exif'])){
-                $imageDataExifSerialized = 0;
-                $imageRatingArray['Exif'] = 0;
-            }else{
-                $imageDataExifSerialized = serialize($imageRatingArray['Exif']);
-            }
-
-            global $wpdb;
-
-            // Set table names
-            $tablename = $wpdb->prefix . "contest_gal1ery";
-            $wpdb->update(
-                "$tablename",
-                array('Exif' => $imageDataExifSerialized),
-                array('id' => $rowObject->id),
-                array('%s'),
-                array('%d')
-            );
+            $imageRatingArray['Exif'] = cg_create_exif_data_and_add_to_database($rowObject->id,$rowObject->WpUpload);
 
         }else{
             $imageRatingArray['Exif'] = $exifDataArray;

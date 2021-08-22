@@ -1,11 +1,5 @@
-if(typeof cgJsFrontendArea == 'undefined'){
-    cgJsClass = {};
-}
-
 if(typeof cgJsClass === 'undefined'){
     cgJsClass = {};
-}else{
-    cgJsClass = cgJsClass;
 }
 
 cgJsClass.gallery = cgJsClass.gallery || {};
@@ -19,7 +13,9 @@ cgJsClass.gallery.uploadGeneral = cgJsClass.gallery.uploadGeneral ||  {};
 
 jQuery(document).ready(function($){ //   return false;
 
-    if(typeof cgJsFrontendArea == 'undefined'){
+    var $cg_upload_form_container = $('#cg_upload_form_container');
+
+    if(!$cg_upload_form_container.length){// so only load in real frontend guaranteed!!!!
         return;
     }
 

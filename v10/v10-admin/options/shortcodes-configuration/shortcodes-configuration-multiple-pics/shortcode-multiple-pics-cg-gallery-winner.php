@@ -1,64 +1,83 @@
 <?php
 
-if(!empty($jsonOptions[$galeryNR.'-w']['visual']['AllowSortOptions'])){
-    $AllowSortOptionsArrayCgGalleryWinner = explode(',',$jsonOptions[$galeryNR.'-w']['visual']['AllowSortOptions']);
+
+echo <<<HEREDOC
+
+<div class="cg_view cgMultiplePicsOptions cg_short_code_multiple_pics_configuration_cg_gallery_winner_container cg_short_code_multiple_pics_configuration_container cg_hide cgViewHelper1">
+<p style="text-align: center;font-size: 14px;margin-bottom: 15px;margin-top:0;"><b>NOTE:</b> Sort by voting and preselect by voting is not possible and not visible for cg_gallery_winner shortcode</p>
+<div class='cg_view_container'>
+
+HEREDOC;
+
+if(!empty($jsonOptions[$GalleryID.'-w']['visual']['AllowSortOptions'])){
+    $AllowSortOptionsArrayCgGalleryWinner = explode(',',$jsonOptions[$GalleryID.'-w']['visual']['AllowSortOptions']);
 }else{
     $AllowSortOptionsArrayCgGalleryWinner = array();
 }
 
-//	echo '<input type="hidden" name="order[]" value="t" >';
-echo '<div class="cg_view cgMultiplePicsOptions cg_short_code_multiple_pics_configuration_cg_gallery_winner_container cg_short_code_multiple_pics_configuration_container cg_hide cgViewHelper1">';
-echo "<table>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Number of images per screen (Pagination):</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="text" name="multiple-pics[cg_gallery_winner][general][PicsPerSite]" class="PicsPerSite" maxlength="3" value="'.$jsonOptions[$GalleryID.'-w']['general']['PicsPerSite'].'"><br/>';
-echo "</td>";
-echo "</tr>";
+echo <<<HEREDOC
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Enable full window button:</p>';
-echo "</td>";
-echo "<td style='padding-left:0;'>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][general][FullSizeGallery]" class="cg_shortcode_checkbox FullSizeGallery" checked="' . $jsonOptions[$GalleryID.'-w']['general']['FullSizeGallery'] . '"><br/>';
-echo "</td>";
-echo "</tr>";
+<div class='cg_view_options_row'>
+    <div class='cg_view_option'>
+        <div class='cg_view_option_title'>
+        <p>Number of images per screen<br><span class="cg_view_option_title_note">Pagination</span></p>
+        </div>
+        <div class='cg_view_option_input'>
+        <input type="text" name="multiple-pics[cg_gallery_winner][general][PicsPerSite]" class="PicsPerSite" maxlength="3" value="{$jsonOptions["$GalleryID-w"]["general"]["PicsPerSite"]}">
+        </div>
+    </div>
 
-echo "<tr>";
-echo "<td>";
-//echo '<p>Enable full screen button:<br><strong>(Will appear when joining full window.<br>In gallery upload form will be always<br>opened in full window because image upload<br>is not supported in full screen by browsers.)</strong></p>';
-echo '<p>Enable full screen button:<br><strong>(Will appear when joining full window)</strong></p>';
-echo "</td>";
-echo "<td style='padding-left:0px;'>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][general][FullSize]" class="cg_shortcode_checkbox FullSize" checked="' . $jsonOptions[$GalleryID.'-w']['general']['FullSize'] . '"><br/>';
-echo "</td>";
-echo "</tr>";
+    <div  class='cg_view_option cg_border_left_right_none'>
+        <div class='cg_view_option_title'>
+        <p>Enable full window button</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][FullSizeGallery]" class="cg_shortcode_checkbox FullSizeGallery" checked="{$jsonOptions["$GalleryID-w"]["general"]["FullSizeGallery"]}"><br/>
+        </div>
+    </div>
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Allow search for images:<br/>(Search by fields content, categories,<br>picture name or EXIF data (if available).</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][pro][Search]" class="cg_shortcode_checkbox Search" checked="' . $jsonOptions[$GalleryID.'-w']['pro']['Search'] . '"><br/>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Allow sort:<br/><strong>(Order by rating is not available if <br>"Show only user votes" or <br>"Hide voting until user vote" is activated)</strong></p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][general][AllowSort]" class="cg_shortcode_checkbox AllowSort" checked="' . $jsonOptions[$GalleryID.'-w']['general']['AllowSort'] . '"><br/>';
-echo "</td>";
-echo "</tr>";
+    <div  class='cg_view_option'>
+        <div  class='cg_view_option_title'>
+        <p>Enable full screen button<br><span class="cg_view_option_title_note">Will appear when joining full window</span></p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][FullSize]" class="cg_shortcode_checkbox FullSize" checked="{$jsonOptions["$GalleryID-w"]["general"]["FullSize"]}"><br/>
+        </div>
+    </div>
+</div>
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Allow sort options:<br><span class="cgAllowSortDependsOnMessage cg_hide">(Allow sort has to be activated)</span></p>';
-echo "</td>";
-echo "<td>";
+HEREDOC;
+
+echo <<<HEREDOC
+
+
+<div class='cg_view_options_row'>
+    <div  class='cg_view_option cg_view_option_50_percent cg_border_top_right_bottom_none'>
+        <div class='cg_view_option_title'>
+        <p>Allow search for images<br/><span class="cg_view_option_title_note">Search by fields content, categories, picture name or EXIF data - if available</span></p>
+        </div>
+        <div  class='cg_view_option_checkbox'>
+        <input type="checkbox" name="multiple-pics[cg_gallery_winner][pro][Search]" class="cg_shortcode_checkbox Search" checked="{$jsonOptions["$GalleryID-w"]["pro"]["Search"]}">
+        </div>
+    </div>
+
+    <div  class='cg_view_option cg_view_option_50_percent cg_border_top_bottom_none AllowSortContainer'>
+        <div class='cg_view_option_title'>
+        <p>Allow sort<br/><span class="cg_view_option_title_note">Order by rating is not available if <br>"Show only user votes" or <br>"Hide voting until user vote" is activated</span></p>
+        </div>
+        <div  class='cg_view_option_checkbox'>
+                <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][AllowSort]" class="cg_shortcode_checkbox AllowSort" checked="{$jsonOptions["$GalleryID-w"]["general"]["AllowSort"]}">
+        </div>
+    </div>
+</div>
+
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cgAllowSortOptionsContainerMain'>
+        <div class='cg_view_option_title'>
+        <p>Allow sort options<br><span class="cg_view_option_title_note">Rating average is for five star voting</span><br><span class="cgAllowSortDependsOnMessage cg_hide" >Allow sort has to be activated</span></p>
+        </div>
+        <div>
+HEREDOC;
 
 $cgDateDescSortCheck = (in_array('date-desc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
 $cgDateAscSortCheck = (in_array('date-asc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
@@ -70,36 +89,47 @@ $cgCommentDescSortCheck = (in_array('comment-desc',$AllowSortOptionsArrayCgGalle
 $cgCommentAscSortCheck = (in_array('comment-asc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
 $cgRandomSortCheck = (in_array('random',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
 
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='date-desc' class='cg-allow-sort-input' />";
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='date-asc' class='cg-allow-sort-input' />";
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-desc' class='cg-allow-sort-input' />";
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-asc' class='cg-allow-sort-input' />";
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-average-desc' class='cg-allow-sort-input' />";
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-average-asc' class='cg-allow-sort-input' />";
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='comment-desc' class='cg-allow-sort-input' />";
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='comment-asc' class='cg-allow-sort-input' />";
-echo "<input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='random' class='cg-allow-sort-input' />";
 
-echo '<div class="cgAllowSortOptionsContainer">
-<label class="cg-allow-sort-option '.$cgDateDescSortCheck.'" data-cg-target="date-desc"><span class="cg-allow-sort-option-cat">Date desc</span><span class="cg-allow-sort-option-icon"></span></label>
-<label class="cg-allow-sort-option '.$cgDateAscSortCheck.'" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
-<label class="cg-allow-sort-option '.$cgRateDescSortCheck.'" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc</span><span class="cg-allow-sort-option-icon"></span></label>
-<label class="cg-allow-sort-option '.$cgRateAscSortCheck.'" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc</span><span class="cg-allow-sort-option-icon"></span></label>
-<label class="cg-allow-sort-option '.$cgRateDescAverageSortCheck.'" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc</span><span class="cg-allow-sort-option-icon"></span></label>
-<label class="cg-allow-sort-option '.$cgRateAscAverageSortCheck.'" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc</span><span class="cg-allow-sort-option-icon"></span></label>
-<label class="cg-allow-sort-option '.$cgCommentDescSortCheck.'" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
-<label class="cg-allow-sort-option '.$cgCommentAscSortCheck.'" data-cg-target="comment-asc"><span class="cg-allow-sort-option-cat">Comments asc</span><span class="cg-allow-sort-option-icon"></span></label>
-<label class="cg-allow-sort-option '.$cgRandomSortCheck.'" data-cg-target="random"><span class="cg-allow-sort-option-cat">Random</span><span class="cg-allow-sort-option-icon"></span></label>
-</div>';
-echo "</td>";
-echo "</tr>";
+echo <<<HEREDOC
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Preselect order when page loads:<br><span class="cgPreselectSortMessage">(Random sort has to be deactivated)</span></p>';
-echo "</td>";
-echo "<td>";
-echo "<select name='multiple-pics[cg_gallery_winner][pro][PreselectSort]' class='PreselectSort'>";
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='date-desc' class='cg-allow-sort-input' />
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='date-asc' class='cg-allow-sort-input' />
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-desc' class='cg-allow-sort-input' />
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-asc' class='cg-allow-sort-input' />
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-average-desc' class='cg-allow-sort-input' />
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-average-asc' class='cg-allow-sort-input' />
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='comment-desc' class='cg-allow-sort-input' />
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='comment-asc' class='cg-allow-sort-input' />
+        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='random' class='cg-allow-sort-input' />
+
+        <div class="cgAllowSortOptionsContainer">
+        <label class="cg-allow-sort-option $cgDateDescSortCheck" data-cg-target="date-desc"><span class="cg-allow-sort-option-cat">Date desc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateDescSortCheck" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br>(quantity)</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateAscSortCheck" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br>(quantity)</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateDescAverageSortCheck" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateAscAverageSortCheck" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgCommentAscSortCheck" data-cg-target="comment-asc"><span class="cg-allow-sort-option-cat">Comments asc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRandomSortCheck" data-cg-target="random"><span class="cg-allow-sort-option-cat">Random</span><span class="cg-allow-sort-option-icon"></span></label>
+        </div>
+        </div>
+    </div>
+</div>
+
+HEREDOC;
+
+echo <<<HEREDOC
+
+<div class='cg_view_options_row'>
+
+    <div class='cg_view_option cg_view_option_flex_flow_column cg_border_top_none PreselectSortContainer'>
+        <div class='cg_view_option_title cg_view_option_title_full_width'>
+            <p>Preselect order when page loads<br><span class="cg_view_option_title_note">Rating average is for five star voting</span><br><span class="cgPreselectSortMessage cg_view_option_title_note">Random sort has to be deactivated</span></p>
+        </div>
+        <div class='cg_view_option_select'>
+        <select name='multiple-pics[cg_gallery_winner][pro][PreselectSort]' class='PreselectSort'>
+HEREDOC;
 
 $PreselectSort_date_descend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='date_descend') ? 'selected' : '';
 $PreselectSort_date_ascend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='date_ascend') ? 'selected' : '';
@@ -110,107 +140,142 @@ $PreselectSort_rating_ascend_average_selected = ($jsonOptions[$GalleryID.'-w']['
 $PreselectSort_comments_descend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='comments_descend') ? 'selected' : '';
 $PreselectSort_comments_ascend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='comments_ascend') ? 'selected' : '';
 
-echo "<option value='date_descend' $PreselectSort_date_descend_selected>Date descending</option>";
-echo "<option value='date_ascend' $PreselectSort_date_ascend_selected>Date ascending</option>";
-echo "<option value='rating_descend' $PreselectSort_rating_descend_selected>Rating descending</option>";
-echo "<option value='rating_ascend' $PreselectSort_rating_ascend_selected>Rating ascending</option>";
-echo "<option value='rating_descend_average' $PreselectSort_rating_descend_average_selected>Rating average descending</option>";
-echo "<option value='rating_ascend_average' $PreselectSort_rating_ascend_average_selected>Rating average ascending</option>";
-echo "<option value='comments_descend' $PreselectSort_comments_descend_selected>Comments descending</option>";
-echo "<option value='comments_ascend' $PreselectSort_comments_ascend_selected>Comments ascending</option>";
-echo "</select>";
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>Random sort:<br>(Each page load)</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][general][RandomSort]" class="cg_shortcode_checkbox RandomSort" checked="' . $jsonOptions[$GalleryID.'-w']['general']['RandomSort'] . '"><br/>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo '<td style="padding-bottom: 15px;">';
+echo <<<HEREDOC
 
-echo '<p>Random sort button:</p>';
-echo "</td>";
-echo '<td style="padding-bottom: 15px;">';
+        <option value='date_descend' $PreselectSort_date_descend_selected>Date descending</option>
+        <option value='date_ascend' $PreselectSort_date_ascend_selected>Date ascending</option>
+        <option value='rating_descend' $PreselectSort_rating_descend_selected>Rating descending (quantity)</option>
+        <option value='rating_ascend' $PreselectSort_rating_ascend_selected>Rating ascending (quantity)</option>
+        <option value='rating_descend_average' $PreselectSort_rating_descend_average_selected>Rating average descending</option>
+        <option value='rating_ascend_average' $PreselectSort_rating_ascend_average_selected>Rating average ascending</option>
+        <option value='comments_descend' $PreselectSort_comments_descend_selected>Comments descending</option>
+        <option value='comments_ascend' $PreselectSort_comments_ascend_selected>Comments ascending</option>
+        </select>
+        </div>
 
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][general][RandomSortButton]" class="cg_shortcode_checkbox RandomSortButton" checked="' . $jsonOptions[$GalleryID.'-w']['general']['RandomSortButton'] . '"><br/>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p style="margin:0;">Bright color sites top controls style:<br>(Spinning loader color is also included)</p>';
-echo "</td>";
+    </div>
 
-echo "<td>";
+    <div class='cg_view_option cg_border_top_right_left_none RandomSortContainer'>
+        <div class='cg_view_option_title'>
+            <p>Random sort<br><span class="cg_view_option_title_note">Each page load.<br>Random sort option<br>will be preselected<br>if allow sort is activated.</span></p>
+        </div>
+        <div  class='cg_view_option_checkbox'>
+            <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][RandomSort]" class="cg_shortcode_checkbox RandomSort" checked="{$jsonOptions["$GalleryID-w"]["general"]["RandomSort"]}"><br/>
+        </div>
+    </div>
+
+    <div class='cg_view_option cg_border_top_none'>
+        <div class='cg_view_option_title'>
+            <p>Random sort button</p>
+        </div>
+        <div  class='cg_view_option_checkbox'>
+            <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][RandomSortButton]" class="cg_shortcode_checkbox RandomSortButton"  checked="{$jsonOptions["$GalleryID-w"]["general"]["RandomSortButton"]}"><br/>
+        </div>
+    </div>
+
+</div>
+
+HEREDOC;
+
 if(empty($jsonOptions[$GalleryID.'-w'])){
     $FeControlsStyleWhiteChecked = 'checked';
 }else{
     $FeControlsStyleWhiteChecked = ($jsonOptions[$GalleryID.'-w']['visual']['FeControlsStyle']=='white') ? 'checked' : '';
 }
-echo '<input type="radio" name="multiple-pics[cg_gallery_winner][visual][FeControlsStyle]" class="FeControlsStyleWhite" ' . $FeControlsStyleWhiteChecked . ' value="white" /><br/>';
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p style="margin:0;">Dark color sites top controls style:<br>(Spinning loader color is also included)</p>';
-echo "</td>";
-echo "<td>";
+
 if(empty($jsonOptions[$GalleryID.'-w'])){
     $FeControlsStyleBlackChecked = '';
 }else{
     $FeControlsStyleBlackChecked = ($jsonOptions[$GalleryID.'-w']['visual']['FeControlsStyle']=='black') ? 'checked' : '0';
 }
-echo '<input type="radio" name="multiple-pics[cg_gallery_winner][visual][FeControlsStyle]" class="FeControlsStyleBlack" ' . $FeControlsStyleBlackChecked . ' value="black" /><br/>';
-echo "</td>";
-
-echo "</tr>";
-
-
-echo "<tr>";
-echo "<td>";
-echo '<a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle"><p style="margin:0;">Opened image background color<br>can be configured here</p></a>';
-echo "</td>";
-echo "<td>";
-echo "</td>";
-echo "</tr>";
-
-echo "<tr class='cgInGalleryUploadFormButton'>";
-echo "<td>";
-echo '<p>In gallery upload form button:</p>';
-echo "</td>";
-echo "<td>";
-
-if($isModernOptionsNew){
-    $jsonOptions[$GalleryID.'-w']['pro']['GalleryUpload'] = 0;// do it just to be gettable
-   // if($GalleryUploadOnlyUser){
-     //   $jsonOptions[$GalleryID.'-w']['pro']['GalleryUpload'] = 1;
-   // }
+// add BorderRadius here
+if (!isset($jsonOptions[$GalleryID.'-w']['visual']['BorderRadius'])) {
+    if(!empty($BorderRadius)){
+        $jsonOptions[$GalleryID.'-w']['visual']['BorderRadius'] = 1;
+    }else{
+        $jsonOptions[$GalleryID.'-w']['visual']['BorderRadius'] = 0;
+    }
 }
 
-echo '<p><b>is not available for cg_gallery_winner shortcode</b></p>';
+echo <<<HEREDOC
 
-//echo "<input class='cg_shortcode_checkbox GalleryUpload' type='checkbox' name='multiple-pics[cg_gallery_winner][pro][GalleryUpload]' checked=\"" . $jsonOptions[$GalleryID.'-w']['pro']['GalleryUpload'] . "\" >";
+<div class="cg_view_options_row">
+        <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" id="BorderRadiusContainer">
+            <div class="cg_view_option_title">
+                <p>Round borders for all control elements and containers</p>
+            </div>
+            <div class="cg_view_option_checkbox cg_view_option_checked">
+                <input type="checkbox" name="multiple-pics[cg_gallery_winner][visual][BorderRadius]" class="cg_shortcode_checkbox BorderRadius" checked="{$jsonOptions[$GalleryID.'-w']['visual']['BorderRadius']}">
+            </div>
+        </div>
+</div>
 
-echo "</td>";
-echo "</tr>";
-echo "<tr>";
-echo "<td>";
-echo '<p>In gallery upload form text configuration:</p>';
-echo "</td>";
-echo "<td>";
-echo '<a class="cg_no_outline_and_shadow_on_focus" href="#cgInGalleryUploadFormConfiguration"><p>Can be configured here...</p></a>';
-echo "</td>";
-echo "</tr>";
-echo "</table>";
-echo "<br>";
-echo "<hr>";
-echo "<br>";
+<div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+                    <div class='cg_view_option_title'>
+                        <p>Top controls color style<br><span class="cg_view_option_title_note">Spinning loader color is also included</span><br><a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle">Opened image background color<br>can be configured here</a></p>
+                    </div>
+                    <div class='cg_view_option_radio_multiple'>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Bright color
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_winner][visual][FeControlsStyle]" class="FeControlsStyleWhite cg_view_option_radio_multiple_input_field" $FeControlsStyleWhiteChecked value="white"/>
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Dark color
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_winner][visual][FeControlsStyle]" class="FeControlsStyleBlack cg_view_option_radio_multiple_input_field" $FeControlsStyleBlackChecked value="black">
+                            </div>
+                        </div>
+                </div>
+            </div>
+</div>
+
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_padding_bottom_0 GalleryUploadContainer'>
+        <div class='cg_view_option_title'>
+            <p>In gallery upload form button<br><span class="cg_view_option_title_note">Is not available for cg_gallery_winner shortcode</span></p>
+        </div>
+HEREDOC;
+
+if($isModernOptionsNew){
+    $jsonOptions[$GalleryID.'-w']['pro']['GalleryUpload'] = 0;
+}
 
 
-echo "<div class='cg_options_sortable'>";
+if(!empty($jsonOptions[$GalleryID.'-w']['general']['ShowTextUntilAnImageAdded'])){
+    $ShowTextUntilAnImageAdded = contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID.'-w']['general']['ShowTextUntilAnImageAdded']);
+}else{
+    $ShowTextUntilAnImageAdded = '';
+}
+
+
+echo <<<HEREDOC
+
+    </div>
+
+</div>
+
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' id="wp-ShowTextUntilAnImageAddedGalleryWinner-wrap-Container">
+        <div class='cg_view_option_title'>
+            <p>This text is visible until first image appears in the gallery<br><span class="cg_view_option_title_note">This text is visible until first image is added, activated and so is visible in frontend.</span></p>
+        </div>
+        <div class='cg_view_option_html'>
+            <textarea class='cg-wp-editor-template' id='ShowTextUntilAnImageAddedGalleryWinner'  name='multiple-pics[cg_gallery_winner][general][ShowTextUntilAnImageAdded]'>$ShowTextUntilAnImageAdded</textarea>
+        </div>
+    </div>
+</div>
+
+</div>
+
+HEREDOC;
+
 
 //print_r($order);
 
@@ -229,8 +294,6 @@ if(!in_array("BlogLookOrder",$order)){
 }
 
 $i = 0;
-
-
 
 if(!empty($jsonOptions[$GalleryID.'-w']['general']['ThumbLookOrder'])){
     $order = array();
@@ -251,274 +314,264 @@ if(!empty($jsonOptions[$GalleryID.'-w']['general']['ThumbLookOrder'])){
     $order = $order;
 }
 
+
 // add BlogLook here
 $jsonOptions[$GalleryID.'-w']['visual']['BlogLook'] = (!empty($jsonOptions[$GalleryID.'-w']['visual']['BlogLook'])) ? $jsonOptions[$GalleryID.'-w']['visual']['BlogLook'] : 0;
 
-foreach($order as $key => $value){
+echo <<<HEREDOC
+
+
+<div class='cg_options_sortable'>
+
+<p class='cg_options_sortable_title'>View options and order</p>
+
+HEREDOC;
+
+
+$i = 0;
+
+foreach ($order as $key => $value) {
 
     $i++;
 
-    if($value=="BlogLookOrder" or $showBlogViewOption==true && $showBlogViewOptionSet==false){
-
-        $showBlogViewOptionSet = true;
-
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="b" >';
-        echo "<table>";
-        echo "<tr><td>";
-        //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
-        echo '<p><strong>NEW! Blog view</strong></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
-
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Blog View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][visual][BlogLook]" class="cg_shortcode_checkbox BlogLook" checked="' . $jsonOptions[$GalleryID.'-w']['visual']['BlogLook']  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
-
-    }
-
-    if($value=="SliderLookOrder" or $showSliderViewOption==true && $showSliderViewOptionSet==false){
+    if ($value == "BlogLookOrder" or ($showBlogViewOption == true && $showBlogViewOptionSet == false)) {
 
         $showSliderViewOptionSet = true;
 
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="s" >';
-        echo "<table>";
-        echo "<tr><td>";
-        //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
-        echo '<p><strong>Slider view</strong></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
+        echo <<<HEREDOC
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Slider View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][general][SliderLook]" class="cg_shortcode_checkbox SliderLook" checked="' . $jsonOptions[$GalleryID.'-w']['general']['SliderLook']  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";
+        <div class='cg_options_sortableContainer'>
+            <div class='cg_options_sortableDiv'>
+             <div class="cg_options_order">$i.</div>
+              <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
+               <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
+                <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_view_option_100_percent BlogLookContainer'>
+                        <div class='cg_view_option_title'>
+                                <input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="b" >
+                                <p>Activate <u>Blog View</u></p>
+                         </div>
+                         <div  class='cg_view_option_checkbox'>
+                            <input type="checkbox" name="multiple-pics[cg_gallery_winner][visual][BlogLook]" class="cg_shortcode_checkbox BlogLook" checked="{$jsonOptions[$GalleryID.'-w']['visual']['BlogLook']}">
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+HEREDOC;
+
+    }
+
+    if ($value == "SliderLookOrder" or ($showSliderViewOption == true && $showSliderViewOptionSet == false)) {
+
+        $showSliderViewOptionSet = true;
 
         $jsonOptions[$GalleryID.'-w']['visual']['SliderThumbNav'] = (!isset($jsonOptions[$GalleryID.'-w']['visual']['SliderThumbNav'])) ? 1 : $jsonOptions[$GalleryID.'-w']['visual']['SliderThumbNav'];
 
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Enable thumbnail navigation:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][visual][SliderThumbNav]" class="cg_shortcode_checkbox SliderThumbNav" checked="' . $jsonOptions[$GalleryID.'-w']['visual']['SliderThumbNav']  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";
+        echo <<<HEREDOC
 
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
-
-    }
-
-    if($value=="ThumbLookOrder"){
-
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="t" >';
-        echo "<table>";
-        echo "<tr><td>";
-        //echo '<input type="text" hidden name="id" value="' . $id . '" method="post" >';
-        echo '<p><b>Gallery Thumb View</b></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
-
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Thumb View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" name="multiple-pics[cg_gallery_winner][general][ThumbLook]" class="cg_shortcode_checkbox ThumbLook" checked="' .  $jsonOptions[$GalleryID.'-w']['general']['ThumbLook']  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Width thumbs (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][general][WidthThumb]" class="WidthThumb" maxlength="3" value="'. $jsonOptions[$GalleryID.'-w']['general']['WidthThumb'].'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Height thumbs (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][general][HeightThumb]" class="HeightThumb" maxlength="3" value="'. $jsonOptions[$GalleryID.'-w']['general']['HeightThumb'].'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Distance between thumbs horizontal (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][general][DistancePics]" class="DistancePics" maxlength="2" value="'. $jsonOptions[$GalleryID.'-w']['general']['DistancePics'].'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td >";
-        echo '<p>Distance between thumbs vertical (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][general][DistancePicsV]" class="DistancePicsV" maxlength="2"  value="'. $jsonOptions[$GalleryID.'-w']['general']['DistancePicsV'].'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
+        <div class='cg_options_sortableContainer'>
+            <div class='cg_options_sortableDiv'>
+            <div class="cg_options_order">$i.</div>
+            <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
+                <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
+                <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_border_right_none cg_view_option_50_percent SliderLookContainer'>
+                        <div class='cg_view_option_title'>
+                                <input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="s" >
+                                <p>Activate <u>Slider View</u></p>
+                         </div>
+                         <div  class='cg_view_option_checkbox'>
+                            <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][SliderLook]" class="cg_shortcode_checkbox SliderLook" checked="{$jsonOptions[$GalleryID.'-w']['general']['SliderLook']}">
+                         </div>
+                    </div>
+                    <div class='cg_view_option cg_view_option_50_percent SliderThumbNavContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Enable thumbnail navigation</p>
+                         </div>
+                         <div  class='cg_view_option_checkbox'>
+                            <input type="checkbox" name="multiple-pics[cg_gallery_winner][visual][SliderThumbNav]" class="cg_shortcode_checkbox SliderThumbNav" checked="{$jsonOptions[$GalleryID.'-w']['visual']['SliderThumbNav']}" >
+                         </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+    
+HEREDOC;
 
     }
 
-    if($value=="HeightLookOrder"){
+    if ($value == "ThumbLookOrder") {
 
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="h" >';
-        echo "<table>";
-        echo "<tr><td>";
-        echo '<p><b>Gallery Height View:</b></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
+        echo <<<HEREDOC
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Height View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" class="cg_shortcode_checkbox HeightLook" name="multiple-pics[cg_gallery_winner][general][HeightLook]" checked="' .  $jsonOptions[$GalleryID.'-w']['general']['HeightLook']  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Height of pics in a row (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" maxlength="3" name="multiple-pics[cg_gallery_winner][general][HeightLookHeight]" class="HeightLookHeight" value="'. $jsonOptions[$GalleryID.'-w']['general']['HeightLookHeight'].'" maxlength="3"><br/>';
-        echo "</td>";
-        echo "</tr>";
+        <div class='cg_options_sortableContainer'>
+            <div class='cg_options_sortableDiv'>
+            <div class="cg_options_order">$i.</div>
+            <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
+                <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
+                <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_border_right_none ThumbLookContainer'>
+                        <div class='cg_view_option_title'>
+                                <input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="t" >
+                                <p>Activate <u>Thumb View</u></p>
+                         </div>
+                         <div  class='cg_view_option_checkbox'>
+                            <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][ThumbLook]" class="cg_shortcode_checkbox ThumbLook" checked="{$jsonOptions[$GalleryID.'-w']['general']['ThumbLook']}">
+                         </div>
+                    </div>
+                    <div class='cg_view_option cg_border_right_none WidthThumbContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Width thumbs (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="3" name="multiple-pics[cg_gallery_winner][general][WidthThumb]" class="WidthThumb" value="{$jsonOptions[$GalleryID.'-w']['general']['WidthThumb']}" >
+                         </div>
+                    </div>
+                    <div class='cg_view_option HeightThumbContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Height thumbs (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="3" name="multiple-pics[cg_gallery_winner][general][HeightThumb]" class="HeightThumb" value="{$jsonOptions[$GalleryID.'-w']['general']['HeightThumb']}" >
+                         </div>
+                    </div>
+                </div>
+                <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none DistancePicsContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Distance between thumbs horizontal (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="2" name="multiple-pics[cg_gallery_winner][general][DistancePics]" class="DistancePics" value="{$jsonOptions[$GalleryID.'-w']['general']['DistancePics']}">
+                         </div>
+                    </div>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_none DistancePicsVContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Distance between thumbs vertical (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="2" name="DistancePicsV" class="multiple-pics[cg_gallery_winner][general][DistancePicsV]" value="{$jsonOptions[$GalleryID.'-w']['general']['DistancePicsV']}">
+                         </div>
+                    </div>
+                </div>
+        </div>
+    </div>
 
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Horizontal distance between images (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][visual][HeightViewSpaceWidth]" class="HeightViewSpaceWidth" maxlength="2" value="'. $jsonOptions[$GalleryID.'-w']['visual']['HeightViewSpaceWidth'].'"><br/>';
-        echo "</td>";
-        echo "</tr>";
+HEREDOC;
+    }
 
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Vertical distance between images (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][visual][HeightViewSpaceHeight]"  class="HeightViewSpaceHeight" maxlength="2" value="'. $jsonOptions[$GalleryID.'-w']['visual']['HeightViewSpaceHeight'].'" ><br/>';
-        echo "</td>";
-        echo "</tr>";
+    if ($value == "HeightLookOrder") {
 
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
+        echo <<<HEREDOC
+
+        <div class='cg_options_sortableContainer'>
+            <div class='cg_options_sortableDiv'>
+            <div class="cg_options_order">$i.</div>
+            <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
+                <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
+                <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_border_right_none cg_view_option_50_percent HeightLookContainer'>
+                        <div class='cg_view_option_title'>
+                                <input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="h" >
+                                <p>Activate <u>Height View</u></p>
+                         </div>
+                         <div  class='cg_view_option_checkbox'>
+                            <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][HeightLook]" class="cg_shortcode_checkbox HeightLook" checked="{$jsonOptions[$GalleryID.'-w']['general']['HeightLook']}">
+                         </div>
+                    </div>
+                    <div class='cg_view_option cg_view_option_50_percent HeightLookHeightContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Height of pics in a row (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="3" name="multiple-pics[cg_gallery_winner][general][HeightLookHeight]" class="HeightLookHeight" value="{$jsonOptions[$GalleryID.'-w']['general']['HeightLookHeight']}" >
+                         </div>
+                    </div>
+                </div>
+                <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none HeightViewSpaceWidthContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Horizontal distance between images (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="2" name="multiple-pics[cg_gallery_winner][visual][HeightViewSpaceWidth]" class="HeightViewSpaceWidth" value="{$jsonOptions[$GalleryID.'-w']['visual']['HeightViewSpaceWidth']}">
+                         </div>
+                    </div>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_none HeightViewSpaceHeightContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Vertical distance between images (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="2" name="multiple-pics[cg_gallery_winner][visual][HeightViewSpaceHeight]" class="HeightViewSpaceHeight" value="{$jsonOptions[$GalleryID.'-w']['visual']['HeightViewSpaceHeight']}">
+                         </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+    
+HEREDOC;
 
     }
 
-    if($value=="RowLookOrder"){
+    if ($value == "RowLookOrder") {
 
-        echo "<div class='cg_options_sortableContainer'>";
-        echo '<input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="r" >';
-        echo "<table>";
-        echo "<tr><td>";
-        echo '<p><b>Gallery Row View:<br/>(Same amount of images in each row)</b></p>';
-        echo "</td>";
-        echo "<td class='cg_options_sortableDiv'>";
+        echo <<<HEREDOC
 
-        echo '<div class="cg_options_order"><u>'.$i.'. Order</u></div><div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>';
-        echo '<div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Activate Row View:</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="checkbox" class="cg_shortcode_checkbox RowLook" name="multiple-pics[cg_gallery_winner][general][RowLook]" checked="' .  $jsonOptions[$GalleryID.'-w']['general']['RowLook']  . '"><br/>';
-        echo "</td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Number of pics in a row</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][general][PicsInRow]" maxlength="2" class="PicsInRow" value="'. $jsonOptions[$GalleryID.'-w']['general']['PicsInRow'].'" maxlength="2"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Horizontal distance between images (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][visual][RowViewSpaceWidth]" maxlength="2" class="RowViewSpaceWidth" value="'. $jsonOptions[$GalleryID.'-w']['visual']['RowViewSpaceWidth'].'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-        echo "<tr>";
-        echo "<td>";
-        echo '<p>Vertical distance between images (px):</p>';
-        echo "</td>";
-        echo "<td>";
-        echo '<input type="text" name="multiple-pics[cg_gallery_winner][visual][RowViewSpaceHeight]" maxlength="2" class="RowViewSpaceHeight" value="'. $jsonOptions[$GalleryID.'-w']['visual']['RowViewSpaceHeight'].'"><br/>';
-        echo "</td>";
-        echo "</tr>";
-
-        echo "</table>";
-        echo "<br>";
-        echo "<hr>";
-        echo "<br>";
-        echo "</div>";
+        <div class='cg_options_sortableContainer'>
+            <div class='cg_options_sortableDiv'>
+                <div class="cg_options_order">$i.</div>
+                <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
+                <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
+                <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_border_right_none cg_view_option_50_percent RowLookContainer'>
+                        <div class='cg_view_option_title'>
+                                <input type="hidden" name="multiple-pics[cg_gallery_winner][general][order][]" value="r" >
+                                <p>Activate <u>Row View</u><br><span class="cg_font_weight_normal">(Same amount of images in each row)</span></p>
+                         </div>
+                         <div  class='cg_view_option_checkbox'>
+                            <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][RowLook]" class="cg_shortcode_checkbox RowLook" checked="{$jsonOptions[$GalleryID.'-w']['general']['RowLook']}">
+                         </div>
+                    </div>
+                    <div class='cg_view_option cg_view_option_50_percent PicsInRowContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Number of pics in a row</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="2" name="multiple-pics[cg_gallery_winner][general][PicsInRow]" class="PicsInRow" value="{$jsonOptions[$GalleryID.'-w']['general']['PicsInRow']}" >
+                         </div>
+                    </div>
+                </div>
+                <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none RowViewSpaceWidthContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Horizontal distance between images (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="2" name="multiple-pics[cg_gallery_winner][visual][RowViewSpaceWidth]" class="RowViewSpaceWidth" value="{$jsonOptions[$GalleryID.'-w']['visual']['RowViewSpaceWidth']}">
+                         </div>
+                    </div>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_none RowViewSpaceHeightContainer'>
+                        <div class='cg_view_option_title'>
+                                <p>Vertical distance between images (px)</p>
+                         </div>
+                         <div  class='cg_view_option_input'>
+                            <input type="text" maxlength="2" name="multiple-pics[cg_gallery_winner][visual][RowViewSpaceHeight]" class="RowViewSpaceHeight" value="{$jsonOptions[$GalleryID.'-w']['visual']['RowViewSpaceHeight']}">
+                         </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+HEREDOC;
 
     }
 
 }
 
-echo "</div>";
+echo <<<HEREDOC
 
-echo "</div>";
+</div>
+</div>
+
+HEREDOC;

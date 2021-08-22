@@ -135,35 +135,17 @@ if(!$isManipulated){
     $unix = time();
     $unixadd = $unix+2;
 
-    if(!function_exists('cg_return_bytes1')){
-        function cg_return_bytes1($val) {
-            $last = strtolower(substr($val,strlen($val)-1,1));
-            $val = intval(trim($val));
-            switch($last) {
-                // The 'G' modifier is available since PHP 5.1.0
-                case 'g':
-                    $val *= 1024;break;
-                case 'm':
-                    $val *= 1024;break;
-                case 'k':
-                    $val *= 1024;
-            }
-
-            return $val;
-        }
-    }
-
     $GalleryID = $galeryID;
 
     $uploadFolder = wp_upload_dir();
-
-    $maxigroesse = cg_return_bytes1(ini_get('upload_max_filesize'));
 
     //----------------------------Prove if user tries to reload ---------------->
 
     $tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
     $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
+    $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
     $selectSQL1 = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$galeryID'" );
+    $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID = '$galeryID'" );
     $GalleryName = $selectSQL1->GalleryName;
 
     $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
@@ -176,12 +158,15 @@ if(!$isManipulated){
     // neue image Ids für Abfrage sammeln
     $collect = '';
 
-    $formInputForFieldTitles = $wpdb->get_results( "SELECT id, Field_Content FROM $tablename_f_input WHERE GalleryID = '$galeryID' ORDER BY Field_Order ASC" );
+    $formInputForFieldTitles = $wpdb->get_results( "SELECT id, Field_Content, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$galeryID' ORDER BY Field_Order ASC" );
 
     $inputFieldTitlesArray = array();
     $inputFieldContentArray = array();
+    $inputFieldsShowSlider = array();
 
     foreach($formInputForFieldTitles as $row){
+
+        $inputFieldsShowSlider[$row->id] = $row->Show_Slider;
 
         $row->Field_Content = unserialize($row->Field_Content);
         $fieldTitle = $row->Field_Content["titel"];
@@ -204,7 +189,7 @@ if(!$isManipulated){
     $tablenameemail = $wpdb->prefix . "contest_gal1ery_mail";
     $selectSQLemail = $wpdb->get_row( "SELECT * FROM $tablenameemail WHERE GalleryID = '$galeryID'" );
 
-    add_action('contest_gal1ery_mail_image_activation', 'contest_gal1ery_mail_image_activation',3,5);
+    add_action('contest_gal1ery_mail_image_activation', 'contest_gal1ery_mail_image_activation',3,6);
 
     include(plugin_dir_path(__FILE__).'mail_image_activation_function.php');
 
@@ -458,72 +443,6 @@ if(!$isManipulated){
 
             }
 
-            if($cgVersion<7){
-
-                if (function_exists('exif_read_data')){
-
-                    // Nicht funktionierende Rotate Möglichkeit für Bilder im TMP Folder:
-                    // https://codex.wordpress.org/Function_Reference/wp_get_image_editor
-
-                    $tmpFilename = $files['tmp_name'][$key];
-
-                    $exif = @exif_read_data($tmpFilename);
-
-                    //var_dump($exif['Orientation']);
-                    //   die;
-
-
-
-                    if (!empty($exif['Orientation'])) {
-
-
-
-                        // provided that the image is jpeg. Use relevant function otherwise
-                        switch (!empty($exif['Orientation'])) {
-                            case 3:
-                                if($dateityp[2] == 1){$imageResource = imagecreatefromgif($tmpFilename);}
-                                if($dateityp[2] == 2){$imageResource = imagecreatefromjpeg($tmpFilename);}
-                                if($dateityp[2] == 3){$imageResource = imagecreatefrompng($tmpFilename);}
-                                $image = imagerotate($imageResource, 180, 0);
-                                if($dateityp[2] == 1){imagegif($image, $tmpFilename, 90);}
-                                if($dateityp[2] == 2){imagejpeg($image, $tmpFilename, 90);}
-                                if($dateityp[2] == 3){imagepng($image, $tmpFilename, 90);}
-                                imagedestroy($imageResource);
-                                imagedestroy($image);
-                                break;
-                            case 6:
-                                if($dateityp[2] == 1){$imageResource = imagecreatefromgif($tmpFilename);}
-                                if($dateityp[2] == 2){$imageResource = imagecreatefromjpeg($tmpFilename);}
-                                if($dateityp[2] == 3){$imageResource = imagecreatefrompng($tmpFilename);}
-                                $image = imagerotate($imageResource, -90, 0);
-                                if($dateityp[2] == 1){imagegif($image, $tmpFilename, 90);}
-                                if($dateityp[2] == 2){imagejpeg($image, $tmpFilename, 90);}
-                                if($dateityp[2] == 3){imagepng($image, $tmpFilename, 90);}
-                                imagedestroy($imageResource);
-                                imagedestroy($image);
-                                break;
-                            case 8:
-                                if($dateityp[2] == 1){$imageResource = imagecreatefromgif($tmpFilename);}
-                                if($dateityp[2] == 2){$imageResource = imagecreatefromjpeg($tmpFilename);}
-                                if($dateityp[2] == 3){$imageResource = imagecreatefrompng($tmpFilename);}
-                                $image = imagerotate($imageResource, 90, 0);
-                                if($dateityp[2] == 1){imagegif($image, $tmpFilename, 90);}
-                                if($dateityp[2] == 2){imagejpeg($image, $tmpFilename, 90);}
-                                if($dateityp[2] == 3){imagepng($image, $tmpFilename, 90);}
-                                imagedestroy($imageResource);
-                                imagedestroy($image);
-                                break;
-                            default:
-                                $doNothing = '';
-                        }
-                    }
-
-
-                }
-
-            }
-// $test->save( $files['tmp_name'][$key] );
-
             $_FILES = array ("data" => $file);
 
             // example
@@ -572,9 +491,7 @@ if(!$isManipulated){
                 }
             }
 
-
             $_FILES['data']['name'] = $CustomImageNamePathArrayValueToSet.$_FILES['data']['name'];
-
 
             //var_dump($_FILES);
             foreach ($_FILES as $file => $array) {
@@ -734,12 +651,16 @@ if(!$isManipulated){
                     '','',$unixadd,$dateiname,
                     $post_type,0,'','',
                     $galeryID,'','',$wp_image_id,$current_width,$current_height,$WpUserId,$userIP,
-                    0,0,0,0,0,0
+                    0,0,0,0,0
                 ) );
 
                 // Insert Upload Fields for pic if exists
 
                 $nextId = $wpdb->get_var("SELECT id FROM $tablename1 WHERE Timestamp='$unixadd' AND NamePic='$dateiname'");
+
+                if($ActivateUpload!=1){// otherwise will be created during activation
+                    cg_create_exif_data_and_add_to_database($nextId,$wp_image_id);// then create only exif data for backend
+                }
 
                 if($collect==''){
                     $collect .= "$tablename1.id = $nextId";
@@ -845,7 +766,7 @@ if(!$isManipulated){
                                 $content = trim($content);
                                 $content = stripslashes($content);
                                 $content = sanitize_text_field($content);
-                                $content = htmlspecialchars($content, ENT_QUOTES, 'UTF-8');
+                                $content = htmlspecialchars($content, ENT_QUOTES);
 
                                 if($ft=='dt'){
                                     //$wpdb->insert( $tablenameentries, array( 'id' => '', 'pid' => $nextId, 'f_input_id' => $f_input_id, 'GalleryID' => $galeryID, "Field_Type" => 'text-f', 'Field_Order' => $field_order, 'Short_Text' => $content, 'Long_Text' => '') );
@@ -1086,7 +1007,7 @@ if(!$isManipulated){
                                 $content = $value;
 
                                 $content = stripslashes($content);
-                                $content = $sanitize_textarea_field(htmlspecialchars($content, ENT_QUOTES, 'UTF-8'));
+                                $content = $sanitize_textarea_field(htmlspecialchars($content, ENT_QUOTES));
 
                                 //echo "<br>content $content<br>";
 
@@ -1162,7 +1083,6 @@ if(!$isManipulated){
 
                     if(!empty($userMail) && $InformUser == 1){
                         include(plugin_dir_path(__FILE__).'mail_image_activation.php');
-
                     }
 
 
@@ -1191,10 +1111,22 @@ if(!$isManipulated){
 
                 $imageInfoEntriesData = $wpdb->get_results("SELECT id, f_input_id, Field_Type, Short_Text, Long_Text, InputDate FROM $tablenameentries WHERE pid = $nextId ORDER BY f_input_id ASC");
 
+                $Field1IdGalleryView = $optionsVisual->Field1IdGalleryView;
+                $Field2IdGalleryView = $optionsVisual->Field2IdGalleryView;
+
                 if(!empty($imageInfoEntriesData)){
                     $arrayInfoDataForImage = array();
 
                     foreach($imageInfoEntriesData as $row){
+
+                        if($row->Field_Type == 'email-f'){// email-f
+                            continue;
+                        }
+
+                        // then nothing to display in forontend!!!!
+                        if($row->f_input_id != $Field1IdGalleryView && $row->f_input_id != $Field2IdGalleryView && $inputFieldsShowSlider[$row->f_input_id] != 1){
+                            continue;
+                        }
 
                         if(empty($arrayInfoDataForImage[$row->f_input_id])){
                             $arrayInfoDataForImage[$row->f_input_id] = array();
@@ -1314,7 +1246,6 @@ if(!$isManipulated){
             }
 
         }
-
 
     }
 

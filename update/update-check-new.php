@@ -39,6 +39,7 @@ $dtacaoo = $databaseTablesAndColumnsArrayOfObjects;
 $dtacaoo[$tablename_email] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_email" );
 $dtacaoo[$tablename_email_admin] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_email_admin" );
 $dtacaoo[$tablename_options_input] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_options_input" );
+$dtacaoo[$tablename_comments] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_comments" );
 $dtacaoo[$tablename_entries] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_entries" );
 $dtacaoo[$tablename] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename" );
 $dtacaoo[$tablename_ip] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ip" );
@@ -113,17 +114,21 @@ foreach($updateArray as $tableName => $tableData){
                 $isBothTinyInt = true;
             }
 
+
             // if both tinyint then no changes needed
             if($columnType!=$columnTypeToCompare && !$isBothTinyInt){
                 if(!empty($isJustCheck)){
-                    if(empty($columnsToRepairArray[$tableName])){$columnsToRepairArray[$tableName] = array();}
-                    if(empty($columnsToRepairArray['hasColumnsToImprove'])){$columnsToRepairArray['hasColumnsToImprove'] = true;}
-                    $columnsToRepairArray[$tableName][] = array('ColumnName' => $columnName, 'IsColumnCouldNotBeModified' => true, 'ColumnTypeCurrent' => $columnTypeToCompare, 'ColumnTypeRequired' => $columnType);
+                    if($columnTypeToCompare=='int' && strpos($columnType,'int')!==false){// for new mysql 8 always simply int will be created not int(11) for example
+
+                    }else{
+                        if(empty($columnsToRepairArray[$tableName])){$columnsToRepairArray[$tableName] = array();}
+                        if(empty($columnsToRepairArray['hasColumnsToImprove'])){$columnsToRepairArray['hasColumnsToImprove'] = true;}
+                        $columnsToRepairArray[$tableName][] = array('ColumnName' => $columnName, 'IsColumnCouldNotBeModified' => true, 'ColumnTypeCurrent' => $columnTypeToCompare, 'ColumnTypeRequired' => $columnType);
+                    }
                 }else{
                     // check if type is same
                     // if not then modify
                     if($columnType != trim(strtolower($availableTableObjectsData->Type))){
-
                         $DEFAULT = "DEFAULT ".$columnData['DEFAULT'];
                         $query = "ALTER TABLE $tableName MODIFY COLUMN $columnName $columnType $DEFAULT";
                         if(!$wpdb->query($query)){
@@ -142,6 +147,7 @@ foreach($updateArray as $tableName => $tableData){
     }
 
 }
+
 
 
 ?>

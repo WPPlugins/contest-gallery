@@ -1,7 +1,73 @@
 cgJsClass.gallery.hashchange = {
     initCheckHashChangeEvent: function () {
 
+        window.onhashchange = function() {
+
+            if(cgJsClass.gallery.vars.isHashJustChangedNewLogic == true){
+                cgJsClass.gallery.vars.isHashJustChangedNewLogic = false;
+                return;
+            }
+
+            // upload form close logic before full window close logic
+            if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
+                var gid = cgJsClass.gallery.vars.openedUploadFormGalleryId;
+                cgJsClass.gallery.upload.close(gid,true);
+                return;
+            }
+
+            if(location.href.indexOf('#!gallery') == -1 && cgJsClass.gallery.vars.fullwindow && !(location.href.indexOf('#cgUploadFormOpened') > -1 || location.href.indexOf('#cgFullWindowOpened') > -1)){
+                var gid = cgJsClass.gallery.vars.fullwindow;
+                //cgJsData[gid].vars.openedRealId = 0; do not reset anymore since 08.10.2021
+                cgJsClass.gallery.views.fullwindow.closeFunction(gid,true);
+                return;
+            }else{
+                if(!cgJsClass.gallery.vars.fullwindow && cgJsClass.gallery.vars.openedGallery){
+                    var gid = cgJsClass.gallery.vars.openedGallery;
+                    if(cgJsData[gid].vars.currentLook!='slider'){
+                //        cgJsClass.gallery.views.close(gid);
+                    }
+                    if(location.href.indexOf('#!gallery') == -1){
+                        setTimeout(function (){
+                            cgJsClass.gallery.vars.dom.html.animate({
+                                scrollTop: cgJsData[gid].vars.mainCGdiv.offset().top-40+'px'
+                            }, 0);
+                        },10);
+                    }
+
+                    return;
+                }
+            }
+
+            if(location.href.indexOf('#!gallery') > -1 && cgJsClass.gallery.vars.fullwindow){
+                return;
+            }
+
+            if(location.href.indexOf('#!gallery') > -1 || location.href.indexOf('#cgUploadFormOpened') > -1 || location.href.indexOf('#cgFullWindowOpened') > -1){
+                cgJsClass.gallery.function.general.tools.replaceStateOnCloseOrMinimize();
+                return;
+            }
+
+            return;
+            if (location.href.indexOf('#!gallery') > 0) {
+                var obj = cgJsClass.gallery.hashchange.getRealIdAndGid(false,true);
+                var realId = obj['realId'];
+                var gid = obj['gid'];
+
+                console.log('onhashchange');
+                console.log(realId);
+                console.log(gid);
+
+                //cgJsClass.gallery.views.singleView.openImage($, order, false, gid);
+                // jQuery('#cg_append'+realId+'').click();
+
+            }
+        };
+
+        return;
+
         jQuery(window).on('hashchange', function () {
+
+            console.log(location.hash);
 
             return;
 
@@ -109,7 +175,6 @@ cgJsClass.gallery.hashchange = {
         var obj = cgJsClass.gallery.hashchange.getRealIdAndGid(isOpenedPage);
         var realId = obj['realId'];
         var gid = obj['gid'];
-
 
         if(cgJsClass.gallery.vars.openedRealId==realId){
             return;
@@ -233,7 +298,6 @@ cgJsClass.gallery.hashchange = {
                         }
 
 
-
                         return;
 
                     }
@@ -243,7 +307,6 @@ cgJsClass.gallery.hashchange = {
                 });
 
             }
-
 
 
             //load recursive function till   element exists
@@ -317,7 +380,7 @@ cgJsClass.gallery.hashchange = {
 
 
     },
-    getRealIdAndGid: function (isOpenedPage) {
+    getRealIdAndGid: function (isOpenedPage,isJustGetGidAndRealId) {
 
         var hashArr = location.hash.split("/");
         var gid = hashArr[1];
@@ -326,13 +389,19 @@ cgJsClass.gallery.hashchange = {
 
         // wenn url manuel vom user abgeändert wurde
         if(typeof realId == 'undefined' || realId == '' || typeof gid == 'undefined' || gid == ''){
-            location.hash = '';
-            location.reload();
+            if(!isJustGetGidAndRealId){
+                location.hash = '';
+                location.reload();
+            }
         }
 
         var obj = {};
         obj['realId'] = realId;
         obj['gid'] = gid;
+
+        if(isJustGetGidAndRealId){
+            return obj;
+        }
 
         if(isOpenedPage==true){
             cgJsClass.gallery.vars.byStartPageOpenedImageId=realId;

@@ -5,7 +5,7 @@ $galeryID = intval(sanitize_text_field($_REQUEST['gid']));
 $galeryIDuser = sanitize_text_field($_REQUEST['galeryIDuser']);
 $galleryHash = sanitize_text_field($_REQUEST['galleryHash']);
 $galleryHashDecoded = wp_salt( 'auth').'---cngl1---'.$galeryIDuser;
-$galleryHashToCompare = md5($galleryHashDecoded);
+$galleryHashToCompare = cg_hash_function('---cngl1---'.$galeryIDuser, $galleryHash);
 
 if (!is_numeric($galeryID) or ($galleryHash != $galleryHashToCompare)){
     ?>

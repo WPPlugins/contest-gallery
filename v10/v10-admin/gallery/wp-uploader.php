@@ -106,13 +106,15 @@ if($doNotProcess!=1){
 			'','',$unixadd,$NamePic,
 			$post_type,0,'','',
 			$galeryID,'','',$wp_image_id,$current_width,$current_height,$WpUserId,$userIP,
-            0,0,0,0,0,0
+            0,0,0,0,0
 	 ) );
 
     $cgTableData = $wpdb->get_row("SELECT * FROM $tablename WHERE Timestamp='$unixadd' AND NamePic='$NamePic'");
 	$nextId = $cgTableData->id;
 
-	//echo "nextId $nextId<br>";
+    cg_create_exif_data_and_add_to_database($nextId,$wp_image_id);
+
+    //echo "nextId $nextId<br>";
 
     // updating string after all the 0 at the end does not work at the top insert query. That is why version have to be inserted here
     $wpdb->update(

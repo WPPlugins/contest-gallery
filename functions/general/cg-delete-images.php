@@ -10,6 +10,7 @@ if(!function_exists('cg_delete_images')){
         $tablename = $wpdb->prefix . "contest_gal1ery";
         $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
         $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
+        $tablenameIp = $wpdb->prefix . "contest_gal1ery_ip";
 
 // Set table names --- END
 
@@ -142,6 +143,9 @@ if(!function_exists('cg_delete_images')){
             $deleteComments = 'DELETE FROM ' . $tablenameComments . ' WHERE';
             $deleteComments .= ' pid = %d';
 
+            $deleteRating = 'DELETE FROM ' . $tablenameIp . ' WHERE';
+            $deleteRating .= ' pid = %d';
+
             $deleteParameters = '';
             $deleteParameters .= $value;
 
@@ -162,6 +166,13 @@ if(!function_exists('cg_delete_images')){
             $wpdb->query( $wpdb->prepare(
                 "
                     $deleteComments
+                ",
+                $deleteParameters
+            ));
+
+            $wpdb->query( $wpdb->prepare(
+                "
+                    $deleteRating
                 ",
                 $deleteParameters
             ));

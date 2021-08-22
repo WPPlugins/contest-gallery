@@ -147,8 +147,8 @@ foreach($get_Field_Type as $key => $value){
             if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
             else{@$update_Necessary=0;}
 
-            $get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
-            $get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
+            $get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+            $get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
 
             if(isset($get_Field_Id[$i])){
                 $wpdb->update(
@@ -200,7 +200,7 @@ foreach($get_Field_Type as $key => $value){
             if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
             else{@$update_Necessary=0;}
 			
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
                     $get_Field_Content[$i] = contest_gal1ery_htmlentities_and_preg_replace($get_Field_Content[$i]);
 
 
@@ -250,7 +250,7 @@ foreach($get_Field_Type as $key => $value){
                     }
 
 
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
 
 					if(isset($get_Field_Id[$i])){
 
@@ -295,7 +295,7 @@ foreach($get_Field_Type as $key => $value){
                         $Active = 1;
                     }
 
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities((isset($get_Field_Name[$i])) ? $get_Field_Name[$i] : '', ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities((isset($get_Field_Name[$i])) ? $get_Field_Name[$i] : '', ENT_QUOTES));
 
 					if(isset($get_Field_Id[$i])){
 
@@ -339,8 +339,8 @@ foreach($get_Field_Type as $key => $value){
                     $Active = 1;
                 }
 				
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
-					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
 
 
                 if(!isset($get_Necessary[$i])){
@@ -405,8 +405,8 @@ foreach($get_Field_Type as $key => $value){
 				if(@$get_Necessary[$i]=='on'){@$update_Necessary=1;}
 				else{@$update_Necessary=0;}
 
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
-					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
 
 					if(isset($get_Field_Id[$i])){
 						$wpdb->update(
@@ -442,8 +442,8 @@ foreach($get_Field_Type as $key => $value){
 
 	if($value=="main-user-name"){
 		
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
-					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
 
 						if($get_Field_Id[$i]){
 							$wpdb->update(
@@ -461,8 +461,8 @@ foreach($get_Field_Type as $key => $value){
 	
 	if($value=="main-mail"){
 		
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
-					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
 
 
         if(!isset($get_Field_Content[$i])){
@@ -486,8 +486,8 @@ foreach($get_Field_Type as $key => $value){
 	
 	if($value=="password"){
 		
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
-					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
 		
 					if($get_Field_Id[$i]){
 						
@@ -515,8 +515,8 @@ foreach($get_Field_Type as $key => $value){
 		}
 	if($value=="password-confirm"){
 
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
-					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
 		
 					if($get_Field_Id[$i]){
 						$wpdb->update(
@@ -541,7 +541,7 @@ foreach($get_Field_Type as $key => $value){
             $Active = 1;
         }
 
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES, 'UTF-8'));
+					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
                     $get_Field_Content[$i] = contest_gal1ery_htmlentities_and_preg_replace($get_Field_Content[$i]);
 
 

@@ -140,7 +140,21 @@ if($isAjaxCall){
     //echo "<div id='sortable' style='width:935px;border: thin solid black;background-color:#fff;padding-bottom:50px;padding-left:20px;padding-right:20px;padding-top:20px;'>";
     echo "<input type='hidden' name='changeGalery' value='changeGalery'>";
 
+
     echo "<ul id='cgSortable' >";
+
+    if(!empty($categories)){
+        $cgUncheckedCategoriesMessageAboveGalleryHide = 'cg_hide';
+        if($countCategories>=1 && $totalCountActiveImages==0 && $counterCheckedCategories != $countCategories+1 && count($selectSQL)){// +1 because of other
+            $cgUncheckedCategoriesMessageAboveGalleryHide = '';
+        }
+        echo '<div id="cgUncheckedCategoriesMessageAboveGallery" style="" class="'.$cgUncheckedCategoriesMessageAboveGalleryHide.'"><strong>NOTE</strong><br>There are unchecked categories above. Unless there are no activated images for checked categories no images will be visible in frontend.</div>';
+    }
+
+
+
+
+
     if(!empty($_POST['cgGalleryFormSubmit'])){
         echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
     }
@@ -604,27 +618,32 @@ id: '.$id.'
             $starTest4 = 'cg_gallery_rating_div_one_star_off';
             $starTest5 = 'cg_gallery_rating_div_one_star_off';
 
-            if($averageStarsRounded>=1){$starTest1 = 'cg_gallery_rating_div_one_star_on';}
-            if($averageStarsRounded>=1.25 AND $averageStarsRounded<1.75){$starTest2 = 'cg_gallery_rating_div_one_star_half_off';}
+            $star1Class = 'cg_backend_star_off';
+            $star2Class = 'cg_backend_star_off';
+            $star3Class = 'cg_backend_star_off';
+            $star4Class = 'cg_backend_star_off';
+            $star5Class = 'cg_backend_star_off';
 
-            if($averageStarsRounded>=1.75){$starTest2 = 'cg_gallery_rating_div_one_star_on';}
-            if($averageStarsRounded>=2.25 AND $averageStarsRounded<2.75){$starTest3 = 'cg_gallery_rating_div_one_star_half_off';}
+            if($averageStarsRounded>=1){$starTest1 = 'cg_gallery_rating_div_one_star_on';$star1Class = 'cg_backend_star_on';}
+            if($averageStarsRounded>=1.25 AND $averageStarsRounded<1.75){$starTest2 = 'cg_gallery_rating_div_one_star_half_off';$star2Class = 'cg_backend_star_half_off';}
 
-            if($averageStarsRounded>=2.75){$starTest3 = 'cg_gallery_rating_div_one_star_on';}
-            if($averageStarsRounded>=3.25 AND $averageStarsRounded<3.75){$starTest4 = 'cg_gallery_rating_div_one_star_half_off';}
+            if($averageStarsRounded>=1.75){$starTest2 = 'cg_gallery_rating_div_one_star_on';$star2Class = 'cg_backend_star_on';}
+            if($averageStarsRounded>=2.25 AND $averageStarsRounded<2.75){$starTest3 = 'cg_gallery_rating_div_one_star_half_off';$star3Class = 'cg_backend_star_half_off';}
 
-            if($averageStarsRounded>=3.75){$starTest4 = 'cg_gallery_rating_div_one_star_on';}
-            if($averageStarsRounded>=4.25 AND $averageStarsRounded<4.75){$starTest5 = 'cg_gallery_rating_div_one_star_half_off';}
+            if($averageStarsRounded>=2.75){$starTest3 = 'cg_gallery_rating_div_one_star_on';$star3Class = 'cg_backend_star_on';}
+            if($averageStarsRounded>=3.25 AND $averageStarsRounded<3.75){$starTest4 = 'cg_gallery_rating_div_one_star_half_off';$star4Class = 'cg_backend_star_half_off';}
 
-            if($averageStarsRounded>=4.75){$starTest5 = 'cg_gallery_rating_div_one_star_on';}
+            if($averageStarsRounded>=3.75){$starTest4 = 'cg_gallery_rating_div_one_star_on';$star4Class = 'cg_backend_star_on';}
+            if($averageStarsRounded>=4.25 AND $averageStarsRounded<4.75){$starTest5 = 'cg_gallery_rating_div_one_star_half_off';$star5Class = 'cg_backend_star_half_off';}
+
+            if($averageStarsRounded>=4.75){$starTest5 = 'cg_gallery_rating_div_one_star_on';$star5Class = 'cg_backend_star_on';}
 
             echo '<div class="cg_rating_5_star_img_div_container">';
-
-            echo "<div class='cg_rating_5_star_img_div cg_rating_5_star_img_div_one_star $starTest1' ></div>";
-            echo "<div class='cg_rating_5_star_img_div cg_rating_5_star_img_div_two_star $starTest2' ></div>";
-            echo "<div class='cg_rating_5_star_img_div cg_rating_5_star_img_div_three_star $starTest3' ></div>";
-            echo "<div class='cg_rating_5_star_img_div cg_rating_5_star_img_div_four_star $starTest4' ></div>";
-            echo "<div class='cg_rating_5_star_img_div cg_rating_5_star_img_div_five_star $starTest5' ></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_one_star $star1Class' ></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_two_star $star2Class' ></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_three_star $star3Class' ></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_four_star $star4Class' ></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_five_star $star5Class' ></div>";
             echo "<div class='cg_rating_value_countR_div cg_rating_value_countR'><span class='cg_rating_value_countR_content'>".$countRtotalCheck."</span> (<span class='cg_rating_value_countR_average'>$averageStarsRounded</span>)</div>";
 
             if($Manipulate==1){
@@ -644,11 +663,11 @@ id: '.$id.'
             echo '<div class="cg_stars_overview">';
 
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
             echo "<div class='cg_stars_overview_countR cg_rating_value_countR1' >".$countR1."</div>";
 
             if($Manipulate==1){
@@ -660,11 +679,11 @@ id: '.$id.'
 
             echo '<div class="cg_stars_overview">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
             echo "<div class='cg_stars_overview_countR cg_rating_value_countR2' >".$countR2."</div>";
 
             if($Manipulate==1){
@@ -677,11 +696,11 @@ id: '.$id.'
 
             echo '<div class="cg_stars_overview">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
             echo "<div class='cg_stars_overview_countR cg_rating_value_countR3' >".$countR3."</div>";
 
             if($Manipulate==1){
@@ -693,11 +712,11 @@ id: '.$id.'
 
             echo '<div class="cg_stars_overview">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
             echo "<div class='cg_stars_overview_countR cg_rating_value_countR4' >".$countR4."</div>";
 
             if($Manipulate==1){
@@ -709,11 +728,11 @@ id: '.$id.'
 
             echo '<div class="cg_stars_overview">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_stars_overview_countR cg_rating_value_countR5' >".$countR5."</div>";
 
             if($Manipulate==1){
@@ -750,13 +769,20 @@ id: '.$id.'
             }
             else{$countS=0;}
 
-            if($finalCountSvalue>=1){$starTest6 = $iconsURL.'/star_48_reduced.png';}
-            else{$starTest6 = $iconsURL.'/star_off_48_reduced_with_border.png';}
+            if($finalCountSvalue>=1){
+                $starTest6 = $iconsURL.'/star_48_reduced.png';
+                $oneStarClass = 'cg_backend_star_on';
+            }
+            else{
+                $starTest6 = $iconsURL.'/star_off_48_reduced_with_border.png';
+                $oneStarClass = 'cg_backend_star_off';
+            }
 
             if($finalCountSvalue=='' || $finalCountSvalue==null){
                 $finalCountSvalue = 0;
             }
-            echo "<div><img src='$starTest6'  style='float:left;cursor:default;' alt='1'></div>";
+
+            echo "<div><div class='cg_backend_star cg_backend_one_star $oneStarClass' style='cursor:default;'></div></div>";
             echo "";
             echo "<input type='hidden' class='cg_value_origin' value='$countS' >";
             echo "<input type='hidden' class='cg_value_add_one_star cg_input_vars_count cg_disabled_send' value='$addCountS' name='addCountS[$id]'>";
@@ -859,28 +885,27 @@ id: '.$id.'
                 $addCountS='';
             }
 
-
             // $starOn = $iconsURL.'/star_48_reduced.png';
             // $starOff = $iconsURL.'/star_off_48_reduced.png';
 
             echo '<div class="cg_manipulate_container_5_stars">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='1' type='number' class='cg_manipulate_5_star_input cg_manipulate_1_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'   value='$addCountR1'  ></div>";
             echo "</div>";
 
             echo '<div class="cg_manipulate_container_5_stars">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
 
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='2' type='number' class='cg_manipulate_5_star_input cg_manipulate_2_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR2'  ></div>";
@@ -889,11 +914,11 @@ id: '.$id.'
 
             echo '<div class="cg_manipulate_container_5_stars">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
 
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='3' type='number' class='cg_manipulate_5_star_input cg_manipulate_3_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR3'  ></div>";
@@ -901,11 +926,11 @@ id: '.$id.'
 
             echo '<div class="cg_manipulate_container_5_stars">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOff'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
 
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='4' type='number' class='cg_manipulate_5_star_input cg_manipulate_4_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR4'  ></div>";
@@ -913,11 +938,11 @@ id: '.$id.'
 
             echo '<div class="cg_manipulate_container_5_stars">';
 
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='1'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='2'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='3'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='4'></div>";
-            echo "<div class='cg_manipulate_5_star'><img src='$starOn'  class='cg_manipulate_5_star_img' alt='5'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='5' type='number' class='cg_manipulate_5_star_input cg_manipulate_5_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR5'  ></div>";
             echo "</div>";
@@ -1529,6 +1554,54 @@ id: '.$id.'
 
             echo "<a class=\"cg_image_action_href cg_fields_div_add_fields\" href='?page=".cg_get_version()."/index.php&define_upload=true&option_id=$GalleryID'><span class=\"cg_image_action_span\">Add fields</span></a>";
 
+            if(function_exists('exif_read_data')){
+
+                if(!empty($exifData)){
+                    $exifData = unserialize($exifData);
+                }else{
+                    $exifData = false;
+                }
+
+                echo "<hr class='cg_fields_div_divider' style='margin-bottom: 15px;margin-top: 15px;'>";
+
+                echo '<div style="width:505px;" class="cg_image_title_container">Available EXIF data:';
+
+                if(!$exifData){
+                    echo '<br>Image has no EXIF data';
+                }else{
+                    echo '<div class="cg-center-image-exif-data">';
+
+                    if(!empty($exifData['DateTimeOriginal'])){
+                        $DateTimeOriginal = $exifData['DateTimeOriginal'];
+                        $DateTimeOriginal = explode(' ',$DateTimeOriginal);
+                        $DateTimeOriginal = $DateTimeOriginal[0];
+                        $DateTimeOriginal = str_replace(':','-',$DateTimeOriginal);
+                        echo '<div class="cg-exif cg-exif-aperturefnumber cg-exif '.$cgProFalse.'"><span class="cg-exif-date-time-original-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.$DateTimeOriginal.'</span></div>';
+                    }
+
+                    if(!empty($exifData['MakeAndModel'])){// Make And Model or only Model might be available
+                        echo '<div class="cg-exif cg-exif-date-time-original"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-date-time-original-text cg-exif-text">'.$exifData['MakeAndModel'].'</span></div>';
+                    } else if(!empty($exifData['Model'])){// Make And Model or only Model might be available
+                        echo '<div class="cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.$exifData['MakeAndModel'].'</span></div>';
+                    }
+                    if(!empty($exifData['ApertureFNumber'])){
+                        echo '<div class="cg-exif cg-exif-aperturefnumber cg-exif"><span class="cg-exif-aperturefnumber-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.$exifData['ApertureFNumber'].'</span></div>';
+                    }
+                    if(!empty($exifData['ExposureTime'])){
+                        echo '<div class="cg-exif cg-exif-exposuretime cg-exif"><span class="cg-exif-exposuretime-img cg-exif-img"></span><span class="cg-exif-exposuretime-text cg-exif-text">'.$exifData['ExposureTime'].'</span></div>';
+                    }
+                    if(!empty($exifData['ISOSpeedRatings'])){
+                        echo '<div class="cg-exif cg-exif-isospeedratings cg-exif"><span class="cg-exif-isospeedratings-img cg-exif-img"></span><span class="cg-exif-isospeedratings-text cg-exif-text">'.$exifData['ISOSpeedRatings'].'</span></div>';
+                    }
+                    if(!empty($exifData['FocalLength'])){
+                        echo '<div class="cg-exif cg-exif-focallength cg-exif"><span class="cg-exif-focallength-img cg-exif-img"></span><span class="cg-exif-focallength-text cg-exif-text">'.$exifData['FocalLength'].'</span></div>';
+                    }
+                    echo '</div>';
+                }
+
+                echo '</div>';
+
+            }
 
             if ($r>=4) {
                 echo "</div>"; //Bild-Uploadfeld immer dabei, dasswegen r>=4 zum Schluss.

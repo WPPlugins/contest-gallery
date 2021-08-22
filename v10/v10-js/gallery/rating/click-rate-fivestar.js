@@ -49,6 +49,8 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
                 jQuery(this).addClass('cg_hide');
                 cgJsClass.gallery.vars.dom.body.removeClass('cg_gallery_rating_div_five_star_details_is_opened');
                 cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+                cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll cg_visibility_hidden');
+
             }
         });
 
@@ -70,9 +72,12 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
             if(!cgJsClass.gallery.vars.isMobile){return;}
             jQuery(this).closest('.cg_gallery_rating_div_five_star_details').addClass('cg_hide').removeClass('cg_opened_for_mobile_voting');
             jQuery(this).find('.cg_gallery_rating_div').remove();
+            jQuery(this).closest('.cg_gallery_rating_div_child').removeClass('cg_opacity_1');
             cgJsClass.gallery.vars.dom.body.removeClass('cg_gallery_rating_div_five_star_details_is_opened');
             
             cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+            cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll cg_visibility_hidden');
+
         });
 
         jQuery( document ).on('click touchstart','body.cg_gallery_rating_div_five_star_details_is_opened',function(e) {
@@ -94,6 +99,8 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
                 jQuery(this).removeClass('cg_gallery_rating_div_five_star_details_is_opened');
                 
                 cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+                cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll cg_visibility_hidden');
+
                 return;
             }else{
                 var $cg_gallery_rating_div_five_star_details_is_opened = jQuery('#cg_gallery_rating_div_five_star_details_is_opened');
@@ -103,6 +110,8 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
                     jQuery(this).removeClass('cg_gallery_rating_div_five_star_details_is_opened');
                     
                     cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+                    cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll cg_visibility_hidden');
+
                 }
             }
         });
@@ -137,6 +146,7 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
                     jQuery(this).find('.cg_gallery_rating_div_five_star_details').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
                     cgJsClass.gallery.vars.dom.body.addClass('cg_gallery_rating_div_five_star_details_is_opened');
                     cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
+                    cgJsClass.gallery.vars.dom.body.addClass('cg_no_scroll cg_visibility_hidden');
 
                 }else{
 
@@ -228,9 +238,11 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
                     }
 
                     $cg_gallery_rating_div_five_star_details.removeClass('cg_hidden cg_hide cg_fade_out');
+                    jQuery(this).addClass('cg_opacity_1');
 
                 }else{
                     jQuery(this).find('.cg_gallery_rating_div_five_star_details').addClass('cg_hide');
+                    jQuery(this).removeClass('cg_opacity_1');
                 }
             }
 
@@ -242,7 +254,9 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
             var gid = jQuery(this).attr('data-cg-gid');
             if(cgJsData[gid].options.pro.IsModernFiveStar==1 && !cgJsClass.gallery.vars.isMobile){
                 jQuery(this).find('.cg_gallery_rating_div_five_star_details').addClass('cg_hide');
+                jQuery(this).removeClass('cg_opacity_1');
             }
+
         });
 
 
@@ -254,6 +268,7 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
         var cgCenterDiv = jQuery(this).closest('.cgCenterDiv');
 
         // for mobile make voting only in cgCenterDiv
+        // otherwise not right behaviour, too complex because of stars at gallery view and stars at image when slide out is activated
         if(cgJsClass.gallery.vars.isMobile && !cgCenterDiv.length && (cgJsData[gid].options.general.FullSizeImageOutGallery!=1 && cgJsData[gid].options.general.OnlyGalleryView!=1)){
             return;
         }
@@ -379,7 +394,12 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
 
                 /// TO CONTINUE HERE!!!!!
                 if(cgJsData[gid].options.general.FullSizeImageOutGallery==1 || cgJsData[gid].options.general.OnlyGalleryView==1) {
-                    cgJsClass.gallery.rating.reset_cg_gallery_rating_div_five_star_details_for_loading(jQuery(this).closest('.cg_gallery_rating_div_five_star_details'));
+                    var $cg_gallery_rating_div_five_star_details = jQuery(this).closest('.cg_gallery_rating_div_five_star_details');
+                    if($cg_gallery_rating_div_five_star_details.hasClass('cg_opened_for_mobile_voting')){
+                        cgJsClass.gallery.rating.reset_cg_gallery_rating_div_five_star_details_for_loading(jQuery(this).closest('.cg_gallery_rating_div_five_star_details'));
+                    }else{
+                        $cg_gallery_rating_div_childImageObject.empty().addClass('cg-lds-dual-ring-star-loading');
+                    }
                 }
 
             }
@@ -435,11 +455,16 @@ cgJsClass.gallery.rating.set_five_star_details_opened_for_mobile_voting = functi
     $cg_gallery_rating_div.find('.cg_gallery_rating_div_star_hover').remove();
     $cg_gallery_rating_div.find('.cg_gallery_rating_div_five_star_details').remove();
     $cg_gallery_rating_div_child.find('.cg_gallery_rating_div').remove();
-    $cg_gallery_rating_div_child.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').prepend($cg_gallery_rating_div).addClass('cg_opened_for_mobile_voting');
+    $cg_gallery_rating_div_child.addClass('cg_opacity_1');
+    var $cg_gallery_rating_div_five_star_details = $cg_gallery_rating_div_child.find('.cg_gallery_rating_div_five_star_details');
+    // width required to be set because of developer toos handling. Developer tools might simulate monitor width in some cases for CSS.
+    $cg_gallery_rating_div_five_star_details.width(jQuery(window).width()-18);// -18 because of padding
+    $cg_gallery_rating_div_five_star_details.removeClass('cg_hide').prepend($cg_gallery_rating_div).addClass('cg_opened_for_mobile_voting');
 
    // cgJsClass.gallery.vars.dom.body.removeClass('cg_gallery_rating_div_five_star_details_is_opened');
     cgJsClass.gallery.vars.dom.body.addClass('cg_gallery_rating_div_five_star_details_is_opened');
     cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
+    cgJsClass.gallery.vars.dom.body.addClass('cg_no_scroll cg_visibility_hidden');
 
 }
 cgJsClass.gallery.rating.reset_cg_gallery_rating_div_five_star_details_for_loading = function($cg_gallery_rating_div_five_star_details)
@@ -451,5 +476,6 @@ cgJsClass.gallery.rating.reset_cg_gallery_rating_div_five_star_details_for_loadi
     $cg_gallery_rating_div_five_star_details.find('.cg_five_star_details_average').remove();
     $cg_gallery_rating_div_five_star_details.find('.cg_gallery_rating_div_five_star_details_close_button').remove();
     $cg_gallery_rating_div_five_star_details.addClass('cg-lds-dual-ring-star-loading');
+  //  $cg_gallery_rating_div_five_star_details.closest('.cg_gallery_rating_div_child').addClass('cg_opacity_1');
 
 }

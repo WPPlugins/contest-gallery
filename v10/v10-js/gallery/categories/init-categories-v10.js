@@ -246,28 +246,28 @@ cgJsClass.gallery.categories = {
                     cgJsData[gid].vars.categoriesImagesCount[categoryId] = 0;
                 }
                 for(var realId in data){
-                    if(!data.hasOwnProperty(realId)){
-                        break;
-                    }
-
-                    if(searchInputCollectedIdsWithoutCategoryDependency.indexOf(realId)>=0){
-                        var category = data[realId].Category;
-
-                        if(typeof category == 'undefined'){
-                            category = 0;
-                            data[realId].Category = 0;
-                        }else if(cgJsData[gid].vars.existingCategories.indexOf(parseInt(category))=='-1'){//if from some unexsting category then correct it here and set to 0, Important parseInt: because indexOf compare type always!
-                            category = 0;
-                            data[realId].Category = 0;
+                    if(cgJsClass.gallery.categories.checkIfCanBeAddedToCategoriesCount(gid,realId)){// add only user images to count
+                        if(!data.hasOwnProperty(realId)){
+                            break;
                         }
+                        if(searchInputCollectedIdsWithoutCategoryDependency.indexOf(realId)>=0){
+                            var category = data[realId].Category;
 
-                        if(!cgJsData[gid].vars.categoriesImagesCount[category]){
-                            cgJsData[gid].vars.categoriesImagesCount[category] = 1;
-                        }else{
-                            cgJsData[gid].vars.categoriesImagesCount[category] = cgJsData[gid].vars.categoriesImagesCount[category]+1;
+                            if(typeof category == 'undefined'){
+                                category = 0;
+                                data[realId].Category = 0;
+                            }else if(cgJsData[gid].vars.existingCategories.indexOf(parseInt(category))=='-1'){//if from some unexsting category then correct it here and set to 0, Important parseInt: because indexOf compare type always!
+                                category = 0;
+                                data[realId].Category = 0;
+                            }
+
+                            if(!cgJsData[gid].vars.categoriesImagesCount[category]){
+                                cgJsData[gid].vars.categoriesImagesCount[category] = 1;
+                            }else{
+                                cgJsData[gid].vars.categoriesImagesCount[category] = cgJsData[gid].vars.categoriesImagesCount[category]+1;
+                            }
                         }
                     }
-
                 }
                 // reset to 0 first
                 cgJsData[gid].vars.mainCGdiv.find('#cgCatSelectArea'+gid+' .cg_select_cat_label .cg_select_cat_count').html('(0)');
@@ -330,6 +330,15 @@ cgJsClass.gallery.categories = {
         }
 
         return processingInitiated;
+
+    },
+    checkIfCanBeAddedToCategoriesCount: function (gid,realId){
+
+        if(!cgJsData[gid].vars.isUserGallery || (cgJsData[gid].vars.isUserGallery && cgJsData[gid].wpUserImageIds.indexOf(realId) != -1)){
+            return true;
+        }else{
+            return false;
+        }
 
     }
 };

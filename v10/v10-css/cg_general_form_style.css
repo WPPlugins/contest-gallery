@@ -9,20 +9,21 @@
 .cg_form_div .cg-check-agreement-container .cg-check-agreement-html{
     width: auto !important;
     margin-left: 10px;
-    word-break: break-all;
+    word-break: normal;
 }
 
 .cg_form_div .cg-check-agreement-container .cg-check-agreement-html > p:first-child{
     margin-top: 1px !important;
+    word-break: normal;
 }
 
 .cg_form_div .cg-user-html-field{
-    word-break: break-all;
+    word-break: normal;
 }
 
 
 .cg_form_div.cg_html_field_class{
-    word-break: break-all;
+    word-break: normal;
 }
 
 .cg_hide{

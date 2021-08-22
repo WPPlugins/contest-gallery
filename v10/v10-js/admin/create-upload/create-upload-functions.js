@@ -132,6 +132,9 @@ cgJsClassAdmin.createUpload.functions = {
             var cg_categories_arena = $('#ausgabe1.cg_create_upload .cg_categories_arena');
             cg_categories_arena.find('.cg_category_field_div').find('.cg_category_change_order').removeClass('cg_hide');
             cg_categories_arena.find('.cg_category_field_div').first().find('.cg_move_view_to_top').addClass('cg_hide');
+            if (cg_categories_arena.find('.cg_category_field_div').length == 1) {
+                cg_categories_arena.find('.cg_category_field_div').first().find('.cg_move_view_to_bottom').addClass('cg_hide');
+            }
             if (cg_categories_arena.find('.cg_category_field_div').length >= 2) {
                 cg_categories_arena.find('.cg_category_field_div').last().find('.cg_move_view_to_bottom').addClass('cg_hide');
             }

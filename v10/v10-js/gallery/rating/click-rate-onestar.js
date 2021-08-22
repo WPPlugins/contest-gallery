@@ -74,6 +74,7 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
             var imageObject = cgJsData[gid].imageObject[cg_picture_id];
             var $cg_gallery_rating_div_childImageObject = imageObject.find('.cg_gallery_rating_div_child');
             $cg_gallery_rating_div_childImageObject.height($cg_gallery_rating_div_childImageObject.height());
+            $cg_gallery_rating_div_childImageObject.width($cg_gallery_rating_div_childImageObject.width());
             $cg_gallery_rating_div_childImageObject.empty().addClass('cg-lds-dual-ring-star-loading');
 
             var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
@@ -103,6 +104,7 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
             if($cg_gallery_rating_div_childImageObject){
                 $cg_gallery_rating_div_childImageObject.height('auto');
+                $cg_gallery_rating_div_childImageObject.width('auto');
             }
 
             var parser = new DOMParser();

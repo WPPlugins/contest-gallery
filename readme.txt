@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 11.1.5.2
-Tested up to: 5.6
+Stable tag: 12.3.6.3
+Tested up to: 5.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,10 @@ Create responsive galleries and allow to vote images.
 * **(No 100 uploads limitation anymore)**
 * Some options available in PRO version only
 * To have all options available please purchase [PRO version](https://www.contest-gallery.com/pro-version/)
+
+https://www.youtube.com/watch?v=vWaZbh8jh84
+
+https://www.youtube.com/watch?v=TFl11Qz3q2k
 
 = Multiple photo contests example =
 * [Different galleries with different options](https://www.contest-gallery.com/multiple-photo-contests/)
@@ -226,6 +230,164 @@ EVEN MORE! An enormous amount of options to configure the look of you gallery an
 lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V12.3.6.3 =
+* NEW: "Please use available emoticons" text appears if an emoticon will be added which is not in the list of available emoticons. This is necessary to make this function working for all WordPress and database versions.
+* NEW: "Add comment" button is visible again (improved visual). Have to be clicked so it is possible to comment. This handling is necessary so it also works on all mobile devices.
+* FIXED: Not possible to comment on safari.
+* FIXED: Not possible possible to click enter in comment on mobile Android devices.
+* FIXED: Some gallery user, winner and no voting options were not displayed in frontend.
+
+= V12.3.6.2 =
+* FIXED: Wrong in gallery upload form "Confirmation text after upload" is inserted when creating a gallery.
+
+= V12.3.6.1 =
+* NEW: Improved show further comments handling in frontend.
+* NEW: Improved show further information handling in frontend.
+* FIXED: Copy paste in comments might not appear in right way after site reload.
+
+= V12.3.6 =
+* NEW: "Comment notification e-mail options" available in "Gallery options".
+* NEW: "Hide enter name comments area" available in "Image view options".
+* NEW: "Make current voting status visible" available in "Gallery view options cg_gallery_no_voting".
+* FIXED: "Full window button did not work" if "Full window slider" option was activated.
+
+= V12.3.5 =
+* NEW: Add emoticons to comments.
+* NEW: Comments area is always visible in single image view if allow to comment is activated.
+* FIXED: "Zip all images" might not work in some cases.
+* FIXED: "Export all votes" might not work in some cases.
+
+= V12.3.4.3 =
+* NEW: "Translations" for "Registration form" and "Login form" structured in "Edit options".
+* FIXED: "Translations" for "Login form" did not work in "Edit options".
+* FIXED: "Translations" for "Upload form" did not work in "Edit options" if using cg_users_upload shortcode.
+
+= V12.3.4.2 =
+* NEW: "There will be no images displayed in frontend" message will get visible in backend on "Save changes" of categories in images area if categories are unchecked and no images would be visible in frontend.
+
+= V12.3.4.1 =
+* FIXED: "Camera model" exif data option can not be deactivated for cg_gallery shortcode.
+
+= V12.3.4 =
+* NEW: "This text is visible until first image appears in the gallery" option in "Gallery view options".
+* FIXED: "Show as title in gallery" in "Edit upload form" did not work in all cases.
+* FIXED: Remove image button disappeared in cg_gallery_user single image view.
+* FIXED: Datepicker might appear wrong positioned in frontend.
+
+= V12.3.3.1 =
+* FIXED: Gallery might not loading for some template types.
+* FIXED: Registration form frontend validation did not work if upload form also was inserted on same page.
+
+= V12.3.3 =
+* NEW: Shortcodes container redesign in backend menu navigation.
+* NEW: Start menu redesign. Contains more information now.
+* FIXED: Some translations might be not always visible in frontend.
+* FIXED: Total count of all images will be shown on category labels in user gallery instead of count of user images only.
+
+= V12.3.0.5 =
+* FIXED: Some translations might be not always visible in frontend.
+* FIXED: Image information data might be visible in frontend which is not configured as visible in "Edit upload form" after frontend upload. If this is the case then please go "Edit options" >>> "Status, repair..." and click "Repair frontend" button.
+
+= V12.3.0.3 =
+* FIXED: Plugin activation might fail in some cases.
+
+= V12.3.0.2 =
+* FIXED: Frontend gallery might be not loaded in case of upload folder was returned as http but site is https.
+
+= V12.3.0.1 =
+* FIXED: After updating to 12.3.0 when using cg_gallery_user shortcode images were visible of another users, but could not be edited or deleted.
+
+= V12.3.0 =
+* NEW: Improved frontend data rendering, adapted for more templates.
+
+= V12.2.3.1 =
+* FIXED: EXIF data was not immediately displayed after uploading via frontend upload form if auto activation was not enabled.
+
+= V12.2.3 =
+* NEW: "Exif data to show in frontend" can be configured in "Image view options".
+* NEW: "Original image date" EXIF data can be enabled in "Image view options".
+* NEW: "Original image date format to show in frontend" can be configured in "Image view options".
+* NEW: "Comments date format shown in frontend" can be configured in "Image view options".
+* NEW: Show available EXIF data in backend images area.
+* FIXED: Images were not found by available EXIF data in backend.
+* FIXED: Load more images button might be not visible in WordPress media library of Contest Gallery backend images area.
+
+= V12.2.0 =
+* NEW: "Export all votes" function for a gallery. Button can be found in images area.
+* NEW: "Check by IP and Cookie" combined as voting recognition method.
+* FIXED: "Check if is registered" voting option can be manipulated in some cases.
+
+= V12.1.5.3 =
+* FIXED: After voting in blog view done vote was not shown in gallery for "One star voting".
+* FIXED: "The photo contest has not started yet" translation was not shown.
+* FIXED: "Insert original WordPress title" in backend creates an empty space at beginning of title.
+* FIXED: "Rating descend" for five stars improved. First quantity order and second order is average now. Average was not as second order before.
+
+= V12.1.5.2 =
+* FIXED: Voting not working in "Blog view" if "Blog view" as first view and "Vote via 1 star" are activated.
+
+= V12.1.5.1 =
+* FIXED: Long title description might not shown right in gallery view.
+* FIXED: If "Show comments only" is activated then sorting by comments is missing.
+* FIXED: CSS of URL field if configured as title in gallery improved.
+* FIXED: Box shadow of modern skeleton loader missing when opening image in blog view full window.
+
+= V12.1.5 =
+* NEW: "Comment options" can be configured for every cg_gallery shortcode type in "Image view options" now.
+* NEW: "Show comments only" option.
+
+= V12.1.4.2 =
+* NEW: Modern skeleton loader when adding images for upload in frontend.
+* FIXED: Changing orientation of in gallery upload form on mobiles did not changed to required height of form.
+
+= V12.1.4.1 =
+* FIXED: Frontend in gallery upload form might be stretched over full document height on mobiles.
+
+= V12.1.4 =
+* NEW: Opening new image replace browser history instead of adding new.
+* NEW: Clicking back button forwards to gallery start if image is opened.
+* NEW: Opening "Full window blog view" by clicking an images shows modern skeleton loader now.
+* FIXED: Images might not shown in "Blog view" if "Slide effect vertical" option is activated.
+* FIXED: "Single image view" could not be opened for cg_gallery_no_voting shortcode.
+* FIXED: Resolution of images in some cases to low on mobiles in "Single image view".
+* FIXED: Wrong position in some cases when opening an image in  "Full window blog view".
+
+= V12.1.3 =
+* NEW: Copy image link option for single image view available in "Image view options".
+
+= V12.1.2.3 =
+* FIXED: Delete user images option in frontend for cg_gallery_user shortcode is not visible in some cases.
+* FIXED: In gallery upload form button might appear twice after upload in some cases.
+* FIXED: Gallery content might not appear when certain theme JavaScript files processing order is configurated.
+
+= V12.1.2.2 =
+* NEW:  "Winner all" and "Not winner all" buttons added to images area in backend.
+* FIXED: Sorting by rating average for five star did not work when opening full window for slider view.
+
+= V12.1.2.1 =
+* FIXED: Five star voting on mobiles for themes with sticky menu menu was not working.
+* FIXED: Position of image using "Full window blog view" option might be not always correct joining full window.
+
+= V12.1.2 =
+* NEW: "Round borders for all control elements and containers" option in "Gallery view options".
+* FIXED: Closing full window in an image in full window opened the image again if "Start gallery full window view as slide out by clicking an image" was activated.
+* FIXED: "You can not comment in own gallery" message does not appear in "Blog view" if cg_gallery_user shortcode is used and user tries to comment own image.
+* FIXED: Calculation of sizes of image information box for "Height View" was not always correct.
+* FIXED: Image information behaviour if images were rotated in frontend.
+
+= V12.1.1 =
+* NEW: Modern backdrop in frontend when a message in gallery appear.
+* FIXED: Controls slide in background in full window has now same background color as theme.
+* FIXED: Slider view disappears if full window was joined in another view before and then going back to slider view.
+* FIXED: Slider might be not opened if configured as first view.
+
+= V12.1.0 =
+* NEW: Modern image title, comments and rating stats appearance on hover of images in gallery view. For new created or copied galleries since version 12.1.0.
+* NEW: Titles of images in gallery view not only one row anymore. For new created or copied galleries since version 12.1.0.
+
+= V12.0.0 =
+* NEW: Backend "Edit options" area redesign.
 
 = V11.1.5.2 =
 * FIXED: Scrolling from bottom to top in full window of "Blog view" might not work in some cases.
@@ -553,11 +715,5 @@ lift Contest Gallery off all another gallery plugins that are available today!
 * FIXED: High width images in high size views were still cropped a bit in single view.
 * FIXED: Vote self-added pictures now difference between IP and registered users block.
 * FIXED: Activating check cookie processing when page reload was not done before.
-
-= V10.9.8.0.0 =
-* NEW: Enter full window button and handling.
-* FIXED: High width images were cropped in single view.
-* FIXED: Very large 5 stars progress bars in Edge or Internet Explorer.
-* FIXED: Not required files removed.
 
 Full updates history can be found in changelog.txt in plugins directory.

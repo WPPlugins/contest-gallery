@@ -694,39 +694,37 @@ cgJsClass.gallery.thumbLogic = {
 
                 }
 
-                if(cgJsData[gid].options.general.AllowComments>=1 || cgJsData[gid].options.general.AllowRating>=1 || cgJsData[gid].options.general.FbLikeGallery>=1){
 
-                    var hideTillHover = '';
+            var hideTillHover = '';
 
-                    if(cgJsData[gid].options.general.ShowAlways!=1) {
+            if(cgJsData[gid].options.general.ShowAlways!=1) {
 
-                        hideTillHover = 'cg_hide_till_hover';
+                hideTillHover = 'cg_hide_till_hover';
 
-                    }
+            }
 
-                    var ratingCommentDiv = '<div data-cg_image_id="'+realId+'" class="cg_image'+classCounter+' cg_gallery_info '+hideTillHover+'" id="cgGalleryInfo'+realId+'">' +
-                        '</div>';
+            var $infoRatingCommentDiv = $('<div data-cg_image_id="'+realId+'" class="cg_image'+classCounter+' cg_gallery_info '+hideTillHover+'" id="cgGalleryInfo'+realId+'">' +
+                '</div>');
+
+
+            if(cgJsData[gid].options.general.AllowComments>=1 || cgJsData[gid].options.general.AllowRating>=1){
+                $infoRatingCommentDiv.append('<div  class="cg_gallery_info_rating_comments"></div>');
+            }
+
+            if(sliderView==true){
+
+                cgShowObject.css({
+                    'width': widthSlider+'px',
+                    'height': heightSlider+'px',
+                    'float' : 'none'
+                });
+
+                WidthThumb = widthSlider;
+                HeightThumb = heightSlider;
+
+                if(cgJsData[gid].options.general.FbLikeGallery>=1){
+                    cgShowObject.find('#cgFacebookGalleryDiv'+realId).addClass('cg_hide');
                 }
-                else{
-
-                    var ratingCommentDiv = '';
-
-                }
-
-                if(sliderView==true){
-
-                    cgShowObject.css({
-                        'width': widthSlider+'px',
-                        'height': heightSlider+'px',
-                        'float' : 'none'
-                    });
-
-                    WidthThumb = widthSlider;
-                    HeightThumb = heightSlider;
-
-                    if(cgJsData[gid].options.general.FbLikeGallery>=1){
-                        cgShowObject.find('#cgFacebookGalleryDiv'+realId).addClass('cg_hide');
-                    }
 
                 }else{
                     if(cgJsData[gid].options.general.FbLikeGallery>=1){
@@ -736,10 +734,10 @@ cgJsClass.gallery.thumbLogic = {
 
                 // Extra Korrektur für rotated images wenn in single view vorher korrigiert wurden
                 if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
-                    cgShowObject.find('#cgGalleryInfo'+realId).css({
+/*                    cgShowObject.find('#cgGalleryInfo'+realId).css({ // old logic
                         'top': 'unset',
                         'display': 'block'
-                    });
+                    });*/
                 }
 
 
@@ -774,10 +772,10 @@ cgJsClass.gallery.thumbLogic = {
                     // Prüfung und bestimmung der URL Weiterleitung, falls aktiviert ist --- ENDE
 
                     // thumb wird nicht verwendet, da thumb quadratisches abgeschnittenes bild ist und somot nicht passen könnte
-                    if(WidthThumbPic<=imgSrcMediumWidth){
+                    if(WidthThumbPic<=imgSrcMediumWidth && imgSrcMediumWidth >= 500){// take not smaller then 500, otherwise might not look good on mobiles
                         imgSrc = imgSrcMedium;
                     }
-                    else if(WidthThumbPic<=imgSrcLargeWidth){
+                    else if(WidthThumbPic<=imgSrcLargeWidth && imgSrcLargeWidth >= 500){// take not smaller then 500, otherwise might not look good on mobiles
                         imgSrc = imgSrcLarge;
                     }
                     else{
@@ -816,11 +814,11 @@ cgJsClass.gallery.thumbLogic = {
 
                         var contentWrapped =  $("<a href='"+imageHref+"' "+imageTarget+"></a>");
                         contentWrapped.append(imageObject);
-                        contentWrapped.append(ratingCommentDiv);
+                        contentWrapped.append($infoRatingCommentDiv);
                         cgShowObject.append(contentWrapped);
 
                     }else{
-                        cgShowObject.append(imageObject).append(ratingCommentDiv);
+                        cgShowObject.append(imageObject).append($infoRatingCommentDiv);
                         cgShowObject.append(cgShowPositionHelper);
                     }
 
@@ -831,7 +829,7 @@ cgJsClass.gallery.thumbLogic = {
                                             "<img src='"+imgSrc+"' data-order='"+r+"' style='position:absolute;"+padding+";max-width:none;"+circleImagesOverflow+";' " +
                                             "width='"+WidthThumbPic+"px' height='"+HeightThumbImageValue+"' "+cg_id_class_img+" >"+
                                             "</a>" +
-                                            "</div>"+ratingCommentDiv+"");*/
+                                            "</div>"+$infoRatingCommentDiv+"");*/
 
 
                     if(sliderView==true){
@@ -852,15 +850,23 @@ cgJsClass.gallery.thumbLogic = {
                     cgJsData[gid].image[index][firstKey]['imageObject'] = cgJsData[gid].imageObject[realId];
 
                     if(typeof cgJsData[gid].rateAndCommentNumbers[realId] == 'undefined'){
-                        cgJsClass.gallery.dynamicOptions.getRatingAndComments(realId,arrIndex,objectKey,gid,openPage);
+                        cgJsClass.gallery.dynamicOptions.getRatingAndComments(realId,arrIndex,objectKey,gid,calledFromUpload);
                     }else{
-                        cgJsClass.gallery.dynamicOptions.setRatingAndComments(realId,arrIndex,objectKey,gid);
+                        cgJsClass.gallery.dynamicOptions.setRatingAndComments(realId,arrIndex,objectKey,gid,calledFromUpload);
                     }
 
                     if(typeof cgJsData[gid].vars.info[realId] == 'undefined'){
-                        cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false);
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false, cgJsData[gid].imageObject[realId],WidthThumbReal,HeightThumbReal);
+                        }else{
+                            cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false, cgJsData[gid].imageObject[realId],HeightThumbReal,WidthThumbReal);
+                        }
                     }else{
-                        cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId]);
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId], false, false, false, cgJsData[gid].imageObject[realId], WidthThumbReal, HeightThumbReal);
+                        }else{
+                            cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId], false, false, false, cgJsData[gid].imageObject[realId], HeightThumbReal,WidthThumbReal);
+                        }
                     }
 
 
@@ -949,6 +955,21 @@ cgJsClass.gallery.thumbLogic = {
                             //'width': WidthThumb+'px',
                             //   'height': HeightThumb+'px'
                         });
+                    }
+
+
+                    if(cgJsData[gid].vars.info[realId] && cgJsData[gid].vars.modernHover){
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title'),cgJsData[gid].imageObject[realId],WidthThumbReal,HeightThumbReal);
+                        }else{
+                            cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title'),cgJsData[gid].imageObject[realId],HeightThumbReal,WidthThumbReal);
+                        }
+                    }else if(!cgJsData[gid].vars.info[realId] && cgJsData[gid].vars.modernHover){
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,cgJsData[gid].imageObject[realId],null,WidthThumbReal,HeightThumbReal);
+                        }else{
+                            cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,cgJsData[gid].imageObject[realId],null,HeightThumbReal,WidthThumbReal);
+                        }
                     }
 
 

@@ -137,7 +137,15 @@ $countSearchSQL = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM (
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND                                            
                                                   $tablenameentries.GalleryID = $GalleryID AND 
                                                   $tablename.id = $tablenameentries.pid AND 
-                                                  ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%' OR $tablename.Exif like '%$search%')
+                                                  ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%') 
+                                                  UNION
+                                                 SELECT 
+                                                DISTINCT $tablename.*$orderByCount
+                                                FROM 
+                                                  $tablename
+                                                WHERE 
+                                                  $tablename.GalleryID = $GalleryID  AND 
+                                                  ($tablename.Exif like '%$search%')
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -197,8 +205,16 @@ $selectSQL = $wpdb->get_results( "SELECT * FROM (
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
                                                   $tablenameentries.GalleryID = $GalleryID AND 
                                                   $tablename.id = $tablenameentries.pid AND 
-                                                  ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%' OR $tablename.Exif like '%$search%') AND 
+                                                  ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%') AND 
                                                   $tablenameentries.f_input_id >= 1 
+                                                  UNION
+                                                 SELECT 
+                                                DISTINCT $tablename.*$orderByCount
+                                                FROM 
+                                                  $tablename
+                                                WHERE 
+                                                  $tablename.GalleryID = $GalleryID  AND 
+                                                  ($tablename.Exif like '%$search%')
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount

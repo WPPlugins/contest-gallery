@@ -29,7 +29,8 @@
         $FbLikeGoToGalleryLink = $valueCollect['FbLikeGoToGalleryLink'];
     }
 
-    $valueCollect['Version'] = get_option( "p_cgal1ery_db_version" );
+    $galleryDBversion = cg_get_db_version();
+    $valueCollect['Version'] = $galleryDBversion;
     $jsonOptions['general']['Version'] = $valueCollect['Version'];
 
     // V10 adaption
@@ -292,6 +293,9 @@ if(empty($cgPro)){
         $valueCollect['ImageViewFullWindow'] = 1;
         $valueCollect['ImageViewFullScreen'] = 1;
         $valueCollect['SliderThumbNav'] = 1;
+        $valueCollect['BorderRadius'] = 1;
+        $valueCollect['CopyImageLink'] = 1;
+        $valueCollect['CommentsDateFormat'] = 'YYYY-MM-DD';
 
         $jsonOptions['visual']['OriginalSourceLinkInSlider'] = $valueCollect['OriginalSourceLinkInSlider'];
         $jsonOptions['visual']['FeControlsStyle'] = $valueCollect['FeControlsStyle'];
@@ -302,6 +306,9 @@ if(empty($cgPro)){
         $jsonOptions['visual']['ImageViewFullWindow'] = $valueCollect['ImageViewFullWindow'];
         $jsonOptions['visual']['ImageViewFullScreen'] = $valueCollect['ImageViewFullScreen'];
         $jsonOptions['visual']['SliderThumbNav'] = $valueCollect['SliderThumbNav'];
+        $jsonOptions['visual']['BorderRadius'] = $valueCollect['BorderRadius'];
+        $jsonOptions['visual']['CopyImageLink'] = $valueCollect['CopyImageLink'];
+        $jsonOptions['visual']['CommentsDateFormat'] = $valueCollect['CommentsDateFormat'];
 
     }
 
@@ -317,8 +324,9 @@ if(empty($cgPro)){
             '%s', '%s', '%s',
             '%s', '%s', '%s',
             '%s', '%s',
-            '%s' // copy all as %s string here
-        )// SliderThumbNav is last one
+            '%s', '%s',
+            '%s', '%s'// copy all as %s string here
+        )// CommentsDateFormat is last one
     );
 
     // Create Options Input
@@ -555,7 +563,7 @@ if(empty($cgPro)){
 
 
         $GalleryUploadTextBefore = "<h2>Welcome to the photo contest</h2><p>Upload your image to be a part of the photo contest</p>";
-        $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES, 'UTF-8');
+        $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES);
         $valueCollect['GalleryUploadTextBefore'] = $GalleryUploadTextBefore;
         $valueCollect['GalleryUploadTextAfter'] = '';
 
@@ -563,7 +571,7 @@ if(empty($cgPro)){
 <br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br>
 "Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
-        $confirmationText = htmlentities($confirmationText, ENT_QUOTES, 'UTF-8');
+        $confirmationText = htmlentities($confirmationText, ENT_QUOTES);
         $valueCollect['GalleryUploadConfirmationText'] = $confirmationText;
 
         $jsonOptions['pro']['GalleryUploadTextBefore'] = $GalleryUploadTextBefore;
@@ -617,6 +625,14 @@ if(empty($cgPro)){
         $jsonOptions['pro']['VotePerCategory'] = 0;
         $jsonOptions['pro']['VotesPerCategory'] = 0;
 
+        $jsonOptions['pro']['VoteMessageSuccessActive'] = 0;
+        $jsonOptions['pro']['VoteMessageWarningActive'] = 0;
+
+        $jsonOptions['pro']['VoteMessageSuccessText'] = '';
+        $jsonOptions['pro']['VoteMessageWarningText'] = '';
+
+        $jsonOptions['pro']['CommNoteActive'] = 0;
+
     }
 
     $wpdb->insert(
@@ -636,8 +652,10 @@ if(empty($cgPro)){
             '%d', '%d', '%d', '%s',
             '%s', '%d', '%d',
             '%d', '%s', '%d',
-            '%d', '%d', '%d'
-        )// VotesPerCategory was last one
+            '%d', '%d', '%d',
+            '%d', '%d', '%s', '%s',
+            '%d'
+        )// CommNoteActive was last one
     );
 
     $shortcodeSpecificToSetArray = include(__DIR__.'/../../vars/general/short-code-specific-to-set-array.php');
@@ -660,6 +678,27 @@ if(empty($cgPro)){
             // added in 10990, do not remove in the moment! It is for fallback!
             // If somebody save the options and then switch back to older version, he will still be able to use gallery in frontend
             $jsonOptions = $jsonOptions;
+
+            if(!empty($jsonOptionsPrev[$idToCopy])){
+                if(!empty($jsonOptionsPrev[$idToCopy]['general'])){
+                    $jsonOptionsPrev[$idToCopy]['general']['Version'] = $galleryDBversion;// update db version here additionally requires
+                }
+            }
+            if(!empty($jsonOptionsPrev[$idToCopy.'-u'])){
+                if(!empty($jsonOptionsPrev[$idToCopy.'-u']['general'])){
+                    $jsonOptionsPrev[$idToCopy.'-u']['general']['Version'] = $galleryDBversion;// update db version here additionally requires
+                }
+            }
+            if(!empty($jsonOptionsPrev[$idToCopy.'-nv'])){
+                if(!empty($jsonOptionsPrev[$idToCopy.'-nv']['general'])){
+                    $jsonOptionsPrev[$idToCopy.'-nv']['general']['Version'] = $galleryDBversion;// update db version here additionally requires
+                }
+            }
+            if(!empty($jsonOptionsPrev[$idToCopy.'-w'])){
+                if(!empty($jsonOptionsPrev[$idToCopy.'-w']['general'])){
+                    $jsonOptionsPrev[$idToCopy.'-w']['general']['Version'] = $galleryDBversion;// update db version here additionally requires
+                }
+            }
 
             $jsonOptions[$nextIDgallery] = $jsonOptionsPrev[$idToCopy];
             $jsonOptions[$nextIDgallery.'-u'] = $jsonOptionsPrev[$idToCopy.'-u'];
@@ -756,6 +795,41 @@ foreach ($galleryToCopy as $key => $value) {
 
 }
 
+// Create comment notification options
+
+$galleryToCopy = $wpdb->get_results("SELECT * FROM $tablename_comments_notification_options WHERE GalleryID = '$idToCopy' ");
+
+$valueCollect = array();
+
+foreach ($galleryToCopy as $key => $value) {
+
+    foreach ($value as $key1 => $value1) {
+
+        if ($key1 == 'id') {
+            $value1 = '';
+        }
+        if ($key1 == 'GalleryID') {
+            $value1 = $nextIDgallery;
+        }
+        $valueCollect[$key1] = $value1;
+
+    }
+//var_dump($valueCollect);
+    $wpdb->insert(
+        $tablename_comments_notification_options,
+        $valueCollect,
+        array(
+            '%s', '%d',
+            '%s', '%s',
+            '%s', '%s', '%s',
+            '%s', '%s'
+        )
+    );
+
+    $valueCollect = array();
+
+}
+
 
 // write $collectInputIdsArray json for getting it later when processing images
 $fp = fopen($galleryUpload . '/json/' . $nextIDgallery . '-collect-input-ids-array.json', 'w');
@@ -784,12 +858,27 @@ $translations = array();
 if(file_exists($translationsFileToCopy)){
     $fp = fopen($translationsFileToCopy, 'r');
     $translations = json_decode(fread($fp, filesize($translationsFileToCopy)),true);
+    fclose($fp);
 }
 
 $translationsFileNextGallery = $uploadFolder["basedir"]."/contest-gallery/gallery-id-$nextIDgallery/json/$nextIDgallery-translations.json";
 $fp = fopen($translationsFileNextGallery, 'w');
 fwrite($fp, json_encode($translations));
 fclose($fp);
+
+// copy txt files
+$cgSwitchedFileToCopy = $uploadFolder["basedir"]."/contest-gallery/gallery-id-$idToCopy/json/cg-switched.txt";
+if(file_exists($cgSwitchedFileToCopy)){
+    $fp = fopen($cgSwitchedFileToCopy, 'r');
+    $cgSwitchedFileToCopyTimestamp = json_decode(fread($fp, filesize($cgSwitchedFileToCopy)),true);
+    fclose($fp);
+
+    $cgSwitchedFileNextGallery = $uploadFolder["basedir"]."/contest-gallery/gallery-id-$nextIDgallery/json/cg-switched.txt";
+    $fp = fopen($cgSwitchedFileNextGallery, 'w');
+    fwrite($fp, $cgSwitchedFileToCopyTimestamp);
+    fclose($fp);
+}
+// copy txt files --- END
 
 
 ?>

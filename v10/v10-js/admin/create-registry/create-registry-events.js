@@ -578,9 +578,13 @@ jQuery(document).ready(function ($) {
                     "<strong>Google reCAPTCHA - I am not a robot (can be rendered only 1 time on a page)</strong><br/>" +
                     "<div class='cg_name_field_and_delete_button_container'><span id='cgReCaLangToInsert' ></span>" +
                     "<input class='cg_delete_form_field_new' type='button' value='-' alt='" + caRoReCount + "'><br/></div>" +
-                    "<strong>Website Key</strong><br/>" +
-                    "<input type='text' name='ReCaKey' class='cg_reca_key' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' size='30' maxlength='1000' />" +
-                    "<img src='" + cgRecaptchaIconUrl + "' title='Insert Google reCAPTCHA test key' alt='Insert Google reCAPTCHA test key' class='cg_recaptcha_icon' />" +
+                    "<strong>Your site key</strong><br/>" +
+                    "<div style='display:flex;align-items:center;flex-wrap: wrap;'><input type='text' name='ReCaKey' class='cg_reca_key' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' size='30' maxlength='1000' />" +
+                    "<span  class='cg_recaptcha_icon' >Insert Google reCAPTCHA test key</span>" +
+                    "<span class='cg_recaptcha_test_note' ><span>NOTE:</span><br><b>Google reCAPTCHA test key</b> is provided from Google for testing purpose.\n" +
+                    "<br><b>Create your own \"Site key\"</b> here <a href='https://www.google.com/recaptcha/admin' target='_blank'>www.google.com/recaptcha/admin</a>" +
+                    "<br>Register your site, create a <b>V2 \"I am not a robot\"</b> key." +
+                    "</span></div>" +
                     "<br/><br/><span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
                     "Required <input type='checkbox' class='necessary-check' disabled checked >" +
                     "<br/></div></div>").addClass('cg_blink');

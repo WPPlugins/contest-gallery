@@ -86,9 +86,11 @@ if(!function_exists('cg1l_pre_delete_user')){
                     $user_id
                 ));
 
-                $wpdb->query( "DELETE FROM  $tablenameEntries WHERE $collect");
-                $wpdb->query( "DELETE FROM  $tablenameIp WHERE $collect");
-                $wpdb->query( "DELETE FROM  $tablenameComments WHERE $collect");
+                if(!empty($collect)){
+                    $wpdb->query( "DELETE FROM  $tablenameEntries WHERE $collect");
+                    $wpdb->query( "DELETE FROM  $tablenameIp WHERE $collect");
+                    $wpdb->query( "DELETE FROM  $tablenameComments WHERE $collect");
+                }
 
             }
 

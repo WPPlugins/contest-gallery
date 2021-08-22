@@ -4,4 +4,6 @@ return ['AllowSortOptions','PicsPerSite','FullSizeGallery','FullSize','Search','
     'RowLook','PicsInRow','RowViewSpaceWidth','RowViewSpaceHeight','SliderLook','AllowGalleryScript','SliderFullWindow','ShowExif','SlideTransition',
     'FullSizeSlideOutStart','OriginalSourceLinkInSlider','ShowNickname','FullSizeImageOutGallery','OnlyGalleryView',
     'SliderLookOrder','ThumbLookOrder','HeightLookOrder','RowLookOrder','GalleryStyle','BlogLook','BlogLookOrder','BlogLookFullWindow',
-    'ImageViewFullWindow','ImageViewFullScreen','SliderThumbNav'];
+    'ImageViewFullWindow','ImageViewFullScreen','SliderThumbNav','BorderRadius','CopyImageLink','AllowComments','CommentsDateFormat',
+    'ShowExifModel','ShowExifApertureFNumber','ShowExifExposureTime','ShowExifISOSpeedRatings','ShowExifFocalLength','ShowExifDateTimeOriginal','ShowExifDateTimeOriginalFormat',
+    'VoteMessageSuccessActive','VoteMessageWarningActive','VoteMessageSuccessText','VoteMessageWarningText','ShowTextUntilAnImageAdded','HideCommentNameField','RatingVisibleForGalleryNoVoting','CommNoteActive'];

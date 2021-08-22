@@ -28,7 +28,7 @@ cgJsClass.gallery.uploadGeneral.functions = {
         if(inputSelector){inputSelectorToCheck=inputSelector;}
         $(inputSelectorToCheck).datepicker({
             beforeShow: function(input, inst) {
-
+      //              debugger
                 var $uiDatepickerDiv = $('#ui-datepicker-div');
 
              //   if(!inputSelector){
@@ -44,11 +44,24 @@ cgJsClass.gallery.uploadGeneral.functions = {
                 //$('#ui-datepicker-div').addClass($('#cg_fe_controls_style_user_upload_form_shortcode').val()); no style check in the moment
                 $uiDatepickerDiv.find('.ui-datepicker-next').attr('title','');
 
-                if(cgJsClass.gallery.vars.fullscreen){
-                    $uiDatepickerDiv.appendTo('#mainCGdivHelperParent'+cgJsClass.gallery.vars.fullscreen)
-                }else{
-                    $uiDatepickerDiv.appendTo('body');
-                }
+              // var topDistance = $(inst.input).offset().top;
+             //  var topDistance = inst.input.get(0).offsetTop;
+
+               // $uiDatepickerDiv.css('top',topDistance+'px');
+
+
+          //      if(cgJsClass.gallery.vars.fullscreen){
+          //          $uiDatepickerDiv.appendTo('#mainCGdivHelperParent'+cgJsClass.gallery.vars.fullscreen)
+         //       }else{
+            //        debugger
+             //       $uiDatepickerDiv.css('position','absolute');
+                setTimeout(function (){// set timeout is required to overwrite jquery top
+                    $uiDatepickerDiv.css('top',$(inst.input).parent().outerHeight()+'px');
+                },10);
+             //       $uiDatepickerDiv.css('left','0px');
+                    $(inst.input).parent().append($uiDatepickerDiv);
+            //        $uiDatepickerDiv.appendTo('body');
+       //         }
 
             },
             changeMonth: true,

@@ -3,7 +3,7 @@ if(!function_exists('contest_gal1ery_db_check')){
     function contest_gal1ery_db_check(){
 
         global $p_cgal1ery_db_new_version;
-        $p_cgal1ery_db_new_version = '11.15';
+        $p_cgal1ery_db_new_version = cg_get_db_version();
 
         if(!get_option("p_cgal1ery_install_date")){
             add_option("p_cgal1ery_install_date",date('Y-m-d'));

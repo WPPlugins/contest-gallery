@@ -1,5 +1,4 @@
-cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeTextAfterEdit) {
-
+cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeTextAfterEdit,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad) {
     if (typeof cgJsData[gid].infoGalleryViewAppended[realId] == 'undefined' && typeof cgJsData[gid].imageObject[realId] != 'undefined') {
 
         var inputFieldId = cgJsData[gid].options.visual['Field1IdGalleryView'];
@@ -59,7 +58,14 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeT
             }
 
             var cgShowObject = cgJsData[gid].imageObject[realId];
-            cgShowObject.find('figure').append(infoTitleDiv);
+
+            if(cgJsData[gid].vars.modernHover){
+                cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,infoTitleDiv,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad,true);
+                //cgShowObject.find('.cg_gallery_info').prepend(infoTitleDiv);
+            }else{
+                cgShowObject.find('figure').append(infoTitleDiv);
+            }
+
             cgJsData[gid].infoGalleryViewAppended[realId] = true;
 
             return;
@@ -122,6 +128,7 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeT
                     if(cgJsData[gid].vars.isUserGallery){
                         infoTitleDiv.removeClass('cg_gallery_info_title_no_title').prepend('<div ' + position + '></div>');
                     }
+                    cgJsClass.gallery.info.setBackgroundNoneIfRequired(gid,realId);
                 }
 
                 if(cgJsData[gid].vars.isUserGallery){
@@ -129,16 +136,35 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeT
                 }
 
                 var cgShowObject = cgJsData[gid].imageObject[realId];
-                cgShowObject.find('figure').append(infoTitleDiv);
-                cgJsData[gid].infoGalleryViewAppended[realId] = true;
 
+                //cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,infoTitleDiv,$imageObject,heightFromImageObjectSetInViewLoad);
+
+                if(cgJsData[gid].vars.modernHover){
+                    cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,infoTitleDiv,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad,true);
+                    //cgShowObject.find('.cg_gallery_info').prepend(infoTitleDiv);
+                }else{
+                    cgShowObject.find('figure').append(infoTitleDiv);
+                }
+                cgJsData[gid].infoGalleryViewAppended[realId] = true;
 
                 return;
 
+            } else{
+                    cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,$imageObject,null,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad);
             }
+        }else{
+                cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,$imageObject,null,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad)
         }
 
     }
 
 
 };
+cgJsClass.gallery.info.setBackgroundNoneIfRequired = function (gid,realId){
+    // then no background for info can be set
+    if ((cgJsData[gid].options.general.AllowComments == 0 && cgJsData[gid].options.general.AllowRating == 0 && cgJsData[gid].options.general.FbLikeGallery == 0) && cgJsData[gid].vars.modernHover) {
+        if (cgJsData[gid].imageObject[realId]) {
+           cgJsData[gid].imageObject[realId].find('.cg_gallery_info').addClass('cg_background_none');
+        }
+    }
+}

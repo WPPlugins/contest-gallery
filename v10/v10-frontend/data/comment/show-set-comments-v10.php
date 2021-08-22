@@ -4,29 +4,47 @@ if(!defined('ABSPATH')){exit;}
 $galeryID = intval(sanitize_text_field($_REQUEST['gid']));
 $galeryIDuser = sanitize_text_field($_REQUEST['galeryIDuser']);
 $galleryHash = sanitize_text_field($_REQUEST['galleryHash']);
+$cgPageUrl = sanitize_text_field($_REQUEST['cgPageUrl']);
 $galleryHashDecoded = wp_salt( 'auth').'---cngl1---'.$galeryIDuser;
-$galleryHashToCompare = md5($galleryHashDecoded);
+$galleryHashToCompare = cg_hash_function('---cngl1---'.$galeryIDuser, $galleryHash);
 
 if ($galleryHash != $galleryHashToCompare){
     return;
 }
 
-$explodeHash = explode('---cngl1---',$galleryHashDecoded);
-if($explodeHash[1]==$galeryID.'-u'){
-    // show message will be shown in javascript when trying to comment
+
+// open and write file
+$wp_upload_dir = wp_upload_dir();
+
+$options = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
+$fp = fopen($options, 'r');
+$options =json_decode(fread($fp,filesize($options)),true);
+if(!empty($options[$galeryID])){
+    $options = $options[$galeryID];
+}
+fclose($fp);
+
+if($options['general']['AllowComments']!=1){
     return;
 }
 
-$Name = sanitize_text_field($_REQUEST['name']);
-$Comment = sanitize_text_field($_REQUEST['comment']);
+//$explodeHash = explode('---cngl1---',$galleryHashDecoded);
+//if($explodeHash[1]==$galeryID.'-u'){
+    // show message will be shown in javascript when trying to comment
+   // return;
+//}
+$Name = trim(stripslashes($_REQUEST['name']));
+$Name = htmlentities($Name, ENT_QUOTES);
+$Name = sanitize_text_field($Name);
+$Name = substr($Name,0,300);// 100 is max as message in frontend but because of smylies it can be some more
 
-$Name = htmlentities($Name, ENT_QUOTES, 'UTF-8');
+$Comment = trim(stripslashes($_REQUEST['comment']));
+$Comment = nl2br(htmlspecialchars($Comment, ENT_QUOTES));
+$Comment = sanitize_textarea_field($Comment);
+$Comment = substr($Comment,0,3000);// 1000 is max as message in frontend but because of smilies it can be some more
 
-$Comment = stripslashes($Comment);
-$Comment = nl2br(htmlspecialchars($Comment, ENT_QUOTES, 'UTF-8'));
 
 $pictureID = intval(sanitize_text_field($_REQUEST['pid']));
-$galeryID = intval(sanitize_text_field($_REQUEST['gid']));
 $unix = time();
 $date = date("Y-m-d H:i",$unix);
 
@@ -34,6 +52,7 @@ $date = date("Y-m-d H:i",$unix);
 global $wpdb;
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
+$tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
 
 $wpdb->query( $wpdb->prepare(
     "
@@ -46,8 +65,6 @@ $wpdb->query( $wpdb->prepare(
 
 $lastCommentId = $wpdb->get_var("SELECT id FROM $tablenameComments WHERE pid = '$pictureID' ORDER BY id DESC LIMIT 0, 1");
 
-// open and write file
-$wp_upload_dir = wp_upload_dir();
 
 // process comments File
 $commentsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/image-comments-'.$pictureID.'.json';
@@ -63,8 +80,8 @@ if(empty($commentsFileData)){
 $commentsFileData[$lastCommentId] = array();
 $commentsFileData[$lastCommentId]['date'] = $date;
 $commentsFileData[$lastCommentId]['timestamp'] = $unix;
-$commentsFileData[$lastCommentId]['name'] = stripslashes($Name);
-$commentsFileData[$lastCommentId]['comment'] = stripslashes($Comment);
+$commentsFileData[$lastCommentId]['name'] = $Name;
+$commentsFileData[$lastCommentId]['comment'] = $Comment;
 
 
 $fp = fopen($commentsFile, 'w');
@@ -122,5 +139,76 @@ fclose($fp);
     </script>
 
 <?php
+
+if(!empty($options['pro']['CommNoteActive'])){
+
+    include(__DIR__ ."/../../../../check-language.php");
+
+    $checkCommentsNotificationOptions = $wpdb->get_row("SELECT * FROM $tablename_comments_notification_options WHERE GalleryID = '$galeryID'");
+
+    $CommNoteAddressor = contest_gal1ery_convert_for_html_output_without_nl2br($checkCommentsNotificationOptions->CommNoteAddressor);
+    $CommNoteAdminMail = contest_gal1ery_convert_for_html_output_without_nl2br($checkCommentsNotificationOptions->CommNoteAdminMail);
+    $CommNoteCC = contest_gal1ery_convert_for_html_output_without_nl2br($checkCommentsNotificationOptions->CommNoteCC);
+    $CommNoteBCC = contest_gal1ery_convert_for_html_output_without_nl2br($checkCommentsNotificationOptions->CommNoteBCC);
+    $CommNoteReply = contest_gal1ery_convert_for_html_output_without_nl2br($checkCommentsNotificationOptions->CommNoteReply);
+    $CommNoteSubject = contest_gal1ery_convert_for_html_output_without_nl2br($checkCommentsNotificationOptions->CommNoteSubject);
+    $CommNoteContent = contest_gal1ery_convert_for_html_output($checkCommentsNotificationOptions->CommNoteContent);
+
+    $headers = array();
+    $headers[] = "From: " . strip_tags($CommNoteAddressor) . " <" . strip_tags($CommNoteReply) . ">";
+    $headers[] = "Reply-To: " . strip_tags($CommNoteReply) . "";
+    $headers[] = "MIME-Version: 1.0";
+    $headers[] = "Content-Type: text/html; charset=utf-8";
+
+    $NameForMail = contest_gal1ery_convert_for_html_output($Name);
+    $NameForMail = preg_replace("/&amp;amp;#x/","&#x",$NameForMail);// do both to go sure
+    $NameForMail = preg_replace("/&amp;#x/","&#x",$NameForMail);// do both to go sure
+
+    $CommentForMail = contest_gal1ery_convert_for_html_output($Comment);
+    $CommentForMail = preg_replace("/&amp;amp;#x/","&#x",$CommentForMail);// do both to go sure
+    $CommentForMail = preg_replace("/&amp;#x/","&#x",$CommentForMail);// do both to go sure
+
+    if(empty($galeryIDuser)){
+        $galeryIDuser = $galeryID;// because might have be send from cg_gallery_user or cg_gallery_no_voting shortcode
+    }
+
+    // open again because might be reqpired
+    $dataFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$pictureID.'.json';
+    $fp = fopen($dataFile, 'r');
+    $imageData =json_decode(fread($fp,filesize($dataFile)),true);
+    fclose($fp);
+
+    // #toDo check if multisite working
+    $adminUrl = get_site_url()."/wp-admin/admin.php";
+    $post_title = $imageData['post_title'];
+    $urlFrontend = $cgPageUrl."#!gallery/$galeryIDuser/image/$pictureID/$post_title";
+    $urlFrontend = '<a href="'.$urlFrontend.'" >'.$urlFrontend.'</a>';
+    $urlBackend = $adminUrl."?page=".cg_get_version()."/index.php#option_id=$galeryID&show_comments=true&id=$pictureID";
+    $urlBackend = '<a href="'.$urlBackend.'" >'.$urlBackend.'</a>';
+
+    $posComment = '$comment$';
+    $commentComplete = '<br><br>'.$language_Name.':<br>'.$NameForMail.'<br>'.$language_Comment.':<br>'.$CommentForMail.'<br><br><br>URL backend: '.$urlBackend.'<br><br>URL frontend: '.$urlFrontend.' 
+    <br><br><br><b>NOTE:</b> if you see question marks or cryptic code in this e-mail then this are smileys (emoticons) which can not be displayed by e-mail provider';
+
+    if (stripos($CommNoteContent, $posComment) !== false) {
+        $CommNoteContent = str_ireplace($posComment, $commentComplete, $CommNoteContent);
+    }
+
+    global $cgMailAction;
+    global $cgMailGalleryId;
+    $cgMailAction = "User comment notification e-mail";
+    $cgMailGalleryId = $galeryID;
+    add_action('wp_mail_failed', 'cg_on_wp_mail_error', 10, 1);
+    if (!wp_mail($CommNoteAdminMail, $CommNoteSubject, $CommNoteContent, $headers)) {
+        echo "Failed sending user comment mail, please contact administrator";
+        die;
+    }
+
+
+
+
+
+}
+
 
 ?>

@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 11.1.5.2
+Version: 12.3.6.3
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -61,7 +61,6 @@ if(!function_exists('cg_add_defer_to_cg_js_files')){
 
 add_filter( 'clean_url', 'cg_add_defer_to_cg_js_files');// clean url is available since 2.3 WP version
 
-
 include('functions/general/option/cg-add-blog-option.php');
 include('functions/general/option/cg-update-blog-option.php');
 include('functions/general/option/cg-get-blog-option.php');
@@ -70,7 +69,12 @@ include('functions/general/cg-get-version.php');
 include('functions/general/cg-on-wp-mail-error.php');
 include('functions/general/cg-create-json-files-when-activating.php');
 include('functions/general/convert-values.php');
+include('functions/general/cg-hash.php');
 include('functions/frontend/cg-create-noscript-html.php');
+/**###NORMAL###**/
+include('functions/general/normal/cg-update-to-pro.php');
+/**###NORMAL-END###**/
+
 
 if(!empty($_POST['cg_export_votes'])){
 
@@ -81,9 +85,16 @@ if(!empty($_POST['cg_export_votes'])){
             echo "Please contact site administrator if you see this, code 855";exit();
         }
 
-        include('v10/v10-admin/export/export-votes.php');
-        add_action('cg_votes_csv_export','cg_votes_csv_export');
-        do_action('cg_votes_csv_export');
+
+        if(!empty($_POST['cg_export_votes_all'])){
+            include('v10/v10-admin/export/export-votes-all.php');
+            add_action('cg_votes_csv_export_all','cg_votes_csv_export_all');
+            do_action('cg_votes_csv_export_all');
+        }else{
+            include('v10/v10-admin/export/export-votes.php');
+            add_action('cg_votes_csv_export','cg_votes_csv_export');
+            do_action('cg_votes_csv_export');
+        }
 
     }
 
@@ -491,9 +502,26 @@ function ajax_test_enqueue_scripts1() {
 }
 }*/
 
-// Register CSS
 
+add_action( 'wp_ajax_nopriv_post_cg_load_v10', 'post_cg_load_v10' );
+add_action( 'wp_ajax_post_cg_load_v10', 'post_cg_load_v10' );
+if(!function_exists('post_cg_load_v10')){
 
+    function post_cg_load_v10() {
+
+        global $wpdb;
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            require_once('v10/v10-frontend/load-data-ajax.php');
+
+            exit();
+        }
+        else {
+            exit();
+        }
+    }
+}
 
 add_action( 'wp_ajax_nopriv_post_cg_rate_v10_oneStar', 'post_cg_rate_v10_oneStar' );
 add_action( 'wp_ajax_post_cg_rate_v10_oneStar', 'post_cg_rate_v10_oneStar' );
@@ -857,10 +885,20 @@ add_action('plugins_loaded', 'contest_gallery_init_languages');
 add_action('admin_menu', 'contest_gallery_add_page');
 if(!function_exists('contest_gallery_add_page')){
     function contest_gallery_add_page() {
-        add_menu_page( 'Contest Gallery', 'Contest Gallery', 'edit_posts', __FILE__, 'contest_gallery_action', plugins_url('v10/v10-css/star_48_reduced.png', __FILE__ ));
+        /**###NORMAL###**/
+        add_menu_page( 'Contest Gallery', 'Contest Gallery', 'edit_posts', __FILE__, 'contest_gallery_action', 'none');
+        /**###NORMAL---END###**/
     }
 }
 
+if(!function_exists('cg_backend_menu_star')){
+    function cg_backend_menu_star() {
+        ###NORMAL###
+            wp_enqueue_style( 'cg_backend_menu_star', plugins_url('/v10/v10-css/backend/cg_backend_menu_star.css', __FILE__), false, cg_get_version_for_scripts() );
+        ###NORMAL---END###
+    }
+}
+add_action( 'admin_enqueue_scripts', 'cg_backend_menu_star', 10 );
 
 // WP Media Upload wird hier aktiviert!!!!!
 if (is_admin ()){
@@ -944,6 +982,9 @@ include('functions/general/sql/cg-copy-comments.php');
 include('functions/general/sanitize/cg-sanitize-post.php');
 include('functions/general/sanitize/cg-sanitize-files.php');
 include('functions/general/cg-copy-pre7-gallery-images.php');
+/**###NORMAL###**/
+include('functions/general/option/cg-reset-to-normal-version-options-if-required.php');
+###NORMAL---END###
 include('functions/general/cg-copy-fb-sites.php');
 include('functions/general/cg-create-fb-html.php');
 include('functions/general/cg-create-fb-sites.php');

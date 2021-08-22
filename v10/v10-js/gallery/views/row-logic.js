@@ -808,37 +808,29 @@ cgJsClass.gallery.rowLogic = {
             // SEHR WICHTIG!!!! Das muss vorher gemacht werden. Damit später der richtige OffSet zum Document angezeigt wird!
             cgShowObject.css('display','inline');
 
+            var hideTillHover = '';
 
-            if(cgJsData[gid].options.general.AllowComments>=1 || cgJsData[gid].options.general.AllowRating>=1 || cgJsData[gid].options.general.FbLikeGallery>=1){
+            if(cgJsData[gid].options.general.ShowAlways!=1) {
 
-                var hideTillHover = '';
-
-                if(cgJsData[gid].options.general.ShowAlways!=1) {
-
-                    hideTillHover = 'cg_hide_till_hover';
-
-                }
-
-
-                var ratingCommentDiv = '<div data-cg_image_id="'+realId+'" class="cg_image'+classCounter+' cg_gallery_info '+hideTillHover+'" id="cgGalleryInfo'+realId+'">' +
-                '</div>';
-
+                hideTillHover = 'cg_hide_till_hover';
 
             }
-            else{
 
-                var ratingCommentDiv = '';
+            var $infoRatingCommentDiv = $('<div data-cg_image_id="'+realId+'" class="cg_image'+classCounter+' cg_gallery_info '+hideTillHover+'" id="cgGalleryInfo'+realId+'">' +
+                '</div>');
+
+            if(cgJsData[gid].options.general.AllowComments>=1 || cgJsData[gid].options.general.AllowRating>=1){
+                $infoRatingCommentDiv.append('<div  class="cg_gallery_info_rating_comments"></div>');
             }
-
 
             var cgRotationThumbNumber = parseInt(cgJsData[gid].image[index][objectKey].rThumb);
 
             // Extra Korrektur für rotated images wenn in single view vorher korrigiert wurden
             if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
-                cgShowObject.find('#cgGalleryInfo'+realId).css({
+/*                cgShowObject.find('#cgGalleryInfo'+realId).css({ // old logic
                     'top': 'unset',
                     'display': 'block'
-                });
+                });*/
             }
 
             if(cgJsData[gid].options.general.FbLikeGallery>=1){
@@ -879,10 +871,10 @@ cgJsClass.gallery.rowLogic = {
                 }
 
                 // thumb wird nicht verwendet, da thumb quadratisches abgeschnittenes bild ist und somot nicht passen könnte
-                if(newWidthImage<=imgSrcMediumWidth){
+                if(newWidthImage<=imgSrcMediumWidth && imgSrcMediumWidth >= 500){// take not smaller then 500, otherwise might not look good on mobiles
                     imgSrc = imgSrcMedium;
                 }
-                else if(newWidthImage<=imgSrcLargeWidth){
+                else if(newWidthImage<=imgSrcLargeWidth && imgSrcLargeWidth >= 500){// take not smaller then 500, otherwise might not look good on mobiles
                     imgSrc = imgSrcLarge;
                 }
                 else{
@@ -902,11 +894,11 @@ cgJsClass.gallery.rowLogic = {
 
                     var contentWrapped =  $("<a href='"+imageHref+"' "+imageTarget+"></a>");
                     contentWrapped.append(imageObject);
-                    contentWrapped.append(ratingCommentDiv);
+                    contentWrapped.append($infoRatingCommentDiv);
                     cgShowObject.append(contentWrapped);
 
                 }else{
-                    cgShowObject.append(imageObject).append(ratingCommentDiv);
+                    cgShowObject.append(imageObject).append($infoRatingCommentDiv);
                     cgShowObject.append(cgShowPositionHelper);
                 }
 
@@ -916,7 +908,7 @@ cgJsClass.gallery.rowLogic = {
                     "<img src='"+imgSrc+"' data-order='"+r+"' style='float:left;position:absolute;left: -2px ;right: -2px ;max-width:none;" +
                     ""+circleImagesOverflow+";' width='"+newWidthImage+"' height='"+setNewHeight+"' "+cg_id_class_img+">"+
                     "</a>" +
-                    "</div>"+ratingCommentDiv+"");*/
+                    "</div>"+$infoRatingCommentDiv+"");*/
 
                     if(calledFromUpload===true){
                         $mainCGallery.append(cgShowObject);
@@ -930,15 +922,23 @@ cgJsClass.gallery.rowLogic = {
                     cgJsData[gid].image[index][firstKey]['imageObject'] = cgJsData[gid].imageObject[realId];
 
                     if(typeof cgJsData[gid].rateAndCommentNumbers[realId] == 'undefined'){
-                        cgJsClass.gallery.dynamicOptions.getRatingAndComments(realId,arrIndex,objectKey,gid);
+                        cgJsClass.gallery.dynamicOptions.getRatingAndComments(realId,arrIndex,objectKey,gid,calledFromUpload);
                     }else{
-                        cgJsClass.gallery.dynamicOptions.setRatingAndComments(realId,arrIndex,objectKey,gid);
+                        cgJsClass.gallery.dynamicOptions.setRatingAndComments(realId,arrIndex,objectKey,gid,calledFromUpload);
                     }
 
                     if(typeof cgJsData[gid].vars.info[realId] == 'undefined'){
-                        cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false);
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false, cgJsData[gid].imageObject[realId], newWidthDiv,newHeight1[h]);
+                        }else{
+                            cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false, cgJsData[gid].imageObject[realId], newHeight1[h],newWidthDiv);
+                        }
                     }else{
-                        cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId]);
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId], false, false, false, cgJsData[gid].imageObject[realId], newWidthDiv, newHeight1[h]);
+                        }else{
+                            cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId], false, false, false, cgJsData[gid].imageObject[realId], newHeight1[h],newWidthDiv);
+                        }
                     }
 
                     if(imgSrc==imgSrcOriginal || imgDataWidth<newWidthImage){
@@ -1006,9 +1006,24 @@ cgJsClass.gallery.rowLogic = {
                         });
                     }
 
+                    if(cgJsData[gid].vars.info[realId] && cgJsData[gid].vars.modernHover){
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title'),cgJsData[gid].imageObject[realId],newWidthDiv,newHeight1[h]);
+                        }else{
+                            cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title'),cgJsData[gid].imageObject[realId],newHeight1[h],newWidthDiv);
+                        }
+                    }else if(!cgJsData[gid].vars.info[realId] && cgJsData[gid].vars.modernHover){
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,cgJsData[gid].imageObject[realId],null,newWidthDiv,newHeight1[h]);
+                        }else{
+                            cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,cgJsData[gid].imageObject[realId],null,newHeight1[h],newWidthDiv);
+                        }
+                    }
+
                     cgShowObject.attr({
                         'data-cg-order': index
                     });
+
 
             }
 
@@ -1057,6 +1072,9 @@ cgJsClass.gallery.rowLogic = {
             realIdBefore = realId;*/
 
         });
+
+        // do it again for row logic, because might be not removed for row logic
+        cgJsData[gid].vars.mainCGallery.find('.cg_position_hr_1, .cg_position_hr_2, .cg_position_hr_3').remove();
 
         $mainCGallery.append('<div id="cgVerticalSpaceCreator'+gid+'" style="clear:both;display:block;height:'+cg_verticalSpace+'px;"></div>');
 

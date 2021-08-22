@@ -88,7 +88,7 @@ cgJsClass.gallery.dynamicOptions = {
     },
     getCurrentRatingAndCommentsData: function(gid){//  MUST BE NOT REQUIRED ANYMORE 21.03.2020
 
-        if(cgJsData[gid].options.general.AllowRating==2 || cgJsData[gid].options.general.AllowRating==1 || cgJsData[gid].options.general.AllowComments==1){
+        if(cgJsData[gid].options.general.AllowRating==2 || cgJsData[gid].options.general.AllowRating==1 || cgJsData[gid].options.general.AllowComments>=1){
             cgJsClass.gallery.dynamicOptions.getRatingAndCommentsFullImageData(gid,true);
         }
 
@@ -180,7 +180,7 @@ cgJsClass.gallery.dynamicOptions = {
                 cgJsData[gid].vars.rawData[realId]['Exif'] = 0;
             }
 
-            if(AllowComments==1){
+            if(AllowComments>=1){
                 data.CountC = (isNaN(data.CountC) || typeof data.CountC == 'undefined') ? 0 : parseInt(data.CountC);
                 cgJsData[gid].rateAndCommentNumbers[realId] = data;
             //    cgJsData[gid].fullImageData[arrIndex][objectKey]['CountC'] = data['CountC'];
@@ -196,7 +196,7 @@ cgJsClass.gallery.dynamicOptions = {
 
 
     },
-    getRatingAndComments: function (realId,arrIndex,objectKey,gid,openPage,isSliderView){
+    getRatingAndComments: function (realId,arrIndex,objectKey,gid,calledFromUpload){
 
         if(cgJsData[gid].options.general.AllowRating>=1 || cgJsData[gid].options.general.AllowComments>=1 || cgJsData[gid].options.general.FbLike>=1){
 
@@ -221,7 +221,7 @@ cgJsClass.gallery.dynamicOptions = {
 
                 data = cgJsClass.gallery.dynamicOptions.configureRatingAndCommentsNumbers(gid,realId,data);
 
-                if(AllowComments==1){
+                if(AllowComments>=1){
                     data.CountC = (isNaN(data.CountC) || typeof data.CountC == 'undefined') ? 0 : parseInt(data.CountC);
                     cgJsData[gid].rateAndCommentNumbers[realId] = data;
                 }
@@ -237,12 +237,12 @@ cgJsClass.gallery.dynamicOptions = {
                     cgJsClass.gallery.rating.setRatingOneStar(realId,0,true,gid);
                 }
 
-                if(AllowComments==1){
+                if(AllowComments>=1){
                     cgJsClass.gallery.comment.setComment(realId,0,gid);
                 }
 
                 if(FbLike==1){
-                    cgJsClass.gallery.fbLike.setFbLike(realId,arrIndex, objectKey,gid);
+                    cgJsClass.gallery.fbLike.setFbLike(realId,arrIndex, objectKey,gid,calledFromUpload);
                 }
 
                 if(cgJsData[gid].vars.galleryLoaded == false){
@@ -399,14 +399,14 @@ cgJsClass.gallery.dynamicOptions = {
         }
 
        // Do not forget to add comments data here!!!
-        if(AllowComments==1){
+        if(AllowComments>=1){
             cgJsData[gid].rateAndCommentNumbers[realId].CountC = parseInt(data.CountC);
         }
 
         return data;
 
     },
-    setRatingAndComments: function(realId,arrIndex,objectKey,gid){
+    setRatingAndComments: function(realId,arrIndex,objectKey,gid,calledFromUpload){
 
         var AllowRating = cgJsData[gid].options.general.AllowRating;
         var AllowComments = cgJsData[gid].options.general.AllowComments;
@@ -420,15 +420,15 @@ cgJsClass.gallery.dynamicOptions = {
             cgJsClass.gallery.rating.setRatingOneStar(realId,0,true,gid);
         }
 
-        if(AllowComments==1 && cgJsData[gid].vars.currentLook!='blog'){
+        if(AllowComments>=1 && cgJsData[gid].vars.currentLook!='blog'){
             cgJsClass.gallery.comment.setComment(realId,0,gid);
         }
 
         if(FbLike==1){
-            cgJsClass.gallery.fbLike.setFbLike(realId,arrIndex, objectKey,gid);
+            cgJsClass.gallery.fbLike.setFbLike(realId,arrIndex, objectKey,gid,calledFromUpload);
         }
 
-        if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+        if(cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting){
             // then cg_gallery_info can get cg_hide, because nothing to display there
             if(AllowComments != 1 && cgJsData[gid].options.general.FbLikeGallery!=1){
                 cgJsData[gid].imageObject[realId].find('.cg_gallery_info').addClass('cg_hide');
@@ -654,7 +654,7 @@ cgJsClass.gallery.dynamicOptions = {
 
             if(cgJsData[gid].vars.currentLook=='slider'){
                 sliderView = true;
-                cgJsClass.gallery.views.switchView.sortViewSlider(gid,cuttedDataSorted);
+                cgJsClass.gallery.views.switchView.sortViewSlider(gid);
             }else{
                 cgJsData[gid].image = cuttedDataSorted;
                 cgJsData[gid].steps[step] = cuttedDataSorted;

@@ -246,7 +246,7 @@ if ($selectFormInput) {
             echo "<div class='formFieldInnerDiv'>";
             echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
 
-            echo "<strong>WP-Email</strong><br/>";
+            echo "<strong>WP-E-mail</strong><br/>";
 		
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order'>";
 		
@@ -256,7 +256,13 @@ if ($selectFormInput) {
 		// Aktuelle Feld ID mitschicken. $i Aufz�hlung ist hier nicht notwendig. Wird f�r update entries verwendet.
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user email: Wordpress-Profile-Field)<br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+            echo "<div style='display:flex;'>";
+            echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100' style='margin-right:5px;'><div> (Login user email: Wordpress-Profile-Field)<br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+
+            echo 'Login Form translation can be found <a 
+                          href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$GalleryID.'&cg_go_to=cgTranslationLanguageEmail" target="_blank">here...</a>';
+            echo "</div></div>";
+
 
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='main-mail' maxlength='1000' style='width:855px;'><br/><br/>";
 										
@@ -311,7 +317,12 @@ if ($selectFormInput) {
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' name='actualID[]' value='$id' >";		
 					
-					echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+            echo "<div style='display:flex;'>";
+            echo "<input type='text' class='Field_Name'  name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100' style='margin-right:5px;'><div> (Login user password: Wordpress-Profile-Field)<br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+
+            echo 'Login Form translation can be found <a 
+                          href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$GalleryID.'&cg_go_to=cgTranslationLanguagePassword" target="_blank">here...</a>';
+            echo "</div></div>";
 
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' id='password' maxlength='1000' style='width:855px;'><br/>";
 										
@@ -425,6 +436,7 @@ if ($selectFormInput) {
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
 					
 					echo "<input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'> (Frontend shown nickname: Wordpress-Profile-Field)<br/>"; // Titel und Delete M�glichkeit die oben bestimmt wurde
+
 
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' maxlength='1000' style='width:855px;'><br/>";
 										
@@ -690,7 +702,7 @@ if ($selectFormInput) {
             }
 		
 		// Anfang des Formularteils
-		echo "<div id='cg$cbCount'  class='formField'>";
+		echo "<div id='cg$cbCount'  class='formField $cgProFalse'>";
             echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
         echo "<div class='formFieldInnerDiv'>";
@@ -888,11 +900,13 @@ if ($selectFormInput) {
             echo '</select>';
 
             echo "$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
-            echo "<strong>Website Key</strong><br/>";
-            echo "<input type='text' name='ReCaKey' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' class='cg_reca_key' size='30' maxlength='1000' value='$ReCaKey'/>";// Titel und Delete M�glichkeit die oben bestimmt wurde
-            echo "<img src='$cgRecaptchaIconUrl' title='Insert Google reCAPTCHA test key' alt='Insert Google reCAPTCHA test key' class='cg_recaptcha_icon' />";
-
-
+            echo "<strong>Your site key</strong><br/>";
+            echo "<div style='display:flex;align-items:center;flex-wrap: wrap;'>
+<input type='text' name='ReCaKey' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' class='cg_reca_key' size='30' maxlength='1000' value='$ReCaKey'/>";// Titel und Delete M�glichkeit die oben bestimmt wurde
+            echo "<span  class='cg_recaptcha_icon' >Insert Google reCAPTCHA test key</span>";
+            echo "<span class='cg_recaptcha_test_note' ><span>NOTE:</span><br><b>Google reCAPTCHA test key</b> is provided from Google for testing purpose.
+                                        <br><b>Create your own \"Site key\"</b> here <a href='https://www.google.com/recaptcha/admin' target='_blank'>www.google.com/recaptcha/admin</a><br>Register your site, create a <b>V2 \"I am not a robot\"</b>  key.</span>";
+            echo "</div>";
             echo "<br/><br/>Required <input type='checkbox' class='necessary-check' checked disabled>";
             echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
 
@@ -937,7 +951,7 @@ if ($selectFormInput) {
             }
 		
 		// Anfang des Formularteils
-		echo "<div id='cg$htCount'  class='formField'>";
+		echo "<div id='cg$htCount'  class='formField $cgProFalse'>";
             echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
         echo "<div class='formFieldInnerDiv'>";

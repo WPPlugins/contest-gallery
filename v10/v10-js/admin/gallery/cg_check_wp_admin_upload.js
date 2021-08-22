@@ -64,6 +64,13 @@ jQuery(document).ready(function($){
           } catch(e) {
               console.log(e);
           }
+
+          // have to be done because of possible wordpress media library bug
+          setTimeout(function (){
+              $('.button.load-more').removeClass('hidden');
+              $('.load-more-jump').removeClass('hidden');
+          },3000);
+
       });
 	  
 	  // Restore the main ID when the add media button is pressed

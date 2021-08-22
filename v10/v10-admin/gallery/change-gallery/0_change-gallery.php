@@ -375,7 +375,6 @@ $_POST['addCountChange'] = array();
 if ($Manipulate == 1) {
 
     if ($galeryrow->AllowRating == 2) {
-
         if (!empty($_POST['addCountS'])) {
 
             $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountS = CASE';
@@ -397,7 +396,6 @@ if ($Manipulate == 1) {
             $querySETaddRowAddCount .= ")";
 
             $querySETrowAddCount .= $querySETaddRowAddCount;
-
             $wpdb->query($querySETrowAddCount);
 
         }

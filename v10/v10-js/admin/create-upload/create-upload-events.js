@@ -1064,9 +1064,14 @@ jQuery(document).ready(function ($) {
                     "<strong>Google reCAPTCHA - I am not a robot (can be rendered only 1 time on a page)</strong><br/>" +
                     "<input type='hidden' name='actualID[]' value='placeholder' >" +// Platzhalter statt aktueller Feld ID
                     "<div class='cg_name_field_and_delete_button_container'><span id=\"cgReCaLangToInsert\" ></span><input class='cg_delete_form_field_new' type='button' value='-' alt='" + caRoReCount + "'><br/></div>" +
-                    "<strong>Website Key</strong><br/>" +
-                    "<div style='display:flex;align-items:center;'><input type='text' name='upload[-" + caRoReCount + "][ReCaKey]' class='cg_reca_key' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' size='30' maxlength='1000' />" +
-                    "<img src='" + cgJsClassAdmin.createUpload.vars.cgRecaptchaIconUrl + "' title='Insert Google reCAPTCHA test key' alt='Insert Google reCAPTCHA test key' class='cg_recaptcha_icon' /></div>" +
+                    "<strong>Your site key</strong><br/>" +
+                    "<div style='display:flex;align-items:center;flex-wrap: wrap;'><input type='text' name='upload[-" + caRoReCount + "][ReCaKey]' class='cg_reca_key' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' size='30' maxlength='1000' />" +
+                    "<span  class='cg_recaptcha_icon' >Insert Google reCAPTCHA test key</span>" +
+                    "<span class='cg_recaptcha_test_note' ><span>NOTE:</span><br><b>Google reCAPTCHA test key</b> is provided from Google for testing purpose.\n" +
+                    "<br><b>Create your own \"Site key\"</b> here <a href='https://www.google.com/recaptcha/admin' target='_blank'>www.google.com/recaptcha/admin</a>" +
+                    "<br>Register your site, create a <b>V2 \"I am not a robot\"</b> key." +
+                    "</span>" +
+                    "</div>" +
                     "<br/><br>Required <input type='checkbox' class='necessary-check' disabled checked >" +
                     "<span class='cg-active'>Hide <input type='checkbox' name='upload[-" + caRoReCount + "][hide]'></span>" +
                     "<br/></div></div>");
@@ -1145,6 +1150,10 @@ jQuery(document).ready(function ($) {
 
         cg_categories_arena.find('.cg_category_field_div').first().find('.cg_move_view_to_top').addClass('cg_hide');
 
+        if (cg_categories_arena.find('.cg_category_field_div').length == 1) {
+            $cg_category_field_div.find('.cg_move_view_to_bottom').addClass('cg_hide');
+        }
+
         if (cg_categories_arena.find('.cg_category_field_div').length >= 2) {
             cg_categories_arena.find('.cg_category_field_div').last().find('.cg_move_view_to_bottom').addClass('cg_hide');
         }
@@ -1183,7 +1192,22 @@ jQuery(document).ready(function ($) {
         }
         else {
 
+
+            var $cg_categories_arena = $(this).closest('.cg_categories_arena');
+
             $(this).closest('.cg_category_field_div').remove();
+
+            $cg_categories_arena.find('.cg_category_field_div').first().find('.cg_move_view_to_top').addClass('cg_hide');
+
+            if ($cg_categories_arena.find('.cg_category_field_div').length == 1) {
+                $cg_categories_arena.find('.cg_move_view_to_bottom, .cg_move_view_to_top').addClass('cg_hide');
+            }
+
+            if ($cg_categories_arena.find('.cg_category_field_div').length >= 2) {
+                $cg_categories_arena.find('.cg_category_field_div').last().find('.cg_move_view_to_bottom').addClass('cg_hide');
+            }
+
+
 
         }
 

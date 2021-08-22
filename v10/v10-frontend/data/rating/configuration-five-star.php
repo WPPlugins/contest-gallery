@@ -1,9 +1,10 @@
 <?php
 
 ?>
-    <script>
+    <script  data-cg-processing="true">
 
         var index = <?php echo json_encode($galeryIDuser) ?>;
+
         cgJsData[index].cgJsCountRuser = {};
         cgJsData[index].cgJsCountR1user = {};
         cgJsData[index].cgJsCountR2user = {};
@@ -15,7 +16,7 @@
 
     </script>
 <?php
-if(empty($isOnlyGalleryUser)) {
+if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
 
 // registered users check
     if(($options['general']['ShowOnlyUsersVotes']==1 or $options['general']['HideUntilVote']==1 or $options['pro']['MinusVote']==1) and $options['general']['CheckLogin']==1){
@@ -35,7 +36,7 @@ if(empty($isOnlyGalleryUser)) {
 
                                     ?>
 
-                    <script>
+                    <script  data-cg-processing="true">
 
                         <?php
 
@@ -129,7 +130,7 @@ if(empty($isOnlyGalleryUser)) {
 
                                     ?>
 
-                    <script>
+                    <script  data-cg-processing="true">
 
                         <?php
 
@@ -228,7 +229,7 @@ if(empty($isOnlyGalleryUser)) {
 
                 ?>
 
-                <script>
+                <script  data-cg-processing="true">
 
                     <?php
 

@@ -74,28 +74,36 @@ cgJsClass.gallery.resize = {
 
                     //cgJsClass.gallery.views.closeCenterDiv(gid);
 
-                    if(cgJsData[gid].vars.currentLook=='height'){
-                        cgJsClass.gallery.heightLogic.init($,gid,false,false,false,false,false,false,false,true);
-                    }
-                    if(cgJsData[gid].vars.currentLook=='thumb'){
-                        cgJsClass.gallery.thumbLogic.init($,gid,false,false,false,false,false,false,false,true);
-                    }
-                    if(cgJsData[gid].vars.currentLook=='slider'){
-                        cgJsClass.gallery.thumbLogic.init($,gid,false,false,false,false,false,false,false,true);
-                    }
-                    if(cgJsData[gid].vars.currentLook=='row'){
-                        cgJsClass.gallery.rowLogic.init($,gid,false,false,false,false,false,false,false,true);
+                    var dataLength = 0;
+
+                    if(cgJsData[gid].vars.rawData){
+                        dataLength = Object.keys(cgJsData[gid].vars.rawData).length;
                     }
 
-                    if(cgJsData[gid].vars.currentLook=='blog'){
-                        if(!cgJsClass.gallery.vars.fullwindow){
-                            cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true,false,false,false,true);
+                    if(dataLength){
+                        if(cgJsData[gid].vars.currentLook=='height'){
+                            cgJsClass.gallery.heightLogic.init($,gid,false,false,false,false,false,false,false,true);
                         }
-                        if(cgJsClass.gallery.vars.fullwindow){
-                            var prepareResizeFullWindow = cgJsClass.gallery.blogLogic.prepareResizeFullWindow(gid);
-                            cgJsClass.gallery.blogLogic.changeWidth(prepareResizeFullWindow.widthNowForBlogView,prepareResizeFullWindow.factor,cgJsData[gid].vars.mainCGdivHelperParent,gid);
-                        }else{
-                            cgJsClass.gallery.blogLogic.changeWidth(null,null,cgJsData[gid].vars.mainCGdivHelperParent,gid);
+                        if(cgJsData[gid].vars.currentLook=='thumb'){
+                            cgJsClass.gallery.thumbLogic.init($,gid,false,false,false,false,false,false,false,true);
+                        }
+                        if(cgJsData[gid].vars.currentLook=='slider'){
+                            cgJsClass.gallery.thumbLogic.init($,gid,false,false,false,false,false,false,false,true);
+                        }
+                        if(cgJsData[gid].vars.currentLook=='row'){
+                            cgJsClass.gallery.rowLogic.init($,gid,false,false,false,false,false,false,false,true);
+                        }
+
+                        if(cgJsData[gid].vars.currentLook=='blog'){
+                            if(!cgJsClass.gallery.vars.fullwindow){
+                                cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true,false,false,false,true);
+                            }
+                            if(cgJsClass.gallery.vars.fullwindow && (cgJsClass.gallery.vars.fullwindow==gid)){
+                                var prepareResizeFullWindow = cgJsClass.gallery.blogLogic.prepareResizeFullWindow(gid);
+                                cgJsClass.gallery.blogLogic.changeWidth(prepareResizeFullWindow.widthNowForBlogView,prepareResizeFullWindow.factor,cgJsData[gid].vars.mainCGdivHelperParent,gid,false,true);
+                            }else{
+                                cgJsClass.gallery.blogLogic.changeWidth(null,null,cgJsData[gid].vars.mainCGdivHelperParent,gid,false,true);
+                            }
                         }
                     }
 
@@ -127,7 +135,8 @@ cgJsClass.gallery.resize = {
     resizeCenter: function (cgCenterDiv,gid,mainCGalleryWidth,gidForElements) {
 
         var AllowComments = cgJsData[gid].options.general.AllowComments;
-        if(mainCGalleryWidth<=10000 || AllowComments!=1){
+        //if(mainCGalleryWidth<=10000 || AllowComments!=1){
+        if(true){
 
             cgCenterDiv.find('#cgCenterImageDivButtons'+gidForElements).addClass('cgHundertPercentWidth');
             cgCenterDiv.find('#cgCenterImageDiv'+gidForElements).addClass('cgHundertPercentWidth');
@@ -157,7 +166,8 @@ cgJsClass.gallery.resize = {
 
         var AllowComments = cgJsData[gid].options.general.AllowComments;
 
-        if(mainCGalleryWidth<=680 || AllowComments!=1){
+        //if(mainCGalleryWidth<=680 || AllowComments!=1){
+        if(true){
 
             cgCenterDiv.find('#cgCenterImageInfoDivParent'+gidForElements).addClass('cgHundertPercentWidth');
             cgCenterDiv.find('#cgCenterImageCommentsDivParent'+gidForElements).addClass('cgHundertPercentWidth');
@@ -256,6 +266,10 @@ cgJsClass.gallery.resize = {
 
         if(isJustRemoveClasses){
             $mainCGallery.removeClass('cg_micro cg_xxs cg_sm cg_xs');
+            return;
+        }
+
+        if(cgJsData[gid].vars.modernHover){
             return;
         }
 

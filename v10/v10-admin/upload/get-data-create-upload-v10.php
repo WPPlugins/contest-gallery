@@ -256,7 +256,7 @@ if(!empty($_POST['upload'])){
             if($field['type']=='bh'){
 
                 $bhFieldsArray = array();
-                $bhFieldsArray['titel']= sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
+                $bhFieldsArray['titel']= sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
 
                 $bhFieldsArray = serialize($bhFieldsArray);
                 $order = $field['order'];
@@ -290,7 +290,7 @@ if(!empty($_POST['upload'])){
             if($field['type']=='cb' && $cgProVersion){// CHECK AGREEMENT!!!!!!!
 
                 $cbFieldsArray = array();
-                $cbFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
+                $cbFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
                 $cbFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace($field['content']);
 
                 if(!empty($field['infoInSlider'])){
@@ -356,10 +356,10 @@ if(!empty($_POST['upload'])){
             if($field['type']=='nf' OR $field['type']=='fbt'){// TEXT FIELD!!!!!
 
                 $nfFieldsArray = array();
-                $nfFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
-                $nfFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES, 'UTF-8'));
-                $nfFieldsArray['min-char'] = sanitize_text_field(htmlentities($field['min-char'], ENT_QUOTES, 'UTF-8'));
-                $nfFieldsArray['max-char'] = sanitize_text_field(htmlentities($field['max-char'], ENT_QUOTES, 'UTF-8'));
+                $nfFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $nfFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
+                $nfFieldsArray['min-char'] = sanitize_text_field(htmlentities($field['min-char'], ENT_QUOTES));
+                $nfFieldsArray['max-char'] = sanitize_text_field(htmlentities($field['max-char'], ENT_QUOTES));
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -430,8 +430,8 @@ if(!empty($_POST['upload'])){
             if($field['type']=='dt'){// TEXT FIELD!!!!!
 
                 $dtFieldsArray = array();
-                $dtFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
-                $dtFieldsArray['format'] = sanitize_text_field(htmlentities($field['format'], ENT_QUOTES, 'UTF-8'));
+                $dtFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $dtFieldsArray['format'] = sanitize_text_field(htmlentities($field['format'], ENT_QUOTES));
 
 
                 if(!empty($field['infoInSlider'])){
@@ -502,8 +502,8 @@ if(!empty($_POST['upload'])){
             if($field['type']=='url'){
 
                 $urlFieldsArray = array();
-                $urlFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
-                $urlFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES, 'UTF-8'));
+                $urlFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $urlFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
 
 
                 if(!empty($field['infoInSlider'])){
@@ -568,8 +568,8 @@ if(!empty($_POST['upload'])){
             if($field['type']=='ef' && $cgProVersion){
 
                 $efFieldsArray = array();
-                $efFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
-                $efFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES, 'UTF-8'));
+                $efFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $efFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -631,10 +631,10 @@ if(!empty($_POST['upload'])){
                 }
 
                 $kfFieldsArray = array();
-                $kfFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
-                $kfFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES, 'UTF-8'));
-                $kfFieldsArray['min-char'] = sanitize_text_field(htmlentities($field['min-char'], ENT_QUOTES, 'UTF-8'));
-                $kfFieldsArray['max-char'] = sanitize_text_field(htmlentities($field['max-char'], ENT_QUOTES, 'UTF-8'));
+                $kfFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $kfFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
+                $kfFieldsArray['min-char'] = sanitize_text_field(htmlentities($field['min-char'], ENT_QUOTES));
+                $kfFieldsArray['max-char'] = sanitize_text_field(htmlentities($field['max-char'], ENT_QUOTES));
 
                 if(!empty($field['required'])){
                     if($field['required']=='on'){
@@ -697,8 +697,8 @@ if(!empty($_POST['upload'])){
                 }
 
                 $htFieldsArray = array();
-                $htFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
-                //$htFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES, 'UTF-8'));
+                $htFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                //$htFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
                 $htFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace($field['content']);
 
                 // no need for html field
@@ -752,7 +752,7 @@ if(!empty($_POST['upload'])){
             if($field['type']=='caRo'){
 
                 $caFieldsArray = array();
-                $caFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
+                $caFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -814,7 +814,7 @@ if(!empty($_POST['upload'])){
 
                 $caFieldsArray = array();
                 if(!empty($field['title'])){
-                    $caFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
+                    $caFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
                 }else{
                     $caFieldsArray['titel']='';
                 }
@@ -881,8 +881,8 @@ if(!empty($_POST['upload'])){
             if($field['type']=='se'){
 
                 $seFieldsArray = array();
-                $seFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
-                $seFieldsArray['content'] = $sanitize_textarea_field(htmlentities($field['content'], ENT_QUOTES, 'UTF-8'));
+                $seFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $seFieldsArray['content'] = $sanitize_textarea_field(htmlentities($field['content'], ENT_QUOTES));
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -944,7 +944,7 @@ if(!empty($_POST['upload'])){
             if($field['type']=='sec'){
 
                 $secFieldsArray = array();
-                $secFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES, 'UTF-8'));
+                $secFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;

@@ -158,7 +158,13 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
     if(firstLoad == true){
 
-        var ratingDiv = '<div class="cg_gallery_rating_div" id="cg_gallery_rating_div' + realId + '">' +
+        var $cg_pointer_events_none = '';
+
+        if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+            $cg_pointer_events_none = 'cg_pointer_events_none';
+        }
+
+        var ratingDiv = '<div class="cg_gallery_rating_div cg_gallery_rating_div_five_stars '+$cg_pointer_events_none+'" id="cg_gallery_rating_div' + realId + '">' +
             '<div class="cg_gallery_rating_div_child cg_gallery_rating_div_child_five_star '+position+'" id="cg_gallery_rating_div_child' + realId + '" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'">' +
             '</div>'+
             '</div>';
@@ -167,8 +173,14 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
        // cgJsData[gid].rateAndCommentNumbersObject[realId] = jQuery(ratingDivForSingleView);
 
+       /* if(cgJsData[gid].vars.modernHover){
+            ratingDivContainer.prepend(ratingDiv);
+        }else{
+            ratingDivContainer.append(ratingDiv);
+        }*/
 
         ratingDivContainer.append(ratingDiv);
+
         ratingDivContainer.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
 
     }
@@ -195,10 +207,11 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
         }else if(!isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && !cgJsClass.gallery.vars.isMobile && !firstLoad){
             if(countR!=''){
-                ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide');
+                // since 12.1.0 modernHover implementation note done anymore
+/*                ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide');
                 setTimeout(function () {
                     ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').addClass('cg_fade_out');
-                },10);
+                },10);*/
             }
         }
 
@@ -221,7 +234,8 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
                         $cg_gallery_rating_div.find('.cg_gallery_rating_div_star_hover').remove();
                         $cg_gallery_rating_div.find('.cg_gallery_rating_div_five_star_details').remove();
                         cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').prepend($cg_gallery_rating_div);
-                        cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide cg_voting_in_process').attr('id','cg_gallery_rating_div_five_star_details_is_opened').addClass('cg_opened_for_mobile_voting');
+                        cgJsClass.gallery.rating.set_five_star_details_opened_for_mobile_voting($cg_gallery_rating_div.closest('.cg_gallery_rating_div_child'));
+                        //cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide cg_voting_in_process').attr('id','cg_gallery_rating_div_five_star_details_is_opened').addClass('cg_opened_for_mobile_voting');
                     }else{
                         cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
                         jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
@@ -242,6 +256,7 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
                             $cg_gallery_rating_div_five_star_details.removeAttr('style');
                         }
 
+                        $cg_gallery_rating_div_five_star_details.closest('.cg_gallery_rating_div_child').addClass('cg_opacity_1');
                         $cg_gallery_rating_div_five_star_details.removeClass('cg_hidden cg_hide');
                         setTimeout(function () {
                             cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').addClass('cg_fade_out');
@@ -283,7 +298,7 @@ cgJsClass.gallery.rating.setRatingFiveStarSameGalleryId = function (realId, addV
 };
 cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAdd,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isFromSingleView,isSetUserVoteToNull,isSetFromSameGalleryId) {
 
-    if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+    if(cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting){
         return;
     }
 

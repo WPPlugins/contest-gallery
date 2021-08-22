@@ -268,12 +268,19 @@ cgJsClassAdmin.index.functions = {
 
         if(cgJsClassAdmin.index.functions.getWpVersionAsInteger()>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){// then tinymce can be initialized
 
-            wp.editor.remove(id);
-
-            wp.editor.initialize(id, {
-                tinymce: true,
-                quicktags: true
-            });
+            if(wp.editor.hasOwnProperty('remove') && wp.editor.hasOwnProperty('initialize')){
+                wp.editor.remove(id);
+                wp.editor.initialize(id, {
+                    tinymce: true,
+                    quicktags: true
+                });
+            }else{
+                wp.oldEditor.remove(id);
+                wp.oldEditor.initialize(id, {
+                    tinymce: true,
+                    quicktags: true
+                });
+            }
 
         }else{
            // setTimeout(function () {
@@ -337,6 +344,28 @@ cgJsClassAdmin.index.functions = {
                 'Chrome, Firefox, Edge, Opera' +
                 '</p>');
         }
+
+    },
+    correctBrowserHistoryState: function () {
+
+        history.replaceState && history.replaceState(
+            null, '', location.pathname + location.search.replace(/[\?&]cg_go_to=[^&]+/, '').replace(/^&/, '?')
+        );
+
+    },
+    cgGoTo: function ($cgTranslationOther) {
+
+
+        jQuery('html, body').animate({
+            scrollTop: $cgTranslationOther.offset().top - 300+'px'
+        }, 0, function () {
+        });
+
+        $cgTranslationOther.addClass('cg_blink');
+
+        setTimeout(function (){
+            $cgTranslationOther.removeClass('cg_blink');
+        },2000);
 
     }
 };

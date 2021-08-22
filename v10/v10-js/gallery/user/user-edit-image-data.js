@@ -59,7 +59,9 @@ cgJsClass.gallery.user.editImageDataProcess = function($saveImageDataButton){
             cgJsData[gid].infoGalleryViewAppended[realId] = undefined;
 
             // set new info for search here
-            cgJsData[gid].vars.rawData[realId]['Category'] = cgCatId;
+            if(cgCatId!==null){
+                cgJsData[gid].vars.rawData[realId]['Category'] = cgCatId;
+            }
 
             cgJsClass.gallery.info.collectInfo(gid,realId,cgFieldIdsObjectToSafeForSearch);
 

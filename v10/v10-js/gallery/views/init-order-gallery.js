@@ -11,7 +11,6 @@ cgJsClass.gallery.views.initOrderGallery = function (gid,openPage,calledFromUplo
         cgJsClass.gallery.views.cloneFurtherImagesStep(gid);
       //  cgJsClass.gallery.dynamicOptions.getCurrentRatingAndCommentsData(gid); MUST BE NOT REQUIRED ANYMORE 21.03.2020
         return;
-
     }
 
     // if current Look already defined then this can be init
@@ -20,7 +19,6 @@ cgJsClass.gallery.views.initOrderGallery = function (gid,openPage,calledFromUplo
         cgJsClass.gallery.views.cloneFurtherImagesStep(gid);
       //  cgJsClass.gallery.dynamicOptions.getCurrentRatingAndCommentsData(gid); MUST BE NOT REQUIRED ANYMORE 21.03.2020
         return;
-
     }
     if(cgJsData[gid].vars.currentLook=='height'){
         cgJsClass.gallery.heightLogic.init(jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,false,isFromFullWindowSliderOrBlogView);

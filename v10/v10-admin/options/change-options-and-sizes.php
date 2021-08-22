@@ -21,6 +21,7 @@ $tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 //$tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
+$tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
 
 $wp_upload_dir = wp_upload_dir();
 $galleryUploadFolder = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $id . '';
@@ -314,47 +315,54 @@ $FullSize = $unsavingValues->FullSize;
 $FullSizeGallery = $unsavingValues->FullSizeGallery;
 $FullSizeSlideOutStart = $unsavingValues->FullSizeSlideOutStart;
 $IpBlock = $unsavingValues->IpBlock;
+$dbVersion = floatval($unsavingValues->Version);// IMPORTANT! Do not remove, required for json-options.php!!!
 
 
 if (!empty($_POST['changeSize'])) {
 
     if (!$cgProVersion) {
 
-        unset($_POST['ContestEndInstant']);
-        unset($_POST['ContestEnd']);
-        unset($_POST['ContestStart']);
-        unset($_POST['checkLogin']);
-        unset($_POST['HideUntilVote']);
-        unset($_POST['VotesPerUser']);
-        unset($_POST['VotesPerCategory']);
-        unset($_POST['ShowOnlyUsersVotes']);
-        unset($_POST['RegUserMaxUpload']);
-        unset($_POST['RegUserGalleryOnly']);
-        unset($_POST['InformAdmin']);
-        unset($_POST['mConfirmSendConfirm']);
-        unset($_POST['InformUsers']);
-        unset($_POST['ShowNickname']);
+        unset($_POST['ContestEnd']); // bool $tablenameOptions $jsonOptions['general']['ContestEnd']
+        unset($_POST['ContestStart']); // bool $tablenameOptions $jsonOptions['general']['ContestStart']
+        unset($_POST['checkLogin']); // bool $tablenameOptions $jsonOptions['general']['CheckLogin']
+        unset($_POST['HideUntilVote']); // bool $tablenameOptions $jsonOptions['general']['HideUntilVote']
+        unset($_POST['VotesPerUser']);// int $tablenameOptions $jsonOptions['general']['VotesPerUser']
+        unset($_POST['VotesPerCategory']);// int $tablename_pro_options $jsonOptions['pro']['VotesPerCategory']
+        unset($_POST['ShowOnlyUsersVotes']);// bool $tablenameOptions $jsonOptions['general']['ShowOnlyUsersVotes']
+        unset($_POST['RegUserMaxUpload']);// int $tablename_pro_options $jsonOptions['pro']['RegUserMaxUpload']
+        unset($_POST['RegUserGalleryOnly']);// bool $tablename_pro_options $jsonOptions['pro']['RegUserGalleryOnly']
+        unset($_POST['InformAdmin']);// bool $tablenameOptions $jsonOptions['general']['InformAdmin']
+        unset($_POST['mConfirmSendConfirm']);// bool SendConfirm $tablename_mail_confirmation
+        unset($_POST['InformUsers']);// bool Inform is column name $tablenameOptions $jsonOptions['general']['Inform']
+        unset($_POST['ShowNickname']);// bool $tablename_pro_options $jsonOptions['pro']['ShowNickname']
+        unset($_POST['ShowExifDateTimeOriginal']);// bool no table option $jsonOptions['general']['ShowExifDateTimeOriginal']
+        unset($_POST['ShowExifDateTimeOriginalFormat']);// string - not reset
+        unset($_POST['VoteMessageSuccessActive']);// bool $tablename_pro_options  $jsonOptions['pro']['VoteMessageSuccessActive']
+        unset($_POST['VoteMessageSuccessText']);// string - not reset
+        unset($_POST['VoteMessageWarningActive']);// bool VoteMessageWarningActive  $jsonOptions['pro']['VoteMessageWarningActive']
+        unset($_POST['VoteMessageWarningText']);// string - not reset
         ###NORMAL###
         if($IpBlock!=1){
-            unset($_POST['IpBlock']);
+            unset($_POST['IpBlock']); // bool $tablenameOptions $jsonOptions['general']['IpBlock']
         }
         ###NORMAL-END###
-        unset($_POST['MinusVote']);
-        unset($_POST['ForwardAfterLoginUrlCheck']);
-        unset($_POST['ForwardAfterLoginTextCheck']);
-        unset($_POST['VotesInTime']);
-        unset($_POST['HideRegFormAfterLogin']);
-        unset($_POST['HideRegFormAfterLoginShowTextInstead']);
-        unset($_POST['RegUserMaxUpload']);
-        unset($_POST['FbLikeNoShare']);// added on 26.03.2020
-        unset($_POST['VoteNotOwnImage']);// added on 13.04.2020
-        unset($_POST['RegMailOptional']);// added on 13.07.2020
-        unset($_POST['CustomImageName']);// added on 03.09.2020
-        unset($_POST['VotesPerUserAllVotesUsedHtmlMessage']);// added on 01.02.2020
-        $_POST['CustomImageNamePath'] = '';
-        $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowNickname'] = 0;
-        $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowNickname'] = 0;
-        $_POST['multiple-pics']['cg_gallery_winner']['pro']['ShowNickname'] = 0;
+        unset($_POST['MinusVote']);// bool  $tablename_pro_options $jsonOptions['pro']['MinusVote']
+        unset($_POST['ForwardAfterLoginUrlCheck']);// bool $tablename_pro_options$jsonOptions['pro']['ForwardAfterLoginUrlCheck']
+        unset($_POST['ForwardAfterLoginTextCheck']);// bool $tablename_pro_options $jsonOptions['pro']['ForwardAfterLoginUrlCheck']
+        unset($_POST['VotesInTime']);// bool $tablename_pro_options $jsonOptions['pro']['VotesInTime']
+        unset($_POST['HideRegFormAfterLogin']);// bool $tablename_pro_options $jsonOptions['pro']['HideRegFormAfterLogin']
+        unset($_POST['HideRegFormAfterLoginShowTextInstead']);// bool $tablename_pro_options $jsonOptions['pro']['HideRegFormAfterLoginShowTextInstead']
+        unset($_POST['FbLikeNoShare']);// added on 26.03.2020 // bool $tablename_pro_options no json options!
+        unset($_POST['FbLikeOnlyShare']); // bool $tablename_pro_options no json options!
+        unset($_POST['VoteNotOwnImage']);// added on 13.04.2020 // bool $tablename_pro_options $jsonOptions['pro']['VoteNotOwnImage']
+        unset($_POST['RegMailOptional']);// added on 13.07.2020 // bool $tablename_pro_options $jsonOptions['pro']['RegMailOptional']
+        unset($_POST['CustomImageName']);// added on 03.09.2020 // bool $tablename_pro_options $jsonOptions['pro']['CustomImageName']
+        unset($_POST['CommNoteActive']);// added on 14.08.2021 // bool $tablename_pro_options $jsonOptions['pro']['CommNoteActive']
+        unset($_POST['VotesPerUserAllVotesUsedHtmlMessage']);// added on 01.02.2020 // string - not reset
+        $_POST['CustomImageNamePath'] = '';// string - not reset
+        $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowNickname'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowNickname']
+        $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowNickname'] = 0; // bool
+        $_POST['multiple-pics']['cg_gallery_winner']['pro']['ShowNickname'] = 0; // bool
 
     }
 
@@ -377,10 +385,17 @@ if (!empty($_POST['changeSize'])) {
     $IsModernFiveStar = $unsavingValues->IsModernFiveStar;
     $FbLikeNoShareBefore = $unsavingValues->FbLikeNoShare;
     $FbLikeOnlyShareBefore = $unsavingValues->FbLikeOnlyShare;
-    $ShowCatsUnchecked = $unsavingValues->ShowCatsUnchecked;
     $CatWidget = $unsavingValues->CatWidget;
     $ShowOther = $unsavingValues->ShowOther;
     $ShowCatsUnchecked = $unsavingValues->ShowCatsUnchecked;
+    $VoteMessageSuccessText = $unsavingValues->VoteMessageSuccessText;
+    $VoteMessageWarningText = $unsavingValues->VoteMessageWarningText;
+
+    $VoteMessageSuccessText = (isset($_POST['VoteMessageSuccessText'])) ? contest_gal1ery_htmlentities_and_preg_replace(trim($_POST['VoteMessageSuccessText'])) : $VoteMessageSuccessText;
+    $VoteMessageWarningText = (isset($_POST['VoteMessageWarningText'])) ? contest_gal1ery_htmlentities_and_preg_replace(trim($_POST['VoteMessageWarningText'])) : $VoteMessageWarningText;
+
+    $VoteMessageSuccessActive = (!empty($_POST['VoteMessageSuccessActive'])) ? '1' : '0';
+    $VoteMessageWarningActive = (!empty($_POST['VoteMessageWarningActive'])) ? '1' : '0';
 
     $HideRegFormAfterLogin = (!empty($_POST['HideRegFormAfterLogin'])) ? '1' : '0';
     $HideRegFormAfterLoginShowTextInstead = (!empty($_POST['HideRegFormAfterLoginShowTextInstead'])) ? '1' : '0';
@@ -389,6 +404,8 @@ if (!empty($_POST['changeSize'])) {
     $CustomImageNamePath = $unsavingValues->CustomImageNamePath;
 
     $CustomImageName = (!empty($_POST['CustomImageName'])) ? 1 : 0;
+
+    $CommNoteActive = (!empty($_POST['CommNoteActive'])) ? 1 : 0;
 
     if(!empty($CustomImageName)){
         $CustomImageNamePath = trim(sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace($_POST['CustomImageNamePath'])));
@@ -424,6 +441,7 @@ if (!empty($_POST['changeSize'])) {
     $ImageViewFullWindow = $unsavingValuesVisual->ImageViewFullWindow;
     $ImageViewFullScreen = $unsavingValuesVisual->ImageViewFullScreen;
     $SliderThumbNav = $unsavingValuesVisual->SliderThumbNav;
+
 
     $AllowSortOptionsArray = (!empty($_POST['AllowSortOptionsArray'])) ? $_POST['AllowSortOptionsArray'] : [];
 
@@ -537,7 +555,7 @@ if (!empty($_POST['changeSize'])) {
 
     $VotesInTime = (!empty($_POST['VotesInTime'])) ? '1' : '0';
     $VotesInTimeQuantity = (!empty($_POST['VotesInTimeQuantity'])) ? $_POST['VotesInTimeQuantity'] : $VotesInTimeQuantity;
-    if (!empty($_POST['cg_date_hours_vote_interval']) or $_POST['cg_date_hours_vote_interval'] == '00') {
+    if (!empty($_POST['cg_date_hours_vote_interval'])) {
         $_POST['VotesInTimeIntervalReadable'] = $_POST['cg_date_hours_vote_interval'] . ":" . $_POST['cg_date_mins_vote_interval'];
 
         /*        if(intval($_POST['cg_date_hours_vote_interval'])==0){
@@ -567,7 +585,6 @@ if (!empty($_POST['changeSize'])) {
     $TitlePositionGallery = (isset($_POST['TitlePositionGallery'])) ? $_POST['TitlePositionGallery'] : $TitlePositionGallery;
     $RatingPositionGallery = (isset($_POST['RatingPositionGallery'])) ? $_POST['RatingPositionGallery'] : $RatingPositionGallery;
     $CommentPositionGallery = (isset($_POST['CommentPositionGallery'])) ? $_POST['CommentPositionGallery'] : $CommentPositionGallery;
-
 
     $ThumbViewBorderWidth = (!empty($_POST['ThumbViewBorderWidth'])) ? $_POST['ThumbViewBorderWidth'] : $ThumbViewBorderWidth;
     $ThumbViewBorderRadius = (!empty($_POST['ThumbViewBorderRadius'])) ? $_POST['ThumbViewBorderRadius'] : $ThumbViewBorderRadius;
@@ -653,8 +670,7 @@ if (!empty($_POST['changeSize'])) {
 
     $RowViewBorderOpacity = 1;
 
-    $GalleryName = trim(sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace($_POST['GalleryName'])));
-
+    $GalleryName = (isset($_POST['GalleryName'])) ? trim(sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace($_POST['GalleryName']))) : $GalleryName;
 
     $RowViewBorderWidth = (isset($_POST['RowViewBorderWidth'])) ? $_POST['RowViewBorderWidth'] : $RowViewBorderWidth;
     $RowViewBorderRadius = (isset($_POST['RowViewBorderRadius'])) ? $_POST['RowViewBorderRadius'] : $RowViewBorderRadius;
@@ -731,6 +747,9 @@ if (!empty($_POST['changeSize'])) {
     $ImageViewFullWindow = (!empty($_POST['ImageViewFullWindow'])) ? 1 : 0;
     $ImageViewFullScreen = (!empty($_POST['ImageViewFullScreen'])) ? 1 : 0;
     $SliderThumbNav = (!empty($_POST['SliderThumbNav'])) ? 1 : 0;
+    $BorderRadius = (!empty($_POST['BorderRadius'])) ? 1 : 0;
+    $CopyImageLink = (!empty($_POST['CopyImageLink'])) ? 1 : 0;
+    $CommentsDateFormat = (!empty($_POST['CommentsDateFormat'])) ? $_POST['CommentsDateFormat'] : 'YYYY-MM-DD';
 
     $wpdb->update(
         "$tablename_options_visual",
@@ -746,7 +765,8 @@ if (!empty($_POST['changeSize'])) {
             'FeControlsStyle' => $FeControlsStyle, 'AllowSortOptions' => $AllowSortOptions, 'GalleryStyle' => $GalleryStyle,
             'BlogLook' => $BlogLook, 'BlogLookOrder' => $BlogLookOrder, 'BlogLookFullWindow' => $BlogLookFullWindow,
             'ImageViewFullWindow' => $ImageViewFullWindow, 'ImageViewFullScreen' => $ImageViewFullScreen,
-            'SliderThumbNav' => $SliderThumbNav),
+            'SliderThumbNav' => $SliderThumbNav,'BorderRadius' => $BorderRadius,
+            'CopyImageLink' => $CopyImageLink,'CommentsDateFormat' => $CommentsDateFormat),
         array('GalleryID' => $id),
         array('%d', '%d',
             '%s', '%s',
@@ -759,7 +779,8 @@ if (!empty($_POST['changeSize'])) {
             '%s', '%s', '%s',
             '%d', '%d', '%d',
             '%d', '%d',
-            '%d'),
+            '%d', '%d',
+            '%d', '%s'),
         array('%d')
     );
 
@@ -776,13 +797,16 @@ if (!empty($_POST['changeSize'])) {
 
         $ContestEndTime = (!empty($_POST['ContestEndTime'])) ? strtotime($_POST['ContestEndTime'] . ' ' . $ContestEndTimeHours . ':' . $ContestEndTimeMins) : $ContestEndTime;
 
+    }else{
+        if (!empty($_POST['ContestEndTime']) AND !empty($_POST['ContestEndTimeHours']) AND !empty($_POST['ContestEndTimeMins'])) {
+            $ContestEndTime = strtotime($_POST['ContestEndTime'] . ' ' . $_POST['ContestEndTimeHours'] . ':' . $_POST['ContestEndTimeMins']);
+        }else{
+            $ContestEndTime = $ContestEndTime;
+        }
     }
-
-    $ContestEndTime = strtotime($_POST['ContestEndTime'] . ' ' . $_POST['ContestEndTimeHours'] . ':' . $_POST['ContestEndTimeMins']);
 
     $DistancePics = (!empty($_POST['DistancePics'])) ? $_POST['DistancePics'] : $DistancePics;
     $DistancePicsV = (!empty($_POST['DistancePicsV'])) ? $_POST['DistancePicsV'] : $DistancePicsV;
-
 
     if (!empty($_POST['ContestStartTime'])) {
 
@@ -813,7 +837,6 @@ if (!empty($_POST['changeSize'])) {
     $HeightThumb = (!empty($_POST['HeightThumb'])) ? $_POST['HeightThumb'] : $HeightThumb;
     $WidthGallery = (!empty($_POST['WidthGallery'])) ? $_POST['WidthGallery'] : $WidthGallery;
     $HeightGallery = (!empty($_POST['HeightGallery'])) ? $_POST['HeightGallery'] : $HeightGallery;
-
 
     // echo "<br>WidthGalery: $WidthGalery<br>";
     // echo "<br>HeightGalery: $HeightGalery<br>";
@@ -917,7 +940,7 @@ if (!empty($_POST['changeSize'])) {
     // Zuerst insert
     $backToGalleryFile = $wp_upload_dir["basedir"] . "/contest-gallery/gallery-id-$id/backtogalleryurl.js";
     $backToGalleryFileContent = 'backToGalleryUrl="' . $FbLikeGoToGalleryLink . '";';
-    $FbLikeGoToGalleryLink = contest_gal1ery_htmlentities_and_preg_replace($FbLikeGoToGalleryLink, ENT_QUOTES, 'UTF-8');
+    $FbLikeGoToGalleryLink = contest_gal1ery_htmlentities_and_preg_replace($FbLikeGoToGalleryLink, ENT_QUOTES);
 
     $fp = fopen($backToGalleryFile, 'w');
     fwrite($fp, $backToGalleryFileContent);
@@ -954,7 +977,7 @@ if (!empty($_POST['changeSize'])) {
     $RandomSort = (!empty($_POST['RandomSort'])) ? '1' : '0';
     $RandomSortButton = (!empty($_POST['RandomSortButton'])) ? '1' : '0';
 
-    $AllowComments = (!empty($_POST['AllowComments'])) ? '1' : '0';
+    $AllowComments = $_POST['AllowComments'];
 
     $CommentsOutGallery = (!empty($_POST['CommentsOutGallery'])) ? '1' : '0';
     $ShowAlways = (!empty($_POST['ShowAlways'])) ? '1' : '0';
@@ -989,6 +1012,10 @@ if (!empty($_POST['changeSize'])) {
                 $CheckCookie = 1;
                 break;
             case 'ip':
+                $CheckIp = 1;
+                break;
+            case 'ip-and-cookie':
+                $CheckCookie = 1;
                 $CheckIp = 1;
                 break;
             default:
@@ -1178,7 +1205,7 @@ if (!empty($_POST['changeSize'])) {
 
     //print_r($content);
 
-    //$content = htmlentities($content, ENT_QUOTES, 'UTF-8');
+    //$content = htmlentities($content, ENT_QUOTES);
 
     // Magic Quotes on?
 
@@ -1262,61 +1289,61 @@ if (!empty($_POST['changeSize'])) {
 
     // Save changes in table user mail
 
-    $contentUserMail = contest_gal1ery_htmlentities_and_preg_replace($_POST['cgEmailImageActivating']);
+        $contentUserMail = contest_gal1ery_htmlentities_and_preg_replace($_POST['cgEmailImageActivating']);
 
-    //$content = htmlentities($content, ENT_QUOTES, 'UTF-8');
+        //$content = htmlentities($content, ENT_QUOTES);
 
-    // for old PHP versions less then 5.4.0
-    // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
-    if(function_exists('get_magic_quotes_gpc')){
+        // for old PHP versions less then 5.4.0
+        // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
+        if(function_exists('get_magic_quotes_gpc')){
 
-        // Magic Quotes on?
-        if (get_magic_quotes_gpc()) { // eingeschaltet?
-            $_POST["from_user_mail"] = stripslashes(isset($_POST['from_user_mail']) ? $_POST['from_user_mail'] : '');
-            $_POST["reply_user_mail"] = stripslashes(isset($_POST['reply_user_mail']) ? $_POST['reply_user_mail'] : '');
-            $_POST["cc_user_mail"] = stripslashes(isset($_POST['cc_user_mail']) ? $_POST['cc_user_mail'] : '');
-            $_POST["bcc_user_mail"] = stripslashes(isset($_POST['bcc_user_mail']) ? $_POST['bcc_user_mail'] : '');
-            $_POST["url_user_mail"] = stripslashes(isset($_POST['url_user_mail']) ? $_POST['url_user_mail'] : '');
+            // Magic Quotes on?
+            if (get_magic_quotes_gpc()) { // eingeschaltet?
+                $_POST["from_user_mail"] = stripslashes(isset($_POST['from_user_mail']) ? $_POST['from_user_mail'] : '');
+                $_POST["reply_user_mail"] = stripslashes(isset($_POST['reply_user_mail']) ? $_POST['reply_user_mail'] : '');
+                $_POST["cc_user_mail"] = stripslashes(isset($_POST['cc_user_mail']) ? $_POST['cc_user_mail'] : '');
+                $_POST["bcc_user_mail"] = stripslashes(isset($_POST['bcc_user_mail']) ? $_POST['bcc_user_mail'] : '');
+                $_POST["url_user_mail"] = stripslashes(isset($_POST['url_user_mail']) ? $_POST['url_user_mail'] : '');
+            }
+
         }
 
-    }
+
+        // Escape values wordpress sql
+
+        $from = sanitize_text_field(isset($_POST['from_user_mail']) ? $_POST['from_user_mail'] : '');
+        $reply = sanitize_text_field(isset($_POST['reply_user_mail']) ? $_POST['reply_user_mail'] : '');
+        $cc = sanitize_text_field(isset($_POST['cc_user_mail']) ? $_POST['cc_user_mail'] : '');
+        $bcc = sanitize_text_field(isset($_POST['bcc_user_mail']) ? $_POST['bcc_user_mail'] : '');
+        $header = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['header_user_mail']) ? $_POST['header_user_mail'] : ''));
+        $url = sanitize_text_field(isset($_POST['url_user_mail']) ? $_POST['url_user_mail'] : '');
+        //$content = sanitize_text_field($content); <<< ansonten verschieden html eingaben wie <br> und andere
+
+        // Make htmlspecialchars
+
+        htmlentities($from);
+        htmlentities($reply);
+        htmlentities($cc);
+        htmlentities($bcc);
+        htmlentities($url);
+        //htmlentities($content); <<< ansonten verschieden html eingaben wie <br> und andere
 
 
-    // Escape values wordpress sql
+        //$querySETemail = "UPDATE $tablenameemail SET Admin='$from', Header = '$header', Reply='$reply', BCC='$bcc',
+        //CC='$cc', URL='$url', Content='$content' WHERE GalleryID = '$GalleryID' ";
+        //$updateSQLemail = $wpdb->query($querySETemail);
 
-    $from = sanitize_text_field(isset($_POST['from_user_mail']) ? $_POST['from_user_mail'] : '');
-    $reply = sanitize_text_field(isset($_POST['reply_user_mail']) ? $_POST['reply_user_mail'] : '');
-    $cc = sanitize_text_field(isset($_POST['cc_user_mail']) ? $_POST['cc_user_mail'] : '');
-    $bcc = sanitize_text_field(isset($_POST['bcc_user_mail']) ? $_POST['bcc_user_mail'] : '');
-    $header = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['header_user_mail']) ? $_POST['header_user_mail'] : ''));
-    $url = sanitize_text_field(isset($_POST['url_user_mail']) ? $_POST['url_user_mail'] : '');
-    //$content = sanitize_text_field($content); <<< ansonten verschieden html eingaben wie <br> und andere
-
-    // Make htmlspecialchars
-
-    htmlentities($from);
-    htmlentities($reply);
-    htmlentities($cc);
-    htmlentities($bcc);
-    htmlentities($url);
-    //htmlentities($content); <<< ansonten verschieden html eingaben wie <br> und andere
-
-
-    //$querySETemail = "UPDATE $tablenameemail SET Admin='$from', Header = '$header', Reply='$reply', BCC='$bcc',
-    //CC='$cc', URL='$url', Content='$content' WHERE GalleryID = '$GalleryID' ";
-    //$updateSQLemail = $wpdb->query($querySETemail);
-
-    $wpdb->update(
-        "$tablenameemail",
-        array(
-            'Admin' => "$from", 'Header' => "$header", 'Reply' => "$reply", 'BCC' => "$bcc",
-            'CC' => "$cc", 'URL' => "$url", 'Content' => "$contentUserMail"
-        ),
-        array('GalleryID' => $id),
-        array('%s', '%s', '%s', '%s',
-            '%s', '%s', '%s'),
-        array('%d')
-    );
+        $wpdb->update(
+            "$tablenameemail",
+            array(
+                'Admin' => "$from", 'Header' => "$header", 'Reply' => "$reply", 'BCC' => "$bcc",
+                'CC' => "$cc", 'URL' => "$url", 'Content' => "$contentUserMail"
+            ),
+            array('GalleryID' => $id),
+            array('%s', '%s', '%s', '%s',
+                '%s', '%s', '%s'),
+            array('%d')
+        );
 
 
     // Save Pro options here
@@ -1371,7 +1398,9 @@ if (!empty($_POST['changeSize'])) {
             'VoteNotOwnImage' => $VoteNotOwnImage,'RegMailOptional' => $RegMailOptional,
             'CustomImageName' => $CustomImageName,'RegUserUploadOnly' => $RegUserUploadOnly,
             'FbLikeOnlyShare' => $FbLikeOnlyShare,'DeleteFromStorageIfDeletedInFrontend' => $DeleteFromStorageIfDeletedInFrontend,
-            'VotePerCategory' => $VotePerCategory,'VotesPerCategory' => $VotesPerCategory
+            'VotePerCategory' => $VotePerCategory,'VotesPerCategory' => $VotesPerCategory,
+            'VoteMessageSuccessActive' => $VoteMessageSuccessActive,'VoteMessageWarningActive' => $VoteMessageWarningActive,
+            'CommNoteActive' => $CommNoteActive
         ),
         array('GalleryID' => $id),
         array(
@@ -1387,7 +1416,9 @@ if (!empty($_POST['changeSize'])) {
             '%d','%d',
             '%d','%d',
             '%d','%d',
-            '%d','%d'
+            '%d','%d',
+            '%d','%d',
+            '%d'
         ),
         array('%d')
     );
@@ -1407,7 +1438,8 @@ if (!empty($_POST['changeSize'])) {
             'SlideTransition' => $SlideTransition,'VotesInTimeIntervalReadable' => $VotesInTimeIntervalReadable,
             'VotesInTimeIntervalAlertMessage' => $VotesInTimeIntervalAlertMessage,'HideRegFormAfterLoginTextToShow' => $HideRegFormAfterLoginTextToShow,
             'RegUserGalleryOnlyText' => $RegUserGalleryOnlyText,'PreselectSort' => $PreselectSort,
-            'UploadRequiresCookieMessage' => $UploadRequiresCookieMessage,'CustomImageNamePath' => $CustomImageNamePath
+            'UploadRequiresCookieMessage' => $UploadRequiresCookieMessage,'CustomImageNamePath' => $CustomImageNamePath,
+            'VoteMessageSuccessText' => $VoteMessageSuccessText,'VoteMessageWarningText' => $VoteMessageWarningText
         ),
         array('GalleryID' => $id),
         array(
@@ -1422,6 +1454,7 @@ if (!empty($_POST['changeSize'])) {
             '%s','%s',
             '%s','%s',
             '%s','%s',
+            '%s','%s'
         ),
         array('%d')
     );
@@ -1433,71 +1466,97 @@ if (!empty($_POST['changeSize'])) {
 
     // Save changes in table user confirmation mail
 
-    $mConfirmContent = contest_gal1ery_htmlentities_and_preg_replace($_POST['mConfirmContent']);
+        $mConfirmContent = contest_gal1ery_htmlentities_and_preg_replace($_POST['mConfirmContent']);
 
-    $mConfirmConfirmationText = contest_gal1ery_htmlentities_and_preg_replace($_POST['mConfirmConfirmationText']);
+        $mConfirmConfirmationText = contest_gal1ery_htmlentities_and_preg_replace($_POST['mConfirmConfirmationText']);
 
-    //$content = htmlentities($content, ENT_QUOTES, 'UTF-8');
+        //$content = htmlentities($content, ENT_QUOTES);
 
-    // for old PHP versions less then 5.4.0
-    // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
-    if(function_exists('get_magic_quotes_gpc')){
+        // for old PHP versions less then 5.4.0
+        // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
+        if(function_exists('get_magic_quotes_gpc')){
 
-        // Magic Quotes on?
-        if (get_magic_quotes_gpc()) { // eingeschaltet?
-            $_POST["mConfirmAdmin"] = stripslashes(isset($_POST['mConfirmAdmin']) ? $_POST['mConfirmAdmin'] : '');
-            $_POST["mConfirmReply"] = stripslashes(isset($_POST['mConfirmReply']) ? $_POST['mConfirmReply'] : '');
-            $_POST["mConfirmCC"] = stripslashes(isset($_POST['mConfirmCC']) ? $_POST['mConfirmCC'] : '');
-            $_POST["mConfirmBCC"] = stripslashes(isset($_POST['mConfirmBCC']) ? $_POST['mConfirmBCC'] : '');
-            $_POST["mConfirmURL"] = stripslashes(isset($_POST['mConfirmURL']) ? $_POST['mConfirmURL'] : '');
-            //	echo "<br>ja<br>";
+            // Magic Quotes on?
+            if (get_magic_quotes_gpc()) { // eingeschaltet?
+                $_POST["mConfirmAdmin"] = stripslashes(isset($_POST['mConfirmAdmin']) ? $_POST['mConfirmAdmin'] : '');
+                $_POST["mConfirmReply"] = stripslashes(isset($_POST['mConfirmReply']) ? $_POST['mConfirmReply'] : '');
+                $_POST["mConfirmCC"] = stripslashes(isset($_POST['mConfirmCC']) ? $_POST['mConfirmCC'] : '');
+                $_POST["mConfirmBCC"] = stripslashes(isset($_POST['mConfirmBCC']) ? $_POST['mConfirmBCC'] : '');
+                $_POST["mConfirmURL"] = stripslashes(isset($_POST['mConfirmURL']) ? $_POST['mConfirmURL'] : '');
+                //	echo "<br>ja<br>";
+            }
+            //	stripslashes($content);
+            //	echo "<br>content2: $content<br>";
         }
-        //	stripslashes($content);
-        //	echo "<br>content2: $content<br>";
-    }
 
 
 
-    $mConfirmSendConfirm = (isset($_POST['mConfirmSendConfirm'])) ? '1' : '0';
+        $mConfirmSendConfirm = (isset($_POST['mConfirmSendConfirm'])) ? '1' : '0';
 
-    // Escape values wordpress sql
+        // Escape values wordpress sql
 
-    $mConfirmAdmin = sanitize_text_field(isset($_POST['mConfirmAdmin']) ? $_POST['mConfirmAdmin'] : '');
-    $mConfirmReply = sanitize_text_field(isset($_POST['mConfirmReply']) ? $_POST['mConfirmReply'] : '');
-    $mConfirmCC = sanitize_text_field(isset($_POST['mConfirmCC']) ? $_POST['mConfirmCC'] : '');
-    $mConfirmBCC = sanitize_text_field(isset($_POST['mConfirmBCC']) ? $_POST['mConfirmBCC'] : '');
-    $mConfirmHeader = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['mConfirmHeader']) ? $_POST['mConfirmHeader'] : ''));
-    $mConfirmURL = sanitize_text_field(isset($_POST['mConfirmURL']) ? $_POST['mConfirmURL'] : '');
-    //$content = sanitize_text_field($content); <<< ansonten verschieden html eingaben wie <br> und andere
+        $mConfirmAdmin = sanitize_text_field(isset($_POST['mConfirmAdmin']) ? $_POST['mConfirmAdmin'] : '');
+        $mConfirmReply = sanitize_text_field(isset($_POST['mConfirmReply']) ? $_POST['mConfirmReply'] : '');
+        $mConfirmCC = sanitize_text_field(isset($_POST['mConfirmCC']) ? $_POST['mConfirmCC'] : '');
+        $mConfirmBCC = sanitize_text_field(isset($_POST['mConfirmBCC']) ? $_POST['mConfirmBCC'] : '');
+        $mConfirmHeader = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['mConfirmHeader']) ? $_POST['mConfirmHeader'] : ''));
+        $mConfirmURL = sanitize_text_field(isset($_POST['mConfirmURL']) ? $_POST['mConfirmURL'] : '');
+        //$content = sanitize_text_field($content); <<< ansonten verschieden html eingaben wie <br> und andere
 
-    // Make htmlspecialchars
+        // Make htmlspecialchars
 
-    htmlentities($mConfirmAdmin);
-    htmlentities($mConfirmReply);
-    htmlentities($mConfirmCC);
-    htmlentities($mConfirmBCC);
-    htmlentities($mConfirmURL);
-    //htmlentities($content); <<< ansonten verschieden html eingaben wie <br> und andere
+        htmlentities($mConfirmAdmin);
+        htmlentities($mConfirmReply);
+        htmlentities($mConfirmCC);
+        htmlentities($mConfirmBCC);
+        htmlentities($mConfirmURL);
+        //htmlentities($content); <<< ansonten verschieden html eingaben wie <br> und andere
 
 
-    //$querySETemail = "UPDATE $tablenameemail SET Admin='$from', Header = '$header', Reply='$reply', BCC='$bcc',
-    //CC='$cc', URL='$url', Content='$content' WHERE GalleryID = '$GalleryID' ";
-    //$updateSQLemail = $wpdb->query($querySETemail);
+        //$querySETemail = "UPDATE $tablenameemail SET Admin='$from', Header = '$header', Reply='$reply', BCC='$bcc',
+        //CC='$cc', URL='$url', Content='$content' WHERE GalleryID = '$GalleryID' ";
+        //$updateSQLemail = $wpdb->query($querySETemail);
 
-    $wpdb->update(
-        "$tablename_mail_confirmation",
-        array(
-            'Admin' => "$mConfirmAdmin", 'Header' => "$mConfirmHeader", 'Reply' => "$mConfirmReply", 'BCC' => "$mConfirmBCC",
-            'CC' => "$mConfirmCC", 'URL' => "$mConfirmURL", 'Content' => "$mConfirmContent", 'ConfirmationText' => "$mConfirmConfirmationText",
-            'SendConfirm' => "$mConfirmSendConfirm"
-        ),
-        array('GalleryID' => $id),
-        array('%s', '%s', '%s', '%s',
-            '%s', '%s', '%s', '%s', '%d'),
-        array('%d')
-    );
+        $wpdb->update(
+            "$tablename_mail_confirmation",
+            array(
+                'Admin' => "$mConfirmAdmin", 'Header' => "$mConfirmHeader", 'Reply' => "$mConfirmReply", 'BCC' => "$mConfirmBCC",
+                'CC' => "$mConfirmCC", 'URL' => "$mConfirmURL", 'Content' => "$mConfirmContent", 'ConfirmationText' => "$mConfirmConfirmationText",
+                'SendConfirm' => "$mConfirmSendConfirm"
+            ),
+            array('GalleryID' => $id),
+            array('%s', '%s', '%s', '%s',
+                '%s', '%s', '%s', '%s', '%d'),
+            array('%d')
+        );
 
-    // Save changes in table user confirmation mail --- ENDE
+    // Save changes in table user comments mail --- ENDE
+
+        $CommNoteAddressor = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteAddressor']) ? $_POST['CommNoteAddressor'] : '');
+        $CommNoteAdminMail = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteAdminMail']) ? $_POST['CommNoteAdminMail'] : '');
+        $CommNoteCC = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteCC']) ? $_POST['CommNoteCC'] : '');
+        $CommNoteBCC = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteBCC']) ? $_POST['CommNoteBCC'] : '');
+        $CommNoteReply = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteReply']) ? $_POST['CommNoteReply'] : '');
+        $CommNoteSubject = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteSubject']) ? $_POST['CommNoteSubject'] : '');
+        $CommNoteContent = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteContent']) ? $_POST['CommNoteContent'] : ''));
+
+        $wpdb->update(
+            "$tablename_comments_notification_options",
+            array(
+                'CommNoteAddressor' => $CommNoteAddressor,'CommNoteAdminMail' => $CommNoteAdminMail,
+                'CommNoteCC' => $CommNoteCC,'CommNoteBCC' => $CommNoteBCC,'CommNoteReply' => $CommNoteReply,
+                'CommNoteSubject' => $CommNoteSubject,'CommNoteContent' => $CommNoteContent
+            ),
+            array('GalleryID' => $id),
+            array(
+                    '%s', '%s',
+                '%s', '%s','%s',
+                '%s', '%s'
+            ),
+            array('%d')
+        );
+
+    // Save changes in table user comments mail --- ENDE
 
     // Save translations
 
@@ -1527,6 +1586,37 @@ if (!empty($_POST['changeSize'])) {
     fclose($fp);
 
     // Save translations --- ENDE
+
+    $_POST['multiple-pics']['cg_gallery']['general']['ShowTextUntilAnImageAdded'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery']['general']['ShowTextUntilAnImageAdded']);
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowTextUntilAnImageAdded'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_user']['general']['ShowTextUntilAnImageAdded']);
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowTextUntilAnImageAdded'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowTextUntilAnImageAdded']);
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowTextUntilAnImageAdded'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowTextUntilAnImageAdded']);
+    $ShowTextUntilAnImageAdded = $_POST['multiple-pics']['cg_gallery']['general']['ShowTextUntilAnImageAdded'];
+
+    $_POST['multiple-pics']['cg_gallery']['general']['RatingVisibleForGalleryNoVoting'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['RatingVisibleForGalleryNoVoting'])) ? 1 : 0;// have to be added to cg_gallery, cg_gallery_user and cg_gallery_winner so it will be automatically saved
+    $_POST['multiple-pics']['cg_gallery_user']['general']['RatingVisibleForGalleryNoVoting'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['RatingVisibleForGalleryNoVoting'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['RatingVisibleForGalleryNoVoting'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['RatingVisibleForGalleryNoVoting'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['RatingVisibleForGalleryNoVoting'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['RatingVisibleForGalleryNoVoting'])) ? 1 : 0;
+    $RatingVisibleForGalleryNoVoting = $_POST['multiple-pics']['cg_gallery']['general']['RatingVisibleForGalleryNoVoting'];
+
+    $_POST['multiple-pics']['cg_gallery']['general']['HideCommentNameField'] = (!empty($_POST['multiple-pics']['cg_gallery']['general']['HideCommentNameField'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['general']['HideCommentNameField'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['HideCommentNameField'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['HideCommentNameField'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['HideCommentNameField'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['HideCommentNameField'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['HideCommentNameField'])) ? 1 : 0;
+    $HideCommentNameField = $_POST['multiple-pics']['cg_gallery']['general']['HideCommentNameField'];
+
+    $ShowExifModel = (!empty($_POST['ShowExifModel'])) ? 1 : 0;
+    $ShowExifApertureFNumber = (!empty($_POST['ShowExifApertureFNumber'])) ? 1 : 0;
+    $ShowExifExposureTime = (!empty($_POST['ShowExifExposureTime'])) ? 1 : 0;
+    $ShowExifISOSpeedRatings = (!empty($_POST['ShowExifISOSpeedRatings'])) ? 1 : 0;
+    $ShowExifFocalLength = (!empty($_POST['ShowExifFocalLength'])) ? 1 : 0;
+    $ShowExifDateTimeOriginal = (!empty($_POST['ShowExifDateTimeOriginal'])) ? 1 : 0;
+    $ShowExifDateTimeOriginalFormat = (!empty($_POST['ShowExifDateTimeOriginalFormat'])) ? $_POST['ShowExifDateTimeOriginalFormat'] : 'YYYY-MM-DD';
+
+    $_POST['multiple-pics']['cg_gallery']['pro']['CommNoteActive'] = $CommNoteActive;
+    $_POST['multiple-pics']['cg_gallery_user']['pro']['CommNoteActive'] = $CommNoteActive;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['CommNoteActive'] = $CommNoteActive;
+    $_POST['multiple-pics']['cg_gallery_winner']['pro']['CommNoteActive'] = $CommNoteActive;
 
     $GalleryID = $id;
 
@@ -1602,23 +1692,49 @@ if (!empty($_POST['changeSize'])) {
         }
     }
 
-    // ADJUSTMENTS AllowGalleryScript and SliderFullWindow and BloogLookFullWindow
+    // ADJUSTMENTS EXIF DATA
+
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifModel'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifModel'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifApertureFNumber'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifApertureFNumber'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifExposureTime'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifExposureTime'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifISOSpeedRatings'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifISOSpeedRatings'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifFocalLength'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifFocalLength'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifDateTimeOriginal'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifDateTimeOriginal'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifDateTimeOriginalFormat'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifDateTimeOriginalFormat'])) ? $_POST['multiple-pics']['cg_gallery_user']['general']['ShowExifDateTimeOriginalFormat'] : '';
+
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifModel'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifModel'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifApertureFNumber'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifApertureFNumber'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifExposureTime'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifExposureTime'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifISOSpeedRatings'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifISOSpeedRatings'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifFocalLength'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifFocalLength'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifDateTimeOriginal'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifDateTimeOriginal'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifDateTimeOriginalFormat'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifDateTimeOriginalFormat'])) ? $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowExifDateTimeOriginalFormat'] : '';
+
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifModel'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifModel'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifApertureFNumber'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifApertureFNumber'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifExposureTime'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifExposureTime'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifISOSpeedRatings'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifISOSpeedRatings'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifFocalLength'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifFocalLength'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifDateTimeOriginal'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifDateTimeOriginal'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifDateTimeOriginalFormat'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifDateTimeOriginalFormat'])) ? $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowExifDateTimeOriginalFormat'] : '';
+
+    // ADJUSTMENTS AllowGalleryScript and SliderFullWindow and BlogLookFullWindow
 
     $_POST['multiple-pics']['cg_gallery_user']['general']['AllowGalleryScript'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['AllowGalleryScript'])) ? 1 : 0;
     $_POST['multiple-pics']['cg_gallery_user']['pro']['SliderFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['pro']['SliderFullWindow'])) ? 1: 0;
-    $_POST['multiple-pics']['cg_gallery_user']['visual']['BloogLookFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['visual']['BloogLookFullWindow'])) ? 1: 0;
+    $_POST['multiple-pics']['cg_gallery_user']['visual']['BlogLookFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['visual']['BlogLookFullWindow'])) ? 1: 0;
     $_POST['multiple-pics']['cg_gallery_user']['general']['FullSizeImageOutGallery'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['FullSizeImageOutGallery'])) ? 1: 0;
     $_POST['multiple-pics']['cg_gallery_user']['general']['OnlyGalleryView'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['OnlyGalleryView'])) ? 1: 0;
 
     $_POST['multiple-pics']['cg_gallery_no_voting']['general']['AllowGalleryScript'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['AllowGalleryScript'])) ? 1 : 0;
     $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['SliderFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['pro']['SliderFullWindow'])) ? 1: 0;
-    $_POST['multiple-pics']['cg_gallery_no_voting']['visual']['BloogLookFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['BloogLookFullWindow'])) ? 1: 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['visual']['BlogLookFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['BlogLookFullWindow'])) ? 1: 0;
     $_POST['multiple-pics']['cg_gallery_no_voting']['general']['FullSizeImageOutGallery'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['FullSizeImageOutGallery'])) ? 1: 0;
     $_POST['multiple-pics']['cg_gallery_no_voting']['general']['OnlyGalleryView'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['OnlyGalleryView'])) ? 1: 0;
 
     $_POST['multiple-pics']['cg_gallery_winner']['general']['AllowGalleryScript'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['AllowGalleryScript'])) ? 1 : 0;
     $_POST['multiple-pics']['cg_gallery_winner']['pro']['SliderFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['pro']['SliderFullWindow'])) ? 1: 0;
-    $_POST['multiple-pics']['cg_gallery_winner']['visual']['BloogLookFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['visual']['BloogLookFullWindow'])) ? 1: 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['visual']['BlogLookFullWindow'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['visual']['BlogLookFullWindow'])) ? 1: 0;
     $_POST['multiple-pics']['cg_gallery_winner']['general']['FullSizeImageOutGallery'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['FullSizeImageOutGallery'])) ? 1: 0;
     $_POST['multiple-pics']['cg_gallery_winner']['general']['OnlyGalleryView'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['OnlyGalleryView'])) ? 1: 0;
 

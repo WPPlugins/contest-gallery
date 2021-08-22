@@ -51,6 +51,44 @@ cgJsClass.gallery.sorting.countR = function (gid) {
 
     });
 
+    // sort by rating average as secondary sorting additionally
+    if(cgJsData[gid].options.general.AllowRating==1){
+
+        //console.log(newObj);
+
+        var newObjByCountR = {};
+
+        jQuery.each(newObj, function( index,value ) {
+
+            var countRtotal = value.CountRtotal;
+
+            if(!newObjByCountR[countRtotal]){
+                newObjByCountR[countRtotal] = [];
+            }
+
+            newObjByCountR[countRtotal].push(value);
+
+        });
+
+        //console.log('newObjByCountR');
+        //console.log(newObjByCountR);
+
+        // convert to array for proper sorting
+        var newArray = [];
+        jQuery.each(newObjByCountR, function( index,value ) {
+            newObjByCountR[index].sort(function(a, b) {
+                return a.RatingAverageForSecondarySorting - b.RatingAverageForSecondarySorting;
+            });
+            newObjByCountR[index].forEach(function(valueForEach, indexForEach) {
+                newArray.push(valueForEach);
+            });
+        });
+
+        //console.log(newArray);
+
+        newObj = newArray;
+    }
+    // sort by rating average as secondary sorting additionally --- END
 
     return newObj;
 
@@ -110,6 +148,8 @@ cgJsClass.gallery.sorting.countRaverage = function (gid) {
 
     });
 
+    //console.log(newObj);
+
     // convert to array for proper sorting
     var newArray = [];
     jQuery.each(newObj, function( index,value ) {
@@ -117,14 +157,19 @@ cgJsClass.gallery.sorting.countRaverage = function (gid) {
         newArray.push(value);
     });
 
+  //  console.log(newArray);
+
     newArray.sort(function(a, b) {
         return a.RatingAverageForSecondarySorting - b.RatingAverageForSecondarySorting;
     });
+  //  console.log(newArray);
 
     var newObjSortedLikeNewArray = {};
     newArray.forEach(function (value) {
         newObjSortedLikeNewArray[value.sortedKeyBefore] = value;
     });
+
+ //   console.log(newObjSortedLikeNewArray);
 
     return newObjSortedLikeNewArray;
 

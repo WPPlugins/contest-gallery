@@ -204,7 +204,10 @@ echo '<div id="cgRegistrationSearchReset"></div>';
 echo "</div>";
 
 echo "<div id='cgCreateDataCSVdiv' >";
-echo "<input type='button' class='cg_backend_button_gallery_action' id='cg_create_user_data_csv_submit' value='Create data CSV of results' style='text-align:center;width:210px;margin-bottom:10px;' />";
+echo "<input type='button' class='cg_backend_button_gallery_action' id='cg_create_user_data_csv_submit' value='Export users data' style='text-align:center;width:210px;' />";
+echo "<div style='padding-top:2px;position: relative;'><span class=\"cg-info-icon\" style='font-weight:bold;margin-bottom:10px;'>info</span>
+    <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"top: 25px; margin-left: 220px; display: none;\">CSV file will be exported separated by semicolon ( ; )<br></span>
+    </div>";
 echo "</div>";
 
 $nr1 = $start + 1;

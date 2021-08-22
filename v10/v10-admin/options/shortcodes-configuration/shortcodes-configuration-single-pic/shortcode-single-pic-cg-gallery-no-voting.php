@@ -1,51 +1,159 @@
 <?php
 
-echo '<div  class="cg_view cgSinglePicOptions cg_short_code_single_pic_configuration_cg_gallery_no_voting_container cg_short_code_single_pic_configuration_container cg_hide cgViewHelper2">';
+echo <<<HEREDOC
 
+<div  class="cg_view cgSinglePicOptions cg_short_code_single_pic_configuration_cg_gallery_no_voting_container cg_short_code_single_pic_configuration_container cg_hide cgViewHelper2">
+<div class='cg_view_container'>
 
-echo "<table>";
+HEREDOC;
 
-echo "<tr><td colspan='2'>";
-echo '<p><b><u>Gallery slide out or slider view</u></b></p>';
-echo "</td>";
-echo "</tr>";
+$AllowGalleryScript = (!empty($jsonOptions[$GalleryID.'-nv']['general']['AllowGalleryScript'])) ? 'checked' : '';
+$SliderFullWindow = (!empty($jsonOptions[$GalleryID.'-nv']['pro']['SliderFullWindow'])) ? 'checked' : '';
+$BlogLookFullWindow = (!empty($jsonOptions[$GalleryID.'-nv']['visual']['BlogLookFullWindow'])) ? 'checked' : '';
 
-echo "<tr>";
-echo "<td>";
-echo 'View images as gallery slide out:<br>';
-echo 'View images as full window slider:<br>';
-echo 'View images as full window blog view:';
-echo "</td>";
+echo <<<HEREDOC
 
-echo "<td>";
+<div class='cg_view_options_rows_container'>
 
-$AllowGalleryScriptNoVoting = (!empty($jsonOptions[$GalleryID.'-nv']['general']['AllowGalleryScript'])) ? 'checked' : '';
-$SliderFullWindowNoVoting = (!empty($jsonOptions[$GalleryID.'-nv']['pro']['SliderFullWindow'])) ? 'checked' : '';
-$BlogLookFullWindowNoVoting = (!empty($jsonOptions[$GalleryID.'-nv']['visual']['BlogLookFullWindow'])) ? 'checked' : '';
+        <p class='cg_view_options_rows_container_title'>Gallery slide out, slider view or blog view</p>
+        
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width'>
+                    <div class='cg_view_option_title'>
+                        <p>Open image style<br><span class="cg_view_option_title_note">Select how an image should be opened on click in a gallery</span></p>
+                    </div>
+                    <div class='cg_view_option_radio_multiple'>
+                        <div class='cg_view_option_radio_multiple_container AllowGalleryScriptContainer'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Gallery slide out
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_no_voting][general][AllowGalleryScript]" class="AllowGalleryScript cg_view_option_radio_multiple_input_field"  $AllowGalleryScript  />
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Full window slider
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_no_voting][pro][SliderFullWindow]" class="SliderFullWindow cg_view_option_radio_multiple_input_field"  $SliderFullWindow   />
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container BlogLookFullWindowContainer'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Full window blog view
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][BlogLookFullWindow]" class="BlogLookFullWindow cg_view_option_radio_multiple_input_field"  $BlogLookFullWindow  />
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+HEREDOC;
 
-echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][general][AllowGalleryScript]" ' . $AllowGalleryScriptNoVoting . ' class="AllowGalleryScript"> <br/>';
-echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][pro][SliderFullWindow]" ' . $SliderFullWindowNoVoting . ' class="SliderFullWindow"><br/>';
-echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][BlogLookFullWindow]" ' . $BlogLookFullWindowNoVoting . ' class="BlogLookFullWindow"><br/>';
-
-echo "</td>";
-echo "</tr>";
-
-
-echo "<tr class='cg_image_view_background_style'>";
-echo "<td style='padding-top: 10px;'>";
-echo 'Image view background bright style:<br>';
-echo 'Image view background dark style:';
-echo "</td>";
-
-if(empty($jsonOptions[$GalleryID.'-nv'])){
-    $GalleryStyleCenterBlackChecked = 'checked';
+if(!isset($jsonOptions[$GalleryID.'-nv']['general']['AllowComments'])){
+    $AllowComments1 = ($AllowComments==1) ? 'checked' : '';
+    $AllowComments2 = ($AllowComments==2) ? 'checked' : '';
+    $AllowComments0 = ($AllowComments==0) ? 'checked' : '';
 }else{
-    if(empty($jsonOptions[$GalleryID.'-nv']['visual']['GalleryStyle'])){
-        $GalleryStyleCenterBlackChecked = 'checked';
-    }else{
-        $GalleryStyleCenterBlackChecked = ($jsonOptions[$GalleryID.'-nv']['visual']['GalleryStyle']=='center-black') ? 'checked' : '';
-    }
+    $AllowComments1 = ($jsonOptions[$GalleryID.'-nv']['general']['AllowComments']==1) ? 'checked' : '';
+    $AllowComments2 = ($jsonOptions[$GalleryID.'-nv']['general']['AllowComments']==2) ? 'checked' : '';
+    $AllowComments0 = ($jsonOptions[$GalleryID.'-nv']['general']['AllowComments']==0) ? 'checked' : '';
 }
+
+echo <<<HEREDOC
+        <div class='cg_view_options_row_container AllowCommentsParentContainer'>
+        <p class="cg_view_options_row_container_title" >Comment options
+                <br><span style="font-weight: normal;">Comment notification e-mail options can be configured 
+<a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="CommentNotificationArea">here</a></span>
+        </p>
+        <div class='cg_view_options_row cg_go_to_target' data-cg-go-to-target="AllowCommentsArea">
+                <div class='cg_view_option cg_view_option_full_width AllowCommentsContainer'>
+                    <div class='cg_view_option_radio_multiple'>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Show comments<br>and allow to comment
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_no_voting][general][AllowComments]" class="cg_view_option_radio_multiple_input_field "  $AllowComments1 value="1"  />
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Show comments only
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_no_voting][general][AllowComments]" class="cg_view_option_radio_multiple_input_field "  $AllowComments2 value="2"    />
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Disable comments
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_no_voting][general][AllowComments]" class="cg_view_option_radio_multiple_input_field " $AllowComments0   value="0"  />
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+HEREDOC;
+
+
+echo <<<HEREDOC
+<div class='cg_view_options_row AllowCommentsContainer'>
+    <div  class='cg_view_option cg_border_top_none  cg_view_option_full_width  cg_view_option_flex_flow_column AllowCommentsContainer'>
+        <div class='cg_view_option_title cg_view_option_title_full_width'>
+        <p>Comments date format shown in frontend</p>
+        </div>
+        <div class="cg_view_option_select">
+        <select name="multiple-pics[cg_gallery_no_voting][visual][CommentsDateFormat]">
+HEREDOC;
+
+if(empty($jsonOptions[$GalleryID.'-nv']['visual']['CommentsDateFormat'])){
+    $CommentsDateFormat = '';
+}else{
+    $CommentsDateFormat = $jsonOptions[$GalleryID.'-nv']['visual']['CommentsDateFormat'];
+}
+
+foreach($CommentsDateFormatNamePathSelectedValuesArray as $CommentsDateFormatNamePathSelectedValuesArrayValue){
+    $CommentsDateFormatNamePathSelectedValuesArrayValueSelected = '';
+    if($CommentsDateFormatNamePathSelectedValuesArrayValue==$CommentsDateFormat){
+        $CommentsDateFormatNamePathSelectedValuesArrayValueSelected = 'selected';
+    }
+    echo "<option value='$CommentsDateFormatNamePathSelectedValuesArrayValue' $CommentsDateFormatNamePathSelectedValuesArrayValueSelected >$CommentsDateFormatNamePathSelectedValuesArrayValue</option>";
+}
+
+echo <<<HEREDOC
+                        <option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="DD-MM-YYYY">DD-MM-YYYY</option><option value="MM-DD-YYYY">MM-DD-YYYY</option><option value="YYYY/MM/DD">YYYY/MM/DD</option><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="MM/DD/YYYY">MM/DD/YYYY</option><option value="YYYY.MM.DD">YYYY.MM.DD</option><option value="DD.MM.YYYY">DD.MM.YYYY</option><option value="MM.DD.YYYY">MM.DD.YYYY</option>
+                               </select>
+        </div>
+    </div>
+</div>
+HEREDOC;
+
+if(!empty($jsonOptions[$GalleryID.'-nv']['general']['HideCommentNameField'])){
+    $HideCommentNameField = '1';
+}else{
+    $HideCommentNameField = '0';
+}
+
+echo <<<HEREDOC
+        <div class="cg_view_options_row">
+                <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" >
+                    <div class="cg_view_option_title">
+                        <p>Hide enter name comments area<br><span class="cg_view_option_title_note">Only comment textarea will be visible and required to to enter<br>Comment form translations (for name, comment etc.) can be found 
+<a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TranslationsCommentFormArea">here</a></span></p>
+                    </div>
+                    <div class="cg_view_option_checkbox cg_view_option_checked">
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][HideCommentNameField]" class="cg_shortcode_checkbox" checked="$HideCommentNameField">
+                    </div>
+                </div>
+        </div>
+        </div>
+HEREDOC;
+
 
 if(empty($jsonOptions[$GalleryID.'-nv'])){
     $GalleryStyleCenterWhiteChecked = '';
@@ -57,188 +165,346 @@ if(empty($jsonOptions[$GalleryID.'-nv'])){
     }
 }
 
-echo "<td style='padding-top: 10px;'>";
-echo '<input type="radio"  name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]"  ' . $GalleryStyleCenterWhiteChecked . ' class="GalleryStyle" value="center-white" ><br/>';
-echo '<input type="radio"  name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" ' . $GalleryStyleCenterBlackChecked . ' class="GalleryStyle" value="center-black" ><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td>";
-echo 'Slide effect horizontal:<br/>';
-echo 'Slide effect vertical:<br/>';
-
-echo "</td>";
-
-echo "<td>";
-
-$SlideTransitionChecked = ($jsonOptions[$GalleryID.'-nv']['pro']['SlideTransition']=='translateX') ?  'checked' :  '';
-echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][pro][SlideTransition]" '.$SlideTransitionChecked.' class="SlideHorizontal" value="translateX" /><br/>';
-$SlideTransitionChecked = ($jsonOptions[$GalleryID.'-nv']['pro']['SlideTransition']=='slideDown') ?  'checked' :  '';
-echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][pro][SlideTransition]" '.$SlideTransitionChecked.' class="SlideVertical" value="slideDown" /><br/>';
-
-echo "</td>";
-echo "</tr>";
-
-
-echo "<tr>";
-echo "<td>";
-echo '<p>Start gallery full window view<br> as slide out by clicking an image:<br><strong>(Will not start automatically full window<br>
-when clicking image in slider view.)</strong></p>';
-echo "</td>";
-
-echo "<td>";
-//echo "source:".$OriginalSourceLinkInSlider;
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][FullSizeSlideOutStart]" checked="' . $jsonOptions[$GalleryID.'-nv']['general']['FullSizeSlideOutStart'] . '" class="cg_shortcode_checkbox FullSizeSlideOutStart"><br/>';
-echo "</td>";
-echo "</tr>";
-
-
-echo "<tr>";
-
-if(function_exists('exif_read_data')){
-
-
-    echo "<td>";
-    echo '<p>Show EXIF data:</p>';
-    echo "</td>";
-
-    echo "<td>";
-    echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowExif]" checked="' . $jsonOptions[$GalleryID.'-nv']['pro']['ShowExif'] . '" class="cg_shortcode_checkbox ShowExif"><br/>';
-    echo "</td>";
-
+if(empty($jsonOptions[$GalleryID.'-nv'])){
+    $GalleryStyleCenterBlackChecked = 'checked';
 }else{
-
-    echo "<td colspan='2'>";
-    echo "<p><b>Show EXIF data can not be activated. <br>Please contact your provider<br>to enable exif_read_data function.</b></p>";
-    echo "</td>";
-
+    if(empty($jsonOptions[$GalleryID.'-nv']['visual']['GalleryStyle'])){
+        $GalleryStyleCenterBlackChecked = 'checked';
+    }else{
+        $GalleryStyleCenterBlackChecked = ($jsonOptions[$GalleryID.'-nv']['visual']['GalleryStyle']=='center-black') ? 'checked' : '';
+    }
 }
-echo "</tr>";
 
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Enable full window button:</p>';
-echo "</td>";
+$SlideTransitionSlideHorizontalChecked = ($jsonOptions[$GalleryID.'-nv']['pro']['SlideTransition']=='translateX') ?  'checked' :  '';
+
+$SlideTransitionSlideDownChecked = ($jsonOptions[$GalleryID.'-nv']['pro']['SlideTransition']=='slideDown') ?  'checked' :  '';
+
+
+echo <<<HEREDOC
+
+        <div class='GallerySlideOutSliderViewBlogViewContainer' style='padding:0;margin:0;'>
+
+            <div class='cg_view_options_row GalleryStyleContainer'>
+                    <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+                        <div class='cg_view_option_title'>
+                            <p>Opened image background color</p>
+                        </div>
+                        <div class='cg_view_option_radio_multiple'>
+                            <div class='cg_view_option_radio_multiple_container GalleryStyleCenterWhiteContainer'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    bright style
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                     <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterWhiteChecked  value="center-white" />
+                                </div>
+                            </div>
+                            <div class='cg_view_option_radio_multiple_container GalleryStyleCenterBlackContainer'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    dark style
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                    <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterBlackChecked  value="center-black" >
+                                </div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+                        <div class='cg_view_option_title'>
+                            <p>Slide effect</p>
+                        </div>
+                        <div class='cg_view_option_radio_multiple'>
+                            <div class='cg_view_option_radio_multiple_container SlideTransitionTranslateXContainer'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    horizontal
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                         <input type="radio" name="multiple-pics[cg_gallery_no_voting][pro][SlideTransition]" class="SlideTransition cg_view_option_radio_multiple_input_field"  $SlideTransitionSlideHorizontalChecked  value="translateX" />
+                                </div>
+                            </div>
+                            <div class='cg_view_option_radio_multiple_container SlideTransitionSlideVerticalContainer'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    vertical
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                    <input type="radio" name="multiple-pics[cg_gallery_no_voting][pro][SlideTransition]" class="SlideVertical cg_view_option_radio_multiple_input_field"  $SlideTransitionSlideDownChecked  value="slideDown" >
+                                </div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_100_percent cg_border_right_none cg_border_top_none FullSizeSlideOutStartContainer'>
+                    <div class='cg_view_option_title'>
+                        <p>Start gallery full window view<br>
+        as slide out by clicking an image<br><span class="cg_view_option_title_note">Will not start automatically full window when clicking image in slider view</span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][FullSizeSlideOutStart]" checked="{$jsonOptions[$GalleryID.'-nv']['general']['FullSizeSlideOutStart']}" class="cg_shortcode_checkbox FullSizeSlideOutStart">
+                    </div>
+                </div>
+            </div>
+HEREDOC;
 
 $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'])) ? 1 : $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'];
 
-echo "<td>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ImageViewFullWindow]" checked="' . $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'] . '" class="cg_shortcode_checkbox ImageViewFullWindow"><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-echo "<td>";
-echo '<p>Enable full screen button:<br>
-<strong>(Will appear when joining full window)</strong></p>';
-echo "</td>";
-
 $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'])) ? 1 : $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'];
 
-echo "<td>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ImageViewFullScreen]" checked="' . $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'] . '" class="cg_shortcode_checkbox ImageViewFullScreen"><br/>';
-echo "</td>";
-echo "</tr>";
+$jsonOptions[$GalleryID.'-nv']['visual']['CopyImageLink'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['CopyImageLink'])) ? $CopyImageLink : $jsonOptions[$GalleryID.'-nv']['visual']['CopyImageLink'];
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Download button original image source:</p>';
-echo "</td>";
+echo <<<HEREDOC
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option  cg_view_option_50_percent cg_border_right_none  cg_border_top_none ImageViewFullWindowContainer'>
+                    <div class='cg_view_option_title'>
+                        <p>Enable full window button</p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ImageViewFullWindow]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow']}" class="cg_shortcode_checkbox ImageViewFullWindow">
+                    </div>
+                </div>
+                <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none ImageViewFullScreenContainer'>
+                    <div class='cg_view_option_title cg_view_option_title_quarter'>
+                        <p>Enable full screen button<br><span class="cg_view_option_title_note">Will appear when joining full window</span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ImageViewFullScreen]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen']}" class="cg_shortcode_checkbox ImageViewFullScreen">
+                    </div>
+                </div>
+            </div>
 
-echo "<td>";
-//echo "source:".$OriginalSourceLinkInSlider;
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][OriginalSourceLinkInSlider]" checked="' . $jsonOptions[$GalleryID.'-nv']['visual']['OriginalSourceLinkInSlider'] . '" class="cg_shortcode_checkbox OriginalSourceLinkInSlider"><br/>';
-echo "</td>";
-echo "</tr>";
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option  cg_view_option_50_percent cg_border_right_none  cg_border_top_none OriginalSourceLinkInSliderContainer'>
+                    <div class='cg_view_option_title cg_view_option_title_quarter'>
+                        <p>Download button original image source</p>
+                    </div>
+                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][OriginalSourceLinkInSlider]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['OriginalSourceLinkInSlider']}" class="cg_shortcode_checkbox OriginalSourceLinkInSlider">
+                    </div>
+                </div>
+                <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none CopyImageLinkContainer '>
+                    <div class='cg_view_option_title cg_view_option_title_quarter'>
+                        <p>Copy image link button<br>
+                        <span class="cg_view_option_title_note">
+                        Will not appear if blog view<br>is first view in order.<br>
+                        Image link copied translation<br>can be found 
+                        <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="l_ImageLinkCopied">here</a>
+                        </span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][CopyImageLink]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['CopyImageLink']}" class="cg_shortcode_checkbox CopyImageLink">
+                    </div>
+                </div>
+           </div>
+HEREDOC;
 
-echo "<tr>";
-echo "<td>";
-echo '<p>Show Nickname who uploaded image:<br>(If a registered user uploaded an image)</p>';
-echo "</td>";
+$ShowExifModel = (!empty($jsonOptions[$GalleryID.'-nv']['general']['ShowExifModel']) OR !isset($jsonOptions[$GalleryID.'-nv']['general']['ShowExifModel'])) ? '1' : '0';
+$ShowExifApertureFNumber = (!empty($jsonOptions[$GalleryID.'-nv']['general']['ShowExifApertureFNumber']) OR !isset($jsonOptions[$GalleryID.'-nv']['general']['ShowExifApertureFNumber'])) ? '1' : '0';
+$ShowExifExposureTime = (!empty($jsonOptions[$GalleryID.'-nv']['general']['ShowExifExposureTime']) OR !isset($jsonOptions[$GalleryID.'-nv']['general']['ShowExifExposureTime'])) ? '1' : '0';
+$ShowExifISOSpeedRatings = (!empty($jsonOptions[$GalleryID.'-nv']['general']['ShowExifISOSpeedRatings']) OR !isset($jsonOptions[$GalleryID.'-nv']['general']['ShowExifISOSpeedRatings'])) ? '1' : '0';
+$ShowExifFocalLength = (!empty($jsonOptions[$GalleryID.'-nv']['general']['ShowExifFocalLength']) OR !isset($jsonOptions[$GalleryID.'-nv']['general']['ShowExifFocalLength'])) ? '1' : '0';
+$ShowExifDateTimeOriginal = (!empty($jsonOptions[$GalleryID.'-nv']['general']['ShowExifDateTimeOriginal'])) ? '1' : '0';// another condition because of possible pro feature
+$ShowExifDateTimeOriginalFormat = (!empty($jsonOptions[$GalleryID.'-nv']['general']['ShowExifDateTimeOriginalFormat'])) ? $jsonOptions[$GalleryID.'-nv']['general']['ShowExifDateTimeOriginalFormat'] : 'YYYY-MM-DD';
 
-echo "<td>";
-//echo "source:".$OriginalSourceLinkInSlider;
-echo '<input type="checkbox" class="'.$cgProFalse.' cg_shortcode_checkbox ShowNickname" name="multiple-pics[cg_gallery_no_voting][pro][ShowNickname]" checked="' . $jsonOptions[$GalleryID.'-nv']['pro']['ShowNickname'] . '" > '.$cgProFalseText.'<br/>';
-echo "</td>";
-echo "</tr>";
-
-
-echo "<tr><td colspan='2'>";
-echo '<p><b><u>Original source link only</u></b></p>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-
-echo "<td>";
-echo '<p>Forward directly to original source<br> after clicking an image:<br><b>(Only for gallery views.<br>Slider and blog view will work as usual.)</b></p>';
-echo "</td>";
-
-echo "<td>";
-echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][general][FullSizeImageOutGallery]" checked="' . $jsonOptions[$GalleryID.'-nv']['general']['FullSizeImageOutGallery'] . '" class="FullSizeImageOutGallery"><br/>';
-echo "</td>";
-echo "</tr>";
-
-
-if($ScaleOnly=='checked'){
-    $displayNone = 'display:none;';
+if(function_exists('exif_read_data')){
+    echo <<<HEREDOC
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none ShowExifContainer'>
+                    <div class='cg_view_option_title'>
+                        <p>Show EXIF data</p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                       <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowExif]" checked="{$jsonOptions[$GalleryID.'-nv']['pro']['ShowExif']}" class="cg_shortcode_checkbox ShowExif">
+                    </div>
+                </div>
+           </div>
+HEREDOC;
+} else{
+    echo <<<HEREDOC
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option cg_border_top_none  cg_view_option_100_percent'>
+                    <div class='cg_view_option_title'>
+                        <p>Show EXIF data can not be activated.<br>Please contact your provider<br>to enable exif_read_data function.</p>
+                    </div>
+                </div>
+           </div>
+HEREDOC;
 }
-else{
-    $displayNone = '';
+
+$showExifDateTimeRepairFrontendNote = '';
+
+if(floatval($galleryDbVersion)<floatval(cg_get_db_version())){
+    $showExifDateTimeRepairFrontendNote = '<br><strong>NOTE:</strong> to display original date of images added before 12.2.3 version<br>please use "Status, repair ...." button at the top and click "Repair frontend".<br>Original image date will be added to activated images if EXIF data contains some.';
 }
 
-if($ScaleAndCut=='checked'){
-    $ScaleOnly = 'checked';
+
+echo <<<HEREDOC
+
+<div class="cg_view_options_row">
+                <div class="cg_view_option cg_view_option_full_width cg_border_top_bottom_none ShowExifOption">
+                    <div class="cg_view_option_title ">
+                        <p>EXIF data to show in frontend<br><span class="cg_view_option_title_note">Select which EXIF data should be shown.<br>Images might not have EXIF data which can be shown.$showExifDateTimeRepairFrontendNote</span></p>
+                    </div>                    
+            </div>
+        </div>
+
+<div class='cg_view_options_row'>
+
+    <div  class='cg_view_option cg_border_top_bottom_none  cg_border_right_none $cgProFalse ShowExifOption'>
+        <div  class='cg_view_option_title'>
+            <p>Original image date</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+            <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ShowExifDateTimeOriginal]" class="ShowExifDateTimeOriginal cg_shortcode_checkbox" checked="$ShowExifDateTimeOriginal"><br/>
+        </div>
+
+    </div>
+
+    <div  class='cg_view_option cg_border_top_none  cg_border_top_bottom_none  cg_border_left_right_none cg_view_option_flex_flow_column $cgProFalse  ShowExifOption'>
+        <div class='cg_view_option_title cg_view_option_title_full_width'>
+        <p>Original image date format<br>to show in frontend</p>
+        </div>
+        <div class="cg_view_option_select">
+        <select name="multiple-pics[cg_gallery_no_voting][general][ShowExifDateTimeOriginalFormat]" class="$cgProFalse" >
+HEREDOC;
+
+
+foreach($ShowExifDateTimeOriginalFormatNamePathSelectedValuesArray as $ShowExifDateTimeOriginalFormatNamePathArrayValue){
+    $ShowExifDateTimeOriginalFormatNamePathArrayValueSelected = '';
+    if($ShowExifDateTimeOriginalFormatNamePathArrayValue==$ShowExifDateTimeOriginalFormat){
+        $ShowExifDateTimeOriginalFormatNamePathArrayValueSelected = 'selected';
+    }
+    echo "<option value='$ShowExifDateTimeOriginalFormatNamePathArrayValue' $ShowExifDateTimeOriginalFormatNamePathArrayValueSelected >$ShowExifDateTimeOriginalFormatNamePathArrayValue</option>";
 }
 
+echo <<<HEREDOC
+                        <option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="DD-MM-YYYY">DD-MM-YYYY</option><option value="MM-DD-YYYY">MM-DD-YYYY</option><option value="YYYY/MM/DD">YYYY/MM/DD</option><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="MM/DD/YYYY">MM/DD/YYYY</option><option value="YYYY.MM.DD">YYYY.MM.DD</option><option value="DD.MM.YYYY">DD.MM.YYYY</option><option value="MM.DD.YYYY">MM.DD.YYYY</option>
+                               </select>
+        </div>
+    </div>
 
-echo "<tr style='$displayNone'>";
+    <div  class='cg_view_option cg_border_top_bottom_none cg_border_left_none ShowExifOption'>
+        <div class='cg_view_option_title cg_border_top_bottom_none cg_border_right_none'>
+        <p>Camera model</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ShowExifModel]" class="ShowExifModel cg_shortcode_checkbox" checked="$ShowExifModel"><br/>
+        </div>
+    </div>
+
+    
+</div>
+    
+ <div class='cg_view_options_row'>
+ 
+ 
+    <div  class='cg_view_option cg_view_option_25_percent cg_border_top_bottom_none cg_border_right_none ShowExifOption '>
+        <div class='cg_view_option_title'>
+        <p>Aperture</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ShowExifApertureFNumber]" class="ShowExifApertureFNumber cg_shortcode_checkbox" checked="$ShowExifApertureFNumber"><br/>
+        </div>
+    </div>
+
+    <div  class='cg_view_option cg_view_option_25_percent cg_border_top_bottom_none  cg_border_left_right_none  ShowExifOption'>
+        <div  class='cg_view_option_title'>
+        <p>Exposure time</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ShowExifExposureTime]" class="ShowExifExposureTime cg_shortcode_checkbox" checked="$ShowExifExposureTime"><br/>
+        </div>
+    </div>
+   
+    <div  class='cg_view_option cg_view_option_25_percent cg_border_top_bottom_none  cg_border_left_right_none ShowExifOption'>
+        <div class='cg_view_option_title'>
+        <p>ISO</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ShowExifISOSpeedRatings]" class="ShowExifISOSpeedRatings cg_shortcode_checkbox" checked="$ShowExifISOSpeedRatings"><br/>
+        </div>
+    </div>
+
+    <div  class='cg_view_option cg_view_option_25_percent cg_border_top_bottom_none  cg_border_left_none ShowExifOption'>
+        <div class='cg_view_option_title'>
+        <p>Focal length</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ShowExifFocalLength]" class="ShowExifFocalLength cg_shortcode_checkbox" checked="$ShowExifFocalLength"><br/>
+        </div>
+    </div>
+</div>
+<div class='cg_view_options_row cg_view_options_row_empty_placeholder ShowExifOption' style="padding-bottom: 15px;border-left: thin solid black;border-right: thin solid black;box-sizing: border-box;">
+
+</div>
 
 
+HEREDOC;
 
-echo "<td>";
-echo '<p>Scale only:  </p>';
-echo "</td>";
+echo <<<HEREDOC
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_100_percent  ShowNicknameContainer $cgProFalse'>
+                    <div class='cg_view_option_title cg_view_option_title_quarter'>
+                        <p>Show Nickname who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image</span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowNickname]" checked="{$jsonOptions[$GalleryID.'-nv']['pro']['ShowNickname']}" class="cg_shortcode_checkbox ShowNickname">
+                    </div>
+                </div>
+            </div>
+HEREDOC;
 
-echo "<td>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ScaleOnly]" checked="' . $jsonOptions[$GalleryID.'-nv']['general']['ScaleOnly'] . '" class="cg_shortcode_checkbox ScaleWidthGalery"><br/>';
-echo "</td>";
+// also will be closed here
+echo <<<HEREDOC
+        </div>
+    </div>
+HEREDOC;
+
+echo <<<HEREDOC
+
+   <div class='cg_view_options_rows_container'>
+
+        <p class='cg_view_options_rows_container_title'>Original source link only</p>
+
+        <div class='cg_view_options_row'>
+            <div class='cg_view_option cg_view_option_100_percent FullSizeImageOutGalleryContainer'>
+                <div class='cg_view_option_title'>
+                    <p>Forward directly to original source after clicking an image<br><span class="cg_view_option_title_note">Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>
+                </div>
+                <div class='cg_view_option_radio cg_margin_top_5'>
+                    <input type="radio" name="multiple-pics[cg_gallery_no_voting][general][FullSizeImageOutGallery]" checked="{$jsonOptions[$GalleryID.'-nv']['general']['FullSizeImageOutGallery']}" class="FullSizeImageOutGallery">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class='cg_view_options_rows_container'>
+
+        <p class='cg_view_options_rows_container_title'>Only gallery view</p>
+
+        <div class='cg_view_options_row'>
+            <div class='cg_view_option cg_view_option_100_percent OnlyGalleryViewContainer'>
+                <div class='cg_view_option_title'>
+                    <p>Make images unclickable<br><span class="cg_view_option_title_note">Images can not be clicked. Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>
+                </div>
+                <div class='cg_view_option_radio cg_margin_top_5'>
+                       <input type="radio" name="multiple-pics[cg_gallery_no_voting][general][OnlyGalleryView]" checked="{$jsonOptions[$GalleryID.'-nv']['general']['OnlyGalleryView']}" class="OnlyGalleryView">
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+HEREDOC;
+
+echo <<<HEREDOC
+
+    </div>
+</div>
+HEREDOC;
 
 
-echo "</tr>";
-
-echo "<tr style='display:none;'>";
-
-echo "<td>";
-echo '<p>Scale and cut:</p>';
-echo "</td>";
-echo "<td>";
-echo '<input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ScaleAndCut]" checked="' . $jsonOptions[$GalleryID.'-nv']['general']['ScaleAndCut'] . '" class="cg_shortcode_checkbox ScaleSizesGalery"><br/>';
-echo "</td>";
-
-echo "</tr>";
-
-
-
-echo "<tr><td colspan='2'>";
-echo '<p><br/><b><u>Only gallery view</u></b><br/>';
-echo '</p>';
-echo "</td>";
-echo "</tr>";
-
-echo "<tr>";
-
-echo "<td>";
-echo '<p>Make images unclickable: <br><strong>(Images can not be clicked.<br>Configuration of rating out of gallery is possible.<br>Only for gallery views.<br>Slider and blog view will work as usual.)</strong></p>';
-echo "</td>";
-
-echo "<td>";
-echo '<input type="radio" name="multiple-pics[cg_gallery_no_voting][general][OnlyGalleryView]" checked="' . $jsonOptions[$GalleryID.'-nv']['general']['OnlyGalleryView'] . '" class="OnlyGalleryView"><br/>';
-echo "</td>";
-echo "</tr>";
-
-echo "</table>";
-
-echo "</div>";

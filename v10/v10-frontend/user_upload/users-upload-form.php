@@ -3,6 +3,10 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
     echo "<div class='cg_photo_contest_is_over'>";
     echo "<p>$language_ThePhotoContestIsOver</p>";
     echo "</div>";
+} else if(time() < $ContestStartTime && $ContestStart==1){
+    echo "<div class='cg_photo_contest_has_not_started_yet'>";
+    echo "<p>$language_ThePhotoContestHasNotStartedYet</p>";
+    echo "</div>";
 }else{
 
     ###NORMAL###
@@ -63,10 +67,10 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 
 <div id="cgMessagesContainer" class="cg_hide $cgFeControlsStyle cg_messages_container">
    <div id="cgMessagesDiv">
-       <span id="cgMessagesClose">
-        </span>
-       <span id="cgMessagesContent">
-        </span>
+       <div id="cgMessagesClose">
+        </div>
+       <div id="cgMessagesContent">
+        </div>
     </div>
 </div>
 
@@ -83,9 +87,8 @@ HEREDOC;
     echo "<input type='hidden' id='cg_upload_form_e_prevent_default_file_resolution' value='0'>";
     echo "<input type='hidden' id='cg_upload_form_e_prevent_default_file_not_loaded' value='0'>";
 
-    $upload_max_filesize = (int)(ini_get('upload_max_filesize'));
-    $post_max_size = (int)(ini_get('post_max_size'));
-
+    $upload_max_filesize = contest_gal1ery_return_mega_byte(ini_get('upload_max_filesize'));
+    $post_max_size = contest_gal1ery_return_mega_byte(ini_get('post_max_size'));
 
 
     //$path = $_SERVER['REQUEST_URI'];
@@ -201,7 +204,7 @@ HEREDOC;
             echo "<div class='cg_form_div'>";
             echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
             echo "<input type='hidden' name='form_input[]' value='nf'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
             echo "<input type='text' placeholder='$content' class='cg_input_text_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' maxlength='$maxsize'>";// Content Feld, l�nge wird �berpr�ft
             echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
             echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
@@ -232,8 +235,8 @@ HEREDOC;
             echo "<div class='cg_form_div'>";
             echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
             echo "<input type='hidden' name='form_input[]' value='dt'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
-            echo "<input type='hidden' class='cg_date_format' value='$format'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+            echo "<input type='hidden' class='cg_date_format' value='$format'>";// Fieldorder will be provided
             echo "<input type='text'  autocomplete='off' class='cg_input_date_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' >";// Content Feld, l�nge wird �berpr�ft
             echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
             echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
@@ -265,7 +268,7 @@ HEREDOC;
             echo "<div class='cg_form_div'>";
             echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
             echo "<input type='hidden' name='form_input[]' value='fbt'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
             echo "<input type='text' placeholder='$content' class='cg_input_text_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' maxlength='$maxsize'>";// Content Feld, l�nge wird �berpr�ft
             echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
             echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
@@ -296,7 +299,7 @@ HEREDOC;
             echo "<div class='cg_form_div'>";
             echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
             echo "<input type='hidden' name='form_input[]' value='url'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
             echo "<input type='text' placeholder='$content' class='cg_input_url_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
             echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
             echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
@@ -327,7 +330,7 @@ HEREDOC;
                 echo "<div class='cg_form_div'>";
                 echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
                 echo "<input type='hidden' name='form_input[]'  value='ef'><input type='hidden' name='form_input[]' value='$id'>";//Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
                 echo "<input type='text' placeholder='$content' value='' class='cg_input_email_class cg_upload_form_field' id='cg_upload_form_field$id' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
                 echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
                 echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
@@ -361,7 +364,7 @@ HEREDOC;
             echo "<div class='cg_form_div'>";
             echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
             echo "<input type='hidden' name='form_input[]'  value='kf'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
             echo "<textarea maxlength='$maxsize' class='cg_textarea_class cg_upload_form_field' id='cg_upload_form_field$id' placeholder='$content' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
             echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
             echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
@@ -396,7 +399,7 @@ HEREDOC;
             echo "<div class='cg_form_div'>";
             echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
             echo "<input type='hidden' name='form_input[]'  value='fbd'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
             echo "<textarea maxlength='$maxsize' class='cg_textarea_class cg_upload_form_field' id='cg_upload_form_field$id' placeholder='$content' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
             echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
             echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
@@ -438,7 +441,7 @@ HEREDOC;
             echo "<div class='cg-check-agreement-checkbox'>";
 
             echo "<input type='hidden' name='form_input[]'  value='cb'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
             echo "<input type='checkbox' class='cg_check_agreement_class cg_upload_form_field' id='cg_upload_form_field$id' name='form_input[]' value='checked' >";
             echo "</div>";
             echo "<div class='cg-check-agreement-html'>$content";
@@ -472,7 +475,7 @@ HEREDOC;
             echo "<div class='cg_form_div'>";
             echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
             echo "<input type='hidden' name='form_input[]'  value='se'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
 
             $textAr = explode("\n", $content);
 
@@ -516,7 +519,7 @@ HEREDOC;
             echo "<div class='cg_form_div'>";
             echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
             echo "<input type='hidden' name='form_input[]'  value='sec'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Feldreihenfolge wird mitgegeben
+            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
 
             echo "<select name='form_input[]' class='cg_input_select_class cg_upload_form_field'>";
 

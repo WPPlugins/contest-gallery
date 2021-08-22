@@ -1,4 +1,35 @@
 <?php
+add_action('cg_create_exif_data_and_add_to_database','cg_create_exif_data_and_add_to_database');
+if(!function_exists('cg_create_exif_data_and_add_to_database')){
+    function cg_create_exif_data_and_add_to_database($imageId,$wpImageId){
+
+        global $wpdb;
+
+        $exifArray = cg_create_exif_data($wpImageId);
+
+        if(empty($exifArray)){
+            $imageDataExifSerialized = 0;
+            $exifArray = 0;
+        }else{
+            $imageDataExifSerialized = serialize($exifArray);
+        }
+
+
+        // Set table names
+        $tablename = $wpdb->prefix . "contest_gal1ery";
+        $wpdb->update(
+            "$tablename",
+            array('Exif' => $imageDataExifSerialized),
+            array('id' => $imageId),
+            array('%s'),
+            array('%d')
+        );
+
+        return $exifArray;
+
+    }
+}
+
 add_action('cg_create_exif_data','cg_create_exif_data');
 if(!function_exists('cg_create_exif_data')){
     function cg_create_exif_data($wpImageId){
@@ -10,10 +41,6 @@ if(!function_exists('cg_create_exif_data')){
             try {
 
                 $wpImageExifData = exif_read_data(get_attached_file($wpImageId),0,1);
-
-/*                echo "<pre>";
-                print_r($wpImageExifData);
-                echo "<pre>";*/
 
                 if(!empty($wpImageExifData['IFD0'])){
 
@@ -46,7 +73,13 @@ if(!function_exists('cg_create_exif_data')){
 
                 if(!empty($wpImageExifData['EXIF'])){
                     if(!empty($wpImageExifData['EXIF']['ISOSpeedRatings'])){
-                        $exifDataForImage['ISOSpeedRatings'] = $wpImageExifData['EXIF']['ISOSpeedRatings'];
+                        if(!empty($wpImageExifData['EXIF']['ISOSpeedRatings'][0])){
+                            $exifDataForImage['ISOSpeedRatings'] = $wpImageExifData['EXIF']['ISOSpeedRatings'][0];
+                        }else if(!empty($wpImageExifData['EXIF']['ISOSpeedRatings'][1])){
+                            $exifDataForImage['ISOSpeedRatings'] = $wpImageExifData['EXIF']['ISOSpeedRatings'][1];
+                        }else{
+                            $exifDataForImage['ISOSpeedRatings'] = $wpImageExifData['EXIF']['ISOSpeedRatings'];
+                        }
                     }
                 }
 
@@ -59,6 +92,12 @@ if(!function_exists('cg_create_exif_data')){
                             $focal_length = intval($focal_length[0]/intval($focal_length[1]));
                             $exifDataForImage['FocalLength'] = $focal_length.'mm';
                         }
+                    }
+                }
+
+                if(!empty($wpImageExifData['EXIF'])){
+                    if(!empty($wpImageExifData['EXIF']['DateTimeOriginal'])){
+                        $exifDataForImage['DateTimeOriginal'] = $wpImageExifData['EXIF']['DateTimeOriginal'];
                     }
                 }
 

@@ -1,4 +1,178 @@
 cgJsClass.gallery.function.general.tools = {
+    setHeightForInfoBlockInGallery: function(gid,$infoTitleDiv,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad,isPrependInfoTitleDiv,isFromHover){
+
+/*        if($imageObject){
+            if($imageObject.attr('data-cg-id') == '12641'){
+                //debugger
+            }
+            if($imageObject.attr('data-cg-id') == '12593' && !cgJsData[gid].vars.isUserGallery){
+                // debugger
+            }
+        }*/
+
+        if(cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1 && $imageObject){
+            $imageObject.find('.cg_gallery_info').removeClass('cg_justify_content_flex_start');// do this here generally at the beginning
+        }
+
+        if($infoTitleDiv && $imageObject){
+            $infoTitleDiv.removeClass('cg_overflow_y_scroll').removeAttr('style');// do this here generally at the beginning, remove attr style with height also here
+        }
+
+        if($imageObject && widthFromImageObjectSetInViewLoad && !$infoTitleDiv){
+            cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,$imageObject,null,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad);
+        }else{
+
+
+            if(heightFromImageObjectSetInViewLoad && $infoTitleDiv && cgJsData[gid].vars.modernHover && $imageObject){
+                if(cgJsData[gid].vars.currentLook=='slider' && $infoTitleDiv.length){
+
+                    $infoTitleDiv.addClass('cg_hide');
+                    $imageObject.find('.cg_gallery_info').removeClass('cg_justify_content_flex_start');
+
+                }else{
+
+                    if($infoTitleDiv.length && true){
+
+                        // cg_small_width_xs cg_small_width_xss or has to be removed or added here before real calculation
+                        cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,$imageObject,null,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad);
+
+                        var $cg_gallery_info = $imageObject.find('.cg_gallery_info');
+
+                        $cg_gallery_info.addClass('cg_visibility_hidden');
+
+                       if (cgJsData[gid].options.general.ShowAlways != 1) {
+                            $cg_gallery_info.removeClass('cg_hide_till_hover');
+                        }
+
+                        $infoTitleDiv.removeAttr('style').removeClass('cg_hide cg_hide_till_hover');// cg_hide might be added as switched to slider view, cg_hide_till_hover is added when info should be only displayed on hover
+
+                        if(isPrependInfoTitleDiv){
+                            $cg_gallery_info.prepend($infoTitleDiv);
+                        }
+
+                        var heightCheck = 0;
+                        var heightCheckWithoutInfoTitleDiv = 0;
+
+                        if(cgJsData[gid].vars.isUserGallery){
+                            heightCheck = 35; // then can be started with 55 because of delete option at the top
+                            heightCheckWithoutInfoTitleDiv = 35; // then can be started with 55 because of delete option at the top
+                        }
+
+                        if(cgJsData[gid].options.general.AllowRating==2 || cgJsData[gid].options.general.AllowComments>=1){
+                            var $cg_gallery_info_rating_comments = $imageObject.find('.cg_gallery_info_rating_comments');
+                            if($cg_gallery_info_rating_comments.length){
+                                heightCheck = heightCheck+$cg_gallery_info_rating_comments.outerHeight() + parseInt($cg_gallery_info_rating_comments.css('marginBottom'));
+                                heightCheckWithoutInfoTitleDiv = heightCheck;
+                            }
+                        }
+
+                        if(cgJsData[gid].options.general.AllowRating==1){
+                            var $cg_gallery_rating_div = $imageObject.find('.cg_gallery_rating_div');
+                            if($cg_gallery_rating_div.length){
+                                heightCheck = heightCheck + $cg_gallery_rating_div.outerHeight() + parseInt($cg_gallery_rating_div.css('marginBottom'));
+                                heightCheckWithoutInfoTitleDiv = heightCheck;
+                            }
+                        }
+
+                        if(cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1){
+                            var $cg_gallery_facebook_div = $imageObject.find('.cg_gallery_facebook_div');
+                            if($cg_gallery_facebook_div.length){
+                                heightCheck = heightCheck+$cg_gallery_facebook_div.outerHeight() + 5;// is distance bottom
+                                heightCheckWithoutInfoTitleDiv = heightCheck;
+                            }
+                        }
+
+                        // outerHeight might be not calculated correctly in this case, this why max-height is set further bottom
+                        heightCheck = heightCheck+ $infoTitleDiv.outerHeight() + parseInt($infoTitleDiv.css('marginBottom'));
+
+                        var heightFromImageObjectSetInViewLoad = $imageObject.height();
+
+                        if(heightCheck  > heightFromImageObjectSetInViewLoad){
+
+                            if(cgJsData[gid].options.general.AllowRating==1 && (cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1)){
+                                $infoTitleDiv.height(heightFromImageObjectSetInViewLoad - heightCheckWithoutInfoTitleDiv-15); // - 15 for right appearence
+                            }else if(cgJsData[gid].options.general.AllowRating==1){
+                                $infoTitleDiv.height(heightFromImageObjectSetInViewLoad - heightCheckWithoutInfoTitleDiv-10 ); // - 10 for right appearence
+                            }else{
+                                //if((cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1) && (heightFromImageObjectSetInViewLoad-heightCheckWithoutInfoTitleDiv) < 30){
+                                if((cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1)){
+                                    //  (heightFromImageObjectSetInViewLoad-heightCheckWithoutInfoTitleDiv) < 30 then text might be pretty far at bottom and overlap facebook button
+                                    $infoTitleDiv.height(heightFromImageObjectSetInViewLoad - heightCheckWithoutInfoTitleDiv-15); // - 15 for right appearence
+                                }else{
+                                    $infoTitleDiv.height(heightFromImageObjectSetInViewLoad - heightCheckWithoutInfoTitleDiv-10); // for right appearence
+                                }
+                            }
+
+                            // set max height always additionally to go sure
+                            $infoTitleDiv.css('max-height',heightFromImageObjectSetInViewLoad-heightCheckWithoutInfoTitleDiv-15+'px');
+
+                            $infoTitleDiv.addClass('cg_overflow_y_scroll');
+
+                            if(cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1){// simply flex start from top in this case
+                                $cg_gallery_info.addClass('cg_justify_content_flex_start');
+                            }
+
+                        }else{// set max height to go sure, because outerHeight might be not calculated correctly
+                            $infoTitleDiv.css('max-height',heightFromImageObjectSetInViewLoad-heightCheckWithoutInfoTitleDiv-15+'px');
+                        }
+
+                        if($imageObject){
+                            if($imageObject.attr('data-cg-id') == '12593'){
+                                // debugger
+                            }
+                        }
+
+                        if (cgJsData[gid].options.general.ShowAlways != 1) {
+                            $cg_gallery_info.addClass('cg_hide_till_hover');
+                        }
+
+                        $cg_gallery_info.removeClass('cg_visibility_hidden');
+
+                    }
+                }
+            }
+        }
+
+    },
+    checkIfSmallWidthImageObject: function (gid,$imageObject,$cg_gallery_rating_div,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad,isFromHover){
+
+        if($imageObject){
+            if($imageObject.attr('data-cg-id') == '12641'){
+                //debugger
+            }
+            if($imageObject.attr('data-cg-id') == '12592' && !cgJsData[gid].vars.isUserGallery){
+                // debugger
+            }
+        }
+
+        if($imageObject && widthFromImageObjectSetInViewLoad){
+
+            if(cgJsData[gid].vars.modernHover){
+
+                if(cgJsData[gid].options.general.AllowRating==1){
+                    if(!$cg_gallery_rating_div){
+                        $cg_gallery_rating_div = $imageObject.find('.cg_gallery_rating_div');
+                    }
+                    if(widthFromImageObjectSetInViewLoad<=150 || heightFromImageObjectSetInViewLoad<=150){
+                        $imageObject.addClass('cg_small_width_xss').removeClass('cg_small_width_xs');
+                    }else if(widthFromImageObjectSetInViewLoad<200 || heightFromImageObjectSetInViewLoad<200){
+                        $imageObject.addClass('cg_small_width_xs').removeClass('cg_small_width_xss');
+                    }else{
+                        $imageObject.removeClass('cg_small_width_xs cg_small_width_xss');
+                    }
+                }else{
+                    if(widthFromImageObjectSetInViewLoad<=150 || heightFromImageObjectSetInViewLoad<=150){
+                        $imageObject.addClass('cg_small_width_xss').removeClass('cg_small_width_xs');
+                    }else if(widthFromImageObjectSetInViewLoad<200 || heightFromImageObjectSetInViewLoad<200){
+                        $imageObject.addClass('cg_small_width_xs').removeClass('cg_small_width_xss');
+                    }else{
+                        $imageObject.removeClass('cg_small_width_xs cg_small_width_xss');
+                    }
+                }
+            }
+        }
+
+    },
     correctNewAddedOptionsIfRequired: function(options){
 
         if(options.visual['ImageViewFullWindow']===undefined || options.visual['ImageViewFullWindow']===''){
@@ -135,6 +309,18 @@ cgJsClass.gallery.function.general.tools = {
                 break;
             }
 
+        }
+
+    },
+    isFullSizeSlideOutStartNormally: function (gid) {
+
+        if(cgJsData[gid].options.general.FullSizeSlideOutStart==1
+            &&
+         (cgJsData[gid].vars.currentLook=='thumb' || cgJsData[gid].vars.currentLook=='height' || cgJsData[gid].vars.currentLook=='row')
+        ) {
+            return true;
+        } else{
+            return false;
         }
 
     },
@@ -308,6 +494,30 @@ cgJsClass.gallery.function.general.tools = {
         }
 
     },
+    bgColorOptimization: function (bgColor){
+
+        if(bgColor.indexOf(',')){
+            var parts = bgColor.split(',');
+            if(parts.length>3){
+                var opacityValue = parts[parts.length-1].split(')')[0].trim();
+                if(opacityValue.indexOf('0')!=-1){// must have opacity lower 1. So is transparent.
+                    var newBgColor = '';
+                    parts.forEach(function (value,index) {
+
+                        if(index==parts.length-1){
+                            newBgColor+='1)';
+                        }else{
+                            newBgColor+=value+',';
+                        }
+                    });
+                    bgColor= newBgColor;
+                }
+            }
+        }
+
+        return bgColor;
+
+    },
     setBackgroundColor: function(gid){
 
         if(!cgJsClass.gallery.vars.backgroundColor){
@@ -316,30 +526,18 @@ cgJsClass.gallery.function.general.tools = {
         }
 
         if(cgJsClass.gallery.vars.backgroundColor){
-            var bgColor = cgJsClass.gallery.vars.backgroundColor;
-            if(bgColor.indexOf(',')){
-                var parts = bgColor.split(',');
-                if(parts.length>3){
-                    var opacityValue = parts[parts.length-1].split(')')[0].trim();
-                    if(opacityValue.indexOf('0')!=-1){// must have opacity lower 1. So is transparent.
-                        var newBgColor = '';
-                        parts.forEach(function (value,index) {
-
-                            if(index==parts.length-1){
-                                newBgColor+='1)';
-                            }else{
-                                newBgColor+=value+',';
-                            }
-                        });
-                        cgJsClass.gallery.vars.backgroundColor = newBgColor;
-
-                    }
-                }
+            if(cgJsClass.gallery.vars.backgroundColor.indexOf(',')){
+                cgJsClass.gallery.vars.backgroundColor = this.bgColorOptimization(cgJsClass.gallery.vars.backgroundColor);
             }
-
-            jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
             jQuery('#mainCGdivHelperParent'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
-            //jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
+            jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);// reinserted again in >= 12.1.1
+        }
+
+        if(cgJsClass.gallery.vars.backgroundColorUploadForm){
+            if(cgJsClass.gallery.vars.backgroundColorUploadForm.indexOf(',')){
+                cgJsClass.gallery.vars.backgroundColorUploadForm = this.bgColorOptimization(cgJsClass.gallery.vars.backgroundColorUploadForm);
+            }
+            jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColorUploadForm);
         }
 
     },
@@ -352,12 +550,17 @@ cgJsClass.gallery.function.general.tools = {
         }
 
         var backgroundColor = $parent.css('backgroundColor');
+        //var backgroundColorUploadForm = $parent.css('backgroundColor');
         var tagName = $parent.prop('tagName').toLowerCase();
 
         if((backgroundColor=='rgba(0, 0, 0, 0)' || backgroundColor=='transparent') && tagName!='html'){//if not set transparent is in IE
             this.getBackgroundColor(undefined,$parent);
         }else{
+            if($parent.is('html')){
+                backgroundColor = 'white';// set white as general color if no color found
+            }
             cgJsClass.gallery.vars.backgroundColor = backgroundColor;
+            cgJsClass.gallery.vars.backgroundColorUploadForm = backgroundColor;
         }
 
     },
@@ -596,6 +799,13 @@ cgJsClass.gallery.function.general.tools = {
         if(data.icons){
             var $style = $("<style>").prop("type", "text/css");
             var hasStyleToAppend = false;
+
+            var cgCenterDivIconBackgroundColor = '';
+
+            if(!cgJsData[gid].vars.centerWhite){
+                cgCenterDivIconBackgroundColor = 'background-color: #222;';
+            }
+
             if(data.icons.iconVoteUndoneGalleryViewBase64){
                 hasStyleToAppend = true;
                 $style.append("#mainCGallery" + gid + " .cg_show .cg_gallery_rating_div_one_star_off{background: url(\"" + data.icons.iconVoteUndoneGalleryViewBase64 + "\") no-repeat center;background-size:contain;}");
@@ -610,15 +820,15 @@ cgJsClass.gallery.function.general.tools = {
             }
             if(data.icons.iconVoteUndoneImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_off{background: url(\"" + data.icons.iconVoteUndoneImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_off{background: url(\"" + data.icons.iconVoteUndoneImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(data.icons.iconVoteDoneImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_on{background: url(\"" + data.icons.iconVoteDoneImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_on{background: url(\"" + data.icons.iconVoteDoneImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(data.icons.iconVoteHalfStarImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_half_off{background: url(\"" + data.icons.iconVoteHalfStarImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_half_off{background: url(\"" + data.icons.iconVoteHalfStarImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(data.icons.iconVoteFiveStarsPercentageOverviewDoneImageViewBase64){
                 hasStyleToAppend = true;
@@ -626,7 +836,7 @@ cgJsClass.gallery.function.general.tools = {
             }
             if(data.icons.iconVoteRemoveImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div .cg_rate_minus{background: url(\"" + data.icons.iconVoteRemoveImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div .cg_rate_minus{background: url(\"" + data.icons.iconVoteRemoveImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(data.icons.iconVoteRemoveGalleryOnlyViewBase64){
                 hasStyleToAppend = true;
@@ -642,23 +852,103 @@ cgJsClass.gallery.function.general.tools = {
             }
             if(data.icons.iconCommentUndoneImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_comments_div .cg_gallery_comments_div_icon_off{background: url(\"" + data.icons.iconCommentUndoneImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_comments_div .cg_gallery_comments_div_icon_off{background: url(\"" + data.icons.iconCommentUndoneImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(data.icons.iconCommentDoneImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_comments_div .cg_gallery_comments_div_icon_on{background: url(\"" + data.icons.iconCommentDoneImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_comments_div .cg_gallery_comments_div_icon_on{background: url(\"" + data.icons.iconCommentDoneImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(data.icons.iconCommentAddImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg-center-image-comments-div-add-comment{background: url(\"" + data.icons.iconCommentAddImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg-center-image-comments-div-add-comment{background: url(\"" + data.icons.iconCommentAddImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(data.icons.iconInfoImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg-center-info-div .cg-center-image-info-div-title .cg-center-image-info-icon{background: url(\"" + data.icons.iconInfoImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg-center-info-div .cg-center-image-info-div-title .cg-center-image-info-icon{background: url(\"" + data.icons.iconInfoImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(hasStyleToAppend){
                 $style.appendTo("head");
             }
         }
+    },
+    backdropShow: function ($mainCGdivUploadForm,isFullWindowOrFullScreenAndForUploadFormBackdrop){
+
+        var $cgModalBackdrop = jQuery('<div id="cgModalBackdrop" class="cgModalBackdrop"></div>');
+
+        cgJsClass.gallery.function.general.tools.backdropHide();
+
+        if ($mainCGdivUploadForm && isFullWindowOrFullScreenAndForUploadFormBackdrop) {
+            $mainCGdivUploadForm.parent().prepend($cgModalBackdrop);
+        } else if (cgJsClass.gallery.vars.fullscreen) {
+            cgJsData[cgJsClass.gallery.vars.fullscreen].vars.mainCGdiv.prepend($cgModalBackdrop);
+        } else {
+            cgJsClass.gallery.vars.dom.body.prepend($cgModalBackdrop);
+        }
+
+        setTimeout(function (){
+            $cgModalBackdrop.addClass('cg_modal_backdrop_fade_in');
+        },1);
+
+    },
+    backdropHide: function (){
+
+        jQuery('.cgModalBackdrop').remove();
+
+    },
+    checkIfNoRating: function (gid){
+
+        if(cgJsData[gid].options.general.RatingOutGallery != '1' || cgJsData[gid].options.general.AllowRating == 0 || (cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting)){
+            return true;
+        }else{
+            return false;
+        }
+
+    },
+    replaceStateOnCloseOrMinimize: function (locationHash){
+
+        if(!locationHash){locationHash='';}
+
+        history.replaceState("", document.title, location.pathname + location.search + locationHash);
+        //cgJsClass.gallery.vars.isHashAlreadyCreatedOneTimeForThisPage = false;
+
+    },
+    getHeightTillElement: function ($object,classNameToBreak,idNameToBreak,classNamesToAvoidArray){
+
+        var height = 0;
+
+        $object.find('div:visible').each(function (){
+            var $element = jQuery(this);
+
+           // console.log($element.attr('id'));
+          //  console.log($element.attr('class'));
+      //      console.log($element.outerHeight());
+
+            var isAvoidClass = false;
+
+            if(classNamesToAvoidArray){
+                classNamesToAvoidArray.forEach(function (className){
+                    if($element.hasClass(className)){
+                    //    debugger
+                        isAvoidClass = true;
+                    }
+                });
+            }
+
+            if(isAvoidClass){
+             //   debugger
+                return; // then continue and not count height of this element, might be a parent wrapper
+            }
+
+          if($element.hasClass(classNameToBreak)){
+                height = height - $element.outerHeight();
+                return false;
+            }
+
+            height = height + $element.outerHeight();
+
+        });
+
+        return height;
+
     }
 };

@@ -8,7 +8,7 @@ $minusVoteNow = intval(sanitize_text_field($_REQUEST['minusVoteNow']));
 $galeryIDuser = sanitize_text_field($_REQUEST['galeryIDuser']);
 $galleryHash = sanitize_text_field($_REQUEST['galleryHash']);
 $galleryHashDecoded = wp_salt( 'auth').'---cngl1---'.$galeryIDuser;
-$galleryHashToCompare = md5($galleryHashDecoded);
+$galleryHashToCompare = cg_hash_function('---cngl1---'.$galeryIDuser, $galleryHash);
 $isFromSingleView = sanitize_text_field(sanitize_text_field($_REQUEST['isFromSingleView']));
 
 /*error_reporting(E_ALL);
@@ -106,6 +106,21 @@ else {
 
         return;
     }
+    if($explodeHash[1]==$galeryID.'-nv'){
+        ?>
+        <script data-cg-processing="true">
+
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView);
+
+        </script>
+        <?php
+        return;
+    }
 
     if($explodeHash[1]==$galeryID.'-w'){
         return;
@@ -124,6 +139,8 @@ else {
         }
     }
 
+    $plugin_dir_path = plugin_dir_path(__FILE__);
+
 
     // $getOptions = $wpdb->get_row( "SELECT AllowGalleryScript, CheckLogin, AllowRating, ShowOnlyUsersVotes, IpBlock, VotesPerUser, HideUntilVote, RatingOutGallery, ContestEnd, ContestEndTime FROM $tablenameOptions WHERE id = '$galeryID'" );
     $ShowOnlyUsersVotes = $options['general']['ShowOnlyUsersVotes'];
@@ -132,7 +149,7 @@ else {
     $CheckCookie = (!empty($options['general']['CheckCookie'])) ? 1 : 0;
     $CheckCookieAlertMessage = (!empty($options['general']['CheckCookieAlertMessage'])) ? $options['general']['CheckCookieAlertMessage'] : 'Please allow cookies and reload the page to be able to vote.';
     $AllowRating = $options['general']['AllowRating'];
-    $IpBlock = $options['general']['IpBlock'];// ATTENTION! IpBlock means show only vote per Picture Configuration
+    $OneVotePerPicture = $options['general']['IpBlock'];// ATTENTION! IpBlock means show only vote per Picture Configuration
     $VotesPerUser = $options['general']['VotesPerUser'];
     $HideUntilVote = $options['general']['HideUntilVote'];
     $RatingOutGallery = $options['general']['RatingOutGallery'];
@@ -147,6 +164,12 @@ else {
     $VoteNotOwnImage = (!empty($options['pro']['VoteNotOwnImage'])) ? $options['pro']['VoteNotOwnImage'] : 0;
     $IsModernFiveStar = intval($options['pro']['IsModernFiveStar']);
     //$Field1IdGalleryView = intval($options['visual']['Field1IdGalleryView']);
+
+    // requires after updating 12.3.0
+    $VoteMessageSuccessActive = (!empty($options['pro']['VoteMessageSuccessActive'])) ? 1 : 0;
+    $VoteMessageSuccessText = (!empty($options['pro']['VoteMessageSuccessText'])) ? $options['pro']['VoteMessageSuccessText'] : '';
+    $VoteMessageWarningActive = (!empty($options['pro']['VoteMessageWarningActive'])) ? 1 : 0;
+    $VoteMessageWarningText = (!empty($options['pro']['VoteMessageWarningText'])) ? $options['pro']['VoteMessageWarningText'] : '';
 
     $CategoriesOn = 0;// means that it was visible for user in that time that he votes for this category
 
@@ -193,12 +216,39 @@ else {
 
     if($CheckLogin==1){
         $OptionSet = 'CheckLogin';
-    }else if($CheckCookie==1){
+    }else if($CheckCookie==1 && $CheckIp!=1){
         $OptionSet = 'CheckCookie';
-    }else if($CheckIp==1){
+    }else if($CheckIp==1 && $CheckCookie!=1){
         $OptionSet = 'CheckIp';
-    }else{
-        $OptionSet = 'CheckIp';
+    }else if($CheckIp==1 && $CheckCookie==1){
+        $OptionSet = 'CheckIpAndCookie';
+    }
+
+    if(is_user_logged_in()){
+        $wpUserId = get_current_user_id();
+    }
+    else{
+        $wpUserId=0;
+    }
+
+    if($CheckLogin==1 &&  $wpUserId==0){
+
+        ?>
+        <script data-cg-processing="true">
+
+            var ContestStartTimeFromPhp = <?php echo json_encode($ContestStartTime);?>;
+            var ContestStart = <?php echo json_encode($ContestStart);?>;
+            var gid = <?php echo json_encode($galeryID);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView);
+
+        </script>
+        <?php
+
+        return;
     }
 
     $time = time();
@@ -246,13 +296,6 @@ else {
         <?php
 
         return;
-    }
-
-    if(is_user_logged_in()){
-        $wpUserId = get_current_user_id();
-    }
-    else{
-        $wpUserId=0;
     }
 
     $userIP = cg_get_user_ip();
@@ -309,7 +352,7 @@ else {
                 cgJsData[gid].vars.cookieVotingId = <?php echo json_encode(md5(uniqid('cg',true)).time()); ?>;
 
                 var cookieName = <?php echo json_encode('contest-gal1ery-'.$galeryID.'-voting');?>;
-                cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName);
+                cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName,cgJsData[gid].vars.cookieVotingId);
                 var cookie = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
 
                 if(!cookie){
@@ -337,7 +380,7 @@ else {
 
     // Sowohl Rating mit 5 Sternen wie auch Rating mit 1 Stern sollen von einander getrennt behandelt werden.
     // Deswegen die Abfragen mit if AllowRating ....
-    if ($CheckLogin == 1)
+    if ($CheckLogin == 1 && $wpUserId>0)
     {
         if(is_user_logged_in()){
             $getRatingPicture = $wpdb->get_var( $wpdb->prepare(
@@ -350,7 +393,7 @@ else {
             ) );
         }
     }
-    else if ($CheckCookie == 1)
+    else if ($CheckCookie == 1 && $CheckIp!=1)
     {
         if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
 
@@ -365,8 +408,7 @@ else {
 
         }
     }
-    else
-    {
+    else if ($CheckIp == 1 && $CheckCookie!=1) {
         $getRatingPicture = $wpdb->get_var( $wpdb->prepare(
             "
             SELECT COUNT(*) AS NumberOfRows
@@ -375,12 +417,36 @@ else {
         ",
             $pictureID,$galeryID,$userIP,0
         ) );
+    } else if ($CheckIp == 1 && $CheckCookie == 1){
+
+        if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
+
+            $getRatingPicture = $wpdb->get_var( $wpdb->prepare(
+                "
+            SELECT COUNT(*) AS NumberOfRows
+            FROM $tablenameIP 
+            WHERE (pid = %d and GalleryID = %d and IP = %s and Rating > %s) OR (pid = %d and GalleryID = %d and CookieId = %s and Rating > %s)
+        ",
+                $pictureID,$galeryID,$userIP,0,$pictureID,$galeryID,$CookieId,0
+            ) );
+
+        } else{
+            $getRatingPicture = $wpdb->get_var( $wpdb->prepare(
+                "
+            SELECT COUNT(*) AS NumberOfRows
+            FROM $tablenameIP 
+            WHERE pid = %d and GalleryID = %d and IP = %s and Rating > %s
+        ",
+                $pictureID,$galeryID,$userIP,0
+            ) );
+        }
+
     }
 
     // Check how many votings a certail user has
     if(!empty($VotesPerUser)){
 
-        if ($CheckLogin == 1)
+        if ($CheckLogin == 1 && $wpUserId>0)
         {
             if(is_user_logged_in()){
                 $countVotesOfUserPerGallery = $wpdb->get_var( $wpdb->prepare(
@@ -393,7 +459,7 @@ else {
                 ) );
             }
         }
-        else if ($CheckCookie == 1)
+        else if ($CheckCookie == 1 && $CheckIp!=1)
         {
             if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
                 $countVotesOfUserPerGallery = $wpdb->get_var( $wpdb->prepare(
@@ -405,7 +471,9 @@ else {
                     $galeryID,$CookieId,0
                 ) );
             }
-        }else{
+        }
+        else if ($CheckIp == 1 && $CheckCookie!=1) {
+
             $countVotesOfUserPerGallery = $wpdb->get_var( $wpdb->prepare(
                 "
 						SELECT COUNT(*) AS NumberOfRows
@@ -414,15 +482,36 @@ else {
 					",
                 $galeryID,$userIP,0
             ) );
-        }
 
+        }
+        else if ($CheckIp == 1 && $CheckCookie==1) {
+            if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
+                $countVotesOfUserPerGallery = $wpdb->get_var( $wpdb->prepare(
+                    "
+						SELECT COUNT(*) AS NumberOfRows
+						FROM $tablenameIP 
+						WHERE (GalleryID = %d and IP = %s and Rating > %d) OR (GalleryID = %d and CookieId = %s and Rating > %d)
+					",
+                    $galeryID,$userIP,0,$galeryID,$CookieId,0
+                ) );
+            }else{
+                $countVotesOfUserPerGallery = $wpdb->get_var( $wpdb->prepare(
+                    "
+						SELECT COUNT(*) AS NumberOfRows
+						FROM $tablenameIP 
+						WHERE GalleryID = %d and IP = %s and Rating > %d
+					",
+                    $galeryID,$userIP,0
+                ) );
+            }
+        }
     }
 
     $countVotesOfUserPerCategory = 0;
 
     if(!empty($VotePerCategory) OR !empty($VotesPerCategory)){
 
-        if ($CheckLogin == 1)
+        if ($CheckLogin == 1 && $wpUserId>0)
         {
             if(is_user_logged_in()){
                 $countVotesOfUserPerCategory = $wpdb->get_var( $wpdb->prepare(
@@ -435,7 +524,7 @@ else {
                 ) );
             }
         }
-        else if ($CheckCookie == 1)
+        else if ($CheckCookie == 1 && $CheckIp!=1)
         {
             if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
                 $countVotesOfUserPerCategory = $wpdb->get_var( $wpdb->prepare(
@@ -447,7 +536,8 @@ else {
                     $galeryID,$CookieId,0,$ratingFileData['Category'],1
                 ) );
             }
-        }else{
+        }
+        else if ($CheckIp == 1 && $CheckCookie!=1) {
             $countVotesOfUserPerCategory = $wpdb->get_var( $wpdb->prepare(
                 "
 						SELECT COUNT(*) AS NumberOfRows
@@ -457,6 +547,28 @@ else {
                 $galeryID,$userIP,0,$ratingFileData['Category'],1
             ) );
         }
+        else if ($CheckIp == 1 && $CheckCookie==1) {
+            if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
+                $countVotesOfUserPerCategory = $wpdb->get_var( $wpdb->prepare(
+                    "
+						SELECT COUNT(*) AS NumberOfRows
+						FROM $tablenameIP 
+						WHERE (GalleryID = %d and IP = %s and Rating > %d and Category = %d and CategoriesOn = %d) OR (GalleryID = %d and CookieId = %s and Rating > %d and Category = %d and CategoriesOn = %d)
+					",
+                    $galeryID,$userIP,0,$ratingFileData['Category'],1,$galeryID,$CookieId,0,$ratingFileData['Category'],1
+                ) );
+            }else{
+                $countVotesOfUserPerCategory = $wpdb->get_var( $wpdb->prepare(
+                    "
+						SELECT COUNT(*) AS NumberOfRows
+						FROM $tablenameIP 
+						WHERE GalleryID = %d and IP = %s and Rating > %d and Category = %d and CategoriesOn = %d
+					",
+                    $galeryID,$userIP,0,$ratingFileData['Category'],1
+                ) );
+            }
+        }
+
     }
 
     $allVotesUsed = 0;
@@ -470,24 +582,30 @@ else {
     $VotesUserInTstamp = 0;
 
 
-    if($MinusVote == 1 && !empty($minusVoteNow)){
+   if($MinusVote == 1 && !empty($minusVoteNow)){
 
-        $lastVotedIpRow = 0;
-    if($CheckLogin){
+     $lastVotedIpRow = 0;
+    if($CheckLogin==1 && $wpUserId>0){
         if(is_user_logged_in()){
             $lastVotedIpRow = $wpdb->get_row( "SELECT id, Rating FROM $tablenameIP WHERE Rating >= '1' && WpUserId = '$wpUserId' && GalleryID = '$galeryID' && pid = '$pictureID' ORDER BY id DESC LIMIT 1" );
             $countUserVotesForImage = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE Rating >= '1' && WpUserId = '$wpUserId' && GalleryID = '$galeryID' && pid = '$pictureID'" );
         }
-    }else if($CheckCookie){
+     }else if ($CheckCookie == 1 && $CheckIp != 1){
         if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
             $lastVotedIpRow = $wpdb->get_row( "SELECT id, Rating FROM $tablenameIP WHERE Rating >= '1' && CookieId = '$CookieId' && GalleryID = '$galeryID' && pid = '$pictureID' ORDER BY id DESC LIMIT 1" );
             $countUserVotesForImage = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE Rating >= '1' && CookieId = '$CookieId' && GalleryID = '$galeryID' && pid = '$pictureID'" );
-
         }
-    }
-    else{
-        $lastVotedIpRow = $wpdb->get_row( "SELECT id, Rating FROM $tablenameIP WHERE Rating >= '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID' ORDER BY id DESC LIMIT 1" );
-        $countUserVotesForImage = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE Rating >= '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID'" );
+     } else if ($CheckIp == 1 && $CheckCookie!=1) {
+        $lastVotedIpRow = $wpdb->get_row("SELECT id, Rating FROM $tablenameIP WHERE Rating >= '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID' ORDER BY id DESC LIMIT 1");
+        $countUserVotesForImage = $wpdb->get_var("SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE Rating >= '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID'");
+    }else if ($CheckIp == 1 && $CheckCookie==1) {
+        if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
+            $lastVotedIpRow = $wpdb->get_row( "SELECT id, Rating FROM $tablenameIP WHERE (Rating >= '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID') OR (Rating >= '1' && CookieId = '$CookieId' && GalleryID = '$galeryID' && pid = '$pictureID') ORDER BY id DESC LIMIT 1" );
+            $countUserVotesForImage = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE  (Rating >= '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID') OR (Rating >= '1' && CookieId = '$CookieId' && GalleryID = '$galeryID' && pid = '$pictureID')" );
+        } else {
+            $lastVotedIpRow = $wpdb->get_row("SELECT id, Rating FROM $tablenameIP WHERE Rating >= '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID' ORDER BY id DESC LIMIT 1");
+            $countUserVotesForImage = $wpdb->get_var("SELECT COUNT(*) AS NumberOfRows FROM $tablenameIP WHERE Rating >= '1' && IP = '$userIP' && GalleryID = '$galeryID' && pid = '$pictureID'");
+        }
     }
 
     // maybe vote was done without reloading after changing configuration and user votes were reseted! Thats why this check has to be done!
@@ -609,7 +727,7 @@ else {
 
         $TstampToCompare = $Tstamp-$VotesInTimeIntervalSeconds;
 
-        if($CheckLogin) {
+        if($CheckLogin==1 && $wpUserId>0) {
 
             if (is_user_logged_in()) {
                 $VotesUserInTstamp = $wpdb->get_var("SELECT COUNT(*) FROM $tablenameIP WHERE Tstamp > '$TstampToCompare' && WpUserId='$wpUserId' && GalleryID = '$galeryID' && Rating>='1'");
@@ -657,10 +775,16 @@ else {
     // 5. No restrictions. Vote always.
 
     // ATTENTION!!! IpBlock means show only vote per Picture Configuration
-    if (!empty($getRatingPicture) and $IpBlock==1){
-
+    if (!empty($getRatingPicture) and $OneVotePerPicture==1){
         // One vote per picture case
         // Picture already rated!!!!
+
+        /**###NORMAL###**/
+        if(is_dir ($plugin_dir_path.'/../../../../../contest-gallery')){
+            cg_update_to_pro_five_stars($galeryIDuser,$pictureID,$ratingFileData,$isFromSingleView,'Update to PRO version to use "One vote per picture" function');
+            return true;
+        }
+        /**###NORMAL-END###**/
 
         ?>
         <script data-cg-processing="true">
@@ -669,18 +793,29 @@ else {
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
-
+            cgJsData[gid].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
+            cgJsData[gid].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
 
             cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisPicture);
 
+            if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
+                cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
+            }else{
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisPicture);
+            }
 
         </script>
         <?php
 
     } else if (($countVotesOfUserPerGallery >= $VotesPerUser) && ($VotesPerUser!=0)){
-
         // All votes used case
+
+        /**###NORMAL###**/
+        if(is_dir ($plugin_dir_path.'/../../../../../contest-gallery')){
+            cg_update_to_pro_five_stars($galeryIDuser,$pictureID,$ratingFileData,$isFromSingleView,'Update to PRO version to use "Votes per user" function');
+            return true;
+        }
+        /**###NORMAL-END###**/
 
         ?>
         <script data-cg-processing="true">
@@ -689,10 +824,14 @@ else {
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+            cgJsData[gid].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
+            cgJsData[gid].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
 
             cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,true,false,ratingFileData,isFromSingleView);
 
-            if(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage){
+            if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
+                cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
+            }else if(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage){
                 cgJsClass.gallery.function.message.showPro(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage);
             }else{
                 cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.AllVotesUsed);
@@ -703,8 +842,7 @@ else {
         <?php
 
     } else if (($countVotesOfUserPerCategory >= 1) && (!empty($VotePerCategory))){
-
-        // All votes used case
+        // One vote per category
 
         ?>
         <script data-cg-processing="true">
@@ -713,17 +851,30 @@ else {
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+            cgJsData[gid].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
+            cgJsData[gid].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
 
             cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,true,false,ratingFileData,isFromSingleView);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisCategory);
+
+            if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
+                cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
+            }else{
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisCategory);
+            }
            // cgJsData[gid].vars.allVotesUsed = 1;
 
         </script>
         <?php
 
     } else if (($countVotesOfUserPerCategory >= $VotesPerCategory) && (!empty($VotesPerCategory))){
+        // Votes per category
 
-        // All votes used case
+        /**###NORMAL###**/
+        if(is_dir ($plugin_dir_path.'/../../../../../contest-gallery')){
+            cg_update_to_pro_five_stars($galeryIDuser,$pictureID,$ratingFileData,$isFromSingleView,'Update to PRO version to use "Votes per category" function');
+            return true;
+        }
+        /**###NORMAL-END###**/
 
         ?>
         <script data-cg-processing="true">
@@ -732,9 +883,16 @@ else {
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+            cgJsData[gid].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
+            cgJsData[gid].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
 
             cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,true,false,ratingFileData,isFromSingleView);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveNoMoreVotesInThisCategory);
+
+            if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
+                cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
+            }else{
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveNoMoreVotesInThisCategory);
+            }
            // cgJsData[gid].vars.allVotesUsed = 1;
 
         </script>
@@ -816,12 +974,18 @@ else {
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
             var cookieVotingJustActivated = <?php echo json_encode($cookieVotingJustActivated);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
+            cgJsData[gid].options.pro.VoteMessageSuccessActive = <?php echo json_encode($VoteMessageSuccessActive);?>;
+            cgJsData[gid].options.pro.VoteMessageSuccessText = <?php echo json_encode($VoteMessageSuccessText);?>;
 
             if(!cookieVotingJustActivated){
                 var rateValue = <?php echo json_encode($rateValue);?>;
 
                 cgJsData[gid].lastVotedUserImageId = pictureID;
                 cgJsClass.gallery.rating.setRatingFiveStar(pictureID,1,parseInt(rateValue),false,gid,false,false,ratingFileData,isFromSingleView);
+
+                if(cgJsData[gid].options.pro.VoteMessageSuccessActive==1){
+                    cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageSuccessText);
+                }
 
             }else{
                 cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView);

@@ -107,6 +107,9 @@ cgJsClass.gallery.views.fullscreen = {
         if(gid){
             cgJsData[gid].vars.mainCGallery.find('.cg-fullscreen-button').removeClass('cg_hide');
             cgJsData[gid].vars.cgCenterDiv.find('.cg-fullscreen-button').removeClass('cg_hide');
+            if(cgJsData[gid].options.general.FullSize==1){
+                cgJsData[gid].vars.mainCGdiv.find('.cg-fullsize-div .cg-fullscreen-button').removeClass('cg_hide');
+            }
         }
 
         if(isDoNotExitFullScreenAlreadyExited){

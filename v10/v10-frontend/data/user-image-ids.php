@@ -13,7 +13,7 @@ if($is_user_logged_in){
 
 
 ?>
-    <script>
+    <script data-cg-processing="true">
 
         var index = <?php echo json_encode($galeryIDuser) ?>;
         cgJsData[index].onlyLoggedInUserImages = true;
@@ -26,7 +26,7 @@ if(!empty($wpUserImageIds)){
     if(count($wpUserImageIds)){
         foreach($wpUserImageIds as $row){
             ?>
-            <script>
+            <script data-cg-processing="true">
 
                 var index = <?php echo json_encode($galeryIDuser) ?>;
                 cgJsData[index].wpUserImageIds.push(<?php echo json_encode($row->id) ?>);

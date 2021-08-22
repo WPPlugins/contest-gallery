@@ -23,7 +23,7 @@ jQuery(document).ready(function($){
     /*I am not a robot captcha here*/
 
     // Prüfen der Wordpress Session id
-    var check = $("#cg_check").val();
+    var check = $("#cg_user_registry_form #cg_check").val();
     $("#cg_captcha_not_a_robot_registry_field").prepend("<input type='checkbox' id='cg_"+check+"_registry' >");
 
 	
@@ -491,9 +491,7 @@ $(document).on('click', '#cg_users_registry_check', function(e){
 			
 			$("#cg_registry_message").empty();
 
-			var cg_site_url = $("#cg_site_url").val();	
-
-			var cg_check = $("#cg_check").val();
+			var cg_check = $("#cg_user_registry_form #cg_check").val();
 			
 			var cg_main_mail = $( ".cg-main-mail" ).val();
 			var cg_main_user_name = $( ".cg-main-user-name" ).val();

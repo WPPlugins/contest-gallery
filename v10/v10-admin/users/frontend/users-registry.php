@@ -15,6 +15,8 @@ $GalleryID = trim($atts['id']);
 
 $galeryID = $GalleryID;
 
+$is_frontend = true;
+
 include(__DIR__ . "/../../../../check-language.php");
 
 global $wpdb;

@@ -82,6 +82,8 @@ $jsonOptions['visual']['BlogLookFullWindow'] = $BlogLookFullWindow;
 $jsonOptions['visual']['ImageViewFullWindow'] = $ImageViewFullWindow;
 $jsonOptions['visual']['ImageViewFullScreen'] = $ImageViewFullScreen;
 $jsonOptions['visual']['SliderThumbNav'] = $SliderThumbNav;
+$jsonOptions['visual']['BorderRadius'] = $BorderRadius;
+$jsonOptions['visual']['CopyImageLink'] = $CopyImageLink;
 
 $jsonOptions['general']['WidthThumb'] = $WidthThumb;
 $jsonOptions['general']['HeightThumb'] = $HeightThumb;
@@ -176,6 +178,18 @@ $jsonOptions['general']['ContestStartTime'] = $ContestStartTime;
 
 $jsonOptions['general']['InformAdmin'] = $InformAdmin;
 
+$jsonOptions['general']['ShowExifModel'] = $ShowExifModel;
+$jsonOptions['general']['ShowExifApertureFNumber'] = $ShowExifApertureFNumber;
+$jsonOptions['general']['ShowExifExposureTime'] = $ShowExifExposureTime;
+$jsonOptions['general']['ShowExifISOSpeedRatings'] = $ShowExifISOSpeedRatings;
+$jsonOptions['general']['ShowExifFocalLength'] = $ShowExifFocalLength;
+$jsonOptions['general']['ShowExifDateTimeOriginal'] = $ShowExifDateTimeOriginal;
+$jsonOptions['general']['ShowExifDateTimeOriginalFormat'] = $ShowExifDateTimeOriginalFormat;
+
+// JSON only, no database option
+$jsonOptions['general']['ShowTextUntilAnImageAdded'] = $ShowTextUntilAnImageAdded;
+// JSON only, no database option --- END
+
 $jsonOptions['input']['Forward'] = $Forward;
 $jsonOptions['input']['Forward_URL'] = $Forward_URL;
 $jsonOptions['input']['Confirmation_Text'] = $confirmation_text;
@@ -231,3 +245,16 @@ $jsonOptions['pro']['CustomImageName'] = $CustomImageName;
 $jsonOptions['pro']['CustomImageNamePath'] = $CustomImageNamePath;
 $jsonOptions['pro']['VotePerCategory'] = $VotePerCategory;
 $jsonOptions['pro']['VotesPerCategory'] = $VotesPerCategory;
+
+$jsonOptions['pro']['VoteMessageSuccessActive'] = $VoteMessageSuccessActive;
+$jsonOptions['pro']['VoteMessageWarningActive'] = $VoteMessageWarningActive;
+
+$jsonOptions['pro']['VoteMessageSuccessText'] = $VoteMessageSuccessText;
+$jsonOptions['pro']['VoteMessageWarningText'] = $VoteMessageWarningText;
+
+$jsonOptions['visual']['CommentsDateFormat'] = $CommentsDateFormat;
+$jsonOptions['general']['HideCommentNameField'] = $HideCommentNameField;
+$jsonOptions['general']['RatingVisibleForGalleryNoVoting'] = $RatingVisibleForGalleryNoVoting;
+
+$jsonOptions['pro']['CommNoteActive'] = $CommNoteActive;
+

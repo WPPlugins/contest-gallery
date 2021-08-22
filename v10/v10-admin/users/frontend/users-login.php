@@ -35,6 +35,7 @@ if(@$_SESSION["cg_login_count"]>15){
 }*/
 
 
+
 if(!@$_SESSION["cg_start_time"]){
 	$_SESSION["cg_start_time"]=time();
 }
@@ -52,6 +53,8 @@ if($_SESSION["cg_start_time"]){
 $check = md5(wp_salt( 'auth').'---cglogin---'.$GalleryID);
 
 $galeryID = $GalleryID;
+$is_frontend = true;
+
 include(__DIR__ ."/../../../../check-language.php");
 
 global $wpdb;
@@ -87,7 +90,19 @@ else{
 		
 		ob_start();
 
-		$mailName = $wpdb->get_var("SELECT Field_Name FROM $tablenameCreateUserForm WHERE GalleryID = '$GalleryID' && Field_Type='main-mail'");
+	/*	$resultsFieldNames = $wpdb->get_results("SELECT Field_Name,Field_Type FROM $tablenameCreateUserForm WHERE GalleryID = '$GalleryID' && (Field_Type='main-mail' || Field_Type='password')");
+
+        $mailName = '';
+        $passwordName = '';
+
+		foreach ($resultsFieldNames as $resultFieldNames) {
+		    if($resultFieldNames->Field_Type=='main-mail'){
+                $mailName = $resultFieldNames->Field_Name;
+            }
+		    if($resultFieldNames->Field_Type=='password'){
+                $passwordName = $resultFieldNames->Field_Name;
+            }
+        }*/
 
 		$ForwardAfterLoginUrlValues = $wpdb->get_row("SELECT ForwardAfterLoginUrlCheck, ForwardAfterLoginUrl FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
 		$ForwardAfterLoginUrlCheck = $ForwardAfterLoginUrlValues->ForwardAfterLoginUrlCheck;
@@ -113,11 +128,10 @@ else{
 				echo "<input type='hidden' name='cg_login_check' id='cg_login_check' value='".$check."'>";
 
 								echo "<div id='cg-login-1' class='cg_form_div'>";
-								echo "<label for='cg_login_name_mail'>$mailName</label>";
+								echo "<label for='cg_login_name_mail'>$language_Email</label>";
 								echo "<input type='text'  id='cg_login_name_mail' name='cg_login_name_mail'>";
 								echo "<p id='cg_append_login_name_mail_fail' class='cg_input_error cg_hide' ></p>";// Fehlermeldung erscheint hier
 								echo "</div>";
-								
 								echo "<div id='cg-login-2' class='cg_form_div'>";
 								echo "<label for='cg_login_password'>$language_Password</label>";
 								echo "<input type='password'  id='cg_login_password' name='cg_login_password'>";

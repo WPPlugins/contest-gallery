@@ -23,7 +23,6 @@ if(!empty($_GET["cg_upload"])){
     ?>
 
     <script>
-        cgJsFrontendArea = true;
 
         location.href = "#cg_success";
 
@@ -47,33 +46,17 @@ else if(isset($_POST['cg_form_submit'])){
 }
 else{
 
-
-    ?>
-
-    <script>
-
-        cgJsFrontendArea = true;
-
-    </script>
-
-    <?php
+    $is_frontend = true;
 
     include(__DIR__ ."/../../../check-language.php");
 
-
-
 // Ermitteln der maximalen UploadSize
 //$get_max_post = (int)(ini_get('post_max_size'));
-    $get_max_post = (int)(ini_get('upload_max_filesize'));
+    $get_max_post = contest_gal1ery_return_mega_byte(ini_get('upload_max_filesize'));
 
     $post_max_sizeMB = $get_max_post.'MB';
 
-    $max_post = $get_max_post.'m';
-
-    //$upload_mb = min(@$max_upload, @$max_post, @$memory_limit);
-
     $memory_limit = (int)(ini_get('memory_limit'));
-
 
     extract( shortcode_atts( array(
         'id' => ''
@@ -132,38 +115,6 @@ else{
 
         }
 
-        if(!function_exists('cg_return_bytes1')){
-            function cg_return_bytes1($val) {
-                $last = strtolower(substr($val,strlen($val)-1,1));
-                $val = intval(trim($val));
-                switch($last) {
-                    // The 'G' modifier is available since PHP 5.1.0
-                    case 'g':
-                        $val *= 1024;
-                        break;
-                    case 'm':
-                        $val *= 1024;
-                        break;
-                    case 'k':
-                        $val *= 1024;
-                        break;
-                }
-
-                return $val;
-            }
-        }
-
-        //echo "Return Bytes: <br>";
-        //echo cg_return_bytes1($max_post);
-        //echo "<br>";
-
-
-
-        $max_post = cg_return_bytes1($max_post);
-
-        //echo "<br>max_post: $max_post<br>";
-
-        //echo "<br/>Post Max Size: $post_max_size<br/>";
 
         $memoryPeak = intval(cg_formatBytes2(memory_get_peak_usage(),2));
 
@@ -195,8 +146,6 @@ else{
 
         */
 
-        $ContestEnd = intval($picsSQL1->ContestEnd);
-        $ContestEndTime = intval($picsSQL1->ContestEndTime);
 
         $MaxResJPGon = intval($picsSQL1->MaxResJPGon);
         $MaxResPNGon = intval($picsSQL1->MaxResPNGon);
@@ -211,6 +160,8 @@ else{
 
         $ContestEnd = $picsSQL1->ContestEnd;
         $ContestEndTime = $picsSQL1->ContestEndTime;
+        $ContestStart = $picsSQL1->ContestStart;
+        $ContestStartTime = $picsSQL1->ContestStartTime;
         $cgVersion = $picsSQL1->Version;
 
 

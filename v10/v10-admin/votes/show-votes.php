@@ -204,7 +204,6 @@ else{$star5 = $starOff;}
 if(empty($imageData->CountS)){$imageData->CountS = 0;}
 if(empty($imageData->CountR)){$imageData->CountR = 0;}
 
-
 if(!empty($imageData->IP)){
     $userIP = $imageData->IP;
 }else{
@@ -220,7 +219,7 @@ if(!empty($imageData->CookieId)){
 echo "<div id='cgVotes'>";
 
 echo '<div id=\'cgVotesExport\'>
-<form method="POST" action="?page='.cg_get_version().'/index.php&cg_picture_id='.$imageId.'&cg_export_votes">
+<form method="POST" action="?page='.cg_get_version().'/index.php&cg_picture_id='.$imageId.'&cg_export_votes=true">
 <input type="hidden" name="cg_export_votes" value="true">
 <input type="hidden" name="cg_picture_id" value="'.$imageId.'">
 <input type="hidden" name="cg_option_id" value="'.$GalleryID.'">
@@ -261,7 +260,7 @@ echo "<div id='cgVotesImage'>";
 
             echo "<br>";
             echo "<div class='cg_backend_info_user_link_container'>";
-            echo "<span style='display:table;'><strong>Added by:</strong></span><a style=\"display:flex;margin-top:5px;\"class=\"cg_image_action_href cg_load_backend_link\" href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$WpUserId."'><span class=\"cg_image_action_span\" >".$user_login."</span></a>";
+            echo "<span style='display:table;'><strong>Added by:</strong></span><a style=\"display:flex;margin-top:5px;\" class=\"cg_image_action_href cg_load_backend_link\" href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$WpUserId."'><span class=\"cg_image_action_span\" >".$user_login."</span></a>";
             echo '</div>';
 
         }
@@ -376,6 +375,7 @@ if($votingDataLength>50){
         echo "<div id='cgVotesContent'>";
 
         // Header
+        echo "<div class='cg-votes-header'>User recognition Method</div>";
         echo "<div class='cg-votes-header'>vote id</div>";
         echo "<div class='cg-votes-header'>IP</div>";
         echo "<div class='cg-votes-header'>Cookie id</div>";
@@ -391,6 +391,7 @@ if($votingDataLength>50){
         // Rows
         foreach ($votingData as $row) {
             echo "<div class='cg-votes-row-container'>";
+                echo "<div class='cg-votes-row'>$row->OptionSet</div>";
                 echo "<div class='cg-votes-row'>$row->id</div>";
                 echo "<div class='cg-votes-row'>$row->IP</div>";
                 echo "<div class='cg-votes-row cg-votes-row-cookie-id-parent' data-title='$row->CookieId'><div class='cg-votes-row-cookie-id'>$row->CookieId</div></div>";

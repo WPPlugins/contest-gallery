@@ -985,13 +985,16 @@ if(!function_exists('cg_action_create_zip')){
 
 
 // Maximal m�glich eingestellter Upload wird ermittelt
-$upload_max_filesize = (int)(ini_get('upload_max_filesize'));
-$post_max_size = (int)(ini_get('post_max_size'));
+$upload_max_filesize = contest_gal1ery_return_mega_byte(ini_get('upload_max_filesize'));
+$post_max_size = contest_gal1ery_return_mega_byte(ini_get('post_max_size'));
 $memory_limit = (int)(ini_get('memory_limit'));
 $max_input_vars = (int)(ini_get('max_input_vars'));
 
-
-
-
+$cgProVersion = contest_gal1ery_key_check();
+if(!$cgProVersion){
+    $cgProFalse = 'cg-pro-false';
+}else{
+    $cgProFalse = '';
+}
 
 ?>

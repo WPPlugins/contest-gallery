@@ -1,6 +1,6 @@
-cgJsClass.gallery.fbLike.setFbLike = function (realId,arrIndex,objectKey,gid) {
+cgJsClass.gallery.fbLike.setFbLike = function (realId,arrIndex,objectKey,gid,calledFromUpload) {
 
-    if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+    if(cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting){
         return;
     }
 
@@ -14,7 +14,7 @@ cgJsClass.gallery.fbLike.setFbLike = function (realId,arrIndex,objectKey,gid) {
 
         var $cgFacebookDiv = cgJsClass.gallery.fbLike.createFbLike(realId,gid);
 
-        if((cgJsData[gid].vars.openedRealId == realId  && cgJsData[gid].options.general.FullSizeImageOutGallery!=1 && cgJsData[gid].options.general.OnlyGalleryView!=1) || sliderView==true){
+        if((cgJsData[gid].vars.openedRealId == realId  && cgJsData[gid].options.general.FullSizeImageOutGallery!=1 && cgJsData[gid].options.general.OnlyGalleryView!=1 && !calledFromUpload) || (sliderView==true && !calledFromUpload)){
             $cgFacebookDiv.addClass('cg_hide');
         }
 

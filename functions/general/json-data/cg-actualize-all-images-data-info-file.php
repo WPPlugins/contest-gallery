@@ -59,17 +59,37 @@ if(!function_exists('cg_actualize_all_images_data_info_file')){
                             // do it by file system because it is faster that main function which do it over big query cg_actualize_all_images_data_sort_values_file
                             foreach ($imageInfoJsonFiles as $jsonFile) {
 
+                                $hasEmailField = false;
+                                $fieldIdToUnset = 0;
+
                                 $fp = fopen($jsonFile, 'r');
                                 $imageInfoDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
                                 fclose($fp);
 
+                                if(count($imageInfoDataArray)){
+                                    foreach($imageInfoDataArray as $fieldId => $imageInfo){
+                                        if(!empty($imageInfo['field-type'])){
+                                            if($imageInfo['field-type']=='email-f'){// unset e-mail field for sure, if exists
+                                                $hasEmailField = true;
+                                                $fieldIdToUnset = $fieldId;
+                                            }
+                                        }
+                                    }
+                                }
                                 // get image id
                                 $stringArray= explode('/image-info-',$jsonFile);
                                 $subString = end($stringArray);
                                 $imageId = substr($subString,0, -5);
 
-                                $allImagesInfoArray[$imageId] = $imageInfoDataArray;
+                                if($hasEmailField){// unset e-mail field for sure, if exists
+                                    unset($imageInfoDataArray[$fieldIdToUnset]);
+                                    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-info/image-info-'.$imageId.'.json';
+                                    $fp = fopen($jsonFile, 'w');
+                                    fwrite($fp, json_encode($imageInfoDataArray));
+                                    fclose($fp);
+                                }
 
+                                $allImagesInfoArray[$imageId] = $imageInfoDataArray;
                             }
 
 

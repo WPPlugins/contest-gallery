@@ -73,7 +73,6 @@ location.href = "#cg_user_registry_anchor";
 
 
 		}
-
 		else{
 
             ?>

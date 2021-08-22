@@ -52,19 +52,19 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
             '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count">' + countS + '</div>'
         ;
 
-        // does not load image rating in gallery if this condition is active
-        //  if(cgJsData[gid].vars.currentLook!='blog'){
+        // if blog view then image object might be not available and not required to process
+       if(imageObject){
 
-        imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
+            imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
 
-        if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
-            imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
-            imageObject.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
-        }else{
-            imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
-        }
+            if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
+                imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
+                imageObject.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
+            }else{
+                imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
+            }
 
-       // }
+       }
 
         if(cgJsData[gid].vars.currentLook=='blog'){
 
@@ -109,8 +109,14 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
             var cg_rate_minus = '';
         }
 
+        var $cg_pointer_events_none = '';
+
+        if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+             $cg_pointer_events_none = 'cg_pointer_events_none';
+        }
+
         // hide until vote condition -- END
-        var ratingDiv = '<div class="cg_gallery_rating_div" id="cg_gallery_rating_div' + realId + '">' +
+        var ratingDiv = '<div class="cg_gallery_rating_div cg_gallery_rating_div_one_star '+$cg_pointer_events_none+'" id="cg_gallery_rating_div' + realId + '">' +
             '<div class="cg_gallery_rating_div_child '+position+'" id="cg_gallery_rating_div_child' + realId + '">' +
             '<div data-cg_rate_star_id="' + realId + '" data-cg-gid="' + gid + '" class="cg_rate_star cg_gallery_rating_div_star cg_gallery_rating_div_star_one_star '+starLook+' '+cg_rate_out_gallery_disallowed+'">' +
             /*            '<img src="' + star + '" style="cursor:pointer;" class="cg_rate_star" id="cg_rate_star' + realId + '" data-cg_rate_star_id="' + realId + '">' +*/
@@ -123,7 +129,14 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
             var cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[realId];
             cgCenterDiv.find('.cg-center-image-rating-div').empty().append(ratingDiv);
         }else{
-            imageObject.find('.cg_gallery_info').append(ratingDiv);
+            // if blog view then image object might be not available and not required to process
+            if(imageObject && cgJsData[gid].vars.currentLook!='blog'){
+                if(cgJsData[gid].vars.modernHover){
+                    imageObject.find('.cg_gallery_info .cg_gallery_info_rating_comments').append(ratingDiv);
+                }else{
+                    imageObject.find('.cg_gallery_info').append(ratingDiv);
+                }
+            }
         }
 
     }
@@ -156,7 +169,7 @@ cgJsClass.gallery.rating.setRatingOneStarSameGalleryId = function (realId,addVot
 };
 cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isSetUserVoteToNull,isSetFromSameGalleryId) {
 
-    if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+    if(cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting){
         return;
     }
 

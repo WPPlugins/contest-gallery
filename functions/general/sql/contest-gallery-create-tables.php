@@ -8,6 +8,7 @@ if(!function_exists('contest_gal1ery_create_table')){
         $tablename = $wpdb->base_prefix . "$i"."contest_gal1ery";
         $tablename_ip = $wpdb->base_prefix . "$i"."contest_gal1ery_ip";
         $tablename_comments = $wpdb->base_prefix . "$i"."contest_gal1ery_comments";
+        $tablename_comments_notification_options = $wpdb->base_prefix . "$i"."contest_gal1ery_comments_notification_options";
         $tablename_options = $wpdb->base_prefix . "$i"."contest_gal1ery_options";
         $tablename_options_input = $wpdb->base_prefix . "$i"."contest_gal1ery_options_input";
         $tablename_options_visual = $wpdb->base_prefix . "$i"."contest_gal1ery_options_visual";
@@ -115,7 +116,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
 		pid INT (99),
 		GalleryID INT (6),
-		Name VARCHAR(35),
+		Name VARCHAR(1000),
 		Date VARCHAR(50),
 		Comment TEXT,
 		Timestamp VARCHAR(20)
@@ -301,6 +302,30 @@ if(!function_exists('contest_gal1ery_create_table')){
             }
         }
 
+        // created 14.08.2021
+        // VARCHAR(1000) fields are max-length="200" in frontend because other fields of this type are VARCHAR(200) with max-length:200 also
+        // Might be required VARCHAR(1000) with max-length="1000" in future everywhere
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_comments_notification_options'") != $tablename_comments_notification_options){
+            $sql = "CREATE TABLE $tablename_comments_notification_options (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (99),
+		CommNoteAddressor VARCHAR(1000),
+		CommNoteAdminMail VARCHAR(1000),
+		CommNoteCC VARCHAR(1000),
+		CommNoteBCC VARCHAR(1000),
+		CommNoteReply VARCHAR(1000),
+		CommNoteSubject VARCHAR(1000),
+		CommNoteContent TEXT
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+
+            if($tableOptionsHasToBeCreated==false){
+                // will be created in edit option options if required
+            }
+
+        }
+
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_options_visual'") != $tablename_options_visual){
             //IF(SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = "$tablename_options_visual" LIMIT 1){
@@ -352,7 +377,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 		BlogLookFullWindow TINYINT DEFAULT 0,
 		ImageViewFullWindow TINYINT DEFAULT 0,
 		ImageViewFullScreen TINYINT DEFAULT 0,
-		SliderThumbNav TINYINT DEFAULT 0
+		SliderThumbNav TINYINT DEFAULT 0,
+		BorderRadius TINYINT DEFAULT 0,
+		CopyImageLink TINYINT DEFAULT 0,
+		CommentsDateFormat VARCHAR(20)
 		) DEFAULT CHARACTER SET utf8";
 
 
@@ -374,7 +402,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 								FeControlsStyle,AllowSortOptions,GalleryStyle,
 								BlogLook,BlogLookOrder,BlogLookFullWindow,
 								ImageViewFullWindow,ImageViewFullScreen,
-								SliderThumbNav)
+								SliderThumbNav,BorderRadius,
+								CopyImageLink,CommentsDateFormat)
 								VALUES ( %s,%d,%s,%s,
 								%s,%s,%s,%s,%s,%s,
 								%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
@@ -382,7 +411,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 								%s,%s,%s,
 								%d,%d,%d,
 								%d,%d,
-								%d)
+								%d,%d,
+								%d,%s)
 							",
                         '',$value,'left','left',
                         '','left','','left','','left',
@@ -391,7 +421,8 @@ if(!function_exists('contest_gal1ery_create_table')){
                         'white','date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random','center-white',
                         0,0,0,
                         1,1,
-                        1
+                        1,1,
+                        1,'YYYY-MM-DD'
                     ) );
 
                 }
@@ -497,7 +528,12 @@ if(!function_exists('contest_gal1ery_create_table')){
 			CustomImageNamePath VARCHAR(200) DEFAULT '',
 			DeleteFromStorageIfDeletedInFrontend TINYINT DEFAULT 0,
 			VotePerCategory TINYINT DEFAULT 0,
-			VotesPerCategory INT(11) DEFAULT 0
+			VotesPerCategory INT(11) DEFAULT 0,
+			VoteMessageSuccessActive TINYINT DEFAULT 0,
+			VoteMessageWarningActive TINYINT DEFAULT 0,
+			VoteMessageSuccessText TEXT,
+			VoteMessageWarningText TEXT,
+			CommNoteActive TINYINT DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
@@ -530,11 +566,11 @@ HEREDOC;
 
                     // input options
                     $GalleryUploadTextBefore = "<h2>Welcome to the photo contest</h2><p>Upload your image to be a part of the photo contest</p>";
-                    $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES, 'UTF-8');
+                    $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES);
                     $GalleryUploadTextAfter = '';
 
                     $GalleryUploadConfirmationText = "<p>Your picture upload was successful.<br/>We will activate your picture soon.<br/>Your picture has to be approved.</p>";
-                    $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES, 'UTF-8');
+                    $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES);
 
                     $ShowNickname = 0;
                     $MinusVote = 0;
@@ -566,6 +602,13 @@ HEREDOC;
                     $VotePerCategory = 0;
                     $VotesPerCategory = 0;
 
+                    $VoteMessageSuccessActive  = 0;
+                    $VoteMessageWarningActive  = 0;
+
+                    $VoteMessageSuccessText = '';
+                    $VoteMessageWarningText = '';
+                    $CommNoteActive = 0;
+
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(
                             "
@@ -581,7 +624,9 @@ HEREDOC;
 								HideRegFormAfterLogin,HideRegFormAfterLoginShowTextInstead,HideRegFormAfterLoginTextToShow,
 								RegUserGalleryOnly,RegUserGalleryOnlyText,RegUserMaxUpload,IsModernFiveStar,GalleryUploadOnlyUser,FbLikeNoShare,VoteNotOwnImage,PreselectSort,
 								UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,
-								CustomImageName,CustomImageNamePath,FbLikeOnlyShare,DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory)
+								CustomImageName,CustomImageNamePath,FbLikeOnlyShare,DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
+                                VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
+                                CommNoteActive)
                                 VALUES (%s,%d,%s,%s,
                                 %d,%s,
                                 %d,%s,
@@ -594,7 +639,9 @@ HEREDOC;
                                 %d,%s,%d,%d,
                                 %d,%d,%d,%s,
                                 %s,%d,%d,
-                                %d,%s,%d,%d,%d,%d
+                                %d,%s,%d,%d,%d,%d,
+                                %d,%d,%s,%s,
+                                %d
                                 )
                             ",
                             '',$value,'',$ForwardAfterRegText,
@@ -608,7 +655,9 @@ HEREDOC;
                             $RegUserGalleryOnly,$RegUserGalleryOnlyText,$RegUserMaxUpload,$IsModernFiveStar,
                             $GalleryUploadOnlyUser,$FbLikeNoShare,$VoteNotOwnImage,$PreselectSort,
                             $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,
-                            $CustomImageName,$CustomImageNamePath,$FbLikeOnlyShare,$DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory
+                            $CustomImageName,$CustomImageNamePath,$FbLikeOnlyShare,$DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
+                            $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
+                            $CommNoteActive
                         ) );
                     }
                 }

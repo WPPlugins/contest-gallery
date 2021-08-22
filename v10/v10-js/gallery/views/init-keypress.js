@@ -32,6 +32,10 @@ cgJsClass.gallery.views.keypress = {
                         // left
                         if(e.which == 37) {
 
+                            if(jQuery(e.target).hasClass('cg-center-image-comments-div-enter-contenteditable')){// then must be in comment enter area
+                                return;
+                            }
+
                             if(cgJsData[gid].vars.currentLook=='blog'){
                                 return;
                             }
@@ -60,6 +64,10 @@ cgJsClass.gallery.views.keypress = {
 
                         // right
                         if(e.which == 39) {
+
+                           if(jQuery(e.target).hasClass('cg-center-image-comments-div-enter-contenteditable')){// then must be in comment enter area
+                               return;
+                           }
 
                             if(cgJsData[gid].vars.currentLook=='blog'){
                                 return;

@@ -120,7 +120,7 @@ if (!empty($content)) {
             // 6. Content
             if (($field_type=='text-f' OR $field_type=='email-f' OR $field_type=='select-f' OR $field_type=='url-f') && array_key_exists('short-text',$value)){
                 $field_content = stripslashes($value['short-text']);
-                $field_content = sanitize_text_field(htmlspecialchars($field_content, ENT_QUOTES, 'UTF-8'));
+                $field_content = sanitize_text_field(htmlspecialchars($field_content, ENT_QUOTES));
                 $checkEntries = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablenameentries WHERE pid = '$imageId' AND f_input_id = '$formFieldId' LIMIT 1");
 
                 $imageInfoArray[$formFieldId]['field-content'] = $field_content;
@@ -166,7 +166,7 @@ if (!empty($content)) {
             if (($field_type=='comment-f') && array_key_exists('long-text',$value)) {
               //  var_dump($value);
                 $field_content = stripslashes($value['long-text']);
-                $field_content = nl2br(htmlspecialchars($field_content, ENT_QUOTES, 'UTF-8'));
+                $field_content = nl2br(htmlspecialchars($field_content, ENT_QUOTES));
                 $field_content = $sanitize_textarea_field($field_content);
               //  var_dump($field_content);
 
@@ -228,7 +228,7 @@ if (!empty($content)) {
             if (($field_type=='date-f') && array_key_exists('date-field',$value)) {
 
                 $field_content = stripslashes($value['date-field']);
-                $field_content = nl2br(htmlspecialchars($field_content, ENT_QUOTES, 'UTF-8'));
+                $field_content = nl2br(htmlspecialchars($field_content, ENT_QUOTES));
                 $field_content = $sanitize_textarea_field($field_content);
 
                 $imageInfoArray[$formFieldId]['field-content'] = $field_content;

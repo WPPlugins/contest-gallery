@@ -166,29 +166,35 @@ cgJsClass.gallery.views.switchView = {
 
 
     },
-    sortViewSlider: function (gid, cuttedDataSorted) {
+    sortViewSlider: function (gid,fullImageDataToUseForSingleImageView) {
 
-        if (typeof cuttedDataSorted == 'dsafdsaf') {
+        if(typeof fullImageDataToUseForSingleImageView !== 'undefined'){
 
-            cgJsData[gid].image = cuttedDataSorted;
-
-            if (cgJsData[gid].vars.sorting == 'random') {
-                cgJsData[gid].vars.sortedRandomFullData = cuttedDataSorted;
-            } else if (cgJsData[gid].vars.sorting == 'date-desc') {
-                cgJsData[gid].vars.sortedDateDescFullData = cuttedDataSorted;
-            } else if (cgJsData[gid].vars.sorting == 'date-asc') {
-                cgJsData[gid].vars.sortedDateAscFullData = cuttedDataSorted;
-            } else if (cgJsData[gid].vars.sorting == 'rating-desc') {
-                cgJsData[gid].vars.sortedRatingDescFullData = cuttedDataSorted;
-            } else if (cgJsData[gid].vars.sorting == 'rating-asc') {
-                cgJsData[gid].vars.sortedRatingAscFullData = cuttedDataSorted;
-            } else if (cgJsData[gid].vars.sorting == 'comments-desc') {
-                cgJsData[gid].vars.sortedCommentsDescFullData = cuttedDataSorted;
-            } else if (cgJsData[gid].vars.sorting == 'comments-asc') {
-                cgJsData[gid].vars.sortedCommentsAscFullData = cuttedDataSorted;
+            if(cgJsData[gid].vars.sorting == 'random'){
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRandomFullData;
+            } else if(cgJsData[gid].vars.sorting == 'date-desc'){
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedDateDescFullData;
+            } else if(cgJsData[gid].vars.sorting == 'date-asc'){
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedDateAscFullData;
+            } else if(cgJsData[gid].vars.sorting == 'rating-desc'){
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRatingDescFullData;
+            } else if(cgJsData[gid].vars.sorting == 'rating-asc'){
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRatingAscFullData;
+            } else if (cgJsData[gid].vars.sorting == 'rating-desc-average') {
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRatingDescAverageFullData;
+            } else if (cgJsData[gid].vars.sorting == 'rating-asc-average') {
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRatingAscAverageFullData;
+            } else if(cgJsData[gid].vars.sorting == 'comments-desc'){
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedCommentsDescFullData;
+            } else if(cgJsData[gid].vars.sorting == 'comments-asc'){
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedCommentsAscFullData;
+            }else{
+                fullImageDataToUseForSingleImageView = cgJsData[gid].fullImageDataFiltered;
             }
 
-        } else {
+            return fullImageDataToUseForSingleImageView;
+
+        }else{
 
             if (cgJsData[gid].vars.sorting == 'random') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedRandomFullData;
@@ -200,6 +206,10 @@ cgJsClass.gallery.views.switchView = {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedRatingDescFullData;
             } else if (cgJsData[gid].vars.sorting == 'rating-asc') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedRatingAscFullData;
+            } else if (cgJsData[gid].vars.sorting == 'rating-desc-average') {
+                cgJsData[gid].image = cgJsData[gid].vars.sortedRatingDescAverageFullData;
+            } else if (cgJsData[gid].vars.sorting == 'rating-asc-average') {
+                cgJsData[gid].image = cgJsData[gid].vars.sortedRatingAscAverageFullData;
             } else if (cgJsData[gid].vars.sorting == 'comments-desc') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedCommentsDescFullData;
             } else if (cgJsData[gid].vars.sorting == 'comments-asc') {

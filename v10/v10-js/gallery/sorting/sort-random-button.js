@@ -111,6 +111,8 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
 
 };
 cgJsClass.gallery.sorting.showRandomButton = function (gid){
+  //  console.log('showRandomButton');
+ //   console.trace();
     // otherwise random button might unnecessary appear!
     if(Object.keys(cgJsData[gid].vars.rawData).length==0){
         var cgGalleryViewSortControl = jQuery('#mainCGdivHelperParent'+gid);// take from mainCGdivHelperParent because full window might be clicked instantly
@@ -126,7 +128,8 @@ cgJsClass.gallery.sorting.showRandomButton = function (gid){
     }
 };
 cgJsClass.gallery.sorting.showRandomButtonInstantly = function (gid){// ALL three big requests has to be done before, image-data, sorting-data, info-data!
-
+   // console.log('showRandomButtonInstantly');
+    //console.trace();
     // otherwise random button might unnecessary appear!
     if(Object.keys(cgJsData[gid].vars.rawData).length==0){
         var cgGalleryViewSortControl = jQuery('#mainCGdivHelperParent'+gid);// take from mainCGdivHelperParent because full window might be clicked instantly
@@ -141,7 +144,8 @@ cgJsClass.gallery.sorting.showRandomButtonInstantly = function (gid){// ALL thre
 
 };
 cgJsClass.gallery.sorting.showRandomButtonDelayed = function (gid,delayTime){// ALL three big requests has to be done before, image-data, sorting-data, info-data!
-
+ //   console.log('showRandomButtonDelayed');
+  //  console.trace();
     setTimeout(function () {
         var cgGalleryViewSortControl = jQuery('#mainCGdivHelperParent'+gid);// take from mainCGdivHelperParent because full window might be clicked instantly
         cgGalleryViewSortControl.find('.cg-lds-dual-ring').addClass('cg_hide');

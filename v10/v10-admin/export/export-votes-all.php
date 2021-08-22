@@ -1,0 +1,147 @@
+<?php
+if(!function_exists('cg_votes_csv_export_all')){
+    function cg_votes_csv_export_all(){
+
+        global $wpdb;
+
+        $tablename = $wpdb->prefix . "contest_gal1ery";
+        $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
+        $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+
+        $wpPosts = $wpdb->base_prefix . "posts";
+        $wpUsers = $wpdb->base_prefix . "users";
+
+        $GalleryID = $_POST['cg_option_id'];
+
+        $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
+
+        // for check-language.php
+        $galeryID = $GalleryID;
+
+        include(__DIR__ ."/../../../check-language.php");
+
+        $categoriesUidsNames = array();
+
+        if(count($categories)){
+
+            $categoriesUidsNames = array();
+
+            $categoriesUidsNames[0] = $language_Other;
+
+            foreach ($categories as $category) {
+
+                $categoriesUidsNames[$category->id] = $category->Name;
+
+            }
+
+        }
+
+        $queryString = "SELECT DISTINCT 
+                 $wpUsers.user_login, $wpUsers.user_email,  
+                 $wpPosts.post_title, $wpPosts.guid, 
+                $tablename.id as pid, $tablename.WpUpload, 
+                $tablename_ip.id as ipId, $tablename_ip.pid, $tablename_ip.VoteDate, $tablename_ip.IP, $tablename_ip.Rating, $tablename_ip.RatingS, $tablename_ip.WpUserId, $tablename_ip.OptionSet, $tablename_ip.CookieId, $tablename_ip.Category, $tablename_ip.CategoriesOn 
+                FROM $tablename, $tablename_ip, $wpPosts, $wpUsers WHERE 
+				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID) OR 
+				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename.WpUserId = $wpUsers.ID) OR 
+				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename_ip.WpUserId = $wpUsers.ID)  
+				GROUP BY $tablename_ip.id 
+				ORDER BY $tablename_ip.id DESC
+                 ";
+
+        $votingData = $wpdb->get_results("$queryString");
+
+        $csvData = array();
+
+        $csvData[0][0] = 'gallery id: '.$GalleryID;
+        $csvData[1][0] = 'image id';
+        $csvData[1][1] = 'image name';
+        $csvData[1][2] = 'image url';
+        $csvData[1][3] = 'User recognition method';
+        $csvData[1][4] = 'vote id';
+        $csvData[1][5] = 'IP';
+        $csvData[1][6] = 'Cookie id';
+        $csvData[1][7] = 'Category of image as voting was done - id (name)';
+        $csvData[1][8] = 'Rating one star';
+        $csvData[1][9] = 'Rating five stars';
+        $csvData[1][10] = 'WordPress user id';
+        $csvData[1][11] = 'WordPress user name';
+        $csvData[1][12] = 'WordPress user email';
+        $csvData[1][13] = 'Vote date (server time)';
+
+        $i=2;
+        $r=0;
+
+        foreach($votingData as $value) {
+
+            $csvData[$i][$r] = $value->pid;
+            $r++;
+            $csvData[$i][$r] = $value->post_title;
+            $r++;
+            $csvData[$i][$r] = $value->guid;
+            $r++;
+            $csvData[$i][$r] = $value->OptionSet;
+            $r++;
+            $csvData[$i][$r] = $value->ipId;
+            $r++;
+            $csvData[$i][$r] = $value->IP;
+            $r++;
+            $csvData[$i][$r] = $value->CookieId;
+            $r++;
+
+            // Categories were available in that time when CategoriesOn not empty
+            if (!empty($value->CategoriesOn)){
+                $category = (!empty($categoriesUidsNames[$value->Category])) ? $value->Category.' ('.$categoriesUidsNames[$value->Category].')' : $value->Category.' (deleted category)';
+            }else{
+                $category = '';
+            }
+            $csvData[$i][$r] = $category;
+            $r++;
+
+            $csvData[$i][$r] = (!empty($value->RatingS)) ? $value->RatingS : '';
+            $r++;
+
+            $csvData[$i][$r] = (!empty($value->Rating)) ? $value->Rating : '';
+            $r++;
+
+            $csvData[$i][$r] = (!empty($value->WpUserId)) ? $value->WpUserId : '';
+            $r++;
+
+            $username = (!empty($value->WpUserId)) ? $value->user_login : "";
+
+            $csvData[$i][$r] = $username;
+            $r++;
+
+            $useremail = (!empty($value->WpUserId)) ? $value->user_email : "";
+
+            $csvData[$i][$r] = $useremail;
+            $r++;
+
+            $csvData[$i][$r] = $value->VoteDate;
+            $r++;
+
+            $i++;
+
+        }
+
+        $filename = "cg-votes-gallery-id-$GalleryID.csv";
+
+        header("Content-type: text/csv");
+        header("Content-Disposition: attachment; filename=$filename");
+
+        ob_start();
+
+        $fp = fopen("php://output", 'w');
+        fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
+        foreach ($csvData as $fields) {
+            fputcsv($fp, $fields, ";");
+
+        }
+        fclose($fp);
+        $masterReturn = ob_get_clean();
+        echo $masterReturn;
+        die();
+    }
+}
+
+?>

@@ -16,8 +16,6 @@ cgJsClass.gallery.touch = {
 
             }
 
-
-
         });
 
         $(document).on('touchend','.cgCenterDiv', function(e){
@@ -27,42 +25,44 @@ cgJsClass.gallery.touch = {
             var touchend = e.originalEvent.changedTouches[0].pageX;
             var distance = touchstart-touchend;
 
-            if(distance>100 || distance<-100){
+            if(gid){
+                if((distance>100 || distance<-100) && cgJsData[gid].vars.currentLook!='blog'){
 
-                var order = parseInt(cgJsClass.gallery.vars.openedGalleryImageOrder);
+                    var order = parseInt(cgJsClass.gallery.vars.openedGalleryImageOrder);
 
-                // right
-                if(distance<-100){
+                    // right
+                    if(distance<-100){
 
-                    if(order==0){
-                        cgJsClass.gallery.views.singleViewFunctions.clickPrevStep(gid);
-                        return;
+                        if(order==0){
+                            cgJsClass.gallery.views.singleViewFunctions.clickPrevStep(gid);
+                            return;
+                        }
+                        var newOrder = order-1;
+                        //console.log('left');
+                        //console.log(newOrder);
+                        //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(newOrder,gid,'left');
+                        cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,newOrder,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
+
+                        cgJsClass.gallery.views.singleView.openImage($,newOrder,false,gid,'left');
+
                     }
-                    var newOrder = order-1;
-                    //console.log('left');
-                    //console.log(newOrder);
-                    //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(newOrder,gid,'left');
-                    cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,newOrder,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
+                    // left
+                    if(distance>100){
 
-                    cgJsClass.gallery.views.singleView.openImage($,newOrder,false,gid,'left');
+                        var newOrder = order+1;
+                        if(newOrder>=cgJsData[gid].image.length){
+                            cgJsClass.gallery.views.singleViewFunctions.clickNextStep(gid);
+                            return;
+                        }
+                        //console.log('right');
+                        //console.log(newOrder);
+                        //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(newOrder,gid,'right');
+                        cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,newOrder,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
+
+                        cgJsClass.gallery.views.singleView.openImage($,newOrder,false,gid,'right');
+                    }
 
                 }
-                // left
-                if(distance>100){
-
-                    var newOrder = order+1;
-                    if(newOrder>=cgJsData[gid].image.length){
-                        cgJsClass.gallery.views.singleViewFunctions.clickNextStep(gid);
-                        return;
-                    }
-                    //console.log('right');
-                    //console.log(newOrder);
-                    //cgJsClass.gallery.views.singleViewFunctions.setSliderMargin(newOrder,gid,'right');
-                    cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,newOrder,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
-
-                    cgJsClass.gallery.views.singleView.openImage($,newOrder,false,gid,'right');
-                }
-
             }
 
             cgJsClass.gallery.hashchange.activateHashChangeEvent();

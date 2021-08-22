@@ -1,10 +1,7 @@
 <?php
 
-	echo "<div id='cgDocumentation'>";
-        echo "<a href='https://www.contest-gallery.com/documentation/' target='_blank'><span>";
-        echo "Contest Gallery documentation";
-        echo "</span></a>";
-	echo "</div>";
+include(__DIR__.'/elements/documentation.php');
+
 	echo "<input type='hidden' id='cgGetVersionForUrlJs' value='".cg_get_version()."' />";
 
     ###NORMAL###
@@ -13,21 +10,21 @@
     }
     ###NORMAL-END###
 
-	echo "<table style='border: thin solid black;background-color:#ffffff;' width='937px;' id='cg_shortcode_table' class='cg_shortcode_table'>";
+	echo "<div style='border: thin solid black;background-color:#ffffff;width:936px;' id='cg_shortcode_table' class='cg_shortcode_table'>";
 
-	if(!empty($GalleryName)){$GalleryName=$GalleryName;}
-	else {$GalleryName="Contest Gallery";}
+if(empty($GalleryName)){$GalleryName="";}
 	
 		$versionColor = "#444";
 
-	echo "<tr><td align='center'><div style='width:180px;' ><strong>$GalleryName</strong><br/>$cgProVersionLink</div></td>";
-
+if(empty($cgProVersionLink)){
+    $cgProVersionLink = '';
+}
 $galeryNR = $GalleryID;
 
 include("nav-shortcode.php");
 
-	echo "</tr>";
-	echo "</table>";
+	echo "</div>";
+	echo "</div>";
 	
 	echo "<br/>";
 

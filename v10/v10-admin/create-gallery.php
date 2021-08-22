@@ -15,6 +15,7 @@ $tablename_create_user_form = $wpdb->prefix . "contest_gal1ery_create_user_form"
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 // $tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
+$tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
 $tablename_entries = $wpdb->prefix . "contest_gal1ery_entries";
 $table_posts = $wpdb->prefix . "posts";
 
@@ -25,7 +26,7 @@ $thumbSizesWp['large_size_w'] = get_option("large_size_w");
 
 $dbVersion = intval(get_option( "p_cgal1ery_db_version" ));
 if(empty($dbVersion)){
-    $dbVersion = 10;
+    $dbVersion = cg_get_db_version();
 }
 
 /* $wpdb->insert( $tablenameOptions, array( 'id' => '', 'GalleryName' => '', 'PicsPerSite' => 20, 'WidthThumb' => 200, 'HeightThumb' => 150, 'WidthGallery' => 600,
@@ -42,14 +43,14 @@ if(!empty($_POST['cg_create'])){
 
     // input options
     $GalleryUploadTextBefore = "<h2>Welcome to the photo contest</h2><p>Upload your image to be a part of the photo contest</p>";
-    $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES, 'UTF-8');
+    $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES);
 
     // input options
     $confirmation_text = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
 <br/>This text can be configurated in "Edit options" > "Upload options" > "Upload form shortcode configuration"<br>
 "Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
-    $confirmation_text = htmlentities($confirmation_text, ENT_QUOTES, 'UTF-8');
+    $confirmation_text = htmlentities($confirmation_text, ENT_QUOTES);
 
 
     // NICHT LÖSCHEN!!!! $GalleryUploadConfirmationText wird in create-options nicht neu kreiert
@@ -57,7 +58,7 @@ if(!empty($_POST['cg_create'])){
 <br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br>
 "Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
-    $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES, 'UTF-8');
+    $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES);
 
     // pro options
 
@@ -141,7 +142,8 @@ if(!empty($_POST['cg_create'])){
 					FeControlsStyle,AllowSortOptions,GalleryStyle,
 					BlogLook,BlogLookOrder,BlogLookFullWindow,
 					ImageViewFullWindow,ImageViewFullScreen,
-					SliderThumbNav)
+					SliderThumbNav,BorderRadius,
+					CopyImageLink,CommentsDateFormat)
 					VALUES ( %s,%d,%s,%s,
 					%s,%s,%s,%s,%s,%s,
 					%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
@@ -149,7 +151,8 @@ if(!empty($_POST['cg_create'])){
 					%s,%s,%s,
 					%d,%d,%d,
 					%d,%d,
-					%d)
+					%d,%d,
+					%d,%s)
 				",
         '',$nextIDgallery,$CommentsAlignGallery,$RatingAlignGallery,
         $Field1IdGalleryView,$Field1AlignGalleryView,$Field2IdGalleryView,$Field2AlignGalleryView,$Field3IdGalleryView,$Field3AlignGalleryView,
@@ -158,7 +161,8 @@ if(!empty($_POST['cg_create'])){
         $FeControlsStyle,$AllowSortOptions,$GalleryStyle,
         $BlogLook,$BlogLookOrder,$BlogLookFullWindow,
         $ImageViewFullWindow,$ImageViewFullScreen,
-        $SliderThumbNav
+        $SliderThumbNav,$BorderRadius,
+        $CopyImageLink,$CommentsDateFormat
     ) );
 
     // $wpdb->insert( $tablename_options_input, array( 'id' => '', 'Forward' => 0, 'Forward_URL' => '', 'Confirmation_Text' => "$confirmationText" ));
@@ -190,7 +194,6 @@ if(!empty($_POST['cg_create'])){
     /*$wpdb->insert( $tablenameMail, array( 'id' => '', 'GalleryID' => $nextIDgallery, 'Admin' => "$from",
         'Header' => "$Header", 'Reply' => "$reply", 'cc' => "$reply",
         'bcc' => "$reply", 'Url' => '', 'Content' => "$Content"));*/
-
 
     $wpdb->query($wpdb->prepare(
         "
@@ -268,6 +271,8 @@ if(!empty($_POST['cg_create'])){
     ));
 
 
+    // create $tablename_comments_notification_options
+    include(__DIR__ ."/../../update/update-entries-check/update-entries-comments-notification-options.php");
 
 
     // Erschaffen von Form_Input
@@ -492,7 +497,7 @@ if(!empty($_POST['cg_create'])){
 						%d,%d)
 					",
             '',$nextIDgallery,'main-user-name',1,
-            'Username','',6,100,
+            'Nickname','',6,100,
             1,1
         ) );
 
@@ -561,7 +566,9 @@ if(!empty($_POST['cg_create'])){
 					RegUserGalleryOnly,RegUserGalleryOnlyText,RegUserMaxUpload,IsModernFiveStar,
 					GalleryUploadOnlyUser,FbLikeNoShare,VoteNotOwnImage,PreselectSort,
 					UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,FbLikeOnlyShare,
-					DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory
+					DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
+					VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
+					CommNoteActive
 					)
 					VALUES (%s,%d,%s,%s,
 					%d,%s,
@@ -575,7 +582,9 @@ if(!empty($_POST['cg_create'])){
                     %d,%s,%d,%d,
                     %d,%d,%d,%s,
                     %s,%d,%d,%d,
-                    %d,%d,%d
+                    %d,%d,%d,
+                    %d,%d,%s,%s,
+                    %d
 					)
 				",
             '',$nextIDgallery,$ForwardAfterRegUrl,$ForwardAfterRegText,
@@ -590,7 +599,9 @@ if(!empty($_POST['cg_create'])){
             $RegUserGalleryOnly,$RegUserGalleryOnlyText,$RegUserMaxUpload,$IsModernFiveStar,
             $GalleryUploadOnlyUser,$FbLikeNoShare,$VoteNotOwnImage,$PreselectSort,
             $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,$FbLikeOnlyShare,
-            $DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory
+            $DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
+            $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
+            $CommNoteActive
         ) );
 
         include('options/json-options.php');
@@ -634,6 +645,18 @@ if(!empty($_POST['cg_create'])){
         fclose($fp);
 
         // Kreieren PRO options --- ENDE
+
+    // create cg-switched file for sure
+
+    // do not remove p_cgal1ery_pro_version_main_key, has to be done for each gallery
+    $p_cgal1ery_pro_version_main_key = cg_get_blog_option( 1,"p_cgal1ery_pro_version_main_key");
+    if(!empty($p_cgal1ery_pro_version_main_key)){
+        if(strpos($p_cgal1ery_pro_version_main_key, 'v2')===0){
+            $fp = fopen($galleryUpload.'/json/cg-switched.txt', 'w');
+            fwrite($fp, time());
+            fclose($fp);
+         }
+      }
 
     $isNewGalleryCreated = true;
 

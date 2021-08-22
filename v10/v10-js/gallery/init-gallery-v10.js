@@ -1,6 +1,3 @@
-if(typeof cgJsFrontendArea == 'undefined'){
-    cgJsClass = {};
-}
 if(typeof cgJsClass == 'undefined'){// !IMPORTANT otherwise might be broken if upload form after and gallery not visible
     cgJsClass = {};
 }
@@ -33,6 +30,8 @@ cgJsClass.gallery.function.general = cgJsClass.gallery.function.general ||  {};
 cgJsClass.gallery.function.general.ajax = cgJsClass.gallery.function.general.ajax ||  {};
 cgJsClass.gallery.function.message = cgJsClass.gallery.function.message ||  {};
 cgJsClass.gallery.uploadGeneral = cgJsClass.gallery.uploadGeneral ||  {};
+cgJsClass.gallery.views = cgJsClass.gallery.views ||  {};
+cgJsClass.gallery.views.fullwindow = cgJsClass.gallery.views.fullwindow ||  {};
 /*var recursive = function(){
     jQuery(window).trigger('resize');
     console.log('resized');
@@ -41,10 +40,13 @@ cgJsClass.gallery.uploadGeneral = cgJsClass.gallery.uploadGeneral ||  {};
     },5000);
 };
 recursive();*/
-
+//debugger
 jQuery(document).ready(function($){ //   return false;
+//debugger
 
-    if(typeof cgJsFrontendArea == 'undefined'){
+    var $cgRealIds = $('.cg-real-gids');
+
+    if(!$cgRealIds.length){// so only load in real frontend guaranteed!!!!
         return;
     }
 
@@ -82,7 +84,6 @@ jQuery(document).ready(function($){ //   return false;
     cgJsClass.gallery.function.message.init();
     cgJsClass.gallery.views.clickFurtherImagesStep.init();
     cgJsClass.gallery.function.search.init();
-    cgJsClass.gallery.views.initSingleViewScroll();
     cgJsClass.gallery.views.keypress.init();
     cgJsClass.gallery.views.fullscreen.init();
     cgJsClass.gallery.views.fullwindow.init();
@@ -105,12 +106,73 @@ jQuery(document).ready(function($){ //   return false;
     contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOne($);
     contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOnePro($);
 
-    cgJsClass.gallery.getJson.init($,$mainCGallery,0,length);
+    var cgPageUrl = $('#cgPageUrl').val();
 
-    cgJsClass.gallery.views.singleViewClickEvents.init($);
+    var realGidsString = '';
 
-    cgJsClass.gallery.resize.init(jQuery);
-    cgJsClass.gallery.upload.init(jQuery);
-    cgJsClass.gallery.user.events(jQuery);
+    $cgRealIds.each(function (){
+        if(!realGidsString){
+            realGidsString += $(this).val();
+        }else{
+            realGidsString += ','+$(this).val();
+        }
+    });
+
+    jQuery.ajax({
+        url : post_cg_load_v10_wordpress_ajax_script_function_name.cg_load_v10_ajax_url,
+        method : 'POST',
+        type : 'POST',
+        data : {
+            action : 'post_cg_load_v10',
+            realGidsString : realGidsString,
+            cgPageUrl : cgPageUrl
+        },
+    }).done(function(response) {
+
+
+        // console.log('done');
+       // console.log(response);
+
+
+        var parser = new DOMParser();
+        var parsedHtml = parser.parseFromString(response, 'text/html');
+        parsedHtml = jQuery(parsedHtml);
+
+        $scriptDataCgProcessing = parsedHtml.find('script[data-cg-processing="true"]');
+
+        if($scriptDataCgProcessing.length){
+
+            $scriptDataCgProcessing.each(function () {
+
+            var script = jQuery(this).html();
+            eval(script);
+
+        });
+
+        cgJsClass.gallery.getJson.init($,$mainCGallery,0,length);
+
+        cgJsClass.gallery.views.initSingleViewScroll();
+
+        cgJsClass.gallery.views.singleViewClickEvents.init($);
+
+        cgJsClass.gallery.resize.init(jQuery);
+        cgJsClass.gallery.upload.init(jQuery);
+        cgJsClass.gallery.user.events(jQuery);
+
+        }else{
+
+            cgJsClass.gallery.function.message.showPro('<p style="text-align:center;"><br>Something went wrong when loading gallery.<br>Ajax content could not be laoded code 1.<br><br></p>');
+
+        }
+
+    }).fail(function(xhr, status, error) {
+        console.log(xhr);
+        console.log(status);
+        console.log(error);
+        // then must be internal server error, must generally something go wrong
+        cgJsClass.gallery.function.message.showPro('<p style="text-align:center;"><br>Something went wrong when loading gallery.<br>Ajax content could not be laoded code 2.<br><br></p>');
+    }).always(function() {
+    });
+
 
 });

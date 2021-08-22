@@ -51,7 +51,11 @@ cgJsClass.gallery.comment.setComment = function (realId,addCountC,gid,isJustSucc
                     if(imageObject.find('.cg_gallery_comments_div').length){
                         imageObject.find('.cg_gallery_comments_div').remove();
                     }
-                    imageObject.find('.cg_gallery_info').append(commentDiv);
+                    if(cgJsData[gid].vars.modernHover){
+                        imageObject.find('.cg_gallery_info .cg_gallery_info_rating_comments').append(commentDiv);
+                    }else{
+                        imageObject.find('.cg_gallery_info').append(commentDiv);
+                    }
                 }
 
                 var rowIdOfRealId = cgJsData[gid].vars.rawData[realId]['rowid'];

@@ -49,11 +49,30 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
 
                     var comment = data[value]['comment'];
                     var name = data[value]['name'];
+                    name = name.replace(/&amp;amp;#x/g,"&#x");
+                    name = name.replace(/&amp;#x/g,"&#x");
+
+                    cgJsClass.gallery.vars.emojis.forEach(function (value){
+                        var regExp = new RegExp(value,"gi");
+                        name = name.replace(regExp,value+" ");
+                    });
+
                     var timestamp = parseInt(data[value]['timestamp']);
 
-                    var date = cgJsClass.gallery.comment.getDateDependsOnLocaleLang(timestamp);
+                    var date = cgJsClass.gallery.comment.getDateDependsOnLocaleLang(gid,timestamp);
 
                     var commentDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
+                    comment = comment.replace(/&amp;amp;#x/g,"&#x");
+                    comment = comment.replace(/&amp;#x/g,"&#x");
+
+                    cgJsClass.gallery.vars.emojis.forEach(function (value){
+                        var regExp = new RegExp(value,"gi");
+                        comment = comment.replace(regExp,value+" ");
+                    });
+
+                    comment = jQuery('<textarea />').html(comment).text();
+                    name = jQuery('<textarea />').html(name).text();
+
                     commentDiv.append('<p>'+comment+'</p>');
                     commentDiv.prepend('<p>'+name+'</p>');
                     commentDiv.prepend('<p>'+date+'</p>');
@@ -72,6 +91,7 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
                 $cgCenterImageCommentsDivTitle.removeClass('cg_hide');
                 cgCenterDiv.find('#cgCenterInfoDiv'+gid).find('.cg-center-image-comments-div-parent-parent').removeClass('cg_hide');
                 append = true;
+              //  cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired(gid,gidForElements);// height and appearence of show more have to be calculated also
 
             }
 
@@ -92,45 +112,94 @@ cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired = function (gid,gidForE
         gidForElements = gid;
     }
 
-    var $cgCenterInfoDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterInfoDiv'+gidForElements);
+    var $cgCenterDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterDiv'+gidForElements);
 
     // falls diese funktion angwendet dann werden komments definitiv angzeigt und der separator kann auch angezeigt werden
-    //$cgCenterInfoDiv.find('.cg-center-image-info-comments-separator').removeClass('cg_hide');
+    //$cgCenterDiv.find('.cg-center-image-info-comments-separator').removeClass('cg_hide');
 
    // setTimeout(function () {
 
         var collectedHeight = 0;
         // collect possible margin and padding here!
-        var marginTop = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('marginTop'));
-        var marginBottom = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('marginBottom'));
-        var paddingTop = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('paddingTop'));
-        var paddingBottom = parseInt($cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('paddingBottom'));
+        //var marginTop = parseInt($cgCenterDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('marginTop'));
+        //var marginBottom = parseInt($cgCenterDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('marginBottom'));
+        var paddingTop = parseInt($cgCenterDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('paddingTop'));
+        var paddingBottom = parseInt($cgCenterDiv.find('#cgCenterImageCommentsDiv'+gidForElements).css('paddingBottom'));
 
-        $cgCenterInfoDiv.find('#cgCenterImageCommentsDiv'+gidForElements).find('.cg-center-image-comments-div').each(function () {
-            collectedHeight = collectedHeight+jQuery(this).outerHeight(true);//include everything padding border margin
+        $cgCenterDiv.find('.cg-center-image-comments-div').each(function () {
+           // console.log(jQuery(this).outerHeight(true)); //include everything padding border margin
+            collectedHeight = collectedHeight+jQuery(this).outerHeight(true)+10;//+10 because of margin of last p tag in cg-center-image-comments-div which seems not to be included
         });
 
-        // +20px margin und +20px bottom eventually
-        collectedHeight = collectedHeight+marginTop+marginBottom+paddingTop+paddingBottom;
+        collectedHeight = collectedHeight+paddingTop+paddingBottom;
 
-        if(collectedHeight>=300){
-            $cgCenterInfoDiv.find('.cg-center-image-comments-div-parent-parent .cg-top-bottom-arrow').removeClass('cg_hide');
-            $cgCenterInfoDiv.find('.cg-center-image-comments-div-parent').addClass('cg-center-image-info-div-parent-padding');
-        }
+    if(collectedHeight>=300){
+            //$cgCenterDiv.find('.cg-center-image-comments-div-parent-parent .cg-top-bottom-arrow').removeClass('cg_hide');
+            //$cgCenterDiv.find('.cg-center-image-comments-div-parent').addClass('cg-center-image-info-div-parent-padding');
+            $cgCenterDiv.find('.cg-center-image-comments-div-show-more-comments').removeClass('cg_hide');
+            $cgCenterDiv.find('.cg-center-image-comments-div-parent').addClass('cg-center-image-comments-div-show-more-available');
+    }/*else{
+            $cgCenterDiv.find('.cg-center-image-comments-div-show-more-comments').addClass('cg_hide');
+            $cgCenterDiv.find('.cg-center-image-comments-div-parent').removeClass('cg-center-image-comments-div-show-more-available');
+        }*/
 
   //  },200)
 
 };
-cgJsClass.gallery.comment.getDateDependsOnLocaleLang = function (timestamp) {
+cgJsClass.gallery.comment.getDateDependsOnLocaleLang = function (gid,timestamp) {
 
-    var localeLang = cgJsClass.gallery.vars.localeLang;
+    if(cgJsData[gid].options.visual.CommentsDateFormat){
 
-    if(localeLang=='de_DE'){
-        return cgJsClass.gallery.comment.setGermanDateStyle(timestamp);
-    }
-    else{
+        var commentDate = new Date(timestamp*1000);
+
+        var month = parseInt(commentDate.getMonth());
+        month = month+1;
+
+        var year = commentDate.getFullYear();
+
+        var hours = commentDate.getHours();
+        var minutes = commentDate.getMinutes();
+
+        if(minutes<10){
+            minutes = "0"+commentDate.getMinutes();
+        }
+
+        if(hours<10){
+            hours = "0"+commentDate.getHours();
+        }
+
+        var monthUS = month;
+
+        if(monthUS<10){
+            monthUS = "0"+monthUS;
+        }
+
+        var day = commentDate.getDate();
+
+        if(day<10){
+            day = "0"+day;
+        }
+
+        try{
+            var dateTimeByFormat = cgJsData[gid].options.visual['CommentsDateFormat'];
+            dateTimeByFormat = dateTimeByFormat.replace('YYYY',year);
+            dateTimeByFormat = dateTimeByFormat.replace('MM',monthUS);
+            dateTimeByFormat = dateTimeByFormat.replace('DD',day);
+        }catch (e) {
+            return cgJsClass.gallery.comment.setUsDateStyle(timestamp);
+        }
+
+        return dateTimeByFormat+" "+hours+":"+minutes;
+
+    }else{
         return cgJsClass.gallery.comment.setUsDateStyle(timestamp);
     }
+
+    //var localeLang = cgJsClass.gallery.vars.localeLang;
+
+   // if(localeLang=='de_DE'){
+       // return cgJsClass.gallery.comment.setGermanDateStyle(timestamp);
+  //  }
 
 };
 cgJsClass.gallery.comment.setUsDateStyle = function (timestamp) {
@@ -142,22 +211,34 @@ cgJsClass.gallery.comment.setUsDateStyle = function (timestamp) {
 
     var monthUS = month;
 
+    if(monthUS<10){
+        monthUS = "0"+monthUS;
+    }
+
     var hours = commentDate.getHours();
     var minutes = commentDate.getMinutes();
 
     if(commentDate.getMinutes()<10){
 
-        var minutes = "0"+commentDate.getMinutes();
+        minutes = "0"+commentDate.getMinutes();
 
     }
 
     if(commentDate.getHours()<10){
 
-        var hours = "0"+commentDate.getHours();
+        hours = "0"+commentDate.getHours();
 
     }
 
-    return commentDate.getFullYear()+"/"+monthUS+"/"+commentDate.getDate()+" "+hours+":"+minutes;
+    var day = commentDate.getDate();
+
+    if(day<10){
+
+        day = "0"+day;
+
+    }
+
+    return commentDate.getFullYear()+"/"+monthUS+"/"+day+" "+hours+":"+minutes;
 
 };
 

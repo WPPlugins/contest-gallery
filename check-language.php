@@ -2,7 +2,11 @@
 if(!defined('ABSPATH')){exit;}
 
 $is_admin = is_admin();
-$is_frontend = (!$is_admin) ? true : false;
+//$is_frontend = (!$is_admin) ? true : false;
+if(empty($is_frontend)){
+    $is_frontend = false;
+}
+
 $domainDefault = 'default';
 $domain = ($is_admin) ? 'contest-gallery' : 'contest-gallery';
 $domainBackend = 'contest-gallery';
@@ -98,6 +102,8 @@ __('You can not vote in own gallery');$l_YouCanNotVoteInOwnGallery = "You can no
 
 __('You can not comment in own gallery');$l_YouCanNotCommentInOwnGallery = "You can not comment in own gallery"; $language_YouCanNotCommentInOwnGallery = (!empty($translations[$l_YouCanNotCommentInOwnGallery]) && $is_frontend) ? $translations[$l_YouCanNotCommentInOwnGallery] : ((empty(trim(__($l_YouCanNotCommentInOwnGallery,$domain)))) ? __($l_YouCanNotCommentInOwnGallery,$domainDefault) : __($l_YouCanNotCommentInOwnGallery,$domain)); if(empty($translations[$l_YouCanNotCommentInOwnGallery])){$translations[$l_YouCanNotCommentInOwnGallery]='';}
 
+__('Please use available emoticons');$l_PleaseUseAvailableEmoticons = "Please use available emoticons"; $language_PleaseUseAvailableEmoticons = (!empty($translations[$l_PleaseUseAvailableEmoticons]) && $is_frontend) ? $translations[$l_PleaseUseAvailableEmoticons] : ((empty(trim(__($l_PleaseUseAvailableEmoticons,$domain)))) ? __($l_PleaseUseAvailableEmoticons,$domainDefault) : __($l_PleaseUseAvailableEmoticons,$domain)); if(empty($translations[$l_PleaseUseAvailableEmoticons])){$translations[$l_PleaseUseAvailableEmoticons]='';}
+
 __('Send');$l_Send = "Send"; $language_Send = (!empty($translations[$l_Send]) && $is_frontend) ? $translations[$l_Send] : ((empty(trim(__($l_Send,$domain)))) ? __($l_Send,$domainDefault) : __($l_Send,$domain));
 if(empty($translations[$l_Send])){$translations[$l_Send]='';}
 
@@ -112,7 +118,10 @@ __('Image successfully deleted');$l_DeleteImageConfirm = "Image successfully del
 
 __('Edit');$l_Edit = "Edit"; $language_Edit = (!empty($translations[$l_Edit]) && $is_frontend) ? $translations[$l_Edit] : ((empty(trim(__($l_Edit,$domain)))) ? __($l_Edit,$domainDefault) : __($l_Edit,$domain)); if(empty($translations[$l_Edit])){$translations[$l_Edit]='';}
 __('Save');$l_Save = "Save"; $language_Save = (!empty($translations[$l_Save]) && $is_frontend) ? $translations[$l_Save] : ((empty(trim(__($l_Save,$domain)))) ? __($l_Save,$domainDefault) : __($l_Save,$domain)); if(empty($translations[$l_Save])){$translations[$l_Save]='';}
+
 __('Data saved');$l_DataSaved = "Data saved"; $language_DataSaved = (!empty($translations[$l_DataSaved]) && $is_frontend) ? $translations[$l_DataSaved] : ((empty(trim(__($l_DataSaved,$domain)))) ? __($l_DataSaved,$domainDefault) : __($l_DataSaved,$domain)); if(empty($translations[$l_DataSaved])){$translations[$l_DataSaved]='';}
+
+__('Image link copied');$l_ImageLinkCopied = "Image link copied"; $language_ImageLinkCopied = (!empty($translations[$l_ImageLinkCopied]) && $is_frontend) ? $translations[$l_ImageLinkCopied] : ((empty(trim(__($l_ImageLinkCopied,$domain)))) ? __($l_ImageLinkCopied,$domainDefault) : __($l_ImageLinkCopied,$domain)); if(empty($translations[$l_ImageLinkCopied])){$translations[$l_ImageLinkCopied]='';}
 
 // Upload/Registry
 __('The name field must contain two characters or more');$l_TheNameFieldMustContainTwoCharactersOrMore= "The name field must contain two characters or more";$language_TheNameFieldMustContainTwoCharactersOrMore = (!empty($translations[$l_TheNameFieldMustContainTwoCharactersOrMore]) && $is_frontend) ? $translations[$l_TheNameFieldMustContainTwoCharactersOrMore] : ((empty(trim(__($l_TheNameFieldMustContainTwoCharactersOrMore,$domain)))) ? __($l_TheNameFieldMustContainTwoCharactersOrMore,$domainDefault) : __($l_TheNameFieldMustContainTwoCharactersOrMore,$domain)); if(empty($translations[$l_SortBy])){$translations[$l_TheNameFieldMustContainTwoCharactersOrMore]='';}
@@ -202,7 +211,7 @@ __('Email required');$l_EmailRequired= "Email required";$language_EmailRequired 
 
 __('Email does not exist');$l_EmailDoesNotExist= "Email does not exist";$language_EmailDoesNotExist = (!empty($translations[$l_EmailDoesNotExist]) && $is_frontend) ? $translations[$l_EmailDoesNotExist] : ((empty(trim(__($l_EmailDoesNotExist,$domain)))) ? __($l_EmailDoesNotExist,$domainDefault) : __($l_EmailDoesNotExist,$domain)); if(empty($translations[$l_EmailDoesNotExist])){$translations[$l_EmailDoesNotExist]='';}
 
-__('Password');$l_Password= "Password";$language_Password = (!empty($translations[$l_Password]) && $is_frontend) ? $translations[$l_Password] : ((empty(trim(__($l_Password,$domain)))) ? __($l_Password,$domainDefault) : __($l_Password,$domain)); if(empty($translations[$l_Password])){$translations[$l_Password]='';}
+__('Password');$l_Password = "Password";$language_Password = (!empty($translations[$l_Password]) && $is_frontend) ? $translations[$l_Password] : ((empty(trim(__($l_Password,$domain)))) ? __($l_Password,$domainDefault) : __($l_Password,$domain)); if(empty($translations[$l_Password])){$translations[$l_Password]='';}
 
 __('Password required');$l_PasswordRequired= "Password required";$language_PasswordRequired = (!empty($translations[$l_PasswordRequired]) && $is_frontend) ? $translations[$l_PasswordRequired] : ((empty(trim(__($l_PasswordRequired,$domain)))) ? __($l_PasswordRequired,$domainDefault) : __($l_PasswordRequired,$domain)); if(empty($translations[$l_PasswordRequired])){$translations[$l_PasswordRequired]='';}
 

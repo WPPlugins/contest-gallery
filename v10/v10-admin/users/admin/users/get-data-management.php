@@ -8,7 +8,7 @@ if(isset($_POST['Entry_Field_Content'])){
 
         $wpdb->update(
             "$tablename_contest_gal1ery_create_user_entries",
-            array('Field_Content' => sanitize_text_field(htmlentities($value, ENT_QUOTES, 'UTF-8'))),
+            array('Field_Content' => sanitize_text_field(htmlentities($value, ENT_QUOTES))),
             array('id' => $id),
             array('%s'),
             array('%d')

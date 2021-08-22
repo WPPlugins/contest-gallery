@@ -1,4 +1,4 @@
-cgJsClass.gallery.info.getInfo = function (realId,gid,setInfoSingleView,arrIndex,openPage,collectInfo,gidForSingleViewElements) {
+cgJsClass.gallery.info.getInfo = function (realId,gid,setInfoSingleView,arrIndex,openPage,collectInfo,gidForSingleViewElements,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad) {
 
     var uploadFolderUrl = cgJsData[gid].vars.uploadFolderUrl;
 
@@ -16,7 +16,7 @@ cgJsClass.gallery.info.getInfo = function (realId,gid,setInfoSingleView,arrIndex
 
     cgJsData[gid].vars.jsonGetInfo.push(jQuery.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/image-info/image-info-"+realId+".json",{_: new Date().getTime()}).done(function(data){
 
-        cgJsClass.gallery.info.setInfo(realId,gid,setInfoSingleView,arrIndex,data,openPage,collectInfo,gidForSingleViewElements);
+        cgJsClass.gallery.info.setInfo(realId,gid,setInfoSingleView,arrIndex,data,openPage,collectInfo,gidForSingleViewElements,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad);
 
     }));
 

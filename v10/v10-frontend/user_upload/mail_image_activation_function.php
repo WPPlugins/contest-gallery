@@ -2,7 +2,7 @@
 if(!defined('ABSPATH')){exit;}
 
 if (!function_exists('contest_gal1ery_mail_image_activation'))   {
-    function contest_gal1ery_mail_image_activation($selectSQLemail,$userMail,$nextId,$galeryID,$post_title){
+    function contest_gal1ery_mail_image_activation($selectSQLemail,$userMail,$nextId,$galeryID,$post_title, $galeryIDuser = 0){
 
         $Subject = contest_gal1ery_convert_for_html_output($selectSQLemail->Header);
         $Admin = $selectSQLemail->Admin;
@@ -25,7 +25,11 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
 
            // $codedPictureId = ($nextId+8)*2+100000; // Verschl�sselte ID ermitteln. Gecachte Sites sind mit verschl�sselter ID gespeichert.
 
-            $url1 = @$url."#!gallery/$galeryID/image/$nextId/$post_title";
+            if(empty($galeryIDuser)){
+                $galeryIDuser = $galeryID;// because might have be send from cg_gallery_user or cg_gallery_no_voting shortcode
+            }
+
+            $url1 = $url."#!gallery/$galeryIDuser/image/$nextId/$post_title";
 
             $replacePosUrl = '$url$';
 

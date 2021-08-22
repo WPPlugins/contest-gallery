@@ -12,6 +12,8 @@ $options['visual']['BlogLook'] = (!empty($options['visual']['BlogLook']) )? $opt
 $BlogLookOrder = (!empty($options['visual']['BlogLookOrder']) )? $options['visual']['BlogLookOrder'] : 5;
 $ContestEnd = $options['general']['ContestEnd'];
 $ContestEndTime = $options['general']['ContestEndTime'];
+$ContestStart = $options['general']['ContestStart'];
+$ContestStartTime = $options['general']['ContestStartTime'];
 $AllowSort = $options['general']['AllowSort'];
 $FullSizeGallery = $options['general']['FullSizeGallery'];// full window mode
 $FullSize = $options['general']['FullSize'];// full window mode
@@ -65,22 +67,13 @@ if(($GalleryUpload==1 && !$isUserGallery) OR ($GalleryUpload==1 && $isUserGaller
 }
 
 
-// Reihenfolge der Gallerien wird ermittelt
+// Order of views will be determined
 
 $orderGalleries = array($SliderLookOrder =>'SliderLookOrder', $ThumbLookOrder =>'ThumbLookOrder', $HeightLookOrder => 'HeightLookOrder', $RowLookOrder => 'RowLookOrder', $BlogLookOrder => 'BlogLookOrder');
 
 ksort($orderGalleries);
 
 
-?>
-    <script>
-        var index = <?php echo json_encode($galeryIDuser) ?>;
-        cgJsData[index].vars.orderGalleries = <?php echo json_encode($orderGalleries) ?>;
-
-    </script>
-
-
-<?php
 //echo 'LooksCount<br>';
 //var_dump($LooksCount);
 //var_dump($orderGalleries);
@@ -119,7 +112,10 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                 // if($options['general']['RandomSortButton']==1){
              if($options['general']['HideUntilVote']!=1){
                         if($options['general']['AllowRating']==2 || ($options['pro']['IsModernFiveStar']==0 && $options['general']['AllowRating']==1)){
-                            if(empty($isOnlyGalleryNoVoting)){
+                            if(
+                                empty($isOnlyGalleryNoVoting) ||
+                                ($isOnlyGalleryNoVoting && $RatingVisibleForGalleryNoVoting)
+                            ){
                                 if(in_array('rate-desc',$AllowSortOptionsArray)){
                                     echo '<option value="5" class="cg_rating_descend" '.$selected.'>'.$language_RatingDescend.'</option>';
                                 }
@@ -129,8 +125,10 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                             }
                         }
                         if((!empty($options['pro']['IsModernFiveStar']) && $options['general']['AllowRating']==1)){
-                            if(empty($isOnlyGalleryNoVoting)){
-
+                            if(
+                                empty($isOnlyGalleryNoVoting) ||
+                                ($isOnlyGalleryNoVoting && $RatingVisibleForGalleryNoVoting)
+                            ){
                                 if(in_array('rate-desc',$AllowSortOptionsArray)){
                                     echo '<option value="5" class="cg_rating_descend" '.$selected.'>'.$language_RatingDescend.'</option>';
                                 }
@@ -151,7 +149,7 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                     }
 
                 // if($options['general']['RandomSortButton']==1){
-                    if($options['general']['AllowComments']==1){
+                    if($options['general']['AllowComments']>=1){
 
                         if(in_array('comment-desc',$AllowSortOptionsArray)){
                             echo '<option value="3" class="cg_comments_descend" '.$selected.'>'.$language_CommentsDescend.'</option>';
@@ -315,11 +313,10 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
         // because of float right at the end
         echo "<div class='cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' id='cgCenterImageFullWindowConfiguration$galeryIDuser' data-cg-gid='$galeryIDuser'></div>";
 
-        if($isInGalleryUpload){
+       /* if($isInGalleryUpload){
             echo "<div class='cg-gallery-upload cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
-
             echo "</div>";
-        }
+        }*/
 
         echo "</div>";
 

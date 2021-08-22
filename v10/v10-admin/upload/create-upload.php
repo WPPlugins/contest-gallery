@@ -352,7 +352,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     }
 
                     // Anfang des Formularteils
-                    echo "<div id='$cbCount'  class='formField checkAgreementField'><input type='hidden' name='upload[$id][type]' value='cb'>";
+                    echo "<div id='$cbCount'  class='formField checkAgreementField $cgProFalse'><input type='hidden' name='upload[$id][type]' value='cb'>";
                     echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
                     echo "<input type='hidden' class='fieldOrder' name='upload[$id][order]' value='$fieldOrder'>";
@@ -469,7 +469,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     }
 
                     // Anfang des Formularteils
-                    echo "<div id='$dtCount'  class='formField dateTimeField'><input type='hidden' name='upload[$id][type]' value='dt'>";
+                    echo "<div id='$dtCount'  class='formField dateTimeField $cgProFalse'><input type='hidden' name='upload[$id][type]' value='dt'>";
                     echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
                     echo "<input type='hidden' class='fieldOrder' name='upload[$id][order]' value='$fieldOrder'>";
@@ -1015,7 +1015,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     }
 
                     // Anfang des Formularteils
-                    echo "<div id='$efCount'  class='formField emailField'><input type='hidden' name='upload[$id][type]' value='ef'>";
+                    echo "<div id='$efCount'  class='formField emailField $cgProFalse'><input type='hidden' name='upload[$id][type]' value='ef'>";
                     echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
                     echo "<input type='hidden' class='fieldOrder' name='upload[$id][order]' value='$fieldOrder'>";
@@ -1381,7 +1381,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     }
 
                     // Anfang des Formularteils
-                    echo "<div id='$htCount'  class='formField cg_ht_field htmlField'>";
+                    echo "<div id='$htCount'  class='formField cg_ht_field htmlField $cgProFalse'>";
                     echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
                     echo "<input type='hidden' class='fieldOrder' name='upload[$id][order]' value='$fieldOrder'>";
@@ -1599,10 +1599,12 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                             echo '</select>';
 
                             echo "$deleteField<br/></div>";// Titel und Delete M�glichkeit die oben bestimmt wurde
-                            echo "<strong>Website Key</strong><br/>";
-                            echo "<div style='display:flex;align-items:center;'><input type='text' name='upload[$id][ReCaKey]' class='cg_reca_key' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' size='30' maxlength='1000' value='$ReCaKey'/>";// Titel und Delete M�glichkeit die oben bestimmt wurde
-                            echo "<img src='$cgRecaptchaIconUrl' title='Insert Google reCAPTCHA test key' alt='Insert Google reCAPTCHA test key' class='cg_recaptcha_icon' /></div>";
-
+                            echo "<strong>Your site key</strong><br/>";
+                            echo "<div style='display:flex;align-items:center;flex-wrap: wrap;'><input type='text' name='upload[$id][ReCaKey]' class='cg_reca_key' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' size='30' maxlength='1000' value='$ReCaKey'/>";// Titel und Delete M�glichkeit die oben bestimmt wurde
+                            echo "<span  class='cg_recaptcha_icon' >Insert Google reCAPTCHA test key</span>";
+                            echo "<span class='cg_recaptcha_test_note' ><span>NOTE:</span><br><b>Google reCAPTCHA test key</b> is provided from Google for testing purpose.
+                                        <br><b>Create your own \"Site key\"</b> here <a href='https://www.google.com/recaptcha/admin' target='_blank'>www.google.com/recaptcha/admin</a><br>Register your site, create a <b>V2 \"I am not a robot\"</b>  key.</span>";
+                            echo "</div>";
 
                         }
 
@@ -1713,7 +1715,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
                         if($key=='content'){
 
-                            //$valueFieldContent = nl2br(htmlspecialchars($valueFieldContent, ENT_QUOTES, 'UTF-8'));
+                            //$valueFieldContent = nl2br(htmlspecialchars($valueFieldContent, ENT_QUOTES));
                             echo "<textarea name='upload[$id][content]' maxlength='10000' style='width:856px;' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6'  rows='10'>$valueFieldContent</textarea><br/>";
 
                         }

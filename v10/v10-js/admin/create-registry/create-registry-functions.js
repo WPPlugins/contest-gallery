@@ -27,6 +27,24 @@ cgJsClassAdmin.createRegistry.functions = {
 
         $("#cg_changes_saved").fadeOut(3000);
 
+        if(location.hash.indexOf('cgGoToPasswordInputField') >= 0 || location.search.indexOf('cgGoToPasswordInputField') >= 0){
+
+            cgJsClassAdmin.index.functions.correctBrowserHistoryState();
+
+            var $cg_password_input_field = $('#cg_password_input_field');
+
+            jQuery('html, body').animate({
+                scrollTop: $cg_password_input_field.offset().top - 300+'px'
+            }, 0, function () {
+            });
+
+            $cg_password_input_field.addClass('cg_blink');
+
+            setTimeout(function (){
+                $cg_password_input_field.removeClass('cg_blink');
+            },2000);
+
+        }
 
         $(function () {
 

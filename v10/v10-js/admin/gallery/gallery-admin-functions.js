@@ -123,7 +123,7 @@ cgJsClassAdmin.gallery.functions = {
 
             if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
 
-            $('#cgAddFieldsPressedAfterContentModification, #cgAddFieldsPressedAfterContentModificationContent').removeClass('cg_active');
+            $('#cgBackendBackgroundDrop, #cgAddFieldsPressedAfterContentModificationContent').removeClass('cg_active');
             cgJsClassAdmin.gallery.vars.selectChanged = false;
             cgJsClassAdmin.gallery.vars.inputsChanged = false;
 
@@ -296,7 +296,7 @@ cgJsClassAdmin.gallery.functions = {
             }
 
             if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
-            $('#cgAddFieldsPressedAfterContentModification, #cgAddFieldsPressedAfterContentModificationContent').removeClass('cg_active');
+            $('#cgBackendBackgroundDrop, #cgAddFieldsPressedAfterContentModificationContent').removeClass('cg_active');
             cgJsClassAdmin.gallery.vars.selectChanged = false;
             cgJsClassAdmin.gallery.vars.inputsChanged = false;
 
@@ -365,8 +365,8 @@ cgJsClassAdmin.gallery.functions = {
     markSearchedValueFields: function ($) {
 
         var $cgSearchInput = $('#cgSearchInput');
-        var cgSearchInputValue = $cgSearchInput.val();
-        if(cgSearchInputValue.length>=1){
+        var cgSearchInputValue = $cgSearchInput.val().trim();
+        if(cgSearchInputValue){
 
             $('#cgSearchInputClose').removeClass('cg_hide');
             $('#cgSearchInputButton').removeClass('cg_hide');
@@ -399,6 +399,14 @@ cgJsClassAdmin.gallery.functions = {
         }else{
             $('.cg_image_action_comments').removeClass('cg_searched_value');
         }
+
+        $('#cgSortable .cg-exif-text').each(function (){
+            if(cgSearchInputValue.trim()!=''){
+                if($(this).text().toLowerCase().indexOf(cgSearchInputValue.toLowerCase()) != -1){
+                    $(this).addClass('cg_searched_value');
+                }
+            }
+        });
 
     },
     missingRights: function($,response){
@@ -552,5 +560,18 @@ cgJsClassAdmin.gallery.functions = {
         else{//console.log(3);
             $('#cgImgThumbContainerMain').height($('#cgImgThumb').width());
         }
+    },
+    countTotalVisibleActivatedImagesCountForCategories: function () {
+
+        var totalVisibleActivatedImagesCount = 0;
+
+        jQuery('.cg-categories-check').each(function () {
+            if (jQuery(this).prop('checked')) {
+                totalVisibleActivatedImagesCount = totalVisibleActivatedImagesCount + parseInt(jQuery(this).attr('data-cg-images-in-category-count'));
+            }
+        });
+
+        return totalVisibleActivatedImagesCount;
+
     }
 };

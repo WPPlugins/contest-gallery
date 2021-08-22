@@ -1,5 +1,5 @@
 cgJsClass.gallery.blogLogic = {
-    init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isJustSetWidth,fullWindowRealIdToShow,isFromCheckStepsCutImageData) {
+    init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isJustSetWidth,fullWindowBlogLogicRealIdToShow,isFromCheckStepsCutImageData,BlogLookFullWindowInitiated) {
 
         // gallery index
         var gid = gid;
@@ -39,6 +39,14 @@ cgJsClass.gallery.blogLogic = {
         var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
         var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
+        // hide to go sure, might be not always be hidden
+        // do it only in fullwindow
+        if(cgJsData[gid].vars.cgCenterDiv){
+            if(cgJsClass.gallery.vars.fullwindow){
+                cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide');
+            }
+        }
+
         // reset gallery content here completely
         //$mainCGallery.find('.cg_show').remove();
         //$mainCGslider.empty();
@@ -63,8 +71,8 @@ cgJsClass.gallery.blogLogic = {
 
         $mainCGallery.removeClass('cg_thumb_look');
 
-        $mainCGallery.find('.cg_show').addClass('cg_hide');
-        $mainCGslider.find('.cg_show').addClass('cg_hide');
+        $mainCGallery.find('.cg_show').addClass('cg_hide');// for gallery
+        $mainCGslider.find('.cg_show').addClass('cg_hide');// for slider
 
         cgJsClass.gallery.views.functions.checkAndAppendFromSliderToGallery($mainCGallery,$mainCGslider);
 
@@ -97,11 +105,11 @@ cgJsClass.gallery.blogLogic = {
         var indexToStart = 0;
 
         // find out to where to start blog view then
-        if(fullWindowRealIdToShow){
+        if(fullWindowBlogLogicRealIdToShow){
             $.each(cgJsData[gid].image, function( index,value ) {
                 var firstKey = Object.keys(value)[0];
                 var realId = cgJsData[gid].image[index][firstKey]['id'];
-                if(realId==fullWindowRealIdToShow){
+                if(realId==fullWindowBlogLogicRealIdToShow){
                     indexToStart = index;
                     return false;
                 }
@@ -134,6 +142,9 @@ cgJsClass.gallery.blogLogic = {
         var isLoopStarted = false;
 
         if(!isJustSetWidth){
+
+            cgJsData[gid].cgCenterDivBlogObjects = [];
+
             $.each(cgJsData[gid].image, function( index,value ) {
                 if(index < indexToStart && !(indexToStart <= 5)){return;}
                 if(!isLoopStarted){
@@ -143,7 +154,7 @@ cgJsClass.gallery.blogLogic = {
                 //console.log('blogViewImagesLoadedCount')
                 //console.log(blogViewImagesLoadedCount)
 
-                cgJsClass.gallery.views.singleView.openImage($,index,false,gid,'right',true,false,true,false,false,blogViewImagesLoadedCount,false);
+                cgJsClass.gallery.views.singleView.openImage($,index,false,gid,'right',true,false,true,false,false,blogViewImagesLoadedCount,false,fullWindowBlogLogicRealIdToShow,BlogLookFullWindowInitiated);
               //  if(index>indexToStart+10){return;}// then no further processing required
                 blogViewImagesLoadedCount = blogViewImagesLoadedCount + 1;
                 indexTotal = index;
@@ -195,6 +206,62 @@ cgJsClass.gallery.blogLogic = {
         }
 
     },
+    scrollToElement: function (gid,$openButton,isBlogLogicChangeWidthOnly){
+
+        cgJsData[gid].vars.mainCGdivHelperParent.addClass('cg_no_scroll');
+
+      //  setTimeout(function () {
+            //cgJsClass.gallery.blogLogic.addVisibilityHiddenToCgCenterDivBlogObjects(gid);
+            //   if(!isBlogLogicChangeWidthOnly){
+            cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg_thumbs_and_categories_control').addClass('cg_visibility_hidden');
+                cgJsData[gid].vars.stepsNavigationTop.addClass('cg_visibility_hidden');
+                cgJsClass.gallery.blogLogic.showLoader(gid);
+      //      }
+            cgJsData[gid].vars.mainCGdivHelperParent.removeClass('cg_no_scroll');
+            if(cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')]){
+                cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
+                setTimeout(function () {
+                        cgJsData[gid].vars.mainCGdivHelperParent.animate({
+                        //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.height()+75+'px'
+                        //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+'px'
+                        scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+10+'px'
+                    }, 0, function () {
+                          //  if(!isBlogLogicChangeWidthOnly){
+                                cgJsClass.gallery.blogLogic.hideLoader(gid);
+                                cgJsData[gid].vars.stepsNavigationTop.removeClass('cg_visibility_hidden');
+                            cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg_thumbs_and_categories_control').removeClass('cg_visibility_hidden');
+                            //     }
+                                cgJsClass.gallery.blogLogic.removeVisibilityHiddenFromCgCenterDivBlogObjects(gid);
+                        });
+                },1000);
+            }else{
+                cgJsClass.gallery.blogLogic.hideLoader(gid);
+                cgJsData[gid].vars.mainCGdiv.removeClass('cg_hidden');
+                cgJsClass.gallery.blogLogic.removeVisibilityHiddenFromCgCenterDivBlogObjects(gid);
+                cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
+            }
+
+            cgJsClass.gallery.views.singleView.createImageUrl(gid,$openButton.attr('data-cg-real-id'));
+            cgJsClass.gallery.views.currentScrollImageDataImageIdBlogViewFullWindow = 0;// ! reset here!
+            cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindow = undefined;// ! reset here!
+            //cgJsClass.gallery.views.currentScrollImageDataOrderBlogViewFullWindowCalculation(gid,$openButton.attr('data-cg-real-id'));
+    //    },0);
+
+    },
+    addVisibilityHiddenToCgCenterDivBlogObjects: function (gid){
+        if(cgJsData[gid].cgCenterDivBlogObjects){
+            cgJsData[gid].cgCenterDivBlogObjects.forEach(function ($object){
+                $object.addClass('cg_visibility_hidden');
+            });
+        }
+    },
+    removeVisibilityHiddenFromCgCenterDivBlogObjects: function (gid){
+        if(cgJsData[gid].cgCenterDivBlogObjects){
+            cgJsData[gid].cgCenterDivBlogObjects.forEach(function ($object){
+                $object.removeClass('cg_visibility_hidden');
+            });
+        }
+    },
     prepareResizeFullWindow: function (gid){
 
         // width main can be taken because will be calculated for every logic start
@@ -218,10 +285,38 @@ cgJsClass.gallery.blogLogic = {
         return {'factor':factor,'widthNowForBlogView':widthNowForBlogView};
 
     },
-    changeWidth: function (widthNowForBlogView,factor,$mainCGdivHelperParent,gid){
+    showLoader: function (gid){
+
+        cgJsData[gid].vars.cgCenterDivLoaderContainer.addClass('cg_hidden').removeClass('cg_hide cg_visibility_visible');
+
+        var multiplikator = 60;
+        if(cgJsClass.gallery.vars.isMobile==true){
+            multiplikator = 40;
+        }
+
+        cgJsData[gid].vars.cgCenterDivLoaderContainer.find('.cg-center-image.cg-center-div-skeleton-box').height(jQuery(window).height()/100*multiplikator);
+
+        cgJsData[gid].vars.cgCenterDivLoaderContainer.removeClass('cg_hidden').addClass('cg_visibility_visible');
+
+    },
+    hideLoader: function (gid){
+
+        cgJsData[gid].vars.cgCenterDivLoaderContainer.addClass('cg_hide cg_hidden').removeClass('cg_visibility_visible');
+
+    },
+    changeWidth: function (widthNowForBlogView,factor,$mainCGdivHelperParent,gid,isClosingFullWindow,isFromResize){
 
         // because of 20 padding left and right will be added
         widthNowForBlogView = widthNowForBlogView-40;
+
+        if(!isFromResize){
+            cgJsData[gid].cgCenterDivBlogObjects.forEach(function ($object){
+                $object.addClass('cg_visibility_hidden');
+            });
+            // important: otherwise might be visible images in background for a short moment
+            cgJsData[gid].vars.mainCGdiv.addClass('cg_hidden');
+        }
+
 
         $mainCGdivHelperParent.find('.cgCenterDivForBlogView').each(function (index){
 
@@ -231,9 +326,11 @@ cgJsClass.gallery.blogLogic = {
                 $cgCenterDiv.width(widthNowForBlogView);
             }
             //console.log(index);
-            cgJsClass.gallery.views.singleView.openImage(jQuery,index,false,gid,'right',false,false,true,true);
+            cgJsClass.gallery.views.singleView.openImage(jQuery,index,false,gid,'right',false,false,true,true,false,false,false,false,isClosingFullWindow);
 
         });
+
+        cgJsData[gid].vars.mainCGdiv.removeClass('cg_hidden');
 
         cgJsClass.gallery.vars.isInitFullWindowOpen = false;
 

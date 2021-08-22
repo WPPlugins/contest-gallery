@@ -6,7 +6,7 @@ cgJsClass.gallery.views.close = function (gid,closeAnotherGallery,realId,isNoOpe
 
     if(cgJsData[gid].vars.currentLook=='blog'){
         // remove hash
-        history.pushState("", document.title, window.location.pathname);
+        //history.pushState("", document.title, window.location.pathname);
         cgJsData[gid].vars.openedGalleryImageOrder = null;
 
         cgJsClass.gallery.vars.openedRealId = 0;
@@ -40,7 +40,7 @@ cgJsClass.gallery.views.close = function (gid,closeAnotherGallery,realId,isNoOpe
     }
 
     // remove hash
-    history.pushState("", document.title, window.location.pathname);
+    //history.pushState("", document.title, window.location.pathname);
 
     if(closeAnotherGallery != true){
       //  jQuery('#cgCenterDiv'+gid).cgGoTo();

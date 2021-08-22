@@ -11,7 +11,8 @@ cgJsClassAdmin.options.vars = {
     windowHeight: null,
     lastScrollTop: null,
     clickTime: null,
-    currentCgShortcodeMultiplePicsActiveClass: 'cg_gallery'
+    currentCgShortcodeMultiplePicsActiveClass: 'cg_gallery',
+    focusedInputField: 'cg_gallery'
 };
 
 cgJsClassAdmin.options.functions = {
@@ -38,17 +39,54 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.index.functions.setEditors($,$response.find('#cg_main_options_content .cg-wp-editor-template'));
 
+        // bind this event as next before anything else
+        var classElements = document.getElementsByClassName("cg_view_option");
+        for (var i = 0; i < classElements.length; i++) {
+            classElements[i].addEventListener("click", function (e){
+                cgJsClassAdmin.options.functions.cgViewOptionCheck(this,e);
+            });
+        }
+
         // show hash
       //  setTimeout(function () {// timeout because of 500 options load
-            if(location.hash=='#cgTranslationOtherHashLink'){
-                location.href = '#cgTranslationOtherHashLink';
-                $('#cgTranslationOther').addClass('cg_mark_green');
-            }else if(location.search.indexOf('cgTranslationOtherHashLink') >= 0){
-                jQuery('html, body').animate({
-                    scrollTop: jQuery('#cgTranslationOtherHashLink').offset().top - 70+'px'
-                }, 0, function () {
-                });
-                $('#cgTranslationOther').addClass('cg_mark_green');
+        if(location.hash.indexOf('cgTranslationOtherHashLink') >= 0 || location.search.indexOf('cgTranslationOtherHashLink') >= 0){
+
+            cgJsClassAdmin.index.functions.correctBrowserHistoryState();
+
+                var $cgTranslationOther = $('#cgTranslationOther');
+
+            cgJsClassAdmin.index.functions.cgGoTo($cgTranslationOther);
+
+        }
+
+        // show hash
+        //  setTimeout(function () {// timeout because of 500 options load
+        if(location.hash.indexOf('cgTranslationLanguageEmail') >= 0 || location.search.indexOf('cgTranslationLanguageEmail') >= 0){
+
+            cgJsClassAdmin.index.functions.correctBrowserHistoryState();
+
+            var $cgTranslationOther = $('#cgTranslationLanguageEmail');
+
+            cgJsClassAdmin.index.functions.cgGoTo($cgTranslationOther);
+
+        }
+        if(location.hash.indexOf('cgTranslationLanguagePassword') >= 0 || location.search.indexOf('cgTranslationLanguagePassword') >= 0){
+
+            cgJsClassAdmin.index.functions.correctBrowserHistoryState();
+
+            var $cgTranslationOther = $('#cgTranslationLanguagePassword');
+
+            cgJsClassAdmin.index.functions.cgGoTo($cgTranslationOther);
+
+        }
+        if(location.hash.indexOf('cgEditGalleryNameLink') >= 0 || location.search.indexOf('cgEditGalleryNameLink') >= 0){
+
+            cgJsClassAdmin.index.functions.correctBrowserHistoryState();
+
+            var $cgEditGalleryNameRow = $('#cgEditGalleryNameRow');
+
+            cgJsClassAdmin.index.functions.cgGoTo($cgEditGalleryNameRow);
+
             }
         //},200);
 
@@ -146,9 +184,15 @@ cgJsClassAdmin.options.functions = {
         // cg_datepicker init here!!!!! --- END
 
 
-        //cgJsClassAdmin.options.functions.cg_shortcode_multiple_pics_checkboxes($);
         cgJsClassAdmin.options.functions.cg_shortcode_multiple_pics_checkboxes_uncheck_checked_0($);
 
+        cgJsClassAdmin.options.functions.cg_view_option_radio_checked_0($);
+
+        cgJsClassAdmin.options.functions.cg_view_option_radio_multiple_input_checked_0($);
+
+        cgJsClassAdmin.options.functions.addCheckedUncheckedClasses($);
+
+        //cgJsClassAdmin.options.functions.cg_shortcode_multiple_pics_checkboxes($);
         cgJsClassAdmin.options.functions.cg_ContestStart($);
 
         cgJsClassAdmin.options.functions.cg_ContestEnd($);
@@ -159,11 +203,11 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.cg_FbLike($);
 
-        cgJsClassAdmin.options.functions.cg_AllowComments($);
-
         cgJsClassAdmin.options.functions.cgCheckPreselect($);
 
         cgJsClassAdmin.options.functions.cg_SliderLookOnLoad($);
+
+        cgJsClassAdmin.options.functions.cg_ShowExifOnLoad($);
 
         cgJsClassAdmin.options.functions.cg_AllowGalleryScriptOnLoad($);
 
@@ -181,13 +225,16 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.modifyUnmodifyImageNamePath($);
 
+        cgJsClassAdmin.options.functions.cgVoteMessageSuccessActiveCheck($);
+        cgJsClassAdmin.options.functions.cgVoteMessageWarningActiveCheck($);
+
         // Check gallery
 
-        if($("#ScaleSizesGalery").is( ":checked" )){
+        if($("#ScaleSizesGalery").prop( "checked" )){
 
 //$( "#ScaleWidthGalery" ).attr("disabled",true);
 
-            if($("#SinglePicView").is( ":checked" )){$("#ScaleWidthGalery").prop("disabled",false);}
+            if($("#SinglePicView").prop( "checked" )){$("#ScaleWidthGalery").prop("disabled",false);}
             else{}
 
         }
@@ -199,16 +246,16 @@ cgJsClassAdmin.options.functions = {
 
         }
 
-        if($("#ScaleWidthGalery").is( ":checked" )){
+        if($("#ScaleWidthGalery").prop( "checked" )){
 //$( "#ScaleSizesGalery" ).attr("disabled",true);
             $( "#ScaleSizesGalery2" ).attr("disabled",true);
             $( "#ScaleSizesGalery2" ).css({ 'background': '#e0e0e0' });
 
         }
 
-        if($("#ScaleWidthGalery").is( ":checked" )){
+        if($("#ScaleWidthGalery").prop( "checked" )){
 
-            if($("#SinglePicView").is( ":checked" )){
+            if($("#SinglePicView").prop( "checked" )){
                 $( "#ScaleSizesGalery1" ).attr("disabled",false);
                 $( "#ScaleSizesGalery1" ).css({ 'background': '#ffffff' });
             }
@@ -234,11 +281,11 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.cg_ActivateBulkUpload($);
 
-        cgJsClassAdmin.options.functions.cg_allowRESjpg($);
+        cgJsClassAdmin.options.functions.cg_allowResJPG($);
 
-        cgJsClassAdmin.options.functions.cg_allowRESpng($);
+        cgJsClassAdmin.options.functions.cg_allowResPNG($);
 
-        cgJsClassAdmin.options.functions.cg_allowRESgif($);
+        cgJsClassAdmin.options.functions.cg_allowResGIF($);
 
         cgJsClassAdmin.options.functions.cg_HeightLookOnLoad($);
 
@@ -254,19 +301,17 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.cg_inform_admin_after_upload($);
 
+        cgJsClassAdmin.options.functions.cg_CommNoteActive($);
+
         cgJsClassAdmin.options.functions.cg_after_login($);
 
         cgJsClassAdmin.options.functions.cg_after_confirm_text($);
 
-
         cgJsClassAdmin.options.functions.cg_mail_confirm_email($);
-
 
         cgJsClassAdmin.options.functions.cg_image_activation_email($);
 
-        cgJsClassAdmin.options.functions.cgRegUserTextShowCheck($);
-
-        cgJsClassAdmin.options.functions.cgUploadRequiresCookieMessageCheck($);
+        cgJsClassAdmin.options.functions.cg_user_reocgnising_method_upload($);
 
         cgJsClassAdmin.options.functions.cgRegUserGalleryOnly($);
 
@@ -322,6 +367,125 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.cgAllowSortCheckOnLoad($);
 
+    },
+    cgViewOptionCheck: function (element,e){
+
+        var $ = jQuery;
+
+        var $element = $(element);
+
+        if(!$(element).hasClass('cg_view_option') && !$(element).closest('.cg_view_option').length){
+            return;
+        }
+
+        if($(e.target).hasClass('cg-info-icon')){
+            return;
+        }
+
+        if($(e.target).hasClass('cg_go_to_link')){
+            return;
+        }
+
+        // check and process this possibility first
+        if($(e.target).hasClass('cg_view_option_radio_multiple_input_field')){
+            var $eTarget = $(e.target);
+            var $cg_view_option_radio_multiple = $eTarget.closest('.cg_view_option_radio_multiple');
+            $cg_view_option_radio_multiple.find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+            $cg_view_option_radio_multiple.find('.cg_view_option_radio_multiple_input input[type="radio"]').prop('checked',false).removeAttr('checked');// do removeAttr to go sure
+
+            $eTarget.closest('.cg_view_option_radio_multiple_input').addClass('cg_view_option_checked');
+            $eTarget.closest('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_unchecked');
+            $eTarget.prop('checked',true);
+
+            return;
+        }
+
+        // check and process this possibility second
+        if($(e.target).hasClass('cg_view_option_radio_multiple_container') || $(e.target).closest('.cg_view_option_radio_multiple_container').length){
+            var $eTarget = $(e.target);
+            var $cg_view_option_radio_multiple = $eTarget.closest('.cg_view_option_radio_multiple');
+            $cg_view_option_radio_multiple.find('.cg_view_option_radio_multiple_input input[type="radio"]').prop('checked',false).removeAttr('checked');
+            $cg_view_option_radio_multiple.find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+
+            if($(e.target).hasClass('cg_view_option_radio_multiple_container') ){
+                //$eTarget.find('input[type="radio"]').attr('checked','checked');// requires this in this case
+                $eTarget.find('.cg_view_option_radio_multiple_input').addClass('cg_view_option_checked');
+                $eTarget.find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_unchecked');
+                $eTarget.find('.cg_view_option_radio_multiple_input input[type="radio"]').prop('checked',true);
+                return;
+            }
+
+            if($(e.target).closest('.cg_view_option_radio_multiple_container').length){
+                var $cg_view_option_radio_multiple_container = $(e.target).closest('.cg_view_option_radio_multiple_container');
+                $cg_view_option_radio_multiple_container.find('.cg_view_option_radio_multiple_input').addClass('cg_view_option_checked');
+                $cg_view_option_radio_multiple_container.find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_unchecked');
+                $cg_view_option_radio_multiple_container.find('.cg_view_option_radio_multiple_input input[type="radio"]').prop('checked',true);
+                return;
+            }
+
+        }
+
+        if($element.find('.cg_view_option_checkbox').length){
+            if($element.find('.cg_view_option_checkbox input[type="checkbox"]').prop('checked')){
+                $element.find('.cg_view_option_checkbox input[type="checkbox"]').prop('checked',false);
+                $element.find('.cg_view_option_checkbox').addClass('cg_view_option_unchecked');
+                $element.find('.cg_view_option_checkbox').removeClass('cg_view_option_checked');
+            }else{
+                $element.find('.cg_view_option_checkbox input[type="checkbox"]').prop('checked',true);
+                $element.find('.cg_view_option_checkbox').addClass('cg_view_option_checked');
+                $element.find('.cg_view_option_checkbox').removeClass('cg_view_option_unchecked');
+            }
+            cgJsClassAdmin.options.functions.cgShortcodeCheckboxProcessing($element);
+            return;
+        }
+
+        if($element.find('.cg_view_option_radio').length){
+            if($element.find('.cg_view_option_radio input[type="radio"]').prop('checked')){
+                return;// radio can not uncheck self
+            }else{
+                var $cg_view_options_row = $element.closest('.cg_view_options_row');
+                $cg_view_options_row.find('.cg_view_option_radio input[type="radio"]').prop('checked',false);
+                $cg_view_options_row.find('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+                $element.find('.cg_view_option_radio input[type="radio"]').prop('checked',true);
+                $element.find('.cg_view_option_radio').addClass('cg_view_option_checked');
+                $element.find('.cg_view_option_radio').removeClass('cg_view_option_unchecked');
+                return;
+            }
+        }
+
+        if($element.find('.cg_view_option_input').length){
+            var $input = $element.find('.cg_view_option_input input');
+            if($(e.target).attr('name')==$input.attr('name')){// then already focus directly in field
+                return;
+            }
+            if(cgJsClassAdmin.options.vars.focusedInputField){
+                if(typeof cgJsClassAdmin.options.vars.focusedInputField == 'object'){
+                    if(cgJsClassAdmin.options.vars.focusedInputField instanceof jQuery){
+                        if(cgJsClassAdmin.options.vars.focusedInputField.attr('name')==$input.attr('name')){// then already focus directly in field
+                            return;
+                        }
+                    }
+                }
+            }
+            var valueLength= $input.val().length;
+            $input.focus();
+            $input[0].setSelectionRange(valueLength, valueLength);
+            return;
+        }
+
+    },
+    cgShortcodeCheckboxProcessing: function ($element){
+
+        if($element.find('.cg_shortcode_checkbox').length){
+            var $cg_shortcode_checkbox = $element.find('.cg_shortcode_checkbox').not('[type="hidden"]');
+            if($cg_shortcode_checkbox.prop('checked')){
+                $cg_shortcode_checkbox.parent().find('.cg_shortcode_checkbox[type="hidden"]').remove();
+            }else{
+                var $clone = $cg_shortcode_checkbox.clone();
+                $clone.attr('type','hidden').val('0');
+                $clone.addClass('cg_shortcode_checkbox_clone').insertAfter($cg_shortcode_checkbox);
+            }
+        }
 
     },
     cg_shortcode_multiple_pics_checkboxes_uncheck_checked_0: function ($) {
@@ -336,9 +500,10 @@ cgJsClassAdmin.options.functions = {
             $clone.attr('type','hidden').val('0');
             $clone.insertAfter($element);
 
+            $clone.closest('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+
         });
 
-    },
 /*    cg_shortcode_multiple_pics_checkboxes: function ($) {
 
         $("#cg_main_options_content .cg_short_code_multiple_pics_configuration_container .cg_shortcode_checkbox[type='checkbox']").each(function () {
@@ -347,29 +512,51 @@ cgJsClassAdmin.options.functions = {
         });
 
     },*/
+    },
+    cg_view_option_radio_checked_0: function ($) {
+
+        $("#cg_main_options_content .cg_view_option_radio input[checked='0']").each(function () {
+
+            var $element = $(this);
+            $element.removeAttr('checked');
+            $element.closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+
+        });
+
+    },
+    cg_view_option_radio_multiple_input_checked_0: function ($) {
+
+        $("#cg_main_options_content .cg_view_option_radio_multiple_input input[checked='0']").each(function () {
+
+            var $element = $(this);
+            $element.removeAttr('checked');
+            $element.closest('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+
+        });
+
+    },
     cg_VotesInTime: function ($) {
 
-        if($("#VotesInTime").is( ":checked" )){
-            $("#VotesInTimeQuantity").removeClass("cg_disabled");
-            $("#cg_date_hours_vote_interval").removeClass("cg_disabled");
-            $("#cg_date_mins_vote_interval").removeClass("cg_disabled");
-            $("#VotesInTimeIntervalAlertMessage").removeClass("cg_disabled");
+        if($("#VotesInTime").prop( "checked" )){
+            $("#VotesInTimeQuantityContainer").removeClass("cg_disabled");
+            $("#VotesInTimeHoursMinutesContainer").removeClass("cg_disabled");
+            $("#VotesInTimeIntervalAlertMessageContainer").removeClass("cg_disabled");
         }
         else{
-            $("#VotesInTimeQuantity").addClass("cg_disabled");
-            $("#cg_date_hours_vote_interval").addClass("cg_disabled");
-            $("#cg_date_mins_vote_interval").addClass("cg_disabled");
-            $("#VotesInTimeIntervalAlertMessage").addClass("cg_disabled");
+            $("#VotesInTimeQuantityContainer").addClass("cg_disabled");
+            $("#VotesInTimeHoursMinutesContainer").addClass("cg_disabled");
+            $("#VotesInTimeIntervalAlertMessageContainer").addClass("cg_disabled");
         }
 
     },
     cg_ContestStart: function ($) {
 
-        if($("#ContestStart").is( ":checked" )){
+        if($("#ContestStart").prop( "checked" )){
 
             $("#cg_datepicker_start").removeClass("cg_disabled");
             $("#cg_date_hours_contest_start").removeClass("cg_disabled");
             $("#cg_date_mins_contest_start").removeClass("cg_disabled");
+            $("#cg_datepicker_start_container").removeClass("cg_disabled");
 
         }
         else{
@@ -377,23 +564,27 @@ cgJsClassAdmin.options.functions = {
             $("#cg_datepicker_start").addClass("cg_disabled");
             $("#cg_date_hours_contest_start").addClass("cg_disabled");
             $("#cg_date_mins_contest_start").addClass("cg_disabled");
+            $("#cg_datepicker_start_container").addClass("cg_disabled");
 
         }
 
     },
     cg_ContestEnd: function ($) {
 
-        if($("#ContestEnd").is( ":checked" )){
+        if($("#ContestEnd").prop( "checked" )){
 
             $("#cg_datepicker").removeClass("cg_disabled");
+            $("#cg_datepicker_container").removeClass("cg_disabled");
             $("#cg_date_hours_contest_end").removeClass("cg_disabled");
             $("#cg_date_mins_contest_end").removeClass("cg_disabled");
+            $("#ContestEndInstantContainer").removeClass("cg_disabled");
             $("#ContestEndInstant").prop("checked",false);
 
         }
         else{
 
             $("#cg_datepicker").addClass("cg_disabled");
+            $("#cg_datepicker_container").addClass("cg_disabled");
             $("#cg_date_hours_contest_end").addClass("cg_disabled");
             $("#cg_date_mins_contest_end").addClass("cg_disabled");
 
@@ -402,40 +593,63 @@ cgJsClassAdmin.options.functions = {
     },
     cg_ContestEndInstant: function ($) {
 
-        if($("#ContestEndInstant").is( ":checked" )){
+        if($("#ContestEndInstant").prop( "checked" )){
 
             $("#ContestEnd").prop("checked",false);
+            $("#ContestEndContainer").addClass("cg_disabled");
+            $("#ContestEndContainer").find(".cg_view_option_checkbox").removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
             $("#cg_datepicker").addClass("cg_disabled");
+            $("#cg_datepicker_container").addClass("cg_disabled");
             $("#cg_date_hours_contest_end").addClass("cg_disabled");
             $("#cg_date_mins_contest_end").addClass("cg_disabled");
         }
         else{
-
+            $("#ContestEndContainer").removeClass("cg_disabled");
         }
 
     },
     cg_AllowRating: function($){
 
-        if($("#AllowRating").is( ":checked" ) || $("#AllowRating2").is( ":checked" )){
+        var $cgVotingOptions = $('#cgVotingOptions');
 
-            $("#RatingOutGallery").removeClass("cg_disabled");
-            $(".RatingPositionGallery").removeClass("cg_disabled");
-            $("#HideUntilVote").removeClass("cg_disabled");
-            $("#VotesPerUser").removeClass("cg_disabled");
-            $("#VoteNotOwnImage").removeClass("cg_disabled");
-            $("#ShowOnlyUsersVotes").removeClass("cg_disabled");
-            $("#IpBlock").removeClass("cg_disabled");
+        if($("#AllowRating").prop( "checked" ) || $("#AllowRating2").prop( "checked" )){
+
+            $cgVotingOptions.find("#RatingOutGalleryContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find(".RatingPositionGalleryContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#HideUntilVoteContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VotesPerUserContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VoteNotOwnImageContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#ShowOnlyUsersVotesContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#IpBlockContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VotesPerUserAllVotesUsedHtmlMessageContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VotePerCategoryContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VotesPerCategoryContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#RatingPositionGalleryContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#MinusVoteContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VotesInTimeContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VotesInTimeQuantityContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VotesInTimeHoursMinutesContainer").removeClass("cg_disabled");
+            $cgVotingOptions.find("#VotesInTimeIntervalAlertMessageContainer").removeClass("cg_disabled");
 
         }
         else{
 
-            $("#RatingOutGallery").addClass("cg_disabled");
-            $(".RatingPositionGallery").addClass("cg_disabled");
-            $("#HideUntilVote").addClass("cg_disabled");
-            $("#VotesPerUser").addClass("cg_disabled");
-            $("#VoteNotOwnImage").addClass("cg_disabled");
-            $("#ShowOnlyUsersVotes").addClass("cg_disabled");
-            $("#IpBlock").addClass("cg_disabled");
+            $cgVotingOptions.find("#RatingOutGalleryContainer").addClass("cg_disabled");
+            $cgVotingOptions.find(".RatingPositionGalleryContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#HideUntilVoteContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VotesPerUserContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VoteNotOwnImageContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#ShowOnlyUsersVotesContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#IpBlockContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VotesPerUserAllVotesUsedHtmlMessageContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VotePerCategoryContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VotesPerCategoryContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#RatingPositionGalleryContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#MinusVoteContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VotesInTimeContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VotesInTimeQuantityContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VotesInTimeHoursMinutesContainer").addClass("cg_disabled");
+            $cgVotingOptions.find("#VotesInTimeIntervalAlertMessageContainer").addClass("cg_disabled");
 
         }
 
@@ -443,76 +657,95 @@ cgJsClassAdmin.options.functions = {
     },
     cg_FbLike: function ($) {
 
-        if($("#FbLike").is( ":checked" )){
+        if($("#FbLike").prop( "checked" )){
 
-            $("#FbLikeGallery").removeClass("cg_disabled");
-            $("#FbLikeGalleryVote").removeClass("cg_disabled");
-            $("#FbLikeGoToGalleryLink").removeClass("cg_disabled");
-            $("#FbLikeNoShare").removeClass("cg_disabled");
-            $("#FbLikeOnlyShare").removeClass("cg_disabled");
+            $("#FbLikeGalleryContainer").removeClass("cg_disabled");
+            $("#FbLikeGalleryVoteContainer").removeClass("cg_disabled");
+            $("#FbLikeGoToGalleryLinkContainer").removeClass("cg_disabled");
+            $("#FbLikeNoShareContainer").removeClass("cg_disabled");
+            $("#FbLikeOnlyShareContainer").removeClass("cg_disabled");
 
         }
         else{
 
-            $("#FbLikeGallery").addClass("cg_disabled");
-            $("#FbLikeGalleryVote").addClass("cg_disabled");
-            $("#FbLikeGoToGalleryLink").addClass("cg_disabled");
-            $("#FbLikeNoShare").addClass("cg_disabled");
-            $("#FbLikeOnlyShare").addClass("cg_disabled");
+            $("#FbLikeGalleryContainer").addClass("cg_disabled");
+            $("#FbLikeGalleryVoteContainer").addClass("cg_disabled");
+            $("#FbLikeGoToGalleryLinkContainer").addClass("cg_disabled");
+            $("#FbLikeNoShareContainer").addClass("cg_disabled");
+            $("#FbLikeOnlyShareContainer").addClass("cg_disabled");
 
         }
 
     },
     cg_FbLikeNoShare: function ($,$element) {
 
-        if($("#FbLikeOnlyShare").is( ":checked" ) && $element.prop('checked')){
+        if($("#FbLikeOnlyShare").prop( "checked" ) && $element.prop('checked')){
 
             $("#FbLikeOnlyShare").prop("checked",false);
+            $("#FbLikeOnlyShareContainer").find('.cg_view_option_checkbox').addClass('cg_view_option_unchecked').removeClass('cg_view_option_checked');
 
         }
 
     },
     cg_FbLikeOnlyShare: function ($,$element) {
 
-        if($("#FbLikeNoShare").is( ":checked" ) && $element.prop('checked')){
+        if($("#FbLikeNoShare").prop( "checked" ) && $element.prop('checked')){
 
             $("#FbLikeNoShare").prop("checked",false);
+            $("#FbLikeNoShareContainer").find('.cg_view_option_checkbox').addClass('cg_view_option_unchecked').removeClass('cg_view_option_checked');
 
         }
 
     },
-    cg_AllowComments: function ($) {
+/*    cg_AllowComments: function ($) {
 
-        if($("#AllowComments").is( ":checked" )){
+        if($("#AllowComments").prop( "checked" )){
 
-            $(".CommentPositionGallery").removeClass("cg_disabled");
+            $(".CommentPositionGalleryContainer").removeClass("cg_disabled");
 
         }
         else{
 
-            $(".CommentPositionGallery").addClass("cg_disabled");
+            $(".CommentPositionGalleryContainer").addClass("cg_disabled");
 
         }
 
-    },
+    },*/
     cgCheckPreselect: function ($) {
 
-
+        // goes through all vies here
         $('.RandomSort:not(.cg_shortcode_checkbox_clone)').each(function () {
 
             var $element = $(this);
 
-            if($element.is( ":checked" )){
-                $element.closest('.cg_view').find(".PreselectSort").addClass("cg_disabled");
+            if($element.prop( "checked" )){
+                $element.closest('.cg_view').find(".PreselectSortContainer").addClass("cg_disabled");
                 $element.closest('.cg_view').find(".cgPreselectSortMessage").removeClass("cg_hide");
             }
             else{
-                $element.closest('.cg_view').find(".PreselectSort").removeClass("cg_disabled");
+                $element.closest('.cg_view').find(".PreselectSortContainer").removeClass("cg_disabled");
                 $element.closest('.cg_view').find(".cgPreselectSortMessage").addClass("cg_hide");
             }
 
         });
 
+    },
+    cg_ShowExifOnLoad: function ($) {
+
+        $('#cg_main_options .ShowExifContainer').each(function () {
+            cgJsClassAdmin.options.functions.cg_ShowExif(false,$,$(this));
+        });
+
+    },
+    cg_ShowExif: function (click,$,$element) {
+
+        var $cg_view = $element.closest('.cg_view');
+
+        if($cg_view.find(".ShowExif:not(.cg_shortcode_checkbox_clone)").prop( "checked")){
+            $cg_view.find(".ShowExifOption").removeClass('cg_disabled');// full main container disable
+        } else{
+            $cg_view.find(".ShowExifOption").addClass('cg_disabled');// full main container disable
+        }
     },
     cg_AllowGalleryScriptOnLoad: function ($) {
 
@@ -525,36 +758,39 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_view = $element.closest('.cg_view');
 
-        if($cg_view.find(".AllowGalleryScript").is( ":checked" ) || $cg_view.find(".SliderFullWindow").is( ":checked" )  || $cg_view.find(".BlogLookFullWindow").is( ":checked" ) ){
+        if($cg_view.find(".AllowGalleryScript:not(.cg_shortcode_checkbox_clone)").prop( "checked" ) || $cg_view.find(".SliderFullWindow:not(.cg_shortcode_checkbox_clone)").prop( "checked" )  || $cg_view.find(".BlogLookFullWindow:not(.cg_shortcode_checkbox_clone)").prop( "checked" ) ){
 
-            $cg_view.find(".OriginalSourceLinkInSlider").removeClass('cg_disabled');
-            $cg_view.find(".ShowNickname").removeClass('cg_disabled');
-            $cg_view.find(".ImageViewFullWindow").removeClass('cg_disabled');
-            $cg_view.find(".ImageViewFullScreen").removeClass('cg_disabled');
-            $cg_view.find(".SlideVertical").removeClass('cg_disabled');
-            $cg_view.find(".ShowExif").removeClass('cg_disabled');
-            $cg_view.find(".SlideHorizontal").removeClass('cg_disabled');
-            $cg_view.find(".FullSizeSlideOutStart").removeClass('cg_disabled');
-            $cg_view.find(".FullSizeImageOutGallery").prop('checked',false);
-            $cg_view.find(".OnlyGalleryView").prop('checked',false);
-            if(click && !$cg_view.find(".SliderFullWindow").is( ":checked" )){
+            $cg_view.find(".GallerySlideOutSliderViewBlogViewContainer").removeClass('cg_disabled');// full main container disable
+
+            $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio input').prop('checked',false);
+            $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio').addClass('cg_view_option_unchecked');
+
+            $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio input').prop('checked',false);
+            $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio').addClass('cg_view_option_unchecked');
+
+            if(click && !$cg_view.find(".SliderFullWindow").prop( "checked" )){
                 $cg_view.find(".SliderFullWindow").prop('checked',false);
             }
-            if(click && !$cg_view.find(".BlogLookFullWindow").is( ":checked" )){
+            if(click && !$cg_view.find(".BlogLookFullWindow").prop( "checked" )){
                 $cg_view.find(".BlogLookFullWindow").prop('checked',false);
             }
-            if($cg_view.find(".AllowGalleryScript").is( ":checked" )){
+            if($cg_view.find(".AllowGalleryScript").prop( "checked" )){
                 $cg_view.find(".SliderFullWindow").prop('checked',false);
                 $cg_view.find(".BlogLookFullWindow").prop('checked',false);
+                $cg_view.find(".FullSizeSlideOutStartContainer ").removeClass('cg_disabled');
             }
-            if($cg_view.find(".SliderFullWindow").is( ":checked" ) ){
-                $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
+            if($cg_view.find(".SliderFullWindow").prop( "checked" ) ){
+                $cg_view.find(".FullSizeSlideOutStartContainer").addClass('cg_disabled');
             }
-            if($cg_view.find(".BlogLookFullWindow").is( ":checked" ) ){
-                $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
+            if($cg_view.find(".BlogLookFullWindow").prop( "checked" ) ){
+                $cg_view.find(".FullSizeSlideOutStartContainer").addClass('cg_disabled');
             }
 
-        }else if(!$cg_view.find(".AllowGalleryScript").is( ":checked" ) && click){
+            $cg_view.find(".AllowCommentsParentContainer").removeClass('cg_disabled');
+
+        }else if(!$cg_view.find(".AllowGalleryScript").prop( "checked" ) && click){
 
             if(click){
                 $cg_view.find(".AllowGalleryScript").prop('checked',true);
@@ -562,14 +798,7 @@ cgJsClassAdmin.options.functions = {
         }
         else{
 
-            $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
-            $cg_view.find(".OriginalSourceLinkInSlider").addClass('cg_disabled');
-            $cg_view.find(".ShowNickname").addClass('cg_disabled');
-            $cg_view.find(".ImageViewFullWindow").addClass('cg_disabled');
-            $cg_view.find(".ImageViewFullScreen").addClass('cg_disabled');
-            $cg_view.find(".ShowExif").addClass('cg_disabled');
-            $cg_view.find(".SlideVertical").addClass('cg_disabled');
-            $cg_view.find(".SlideHorizontal").addClass('cg_disabled');
+            $cg_view.find(".GallerySlideOutSliderViewBlogViewContainer").addClass('cg_disabled');// full main container disable
 
             if(click){
                 $cg_view.find(".AllowGalleryScript").prop('checked',true);
@@ -590,11 +819,13 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_view = $element.closest('.cg_view');
 
-        if($cg_view.find(".SliderFullWindow").is( ":checked" )){
+        if($cg_view.find(".SliderFullWindow:not(.cg_shortcode_checkbox_clone)").prop( "checked" )){
 
             $cg_view.find(".AllowGalleryScript").prop('checked',false);
             $cg_view.find(".BlogLookFullWindow").prop('checked',false);
-            $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
+            $cg_view.find(".FullSizeSlideOutStartContainer").addClass('cg_disabled');
+
+            $cg_view.find(".AllowCommentsParentContainer").removeClass('cg_disabled');
 
         }else{
 
@@ -602,7 +833,7 @@ cgJsClassAdmin.options.functions = {
                 $cg_view.find(".AllowGalleryScript").prop('checked',false);
                 $cg_view.find(".BlogLookFullWindow").prop('checked',false);
                 $cg_view.find(".SliderFullWindow").prop('checked',true);
-                $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
+                $cg_view.find(".FullSizeSlideOutStartContainer").addClass('cg_disabled');
             }
 
         }
@@ -621,11 +852,12 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_view = $element.closest('.cg_view');
 
-        if($cg_view.find(".BlogLookFullWindow").is( ":checked" )){
+        if($cg_view.find(".BlogLookFullWindow:not(.cg_shortcode_checkbox_clone)").prop( "checked" )){
 
             $cg_view.find(".AllowGalleryScript").prop('checked',false);
             $cg_view.find(".SliderFullWindow").prop('checked',false);
-            $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
+            $cg_view.find(".FullSizeSlideOutStartContainer").addClass('cg_disabled');
+            $cg_view.find(".AllowCommentsParentContainer").removeClass('cg_disabled');
 
         }else{
 
@@ -633,7 +865,7 @@ cgJsClassAdmin.options.functions = {
                 $cg_view.find(".AllowGalleryScript").prop('checked',false);
                 $cg_view.find(".SliderFullWindow").prop('checked',false);
                 $cg_view.find(".BlogLookFullWindow").prop('checked',true);
-                $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
+                $cg_view.find(".FullSizeSlideOutStartContainer").addClass('cg_disabled');
             }
 
         }
@@ -650,66 +882,37 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_view = $element.closest('.cg_view');
 
-        if($cg_view.find(".FullSizeImageOutGallery").is( ":checked" ) || $cg_view.find(".FullSizeImageOutGallery").get(0).getAttribute('checked') == '1'){
+        if($cg_view.find(".FullSizeImageOutGallery:not(.cg_shortcode_checkbox_clone)").prop( "checked" )){
 
             $cg_view.find(".AllowGalleryScript").prop('checked',false);
+            $cg_view.find(".AllowGalleryScriptContainer").find('.cg_view_option_radio_multiple_input').addClass('cg_view_option_unchecked');
+            $cg_view.find(".AllowGalleryScriptContainer").find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked');
             $cg_view.find(".OnlyGalleryView").prop('checked',false);
+            $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio').addClass('cg_view_option_unchecked');
+            $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio').removeClass('cg_view_option_checked');
             $cg_view.find(".SliderFullWindow").prop('checked',false);
+            $cg_view.find(".SliderFullWindowContainer").find('.cg_view_option_radio_multiple_input').addClass('cg_view_option_unchecked');
+            $cg_view.find(".SliderFullWindowContainer").find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked');
             $cg_view.find(".BlogLookFullWindow").prop('checked',false);
+            $cg_view.find(".BlogLookFullWindowContainer").find('.cg_view_option_radio_multiple_input').addClass('cg_view_option_unchecked');
+            $cg_view.find(".BlogLookFullWindowContainer").find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked');
 
-            $cg_view.find(".OriginalSourceLinkInSlider").addClass('cg_disabled');
-            $cg_view.find(".ShowNickname").addClass('cg_disabled');
-            $cg_view.find(".ImageViewFullWindow").addClass('cg_disabled');
-            $cg_view.find(".ImageViewFullScreen").addClass('cg_disabled');
-            $cg_view.find(".SlideVertical").addClass('cg_disabled');
-            $cg_view.find(".ShowExif").addClass('cg_disabled');
-            $cg_view.find(".SlideHorizontal").addClass('cg_disabled');
-            $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
+            $cg_view.find(".GallerySlideOutSliderViewBlogViewContainer").addClass('cg_disabled');// full main container disable
+            $cg_view.find(".AllowCommentsParentContainer").addClass('cg_disabled');
 
             // have to be set extra by javascript otherwise visually not set
             $cg_view.find(".FullSizeImageOutGallery").prop('checked',true);
+            $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio').addClass('cg_view_option_checked');
+            $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio').removeClass('cg_view_option_unchecked');
 
         }else{
 
             if(click){
                 $cg_view.find(".FullSizeImageOutGallery").prop('checked',true);
+                $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio').addClass('cg_view_option_checked');
+                $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio').removeClass('cg_view_option_unchecked');
             }
 
-        }
-
-    },
-/*    cg_CheckFullSizeOnLoad: function ($) {
-
-        $('#cg_main_options .FullSizeGallery').each(function () {
-            cgJsClassAdmin.options.functions.cg_CheckFullSize($,$(this));
-        });
-
-    },
-    cg_CheckFullSize: function ($,$element) {
-
-        var $cg_view = $element.closest('.cg_view');
-
-        if($cg_view.find(".FullSizeGallery").is( ":checked" )){
-            $cg_view.find(".FullSize").removeClass("cg_disabled");
-        }
-        else{
-            $cg_view.find(".FullSize").addClass("cg_disabled");
-        }
-
-    },*/
-    cg_MaxResCheckOnLoad: function ($) {
-
-        $('#cg_main_options .cg-allow-res-checkbox').each(function () {
-            cgJsClassAdmin.options.functions.cg_MaxResCheck($,$(this));
-        });
-
-    },
-    cg_MaxResCheck: function ($,$element) {
-
-        if($element.prop('checked')){
-            $element.closest('tr').find('.cg-allow-res-note').addClass('cg_hide');
-        }else{
-            $element.closest('tr').find('.cg-allow-res-note').removeClass('cg_hide');
         }
 
     },
@@ -724,105 +927,147 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_view = $element.closest('.cg_view');
 
-        if($cg_view.find(".OnlyGalleryView").is( ":checked" ) ||  $cg_view.find(".OnlyGalleryView").get(0).getAttribute('checked') == '1'){
+        if($cg_view.find(".OnlyGalleryView:not(.cg_shortcode_checkbox_clone)").prop( "checked" )){
 
             $cg_view.find(".AllowGalleryScript").prop('checked',false);
-            $cg_view.find(".FullSizeImageOutGallery").prop('checked',false);
-            $cg_view.find(".SliderFullWindow").prop('checked',false);
-            $cg_view.find(".BlogLookFullWindow").prop('checked',false);
+            $cg_view.find(".AllowGalleryScriptContainer").find('.cg_view_option_radio_multiple_input').addClass('cg_view_option_unchecked');
+            $cg_view.find(".AllowGalleryScriptContainer").find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked');
+
+            $cg_view.find(".FullSizeImageOutGallery").removeAttr('checked');
+            $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio').addClass('cg_view_option_unchecked');
+            $cg_view.find(".FullSizeImageOutGalleryContainer").find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $cg_view.find(".SliderFullWindow").removeAttr('checked');
+            $cg_view.find(".SliderFullWindowContainer").find('.cg_view_option_radio_multiple_input').addClass('cg_view_option_unchecked');
+            $cg_view.find(".SliderFullWindowContainer").find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked');
+            $cg_view.find(".BlogLookFullWindow").removeAttr('checked');
+            $cg_view.find(".BlogLookFullWindowContainer").find('.cg_view_option_radio_multiple_input').addClass('cg_view_option_unchecked');
+            $cg_view.find(".BlogLookFullWindowContainer").find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked');
             //$("#FullSizeSlideOutStart").addClass('cg_disabled');
             //    cg_FullSizeGallery(); // Beeinflusst FullSizeSlideOutStart
 
-            $cg_view.find(".OriginalSourceLinkInSlider").addClass('cg_disabled');
-            $cg_view.find(".ShowNickname").addClass('cg_disabled');
-            $cg_view.find(".ImageViewFullWindow").addClass('cg_disabled');
-            $cg_view.find(".ImageViewFullScreen").addClass('cg_disabled');
-            $cg_view.find(".ShowExif").addClass('cg_disabled');
-            $cg_view.find(".SlideVertical").addClass('cg_disabled');
-            $cg_view.find(".SlideHorizontal").addClass('cg_disabled');
-            $cg_view.find(".FullSizeSlideOutStart").addClass('cg_disabled');
+            $cg_view.find(".GallerySlideOutSliderViewBlogViewContainer").addClass('cg_disabled');// full main container disable
+            $cg_view.find(".AllowCommentsParentContainer").addClass('cg_disabled');
 
             // have to be set extra by javascript otherwise visually not set
             $cg_view.find(".OnlyGalleryView").prop('checked',true);
+            $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio').addClass('cg_view_option_checked');
+            $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio').removeClass('cg_view_option_unchecked');
 
         }else{
             if(click){
                 $cg_view.find(".OnlyGalleryView").prop('checked',true);
+                $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio').addClass('cg_view_option_checked');
+                $cg_view.find(".OnlyGalleryViewContainer").find('.cg_view_option_radio').removeClass('cg_view_option_unchecked');
             }
+        }
+
+    },
+/*    cg_CheckFullSizeOnLoad: function ($) {
+
+        $('#cg_main_options .FullSizeGallery').each(function () {
+            cgJsClassAdmin.options.functions.cg_CheckFullSize($,$(this));
+        });
+
+    },
+    cg_CheckFullSize: function ($,$element) {
+
+        var $cg_view = $element.closest('.cg_view');
+
+        if($cg_view.find(".FullSizeGallery").prop( "checked" )){
+            $cg_view.find(".FullSize").removeClass("cg_disabled");
+        }
+        else{
+            $cg_view.find(".FullSize").addClass("cg_disabled");
+        }
+
+    },*/
+    cg_MaxResCheckOnLoad: function ($) {
+
+        $('#cg_main_options .cg-allow-res').each(function () {
+            cgJsClassAdmin.options.functions.cg_MaxResCheck($,$(this).find('.cg-allow-res-checkbox'));
+        });
+
+    },
+    cg_MaxResCheck: function ($,$element) {
+
+        if($element.prop('checked')){
+            $element.closest('.cg_view_option').find('.cg_allow_res_note').addClass('cg_hide');
+        }else{
+            $element.closest('.cg_view_option').find('.cg_allow_res_note').removeClass('cg_hide');
         }
 
     },
     cg_ActivatePostMaxMB: function ($) {
 
-        if($("#ActivatePostMaxMB").is( ":checked" )){
-            $("#PostMaxMB").removeClass("cg_disabled");
+        if($("#ActivatePostMaxMB").prop( "checked" )){
+            $("#PostMaxMBContainer").removeClass("cg_disabled");
         }
         else{
-            $("#PostMaxMB").addClass("cg_disabled");
+            $("#PostMaxMBContainer").addClass("cg_disabled");
         }
 
     },
     cg_ActivateBulkUpload: function ($) {
 
 
-        if($("#ActivateBulkUpload").is( ":checked" )){
+        if($("#ActivateBulkUpload").prop( "checked" )){
 
-            $("#BulkUploadQuantity").removeClass("cg_disabled");
-            $("#BulkUploadMinQuantity").removeClass("cg_disabled");
+            $("#BulkUploadQuantityContainer").removeClass("cg_disabled");
+            $("#BulkUploadMinQuantityContainer").removeClass("cg_disabled");
 
         }
         else{
 
-            $("#BulkUploadQuantity").addClass("cg_disabled");
-            $("#BulkUploadMinQuantity").addClass("cg_disabled");
+            $("#BulkUploadQuantityContainer").addClass("cg_disabled");
+            $("#BulkUploadMinQuantityContainer").addClass("cg_disabled");
 
         }
 
     },
-    cg_allowRESjpg: function ($) {
+    cg_allowResJPG: function ($) {
 
-        if($("#allowRESjpg").is( ":checked" )){
+        if($("#MaxResJPGon").prop( "checked" )){
 
-            $("#MaxResJPGwidth").removeClass("cg_disabled");
-            $("#MaxResJPGheight").removeClass("cg_disabled");
+            $("#MaxResJPGwidthContainer").removeClass("cg_disabled");
+            $("#MaxResJPGheightContainer").removeClass("cg_disabled");
 
         }
         else{
 
-            $("#MaxResJPGwidth").addClass("cg_disabled");
-            $("#MaxResJPGheight").addClass("cg_disabled");
+            $("#MaxResJPGwidthContainer").addClass("cg_disabled");
+            $("#MaxResJPGheightContainer").addClass("cg_disabled");
 
         }
 
     },
-    cg_allowRESpng: function ($) {
+    cg_allowResPNG: function ($) {
 
-        if($("#allowRESpng").is( ":checked" )){
+        if($("#MaxResPNGon").prop( "checked" )){
 
-            $("#MaxResPNGwidth").removeClass("cg_disabled");
-            $("#MaxResPNGheight").removeClass("cg_disabled");
+            $("#MaxResPNGwidthContainer").removeClass("cg_disabled");
+            $("#MaxResPNGheightContainer").removeClass("cg_disabled");
 
         }
         else{
 
-            $("#MaxResPNGwidth").addClass("cg_disabled");
-            $("#MaxResPNGheight").addClass("cg_disabled");
+            $("#MaxResPNGwidthContainer").addClass("cg_disabled");
+            $("#MaxResPNGheightContainer").addClass("cg_disabled");
 
         }
 
     },
-    cg_allowRESgif: function ($) {
+    cg_allowResGIF: function ($) {
 
-        if($("#allowRESgif").is( ":checked" )){
+        if($("#MaxResGIFon").prop( "checked" )){
 
-            $("#MaxResGIFwidth").removeClass("cg_disabled");
-            $("#MaxResGIFheight").removeClass("cg_disabled");
+            $("#MaxResGIFwidthContainer").removeClass("cg_disabled");
+            $("#MaxResGIFheightContainer").removeClass("cg_disabled");
 
         }
         else{
 
-            $("#MaxResGIFwidth").addClass("cg_disabled");
-            $("#MaxResGIFheight").addClass("cg_disabled");
+            $("#MaxResGIFwidthContainer").addClass("cg_disabled");
+            $("#MaxResGIFheightContainer").addClass("cg_disabled");
 
         }
 
@@ -838,26 +1083,30 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_options_sortable = $element.closest('.cg_options_sortable');
 
-        if($cg_options_sortable.find(".HeightLook").is(':checked')){
+        if($cg_options_sortable.find(".HeightLook:not(.cg_shortcode_checkbox_clone)").prop('checked')){
 
-            $cg_options_sortable.find(".HeightLookHeight").removeClass("cg_disabled");
-            $cg_options_sortable.find(".HeightViewSpaceWidth").removeClass("cg_disabled");
-            $cg_options_sortable.find(".HeightViewSpaceHeight").removeClass("cg_disabled");
-            $cg_options_sortable.find(".HeightViewBorderWidth").removeClass("cg_disabled");
-            $cg_options_sortable.find(".HeightViewBorderColor").removeClass("cg_disabled");
+            $cg_options_sortable.find(".HeightLookHeightContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".HeightViewSpaceWidthContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".HeightViewSpaceHeightContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".HeightViewBorderWidthContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".HeightViewBorderColorContainer").removeClass("cg_disabled");
 
-        }else if(!$cg_options_sortable.find(".HeightLook").is( ":checked" ) && click && (!$cg_options_sortable.find(".RowLook").is(':checked') && !$cg_options_sortable.find(".ThumbLook").is(':checked')
-            && !$cg_options_sortable.find(".SliderLook").is(':checked') && !$cg_options_sortable.find(".BlogLook").is(':checked'))){
+        }else if(!$cg_options_sortable.find(".HeightLook:not(.cg_shortcode_checkbox_clone)").prop( "checked" ) && click && (!$cg_options_sortable.find(".RowLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".ThumbLook:not(.cg_shortcode_checkbox_clone)").prop('checked')
+            && !$cg_options_sortable.find(".SliderLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".BlogLook:not(.cg_shortcode_checkbox_clone)").prop('checked'))){
 
             $cg_options_sortable.find(".HeightLook").prop('checked',true);
+            $cg_options_sortable.find(".HeightLookContainer .cg_shortcode_checkbox_clone").remove();
+            $cg_options_sortable.find(".HeightLookContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find('.HeightLookContainer .cg_view_option_checkbox').addClass('cg_view_option_checked');
+            $cg_options_sortable.find('.HeightLookContainer .cg_view_option_checkbox').removeClass('cg_view_option_unchecked');
 
         }else{
 
-            $cg_options_sortable.find(".HeightLookHeight").addClass("cg_disabled");
-            $cg_options_sortable.find(".HeightViewSpaceWidth").addClass("cg_disabled");
-            $cg_options_sortable.find(".HeightViewSpaceHeight").addClass("cg_disabled");
-            $cg_options_sortable.find(".HeightViewBorderWidth").addClass("cg_disabled");
-            $cg_options_sortable.find(".HeightViewBorderColor").addClass("cg_disabled");
+            $cg_options_sortable.find(".HeightLookHeightContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".HeightViewSpaceWidthContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".HeightViewSpaceHeightContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".HeightViewBorderWidthContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".HeightViewBorderColorContainer").addClass("cg_disabled");
 
         }
 
@@ -873,29 +1122,32 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_options_sortable = $element.closest('.cg_options_sortable');
 
-        if($cg_options_sortable.find(".ThumbLook").is(':checked')){
+        if($cg_options_sortable.find(".ThumbLook:not(.cg_shortcode_checkbox_clone)").prop('checked')){
 
-            $cg_options_sortable.find(".WidthThumb").removeClass("cg_disabled");
-            $cg_options_sortable.find(".HeightThumb").removeClass("cg_disabled");
-            $cg_options_sortable.find(".DistancePics").removeClass("cg_disabled");
-            $cg_options_sortable.find(".DistancePicsV").removeClass("cg_disabled");
-            $cg_options_sortable.find(".ThumbViewBorderWidth").removeClass("cg_disabled");
-            $cg_options_sortable.find(".ThumbViewBorderColor").removeClass("cg_disabled");
+            $cg_options_sortable.find(".WidthThumbContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".HeightThumbContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".DistancePicsContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".DistancePicsVContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".ThumbViewBorderWidthContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".ThumbViewBorderColorContainer").removeClass("cg_disabled");
 
-        }else if(!$cg_options_sortable.find(".ThumbLook").is( ":checked" ) && click && (!$cg_options_sortable.find(".RowLook").is(':checked') && !$cg_options_sortable.find(".HeightLook").is(':checked')
-            && !$cg_options_sortable.find(".SliderLook").is(':checked') && !$cg_options_sortable.find(".BlogLook").is(':checked'))){
+        }else if(!$cg_options_sortable.find(".ThumbLook:not(.cg_shortcode_checkbox_clone)").prop( "checked" ) && click && (!$cg_options_sortable.find(".RowLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".HeightLook:not(.cg_shortcode_checkbox_clone)").prop('checked')
+            && !$cg_options_sortable.find(".SliderLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".BlogLook:not(.cg_shortcode_checkbox_clone)").prop('checked'))){
 
-            $cg_options_sortable.find(".ThumbLook").prop('checked',true);
-
+            $cg_options_sortable.find(".ThumbLook:not(.cg_shortcode_checkbox_clone)").prop('checked',true);
+            $cg_options_sortable.find(".ThumbLookContainer .cg_shortcode_checkbox_clone").remove();
+            $cg_options_sortable.find(".ThumbLookContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find('.ThumbLookContainer .cg_view_option_checkbox').addClass('cg_view_option_checked');
+            $cg_options_sortable.find('.ThumbLookContainer .cg_view_option_checkbox').removeClass('cg_view_option_unchecked');
         }
         else{
 
-            $cg_options_sortable.find(".WidthThumb").addClass("cg_disabled");
-            $cg_options_sortable.find(".HeightThumb").addClass("cg_disabled");
-            $cg_options_sortable.find(".DistancePics").addClass("cg_disabled");
-            $cg_options_sortable.find(".DistancePicsV").addClass("cg_disabled");
-            $cg_options_sortable.find(".ThumbViewBorderWidth").addClass("cg_disabled");
-            $cg_options_sortable.find(".ThumbViewBorderColor").addClass("cg_disabled");
+            $cg_options_sortable.find(".WidthThumbContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".HeightThumbContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".DistancePicsContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".DistancePicsVContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".ThumbViewBorderWidthContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".ThumbViewBorderColorContainer").addClass("cg_disabled");
 
         }
 
@@ -911,28 +1163,33 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_options_sortable = $element.closest('.cg_options_sortable');
 
-        if($cg_options_sortable.find(".RowLook").is(':checked')){
+        if($cg_options_sortable.find(".RowLook:not(.cg_shortcode_checkbox_clone)").prop('checked')){
 
-            $cg_options_sortable.find(".PicsInRow").removeClass("cg_disabled");
-            $cg_options_sortable.find(".RowViewSpaceWidth").removeClass("cg_disabled");
-            $cg_options_sortable.find(".RowViewSpaceHeight").removeClass("cg_disabled");
-            $cg_options_sortable.find(".RowViewBorderWidth").removeClass("cg_disabled");
-            $cg_options_sortable.find(".RowViewBorderColor").removeClass("cg_disabled");
+            $cg_options_sortable.find(".PicsInRowContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".RowViewSpaceWidthContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".RowViewSpaceHeightContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".RowViewBorderWidthContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find(".RowViewBorderColorContainer").removeClass("cg_disabled");
 
-        }else if(!$cg_options_sortable.find(".RowLook").is( ":checked" ) && click && (!$cg_options_sortable.find(".ThumbLook").is(':checked') && !$cg_options_sortable.find(".HeightLook").is(':checked')
-            && !$cg_options_sortable.find(".SliderLook").is(':checked') && !$cg_options_sortable.find(".BlogLook").is(':checked'))
+        }else if(!$cg_options_sortable.find(".RowLook:not(.cg_shortcode_checkbox_clone)").prop( "checked" ) && click && (!$cg_options_sortable.find(".ThumbLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".HeightLook:not(.cg_shortcode_checkbox_clone)").prop('checked')
+            && !$cg_options_sortable.find(".SliderLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".BlogLook:not(.cg_shortcode_checkbox_clone)").prop('checked'))
         ){
 
-            $cg_options_sortable.find(".RowLook").prop('checked',true);
+            $cg_options_sortable.find(".RowLook:not(.cg_shortcode_checkbox_clone)").prop('checked',true);
+            $cg_options_sortable.find(".cg_shortcode_checkbox_clone").remove();
+            $cg_options_sortable.find(".RowLookContainer .cg_shortcode_checkbox_clone").remove();
+            $cg_options_sortable.find(".RowLookContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find('.RowLookContainer .cg_view_option_checkbox').addClass('cg_view_option_checked');
+            $cg_options_sortable.find('.RowLookContainer .cg_view_option_checkbox').removeClass('cg_view_option_unchecked');
 
         }
         else{
 
-            $cg_options_sortable.find(".PicsInRow").addClass("cg_disabled");
-            $cg_options_sortable.find(".RowViewSpaceWidth").addClass("cg_disabled");
-            $cg_options_sortable.find(".RowViewSpaceHeight").addClass("cg_disabled");
-            $cg_options_sortable.find(".RowViewBorderWidth").addClass("cg_disabled");
-            $cg_options_sortable.find(".RowViewBorderColor").addClass("cg_disabled");
+            $cg_options_sortable.find(".PicsInRowContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".RowViewSpaceWidthContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".RowViewSpaceHeightContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".RowViewBorderWidthContainer").addClass("cg_disabled");
+            $cg_options_sortable.find(".RowViewBorderColorContainer").addClass("cg_disabled");
 
         }
 
@@ -948,18 +1205,22 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_options_sortable = $element.closest('.cg_options_sortable');
 
-        if(!$cg_options_sortable.find(".SliderLook").is( ":checked" ) && click && (!$cg_options_sortable.find(".RowLook").is(':checked') && !$cg_options_sortable.find(".HeightLook").is(':checked')
-            && !$cg_options_sortable.find(".ThumbLook").is(':checked') && !$cg_options_sortable.find(".BlogLook").is(':checked'))){
+        if(!$cg_options_sortable.find(".SliderLook:not(.cg_shortcode_checkbox_clone)").prop( "checked" ) && click && (!$cg_options_sortable.find(".RowLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".HeightLook:not(.cg_shortcode_checkbox_clone)").prop('checked')
+            && !$cg_options_sortable.find(".ThumbLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".BlogLook:not(.cg_shortcode_checkbox_clone)").prop('checked'))){
 
-            $cg_options_sortable.find(".SliderLook").prop('checked',true);
-            $cg_options_sortable.find(".SliderThumbNav").addClass("cg_disabled");
+            $cg_options_sortable.find(".SliderLook:not(.cg_shortcode_checkbox_clone)").prop('checked',true);
+            $cg_options_sortable.find(".cg_shortcode_checkbox_clone").remove();
+            $cg_options_sortable.find(".SliderLookContainer .cg_shortcode_checkbox_clone").remove();
+            $cg_options_sortable.find(".SliderLookContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find('.SliderLookContainer .cg_view_option_checkbox').addClass('cg_view_option_checked');
+            $cg_options_sortable.find('.SliderLookContainer .cg_view_option_checkbox').removeClass('cg_view_option_unchecked');
 
         }
 
         if($element.prop('checked')){
-            $cg_options_sortable.find(".SliderThumbNav").removeClass("cg_disabled");
+            $cg_options_sortable.find(".SliderThumbNavContainer").removeClass("cg_disabled");
         }else{
-            $cg_options_sortable.find(".SliderThumbNav").addClass("cg_disabled");
+            $cg_options_sortable.find(".SliderThumbNavContainer").addClass("cg_disabled");
         }
 
     },
@@ -967,17 +1228,22 @@ cgJsClassAdmin.options.functions = {
 
         var $cg_options_sortable = $element.closest('.cg_options_sortable');
 
-        if(!$cg_options_sortable.find(".BlogLook").is( ":checked" ) && click && (!$cg_options_sortable.find(".RowLook").is(':checked') && !$cg_options_sortable.find(".HeightLook").is(':checked')
-            && !$cg_options_sortable.find(".ThumbLook").is(':checked') && !$cg_options_sortable.find(".SliderLook").is(':checked'))){
+        if(!$cg_options_sortable.find(".BlogLook:not(.cg_shortcode_checkbox_clone)").prop( "checked" ) && click && (!$cg_options_sortable.find(".RowLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".HeightLook:not(.cg_shortcode_checkbox_clone)").prop('checked')
+            && !$cg_options_sortable.find(".ThumbLook:not(.cg_shortcode_checkbox_clone)").prop('checked') && !$cg_options_sortable.find(".SliderLook:not(.cg_shortcode_checkbox_clone)").prop('checked'))){
 
-            $cg_options_sortable.find(".BlogLook").prop('checked',true);
+            $cg_options_sortable.find(".BlogLook:not(.cg_shortcode_checkbox_clone)").prop('checked',true);
+            $cg_options_sortable.find(".cg_shortcode_checkbox_clone").remove();
+            $cg_options_sortable.find(".BlogLookContainer .cg_shortcode_checkbox_clone").remove();
+            $cg_options_sortable.find(".BlogLookContainer").removeClass("cg_disabled");
+            $cg_options_sortable.find('.BlogLookContainer .cg_view_option_checkbox').addClass('cg_view_option_checked');
+            $cg_options_sortable.find('.BlogLookContainer .cg_view_option_checkbox').removeClass('cg_view_option_unchecked');
 
         }
 
     },
 /*    checkInGalleryUpload: function ($) {
 
-        if($('#GalleryUpload').is(":checked")){
+        if($('#GalleryUpload').prop("checked")){
 
             $( "#GalleryUploadOnlyUser" ).removeClass("cg_disabled");
             $( "#wp-GalleryUploadTextBefore-wrap" ).removeClass("cg_disabled");
@@ -997,86 +1263,114 @@ cgJsClassAdmin.options.functions = {
     },*/
     cg_confirm_after_upload: function ($) {
 
-        if($('#cg_confirm_text').is(":checked")){
+        if($('#cg_confirm_text').prop("checked")){
 
-            $( "#forward_url" ).addClass('cg_disabled');
-            $( "#wp-confirmation_text-wrap" ).removeClass('cg_disabled');
+            $( "#forwardContainer" ).find('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
             $( "#forward" ).prop('checked',false);
-            $( "#ShowFormAfterUpload" ).removeClass('cg_disabled');
+            $( "#forward_urlContainer" ).addClass('cg_disabled');
+            $( "#wp-confirmation_text-wrap-Container" ).removeClass('cg_disabled');
+            $( "#ShowFormAfterUploadContainer" ).removeClass('cg_disabled');
 
-        }
-        else{
+        } else{
 
-            $( "#forward_url" ).removeClass('cg_disabled');
-            $( "#wp-confirmation_text-wrap" ).addClass('cg_disabled');
+            $( "#forwardContainer" ).find('.cg_view_option_radio').addClass('cg_view_option_checked').removeClass('cg_view_option_unchecked');
+            $( "#forward_urlContainer" ).removeClass('cg_disabled');
+            $( "#wp-confirmation_text-wrap-Container" ).addClass('cg_disabled');
             $( "#forward" ).prop('checked',true);
-            $( "#ShowFormAfterUpload" ).addClass('cg_disabled');
+            $( "#ShowFormAfterUploadContainer" ).addClass('cg_disabled');
 
         }
 
     },
     cg_forward_after_upload: function ($) {
 
-        if($('#forward').is(":checked")){
+        if($('#forward').prop("checked")){
 
-            $( "#forward_url" ).removeClass('cg_disabled');
-            $( "#wp-confirmation_text-wrap" ).addClass('cg_disabled');
+            $( "#cg_confirm_textContainer" ).find('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+            $( "#forward_urlContainer" ).removeClass('cg_disabled');
+            $( "#wp-confirmation_text-wrap-Container" ).addClass('cg_disabled');
             $( "#cg_confirm_text" ).prop('checked',false);
-            $( "#ShowFormAfterUpload" ).addClass('cg_disabled');
+            $( "#ShowFormAfterUploadContainer" ).addClass('cg_disabled');
 
         }
         else{
 
-            $( "#forward_url" ).addClass('cg_disabled');
-            $( "#wp-confirmation_text-wrap" ).removeClass('cg_disabled');
+            $( "#cg_confirm_textContainer" ).find('.cg_view_option_radio').addClass('cg_view_option_checked').removeClass('cg_view_option_unchecked');
+            $( "#forward_urlContainer" ).addClass('cg_disabled');
+            $( "#wp-confirmation_text-wrap-Container" ).removeClass('cg_disabled');
             $( "#cg_confirm_text" ).prop('checked',true);
-            $( "#ShowFormAfterUpload" ).removeClass('cg_disabled');
-
+            $( "#ShowFormAfterUploadContainer" ).removeClass('cg_disabled');
 
         }
 
     },
     cg_inform_admin_after_upload: function ($) {
 
-        if($('#InformAdmin').is(":checked")){
+        if($('#InformAdmin').prop("checked")){
 
-            $( "#cgInformAdminFrom" ).removeClass('cg_disabled');
-            $( "#cgInformAdminAdminMail" ).removeClass('cg_disabled');
-            $( "#cgInformAdminReply" ).removeClass('cg_disabled');
-            $( "#cgInformAdminCc" ).removeClass('cg_disabled');
-            $( "#cgInformAdminBcc" ).removeClass('cg_disabled');
-            $( "#cgInformAdminHeader" ).removeClass('cg_disabled');
-            $( "#wp-InformAdminText-wrap" ).removeClass('cg_disabled');
+            $( "#cgInformAdminFromContainer" ).removeClass('cg_disabled');
+            $( "#cgInformAdminAdminMailContainer" ).removeClass('cg_disabled');
+            $( "#cgInformAdminReplyContainer" ).removeClass('cg_disabled');
+            $( "#cgInformAdminCCContainer" ).removeClass('cg_disabled');
+            $( "#cgInformAdminBCCContainer" ).removeClass('cg_disabled');
+            $( "#cgInformAdminHeaderContainer" ).removeClass('cg_disabled');
+            $( "#wp-InformAdminText-wrap-Container" ).removeClass('cg_disabled');
 
         }
         else{
 
-            $( "#cgInformAdminFrom" ).addClass('cg_disabled');
-            $( "#cgInformAdminAdminMail" ).addClass('cg_disabled');
-            $( "#cgInformAdminReply" ).addClass('cg_disabled');
-            $( "#cgInformAdminCc" ).addClass('cg_disabled');
-            $( "#cgInformAdminBcc" ).addClass('cg_disabled');
-            $( "#cgInformAdminHeader" ).addClass('cg_disabled');
-            $( "#wp-InformAdminText-wrap" ).addClass('cg_disabled');
+            $( "#cgInformAdminFromContainer" ).addClass('cg_disabled');
+            $( "#cgInformAdminAdminMailContainer" ).addClass('cg_disabled');
+            $( "#cgInformAdminReplyContainer" ).addClass('cg_disabled');
+            $( "#cgInformAdminCCContainer" ).addClass('cg_disabled');
+            $( "#cgInformAdminBCCContainer" ).addClass('cg_disabled');
+            $( "#cgInformAdminHeaderContainer" ).addClass('cg_disabled');
+            $( "#wp-InformAdminText-wrap-Container" ).addClass('cg_disabled');
+
+        }
+
+    },
+    cg_CommNoteActive: function ($) {
+
+        if($('#CommNoteActive').prop("checked")){
+
+            $( "#CommNoteAddressor" ).removeClass('cg_disabled');
+            $( "#CommNoteAdminMail" ).removeClass('cg_disabled');
+            $( "#CommNoteReply" ).removeClass('cg_disabled');
+            $( "#CommNoteCC" ).removeClass('cg_disabled');
+            $( "#CommNoteBCC" ).removeClass('cg_disabled');
+            $( "#CommNoteSubject" ).removeClass('cg_disabled');
+            $( "#wp-CommNoteContent-wrap-Container" ).removeClass('cg_disabled');
+
+        }
+        else{
+
+            $( "#CommNoteAddressor" ).addClass('cg_disabled');
+            $( "#CommNoteAdminMail" ).addClass('cg_disabled');
+            $( "#CommNoteReply" ).addClass('cg_disabled');
+            $( "#CommNoteCC" ).addClass('cg_disabled');
+            $( "#CommNoteBCC" ).addClass('cg_disabled');
+            $( "#CommNoteSubject" ).addClass('cg_disabled');
+            $( "#wp-CommNoteContent-wrap-Container" ).addClass('cg_disabled');
 
         }
 
     },
     cg_after_login: function ($) {
 
+        if($("#ForwardAfterLoginUrlCheck").prop("checked")){
 
-        if($("#ForwardAfterLoginUrlCheck").is(":checked")){
-
-            $( "#ForwardAfterLoginUrl" ).removeClass("cg_disabled");
-            $( "#wp-ForwardAfterLoginText-wrap" ).addClass("cg_disabled");
+            $( "#ForwardAfterLoginTextCheckContainer" ).find('.cg_view_option_radio').addClass('cg_view_option_unchecked').removeClass('cg_view_option_checked');
+            $( "#ForwardAfterLoginUrlContainer" ).removeClass("cg_disabled");
+            $( "#wp-ForwardAfterLoginText-wrap-Container" ).addClass("cg_disabled");
             $( "#ForwardAfterLoginTextCheck" ).prop("checked",false);
 
         }
 
         else{
-
-            $( "#ForwardAfterLoginUrl" ).addClass("cg_disabled");
-            $( "#wp-ForwardAfterLoginText-wrap" ).removeClass("cg_disabled");
+            $( "#ForwardAfterLoginTextCheckContainer" ).find('.cg_view_option_radio').addClass('cg_view_option_checked').removeClass('cg_view_option_unchecked');
+            $( "#ForwardAfterLoginUrlContainer" ).addClass("cg_disabled");
+            $( "#wp-ForwardAfterLoginText-wrap-Container" ).removeClass("cg_disabled");
             $( "#ForwardAfterLoginTextCheck" ).prop("checked",true);
 
         }
@@ -1084,18 +1378,18 @@ cgJsClassAdmin.options.functions = {
     },
     cg_after_confirm_text: function ($) {
 
-        if($("#ForwardAfterLoginTextCheck").is(":checked")){
+        if($("#ForwardAfterLoginTextCheck").prop("checked")){
 
-            $( "#wp-ForwardAfterLoginText-wrap" ).removeClass("cg_disabled");
-            $( "#ForwardAfterLoginUrl" ).addClass("cg_disabled");
+            $( "#ForwardAfterLoginUrlCheckContainer" ).find('.cg_view_option_radio').addClass('cg_view_option_unchecked').removeClass('cg_view_option_checked');
+            $( "#wp-ForwardAfterLoginText-wrap-Container" ).removeClass("cg_disabled");
+            $( "#ForwardAfterLoginUrlContainer" ).addClass("cg_disabled");
             $( "#ForwardAfterLoginUrlCheck" ).prop("checked",false);
 
-        }
+        } else{
 
-        else{
-
-            $( "#wp-ForwardAfterLoginText-wrap" ).addClass("cg_disabled");
-            $( "#ForwardAfterLoginUrl" ).removeClass("cg_disabled");
+            $( "#ForwardAfterLoginUrlCheckContainer" ).find('.cg_view_option_radio').addClass('cg_view_option_checked').removeClass('cg_view_option_unchecked');
+            $( "#wp-ForwardAfterLoginText-wrap-Container" ).addClass("cg_disabled");
+            $( "#ForwardAfterLoginUrlContainer" ).removeClass("cg_disabled");
             $( "#ForwardAfterLoginUrlCheck" ).prop("checked",true);
 
         }
@@ -1103,99 +1397,68 @@ cgJsClassAdmin.options.functions = {
     },
     cg_mail_confirm_email: function ($) {
 
-        if($("#mConfirmSendConfirm").is(":checked")){
+        if($("#mConfirmSendConfirm").prop("checked")){
 
-            $( "#mConfirmAdmin" ).removeClass("cg_disabled");
-            $( "#mConfirmReply" ).removeClass("cg_disabled");
-            $( "#mConfirmCC" ).removeClass("cg_disabled");
-            $( "#mConfirmBCC" ).removeClass("cg_disabled");
-            $( "#mConfirmHeader" ).removeClass("cg_disabled");
-            $( "#mConfirmURL" ).removeClass("cg_disabled");
-            $( "#wp-mConfirmContent-wrap" ).removeClass("cg_disabled");
-            $( "#wp-mConfirmConfirmationText-wrap" ).removeClass("cg_disabled");
-
+            $( "#mConfirmAdminContainer" ).removeClass("cg_disabled");
+            $( "#mConfirmReplyContainer" ).removeClass("cg_disabled");
+            $( "#mConfirmCCContainer" ).removeClass("cg_disabled");
+            $( "#mConfirmBCCContainer" ).removeClass("cg_disabled");
+            $( "#mConfirmHeaderContainer" ).removeClass("cg_disabled");
+            $( "#mConfirmURLContainer" ).removeClass("cg_disabled");
+            $( "#wp-mConfirmContent-wrap-Container" ).removeClass("cg_disabled");
+            $( "#wp-mConfirmConfirmationText-wrap-Container" ).removeClass("cg_disabled");
 
         }
 
         else{
 
-            $( "#mConfirmAdmin" ).addClass("cg_disabled");
-            $( "#mConfirmReply" ).addClass("cg_disabled");
-            $( "#mConfirmCC" ).addClass("cg_disabled");
-            $( "#mConfirmBCC" ).addClass("cg_disabled");
-            $( "#mConfirmHeader" ).addClass("cg_disabled");
-            $( "#mConfirmURL" ).addClass("cg_disabled");
-            $( "#wp-mConfirmContent-wrap" ).addClass("cg_disabled");
-            $( "#wp-mConfirmConfirmationText-wrap" ).addClass("cg_disabled");
+            $( "#mConfirmAdminContainer" ).addClass("cg_disabled");
+            $( "#mConfirmReplyContainer" ).addClass("cg_disabled");
+            $( "#mConfirmCCContainer" ).addClass("cg_disabled");
+            $( "#mConfirmBCCContainer" ).addClass("cg_disabled");
+            $( "#mConfirmHeaderContainer" ).addClass("cg_disabled");
+            $( "#mConfirmURLContainer" ).addClass("cg_disabled");
+            $( "#wp-mConfirmContent-wrap-Container" ).addClass("cg_disabled");
+            $( "#wp-mConfirmConfirmationText-wrap-Container" ).addClass("cg_disabled");
 
         }
 
     },
     cg_image_activation_email: function ($) {
 
-        if($("#InformUsers").is(":checked")){
+        if($("#InformUsers").prop("checked")){
 
-            $( "#from_user_mail" ).removeClass("cg_disabled");
-            $( "#reply_user_mail" ).removeClass("cg_disabled");
-            $( "#cc_user_mail" ).removeClass("cg_disabled");
-            $( "#bcc_user_mail" ).removeClass("cg_disabled");
-            $( "#header_user_mail" ).removeClass("cg_disabled");
-            $( "#url_user_mail" ).removeClass("cg_disabled");
-            $( "#wp-cgEmailImageActivating-wrap" ).removeClass("cg_disabled");
+            $( "#InformUsersAdminContainer" ).removeClass("cg_disabled");
+            $( "#InformUsersHeaderContainer" ).removeClass("cg_disabled");
+            $( "#InformUsersReplyContainer" ).removeClass("cg_disabled");
+            $( "#InformUsersCCContainer" ).removeClass("cg_disabled");
+            $( "#InformUsersBCCContainer" ).removeClass("cg_disabled");
+            $( "#InformUsersURLContainer" ).removeClass("cg_disabled");
+            $( "#wp-InformUsersContent-wrap-Container" ).removeClass("cg_disabled");
 
-        }
+        } else{
 
-        else{
-
-            $( "#from_user_mail" ).addClass("cg_disabled");
-            $( "#reply_user_mail" ).addClass("cg_disabled");
-            $( "#cc_user_mail" ).addClass("cg_disabled");
-            $( "#bcc_user_mail" ).addClass("cg_disabled");
-            $( "#header_user_mail" ).addClass("cg_disabled");
-            $( "#url_user_mail" ).addClass("cg_disabled");
-            $( "#wp-cgEmailImageActivating-wrap" ).addClass("cg_disabled");
-
-        }
-
-    },
-    cgRegUserTextShowCheck: function ($) {
-
-        if($('#CheckLoginUpload').is(":checked") ){
-
-            $( "#wp-RegUserUploadOnlyText-wrap" ).removeClass("cg_disabled");
-
-        }
-        else{
-
-            $( "#wp-RegUserUploadOnlyText-wrap" ).addClass("cg_disabled");
-
-        }
-
-    },
-    cgUploadRequiresCookieMessageCheck: function ($) {
-
-        if($('#CheckCookieUpload').is(":checked") ){
-
-            $( "#UploadRequiresCookieMessage" ).removeClass("cg_disabled");
-
-        }
-        else{
-
-            $( "#UploadRequiresCookieMessage" ).addClass("cg_disabled");
+            $( "#InformUsersAdminContainer" ).addClass("cg_disabled");
+            $( "#InformUsersHeaderContainer" ).addClass("cg_disabled");
+            $( "#InformUsersReplyContainer" ).addClass("cg_disabled");
+            $( "#InformUsersCCContainer" ).addClass("cg_disabled");
+            $( "#InformUsersBCCContainer" ).addClass("cg_disabled");
+            $( "#InformUsersURLContainer" ).addClass("cg_disabled");
+            $( "#wp-InformUsersContent-wrap-Container" ).addClass("cg_disabled");
 
         }
 
     },
     cgRegUserGalleryOnly: function ($) {
 
-        if($('#RegUserGalleryOnly').is(":checked")){
+        if($('#RegUserGalleryOnly').prop("checked")){
 
-            $( "#wp-RegUserGalleryOnlyText-wrap" ).removeClass("cg_disabled");
+            $( "#wp-RegUserGalleryOnlyText-wrap-Container" ).removeClass("cg_disabled");
 
         }
         else{
 
-            $( "#wp-RegUserGalleryOnlyText-wrap" ).addClass("cg_disabled");
+            $( "#wp-RegUserGalleryOnlyText-wrap-Container" ).addClass("cg_disabled");
 
         }
 
@@ -1207,12 +1470,85 @@ cgJsClassAdmin.options.functions = {
         $('.cg-pro-false-container').find('.wp-core-ui.wp-editor-wrap').addClass('cg_disabled');
 
     },
-    cg_user_reocgnising_method: function ($) {
+    cg_user_reocgnising_method: function ($,$CheckMethod) {
 
-        if($('.CheckMethod:checked').val()=='cookie'){
-            $('#CheckCookieAlertMessage').removeClass('cg_disabled');
-        }else{
-            $('#CheckCookieAlertMessage').addClass('cg_disabled');
+        var $CheckIp = $('#CheckIp');
+        var $CheckCookie = $('#CheckCookie');
+        var $CheckLogin = $('#CheckLogin');
+        var $CheckIpAndCookie = $('#CheckIpAndCookie');
+
+        if($CheckMethod){
+            $CheckMethod.closest('.cg_view').find('.CheckMethod').prop('checked',false).removeAttr('checked');// reset first
+            $CheckMethod.prop('checked',true)
+        }
+
+        if($CheckIp.prop('checked') || $CheckIp.attr('checked')){
+            $('#CheckLoginContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckCookieContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckIpAndCookieContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckCookieAlertMessageContainer').addClass('cg_disabled');
+            $('#CheckCookie').prop('checked',false);
+            $('#CheckLogin').prop('checked',false);
+            $('#CheckIpAndCookie').prop('checked',false);
+        } else if($CheckCookie.prop('checked') || $CheckCookie.attr('checked')){
+            $('#CheckCookieAlertMessageContainer').removeClass('cg_disabled');
+            $('#CheckIpContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckLoginContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckIpAndCookieContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckIp').prop('checked',false);
+            $('#CheckLogin').prop('checked',false);
+            $('#CheckIpAndCookie').prop('checked',false);
+        }  else if($CheckIpAndCookie.prop('checked') || $CheckIpAndCookie.attr('checked')){
+            $('#CheckCookieAlertMessageContainer').removeClass('cg_disabled');
+            $('#CheckIpContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckCookieContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckLoginContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckIp').prop('checked',false);
+            $('#CheckCookie').prop('checked',false);
+            $('#CheckLogin').prop('checked',false);
+        }else if($CheckLogin.prop('checked') || $CheckLogin.attr('checked')){
+            $('#CheckCookieAlertMessageContainer').addClass('cg_disabled');
+            $('#CheckIpContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckCookieContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckIpAndCookieContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckIp').prop('checked',false);
+            $('#CheckCookie').prop('checked',false);
+            $('#CheckIpAndCookie').prop('checked',false);
+        }
+
+    },
+    cg_user_reocgnising_method_upload: function ($,$CheckMethodUpload) {
+
+        var $CheckIpUpload = $('#CheckIpUpload');
+        var $CheckCookieUpload = $('#CheckCookieUpload');
+        var $CheckLoginUpload = $('#CheckLoginUpload');
+
+        if($CheckMethodUpload){
+            $CheckMethodUpload.closest('.cg_view').find('.CheckMethodUpload').prop('checked',false).removeAttr('checked');// reset first
+            $CheckMethodUpload.prop('checked',true)
+        }
+
+        if($CheckIpUpload.prop('checked') || $CheckIpUpload.attr('checked')){
+            $('#CheckLoginUploadContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckCookieUploadContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#UploadRequiresCookieMessageContainer').addClass('cg_disabled');
+            $('#RegUserUploadOnlyTextContainer').addClass('cg_disabled');
+            $('#CheckCookieUpload').prop('checked',false);
+            $('#CheckLoginUpload').prop('checked',false);
+        } else if($CheckCookieUpload.prop('checked') || $CheckCookieUpload.attr('checked')){
+            $('#UploadRequiresCookieMessageContainer').removeClass('cg_disabled');
+            $('#RegUserUploadOnlyTextContainer').addClass('cg_disabled');
+            $('#CheckIpUploadContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckLoginUploadContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckIpUpload').prop('checked',false);
+            $('#CheckLoginUpload').prop('checked',false);
+        }  else if($CheckLoginUpload.prop('checked') || $CheckLoginUpload.attr('checked')){
+            $('#UploadRequiresCookieMessageContainer').addClass('cg_disabled');
+            $('#RegUserUploadOnlyTextContainer').removeClass('cg_disabled');
+            $('#CheckIpUploadContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckCookieUploadContainer').find('.cg_view_option_radio').removeClass('cg_view_option_checked');
+            $('#CheckIpUpload').prop('checked',false);
+            $('#CheckCookieUpload').prop('checked',false);
         }
 
     },
@@ -1228,20 +1564,20 @@ cgJsClassAdmin.options.functions = {
     cg_HideRegFormAfterLogin: function ($) {
 
         if($('#HideRegFormAfterLogin').prop('checked')){
-            $('#HideRegFormAfterLoginShowTextInstead').removeClass('cg_disabled');
+            $('#HideRegFormAfterLoginShowTextInsteadContainer').removeClass('cg_disabled');
             //   $('#wp-HideRegFormAfterLoginTextToShow-wrap').removeClass('cg_disabled');
         }else{
-            $('#HideRegFormAfterLoginShowTextInstead').addClass('cg_disabled');
-            $('#wp-HideRegFormAfterLoginTextToShow-wrap').addClass('cg_disabled');
+            $('#HideRegFormAfterLoginShowTextInsteadContainer').addClass('cg_disabled');
+            $('#wp-HideRegFormAfterLoginTextToShow-wrap-Container').addClass('cg_disabled');
         }
 
     },
     cg_HideRegFormAfterLoginShowTextInstead: function ($) {
 
         if($('#HideRegFormAfterLoginShowTextInstead').prop('checked') && $('#HideRegFormAfterLogin').prop('checked')){
-            $('#wp-HideRegFormAfterLoginTextToShow-wrap').removeClass('cg_disabled');
+            $('#wp-HideRegFormAfterLoginTextToShow-wrap-Container').removeClass('cg_disabled');
         }else{
-            $('#wp-HideRegFormAfterLoginTextToShow-wrap').addClass('cg_disabled');
+            $('#wp-HideRegFormAfterLoginTextToShow-wrap-Container').addClass('cg_disabled');
         }
 
     },
@@ -1250,10 +1586,10 @@ cgJsClassAdmin.options.functions = {
         $('.AllowSort').each(function () {
 
             if($(this).prop('checked')){
-                $(this).closest('.cg_view').find('.cgAllowSortOptionsContainer .cg-allow-sort-option').removeClass('cg_disabled');
+                $(this).closest('.cg_view').find('.cgAllowSortOptionsContainerMain').removeClass('cg_disabled');
                 $(this).closest('.cg_view').find('.cgAllowSortDependsOnMessage').addClass('cg_hide');
             }else{
-                $(this).closest('.cg_view').find('.cgAllowSortOptionsContainer .cg-allow-sort-option').addClass('cg_disabled');
+                $(this).closest('.cg_view').find('.cgAllowSortOptionsContainerMain').addClass('cg_disabled');
                 $(this).closest('.cg_view').find('.cgAllowSortDependsOnMessage').addClass('cg_hide');
             }
 
@@ -1263,23 +1599,95 @@ cgJsClassAdmin.options.functions = {
     cgAllowSortCheck: function ($,$element) {
 
             if($element.prop('checked')){
-                $element.closest('.cg_view').find('.cgAllowSortOptionsContainer .cg-allow-sort-option').removeClass('cg_disabled');
+                $element.closest('.cg_view').find('.cgAllowSortOptionsContainerMain').removeClass('cg_disabled');
                 $element.closest('.cg_view').find('.cgAllowSortDependsOnMessage').addClass('cg_hide');
             }else{
-                $element.closest('.cg_view').find('.cgAllowSortOptionsContainer .cg-allow-sort-option').addClass('cg_disabled');
+                $element.closest('.cg_view').find('.cgAllowSortOptionsContainerMain').addClass('cg_disabled');
                 $element.closest('.cg_view').find('.cgAllowSortDependsOnMessage').addClass('cg_hide');
             }
 
     },
     modifyUnmodifyImageNamePath: function ($,$element) {
 
-        $element = ($element) ? $element : $('#CustomImageName');
+        $element = ($element) ? $element : $('#CustomImageNameContainer').find('#CustomImageName');
 
         if($element.prop('checked')){
-            $('#CustomImageNamePath').removeClass('cg_disabled');
+            $('#CustomImageNamePathContainer').removeClass('cg_disabled');
         }else{
-            $('#CustomImageNamePath').addClass('cg_disabled');
+            $('#CustomImageNamePathContainer').addClass('cg_disabled');
         }
+
+    },
+    cgVoteMessageSuccessActiveCheck: function ($) {
+        if($('#VoteMessageSuccessActive').prop("checked")){
+                $('#VoteMessageSuccessTextContainer').removeClass('cg_disabled');
+            }else{
+                $('#VoteMessageSuccessTextContainer').addClass('cg_disabled');
+            }
+
+    },
+    cgVoteMessageWarningActiveCheck: function ($) {
+        if($('#VoteMessageWarningActive').prop("checked")){
+                $('#VoteMessageWarningTextContainer').removeClass('cg_disabled');
+            }else{
+                $('#VoteMessageWarningTextContainer').addClass('cg_disabled');
+            }
+    },
+   /* cg_RatingVisibleForGalleryNoVotingLoop: function ($) {
+
+        $('.cg_short_code_multiple_pics_configuration_container .RatingVisibleForGalleryNoVoting').each(function (){
+            cgJsClassAdmin.options.functions.cg_RatingVisibleForGalleryNoVoting($,$(this).closest('.cg_view_container'));
+        });
+
+    },*/
+    cg_RatingVisibleForGalleryNoVoting: function ($,$cg_view_container) {
+        if($cg_view_container.find('.RatingVisibleForGalleryNoVotingCheckbox').prop("checked")){
+            $cg_view_container.find('.cgGalleryNoVotingRatingInputs.cg-allow-sort-option').removeClass('cg_disabled');
+            $cg_view_container.find('option.cgGalleryNoVotingRatingInputs').removeClass('cg_hide');
+        }else{
+            $cg_view_container.find('.cgGalleryNoVotingRatingInputs.cg-allow-sort-option').addClass('cg_disabled');
+            $cg_view_container.find('option.cgGalleryNoVotingRatingInputs').addClass('cg_hide');
+        }
+    },
+    addCheckedUncheckedClasses: function ($) {
+
+        //jQuery('.cg_short_code_single_pic_configuration.cg_short_code_single_pic_configuration_cg_gallery_user').click();
+
+        //setTimeout(function (){
+
+            $('.cg_view_option_checkbox input[type="checkbox"]').each(function (){
+                var $element = $(this);
+                if($element.prop('checked')){
+                    $element.closest('.cg_view_option_checkbox').addClass('cg_view_option_checked');
+                }else{
+                    $element.closest('.cg_view_option_checkbox').addClass('cg_view_option_unchecked');
+                }
+            });
+
+            $('.cg_view_option_radio input[type="radio"]').each(function (){
+                var $element = $(this);
+               /* if($element.attr('name')=='multiple-pics[cg_gallery_user][general][FullSizeImageOutGallery]'){
+                    debugger
+                }*/
+                if($element.prop('checked')){
+                    $element.closest('.cg_view_option_radio').addClass('cg_view_option_checked');
+                } else{
+                    $element.closest('.cg_view_option_radio').addClass('cg_view_option_unchecked');
+                }
+            });
+
+            $('.cg_view_option_radio_multiple_input input[type="radio"]').each(function (){
+                var $element = $(this);
+               if($element.prop('checked')){
+                    $element.closest('.cg_view_option_radio_multiple_input').addClass('cg_view_option_checked');
+                } else{
+                    $element.closest('.cg_view_option_radio_multiple_input').addClass('cg_view_option_unchecked');
+                }
+            });
+
+      //  },3000);
+
+
 
     }
 };

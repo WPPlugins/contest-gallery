@@ -1,18 +1,26 @@
 cgJsClass.gallery.views.singleViewFunctions = {
     editCloseInfoUserGallery: function($cgCenterDiv){
-        $cgCenterDiv.find('.cg-center-image-info-edit-icon-container').removeClass('cg_edit_started');
         var gid = $cgCenterDiv.attr('data-cg-gid');
         var realId = $cgCenterDiv.attr('data-cg-real-id');
         //var dataCgOrder = $cgCenterDiv.attr('data-cg-order');
         var gidForCenterDivElements = $cgCenterDiv.attr('data-cg-gid-for-center-div-elements');
+
+        $cgCenterDiv.find('.cg-center-image-info-edit-icon-container').removeClass('cg_edit_started');
+        $cgCenterDiv.find('.cg-center-image-comments-div-show-more-info').removeClass('cg_edit_started');
+        cgJsClass.gallery.views.checkIfTopBottomArrowsRequired(gid,gidForCenterDivElements,true);
+
         cgJsClass.gallery.views.setInfoSingleImageView(realId,gid,false,gidForCenterDivElements);
-        cgJsClass.gallery.info.setInfoGalleryView(realId, gid, true);
+        cgJsClass.gallery.info.setInfoGalleryView(realId, gid, true,cgJsData[gid].imageObject[realId],(cgJsData[gid].imageObject[realId]) ? cgJsData[gid].imageObject[realId].height : undefined);
         var $cgCenterImageInfoDivParent = $cgCenterDiv.find('.cg-center-image-info-div-parent');
         $cgCenterImageInfoDivParent.removeClass('cg_edit');
     },
     editOpenInfoUserGallery: function($,object,$cgCenterDiv){
 
+        $cgCenterDiv.find('.cg-center-image-info-div-parent-parent').removeClass('cg-center-image-show-more-expanded');
+        $cgCenterDiv.find('.cg-center-image-info-div-container').removeClass('cg-center-image-show-more-expanded').addClass('cg-center-image-comments-div-show-more-available')
         $cgCenterDiv.find('.cg-center-image-info-edit-icon-container').addClass('cg_edit_started');
+        $cgCenterDiv.find('.cg-center-image-comments-div-show-more-info').addClass('cg_edit_started').removeClass('cg_hide cg-center-image-show-more-expanded');
+
         var $cgCenterImageInfoDivParent = $(object).closest('.cg-center-image-info-div-parent');
         $cgCenterImageInfoDivParent.addClass('cg_edit');
         $cgCenterDiv.css({'height':'unset','min-height':'unset'});
@@ -162,43 +170,79 @@ cgJsClass.gallery.views.singleViewFunctions = {
             gidForCenterDivElements = gid;
         }
 
-        if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('MakeAndModel')){
+        if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('DateTimeOriginal')){
+            if(cgJsData[gid].options.general['ShowExifDateTimeOriginal']==1){// another condition then other properties, without undefined check, because of possible pro feature
 
-            $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-model').removeClass('cg_hide').find('.cg-exif-model-text').text(cgJsData[gid].vars.rawData[realId].Exif.MakeAndModel);
-            show = true;
+                var dateTimeOriginalSplitted = cgJsData[gid].vars.rawData[realId].Exif.DateTimeOriginal.split(':');
+                var dateTimeOriginalObject = {};
+                dateTimeOriginalObject['YYYY'] = dateTimeOriginalSplitted[0].trim();
+                dateTimeOriginalObject['MM'] = dateTimeOriginalSplitted[1].trim();
+                dateTimeOriginalObject['DD'] = dateTimeOriginalSplitted[2].split(' ')[0].trim();
 
-        }else if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('Model')){
+                try{
+                    var dateTimeByFormat = cgJsData[gid].options.general['ShowExifDateTimeOriginalFormat'];
+                    dateTimeByFormat = dateTimeByFormat.replace('YYYY',dateTimeOriginalObject['YYYY']);
+                    dateTimeByFormat = dateTimeByFormat.replace('MM',dateTimeOriginalObject['MM']);
+                    dateTimeByFormat = dateTimeByFormat.replace('DD',dateTimeOriginalObject['DD']);
+                }catch (e) {
+                    dateTimeByFormat = cgJsData[gid].vars.rawData[realId].Exif.DateTimeOriginal;
+                }
 
-            $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-model').removeClass('cg_hide').find('.cg-exif-model-text').text(cgJsData[gid].vars.rawData[realId].Exif.Model);
+                $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-date-time-original').removeClass('cg_hide').find('.cg-exif-date-time-original-text').text(dateTimeByFormat);
+                show = true;
 
-            show = true;
+            }
+        }
+
+        if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('MakeAndModel')){// Make And Model or only Model might be available
+
+            if(cgJsData[gid].options.general['ShowExifModel']==1 || typeof cgJsData[gid].options.general['ShowExifModel'] == 'undefined'){
+                $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-model').removeClass('cg_hide').find('.cg-exif-model-text').text(cgJsData[gid].vars.rawData[realId].Exif.MakeAndModel);
+                show = true;
+            }
+
+        }else if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('Model')){// Make And Model or only Model might be available
+
+            if(cgJsData[gid].options.general['ShowExifModel']==1 || typeof cgJsData[gid].options.general['ShowExifModel'] == 'undefined'){
+                $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-model').removeClass('cg_hide').find('.cg-exif-model-text').text(cgJsData[gid].vars.rawData[realId].Exif.Model);
+                show = true;
+            }
 
         }
 
         if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('ApertureFNumber')){
 
-            $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-aperturefnumber').removeClass('cg_hide').find('.cg-exif-aperturefnumber-text').text(cgJsData[gid].vars.rawData[realId].Exif.ApertureFNumber);
-            show = true;
+            if(cgJsData[gid].options.general['ShowExifApertureFNumber']==1 || typeof cgJsData[gid].options.general['ShowExifModel'] == 'undefined'){
+                $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-aperturefnumber').removeClass('cg_hide').find('.cg-exif-aperturefnumber-text').text(cgJsData[gid].vars.rawData[realId].Exif.ApertureFNumber);
+                show = true;
+            }
+
 
         }
 
         if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('ExposureTime')){
 
-            $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-exposuretime').removeClass('cg_hide').find('.cg-exif-exposuretime-text').text(cgJsData[gid].vars.rawData[realId].Exif.ExposureTime);
-            show = true;
-
+            if(cgJsData[gid].options.general['ShowExifExposureTime']==1 || typeof cgJsData[gid].options.general['ShowExifModel'] == 'undefined'){
+                $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-exposuretime').removeClass('cg_hide').find('.cg-exif-exposuretime-text').text(cgJsData[gid].vars.rawData[realId].Exif.ExposureTime);
+                show = true;
+            }
         }
 
         if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('ISOSpeedRatings')){
 
-            $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-isospeedratings').removeClass('cg_hide').find('.cg-exif-isospeedratings-text').text(cgJsData[gid].vars.rawData[realId].Exif.ISOSpeedRatings);
-            show = true;
+            if(cgJsData[gid].options.general['ShowExifISOSpeedRatings']==1 || typeof cgJsData[gid].options.general['ShowExifModel'] == 'undefined'){
+                $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-isospeedratings').removeClass('cg_hide').find('.cg-exif-isospeedratings-text').text(cgJsData[gid].vars.rawData[realId].Exif.ISOSpeedRatings);
+                show = true;
+            }
 
         }
+
         if(cgJsData[gid].vars.rawData[realId].Exif.hasOwnProperty('FocalLength')){
 
-            $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-focallength').removeClass('cg_hide').find('.cg-exif-focallength-text').text(cgJsData[gid].vars.rawData[realId].Exif.FocalLength);
-            show = true;
+            if(cgJsData[gid].options.general['ShowExifFocalLength']==1 || typeof cgJsData[gid].options.general['ShowExifModel'] == 'undefined'){
+                $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements+ ' .cg-exif-focallength').removeClass('cg_hide').find('.cg-exif-focallength-text').text(cgJsData[gid].vars.rawData[realId].Exif.FocalLength);
+                show = true;
+            }
 
         }
 
@@ -304,6 +348,8 @@ cgJsClass.gallery.views.singleViewFunctions = {
         var FbLikeGallery = cgJsData[gid].options.general.FbLikeGallery;
         var AllowRating = cgJsData[gid].options.general.AllowRating;
 
+        var set = false;
+        var isLastRow = false;
 
         //  var collectedWidth = 0;
         // debugger
@@ -331,7 +377,6 @@ cgJsClass.gallery.views.singleViewFunctions = {
         }
         else{
 
-            var set = false;
 
             for(var i = parseInt(order)+1; i<=1000; i++){
 
@@ -369,6 +414,10 @@ cgJsClass.gallery.views.singleViewFunctions = {
                         //    cgJsClass.gallery.views.singleView.goToLocation(gid,realId,isGalleryOpened,order,firstKey);
                         //   cgJsClass.gallery.views.singleView.createImageUrl(gid,realId,isGalleryOpened);
 
+                        if(!cgJsData[gid].vars.translateX && cgJsClass.gallery.vars.fullwindow){
+                            cgCenterDiv.addClass('cg_min_height_1000');
+                        }
+
                         cgCenterDiv.find('.cg-center-image').show();
                         if(FbLike>=1){
                             if(FbLikeGallery>=1){
@@ -388,8 +437,12 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
             }
 
-            // dann wurde ein bild in der letzten reihe geklickt
+            // then image in last row was clicked!!!
             if(set==false){
+
+                console.log('last row');
+
+                isLastRow = true;
 
                 var key = Object.keys(cgJsData[gid].image[cgJsData[gid].image.length-1])[0];
                 var lastImageObject = cgJsData[gid].image[cgJsData[gid].image.length-1][key]['imageObject'];
@@ -398,6 +451,10 @@ cgJsClass.gallery.views.singleViewFunctions = {
                 cgCenterDiv.css('display','table');
                 //     cgJsData[gid].vars.cgCenterDivAppearenceHelper.addClass('cg_hide');
 
+                // for right appearence without jumping for slideTransition slideDown
+                if(!cgJsData[gid].vars.translateX && cgJsClass.gallery.vars.fullwindow){
+                    cgCenterDiv.addClass('cg_min_height_1000');
+                }
                 cgCenterDiv.find('.cg-center-image').show();
 
                 if(FbLike>=1){
@@ -415,8 +472,9 @@ cgJsClass.gallery.views.singleViewFunctions = {
                 //  cgJsData[gid].vars.mainCGdiv.removeClass('cg_display_inline_block');
             }
 
-
         }
+
+        return isLastRow;
 
     },
     clickNextStep:function (gid) {
@@ -490,45 +548,72 @@ cgJsClass.gallery.views.singleViewFunctions = {
         },300);
 
     },
-    cloneCommentDiv: function (gid,realId,cgCenterDiv,imageObject,gidForElements,isForBlogView) {
+    cloneCommentDiv: function (gid,realId,$cgCenterDiv,imageObject,gidForElements,isForBlogView) {
+
+        if(cgJsData[gid].options.general.AllowComments==2){
+            $cgCenterDiv.find('#cgCenterImageCommentsDivEnter'+gidForElements+'').addClass('cg_hide');
+        }
+
+        if(cgJsData[gid].options.general.HideCommentNameField==1){
+            $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTitleDiv'+gidForElements+'').addClass('cg_hide');
+        }
 
         // clone append comment div
-        cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'').empty();
+        $cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'').empty();
+
+        //
+        $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTitle'+gidForElements+'').empty();
+        $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements+'').empty();
+        $cgCenterDiv.find('.cg-emojis-div').addClass('cg_hide');
 
         if(isForBlogView){
             var commentsDivString = cgJsClass.gallery.comment.setComment(realId,0,gid,false,false,true);
-            jQuery(commentsDivString).appendTo(cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'')).find('.cg_gallery_comments_div').removeClass('cg_center').removeClass('cg_right');
+            jQuery(commentsDivString).appendTo($cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'')).find('.cg_gallery_comments_div').removeClass('cg_center').removeClass('cg_right');
         }else{
-            imageObject.find('.cg_gallery_comments_div').clone().appendTo(cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'')).find('.cg_gallery_comments_div').removeClass('cg_center').removeClass('cg_right');
+            imageObject.find('.cg_gallery_comments_div').clone().appendTo($cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'')).find('.cg_gallery_comments_div').removeClass('cg_center').removeClass('cg_right');
         }
 
-        cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'').append('<hr>');
-        cgCenterDiv.find('.cg_gallery_comments_div').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-        cgCenterDiv.find('.cg_gallery_comments_div .cg_gallery_comments_div_icon').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-        cgCenterDiv.find('.cg_gallery_comments_div .cg_gallery_comments_div_count').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
-        cgCenterDiv.find('.cg_gallery_comments_div_icon').addClass('cg_inside_center_div');
+        $cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'').append('<hr>');
+        $cgCenterDiv.find('.cg_gallery_comments_div').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
+        $cgCenterDiv.find('.cg_gallery_comments_div .cg_gallery_comments_div_icon').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
+        $cgCenterDiv.find('.cg_gallery_comments_div .cg_gallery_comments_div_count').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
+        $cgCenterDiv.find('.cg_gallery_comments_div_icon').addClass('cg_inside_center_div');
+        $cgCenterDiv.find('.cg-center-image-comments-div-enter-title-label-container .cg-center-image-comments-div-enter-counter').text('99');
+        $cgCenterDiv.find('.cg-center-image-comments-div-enter-textarea-label-container .cg-center-image-comments-div-enter-counter').text('999');
 
         if(cgJsData[gid].rateAndCommentNumbers[realId].CountC == 0){
-            cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'').append('<span class="cg-center-image-comments-div-add-comment"></span>');
+         //   $cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements+'').append('<span class="cg-center-image-comments-div-add-comment"></span>');
+            $cgCenterDiv.find('.cg-center-image-comments-div-parent .cg-center-image-info-div-title').addClass('cg-center-image-info-div-title-no-comments');
+        }
+
+        if(cgJsData[gid].options.general.AllowComments==2){
+            $cgCenterDiv.find('.cg-center-image-comments-div-add-comment').remove();
+        }else if(cgJsData[gid].options.general.AllowComments==1){
+            $cgCenterDiv.find('.cg-center-image-comments-div-add-comment').removeClass('cg_hide');
         }
 
         if(cgJsData[gid].rateAndCommentNumbers[realId].CountC >= 1){
-            cgCenterDiv.find('.cg-center-image-comments-div-parent > .cg-center-image-comments-div-add-comment').show();
+            //$cgCenterDiv.find('.cg-center-image-comments-div-parent > .cg-center-image-comments-div-add-comment').removeClass('cg_hide');
+            $cgCenterDiv.find('.cg-center-image-comments-div-parent .cg-center-image-info-div-title').removeClass('cg-center-image-info-div-title-no-comments');
+
         }
 
     },
     showCommentsAreaOnAddCommentClick: function ($object) {
 
-        $object.hide();
-
         var $cgCenterDiv = $object.closest('.cgCenterDiv');
-        var gid = $cgCenterDiv.attr('data-cg-gid');
+        var $mainCGallery = $object.closest('.mainCGallery');
+     //   var gid = $cgCenterDiv.attr('data-cg-gid');
 
-        if(cgJsData[gid].vars.isUserGallery){
-            $cgCenterDiv.find('#cgCenterImageCommentsDivEnter'+gid).empty().append(jQuery('<p class="cg-center-image-comments-div-enter-you-can-not-comment-in-own-gallery">'+cgJsClass.gallery.language.YouCanNotCommentInOwnGallery+'</p>')).show();
-        }else{
-            $cgCenterDiv.find('.cg-center-image-comments-div-parent').find('.cg-center-image-comments-div-enter').slideDown();
-        }
+       // if(cgJsData[gid].vars.isUserGallery){
+         //   $cgCenterDiv.find('.cg-center-image-comments-div-enter').empty().append(jQuery('<p class="cg-center-image-comments-div-enter-you-can-not-comment-in-own-gallery">'+cgJsClass.gallery.language.YouCanNotCommentInOwnGallery+'</p>')).show();
+     //   }else{
+        $mainCGallery.find('.cg-center-image-comments-div-enter').addClass('cg_hide');
+        $mainCGallery.find('.cg-center-image-comments-div-add-comment').removeClass('cg_hide');
+        $object.addClass('cg_hide');
+        $cgCenterDiv.find('.cg-center-image-comments-div-enter').removeClass('cg_hide');
+
+     //   }
 
     }
 };

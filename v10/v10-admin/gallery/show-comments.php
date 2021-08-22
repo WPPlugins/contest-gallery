@@ -4,6 +4,10 @@ global $wpdb;
 $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
+$tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+
+$table_posts = $wpdb->prefix."posts";
+$table_wp_users = $wpdb->base_prefix."users";
 
 $galeryNR=@$_GET['option_id'];
 $pid=0;
@@ -19,7 +23,7 @@ if(empty($GalleryName)){
 }
 $GalleryID = $galeryNR;
 include(__DIR__."/../nav-menu.php");
-
+include(__DIR__.'/../../../vars/general/emojis.php');
 
 // SQL zum Ermitteln von allen Komments mit gesendeter picture id
 
@@ -72,7 +76,6 @@ include(__DIR__."/../nav-menu.php");
             $fp = fopen($jsonFile, 'w');
             fwrite($fp, json_encode($commentsArray));
             fclose($fp);
-			
 
             $countCommentsSQL = $wpdb->get_var( $wpdb->prepare(
             "
@@ -122,46 +125,165 @@ include(__DIR__."/../nav-menu.php");
 
         // process rating comments data file --- ENDE
 
-
         echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
-
 
     }
 		
-		
-	
-// DATEN Löschen und exit ENDE	
+// DATEN Löschen und exit ENDE
 
-		$select_comments = $wpdb->get_results( "SELECT * FROM $tablename_comments WHERE pid='$pid' ORDER BY Timestamp DESC" );
+        $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
+
+        $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$pid'");
+        $WpUserId = $imageData->WpUserId;
+        $WpUpload = $imageData->WpUpload;
+
+        $user_login = $wpdb->get_var("SELECT user_login  FROM $table_wp_users WHERE ID = $WpUserId ORDER BY ID ASC");
+
+        if(!empty($imageData->IP)){
+            $userIP = $imageData->IP;
+        }else{
+            $userIP = 'User IP when uploading will be tracked since plugin version 10.9.3.7';
+        }
+
+        if(!empty($imageData->CookieId)){
+            $CookieId = $imageData->CookieId;
+        }else{
+            $CookieId = '';
+        }
 
 
-		
+        $widthOriginalImg = $imageData->Width;
+        $heightOriginalImg = $imageData->Height;
+        $rThumb = $imageData->rThumb;
+
+        $select_comments = $wpdb->get_results( "SELECT * FROM $tablename_comments WHERE pid='$pid' ORDER BY Timestamp DESC" );
+
+        $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = $WpUpload");
+        $image_url = $wp_image_info->guid;
+        $post_title = $wp_image_info->post_title;
+        $post_description = $wp_image_info->post_content;
+        $post_excerpt = $wp_image_info->post_excerpt;
+        $post_type = $wp_image_info->post_mime_type;
+        $wp_image_id = $wp_image_info->ID;
+
+        $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
+        $imageThumb = $imageThumb[0];
+
+        $sourceOriginalImgShow = $image_url;
+
+        $WidthThumb = 300;
+        $HeightThumb = 200;
+
+        // Ermittlung der Höhe nach Skalierung. Falls unter der eingestellten Höhe, dann nächstgrößeres Bild nehmen.
+        $heightScaledThumb = $WidthThumb*$heightOriginalImg/$widthOriginalImg;
+
+
+        // Falls unter der eingestellten Höhe, dann größeres Bild nehmen (normales Bild oder panorama Bild, kein Vertikalbild)
+        if ($heightScaledThumb <= $HeightThumb) {
+
+            $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
+            $imageThumb = $imageThumb[0];
+
+            // Bestimmung von Breite des Bildes
+            $WidthThumbPic = $HeightThumb*$widthOriginalImg/$heightOriginalImg;
+
+            // Bestimmung wie viel links und rechts abgeschnitten werden soll
+            $paddingLeftRight = ($WidthThumbPic-$WidthThumb)/2;
+            $paddingLeftRight = $paddingLeftRight.'px';
+
+            $padding = "left: -$paddingLeftRight;right: -$paddingLeftRight";
+
+            $WidthThumbPic = $WidthThumbPic.'px';
+
+
+        }
+
+        // Falls über der eingestellten Höhe, dann kleineres Bild nehmen (kein Vertikalbild)
+
+        if ($heightScaledThumb > $HeightThumb) {
+
+            $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
+            $imageThumb = $imageThumb[0];
+
+            // Bestimmung von Breite des Bildes
+            $WidthThumbPic = $WidthThumb.'px';
+
+            // Bestimmung wie viel oben und unten abgeschnitten werden soll
+            $heightImageThumb = $WidthThumb*$heightOriginalImg/$widthOriginalImg;
+            $paddingTopBottom = ($heightImageThumb-$HeightThumb)/2;
+            $paddingTopBottom = $paddingTopBottom.'px';
+
+            $padding = "top: -$paddingTopBottom;bottom: -$paddingTopBottom";
+
+        }
+
+        echo "<div id='cgShowCommentsPicture' >";
+            echo "<div id='cgVotesImageVisual' >";
+                echo '<div id="cgVotesImageVisualContent">';
+
+                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
+                //echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img src="'.$WPdestination.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
+                echo "</div>";
+                echo '<div id="cgVotesImageVisualId">';
+
+                echo "<strong>picture id:</strong> $imageData->id";
+                echo "<br>";
+                echo "<strong>IP:</strong><span style='font-size:12px;'>$userIP</span>";
+                if($proOptions->RegUserUploadOnly==2){
+                    echo "<br>";
+                    echo "<strong>Cookie ID:</strong><br><span style='font-size:12px;'>$CookieId</span>";
+                }
+
+                if($WpUserId>0){
+
+                    echo "<br>";
+                    echo "<div class='cg_backend_info_user_link_container'>";
+                    echo "<span style='display:table;'><strong>Added by:</strong></span><a style=\"display:flex;margin-top:5px;\" class=\"cg_image_action_href cg_load_backend_link\" href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$WpUserId."'><span class=\"cg_image_action_span\" >".$user_login."</span></a>";
+                    echo '</div>';
+
+                }
+
+                echo '</div>';
+            echo "</div>";
+        echo "</div>";
+
+
 		if($select_comments){
-            echo "<form action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
+       echo "<form action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
 
+        echo "<div id='cgShowComments' class='cg_border_top_none' >";
 
-            echo "<div id='cgShowComments' >";
-		
-		
-
-		//print_r($select_comments);
-		
-		
 		foreach($select_comments as $value){
 		
 		$id = $value->id;
 		$pid = $value->pid;
-		$name = htmlspecialchars($value->Name);
-		$date = htmlspecialchars($value->Date);
+		//$name = htmlspecialchars($value->Name);
+        $name = contest_gal1ery_convert_for_html_output_without_nl2br($value->Name);
+        //$name = 'asdfas&#x1f525&#x2744 dfasdf&#x1f355&#x1f525&#x1f30d';
+        //var_dump($name);
+        //$name = str_ireplace("/&amp;amp;#x/g","&#x",$name);
+     //       $result = preg_replace('/abc/', 'def', $string);   # Replace all 'abc' with 'def'
+        $name = preg_replace("/&amp;amp;#x/","&#x",$name);// do both to go sure
+        $name = preg_replace("/&amp;#x/","&#x",$name);// do both to go sure
+        //$name = preg_replace("/amp;/","",$name);// do both to go sure
+
+        foreach($emojis as $emoji){
+            $name = preg_replace("/$emoji/i","$emoji ",$name);// do both to go sure
+        }
+
+        $date = htmlspecialchars($value->Date);
 		$timestamp = $value->Timestamp;
-		$comment = nl2br(htmlspecialchars($value->Comment));
-		$comment1 = $value->Comment;
-		
-		
+        $comment1 = contest_gal1ery_convert_for_html_output($value->Comment);
+        $comment1 = preg_replace("/&amp;amp;#x/","&#x",$comment1);// do both to go sure
+        $comment1 = preg_replace("/&amp;#x/","&#x",$comment1);// do both to go sure
+
+        foreach($emojis as $emoji){
+            $comment1 = preg_replace("/$emoji/i","$emoji ",$comment1);// do both to go sure
+        }
 
 		echo "<div style='margin-bottom:20px;margin-top:20px;'>";
 		echo "<hr style='margin-left:0;'>";
-		echo "<div style='display:inline;'><b>".html_entity_decode(stripslashes($name))."</b> ";
+		echo "<div style='display:inline;'><b>".$name."</b> ";
 		echo "(<div id='cg-comment-$id' style='display:inline;'></div>):</div><div style='display:inline;float:right;'>Delete: &nbsp;&nbsp;&nbsp;&nbsp;<input type='checkbox' name='delete-comment[]' value='$id'></div>";
 		echo "<br/>";
 		

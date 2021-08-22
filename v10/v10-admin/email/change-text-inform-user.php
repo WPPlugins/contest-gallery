@@ -130,7 +130,7 @@ add_action('wp_enqueue_scripts','cg_css_change_text_inform_user');
 		//Ganz wichtig, ansonsten werden bei vielen Servern immer / (Backslashes bei Anf�hrungszeichen und aneren speziellen Sonderzeichen) hinzugef�gt
 		$content = preg_replace('/\\\\/', '', $content);
 		
-		//$content = htmlentities($content, ENT_QUOTES, 'UTF-8');
+		//$content = htmlentities($content, ENT_QUOTES);
             // for old PHP versions less then 5.4.0
             // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
        if(function_exists('get_magic_quotes_gpc')){

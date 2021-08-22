@@ -16,6 +16,16 @@ cgJsClass.gallery.getJson = {
         }
 
         cgJsData[gid].vars.mainCGallery = $gallery;
+
+        if(parseFloat(cgJsData[gid].vars.versionDatabaseGallery)>=12.10){
+            cgJsData[gid].vars.modernHover = true;
+            cgJsData[gid].vars.mainCGallery.addClass('cg_modern_hover');
+        }else{
+            cgJsData[gid].vars.modernHover = false;
+        }
+
+        cgJsData[gid].vars.imageDataLengthAfterPreProcess = 0;
+
         if(cgJsData[gid].vars.isUserGallery){
             $gallery.addClass('cg_is_user_gallery');
         }
@@ -31,7 +41,8 @@ cgJsClass.gallery.getJson = {
         cgJsData[gid].vars.cgLdsDualRingDivGalleryHide = cgJsData[gid].vars.mainCGdivHelperParent.find('#cgLdsDualRingDivGalleryHide'+gid);
         cgJsData[gid].vars.cgCenterDivAppearenceHelper = jQuery('#cgCenterDivAppearenceHelper'+gid).removeClass('cg_hide');
 
-        cgJsData[gid].vars.cgCenterDiv = $gallery.find('.cgCenterDiv');
+        cgJsData[gid].vars.cgCenterDiv = $gallery.find('#cgCenterDiv'+gid);
+        cgJsData[gid].vars.cgCenterDivLoaderContainer = $gallery.find('.cgCenterDivLoaderContainer');
 
         cgJsData[gid].singleViewOrder = {};
         cgJsData[gid].categories = {};
@@ -46,6 +57,7 @@ cgJsClass.gallery.getJson = {
         cgJsData[gid].rateAndCommentNumbers = {};
         cgJsData[gid].infoGalleryViewAppended = {};
         cgJsData[gid].imageCheck = {};
+        cgJsData[gid].vars.rawData = {};
 
         var uploadFolderUrl = cgJsData[gid].vars.uploadFolderUrl;
 
@@ -53,7 +65,7 @@ cgJsClass.gallery.getJson = {
             cgJsData[gid].vars.mainCGallery.addClass('cg_center_white');
         }
 
-        if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+        if(cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting){
             cgJsData[gid].vars.mainCGdivHelperParent.addClass('cg_no_voting');
         }
 
@@ -61,8 +73,21 @@ cgJsClass.gallery.getJson = {
 
         if(cgJsData[gid].vars.imageDataLength<1 && cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length==0){
 
-            cgJsData[gid].vars.mainCGdivContainer.empty().html('<p>There are no activated images for this gallery (id: '+gid+')<br> and "In gallery upload form button" is deactivated also. <br><strong>So there is nothing to display.</strong><br><br>' +
-                'You can activate "In gallery upload form button" in<br>"Gallery view options" for each gallery shortcode, except cg_gallery_winner shortcode.</p>');
+            var shortCodeString = '[cg_gallery id="'+cgJsData[gid].vars.gidReal+'"]';
+
+             if(String(gid).indexOf('-u')>-1){
+                 shortCodeString = '[cg_gallery_user id="'+cgJsData[gid].vars.gidReal+'"]';
+             } else if(String(gid).indexOf('-nv')>-1){
+                 shortCodeString = '[cg_gallery_no_voting id="'+cgJsData[gid].vars.gidReal+'"]';
+             } else if(String(gid).indexOf('-w')>-1){
+                 shortCodeString = '[cg_gallery_winner id="'+cgJsData[gid].vars.gidReal+'"]';
+             }
+
+      //          cgJsData[gid].vars.mainCGdivContainer.empty().html('<p>There are no activated images for the gallery (id: '+cgJsData[gid].vars.gidReal+') and used shortcode '+shortCodeString+'.<br>"In gallery upload form button" is deactivated also. <br><strong>So there is nothing to display.</strong><br><br>' +
+            //    'You can activate "In gallery upload form button" in<br>"Gallery view options" for each gallery shortcode, except cg_gallery_winner shortcode.</p>');
+
+            cgJsClass.gallery.getJson.checkCheckControlElements(gid);
+            cgJsClass.gallery.getJson.showTextUntilAnImageAdded(gid);
 
             i = i+1;
             if(typeof $mainCGallery[i] != 'undefined'){
@@ -163,7 +188,6 @@ cgJsClass.gallery.getJson = {
 
             }
 
-
             if(cgJsData[gid].options.general.CheckCookie==1){
 
                 var cookieName = 'contest-gal1ery-'+gid+'-voting';
@@ -175,6 +199,13 @@ cgJsClass.gallery.getJson = {
 
                 var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
 
+            }
+
+            // set options related classes
+            if(cgJsData[gid].options.visual.BorderRadius){
+                cgJsClass.gallery.vars.cgMessagesContainer.addClass('cg_border_radius_controls_and_containers');
+                cgJsClass.gallery.vars.cgMessagesContainerPro.addClass('cg_border_radius_controls_and_containers');
+                cgJsData[gid].vars.mainCGdiv.addClass('cg_border_radius_controls_and_containers');
             }
 
             $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-single-view-order.json", {_: new Date().getTime()}).done(function( data ) {
@@ -312,6 +343,9 @@ cgJsClass.gallery.getJson = {
     newImageIdsArrayFromUpload: [],
     imageDataPreProcess: function(gid,data,isOpenedPage,processedFilesCounter,calledFromUpload,newImageIdsArrayFromUpload,isCalledFromSameFunction,isCopyUploadToAnotherGallery){
 
+        // deep cloning here for eventually debug
+        cgJsData[gid].vars.imageDataPreProcess = jQuery.extend({}, data);
+
         if(calledFromUpload){
 
             // create empty rating data and save to dbjson for right processing!
@@ -418,38 +452,44 @@ cgJsClass.gallery.getJson = {
             // remove categories which should not be displayed
             if(cgJsData[gid].vars.showCategories){
 
-                var category = data[index].Category;
+                var realId = index;
 
-                if(typeof category == 'undefined'){
-                    category = 0;
-                    data[index].Category = 0;
-                }else if(cgJsData[gid].vars.existingCategories.indexOf(parseInt(category))=='-1'){//if from some unexsting category then correct it here and set to 0, Important parseInt: because indexOf compare type always!
-                    category = 0;
-                    data[index].Category = 0;
-                }
+                if(cgJsClass.gallery.categories.checkIfCanBeAddedToCategoriesCount(gid,realId)){// add only user images to count
 
-                if(!cgJsData[gid].vars.categoriesImagesCount[category]){
-                    cgJsData[gid].vars.categoriesImagesCount[category] = 1;
-                }else{
-                    cgJsData[gid].vars.categoriesImagesCount[category] = cgJsData[gid].vars.categoriesImagesCount[category]+1;
-                }
+                    var category = data[index].Category;
 
-                var showInGallery = false;
-
-                for(var categoriesIndex in cgJsData[gid].vars.categories){
-
-                    if(!cgJsData[gid].vars.categories.hasOwnProperty(categoriesIndex)){
-                        break;
-                    }
-                    if(cgJsData[gid].vars.categories[categoriesIndex].id==category || (cgJsData[gid].options.pro.ShowOther==1 && category==0)){
-                        showInGallery = true;
+                    if(typeof category == 'undefined'){
+                        category = 0;
+                        data[index].Category = 0;
+                    }else if(cgJsData[gid].vars.existingCategories.indexOf(parseInt(category))=='-1'){//if from some unexsting category then correct it here and set to 0, Important parseInt: because indexOf compare type always!
+                        category = 0;
+                        data[index].Category = 0;
                     }
 
-                }
+                    if(!cgJsData[gid].vars.categoriesImagesCount[category]){
+                        cgJsData[gid].vars.categoriesImagesCount[category] = 1;
+                    }else{
+                        cgJsData[gid].vars.categoriesImagesCount[category] = cgJsData[gid].vars.categoriesImagesCount[category]+1;
+                    }
 
-                if(showInGallery==false){
-                    delete data[index];
-                    continue;
+                    var showInGallery = false;
+
+                    for(var categoriesIndex in cgJsData[gid].vars.categories){
+
+                        if(!cgJsData[gid].vars.categories.hasOwnProperty(categoriesIndex)){
+                            break;
+                        }
+                        if(cgJsData[gid].vars.categories[categoriesIndex].id==category || (cgJsData[gid].options.pro.ShowOther==1 && category==0)){
+                            showInGallery = true;
+                        }
+
+                    }
+
+                    if(showInGallery==false){
+                        delete data[index];
+                        continue;
+                    }
+
                 }
 
             }
@@ -480,6 +520,14 @@ cgJsClass.gallery.getJson = {
 
         cgJsClass.gallery.categories.addCategoriesImagesCount(gid);
 
+        cgJsData[gid].vars.imageDataLengthAfterPreProcess = Object.keys(data).length;
+
+        if(!cgJsData[gid].vars.imageDataLengthAfterPreProcess){
+            cgJsClass.gallery.getJson.checkCheckControlElements(gid);
+            cgJsClass.gallery.getJson.showTextUntilAnImageAdded(gid);
+            return;
+        }
+
         this.imageData(gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload);
 
         // then must be from upload and all galleries with same real gallery id have to be actualized
@@ -502,7 +550,8 @@ cgJsClass.gallery.getJson = {
                 // check if winner gallery exists
                 var gidToCheck = gid.split('-u')[0]+'-w';
                 // then gallery must be existing
-                if(cgJsData[gidToCheck]){
+                if(cgJsData[gidToCheck] && false){// then must be winner gallery, not required to check for that one
+
                     cgJsClass.gallery.views.close(gidToCheck);
                     cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
@@ -524,12 +573,12 @@ cgJsClass.gallery.getJson = {
                 // check if winner gallery exists
                 var gidToCheck = gid.split('-nv')[0]+'-w';
                 // then gallery must be existing
-                if(cgJsData[gidToCheck]){
+                if(cgJsData[gidToCheck] && false){// then must be winner gallery, not required to check for that one
                     cgJsClass.gallery.views.close(gidToCheck);
                     cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
            }
-           else if(String(gid).indexOf('-w')>=0){// then must be no voting gallery, check for normal gallery then
+           else if(String(gid).indexOf('-w')>=0){
                 var gidToCheck = gid.split('-w')[0];
                 // then gallery must be existing
                 if(cgJsData[gidToCheck]){
@@ -566,7 +615,7 @@ cgJsClass.gallery.getJson = {
                }
                // check if winner gallery exists
                var gidToCheck = gid+'-w';
-               if(cgJsData[gidToCheck]){
+               if(cgJsData[gidToCheck] && false){// then must be winner gallery, not required to check for that one
                    cgJsClass.gallery.views.close(gidToCheck);
                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                }
@@ -627,11 +676,13 @@ cgJsClass.gallery.getJson = {
         // otherwise random button might unnecessary appear!
         // important also to have it here!!!!
         if(Object.keys(cgJsData[gid].vars.rawData).length==0){
-            jQuery('mainCGdiv'+gid).find('.cg_random_button').addClass('cg_hide');
+            jQuery('#mainCGdiv'+gid).find('.cg_random_button').addClass('cg_hide');
         }
         else if(Object.keys(cgJsData[gid].vars.rawData).length>0){
-            jQuery('mainCGdiv'+gid).find('.cg_random_button').removeClass('cg_hide');
+            jQuery('#mainCGdiv'+gid).find('.cg_random_button').removeClass('cg_hide');
         }
+
+        cgJsData[gid].vars.imageDataLengthAfterPreProcess = Object.keys(cgJsData[gid].vars.rawData).length;
 
         cgJsClass.gallery.getJson.imageData(gid,cgJsData[gid].vars.rawData,true,null,true,isCopyUploadToAnotherGallery);
 
@@ -713,7 +764,7 @@ cgJsClass.gallery.getJson = {
 
         var preselect = cgJsData[gid].options.pro.PreselectSort;
 
-        if(cgJsData[gid].vars.isOnlyGalleryNoVoting && (preselect=='rating_descend' || preselect=='rating_ascend' || preselect=='rating_descend_average' || preselect=='rating_ascend_average')){
+        if((cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting) && (preselect=='rating_descend' || preselect=='rating_ascend' || preselect=='rating_descend_average' || preselect=='rating_ascend_average')){
 
             if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_date_descend').length){
                 $mainCGdiv.find('#cg_select_order'+gid).val("1");
@@ -733,12 +784,12 @@ cgJsClass.gallery.getJson = {
                     $mainCGdiv.find('#cg_select_order'+gid).val("2");
                 }
                 cgJsData[gid].vars.sorting = 'date-asc';
-            }else if(cgJsData[gid].options.pro.PreselectSort=='comments_descend' && cgJsData[gid].options.general.AllowComments==1){
+            }else if(cgJsData[gid].options.pro.PreselectSort=='comments_descend' && cgJsData[gid].options.general.AllowComments>=1){
                 if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_comments_descend').length){
                     $mainCGdiv.find('#cg_select_order'+gid).val("3");
                 }
                 cgJsData[gid].vars.sorting = 'comments-desc';
-            }else if(cgJsData[gid].options.pro.PreselectSort=='comments_ascend' && cgJsData[gid].options.general.AllowComments==1){
+            }else if(cgJsData[gid].options.pro.PreselectSort=='comments_ascend' && cgJsData[gid].options.general.AllowComments>=1){
                 if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_comments_ascend').length){
                     $mainCGdiv.find('#cg_select_order'+gid).val("4");
                 }
@@ -798,15 +849,13 @@ cgJsClass.gallery.getJson = {
         var lengthKeys = Object.keys(data).length;
 
         if(lengthKeys==0){
-            if(cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length==0){
-                $('#mainCGdivContainer'+gid).addClass('cg_hide');
-                cgJsClass.gallery.getJson.hideGalleryLoader(gid);
-            }else{
-                cgJsData[gid].vars.mainCGdiv.removeClass('cg_hide').show().find('.cg_gallery_control_element').addClass('cg_hide');
-                cgJsClass.gallery.getJson.hideGalleryLoader(gid);
-                cgJsData[gid].vars.mainCGdiv.find('.cg-gallery-upload').removeClass('cg_hide');
+            cgJsClass.gallery.getJson.checkCheckControlElements(gid);
+            cgJsClass.gallery.getJson.showTextUntilAnImageAdded(gid);
+            if(cgJsClass.gallery.vars.fullwindow){
+                cgJsData[gid].vars.mainCGdivContainer.removeClass('cg_hide');// have to be done extra in this case!
+                cgJsClass.gallery.views.fullwindow.closeFunction(gid,false,false,true);
+                cgJsClass.gallery.getJson.checkCheckControlElements(gid);
             }
-            $('#mainCGdivHelperParent'+gid).removeClass('cg_display_block');
             return;
         }
 
@@ -888,7 +937,6 @@ cgJsClass.gallery.getJson = {
         if(calledFromUpload!==true){
             if (location.href.indexOf('#!gallery') > -1) {
 
-
                 var obj = cgJsClass.gallery.hashchange.getRealIdAndGid(isOpenedPage);
                 realId = obj['realId'];
                 var gidToCompare = obj['gid'];
@@ -961,6 +1009,7 @@ cgJsClass.gallery.getJson = {
       //  cgJsClass.gallery.views.fullwindow.checkIfGalleryAlreadyFullWindow(gid);
 
         cgJsClass.gallery.getJson.hideGalleryLoader(gid);
+        cgJsClass.gallery.getJson.hideTextUntilAnImageAdded(gid);
 
         // prüfen ob die unteren steps auch agezeigt werden sollen
         setTimeout(function () {
@@ -979,7 +1028,10 @@ cgJsClass.gallery.getJson = {
 
             if(lastMainCGdivContainerGid){
                 if(cgJsData[lastMainCGdivContainerGid]){
-                    if(cgJsData[lastMainCGdivContainerGid].vars.AllowRating==1 && !cgJsData[lastMainCGdivContainerGid].vars.isOnlyGalleryNoVoting){
+                    if(
+                        cgJsData[lastMainCGdivContainerGid].vars.AllowRating==1 && !cgJsData[lastMainCGdivContainerGid].vars.isOnlyGalleryNoVoting ||
+                        cgJsData[lastMainCGdivContainerGid].vars.AllowRating==1 && (cgJsData[lastMainCGdivContainerGid].vars.isOnlyGalleryNoVoting && cgJsData[gid].vars.RatingVisibleForGalleryNoVoting)
+                    ){
                         $lastMainCGdivContainer.addClass('cg_padding_bottom_110');
                     }
 
@@ -1229,7 +1281,14 @@ cgJsClass.gallery.getJson = {
 
         cgJsClass.gallery.vars.isInfoDataAvailable = true;
 
-        cgJsClass.gallery.sorting.showRandomButtonDelayed(gid,1500);// ALL three big requests has to be done before, image-data, sorting-data, info-data!
+        if(cgJsData[gid].vars.imageDataLengthAfterPreProcess){
+            cgJsClass.gallery.sorting.showRandomButtonDelayed(gid,1500);// ALL three big requests has to be done before, image-data, sorting-data, info-data!
+        }else{
+            //cgJsClass.gallery.views.close(gid);
+      //      if(cgJsClass.gallery.vars.fullwindow==gid){
+     //           cgJsClass.gallery.views.fullwindow.closeFunction(gid);
+//            }
+        }
 
         if(imageDataPassedArgumentsWithoutIsDoNotCheckSortValues){
             imageDataPassedArgumentsWithoutIsDoNotCheckSortValues.push(true);// with push true isDoNotCheckSortValues will be set
@@ -1266,5 +1325,35 @@ cgJsClass.gallery.getJson = {
     hideGalleryLoader: function (gid) {
         jQuery('#mainCGdivHelperParent'+gid).removeClass('cg_display_block');
         jQuery('#cgLdsDualRingDivGalleryHide'+gid).addClass('cg_hide');
+    },
+    showTextUntilAnImageAdded: function (gid) {
+       // console.log(gid);
+     //   console.trace();
+        cgJsData[gid].vars.isNoImagesAddedInFrontend = true;
+        jQuery('#cgShowTextUntilAnImageAdded'+gid).removeClass('cg_hide');
+        jQuery('#cgCenterDivAppearenceHelper'+gid).addClass('cg_hide');
+    //    if(cgJsData[gid].vars.isOnlyGalleryWinner){
+            cgJsData[gid].vars.mainCGdivContainer.removeClass('cg_hide');
+            if(!cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length){
+                cgJsData[gid].vars.mainCGdiv.find('.cg_header').addClass('cg_hide');
+            }
+            cgJsData[gid].vars.mainCGdiv.removeClass('cg_hide').show().find('.header');
+     //   }
+    },
+    hideTextUntilAnImageAdded: function (gid) {
+        cgJsData[gid].vars.isNoImagesAddedInFrontend = false;
+        jQuery('#cgShowTextUntilAnImageAdded'+gid).addClass('cg_hide');
+        //jQuery('#cgCenterDivAppearenceHelper'+gid).removeClass('cg_hide'); not required to do it here
+    },
+    checkCheckControlElements: function (gid){
+        if(cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length==0){
+            jQuery('#mainCGdivContainer'+gid).addClass('cg_hide');
+            cgJsClass.gallery.getJson.hideGalleryLoader(gid);
+        }else{
+            cgJsData[gid].vars.mainCGdiv.removeClass('cg_hide').show().find('.cg_header').removeClass('cg_hide').find('.cg_gallery_control_element').addClass('cg_hide');
+            cgJsClass.gallery.getJson.hideGalleryLoader(gid);
+            cgJsData[gid].vars.mainCGdiv.find('.cg-gallery-upload').removeClass('cg_hide');
+        }
+        jQuery('#mainCGdivHelperParent'+gid).removeClass('cg_display_block');
     }
 };

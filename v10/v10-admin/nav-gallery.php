@@ -8,9 +8,11 @@
 		add_option( "p_cgal1ery_reminder_time", time() );
 	}
 
-echo "<div id='cgAddFieldsPressedAfterContentModificationContent' class='cg_hide'><span class='cg_message_close'></span><p>There were changes done without saving</p><a class='cg_image_action_href' href=\"?page=".cg_get_version()."/index.php&define_upload=true&option_id=$GalleryID\"><span class='cg_image_action_span'>Continue without saving?</span>
+echo "<div id='cgAddFieldsPressedAfterContentModificationContent' class='cg_hide cg_notification_message cg_background_drop_content'><span class='cg_message_close'></span><p>There were changes done without saving</p><a class='cg_image_action_href' href=\"?page=".cg_get_version()."/index.php&define_upload=true&option_id=$GalleryID\"><span class='cg_image_action_span'>Continue without saving?</span>
 </a></div>";
-echo "<div id='cgAddFieldsPressedAfterContentModification' class='cg_hide'></div>";
+
+
+echo "<div id='cgBackendBackgroundDrop' class='cg_hide'></div>";
 
 echo "<div id='cgDocumentation'>";
 echo "<a href='https://www.contest-gallery.com/documentation/' target='_blank'><span>";
@@ -24,25 +26,22 @@ if(!empty($cgProVersion)){// check with no empty!
     include('normal/download-proper-pro-version-info-general-headers-area.php');
 }
 ###NORMAL-END###
+
+	echo "<div style='border: thin solid black;background-color:#ffffff;width:936px;' id='cg_shortcode_table' class='cg_shortcode_table'>";
 	
-	echo "<table style='border: thin solid black;background-color:#ffffff;' width='937px;' id='cg_shortcode_table' class='cg_shortcode_table'>";
-	
-	if(@$GalleryName){@$GalleryName="$GalleryName";}
-	else {@$GalleryName="Contest Gallery";}
-	
+	if(empty($GalleryName)){$GalleryName="";}
 		$versionColor = "#444";
 
 if(empty($cgProVersionLink)){
     $cgProVersionLink = '';
 }
 
-echo "<tr><td align='center'><div style='text-align:center;width:180px;' ><strong>$GalleryName</strong><br/>$cgProVersionLink</div></td>";
 $galeryNR = $GalleryID;
 
     include("nav-shortcode.php");
 
-echo "</tr>";
-	echo "</table>";
+echo "</div>";
+	echo "</div>";
 	
 	echo "<br/>";
 	//fef050 fcd729

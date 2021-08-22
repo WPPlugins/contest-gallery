@@ -172,6 +172,9 @@ if(!function_exists('cgDropTables')){
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_fail_registered_sites_limit_key");
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_fail_registered_sites_limit_reached_already_registered_websites");
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_fail_registered_sites_limit_reached");
+        cg_delete_blog_option($i,"p_cgal1ery_pro_version_fail_domain_switched");
+        cg_delete_blog_option($i,"p_cgal1ery_pro_version_key_activation_time");
+        cg_delete_blog_option($i,"p_cgal1ery_pro_version_key_expiration_time");
         /**###PRO-END###**/
 
     }

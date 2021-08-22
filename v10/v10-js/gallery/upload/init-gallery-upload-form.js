@@ -5,20 +5,32 @@ cgJsClass.gallery.upload = {
 
         $(document).on('click','.cg-gallery-upload',function () {
 
+            var gid = $(this).attr('data-cg-gid');
+
+            cgJsClass.gallery.vars.openedUploadFormGalleryId = gid;
+
+        //    if(cgJsClass.gallery.vars.isHashAlreadyCreatedOneTimeForThisPage){
+          //      cgJsClass.gallery.function.general.tools.replaceStateOnCloseOrMinimize('#cgUploadFormOpened');
+           // }else{
+                cgJsClass.gallery.vars.isHashJustChangedNewLogic = true;
+                window.location.hash = '#cgUploadFormOpened';
+         //   }
+
             if(cgJsClass.gallery.vars.dom.body.hasClass('cg_upload_in_progress')){
                 $('#mainCGdivUploadForm'+cgJsClass.gallery.vars.openedUploadFormGalleryId).removeClass('cg_upload_in_progress');
                 cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
                 return;
             }
 
-            var gid = $(this).attr('data-cg-gid');
-
             cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
             cgJsClass.gallery.vars.dom.body.addClass('cg_upload_modal_opened');
 
             var $mainCGdivUploadForm = $('#mainCGdivUploadForm'+gid);
             cgJsData[gid].vars.mainCGdivUploadForm = $mainCGdivUploadForm;
-            $mainCGdivUploadForm.css('height','unset');
+
+            if(cgJsData[gid].options.visual.BorderRadius){
+                cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_border_radius_controls_and_containers');
+            }
 
             $mainCGdivUploadForm.find('#mainCGdivUploadFormLdsDualRing'+gid).addClass('cg_hide');
             $mainCGdivUploadForm.find('.cg-refresh-upload-form').addClass('cg_hide');
@@ -42,8 +54,16 @@ cgJsClass.gallery.upload = {
             cgJsClass.gallery.vars.openedUploadFormGalleryId = gid;
 
             $mainCGdivUploadForm.css('height','unset');
+            $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
+
+            if(cgJsClass.gallery.vars.isMobile){
+                $mainCGdivUploadForm.css('height',jQuery(window).height());
+                $mainCGdivUploadForm.addClass('cg_is_mobile_upload_form');
+            }
 
             cgJsClass.gallery.upload.resize($mainCGdivUploadForm);
+
+            cgJsClass.gallery.function.general.tools.backdropShow($mainCGdivUploadForm,true);
 
             // cg_invisible invisible für height berechnung
             if(cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen){
@@ -103,6 +123,10 @@ cgJsClass.gallery.upload = {
             if($(this).hasClass('cg_upload_in_progress')){
                 $(this).removeClass('cg_upload_in_progress');
                 cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
+                if(location.hash.indexOf('#cgUploadFormOpened')===-1){
+                    cgJsClass.gallery.vars.isHashJustChangedNewLogic = true;
+                    window.location.hash = '#cgUploadFormOpened';
+                }
             }
 
         });
@@ -122,6 +146,8 @@ cgJsClass.gallery.upload = {
 
     },
     minimizeUploadForm: function($mainCGdivUploadForm){
+
+        cgJsClass.gallery.function.general.tools.replaceStateOnCloseOrMinimize();
 
         //$mainCGdivUploadForm.find('.cg-lds-dual-ring-div-gallery-hide').addClass('cg_hide');
         $mainCGdivUploadForm.addClass('cg_upload_in_progress').removeClass('cg_disabled');
@@ -197,7 +223,15 @@ cgJsClass.gallery.upload = {
         });
 
     },
-    close: function(gid){
+    close: function(gid,isFromHashChange){
+
+        if(location.href.indexOf('#!gallery') > -1 && cgJsClass.gallery.vars.fullwindow && isFromHashChange){
+            // do nothing
+        }else{
+            cgJsClass.gallery.function.general.tools.replaceStateOnCloseOrMinimize();
+        }
+
+        cgJsClass.gallery.function.general.tools.backdropHide();
 
         if(!cgJsClass.gallery.vars.dom.body.hasClass('cg_upload_in_progress')){
             cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
@@ -254,16 +288,27 @@ cgJsClass.gallery.upload = {
         $mainCGdivUploadForm.width(widthUploadForm);
 
     },
-    resizeVertical: function (mainCGdivUploadForm){
+    resizeVertical: function ($mainCGdivUploadForm){
 
         // Berechnung Abstand vertical
         var windowHeight = jQuery(window).height();
-        var mainCGdivUploadFormHeight = mainCGdivUploadForm.addClass('cg_hidden').removeClass('cg_hide').height();
+        var mainCGdivUploadFormHeight = $mainCGdivUploadForm.addClass('cg_hidden').removeClass('cg_hide').height();
         if(mainCGdivUploadFormHeight < windowHeight){
             var distanceTop = (windowHeight-mainCGdivUploadFormHeight)/2-10;
-            mainCGdivUploadForm.css('top',distanceTop+'px');
+            $mainCGdivUploadForm.css('top',distanceTop+'px');
         }
-        mainCGdivUploadForm.removeClass('cg_hidden');
+        $mainCGdivUploadForm.removeClass('cg_hidden');
+
+        $mainCGdivUploadForm.css('height','unset');
+        $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
+
+        if(cgJsClass.gallery.vars.isMobile){
+            $mainCGdivUploadForm.css('height',jQuery(window).height());
+            $mainCGdivUploadForm.addClass('cg_is_mobile_upload_form');
+        }else{
+            $mainCGdivUploadForm.css('height','unset');
+            $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
+        }
 
     },
     submitForm: function (e,$,gid) {
@@ -340,7 +385,6 @@ cgJsClass.gallery.upload = {
         }).done(function(response) {
 
      //    setTimeout(function () {  // for test!!!
-
             clearInterval(cgJsClass.gallery.upload.slowPercentageUpInterval);
             cgJsClass.gallery.upload.slowPercentageUpStartInitiated = false;
             cgJsClass.gallery.upload.activeGalleryId = 0;

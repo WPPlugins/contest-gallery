@@ -401,8 +401,6 @@ cgJsClass.gallery.heightLogic = {
                 widthDone = 1;
 
             }
-
-
             // Wenn die gesammelte Breite über 90% der Gesamtbreite ergibt, dann wird hochskaliert. Die Höhe bleibt die vorgegebene Höhe
             else if (aggregateWidth >= widthmain/100*90 && aggregateWidth <= widthmain) {
                 //alert(aggregateWidth);
@@ -870,7 +868,6 @@ cgJsClass.gallery.heightLogic = {
                     'display':'inline'
                 });
 
-
                 if(cg_CircleImages==1){cgShowObject.css({"border-radius": ""+cgJsData[gid].options.visual.HeightViewBorderRadius+"%"});
                // var circleImagesOverflow = "overflow:hidden";
                 }
@@ -1091,33 +1088,28 @@ cgJsClass.gallery.heightLogic = {
                 }
                 //  console.log(width);
 
+            var hideTillHover = '';
+
+            if(cgJsData[gid].options.general.ShowAlways!=1) {
+
+                hideTillHover = 'cg_hide_till_hover';
+
+            }
+
+            var $infoRatingCommentDiv = $('<div data-cg_image_id="'+realId+'" class="cg_image'+classCounter+' cg_gallery_info '+hideTillHover+'" id="cgGalleryInfo'+realId+'">' +
+                '</div>');
 
             // rating and comment div here
-
-                if(cgJsData[gid].options.general.AllowComments>=1 || cgJsData[gid].options.general.AllowRating>=1 || cgJsData[gid].options.general.FbLikeGallery>=1){
-
-                var hideTillHover = '';
-
-                if(cgJsData[gid].options.general.ShowAlways!=1) {
-
-                    hideTillHover = 'cg_hide_till_hover';
-
-                }
-
-                var ratingCommentDiv = '<div data-cg_image_id="'+realId+'" class="cg_image'+classCounter+' cg_gallery_info '+hideTillHover+'" id="cgGalleryInfo'+realId+'">' +
-                    '</div>';
-            }
-            else{
-
-                var ratingCommentDiv = '';
+            if((cgJsData[gid].options.general.AllowComments >=1 || cgJsData[gid].options.general.AllowRating>=1) && cgJsData[gid].vars.modernHover){
+                $infoRatingCommentDiv.append('<div  class="cg_gallery_info_rating_comments"></div>');
             }
 
                 // Extra Korrektur für rotated images wenn in single view vorher korrigiert wurden
                 if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
-                    cgShowObject.find('#cgGalleryInfo'+realId).css({
+/*                    cgShowObject.find('#cgGalleryInfo'+realId).css({ // old logic
                         'top': 'unset',
                         'display': 'block'
-                    });
+                    });*/
                 }
 
                 if(cgJsData[gid].options.general.FbLikeGallery>=1){
@@ -1152,6 +1144,7 @@ cgJsClass.gallery.heightLogic = {
 
                     var imageObject = $('<figure class="cg_figure"><div id="cg_append'+realId+'" class="cg_append '+cgImageThumbRotation+'" '+postTitle+' '+postAlt+'></div><figcaption class="cg_figcaption"></figcaption></figure>');
 
+
                     if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
                         imageObject.find('.cg_append').css({
                             'width': ''+height+'px',// !IMPORTANT here when rotating 100% should not be used which is set in CSS files
@@ -1173,10 +1166,10 @@ cgJsClass.gallery.heightLogic = {
 
 
                         // thumb wird nicht verwendet, da thumb quadratisches abgeschnittenes bild ist und somot nicht passen könnte
-                        if(width<=imgSrcMediumWidth){
+                        if(width<=imgSrcMediumWidth && imgSrcMediumWidth >= 500){// take not smaller then 500, otherwise might not look good on mobiles
                             imgSrc = imgSrcMedium;
                         }
-                        else if(width<=imgSrcLargeWidth){
+                        else if(width<=imgSrcLargeWidth && imgSrcLargeWidth >= 500){// take not smaller then 500, otherwise might not look good on mobiles
                             imgSrc = imgSrcLarge;
                         }
                         else{
@@ -1197,14 +1190,13 @@ cgJsClass.gallery.heightLogic = {
 
                         var contentWrapped =  $("<a href='"+imageHref+"' class='cg_show_href_target_blank' "+imageTarget+"></a>");
                         contentWrapped.append(imageObject);
-                        contentWrapped.append(ratingCommentDiv);
+                        contentWrapped.append($infoRatingCommentDiv);
                         cgShowObject.append(contentWrapped);
 
                     }else{
-                        cgShowObject.append(imageObject).append(ratingCommentDiv);
+                        cgShowObject.append(imageObject).append($infoRatingCommentDiv);
                         cgShowObject.append(cgShowPositionHelper);
                     }
-
 
                         if(calledFromUpload===true){
                             $mainCGallery.append(cgShowObject);
@@ -1218,16 +1210,27 @@ cgJsClass.gallery.heightLogic = {
                         cgJsData[gid].image[index][firstKey]['imageObject'] = cgJsData[gid].imageObject[realId];
 
                         if(typeof cgJsData[gid].rateAndCommentNumbers[realId] == 'undefined'){
-                            cgJsClass.gallery.dynamicOptions.getRatingAndComments(realId,arrIndex,objectKey,gid);
+                            cgJsClass.gallery.dynamicOptions.getRatingAndComments(realId,arrIndex,objectKey,gid,calledFromUpload);
                         }else{
-                            cgJsClass.gallery.dynamicOptions.setRatingAndComments(realId,arrIndex,objectKey,gid);
+                            cgJsClass.gallery.dynamicOptions.setRatingAndComments(realId,arrIndex,objectKey,gid,calledFromUpload);
                         }
 
+                    if(cgShowObject.attr('data-cg-id') == '12641'){
+              //          debugger
+                    }
 
-                        if(typeof cgJsData[gid].vars.info[realId] == 'undefined'){
-                            cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false);
+                    if(typeof cgJsData[gid].vars.info[realId] == 'undefined'){
+                            if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                                cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false, cgJsData[gid].imageObject[realId], widthDiv, height);
+                            }else{
+                                cgJsClass.gallery.info.getInfo(realId,gid,false,arrIndex,false,false,false, cgJsData[gid].imageObject[realId], height, widthDiv);
+                            }
                         }else{
-                            cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId]);
+                            if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                                cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId], false, false, false, cgJsData[gid].imageObject[realId], widthDiv, height);
+                            }else{
+                                cgJsClass.gallery.info.setInfo(realId,gid,false,arrIndex,cgJsData[gid].vars.info[realId], false, false, false, cgJsData[gid].imageObject[realId], height, widthDiv);
+                            }
                         }
 
                         if(imgSrc==imgSrcOriginal || imgDataWidth < width){
@@ -1235,6 +1238,9 @@ cgJsClass.gallery.heightLogic = {
                                 var img = new Image();
                                 img.src = imgSrc;
                                 img.onload = function() {
+                                    if(cgShowObject.attr('data-cg-id') == '12641'){
+                                      //  debugger
+                                    }
                                     cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth'] = this.width;
                                     cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight'] = this.height;
                                     var differenceCheck = width-this.width;// WidthThumbPic kann man nehmen weil diese sich nicht ändert
@@ -1291,6 +1297,24 @@ cgJsClass.gallery.heightLogic = {
                             'height': ''+height+'px',
                             'border': 'none'
                         });
+                    }
+
+                    if(cgShowObject.attr('data-cg-id') == '12641'){
+                //        debugger
+                    }
+
+                    if(cgJsData[gid].vars.info[realId] && cgJsData[gid].vars.modernHover){
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title'),cgJsData[gid].imageObject[realId],widthDiv,height);
+                        }else{
+                            cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,cgJsData[gid].imageObject[realId].find('.cg_gallery_info_title'),cgJsData[gid].imageObject[realId],height,widthDiv);
+                        }
+                    }else if(!cgJsData[gid].vars.info[realId] && cgJsData[gid].vars.modernHover){
+                        if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                            cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,cgJsData[gid].imageObject[realId],null,widthDiv,height);
+                        }else{
+                            cgJsClass.gallery.function.general.tools.checkIfSmallWidthImageObject(gid,cgJsData[gid].imageObject[realId],null,height,widthDiv);
+                        }
                     }
 
                     cgShowObject.attr({

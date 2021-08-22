@@ -24,7 +24,7 @@ jQuery(document).ready(function ($) {
     /*I am not a robot captcha here*/
 
     // Prüfen der Wordpress Session id
-    var check = $("#cg_check").val();
+    var check = $("#cg_upload_form #cg_check").val();
     $("#cg_captcha_not_a_robot_field").prepend("<input type='checkbox' class='cg_upload_form_field' id='cg_" + check + "' >");
 
     var cgPreviewOnload = function (fileReaderBase64, index, $cg_upload_form_container) {
@@ -34,14 +34,14 @@ jQuery(document).ready(function ($) {
             var base64url = this.result;
 
             setTimeout(function () {
-                $cg_upload_form_container.find('.cg_form_div_image_upload_preview').find('#cg_form_div_image_upload_preview_div_container' + index).empty();
+                $cg_upload_form_container.find('.cg_form_div_image_upload_preview').find('#cg_form_div_image_upload_preview_div_container' + index).removeClass('cg_form_div_skeleton_box');
                 $cg_upload_form_container.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).append(
                     jQuery('<div class="cg_form_div_image_upload_preview_img" />').css({
                         'background': 'url("' + base64url + '") no-repeat center center',
                         'display': 'none'
                     })
                 );
-                $cg_upload_form_container.find('.cg_form_div_image_upload_preview .cg_form_div_image_upload_preview_img').slideDown();
+                $cg_upload_form_container.find('.cg_form_div_image_upload_preview .cg_form_div_image_upload_preview_img').fadeIn();
             }, 1000);
 
             // this.result.split('data:application/pdf;base64,')[1];
@@ -535,10 +535,7 @@ jQuery(document).ready(function ($) {
 
                         $cg_upload_form_container.find('.cg_form_div_image_upload_preview').append(
                             $(
-                                '<div class="cg_form_div_image_upload_preview_div_container">' +
-                                '<div class="cg_form_div_image_upload_preview_loader_container cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery">' +
-                                '<div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery">' +
-                                '</div>' +
+                                '<div class="cg_form_div_image_upload_preview_div_container cg_form_div_skeleton_box">' +
                                 '</div>'
                             ).attr('id', 'cg_form_div_image_upload_preview_div_container' + index)
                         );

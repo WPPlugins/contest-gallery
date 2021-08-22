@@ -8,10 +8,16 @@ if(!function_exists('cg_get_version')){
     }
 }
 
+if(!function_exists('cg_get_db_version')){
+    function cg_get_db_version () {
+        return '12.36';
+    }
+}
+
 if(!function_exists('cg_get_version_for_scripts')){
     function cg_get_version_for_scripts () {
         /**###NORMAL###**/
-        return '11.1.5.2';
+        return '12.3.6.3';
         /**###NORMAL-END###**/
     }
 }

@@ -3,9 +3,7 @@ cgJsClass.gallery.upload.preventDefault = function(e){
     cgJsClass.gallery.upload.validationResult = false;
 };
 cgJsClass.gallery.upload.validationResult = true;
-cgJsClass.gallery.upload.previewContainerWithLodader = '<div class="cg_form_div_image_upload_preview_div_container"><div class="cg_form_div_image_upload_preview_loader_container cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery">' +
-    '<div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery">' +
-    '</div>' +
+cgJsClass.gallery.upload.previewContainerWithLodader = '<div class="cg_form_div_image_upload_preview_div_container cg_form_div_skeleton_box">' +
     '</div>';
 cgJsClass.gallery.upload.previewOnload = function (fileReaderBase64,index,$mainCGdivUploadForm) {
 
@@ -14,16 +12,24 @@ cgJsClass.gallery.upload.previewOnload = function (fileReaderBase64,index,$mainC
         var base64url = this.result;
 
         setTimeout(function () {
-            $mainCGdivUploadForm.find('.cg_form_div_image_upload_preview').find('#cg_form_div_image_upload_preview_div_container'+index).empty();
+            $mainCGdivUploadForm.find('.cg_form_div_image_upload_preview').find('#cg_form_div_image_upload_preview_div_container'+index).removeClass('cg_form_div_skeleton_box');
             $mainCGdivUploadForm.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container'+index).append(
                 jQuery('<div class="cg_form_div_image_upload_preview_img" />').css({
                     'background': 'url("'+base64url + '") no-repeat center center',
                     'display': 'none'
                 })
             );
-            $mainCGdivUploadForm.find('.cg_form_div_image_upload_preview .cg_form_div_image_upload_preview_img').slideDown();
+            $mainCGdivUploadForm.find('.cg_form_div_image_upload_preview .cg_form_div_image_upload_preview_img').fadeIn();
 
             cgJsClass.gallery.upload.resizeVertical($mainCGdivUploadForm);
+
+            var height = cgJsClass.gallery.function.general.tools.getHeightTillElement($mainCGdivUploadForm,'cg_form_div_image_upload_preview',false, ['mainCGdivUploadFormContainer']);
+            //console.log(height);
+            $mainCGdivUploadForm.animate({
+                //scrollTop: $mainCGdivUploadForm.find('.cg_form_div_image_upload_preview').position().top+'px'
+                scrollTop: height+'px'
+            }, 'fast');
+
         },1000);
 
         // this.result.split('data:application/pdf;base64,')[1];

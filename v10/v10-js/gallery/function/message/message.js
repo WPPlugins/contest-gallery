@@ -18,7 +18,11 @@ cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functi
 
     if(isJustAddLoadingClass){
         cgJsClass.gallery.function.message.resize();
-        $cgMessagesContainer.removeClass('cg_hide');
+
+        cgJsClass.gallery.function.general.tools.backdropShow();
+
+        cgJsClass.gallery.function.message.containerDisplay($cgMessagesContainer);
+
         $cgMessagesContainer.removeClass('cg_confirm');
         $cgMessagesContainer.find('#cgMessagesClose').addClass('cg_hide');
         $cgMessagesContainer.find('#cgMessagesContent').empty();
@@ -84,10 +88,34 @@ cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functi
     // IMPORTANT! can be initiated again and again because bodyclick listener will be removed after close
     cgJsClass.gallery.function.message.addCloseMessageFrameOnBodyClick();
 
-    $cgMessagesContainer.removeClass('cg_hide');
+    cgJsClass.gallery.function.general.tools.backdropShow();
+
+    cgJsClass.gallery.function.message.containerDisplay($cgMessagesContainer);
+
 
 };
+cgJsClass.gallery.function.message.containerDisplay = function ($cgMessagesContainer){
+
+    if (cgJsClass.gallery.vars.fullscreen) {
+        cgJsData[cgJsClass.gallery.vars.fullscreen].vars.mainCGdiv.prepend($cgMessagesContainer);
+    }else{
+        cgJsClass.gallery.vars.dom.body.prepend($cgMessagesContainer);
+    }
+
+    $cgMessagesContainer.removeClass('cg_messages_container_fade_in');
+
+    cgJsClass.gallery.function.message.setScrollForContainerIfRequired($cgMessagesContainer,true);
+
+    setTimeout(function (){
+        $cgMessagesContainer.addClass('cg_messages_container_fade_in');
+    },1);
+
+}
+// for example if VotesPerUserAllVotesUsedHtmlMessage should be displayed
 cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass){
+
+    // convert to correct HTMLT if required
+    message = jQuery('<textarea />').html(message).text();
 
   //  if(cgJsClass.gallery.vars.fullwindow){
    //     var $cgMessagesContainer = jQuery('#mainCGdiv'+cgJsClass.gallery.vars.fullwindow).find('#cgMessagesContainer');
@@ -103,7 +131,8 @@ cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,fun
 
     if(isJustAddLoadingClass){
         cgJsClass.gallery.function.message.resize(true);
-        $cgMessagesContainer.removeClass('cg_hide');
+        cgJsClass.gallery.function.general.tools.backdropShow();
+        cgJsClass.gallery.function.message.containerDisplay($cgMessagesContainer);
         $cgMessagesContainer.removeClass('cg_confirm');
         $cgMessagesContainer.find('#cgMessagesClose').addClass('cg_hide');
         $cgMessagesContainer.find('#cgMessagesContent').empty();
@@ -169,7 +198,8 @@ cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,fun
     // IMPORTANT! can be initiated again and again because bodyclick listener will be removed after close
     cgJsClass.gallery.function.message.addCloseMessageFrameOnBodyClick();
 
-    $cgMessagesContainer.removeClass('cg_hide');
+    cgJsClass.gallery.function.general.tools.backdropShow();
+    cgJsClass.gallery.function.message.containerDisplay($cgMessagesContainer);
 
 };
 cgJsClass.gallery.function.message.loaderTemplate = '<div class="cg-lds-dual-ring-div-gallery-hide"><div class="cg-lds-dual-ring-gallery-hide"></div></div>';
@@ -218,7 +248,8 @@ cgJsClass.gallery.function.message.addCloseMessageFrameOnBodyClick = function(){
         }
 
         // can return because other events are responsible for this
-        if(jQuery(e.target).closest('#cgMessagesContainerPro').length==1 || cgJsClass.gallery.vars.cgMessagesContainerProIsVisible){
+        //if(jQuery(e.target).closest('#cgMessagesContainerPro').length==1 || cgJsClass.gallery.vars.cgMessagesContainerProIsVisible){
+        if(jQuery(e.target).closest('#cgMessagesContainerPro').length==1){
             return;
         }
 
@@ -255,6 +286,8 @@ cgJsClass.gallery.function.message.clickClose = function (){
         jQuery(document).on('click','#cgMessagesCloseProContainer',function(e){
             cgJsClass.gallery.vars.cgMessagesContainerPro.addClass('cg_hide');
             cgJsClass.gallery.vars.cgMessagesContainerProIsVisible = false;
+            cgJsClass.gallery.function.general.tools.backdropHide();
+
         });
 
     }
@@ -283,6 +316,8 @@ cgJsClass.gallery.function.message.close = function (){
     cgJsClass.gallery.vars.cgMessagesContainerPro.addClass('cg_hide');
     cgJsClass.gallery.vars.cgMessagesContainerProIsVisible = false;
 
+    cgJsClass.gallery.function.general.tools.backdropHide();
+
 };
 cgJsClass.gallery.function.message.removeCloseMessageFrameOnBodyClick = function(){
 
@@ -296,10 +331,13 @@ cgJsClass.gallery.function.message.resize = function (isPro){
         var $cgMessagesContainerPro = cgJsClass.gallery.vars.cgMessagesContainerPro;
         var windowWidth = jQuery(window).width();
         if(windowWidth < 500){
-            $cgMessagesContainerPro.width(windowWidth);
+            $cgMessagesContainerPro.width(windowWidth-30);// -20 for slight space between message and border
         }else{
             $cgMessagesContainerPro.removeAttr('style');
         }
+
+        cgJsClass.gallery.function.message.setScrollForContainerIfRequired($cgMessagesContainerPro,false);
+
     }else{
 
         var $cgMessagesContainer = cgJsClass.gallery.vars.cgMessagesContainer;
@@ -309,5 +347,37 @@ cgJsClass.gallery.function.message.resize = function (isPro){
 
     }
 
+
+};
+cgJsClass.gallery.function.message.setScrollForContainerIfRequired = function ($cgMessagesContainer,isRemoveClassCgHide){
+
+    var windowHeight = jQuery(window).height();
+
+    var maxHeight = windowHeight/100*75-50;
+    $cgMessagesContainer.find('#cgMessagesContent').css('max-height',maxHeight+'px');// set max height to go sure that full message is visible
+
+    $cgMessagesContainer.addClass('cg_visibility_hidden');
+
+    if(isRemoveClassCgHide){
+        $cgMessagesContainer.removeClass('cg_hide');
+    }
+
+    var cgMessagesContainerCurrentMaxHeight = parseInt($cgMessagesContainer.find('#cgMessagesContent').css('max-height'));// set max height to go sure that full message is visible
+
+    var $cgMessagesContent = $cgMessagesContainer.find('#cgMessagesContent');
+
+    $cgMessagesContent.css('max-height','unset');
+
+    var cgMessagesContainerHeight = $cgMessagesContainer.outerHeight();
+
+    if(cgMessagesContainerHeight > windowHeight/100*75 ){// +20 is for some space from bottom, 25 % is space from top
+        $cgMessagesContent.addClass('cg_overflow_y_scroll');
+    }else{
+        $cgMessagesContent.removeClass('cg_overflow_y_scroll');
+    }
+
+    $cgMessagesContent.css('max-height',cgMessagesContainerCurrentMaxHeight+'px');
+
+    $cgMessagesContainer.removeClass('cg_visibility_hidden');
 
 };

@@ -1,5 +1,19 @@
 <?php
 
+include(__DIR__.'/../../../vars/general/emojis.php');
+
+$emojisDiv = '<div class="cg-emojis-div cg_hide">';
+
+foreach($emojis as $emoji){
+    $emojiSplitted = str_split($emoji);
+    $emojiSplitted = implode($emojiSplitted,'.');
+
+    $emojiSpan = "<span data-emoji='&#$emoji' data-emoji-splitted='&.#.$emojiSplitted' class='cg-emoji-select'>&#$emoji</span>";
+    $emojisDiv .= $emojiSpan;
+}
+
+$emojisDiv .= '</div>';
+
 $heredoc = <<<HEREDOC
 <div id="cgCenterDiv$galeryIDuser" class="cgCenterDiv" data-cg-gid="$galeryIDuser">
     <div id="cgCenterDivChild$galeryIDuser" class="cgCenterDivChild" data-cg-gid="$galeryIDuser">
@@ -14,8 +28,9 @@ $heredoc = <<<HEREDOC
                     <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>
                     <div class="cg-center-image-fullwindow cg-inside-center-image-div" id="cgCenterImageFullwindow$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
                     <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
-                    <div class="cg-center-image-download"></div>
-                    <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser"></div>
+                     <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser"></div>
+                     <div class="cg-center-image-download"></div>
+                    <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuser"></div>
                     <div id="cgCenterImageDivButtonsBorder$galeryIDuser" class="cg-center-image-div-buttons-border cg_hide"></div>
             </div>
             
@@ -38,6 +53,7 @@ $heredoc = <<<HEREDOC
                                     </div>
                                 </div>
                                 <div id="cgCenterImageExifData$galeryIDuser" class="cg-center-image-exif-data cg_hide" >
+                                    <div class="cg-exif cg-exif-date-time-original cg_hide"><span class="cg-exif-date-time-original-img"></span><span class="cg-exif-date-time-original-text"></span></div>
                                     <div class="cg-exif cg-exif-model cg_hide"><span class="cg-exif-model-img"></span><span class="cg-exif-model-text"></span></div>
                                     <div class="cg-exif cg-exif-aperturefnumber cg_hide cg-exif"><span class="cg-exif-aperturefnumber-img"></span><span class="cg-exif-aperturefnumber-text"></span></div>
                                     <div class="cg-exif cg-exif-exposuretime cg_hide cg-exif"><span class="cg-exif-exposuretime-img"></span><span class="cg-exif-exposuretime-text"></span></div>
@@ -95,7 +111,13 @@ $heredoc = <<<HEREDOC
                                         $language_Save                                        
                                     </div>
                                 </div>
+                                
+                             <div id="cgCenterImageCommentsDivShowMoreInfo$galeryIDuser" class="cg-center-image-comments-div-show-more cg-center-image-comments-div-show-more-info cg_hide">
+                             </div>
+                                
                             </div>
+                            
+
                             
                             
                              <div id="cgCenterImageCommentsDivParent$galeryIDuser" class="cg-center-image-comments-div-parent">
@@ -103,7 +125,6 @@ $heredoc = <<<HEREDOC
                            
                                 <span id="cgCenterImageCommentsDivTitle$galeryIDuser" class="cg-center-image-info-div-title">
                                     <hr>
-                                    <span class="cg-center-image-comments-div-add-comment"></span>
                                 </span>                        
                                                 
                                 <div id="cgCenterImageCommentsDivParentParent$galeryIDuser" class="cg-scroll-info-single-image-view cg-center-image-comments-div-parent-parent cg_hide">
@@ -117,37 +138,45 @@ $heredoc = <<<HEREDOC
                                    
                                     </span> 
                                 </div>
+                            
+                             <div id="cgCenterImageCommentsDivShowMoreComments$galeryIDuser" class="cg-center-image-comments-div-show-more cg-center-image-comments-div-show-more-comments cg_hide">
+                             </div>
                                             
                                 <span class="cg-center-image-info-div-title cg-center-image-info-comments-separator cg_hide"></span>
-                                                                                <span class="cg-center-image-comments-div-add-comment"></span>
+                                                                                <div class="cg-center-image-comments-div-add-comment cg_hide"></div>
 
-                                <div id="cgCenterImageCommentsDivEnter$galeryIDuser" class="cg-scroll-info-single-image-view cg-center-image-comments-div-enter"  style="clear:both;">
-                                    <div id="cgCenterImageCommentsDivEnterTitleDiv$galeryIDuser" class="cg-center-image-comments-div-enter-title-div">
-                                        <label for="cgCenterImageCommentsDivEnterTitle$galeryIDuser">
-                                            <script type="text/javascript">
-                                                var index = Object.keys(cgJsClass).length;
-                                                document.write(cgJsClass.gallery.language.Name)
-                                            </script>
-                                        </label>
-                                        <input type="text" maxlength="100" id="cgCenterImageCommentsDivEnterTitle$galeryIDuser" class="cg-center-image-comments-div-enter-title"/>
+                                <div id="cgCenterImageCommentsDivEnter$galeryIDuser" class="cg-scroll-info-single-image-view cg-center-image-comments-div-enter cg_hide" >
+                                    <div id="cgCenterImageCommentsDivEnterTitleDiv$galeryIDuser" class="cg-center-image-comments-div-enter-container cg-center-image-comments-div-enter-title-div">
+                                      <div class="cg-center-image-comments-div-enter-title-label-container">
+                                            <label for="cgCenterImageCommentsDivEnterTitle$galeryIDuser">
+                                                $language_Name
+                                            </label>
+                                            <span class="cg-emojis-add cg-emojis-add-title">
+                                            </span>
+                                            <span class="cg-center-image-comments-div-enter-counter">100
+                                            </span>
+                                        </div>
+                                        $emojisDiv
+                                        <div type="text" maxlength="100" id="cgCenterImageCommentsDivEnterTitle$galeryIDuser" class="cg-center-image-comments-div-enter-title cg-center-image-comments-div-enter-contenteditable" contenteditable="true" ></div>
                                         <p id="cgCenterImageCommentsDivEnterTitleError$galeryIDuser" class="cg_hide cg-center-image-comments-div-enter-title-error"></p>
                                     </div>
-                                    <div id="cgCenterImageCommentsDivEnterTextareaDiv$galeryIDuser" class="cg-center-image-comments-div-enter-textarea-div">
-                                        <label for="cgCenterImageCommentsDivEnterTextarea$galeryIDuser">
-                                            <script type="text/javascript">
-                                                var index = Object.keys(cgJsClass).length;
-                                                document.write(cgJsClass.gallery.language.Comment)
-                                            </script>
-                                        </label>
-                                        <textarea id="cgCenterImageCommentsDivEnterTextarea$galeryIDuser" maxlength="1000" class="cg-center-image-comments-div-enter-textarea"></textarea>
+                                    <div id="cgCenterImageCommentsDivEnterTextareaDiv$galeryIDuser" class="cg-center-image-comments-div-enter-container cg-center-image-comments-div-enter-textarea-div">
+                                        <div class="cg-center-image-comments-div-enter-textarea-label-container">
+                                            <label for="cgCenterImageCommentsDivEnterTextarea$galeryIDuser">
+                                                $language_Comment
+                                            </label>
+                                            <span class="cg-emojis-add cg-emojis-add-textarea">
+                                            </span>
+                                           <span class="cg-center-image-comments-div-enter-counter">1000
+                                            </span>
+                                        </div>
+                                       $emojisDiv
+                                        <div id="cgCenterImageCommentsDivEnterTextarea$galeryIDuser" maxlength="1000" class="cg-center-image-comments-div-enter-textarea cg-center-image-comments-div-enter-contenteditable" contenteditable="true"></div>
                                         <p id="cgCenterImageCommentsDivEnterTextareaError$galeryIDuser" class="cg_hide cg-center-image-comments-div-enter-textarea-error"></p>
                                     </div>
                                     <div id="cgCenterImageCommentsDivEnterSubmitDiv$galeryIDuser" class="cg-center-image-comments-div-enter-submit-div">
                                         <button id="cgCenterImageCommentsDivEnterSubmit$galeryIDuser" class="cg-center-image-comments-div-enter-submit" data-cg-gid="$galeryIDuser">
-                                            <script type="text/javascript">
-                                                var index = Object.keys(cgJsClass).length;
-                                                document.write(cgJsClass.gallery.language.Send)
-                                            </script>
+                                                $language_Send
                                         </button>
                                     </div>
                                 </div>
@@ -165,6 +194,62 @@ $heredoc = <<<HEREDOC
         </div>
     </div>
 </div>
+
+HEREDOC;
+
+echo $heredoc;
+
+
+$heredoc = <<<HEREDOC
+<div id="cgCenterDivLoaderContainer$galeryIDuser" class="cgCenterDivLoaderContainer cg_hide" data-cg-gid="$galeryIDuser">
+    <div class="cgCenterDiv cgCenterDivLoader" data-cg-gid="$galeryIDuser">
+        <div id="cgCenterDivChildLoader$galeryIDuser" class="cgCenterDivChild" data-cg-gid="$galeryIDuser">
+             <div id="cgCenterDivHelperLoader$galeryIDuser" class="cg-center-div-helper" data-cg-gid="$galeryIDuser">
+                <div id="cgCenterDivHelperHelperLoader$galeryIDuser" class="cg-center-div-helper-helper" data-cg-gid="$galeryIDuser">
+                    <div id="cgCenterDivHelperHelperHelperLoader$galeryIDuser" class="cg-center-div-helper-helper-helper" data-cg-gid="$galeryIDuser">
+                            <div id="cgCenterImageDivLoader$galeryIDuser" class="cg-center-image-div cgHundertPercentWidth">
+                                <div id="cgCenterImageParentLoader$galeryIDuser" class="cg-center-image-parent" >
+                                    <div id="cgCenterImageLoader$galeryIDuser" class="cg-center-image cg-center-div-skeleton-box" >
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+                    <div id="cgCenterInfoDivLoader$galeryIDuser" class="cg-center-info-div cg-center-div-skeleton-box-container cgHundertPercentWidth">
+                        <span class="cg-center-div-skeleton-box" style="width:90%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:100%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:80%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:60%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:40%;"></span>
+                    </div>
+               </div>
+               </div>
+            </div>
+        </div>
+        <div  class="cgCenterDiv cgCenterDivLoader" data-cg-gid="$galeryIDuser">
+        <div id="cgCenterDivChildLoader$galeryIDuser" class="cgCenterDivChild" data-cg-gid="$galeryIDuser">
+             <div id="cgCenterDivHelperLoader$galeryIDuser" class="cg-center-div-helper" data-cg-gid="$galeryIDuser">
+                <div id="cgCenterDivHelperHelperLoader$galeryIDuser" class="cg-center-div-helper-helper" data-cg-gid="$galeryIDuser">
+                    <div id="cgCenterDivHelperHelperHelperLoader$galeryIDuser" class="cg-center-div-helper-helper-helper" data-cg-gid="$galeryIDuser">
+                            <div id="cgCenterImageDivLoader$galeryIDuser" class="cg-center-image-div cgHundertPercentWidth">
+                                <div id="cgCenterImageParentLoader$galeryIDuser" class="cg-center-image-parent" >
+                                    <div id="cgCenterImageLoader$galeryIDuser" class="cg-center-image cg-center-div-skeleton-box" >
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+                    <div id="cgCenterInfoDivLoader$galeryIDuser" class="cg-center-info-div cg-center-div-skeleton-box-container cgHundertPercentWidth">
+                        <span class="cg-center-div-skeleton-box" style="width:90%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:100%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:80%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:60%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:40%;"></span>
+                    </div>
+               </div>
+               </div>
+            </div>
+        </div>
+</div>
+
 
 HEREDOC;
 

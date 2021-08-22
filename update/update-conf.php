@@ -10,6 +10,9 @@ return array(
         'Confirmation_Text' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
         'ShowFormAfterUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 28.04.2020
     ),
+    $tablename_comments => array(
+        'Name' => array('COLUMN_TYPE' => 'VARCHAR(1000)','DEFAULT' => '""'),// Update 07.08.2021
+    ),
     $tablename_entries => array(
         'Long_Text' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
         'ConfMailId' => array('COLUMN_TYPE' => 'INT(99)','DEFAULT' => 0),// Update ab 26.04.2020 afterwards
@@ -135,7 +138,10 @@ return array(
         'BlogLookFullWindow' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 06.10.2020
         'ImageViewFullWindow' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 09.10.2020
         'ImageViewFullScreen' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 09.10.2020
-        'SliderThumbNav' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1)// Update 11.10.2020
+        'SliderThumbNav' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 11.10.2020
+        'BorderRadius' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 12.03.2021
+        'CopyImageLink' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 29.03.2021
+        'CommentsDateFormat' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""')// Update 14.05.2021
     ),
     $tablename_form_input => array(
         'Show_Slider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016
@@ -192,7 +198,12 @@ return array(
         'CustomImageNamePath' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),//Update 03.09.2020
         'DeleteFromStorageIfDeletedInFrontend' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 23.01.2021
         'VotePerCategory' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 27.01.2021
-        'VotesPerCategory' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0)//Update 07.02.2021
+        'VotesPerCategory' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),//Update 07.02.2021
+        'VoteMessageSuccessActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 21.05.2021
+        'VoteMessageWarningActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 21.05.2021
+        'VoteMessageSuccessText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 21.05.2021
+        'VoteMessageWarningText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 21.05.2021
+        'CommNoteActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 14.08.2021
     ),
     $tablename_create_user_entries => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019

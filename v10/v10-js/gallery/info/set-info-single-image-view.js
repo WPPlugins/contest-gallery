@@ -197,6 +197,10 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
     if(thereIsImageInfo==true){
         cgJsClass.gallery.views.checkIfTopBottomArrowsRequired(gid,gidForElements);
+    }else{
+        if(cgJsData[gid].vars.isUserGallery){
+            cgJsClass.gallery.views.checkIfTopBottomArrowsRequired(gid,gidForElements);// height and appearence of show more have to be calculated also
+        }
     }
 
     //  jQuery('#cgCenterDiv'+gid).height('auto');
@@ -210,41 +214,63 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
     }
 
 };
-cgJsClass.gallery.views.checkIfTopBottomArrowsRequired = function (gid,gidForElements) {
+cgJsClass.gallery.views.checkIfTopBottomArrowsRequired = function (gid,gidForElements,isMakeInstant) {
 
-    var $cgCenterInfoDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterDiv'+gidForElements);
+    var timeout = 300;
+
+    if(isMakeInstant){
+        timeout = 0;
+    }
+
+    var $cgCenterDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterDiv'+gidForElements);
 
     // falls diese funktion angwendet dann werden komments definitiv angzeigt und der separator kann auch angezeigt werden
-    $cgCenterInfoDiv.find('.cg-center-image-info-info-separator').removeClass('cg_hide');
+    $cgCenterDiv.find('.cg-center-image-info-info-separator').removeClass('cg_hide');
 
     setTimeout(function () {
 
         var collectedHeight = 0;
 
-        $cgCenterInfoDiv.find('.cg-center-image-info-div').each(function () {
-            // +10 because of margin bottom 10px
-            collectedHeight = collectedHeight + jQuery(this).height()+10;+ jQuery(this).height();
+        var paddingTop = parseInt($cgCenterDiv.find('#cgCenterImageInfoDiv'+gidForElements).css('paddingTop'));
+        var paddingBottom = parseInt($cgCenterDiv.find('#cgCenterImageInfoDiv'+gidForElements).css('paddingBottom'));
 
+      //  console.log('start');
+
+        $cgCenterDiv.find('.cg-center-image-info-div').each(function () {
+            // outerHeight(true) means include everything padding border margin
+            collectedHeight = collectedHeight + jQuery(this).outerHeight(true);
+    //        console.log(collectedHeight);
         });
 
-      //  var heightCheck = $cgCenterInfoDiv.find('.cg-center-image-info-div-parent').height();
+      //  var heightCheck = $cgCenterDiv.find('.cg-center-image-info-div-parent').height();
 
-        var noSlideOut = false;
+        collectedHeight = collectedHeight + paddingTop+paddingBottom;
+       // console.log(collectedHeight);
+
+      /*  var noSlideOut = false;
 
         if(cgJsData[gid].options.general.FullSizeImageOutGallery==1 || cgJsData[gid].options.general.OnlyGalleryView==1){
             noSlideOut = true;
-        }
+        }*/
 
-        // max-height 500px, if there is padding, padding has also to be added
-        if(collectedHeight>=500){
-            $cgCenterInfoDiv.find('.cg-center-image-info-div-parent-parent .cg-top-bottom-arrow').removeClass('cg_hide');
+        // 300 because max-height 300 currently
+        if(collectedHeight>300){ // 300 because of max-height:300px of .mainCGdiv .mainCGallery .cgCenterDiv .cg-center-image-info-div-container
+            /*$cgCenterDiv.find('.cg-center-image-info-div-parent-parent .cg-top-bottom-arrow').removeClass('cg_hide');
             if(noSlideOut==false){
-                $cgCenterInfoDiv.find('.cg-center-image-info-div-parent-parent .cg-top-bottom-arrow:first-child').addClass('cg_no_scroll');
+                $cgCenterDiv.find('.cg-center-image-info-div-parent-parent .cg-top-bottom-arrow:first-child').addClass('cg_no_scroll');
             }
-            $cgCenterInfoDiv.find('.cg-center-image-info-div-parent-parent .cg-top-bottom-arrow:last-child').removeClass('cg_no_scroll');
-            $cgCenterInfoDiv.find('.cg-center-image-info-div-container').addClass('cg-center-image-info-div-parent-padding');
+            $cgCenterDiv.find('.cg-center-image-info-div-parent-parent .cg-top-bottom-arrow:last-child').removeClass('cg_no_scroll');
+            $cgCenterDiv.find('.cg-center-image-info-div-container').addClass('cg-center-image-info-div-parent-padding');*/
+
+            $cgCenterDiv.find('.cg-center-image-comments-div-show-more-info').removeClass('cg_hide');
+            $cgCenterDiv.find('.cg-center-image-info-div-container').addClass('cg-center-image-comments-div-show-more-available');
+        }else{
+            if(isMakeInstant){// otherwise would already done in init-single-view
+                $cgCenterDiv.find('.cg-center-image-comments-div-show-more-info').addClass('cg_hide');
+                $cgCenterDiv.find('.cg-center-image-info-div-container').removeClass('cg-center-image-comments-div-show-more-available');
+            }
         }
 
-    },300)
+    },timeout)
 
 };

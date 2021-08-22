@@ -38,10 +38,10 @@ $RandomSort = 0;
 $RandomSortButton = 1;
 $AllowComments = 1;
 $CommentsOutGallery = 1;
-$AllowRating = 1;
+$AllowRating = 2;
 $VotesPerUser = 0;
-$RatingOutGallery = 1;
-$ShowAlways = 1;
+$RatingOutGallery = 0;
+$ShowAlways = 0;
 $ShowAlwaysInfoSlider = 0;
 $IpBlock = 0;
 $CheckLogin = 0;
@@ -120,15 +120,15 @@ $HeightViewBorderWidth = 0;
 $HeightViewBorderRadius = 0;
 $HeightViewBorderColor = '#000000';
 $HeightViewBorderOpacity = 1;
-$HeightViewSpaceWidth = 0;
-$HeightViewSpaceHeight = 0;
+$HeightViewSpaceWidth = 3;
+$HeightViewSpaceHeight = 3;
 
 $RowViewBorderWidth = 0;
 $RowViewBorderRadius = 0;
 $RowViewBorderColor = '#000000';
 $RowViewBorderOpacity = 1;
-$RowViewSpaceWidth = 0;
-$RowViewSpaceHeight = 0;
+$RowViewSpaceWidth = 3;
+$RowViewSpaceHeight = 3;
 $TitlePositionGallery = 1;
 $RatingPositionGallery = 1;
 $CommentPositionGallery = 1;
@@ -213,3 +213,34 @@ $CustomImageNamePath = '';
 $DeleteFromStorageIfDeletedInFrontend = 0;
 $VotePerCategory = 0;
 $VotesPerCategory = 0;
+
+$BorderRadius = 1;
+$CopyImageLink = 1;
+
+$ShowExifModel = 1;
+$ShowExifApertureFNumber = 1;
+$ShowExifExposureTime = 1;
+$ShowExifISOSpeedRatings = 1;
+$ShowExifFocalLength = 1;
+###NORMAL###
+$ShowExifDateTimeOriginal = 0;
+###NORMAL---END###
+$ShowExifDateTimeOriginalFormat = 'YYYY-MM-DD';
+$CommentsDateFormat = 'YYYY-MM-DD';
+
+$VoteMessageSuccessActive = 0;
+$VoteMessageWarningActive = 0;
+$HideCommentNameField = 0;
+$RatingVisibleForGalleryNoVoting = 0;
+
+$VoteMessageSuccessText = '';
+$VoteMessageWarningText = '';
+
+// JSON only, no database option
+$ShowTextUntilAnImageAdded = '<p><b>This text is visible until first image appears in the gallery.</b>
+<br/>This text can be configurated in "Edit options" >>> "Gallery view options" >>> "This text is visible until first image appears in the gallery"
+</p>';
+$ShowTextUntilAnImageAdded = htmlentities($ShowTextUntilAnImageAdded, ENT_QUOTES);
+// JSON only, no database option --- END
+
+$CommNoteActive = 0;

@@ -28,18 +28,24 @@ if(!empty($categories)){
 </div>';
 
     echo "<p id='cg_changes_saved_categories' style='font-size:18px;display:none;'><strong>Changes saved</strong></p>";
-
-    echo "<div style='float:left;display:inline;width:50%;height:30px;padding-bottom: 24px;line-height: 24px;'><strong>Show categories in gallery frontend</strong><br>(Images of unchecked categories will be not displayed in frontend)</div>";
+$editCategoriesLink = '<a class="cg_load_backend_link" href="?page='.cg_get_version().'/index.php&define_upload=true&option_id='.$GalleryID.'&cg_go_to=cgSelectCategoriesField">
+<span>here...</span></a>';
+    echo "<div style='float:left;display:inline;width:50%;height:30px;padding-bottom: 24px;line-height: 24px;'>
+<strong>Show categories in gallery frontend</strong>. Categories can be edited $editCategoriesLink
+<br><strong>NOTE:</strong> images of unchecked categories will be not displayed in frontend</div>";
     echo "<div style='float:right;display:inline;width:50%;height:30px;text-align:right;line-height: 24px;'>
 <strong style='margin-right:10px;'>Show categories widget in frontend</strong><input type='checkbox' name='CatWidget' id='CatWidget' value='on' $CatWidgetChecked /><br>
 Show categories unchecked on page load<span style='margin-right:10px;'></span><input type='checkbox' name='ShowCatsUnchecked' id='ShowCatsUnchecked' value='on' $ShowCatsUnchecked />
 </div>";
     echo "<input type='hidden' name='Category[Continue]'/>";
 
-    echo "<div style='clear:left;float:left;display:flex;flex-wrap: wrap;width: 89%;'>";
+    echo "<div style='clear:left;display:flex;flex-wrap: wrap;width: 100%;' id='cgCategoriesCheckContainer'>";
 
     $countCategories = count($categories);
-    $count = 1;
+    $counterCategories = 1;
+    $counterCheckedCategories = 0;
+
+    $activatedImagesCount = 0;
 
     foreach($categories as $category){
 
@@ -49,6 +55,7 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
         $imagesInCategoryCount = 0;
 
         if($category->Active==1){
+            $counterCheckedCategories++;
             $checked = "checked='checked'";
             $checkedClass = '';
             foreach($countCategoriesObject as $categoryCountObject){
@@ -65,18 +72,26 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
             if($categoryCountObject->Category == $category->id){
                 $getMethod = "Category".$categoryCountObject->Category;
                 $imagesInCategoryCount = $categoryCountObject->$getMethod;
+                $activatedImagesCount = $activatedImagesCount + $imagesInCategoryCount;
             }
 
         }
 
-        echo "<div class='cg_category_checkbox_images_area' >".$category->Name." (".$imagesInCategoryCount."): <input class='cg-categories-check' data-cg-category-id='".$category->id."' data-cg-images-in-category-count='".$imagesInCategoryCount."' type='checkbox' name='Category[]' $checkedClass $checked value='".$category->id."' style='height:16px;width:16px;'/></div>";
+        $imagesInCategoryCountColor = 'green';
 
-        if($count==$countCategories){
+        if($imagesInCategoryCount == 0){
+            $imagesInCategoryCountColor = 'red';
+        }
+
+        echo "<div class='cg_category_checkbox_images_area' >".$category->Name." (<span style='color:$imagesInCategoryCountColor;'>$imagesInCategoryCount</span>): <input class='cg-categories-check' data-cg-category-id='".$category->id."' data-cg-images-in-category-count='".$imagesInCategoryCount."' type='checkbox' name='Category[]' $checkedClass $checked value='".$category->id."' style='height:16px;width:16px;'/></div>";
+
+        if($counterCategories==$countCategories){
 
             $checked = '';
             $checkedClass = "class='cg_checked'";
 
             if($ShowOther==1){
+                $counterCheckedCategories++;
                 $checked = "checked='checked'";
                 $checkedClass = '';
             }
@@ -90,14 +105,22 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
                     }
                     $getMethod = "Category".$categoryCountObject->Category;
                     $imagesInCategoryCount = $categoryCountObject->$getMethod;
+                    $activatedImagesCount = $activatedImagesCount + $imagesInCategoryCount;
+
                 }
 
+                }
+
+            $imagesInCategoryCountColor = 'green';
+
+            if($imagesInCategoryCount == 0){
+                $imagesInCategoryCountColor = 'red';
             }
 
-            echo "<div class='cg_category_checkbox_images_area' >Other ($imagesInCategoryCount): <input type='checkbox' class='cg-categories-check'  data-cg-category-id='0' data-cg-images-in-category-count='".$imagesInCategoryCount."' name='Category[ShowOther]' value='1' $checkedClass $checked style='height:16px;width:16px;'/></div> ";
+            echo "<div class='cg_category_checkbox_images_area' >Other (<span style='color:$imagesInCategoryCountColor;'>$imagesInCategoryCount</span>): <input type='checkbox' class='cg-categories-check'  data-cg-category-id='0' data-cg-images-in-category-count='".$imagesInCategoryCount."' name='Category[ShowOther]' value='1' $checkedClass $checked style='height:16px;width:16px;'/></div> ";
         }
 
-        $count++;
+        $counterCategories++;
 
     }
 
@@ -112,15 +135,31 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
 
     }
 
-    echo '<div class="cg_category_checkbox_images_area" style="width: 100%;padding-top:5px;">Total activated images shown in frontend: <span id="cgCategoryTotalActiveImagesValue" style="font-weight:bold;padding-right: 10px;">'.$totalCountActiveImages.'</span>
-                <a class="cg_image_action_href cg_load_backend_link" href="?page='.cg_get_version().'/index.php&define_upload=true&option_id='.$GalleryID.'&cg_go_to=cgSelectCategoriesField"><span class="cg_image_action_span" style="text-align:center;padding: 5px 10px;">Edit categories</span></a>
-                
-                </div>';
+    $totalCountActiveImagesStyleColor = 'green';
 
+    if($totalCountActiveImages==0){
+        $totalCountActiveImagesStyleColor = 'red';
+    }
+                
+    echo "<input type='hidden' id='cgActivatedImagesCount' value='$activatedImagesCount' />";
+
+    echo '<div class="cg_category_checkbox_images_area" style="width: 100%;padding-top:5px;display:flex;margin-right: 0;">
+<div style="width: 50%;display:flex;">
+<div style="margin-right:5px;font-weight:bold;">Total activated images shown in frontend:</div>
+<div id="cgCategoryTotalActiveImagesValue" style="font-weight:bold;padding-right: 10px;font-size: 16px;color:'.$totalCountActiveImagesStyleColor.';">'.$totalCountActiveImages.'</div>
+</div>
+<div style="width: 50%;display:flex;justify-content: flex-end;">
+<span class="cg_save_categories_form cg_image_action_href"><span class="cg_image_action_span" style="text-align:center;padding: 5px 10px;font-weight:bold;">Save categories changes</span></span>
+</div>
+                </div>';
     echo "</div>";
 
-    echo "<div class='cg_category_checkbox_images_area'><span id='cgSaveCategoriesForm' class='cg_image_action_href'><span class='cg_image_action_span' style='text-align:center;padding: 5px 10px;'>Save</span></span></div> ";
-
+    echo "<div id='cgTotalActivatedImagesShownInFrontendZero' class='cg_hide cg_notification_message cg_background_drop_content'><span class='cg_message_close'></span>
+<p><strong>There are no checked categories with activated images.</strong><br><br>
+There will be no images displayed in frontend<br>unless images for checked categories will be added and activated.<br>
+</p>";
+ //echo "<div style='display:flex;margin-bottom:30px;justify-content: center;'><span style='margin-right:5px;font-weight:bold;font-size:14px;'>Currently total activated images shown in frontend:</span><span style='font-weight:bold;color:red;font-size:18px;'>0</span></div>";
+echo "<span class='cg_image_action_href cg_save_categories_form cg_save_categories_form_continue_saving'><span class='cg_image_action_span' style='font-weight:bold;'>Save changes anyway</span></span></div>";
 
     echo "<td>";
 
@@ -569,6 +608,7 @@ echo "<div class='cg_image_checkbox_container_view_control '>
 <div class=\"cg_image_checkbox_action\">Activate all</div>
 <div class=\"cg_image_checkbox_icon\"></div>
 </div>
+
 <div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_deactivate_all\">
 <div class=\"cg_image_checkbox_action\">Deactivate all</div>
 <div class=\"cg_image_checkbox_icon\"></div>
@@ -577,6 +617,16 @@ echo "<div class='cg_image_checkbox_container_view_control '>
 <div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_delete_all\" >
 <div class=\"cg_image_checkbox_action\">Delete all</div>
 <div class=\"cg_image_checkbox_icon\" style=\"margin-left: 50px;\"></div>
+</div>
+
+<div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_winner_all\">
+<div class=\"cg_image_checkbox_action\">Winner all</div>
+<div class=\"cg_image_checkbox_icon\"></div>
+</div>
+
+<div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_not_winner_all\">
+<div class=\"cg_image_checkbox_action\">Not winner all</div>
+<div class=\"cg_image_checkbox_icon\"></div>
 </div>
 
     </div>";

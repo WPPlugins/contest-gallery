@@ -26,7 +26,7 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
     $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).val('');
 
     $cgCenterDiv.find('#cgCenterImageCommentsDiv'+gidForElements).removeClass('cg_hide');
-    $cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements).removeClass('cg_hide');
+    $cgCenterDiv.find('#cgCenterImageCommentsDivTitle'+gidForElements).removeClass('cg_hide cg-center-image-info-div-title-no-comments');
     $cgCenterDiv.find('#cgCenterInfoDiv'+gidForElements).find('.cg-center-image-comments-div-parent-parent').removeClass('cg_hide');
 
     $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTitleError'+gidForElements).addClass('cg_hide');
@@ -35,7 +35,7 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
     // in der function später kommt *1000 vor weil auf php unix time eingestellt ist welches mit 1000 weniger zurückgibt
     var timestamp = parseInt(new Date().getTime())/1000;
 
-    var date = cgJsClass.gallery.comment.getDateDependsOnLocaleLang(timestamp);
+    var date = cgJsClass.gallery.comment.getDateDependsOnLocaleLang(gid,timestamp);
 
     var commentDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
     commentDiv.append('<p>'+comment+'</p>');
@@ -44,12 +44,14 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(commentDiv);
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message').remove();
 
+    $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message').remove();
 
-    if(String(gid).indexOf('-u')==-1) {// then must be normal gallery, check for user gallery then
+
+    //if(String(gid).indexOf('-u')==-1) {// now also possible to comment in own gallery if admin set the option
         var thankYouDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
         thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language.ThankYouForYourComment+'</p>');
         $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(thankYouDiv);
-    }
+ //   }
 
 };
 cgJsClass.gallery.comment.appendCommentUserGalleryIfExists = function (realId,gid,name,comment) {
@@ -81,16 +83,45 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     if(!gidForElements){
         gidForElements = gid;
     }
+    var $cgCenterDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterDiv'+gidForElements);
 
-    if(String(gid).indexOf('-u')>=0){// then must be from user gallery, user can not comment in own gallery
-        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotCommentInOwnGallery);
-        return;
+   // if(String(gid).indexOf('-u')>=0){// then must be from user gallery, user can not comment in own gallery
+      //  cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotCommentInOwnGallery);
+      //  return;
+    //}
+
+    // simply get the first list of all emojis
+    var $cgEmjoisSelects = cgJsData[gid].vars.mainCGdiv.find('.cg-emojis-div').first().find('.cg-emoji-select');
+
+    if(cgJsData[gid].options.general.HideCommentNameField==1){
+        name = '';
+    }else{
+        var $cgCenterImageCommentsDivEnterTitle = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTitle'+gidForElements);
+        var $cgCenterImageCommentsDivEnterTitleClone = $cgCenterImageCommentsDivEnterTitle.clone();
+        $cgCenterImageCommentsDivEnterTitleClone.find('img').each(function(){
+            var pieces = jQuery(this).attr('src').split('/');
+            var code = pieces[pieces.length-1].split('.')[0];
+            jQuery(this).replaceWith('&#x'+code);
+        });
+        var name = $cgCenterImageCommentsDivEnterTitleClone.html().replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
     }
 
-    var name = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTitle'+gidForElements).val();
-    var comment = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).val();
+    //var comment = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).get(0).innerHTML;
+    //var comment = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).get(0).innerHTML.replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
+    var $cgCenterImageCommentsDivEnterTextarea = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements);
+    var $cgCenterImageCommentsDivEnterTextareaClone = $cgCenterImageCommentsDivEnterTextarea.clone();
+    $cgCenterImageCommentsDivEnterTextareaClone.find('img').each(function(){
+        var pieces = jQuery(this).attr('src').split('/');
+        var code = pieces[pieces.length-1].split('.')[0];
+        jQuery(this).replaceWith('&#x'+code);
+    });
 
-    if(name.length<2){
+    var comment = $cgCenterImageCommentsDivEnterTextareaClone.html().replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
+
+    //var name = "😀0000🍟11111🍔2222222";
+    //var comment = "😀00000🍟11111🍔2222222";
+
+    if(name.length<2 && cgJsData[gid].options.general.HideCommentNameField!=1){
         var errorMessage = cgJsClass.gallery.language.TheNameFieldMustContainTwoCharactersOrMore;
         cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTitleError'+gidForElements).text(errorMessage).removeClass('cg_hide');
     }
@@ -100,19 +131,80 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
         cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextareaError'+gidForElements).text(errorMessage).removeClass('cg_hide');
     }
 
-    if(name.length<2 || comment.length<3){ return; }
+    if((name.length<2 && cgJsData[gid].options.general.HideCommentNameField!=1) || comment.length<3){ return; }
 
-    cgJsClass.gallery.comment.appendComment(realId,gid,name,comment,gidForElements);
+    $cgEmjoisSelects.each(function (){
+        var nameSplitted = '';
+        if(cgJsData[gid].options.general.HideCommentNameField!=1){
+            var nameSplitted = name.split(jQuery(this).attr('data-emoji'));
+        }
+        var commentSplitted = comment.split(jQuery(this).attr('data-emoji'));
+        if(nameSplitted.length>1 || commentSplitted.length>1){
+            var emojiHtmlHex = jQuery(this).attr('data-emoji-splitted').split('.').join("");
+            if(cgJsData[gid].options.general.HideCommentNameField!=1){
+                if(nameSplitted.length>1){
+                    var nameNew = '';
+                    var i = 0;
+                    nameSplitted.forEach(function (value){
+                        if(i==0){
+                            nameNew = value;
+                        }else if(i>0){
+                            nameNew = nameNew+emojiHtmlHex+value;
+                        }
+                        i++;
+                    });
+                    name = nameNew;
+                }
+            }
+            if(commentSplitted.length>1){
+                var commentNew = '';
+                var i = 0;
+                commentSplitted.forEach(function (value){
+                    if(i==0){
+                        commentNew = value;
+                    }else if(i>0){
+                        commentNew = commentNew+emojiHtmlHex+value;
+                    }
+                    i++;
+                });
+                comment = commentNew;
+            }
+        }
+    });
+
+    cgJsClass.gallery.comment.appendComment(realId,gid,(cgJsData[gid].options.general.HideCommentNameField!=1) ? $cgCenterImageCommentsDivEnterTitle.html() : '',$cgCenterImageCommentsDivEnterTextarea.html(),gidForElements);
 
     // Anders funktioniert es ansonsten im FullWindow nicht
     if(cgJsClass.gallery.vars.fullwindow){
 
-        location.href = '#cgCenterImageCommentsDiv'+gidForElements;
+ //       location.href = '#cgCenterImageCommentsDiv'+gidForElements;
         cgJsClass.gallery.views.singleView.createImageUrl(gid,realId);
+
+        var calculatedHeight = $cgCenterDiv.position().top;
+        if($cgCenterDiv.find('.cgCenterDivChild').length){
+            calculatedHeight = calculatedHeight + $cgCenterDiv.find('.cgCenterDivChild').outerHeight(true);
+        }
+        if($cgCenterDiv.find('.cg-center-image-div').length){
+            calculatedHeight = calculatedHeight + $cgCenterDiv.find('.cg-center-image-div').outerHeight(true);
+        }
+        if($cgCenterDiv.find('.cg-center-image-rating-div').length){
+            calculatedHeight = calculatedHeight + $cgCenterDiv.find('.cg-center-image-rating-div').outerHeight(true);
+        }
+        if($cgCenterDiv.find('.cg-center-image-fblike-div').length){
+            calculatedHeight = calculatedHeight + $cgCenterDiv.find('.cg-center-image-fblike-div').outerHeight(true);
+        }
+        if($cgCenterDiv.find('.cg-center-image-info-div-parent-parent').length){
+            calculatedHeight = calculatedHeight + $cgCenterDiv.find('.cg-center-image-info-div-parent-parent').outerHeight(true);
+        }
+
+        jQuery('#mainCGdivHelperParent'+gid).animate({
+        //    scrollTop: $cgCenterDiv.find('#cgCenterImageCommentsDiv'+gidForElements).offset().top - 150+'px'
+            scrollTop: calculatedHeight - 100+'px'
+        }, 'fast');
 
     }else{
         cgJsClass.gallery.vars.dom.html.animate({
-            scrollTop: cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDiv'+gidForElements).offset().top - 110+'px'
+            scrollTop: $cgCenterDiv.find('#cgCenterImageCommentsDiv'+gidForElements).offset().top - 80+'px'
         }, 'fast');
     }
 
@@ -175,7 +267,8 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
                     name : name,
                     comment : comment,
                     galeryIDuser : gid,
-                    galleryHash : cgJsData[gid].vars.galleryHash
+                    galleryHash : cgJsData[gid].vars.galleryHash,
+                    cgPageUrl : cgJsClass.gallery.vars.cgPageUrl
                 },
                 }).done(function(response) {
 
