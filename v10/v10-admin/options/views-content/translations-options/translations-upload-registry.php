@@ -8,7 +8,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
-                        <p>$language_PleaseFillOut</p>
+                        <p>$language_PleaseFillOut$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_PleaseFillOut]" maxlength="100" value="$translations[$l_PleaseFillOut]">
@@ -18,7 +18,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_pleaseSelect</p>
+                        <p>$language_pleaseSelect$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_pleaseSelect]" maxlength="100" value="$translations[$l_pleaseSelect]">
@@ -28,7 +28,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_pleaseConfirm</p>
+                        <p>$language_pleaseConfirm$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_pleaseConfirm]" maxlength="100" value="$translations[$l_pleaseConfirm]">
@@ -38,7 +38,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_IamNotArobot</p>
+                        <p>$language_IamNotArobot$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_IamNotArobot]" maxlength="100" value="$translations[$l_IamNotArobot]">
@@ -48,7 +48,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_youHaveNotSelected</p>
+                        <p>$language_youHaveNotSelected$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_youHaveNotSelected]" maxlength="100" value="$translations[$l_youHaveNotSelected]">
@@ -58,7 +58,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_URLnotValid</p>
+                        <p>$language_URLnotValid$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_URLnotValid]" maxlength="100" value="$translations[$l_URLnotValid]">
@@ -68,7 +68,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_PlzCheckTheCheckboxToProveThatYouAreNotArobot</p>
+                        <p>$language_PlzCheckTheCheckboxToProveThatYouAreNotArobot$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_PlzCheckTheCheckboxToProveThatYouAreNotArobot]" maxlength="100" value="$translations[$l_PlzCheckTheCheckboxToProveThatYouAreNotArobot]">
@@ -78,7 +78,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ThisFileTypeIsNotAllowed</p>
+                        <p>$language_ThisFileTypeIsNotAllowed$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ThisFileTypeIsNotAllowed]" maxlength="100" value="$translations[$l_ThisFileTypeIsNotAllowed]">
@@ -88,7 +88,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_TheFileYouChoosedIsToBigMaxAllowedSize<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_TheFileYouChoosedIsToBigMaxAllowedSize: 2MB</span></p>
+                        <p>$language_TheFileYouChoosedIsToBigMaxAllowedSize$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_TheFileYouChoosedIsToBigMaxAllowedSize: 2MB</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_TheFileYouChoosedIsToBigMaxAllowedSize]" maxlength="100" value="$translations[$l_TheFileYouChoosedIsToBigMaxAllowedSize]">
@@ -98,7 +98,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_BulkUploadQuantityIs<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$l_BulkUploadQuantityIs: 5</span></p>
+                        <p>$language_BulkUploadQuantityIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$l_BulkUploadQuantityIs: 5</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_BulkUploadQuantityIs]" maxlength="100" value="$translations[$l_BulkUploadQuantityIs]">
@@ -108,7 +108,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_BulkUploadLowQuantityIs<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$l_BulkUploadLowQuantityIs: 2</span></p>
+                        <p>$language_BulkUploadLowQuantityIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$l_BulkUploadLowQuantityIs: 2</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_BulkUploadLowQuantityIs]" maxlength="100" value="$translations[$l_BulkUploadLowQuantityIs]">
@@ -121,7 +121,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MaximumAllowedWidthForJPGsIs<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedWidthForJPGsIs: 800px</span></p>
+                        <p>$language_MaximumAllowedWidthForJPGsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedWidthForJPGsIs: 800px</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MaximumAllowedWidthForJPGsIs]" maxlength="100" value="$translations[$l_MaximumAllowedWidthForJPGsIs]">
@@ -131,7 +131,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MaximumAllowedHeightForJPGsIs<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedHeightForJPGsIs: 600px</span></p>
+                        <p>$language_MaximumAllowedHeightForJPGsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedHeightForJPGsIs: 600px</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MaximumAllowedHeightForJPGsIs]" maxlength="100" value="$translations[$l_MaximumAllowedHeightForJPGsIs]">
@@ -141,7 +141,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MaximumAllowedWidthForPNGsIs<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedWidthForPNGsIs: 800px</span></p>
+                        <p>$language_MaximumAllowedWidthForPNGsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedWidthForPNGsIs: 800px</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MaximumAllowedWidthForPNGsIs]" maxlength="100" value="$translations[$l_MaximumAllowedWidthForPNGsIs]">
@@ -151,7 +151,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MaximumAllowedHeightForPNGsIs<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedHeightForPNGsIs: 600px</span></p>
+                        <p>$language_MaximumAllowedHeightForPNGsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedHeightForPNGsIs: 600px</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MaximumAllowedHeightForPNGsIs]" maxlength="100" value="$translations[$l_MaximumAllowedHeightForPNGsIs]">
@@ -161,7 +161,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MaximumAllowedWidthForGIFsIs<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedWidthForGIFsIs: 800px</span></p>
+                        <p>$language_MaximumAllowedWidthForGIFsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedWidthForGIFsIs: 800px</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MaximumAllowedWidthForGIFsIs]" maxlength="100" value="$translations[$l_MaximumAllowedWidthForGIFsIs]">
@@ -171,7 +171,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MaximumAllowedHeightForGIFsIs<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedHeightForGIFsIs: 600px</span></p>
+                        <p>$language_MaximumAllowedHeightForGIFsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedHeightForGIFsIs: 600px</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MaximumAllowedHeightForGIFsIs]" maxlength="100" value="$translations[$l_MaximumAllowedHeightForGIFsIs]">
@@ -181,7 +181,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MinAmountOfCharacters<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MinAmountOfCharacters: 3</span></p>
+                        <p>$language_MinAmountOfCharacters$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MinAmountOfCharacters: 3</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MinAmountOfCharacters]" maxlength="100" value="$translations[$l_MinAmountOfCharacters]">
@@ -191,7 +191,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MaxAmountOfCharacters<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaxAmountOfCharacters: 100</span></p>
+                        <p>$language_MaxAmountOfCharacters$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaxAmountOfCharacters: 100</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MaxAmountOfCharacters]" maxlength="100" value="$translations[$l_MaxAmountOfCharacters]">
@@ -201,7 +201,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_MaximumAmountOfUploadsIs<span class="cg-info-icon">info</span><span class="cg-info-container"><strong>"Uploads per user" option</strong><br>Frontend result example:<br>$language_MaximumAmountOfUploadsIs: 5</span></p>
+                        <p>$language_MaximumAmountOfUploadsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container"><strong>"Uploads per user" option</strong><br>Frontend result example:<br>$language_MaximumAmountOfUploadsIs: 5</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_MaximumAmountOfUploadsIs]" maxlength="100" value="$translations[$l_MaximumAmountOfUploadsIs]">
@@ -211,7 +211,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_YouHaveToCheckThisAgreement</p>
+                        <p>$language_YouHaveToCheckThisAgreement$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_YouHaveToCheckThisAgreement]" maxlength="100" value="$translations[$l_YouHaveToCheckThisAgreement]">
@@ -221,7 +221,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_EmailAdressHasToBeValid</p>
+                        <p>$language_EmailAdressHasToBeValid$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_EmailAdressHasToBeValid]" maxlength="100" value="$translations[$l_EmailAdressHasToBeValid]">
@@ -231,7 +231,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ChooseYourImage</p>
+                        <p>$language_ChooseYourImage$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ChooseYourImage]" maxlength="100" value="$translations[$l_ChooseYourImage]">
@@ -241,7 +241,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_sendUpload<br><span style="font-weight:normal;">(Submit upload form button text)</span></p>
+                        <p>$language_sendUpload<br><span style="font-weight:normal;">(Submit upload form button text)</span>$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_sendUpload]" maxlength="100" value="$translations[$l_sendUpload]">

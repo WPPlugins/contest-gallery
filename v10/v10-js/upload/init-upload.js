@@ -5,6 +5,8 @@ if(typeof cgJsClass === 'undefined'){
 cgJsClass.gallery = cgJsClass.gallery || {};
 cgJsClass.gallery.function = cgJsClass.gallery.function  || {};
 cgJsClass.gallery.function.message = cgJsClass.gallery.function.message  || {};
+cgJsClass.gallery.function.general = cgJsClass.gallery.function.general  || {};
+cgJsClass.gallery.function.general.tools = cgJsClass.gallery.function.general.tools  || {};
 cgJsClass.gallery.vars = cgJsClass.gallery.vars  || {};
 cgJsClass.gallery.vars.messageContainerShown=false;
 cgJsClass.gallery.user = cgJsClass.gallery.user  || {};
@@ -43,7 +45,7 @@ jQuery(document).ready(function($){ //   return false;
         var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
 
         if(!cookieValue && $('#cgUploadRequiresCookieMessage').val()){
-            cgJsClass.gallery.function.message.show($('#cgUploadRequiresCookieMessage').val());
+            cgJsClass.gallery.function.message.show($('#cgUploadRequiresCookieMessage').val(),undefined,undefined,undefined,undefined,undefined,true);
         }
 
     }

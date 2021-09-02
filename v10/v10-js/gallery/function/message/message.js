@@ -4,7 +4,7 @@ cgJsClass.gallery.function.message.init = function (){
     cgJsClass.gallery.function.message.clickClose();
 
 };
-cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass){
+cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass, isFromUploadOrRegistryForm){
 
   //  if(cgJsClass.gallery.vars.fullwindow){
    //     var $cgMessagesContainer = jQuery('#mainCGdiv'+cgJsClass.gallery.vars.fullwindow).find('#cgMessagesContainer');
@@ -12,6 +12,13 @@ cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functi
     //}else{
     var $cgMessagesContainer = cgJsClass.gallery.vars.cgMessagesContainer;
    // }
+
+    if(isFromUploadOrRegistryForm){
+        if(jQuery('#cgBorderRadiusForUploadFormFromGallerySettings').val()==1){
+            $cgMessagesContainer.addClass('cg_border_radius_controls_and_containers');
+        }
+        $cgMessagesContainer.addClass(jQuery('#cgFeControlsStyleForUploadFormFromGallerySettings').val());
+    }
 
     var $cgMessagesContent = $cgMessagesContainer.find('#cgMessagesContent');
     $cgMessagesContainer.css('height','unset');
@@ -313,7 +320,11 @@ cgJsClass.gallery.function.message.close = function (){
     cgJsClass.gallery.vars.messageContainerShown=false;
     cgJsClass.gallery.function.message.removeCloseMessageFrameOnBodyClick();
 
-    cgJsClass.gallery.vars.cgMessagesContainerPro.addClass('cg_hide');
+    // check might be required if only upload shortcode is added
+    if(cgJsClass.gallery.vars.cgMessagesContainerPro){
+        cgJsClass.gallery.vars.cgMessagesContainerPro.addClass('cg_hide');
+    }
+
     cgJsClass.gallery.vars.cgMessagesContainerProIsVisible = false;
 
     cgJsClass.gallery.function.general.tools.backdropHide();

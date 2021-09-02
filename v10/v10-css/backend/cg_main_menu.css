@@ -205,6 +205,15 @@ input.cg_button_new_gallery{
     cursor: pointer;
 }
 
+.td_gallery_info_shortcode_edit.td_gallery_translation_edit{
+    display: inline-block;
+    height: 15px;
+    width: 15px;
+    background-size: 15px 15px;
+    margin-left: 8px;
+    margin-bottom: -2px;
+}
+
 .td_gallery_info_buttons{
     width: 100%;
     justify-content: space-around;

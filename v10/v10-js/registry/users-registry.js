@@ -26,6 +26,21 @@ jQuery(document).ready(function($){
     var check = $("#cg_user_registry_form #cg_check").val();
     $("#cg_captcha_not_a_robot_registry_field").prepend("<input type='checkbox' id='cg_"+check+"_registry' >");
 
+	$(document).on('input change', '.cg_registry_form_field', function (e) {
+
+		var $field = $(this);
+
+		var elementVal = $field.val();
+
+		var regexEmoticons = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g;// this regex works better!!!
+
+		if(regexEmoticons.test(elementVal)){
+			$field.val(elementVal.replace(regexEmoticons, ''));
+			return;
+		}
+
+	});
+
 	
 $(document).on('click', '#cg_users_registry_check', function(e){
 	//alert(1);

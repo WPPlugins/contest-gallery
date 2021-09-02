@@ -1618,6 +1618,46 @@ if (!empty($_POST['changeSize'])) {
     $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['CommNoteActive'] = $CommNoteActive;
     $_POST['multiple-pics']['cg_gallery_winner']['pro']['CommNoteActive'] = $CommNoteActive;
 
+    $_POST['multiple-pics']['cg_gallery']['visual']['EnableSwitchStyleGalleryButton'] = (!empty($_POST['multiple-pics']['cg_gallery']['visual']['EnableSwitchStyleGalleryButton'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['visual']['EnableSwitchStyleGalleryButton'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['visual']['EnableSwitchStyleGalleryButton'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['visual']['EnableSwitchStyleGalleryButton'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['EnableSwitchStyleGalleryButton'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['visual']['EnableSwitchStyleGalleryButton'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['visual']['EnableSwitchStyleGalleryButton'])) ? 1 : 0;
+
+    $_POST['multiple-pics']['cg_gallery']['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = (!empty($_POST['multiple-pics']['cg_gallery']['visual']['SwitchStyleGalleryButtonOnlyTopControls'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['visual']['SwitchStyleGalleryButtonOnlyTopControls'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['SwitchStyleGalleryButtonOnlyTopControls'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['visual']['SwitchStyleGalleryButtonOnlyTopControls'])) ? 1 : 0;
+
+    $_POST['multiple-pics']['cg_gallery']['visual']['EnableSwitchStyleImageViewButton'] = (!empty($_POST['multiple-pics']['cg_gallery']['visual']['EnableSwitchStyleImageViewButton'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['visual']['EnableSwitchStyleImageViewButton'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['visual']['EnableSwitchStyleImageViewButton'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['visual']['EnableSwitchStyleImageViewButton'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['EnableSwitchStyleImageViewButton'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['visual']['EnableSwitchStyleImageViewButton'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['visual']['EnableSwitchStyleImageViewButton'])) ? 1 : 0;
+
+    $_POST['multiple-pics']['cg_gallery']['visual']['SwitchStyleImageViewButtonOnlyImageView'] = (!empty($_POST['multiple-pics']['cg_gallery']['visual']['SwitchStyleImageViewButtonOnlyImageView'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['visual']['SwitchStyleImageViewButtonOnlyImageView'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['visual']['SwitchStyleImageViewButtonOnlyImageView'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['visual']['SwitchStyleImageViewButtonOnlyImageView'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['SwitchStyleImageViewButtonOnlyImageView'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['visual']['SwitchStyleImageViewButtonOnlyImageView'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['visual']['SwitchStyleImageViewButtonOnlyImageView'])) ? 1 : 0;
+
+    $EnableSwitchStyleGalleryButton = $_POST['multiple-pics']['cg_gallery']['visual']['EnableSwitchStyleGalleryButton'];
+    $SwitchStyleGalleryButtonOnlyTopControls = $_POST['multiple-pics']['cg_gallery']['visual']['SwitchStyleGalleryButtonOnlyTopControls'];
+    $EnableSwitchStyleImageViewButton = $_POST['multiple-pics']['cg_gallery']['visual']['EnableSwitchStyleImageViewButton'];
+    $SwitchStyleImageViewButtonOnlyImageView = $_POST['multiple-pics']['cg_gallery']['visual']['SwitchStyleImageViewButtonOnlyImageView'];
+
+    $_POST['multiple-pics']['cg_gallery']['general']['ShowAlways'] = $ShowAlways;
+    $_POST['multiple-pics']['cg_gallery_user']['general']['ShowAlways'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['general']['ShowAlways'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowAlways'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['general']['ShowAlways'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['general']['ShowAlways'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['general']['ShowAlways'])) ? 1 : 0;
+
+    $_POST['multiple-pics']['cg_gallery']['pro']['RegUserGalleryOnly'] = $RegUserGalleryOnly;
+    $_POST['multiple-pics']['cg_gallery_user']['pro']['RegUserGalleryOnly'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['pro']['RegUserGalleryOnly'])) ? 1 : 0; // this setting is irrelevant for user gallery
+    $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['RegUserGalleryOnly'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['pro']['RegUserGalleryOnly'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnly'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnly'])) ? 1 : 0;
+
+    $_POST['multiple-pics']['cg_gallery']['pro']['RegUserGalleryOnlyText'] = $RegUserGalleryOnlyText;
+    $_POST['multiple-pics']['cg_gallery_user']['pro']['RegUserGalleryOnlyText'] =$RegUserGalleryOnlyText;// this setting is irrelevant for user gallery
+    $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['RegUserGalleryOnlyText'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['pro']['RegUserGalleryOnlyText'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_no_voting']['pro']['RegUserGalleryOnlyText']) : '';
+    $_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText']) : '';
+
     $GalleryID = $id;
 
     include('json-options.php');

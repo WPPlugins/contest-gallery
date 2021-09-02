@@ -6,4 +6,5 @@ return ['AllowSortOptions','PicsPerSite','FullSizeGallery','FullSize','Search','
     'SliderLookOrder','ThumbLookOrder','HeightLookOrder','RowLookOrder','GalleryStyle','BlogLook','BlogLookOrder','BlogLookFullWindow',
     'ImageViewFullWindow','ImageViewFullScreen','SliderThumbNav','BorderRadius','CopyImageLink','AllowComments','CommentsDateFormat',
     'ShowExifModel','ShowExifApertureFNumber','ShowExifExposureTime','ShowExifISOSpeedRatings','ShowExifFocalLength','ShowExifDateTimeOriginal','ShowExifDateTimeOriginalFormat',
-    'VoteMessageSuccessActive','VoteMessageWarningActive','VoteMessageSuccessText','VoteMessageWarningText','ShowTextUntilAnImageAdded','HideCommentNameField','RatingVisibleForGalleryNoVoting','CommNoteActive'];
+    'VoteMessageSuccessActive','VoteMessageWarningActive','VoteMessageSuccessText','VoteMessageWarningText','ShowTextUntilAnImageAdded','HideCommentNameField','RatingVisibleForGalleryNoVoting','CommNoteActive',
+    'EnableSwitchStyleGalleryButton','SwitchStyleGalleryButtonOnlyTopControls','EnableSwitchStyleImageViewButton','SwitchStyleImageViewButtonOnlyImageView','ShowAlways','RegUserGalleryOnly','RegUserGalleryOnlyText'];

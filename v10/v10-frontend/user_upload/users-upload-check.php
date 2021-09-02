@@ -520,7 +520,7 @@ if(!$isManipulated){
 
 
                         cgJsClass.gallery.upload.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode("There was an error uploading the image. Please contact site administrator.");?>;
+                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode(esc_html( $attach_id->get_error_message() ));?>;
 
 
                     </script>
@@ -528,7 +528,7 @@ if(!$isManipulated){
                     <?php
 
 
-                    echo "There was an error uploading the image. Please contact site administrator.";
+                    echo esc_html( $attach_id->get_error_message());
 
 
                     die;

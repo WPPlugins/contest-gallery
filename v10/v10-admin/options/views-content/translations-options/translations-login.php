@@ -13,7 +13,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row' id="cgTranslationLanguageEmail">
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Email  (login field)</p>
+                        <p>$language_Email$cgShortcodeCopy<br><span style='font-weight:normal;'>(login field)</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Email]" maxlength="100" value="$translations[$l_Email]">
@@ -23,7 +23,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row' id="cgTranslationLanguagePassword">
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Password  (login field)</p>
+                        <p>$language_Password$cgShortcodeCopy<br><span style='font-weight:normal;'>(login field)</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Password]" maxlength="100" value="$translations[$l_Password]">
@@ -33,7 +33,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_EmailRequired</p>
+                        <p>$language_EmailRequired$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_EmailRequired]" maxlength="100" value="$translations[$l_EmailRequired]">
@@ -43,7 +43,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_PasswordRequired</p>
+                        <p>$language_PasswordRequired$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_PasswordRequired]" maxlength="100" value="$translations[$l_PasswordRequired]">
@@ -53,7 +53,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_EmailDoesNotExist</p>
+                        <p>$language_EmailDoesNotExist$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_EmailDoesNotExist]" maxlength="100" value="$translations[$l_EmailDoesNotExist]">
@@ -63,7 +63,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_PasswordIsWrong</p>
+                        <p>$language_PasswordIsWrong$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_PasswordIsWrong]" maxlength="100" value="$translations[$l_PasswordIsWrong]">
@@ -73,7 +73,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_YouAreAlreadyLoggedIn<br><span style="font-weight:normal;">(Will be displayed if user is logged in)</span></p>
+                        <p>$language_YouAreAlreadyLoggedIn$cgShortcodeCopy<br><span style='font-weight:normal;'>(Will be displayed if user is logged in)</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_YouAreAlreadyLoggedIn]" maxlength="100" value="$translations[$l_YouAreAlreadyLoggedIn]">
@@ -83,7 +83,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_sendLogin<br><span style="font-weight:normal;">(Submit login form button text)</span></p>
+                        <p>$language_sendLogin$cgShortcodeCopy<br><span style='font-weight:normal;'>(Submit login form button text)</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_sendLogin]" maxlength="100" value="$translations[$l_sendLogin]">

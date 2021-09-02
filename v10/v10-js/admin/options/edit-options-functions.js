@@ -313,7 +313,7 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.cg_user_reocgnising_method_upload($);
 
-        cgJsClassAdmin.options.functions.cgRegUserGalleryOnly($);
+        cgJsClassAdmin.options.functions.cgRegUserGalleryOnlyOnLoad($);
 
         cgJsClassAdmin.options.functions.cg_pro_version_wp_editor_check($);
 
@@ -366,6 +366,10 @@ cgJsClassAdmin.options.functions = {
         },1000);
 
         cgJsClassAdmin.options.functions.cgAllowSortCheckOnLoad($);
+
+        cgJsClassAdmin.options.functions.cg_EnableSwitchStyleGalleryButtonOnLoad($);
+
+        cgJsClassAdmin.options.functions.cg_EnableSwitchStyleImageViewButtonOnLoad($);
 
     },
     cgViewOptionCheck: function (element,e){
@@ -1449,22 +1453,20 @@ cgJsClassAdmin.options.functions = {
         }
 
     },
-    cgRegUserGalleryOnly: function ($) {
-
-        if($('#RegUserGalleryOnly').prop("checked")){
-
-            $( "#wp-RegUserGalleryOnlyText-wrap-Container" ).removeClass("cg_disabled");
-
+    cgRegUserGalleryOnlyOnLoad: function ($) {
+        $('.RegUserGalleryOnlyContainer').each(function (){
+            cgJsClassAdmin.options.functions.cgRegUserGalleryOnly($,$(this).closest('.cg_view_container'));
+        });
+    },
+    cgRegUserGalleryOnly: function ($,$cg_view_container) {
+        if($cg_view_container.find('.RegUserGalleryOnly').prop("checked")){
+            $cg_view_container.find('.RegUserGalleryOnlyTextContainer').removeClass("cg_disabled");
         }
         else{
-
-            $( "#wp-RegUserGalleryOnlyText-wrap-Container" ).addClass("cg_disabled");
-
+            $cg_view_container.find('.RegUserGalleryOnlyTextContainer').addClass("cg_disabled");
         }
-
     },
     cg_pro_version_wp_editor_check: function ($) {
-
 
         $('.cg-pro-false-container').find('.wp-switch-editor:first-child').click();
         $('.cg-pro-false-container').find('.wp-core-ui.wp-editor-wrap').addClass('cg_disabled');
@@ -1647,6 +1649,30 @@ cgJsClassAdmin.options.functions = {
         }else{
             $cg_view_container.find('.cgGalleryNoVotingRatingInputs.cg-allow-sort-option').addClass('cg_disabled');
             $cg_view_container.find('option.cgGalleryNoVotingRatingInputs').addClass('cg_hide');
+        }
+    },
+    cg_EnableSwitchStyleGalleryButtonOnLoad: function ($) {
+        $('.EnableSwitchStyleGalleryButtonContainer').each(function (){
+            cgJsClassAdmin.options.functions.cg_EnableSwitchStyleGalleryButton($,$(this).closest('.cg_view_container'));
+        });
+    },
+    cg_EnableSwitchStyleGalleryButton: function ($,$cg_view_container) {
+        if($cg_view_container.find('.EnableSwitchStyleGalleryButton').prop("checked")){
+            $cg_view_container.find('.SwitchStyleGalleryButtonOnlyTopControlsContainer').removeClass('cg_disabled');
+        }else{
+            $cg_view_container.find('.SwitchStyleGalleryButtonOnlyTopControlsContainer').addClass('cg_disabled');
+        }
+    },
+    cg_EnableSwitchStyleImageViewButtonOnLoad: function ($) {
+        $('.EnableSwitchStyleImageViewButtonContainer').each(function (){
+            cgJsClassAdmin.options.functions.cg_EnableSwitchStyleImageViewButton($,$(this).closest('.cg_view_container'));
+        });
+    },
+    cg_EnableSwitchStyleImageViewButton: function ($,$cg_view_container) {
+        if($cg_view_container.find('.EnableSwitchStyleImageViewButton').prop("checked")){
+            $cg_view_container.find('.SwitchStyleImageViewButtonOnlyImageViewContainer').removeClass('cg_disabled');
+        }else{
+            $cg_view_container.find('.SwitchStyleImageViewButtonOnlyImageViewContainer').addClass('cg_disabled');
         }
     },
     addCheckedUncheckedClasses: function ($) {

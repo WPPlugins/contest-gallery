@@ -8,7 +8,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Name</p>
+                        <p>$language_Name$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Name]" maxlength="100" value="$translations[$l_Name]">
@@ -18,7 +18,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Comment</p>
+                        <p>$language_Comment$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Comment]" maxlength="100" value="$translations[$l_Comment]">
@@ -28,7 +28,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Send</p>
+                        <p>$language_Send$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Send]" maxlength="100" value="$translations[$l_Send]">
@@ -36,9 +36,9 @@ echo <<<HEREDOC
                 </div>
         </div>
          <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width' >
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ThankYouForYourComment</p>
+                        <p>$language_ThankYouForYourComment$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ThankYouForYourComment]" maxlength="100" value="$translations[$l_ThankYouForYourComment]">
@@ -48,7 +48,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_TheNameFieldMustContainTwoCharactersOrMore</p>
+                        <p>$language_TheNameFieldMustContainTwoCharactersOrMore$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_TheNameFieldMustContainTwoCharactersOrMore]" maxlength="100" value="$translations[$l_TheNameFieldMustContainTwoCharactersOrMore]">
@@ -58,7 +58,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_TheCommentFieldMustContainThreeCharactersOrMore</p>
+                        <p>$language_TheCommentFieldMustContainThreeCharactersOrMore$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_TheCommentFieldMustContainThreeCharactersOrMore]" maxlength="100" value="$translations[$l_TheCommentFieldMustContainThreeCharactersOrMore]">
@@ -68,7 +68,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_PleaseUseAvailableEmoticons</p>
+                        <p>$language_PleaseUseAvailableEmoticons$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_PleaseUseAvailableEmoticons]" maxlength="100" value="$translations[$l_PleaseUseAvailableEmoticons]">

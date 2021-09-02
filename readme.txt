@@ -3,7 +3,7 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 12.3.6.3
+Stable tag: 12.3.8.1
 Tested up to: 5.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -230,6 +230,25 @@ EVEN MORE! An enormous amount of options to configure the look of you gallery an
 lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V12.3.8.1 =
+* NEW: "Show constantly (without hovering) vote, comments and image title in gallery view" can be configured for each cg_gallery shortcode type now in "Gallery view options".
+* NEW: "Allow only registered users to see the gallery" can be configured for each cg_gallery shortcode type now in "Gallery view options".
+* NEW: Copy translation tooltip added to each translation in "Edit options" >>> "Translations".
+* NEW: Emoticons can not be added to user upload form and input fields so text will be always saved on all types of servers.
+* FIXED: If there is no information for an image set which should be visible in frontend and "Show comments only" is activated then comments will be not displayed in frontend.
+
+= V12.3.8 =
+* NEW: "Enable switch color style button" for gallery top controls in "Gallery view options". Bright or dark style is available.
+* NEW: "Enable switch color style button for single image view" in "Image view options". Bright or dark style is available.
+* NEW: Dark style CSS colors are is improved. Top controls and single image view dark style has same look.
+* NEW: Improved single image view control buttons behaviour on mobiles.
+* FIXED: Clicking on an image and entering full window blog view might duplicate one of an images, so one of images might appear twice.
+* FIXED: Clicking enter when add comment in frontend cause no line break or cause multiple line breaks.
+
+= V12.3.7 =
+* NEW: Zoom images on smartphone mobile devices is possible now. Simply click an image and a larger version of image appears and can be closed.
+* FIXED: "Passing glue string after array is deprecated" message on some server PHP versions.
 
 = V12.3.6.3 =
 * NEW: "Please use available emoticons" text appears if an emoticon will be added which is not in the list of available emoticons. This is necessary to make this function working for all WordPress and database versions.

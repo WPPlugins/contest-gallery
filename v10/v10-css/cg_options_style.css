@@ -3304,6 +3304,10 @@ td input, td input:focus, td input:hover{
 	border-top: none !important;
 }
 
+.cg_border_bottom_none{
+	border-bottom: none !important;
+}
+
 .cg_border_top_bottom_none{
 	border-top: none !important;
 	border-bottom: none !important;

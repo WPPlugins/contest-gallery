@@ -566,55 +566,87 @@ cgJsClass.gallery.function.general.tools = {
     },
     testTopControlsStyle: function($){
 
-        $(document).on('click','.cgChangeTopControlsStyleOptionTestWhiteSites',function () {
+        $(document).on('click','.cg_gallery_thumbs_control .cg_switch_colors',function () {
             var $element = $(this);
             var gid = $element.attr('data-cg-gid');
-            $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
 
-            var $mainCGdivHelperParent = $(this).closest('.mainCGdivHelperParent ');
-            $mainCGdivHelperParent.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
-            $mainCGdivHelperParent.find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
-            $('#cgMessagesContainer').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
-            $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
-            $(this).addClass('cg_hide');
-            $(this).closest('.cgChangeTopControlsStyleOptionMessage').find('.cgChangeTopControlsStyleOptionTestBlackSites').removeClass('cg_hide');
+            var $mainCGdivHelperParent = $('#mainCGdivHelperParent'+gid);
+
+            var isWhiteNow = 0;
+            var isBlackNow = 0;
+
+            if($mainCGdivHelperParent.hasClass('cg_fe_controls_style_white')){
+                isBlackNow = 1;
+                $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                $mainCGdivHelperParent.addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                $mainCGdivHelperParent.find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                $('#cgMessagesContainer').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+            }else{
+                isWhiteNow = 1;
+                $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                $mainCGdivHelperParent.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                $mainCGdivHelperParent.find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                $('#cgMessagesContainer').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+            }
+
+            if(cgJsData[gid].options.visual['SwitchStyleGalleryButtonOnlyTopControls']!=1){
+                if(isWhiteNow){
+                    cgJsData[gid].vars.centerWhite = 1;
+                    cgJsData[gid].vars.mainCGallery.addClass('cg_center_white');
+                    cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').addClass('cg_center_white').removeClass('cg_center_black');
+                }
+                if(isBlackNow){
+                    cgJsData[gid].vars.centerWhite = 0;
+                    cgJsData[gid].vars.mainCGallery.removeClass('cg_center_white');
+                    cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').removeClass('cg_center_white').addClass('cg_center_black');
+                }
+
+            }
+
         });
 
-        $(document).on('click','.cgChangeTopControlsStyleOptionTestBlackSites',function () {
+        $(document).on('click','.cgCenterDiv .cg_switch_colors',function () {
             var $element = $(this);
             var gid = $element.attr('data-cg-gid');
-            $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
 
-            var $mainCGdivHelperParent = $(this).closest('.mainCGdivHelperParent ');
-            $mainCGdivHelperParent.addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
-            $mainCGdivHelperParent.find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
-            $('#cgMessagesContainer').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
-            $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
-            $(this).addClass('cg_hide');
-            $(this).closest('.cgChangeTopControlsStyleOptionMessage').find('.cgChangeTopControlsStyleOptionTestWhiteSites').removeClass('cg_hide');
+            var isWhiteNow = 0;
+            var isBlackNow = 0;
+
+            if(cgJsData[gid].vars.centerWhite == 1){
+                isBlackNow = 1;
+                cgJsData[gid].vars.centerWhite = 0;
+                cgJsData[gid].vars.mainCGallery.removeClass('cg_center_white');
+                cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').removeClass('cg_center_white').addClass('cg_center_black');
+            }else{
+                isWhiteNow = 1;
+                cgJsData[gid].vars.centerWhite = 1;
+                cgJsData[gid].vars.mainCGallery.addClass('cg_center_white');
+                cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').addClass('cg_center_white').removeClass('cg_center_black');
+            }
+
+            if(cgJsData[gid].options.visual['SwitchStyleImageViewButtonOnlyImageView']!=1){
+                var $mainCGdivHelperParent = $('#mainCGdivHelperParent'+gid);
+                if(isBlackNow){
+                    $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                    $mainCGdivHelperParent.addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                    $mainCGdivHelperParent.find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                    $('#cgMessagesContainer').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                    $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                }
+                if(isWhiteNow){
+                    $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                    $mainCGdivHelperParent.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                    $mainCGdivHelperParent.find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                    $('#cgMessagesContainer').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                    $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                }
+            }
+
         });
 
-        $(document).on('click','.cgChangeCenterToBlack',function () {
-            var $element = $(this);
-            var gid = $element.attr('data-cg-gid');
-            cgJsData[gid].vars.centerWhite = false;
-            cgJsData[gid].vars.mainCGallery.removeClass('cg_center_white');
-            cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').removeClass('cg_center_white');
-            $(this).addClass('cg_hide');
-            $(this).closest('.cgChangeTopControlsStyleOptionMessage').find('.cgChangeCenterToWhite').removeClass('cg_hide');
-        });
-
-        $(document).on('click','.cgChangeCenterToWhite',function () {
-            var $element = $(this);
-            var gid = $element.attr('data-cg-gid');
-            cgJsData[gid].vars.centerWhite = true;
-            cgJsData[gid].vars.mainCGallery.addClass('cg_center_white');
-            cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').addClass('cg_center_white');
-            $(this).addClass('cg_hide');
-            $(this).closest('.cgChangeTopControlsStyleOptionMessage').find('.cgChangeCenterToBlack').removeClass('cg_hide');
-        });
-
-        cgJsClass.gallery.function.general.ajax.changesRecognized($);
+        //cgJsClass.gallery.function.general.ajax.changesRecognized($);
 
 
     },

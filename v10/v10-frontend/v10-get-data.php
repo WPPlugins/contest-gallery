@@ -97,7 +97,6 @@ if($options['general']['FbLike']==1){
 }
 /*FBLIKE-WIDTH-CORRECTION-END*/
 
-
 $is_user_logged_in = is_user_logged_in();
 $isShowGallery = true;
 
@@ -389,29 +388,6 @@ if($isShowGallery == true){
                 }
             }
             ###NORMAL-END###
-
-
-            // general recognized file
-            if(!file_exists($galleryJsonCommentsDir.'/cg-change-top-controls-style-option-recognized.txt')){
-                if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/cg-change-top-controls-style-option-recognized.txt')){
-                    echo "<div id='cgChangeTopControlsStyleOption$galeryIDuser' class='cgChangeTopControlsStyleOption $cgFeControlsStyle' data-cg-gid='$galeryIDuser' >";
-                    echo "<input type='hidden' class='cgChangeTopControlsStyleOptionStartingStyle' value='$cgFeControlsStyle' />";
-                    echo "<div class='cgChangeTopControlsStyleOptionClose' data-cg-gid='$galeryIDuser'></div>";
-                    echo "<div class='cgChangeTopControlsStyleOptionMessage' data-cg-gid='$galeryIDuser'>";
-                    echo "<div class='cgChangeTopControlsStyleText' ><strong>Contest Gallery information only visible for administrators:</strong></div>";
-                    echo "<div class='cgChangeTopControlsStyleText'>You can switch between top controls styles</div>";
-                    echo "<div class='cgChangeTopControlsStyleText'>Switch option can be found in \"Gallery view options\"</div>";
-                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeTopControlsStyleOptionTestBlackSites $cgFeControlsStyleHideBlackSites' data-cg-gid='$galeryIDuser'>Test dark sites style</div>";
-                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeTopControlsStyleOptionTestWhiteSites $cgFeControlsStyleHideWhiteSites' data-cg-gid='$galeryIDuser'>Test bright sites style</div>";
-                    echo "<div class='cgChangeTopControlsStyleText' style='margin-top:20px;'>You can now switch between dark and bright background style for image view</div>";
-                    echo "<div class='cgChangeTopControlsStyleText'>Switch option can be found in \"Image view options\"</div>";
-                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeCenterToBlack $cgFeControlsStyleHideBlackSites' data-cg-gid='$galeryIDuser'>Test dark background style (open an image then)</div>";
-                    echo "<div class='cgChangeTopControlsStyleOptionTest cgChangeCenterToWhite $cgFeControlsStyleHideWhiteSites' data-cg-gid='$galeryIDuser'>Test bright background style (open an image then)</div>";
-                    //echo "<div>(dark style is old style, bright style is new one)</div>";
-                    echo "</div>";
-                    echo "</div>";
-                }
-            }
 
         }
     }

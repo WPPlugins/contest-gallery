@@ -227,7 +227,11 @@ cgJsClassAdmin.index.functions = {
                     }
 
                     if($wpBodyContent.find('#cgImgThumbContainerMain').length){
-                        cgJsClassAdmin.gallery.functions.cgRotateOnLoad(jQuery);
+                        jQuery("#cg_rotate_image").addClass('cg_hidden');
+                        setTimeout(function (){// is set to go sure content loaded when adding height to rotate container
+                            cgJsClassAdmin.gallery.functions.cgRotateOnLoad(jQuery);
+                            jQuery("#cg_rotate_image").removeClass('cg_hidden');
+                        },200);
                     }
 
                     jQuery("#cg_changes_saved").fadeOut(4000);

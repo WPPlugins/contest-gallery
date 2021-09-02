@@ -10,6 +10,8 @@ echo <<<HEREDOC
 </div>
 HEREDOC;
 
+$cgShortcodeCopy = '<span class="td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip td_gallery_translation_edit"></span>';
+
 include(__DIR__.'/translations-options/translations-gallery-upload.php');
 include(__DIR__.'/translations-options/translations-gallery.php');
 include(__DIR__.'/translations-options/translations-user-gallery.php');

@@ -244,3 +244,9 @@ $ShowTextUntilAnImageAdded = htmlentities($ShowTextUntilAnImageAdded, ENT_QUOTES
 // JSON only, no database option --- END
 
 $CommNoteActive = 0;
+
+$EnableSwitchStyleGalleryButton = 1;
+$SwitchStyleGalleryButtonOnlyTopControls = 0;
+
+$EnableSwitchStyleImageViewButton = 1;
+$SwitchStyleImageViewButtonOnlyImageView = 0;

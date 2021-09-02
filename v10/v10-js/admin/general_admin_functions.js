@@ -8,6 +8,8 @@ jQuery(document).ready(function($){
             $(this).append('<span class="cg_tooltiptext" style="width: 140px;margin-left:-71px;">Copy zip file link</span>');
         }else if($(this).hasClass('td_gallery_info_name_edit')){
             $(this).append('<span class="cg_tooltiptext">Edit gallery name</span>');
+        }else if($(this).hasClass('td_gallery_translation_edit')){
+            $(this).append('<span class="cg_tooltiptext">Copy translation</span>');
         }else{
             $(this).append('<span class="cg_tooltiptext">Copy shortcode</span>');
         }
@@ -21,8 +23,10 @@ jQuery(document).ready(function($){
     });
 
     $(document).on('click','.cg_tooltip',function () {
-
-        if($(this).closest('.td_gallery_info_shortcode').length){
+        if($(this).hasClass('td_gallery_translation_edit')){
+            var $containerWithToCopyValue = $(this).parent().clone();
+            $containerWithToCopyValue.find('span,br').remove();
+        } else if($(this).closest('.td_gallery_info_shortcode').length){
             var $containerWithToCopyValue = $(this).closest('.td_gallery_info_shortcode').find('.td_gallery_info_name_span');
         }else{
         var $containerWithToCopyValue = $(this).parent().find('.cg_shortcode_copy_text');
@@ -30,9 +34,9 @@ jQuery(document).ready(function($){
 
 
         if($containerWithToCopyValue.is('input')){
-            var copyText = $containerWithToCopyValue.val();
+            var copyText = $containerWithToCopyValue.val().trim();
         }else{
-            var copyText = $containerWithToCopyValue.text();
+            var copyText = $containerWithToCopyValue.text().trim();
         }
 
         var el = document.createElement('textarea');

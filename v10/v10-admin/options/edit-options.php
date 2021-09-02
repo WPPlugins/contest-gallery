@@ -117,7 +117,7 @@ foreach($selectSQL4 as $value4){
     $CheckCookieUpload = ($value4->RegUserUploadOnly==2) ? 'checked' : '';
     $CheckIpUpload = ($value4->RegUserUploadOnly==3) ? 'checked' : '';
 
-    $RegUserGalleryOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegUserGalleryOnlyText);
+    $RegUserGalleryOnlyText = contest_gal1ery_convert_for_html_output($value4->RegUserGalleryOnlyText);
     $RegUserMaxUpload = (empty($value4->RegUserMaxUpload)) ? '' : $value4->RegUserMaxUpload;
     $PreselectSort = (empty($value4->PreselectSort)) ? 'date_descend' : $value4->PreselectSort;
 
@@ -314,8 +314,7 @@ foreach($selectSQL1 as $value){
     $VotesPerUser = $value->VotesPerUser;
     if($VotesPerUser==0){$VotesPerUser='';}
     $GalleryName1 = $value->GalleryName;
-    $ShowAlways = $value->ShowAlways;
-    @$selectedShowAlways = ($value->ShowAlways==1) ? 'checked' : '';
+    $ShowAlways = ($value->ShowAlways==1) ? 'checked' : '';
 
     //echo "<br>GalleryName: $GalleryName<br>";
 

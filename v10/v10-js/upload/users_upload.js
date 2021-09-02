@@ -603,7 +603,7 @@ jQuery(document).ready(function ($) {
                 //	var cg_photo_contest_over = $("#cg_photo_contest_over").val();
                 //	alert(cg_photo_contest_over);
 
-                cgJsClass.gallery.function.message.show($("#cg_ThePhotoContestIsOver_dialog").val());
+                cgJsClass.gallery.function.message.show($("#cg_ThePhotoContestIsOver_dialog").val(),undefined,undefined,undefined,undefined,undefined,true);
 
                 e.preventDefault();
                 return false;
@@ -616,7 +616,7 @@ jQuery(document).ready(function ($) {
 
 //	var cg_photo_contest_over = $("#cg_photo_contest_over").val();
 //	alert(cg_photo_contest_over);
-            cgJsClass.gallery.function.message.show($("#cg_ThePhotoContestIsOver_dialog").val());
+            cgJsClass.gallery.function.message.show($("#cg_ThePhotoContestIsOver_dialog").val(),undefined,undefined,undefined,undefined,undefined,true);
 
             e.preventDefault();
             return false;
@@ -1045,6 +1045,15 @@ jQuery(document).ready(function ($) {
     $(document).on('input change', '.cg_upload_form_field', function (e) {
 
         var $field = $(this);
+
+        var elementVal = $field.val();
+
+        var regexEmoticons = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g;// this regex works better!!!
+
+        if(regexEmoticons.test(elementVal)){
+            $field.val(elementVal.replace(regexEmoticons, ''));
+            return;
+        }
 
         if ($field.closest('form').hasClass('cg_form_validated')) {
             cgCheckFields(e, $field);

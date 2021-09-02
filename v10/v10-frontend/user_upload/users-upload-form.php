@@ -108,7 +108,8 @@ HEREDOC;
     echo "<input type='hidden' id='cgRegUserUploadOnly' value='$RegUserUploadOnly'>";
     echo "<input type='hidden' id='cgRegUserMaxUpload' value='$RegUserMaxUpload'>";
     echo "<input type='hidden' id='cgUploadRequiresCookieMessage' value='$UploadRequiresCookieMessage'>";
-
+    echo "<input type='hidden' id='cgBorderRadiusForUploadFormFromGallerySettings' value='$BorderRadius'>";
+    echo "<input type='hidden' id='cgFeControlsStyleForUploadFormFromGallerySettings' value='$cgFeControlsStyle'>";
 
     if($RegUserUploadOnly==1 && !empty($RegUserMaxUpload) && $is_user_logged_in==true){
         $WpUserId = get_current_user_id();

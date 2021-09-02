@@ -6,13 +6,19 @@ $emojisDiv = '<div class="cg-emojis-div cg_hide">';
 
 foreach($emojis as $emoji){
     $emojiSplitted = str_split($emoji);
-    $emojiSplitted = implode($emojiSplitted,'.');
+    $emojiSplitted = implode('.',$emojiSplitted);
 
     $emojiSpan = "<span data-emoji='&#$emoji' data-emoji-splitted='&.#.$emojiSplitted' class='cg-emoji-select'>&#$emoji</span>";
     $emojisDiv .= $emojiSpan;
 }
 
 $emojisDiv .= '</div>';
+
+$switchStyleGalleryButton = '';
+
+if(!empty($options['visual']['EnableSwitchStyleGalleryButton'])){
+    $switchStyleGalleryButton = '<div class="cg_switch_colors" data-cg-gid="'.$galeryIDuser.'"></div>';
+}
 
 $heredoc = <<<HEREDOC
 <div id="cgCenterDiv$galeryIDuser" class="cgCenterDiv" data-cg-gid="$galeryIDuser">
@@ -21,17 +27,23 @@ $heredoc = <<<HEREDOC
          <div id="cgCenterDivHelper$galeryIDuser" class="cg-center-div-helper" data-cg-gid="$galeryIDuser">
          
              <div id="cgCenterImageDivButtons$galeryIDuser" class="cg-center-image-div-buttons">
-                    <div class="cg-center-go-up-button cg_hide" id="cgCenterGoUpButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
-                    <div class="cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterDivCenterImageFullWindowConfiguration$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
-                    <div class="cg-center-arrow cg-center-arrow-left" id="cgCenterArrowLeft$galeryIDuser"></div>
-                    <div class="cg-center-arrow cg-center-arrow-right" id="cgCenterArrowRight$galeryIDuser" ></div>
-                    <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>
-                    <div class="cg-center-image-fullwindow cg-inside-center-image-div" id="cgCenterImageFullwindow$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
-                    <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
-                     <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser"></div>
-                     <div class="cg-center-image-download"></div>
-                    <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuser"></div>
-                    <div id="cgCenterImageDivButtonsBorder$galeryIDuser" class="cg-center-image-div-buttons-border cg_hide"></div>
+                    <div  class="cg-center-image-div-buttons-first-controls">
+                        <div class="cg-center-go-up-button cg_hide" id="cgCenterGoUpButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
+                        <div class="cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterDivCenterImageFullWindowConfiguration$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
+                         <div  class="cg-center-image-div-buttons-first-controls-arrows">
+                            <div class="cg-center-arrow cg-center-arrow-left" id="cgCenterArrowLeft$galeryIDuser"></div>
+                            <div class="cg-center-arrow cg-center-arrow-right" id="cgCenterArrowRight$galeryIDuser" ></div>
+                        </div>
+                    </div>
+                   <div class="cg-center-image-div-buttons-second-controls">
+                   $switchStyleGalleryButton
+                          <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuser"></div>
+                         <div class="cg-center-image-download"></div>
+                         <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser"></div>
+                        <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
+                        <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>
+                        <div class="cg-center-image-fullwindow cg-inside-center-image-div" id="cgCenterImageFullwindow$galeryIDuser" data-cg-gid="$galeryIDuser"></div>
+                    </div>
             </div>
             
             <div id="cgCenterDivHelperHelper$galeryIDuser" class="cg-center-div-helper-helper" data-cg-gid="$galeryIDuser">
@@ -122,7 +134,6 @@ $heredoc = <<<HEREDOC
                             
                              <div id="cgCenterImageCommentsDivParent$galeryIDuser" class="cg-center-image-comments-div-parent">
 
-                           
                                 <span id="cgCenterImageCommentsDivTitle$galeryIDuser" class="cg-center-image-info-div-title">
                                     <hr>
                                 </span>                        
@@ -157,7 +168,7 @@ $heredoc = <<<HEREDOC
                                             </span>
                                         </div>
                                         $emojisDiv
-                                        <div type="text" maxlength="100" id="cgCenterImageCommentsDivEnterTitle$galeryIDuser" class="cg-center-image-comments-div-enter-title cg-center-image-comments-div-enter-contenteditable" contenteditable="true" ></div>
+                                        <input type="text" maxlength="100" id="cgCenterImageCommentsDivEnterTitle$galeryIDuser" class="cg-center-image-comments-div-enter-title cg-center-image-comments-div-enter-contenteditable" />
                                         <p id="cgCenterImageCommentsDivEnterTitleError$galeryIDuser" class="cg_hide cg-center-image-comments-div-enter-title-error"></p>
                                     </div>
                                     <div id="cgCenterImageCommentsDivEnterTextareaDiv$galeryIDuser" class="cg-center-image-comments-div-enter-container cg-center-image-comments-div-enter-textarea-div">
@@ -171,7 +182,7 @@ $heredoc = <<<HEREDOC
                                             </span>
                                         </div>
                                        $emojisDiv
-                                        <div id="cgCenterImageCommentsDivEnterTextarea$galeryIDuser" maxlength="1000" class="cg-center-image-comments-div-enter-textarea cg-center-image-comments-div-enter-contenteditable" contenteditable="true"></div>
+                                        <textarea id="cgCenterImageCommentsDivEnterTextarea$galeryIDuser" maxlength="1000" class="cg-center-image-comments-div-enter-textarea cg-center-image-comments-div-enter-contenteditable" ></textarea>
                                         <p id="cgCenterImageCommentsDivEnterTextareaError$galeryIDuser" class="cg_hide cg-center-image-comments-div-enter-textarea-error"></p>
                                     </div>
                                     <div id="cgCenterImageCommentsDivEnterSubmitDiv$galeryIDuser" class="cg-center-image-comments-div-enter-submit-div">

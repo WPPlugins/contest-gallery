@@ -238,8 +238,12 @@ cgJsClass.gallery.views.singleView = {
                 cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[realId];
                 cgJsData[gid].cgCenterDivBlogObjects.push(cgCenterDiv);
             }else{
-
-                cgCenterDiv = cgCenterDiv.clone();
+                if(!cgCenterDiv.hasClass('cg_hide')){// seems in some cases it has not cg_hide at the beginning!
+                    cgCenterDiv.addClass('cg_hide');// so for sure original center div will be hidden in any case! Otherwise might appear at the beginning as not recognized image, so it looks like one of images was duplicated
+                    cgCenterDiv = cgCenterDiv.clone();
+                }else{
+                    cgCenterDiv = cgCenterDiv.clone();
+                }
                 cgCenterDiv.removeClass('cg_hide');// has to done additionally in case of blog view, because cgCenterDiv got class cg_hide at beginning of blog-logic.js
                 //console.log('clone');
                 if(BlogLookFullWindowInitiated){
@@ -568,6 +572,30 @@ cgJsClass.gallery.views.singleView = {
             }
 
         }
+
+
+        // set single image view control buttons breaks
+
+        var $cgCenterImageDivButtons = cgCenterDiv.find('#cgCenterImageDivButtons'+gidForCenterDivElements);
+        $cgCenterImageDivButtons.removeClass('cg-center-image-div-buttons-first-break cg-center-image-div-buttons-second-break');
+
+        if(ShowNickname==1){
+            var $cgCenterShowNicknameParent = cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements);
+            $cgCenterShowNicknameParent.removeClass('cg-center-image-div-buttons-second-break');
+        }
+
+
+       if(cgCenterDivWidth<700 && cgCenterDivWidth>450){
+            $cgCenterImageDivButtons.addClass('cg-center-image-div-buttons-first-break');
+        }else if(cgCenterDivWidth<=450){
+            $cgCenterImageDivButtons.addClass('cg-center-image-div-buttons-second-break');
+           if(ShowNickname==1){
+               cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements).addClass('cg-center-image-div-buttons-second-break');
+           }
+        }
+
+        // set single image view control buttons breaks --- END
+
 
         cgJsData[gid].vars.openedGalleryImageOrder = order;
         var galleryId = gid;
@@ -996,6 +1024,8 @@ cgJsClass.gallery.views.singleView = {
 
 
         // thumbnail_size_w, medium_size_w and large_size_w calculation will be done in init-gallery-getjson imageDataPreProcess with calculateSizeImageDataPreProcess function
+        
+        var sizeWidth = 0;
 
         if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
 
@@ -1003,9 +1033,17 @@ cgJsClass.gallery.views.singleView = {
             //if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['thumbnail_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);}
             //else if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['medium_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);}
             // update since 2021-04-02 always large at least for single view will be taken
-            if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);}
+            if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w'])){
+                var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);
+                if(cgJsData[gid].vars.rawData[realId]['large_size_w']){
+                    sizeWidth = parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w']);
+                }
+            }
             else{
                 var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['full']);
+                if(cgJsData[gid].vars.rawData[realId]['large_size_w']){
+                    sizeWidth = parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w']);
+                }
             }
 
         }else{
@@ -1013,13 +1051,22 @@ cgJsClass.gallery.views.singleView = {
             //if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['thumbnail_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['thumbnail']);}
             //else if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['medium_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['medium']);}
             // update since 2021-04-02 always large at least for single view will be taken
-            if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);}
+            if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w'])){
+                var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);
+                if(cgJsData[gid].vars.rawData[realId]['large_size_w']){
+                    sizeWidth = parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w']);
+                }
+            }
             else{
                 var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['full']);
-            }
+                if(cgJsData[gid].vars.rawData[realId]['large_size_w']){
+                    sizeWidth = parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w']);
+                }
+           }
 
         }
 
+        $cgCenterImage.attr('data-cg-size-width',sizeWidth);
 
         if(cgJsData[gid].options.visual.OriginalSourceLinkInSlider == '1'){
             var originalSource = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['full']);
@@ -1288,7 +1335,7 @@ cgJsClass.gallery.views.singleView = {
         }
 
         // hide if no comments allowed and no info
-        if(!cgCenterDiv.find('#cgCenterInfoDiv'+gidForCenterDivElements+' .cg-center-image-info-div').length && cgJsData[gid].options.general.AllowComments!=1){
+        if(!cgCenterDiv.find('#cgCenterInfoDiv'+gidForCenterDivElements+' .cg-center-image-info-div').length && cgJsData[gid].options.general.AllowComments!=1 && cgJsData[gid].options.general.AllowComments!=2){
             cgCenterDiv.find('#cgCenterInfoDiv'+gidForCenterDivElements).addClass('cg_hide');
         }
 

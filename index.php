@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 12.3.6.3
+Version: 12.3.8.1
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -423,6 +423,7 @@ if(!function_exists('contest_gal1ery_users_upload')){
             wp_enqueue_script( 'cg_js_upload_users_upload', plugins_url( '/v10/v10-js/upload/users_upload.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
             wp_enqueue_script( 'cg_gallery_form_upload_functions', plugins_url( '/v10/v10-js/gallery/upload/functions.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
             wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_message_show_message', plugins_url( '/v10/v10-js/gallery/function/message/message.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+            wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_general_tools', plugins_url( '/v10/v10-js/gallery/function/general/tools.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
             // cg_v10_show_gallery_jquery_gallery_dynamic_options take care of order, have to be bottom. Do not rename, because will be also used for gallery same name (if both shortcodes are on the site)
             wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_dynamic_options', plugins_url( '/v10/v10-js/gallery/dynamic-options.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
 

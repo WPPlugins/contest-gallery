@@ -615,5 +615,201 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
      //   }
 
+    },
+    $zoomImageDiv: null,
+    zoom: function ($,$element,gid,realId,isFromResize,$cg_zoom_container_from_resize) {
+
+        if(cgJsClass.gallery.vars.isMobile){
+            var windowWidth = screen.width;
+            var windowHeight = screen.height;
+        }else{// hits here is for testing on simlators!!!
+        var windowWidth = jQuery(window).width();
+        var windowHeight = jQuery(window).height();
+        }
+
+        // if isFromResize then must be already launched on mobile and has to be rechecked in any case!
+        if(
+            (parseInt(cgJsData[gid].vars.rawData[realId]['Width'])<(windowWidth-40) && parseInt(cgJsData[gid].vars.rawData[realId]['Height']) < windowHeight)
+            &&
+            !isFromResize
+        ){
+            return;
+        }
+
+        cgJsClass.gallery.views.singleViewFunctions.$zoomImageDiv = $element;
+
+        var centerImageBackgroundWidth = $element.attr('data-cg-size-width');
+
+        var originalImageWidth = cgJsData[gid].vars.rawData[realId]['Width'];
+        var originalImageHeight = cgJsData[gid].vars.rawData[realId]['Height'];
+        var cgRotationThumbNumber = cgJsData[gid].vars.rawData[realId]['rThumb'];
+        var degreeClass = '';
+
+
+        if([90,270,180].indexOf(cgRotationThumbNumber) > -1){
+
+            if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
+                originalImageWidth = cgJsData[gid].vars.rawData[realId]['Height'];
+                originalImageHeight = cgJsData[gid].vars.rawData[realId]['Width'];
+                if(cgRotationThumbNumber=='90'){
+                    degreeClass = 'cg90degree';
+                }
+                if(cgRotationThumbNumber=='270'){
+                    degreeClass = 'cg270degree';
+                }
+            }
+
+            if(cgRotationThumbNumber=='180'){
+                degreeClass = 'cg180degree';
+            }
+
+        }
+
+        if(centerImageBackgroundWidth>=800){
+            var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId]['large']);
+            var background =  'url('+backGroundUrl+') no-repeat center center';// large_size_w will be taken in init single view always! if to small then full!
+        }else{
+            var backgroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId]['full']);
+            var background =  'url('+backgroundUrl+') no-repeat center center';
+        }
+
+        var widthImageDivContainer = 800
+        var widthImageDiv = 800;
+        var imageHeight = windowHeight-50;// for image close div
+
+    //    console.log(cgJsData[gid].vars.rawData[realId]['Width']);
+     //   console.log(cgJsData[gid].vars.rawData[realId]['Height']);
+
+        if(originalImageWidth<windowWidth){
+            widthImageDiv = parseInt(cgJsData[gid].vars.rawData[realId]['Width']);
+        }
+        if(originalImageHeight<windowHeight){
+            imageHeight = parseInt(cgJsData[gid].vars.rawData[realId]['Height']);
+        }
+
+
+        if([270,90].indexOf(cgRotationThumbNumber) > -1){// calculation has to be different then
+            var heightImageDiv = widthImageDiv*parseInt(cgJsData[gid].vars.rawData[realId]['Width'])/parseInt(cgJsData[gid].vars.rawData[realId]['Height']);
+        } else {
+            var heightImageDiv = widthImageDiv*parseInt(cgJsData[gid].vars.rawData[realId]['Height'])/parseInt(cgJsData[gid].vars.rawData[realId]['Width']);
+        }
+
+        var topLeftStyleForRotatedImages = '';
+        degreeClass
+       // if([270,90,180].indexOf(cgRotationThumbNumber) > -1){
+            var left = 0;
+            var top = 0;
+            var isCalculateLeft = false;
+            var isCalculateTop = false;
+            if([270,90].indexOf(cgRotationThumbNumber) > -1){
+                if(originalImageHeight<windowWidth){
+                    isCalculateLeft = true
+                }
+                if(originalImageWidth<windowHeight){
+                    isCalculateTop = true
+                }
+            }else {
+                if(originalImageWidth<windowWidth){
+                    isCalculateLeft = true
+                }
+                if(originalImageHeight<windowHeight){
+                    isCalculateTop = true
+                }
+            }
+
+        //    if(isCalculateLeft){
+                if([90,270].indexOf(cgRotationThumbNumber) > -1){
+                    left = (windowWidth-heightImageDiv)/2;
+                }else{
+                    left = (windowWidth-widthImageDiv)/2;
+                }
+      //      }
+
+     //       if(isCalculateTop){
+                if([90,270].indexOf(cgRotationThumbNumber) > -1){
+                    top = (windowHeight-widthImageDiv)/2;
+                }else{
+                    top = (windowHeight-heightImageDiv)/2;
+                }
+       //     }
+
+            if(left<0){
+                left = 0;
+            }
+
+            if(top<0){
+                top = 0;
+            }
+
+            topLeftStyleForRotatedImages = 'top:'+top+'px;left:'+left+'px;';
+      //  }
+
+        var cgBorderRadiusClass = '';
+        var cg_center_white_class = '';
+
+        if(cgJsData[gid].options.visual.BorderRadius){
+            cgBorderRadiusClass = 'cg_border_radius_controls_and_containers';
+        }
+
+        if(cgJsData[gid].vars.centerWhite){
+            cg_center_white_class = 'cg_center_white';
+        }else{
+            cg_center_white_class = 'cg_center_black';
+        }
+
+         var $image = $('<div style="width:'+windowWidth+'px;height:'+windowHeight+'px;" class="cg_zoom_container '+cg_center_white_class+'" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'" >' +
+            '<div class="cg_zoom_close '+cgBorderRadiusClass+'  '+cg_center_white_class+'"></div>' +
+            //     '<div style="width:'+widthImageDivContainer+'px;height:'+windowHeight+'px;" class="cg_zoom_image_container">' +
+            '<div class="cg_zoom_image_container">' +
+            //      '<div style="background: url(\"'+backgroundUrl+'\") no-repeat center center;"></div>' +
+            '<div style="background: '+background+';width:'+widthImageDiv+'px;height:'+heightImageDiv+'px;'+topLeftStyleForRotatedImages+'" class="cg_zoom_image '+degreeClass+'"></div>' +
+            '</div>'+
+            '</div>'
+        );
+
+        if(isFromResize){
+            $cg_zoom_container_from_resize.remove();
+        }
+        cgJsClass.gallery.vars.dom.body.prepend($image);
+        cgJsClass.gallery.vars.dom.body.addClass('cg_no_scroll');
+        cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
+
+        if(widthImageDiv>windowWidth){
+            var scrollLeft = (800-windowWidth)/4;// no idea why /4 :)
+            $image.animate({
+                scrollLeft: scrollLeft+'px'
+            },0, function () {
+            });
+        }
+        if(heightImageDiv>windowHeight){
+            var scrollTop = (heightImageDiv-windowHeight)/4;// no idea why /4 :)
+            $image.animate({
+                scrollTop: scrollTop+'px'
+            },0, function () {
+            });
+        }
+    },
+    zoomClose: function(jQuery,$closeButton){
+        if($closeButton){
+            $closeButton.closest('.cg_zoom_container').remove();
+            cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll');
+            cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+            cgJsClass.gallery.views.singleViewFunctions.$zoomImageDiv = null;
+        } else{
+            $('body > .cg_zoom_container').remove();
+            cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll');
+            cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+            cgJsClass.gallery.views.singleViewFunctions.$zoomImageDiv = null;
+        }
+
+    },
+    calculateChars: function($object){
+        var length = $object.val().length;
+        //You can add delete key event code as well over here for windows users.
+        var startValue = 99;
+        if($object.hasClass('cg-center-image-comments-div-enter-textarea')){
+            startValue = 999;
+        }
+        $object.closest('.cg-center-image-comments-div-enter-container').find('.cg-center-image-comments-div-enter-counter').text(startValue-length);
     }
 };

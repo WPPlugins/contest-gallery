@@ -53,7 +53,6 @@ jQuery(document).ready(function($){ //   return false;
     cgJsClass.gallery.vars.jQuery = $;
 
     $.fn.cgGoTo = function(){
-
         $('html, body').animate({
             scrollTop: $(this).offset().top - 100+'px'
         }, 'fast');

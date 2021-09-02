@@ -322,7 +322,7 @@ if($isAjaxCall){
             if($cgVersion>=7){
                 // eventually user settings very low, this why this check
                 if($WidthThumbImageShouldBe <= $thumbSizesWp['medium_size_w']){
-                    $imageThumb = wp_get_attachment_image_src($WpUpload, 'medium');
+                    $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
                 }else{
                     $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
                 }
@@ -352,7 +352,7 @@ if($isAjaxCall){
             if($cgVersion>=7){
                 // eventually user settings very low, this why this check
                 if($WidthThumbImageShouldBe <= $thumbSizesWp['medium_size_w']){
-                    $imageThumb = wp_get_attachment_image_src($WpUpload, 'medium');
+                    $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
                 }else{
                     $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
                 }

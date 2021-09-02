@@ -80,7 +80,9 @@ else{
     $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 
     $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$galeryID' ORDER BY Field_Order ASC");
-    $FeControlsStyle = $wpdb->get_var( "SELECT FeControlsStyle FROM $tablename_options_visual WHERE GalleryID = '$galeryID'");
+    $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID = '$galeryID'");
+    $FeControlsStyle = $optionsVisual->FeControlsStyle;
+    $BorderRadius = $optionsVisual->BorderRadius;
 
     //echo "tablenameOptions: $tablenameOptions<br/>";
     //echo "tablenameFormInput: $tablenameFormInput<br/>";

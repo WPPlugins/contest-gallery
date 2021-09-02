@@ -93,30 +93,14 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     // simply get the first list of all emojis
     var $cgEmjoisSelects = cgJsData[gid].vars.mainCGdiv.find('.cg-emojis-div').first().find('.cg-emoji-select');
 
-    if(cgJsData[gid].options.general.HideCommentNameField==1){
-        name = '';
-    }else{
-        var $cgCenterImageCommentsDivEnterTitle = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTitle'+gidForElements);
-        var $cgCenterImageCommentsDivEnterTitleClone = $cgCenterImageCommentsDivEnterTitle.clone();
-        $cgCenterImageCommentsDivEnterTitleClone.find('img').each(function(){
-            var pieces = jQuery(this).attr('src').split('/');
-            var code = pieces[pieces.length-1].split('.')[0];
-            jQuery(this).replaceWith('&#x'+code);
-        });
-        var name = $cgCenterImageCommentsDivEnterTitleClone.html().replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
+   // var comment = $cgCenterImageCommentsDivEnterTextareaClone.html().replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
+    var name = '';
+
+    if(cgJsData[gid].options.general.HideCommentNameField!=1){
+        name = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTitle'+gidForElements).val();
     }
 
-    //var comment = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).get(0).innerHTML;
-    //var comment = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).get(0).innerHTML.replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
-    var $cgCenterImageCommentsDivEnterTextarea = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements);
-    var $cgCenterImageCommentsDivEnterTextareaClone = $cgCenterImageCommentsDivEnterTextarea.clone();
-    $cgCenterImageCommentsDivEnterTextareaClone.find('img').each(function(){
-        var pieces = jQuery(this).attr('src').split('/');
-        var code = pieces[pieces.length-1].split('.')[0];
-        jQuery(this).replaceWith('&#x'+code);
-    });
-
-    var comment = $cgCenterImageCommentsDivEnterTextareaClone.html().replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
+    var comment = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).val();
 
     //var name = "😀0000🍟11111🍔2222222";
     //var comment = "😀00000🍟11111🍔2222222";
@@ -132,6 +116,11 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     }
 
     if((name.length<2 && cgJsData[gid].options.general.HideCommentNameField!=1) || comment.length<3){ return; }
+
+    // for proper view in browser, because will be modified for save as next
+    // makes deep copy of string
+    var nameToAppend = (' ' + name).slice(1);
+    var commentToAppend = (' ' + comment).slice(1);
 
     $cgEmjoisSelects.each(function (){
         var nameSplitted = '';
@@ -172,7 +161,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
         }
     });
 
-    cgJsClass.gallery.comment.appendComment(realId,gid,(cgJsData[gid].options.general.HideCommentNameField!=1) ? $cgCenterImageCommentsDivEnterTitle.html() : '',$cgCenterImageCommentsDivEnterTextarea.html(),gidForElements);
+    cgJsClass.gallery.comment.appendComment(realId,gid,nameToAppend, commentToAppend, gidForElements);
 
     // Anders funktioniert es ansonsten im FullWindow nicht
     if(cgJsClass.gallery.vars.fullwindow){
@@ -211,7 +200,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     // commentar count aktualisieren!
     cgJsClass.gallery.comment.setComment(realId,1,gid);
 
-    cgJsClass.gallery.comment.appendCommentUserGalleryIfExists(realId,gid,name,comment,gidForElements);
+    cgJsClass.gallery.comment.appendCommentUserGalleryIfExists(realId,gid,nameToAppend,commentToAppend,gidForElements);
 
     var $cgCenterImageCommentsDivEnterSubmit = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterSubmit'+gidForElements)
 

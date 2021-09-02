@@ -17,6 +17,15 @@ cgJsClass.gallery.resize = {
             // then resizing will be done only after finished!
             clearTimeout(cgJsClass.gallery.resize.setTimeout);
 
+            // do this always directly so no delay effect exists, in this case is delay effect is very visible
+            if(cgJsClass.gallery.vars.isMobile){
+                var $cg_zoom_container = cgJsClass.gallery.vars.dom.body.find('.cg_zoom_container');
+
+                if($cg_zoom_container.length){
+                    cgJsClass.gallery.views.singleViewFunctions.zoom($,cgJsClass.gallery.views.singleViewFunctions.$zoomImageDiv,$cg_zoom_container.attr('data-cg-gid'),$cg_zoom_container.attr('data-cg-real-id'),true,$cg_zoom_container);
+                }
+            }
+
             // then resizing will be done only after finished!
             cgJsClass.gallery.resize.setTimeout = setTimeout(function () {
 
@@ -114,6 +123,7 @@ cgJsClass.gallery.resize = {
                         //  jQuery('#cg_show'+cgJsData[gid].vars.openedRealId+' .cg_append').click();
                         //    },300);
                     }
+
 
                     //    cgJsClass.gallery.resize.resizeInfo(gid);
 

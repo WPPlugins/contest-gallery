@@ -258,3 +258,11 @@ $jsonOptions['general']['RatingVisibleForGalleryNoVoting'] = $RatingVisibleForGa
 
 $jsonOptions['pro']['CommNoteActive'] = $CommNoteActive;
 
+$jsonOptions['visual']['EnableSwitchStyleGalleryButton'] = $EnableSwitchStyleGalleryButton;
+$jsonOptions['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = $SwitchStyleGalleryButtonOnlyTopControls;
+
+$jsonOptions['visual']['EnableSwitchStyleImageViewButton'] = $EnableSwitchStyleImageViewButton;
+$jsonOptions['visual']['SwitchStyleImageViewButtonOnlyImageView'] = $SwitchStyleImageViewButtonOnlyImageView;
+
+
+

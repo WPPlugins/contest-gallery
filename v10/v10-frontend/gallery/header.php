@@ -99,7 +99,7 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
             if($AllowSort == 1){
 
                 $selected = '';
-                echo '<select id="cg_select_order'.$galeryIDuser.'" class="cg_select_order cg_gallery_control_element '.$cgFeControlsStyle.'">';
+                echo '<label class="cg_select_order_label cg_gallery_control_element"><select id="cg_select_order'.$galeryIDuser.'" class="cg_select_order cg_gallery_control_element '.$cgFeControlsStyle.'">';
 
                 if(in_array('date-desc',$AllowSortOptionsArray)){
                     echo '<option value="1" class="cg_date_descend" '.$selected.'>'.$language_DateDescend.'</option>';
@@ -171,7 +171,7 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
 
 
 
-                echo '</select>';
+                echo '</select></label>';
 
             }
 
@@ -283,6 +283,11 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                 }
 
             }
+
+            if(!empty($options['visual']['EnableSwitchStyleGalleryButton'])){
+                echo "<div class='cg_switch_colors cg_gallery_control_element'  data-cg-gid='$galeryIDuser'></div>";
+            }
+
             //echo "<span class='cg_view_switcher_stabilize' style='width:40px;height:40px;display:inline-block;margin:0;padding:0;'></span>";
             echo "</div>";
 

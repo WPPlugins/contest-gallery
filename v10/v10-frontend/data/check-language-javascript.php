@@ -142,6 +142,10 @@
 
             cgJsClass.gallery.language.PleaseUseAvailableEmoticons = <?php echo json_encode($language_PleaseUseAvailableEmoticons); ?>;
 
+            for(var property in cgJsClass.gallery.language){
+                cgJsClass.gallery.language[property] = jQuery('<textarea />').html(cgJsClass.gallery.language[property]).text();
+            }
+
         }
 
 

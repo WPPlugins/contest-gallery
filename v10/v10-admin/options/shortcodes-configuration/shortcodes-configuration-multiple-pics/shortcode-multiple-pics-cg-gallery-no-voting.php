@@ -3,7 +3,7 @@
 
 echo <<<HEREDOC
 
-<div class="cg_view cgMultiplePicsOptions cg_short_code_multiple_pics_configuration_cg_gallery_no_voting_container cg_short_code_multiple_pics_configuration_container cg_hide">
+<div class="cg_view cgMultiplePicsOptions cg_short_code_multiple_pics_configuration_cg_gallery_no_voting_container cg_short_code_multiple_pics_configuration_container cgViewHelper1 cg_hide">
 <p style="text-align: center;font-size: 14px;margin-bottom: 15px;margin-top:0;"><b>NOTE:</b> Sort by voting and preselect by voting is not possible. Current voting status is not visible by default for cg_gallery_no_voting shortcode.</p>
 <div class='cg_view_container'>
 
@@ -221,6 +221,15 @@ if (!isset($jsonOptions[$GalleryID.'-nv']['visual']['BorderRadius'])) {
     }
 }
 
+if(!isset($jsonOptions[$GalleryID.'-nv']['visual']['EnableSwitchStyleGalleryButton'])){
+    $jsonOptions[$GalleryID.'-nv']['visual']['EnableSwitchStyleGalleryButton'] = 0;
+}
+
+if(!isset($jsonOptions[$GalleryID.'-nv']['visual']['SwitchStyleGalleryButtonOnlyTopControls'])){
+    $jsonOptions[$GalleryID.'-nv']['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = 0;
+}
+
+
 echo <<<HEREDOC
 
 <div class="cg_view_options_row">
@@ -233,16 +242,16 @@ echo <<<HEREDOC
             </div>
         </div>
 </div>
-
+<div class='cg_go_to_target' data-cg-go-to-target="TopControlsStyleContainer" >
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
                     <div class='cg_view_option_title'>
-                        <p>Top controls color style<br><span class="cg_view_option_title_note">Spinning loader color is also included</span><br><a class="cg_go_to_image_view_background_style" href="#cgGoToImageViewBackgroundStyle">Opened image background color<br>can be configured here</a></p>
+                    <p>Top controls color style<br><span class="cg_view_option_title_note">Spinning loader color is also included<br>Opened image view color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="OpenedImageStyleContainer">here</a></span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>
                             <div class='cg_view_option_radio_multiple_title'>
-                                Bright color
+                                Bright style
                             </div>
                             <div class='cg_view_option_radio_multiple_input'>
                                 <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][FeControlsStyle]" class="FeControlsStyleWhite cg_view_option_radio_multiple_input_field" $FeControlsStyleWhiteChecked value="white"/>
@@ -250,7 +259,7 @@ echo <<<HEREDOC
                         </div>
                         <div class='cg_view_option_radio_multiple_container'>
                             <div class='cg_view_option_radio_multiple_title'>
-                                Dark color
+                                Dark style
                             </div>
                             <div class='cg_view_option_radio_multiple_input'>
                                 <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][FeControlsStyle]" class="FeControlsStyleBlack cg_view_option_radio_multiple_input_field" $FeControlsStyleBlackChecked value="black">
@@ -258,6 +267,26 @@ echo <<<HEREDOC
                         </div>
                 </div>
             </div>
+</div>
+
+ <div class='cg_view_options_row'>
+            <div class='cg_view_option  cg_view_option_50_percent cg_border_top_right_none  cg_border_top_none EnableSwitchStyleGalleryButtonContainer'>
+                <div class='cg_view_option_title'>
+                    <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of opened image view</span></p>
+                </div>
+                <div class='cg_view_option_checkbox'>
+                    <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][EnableSwitchStyleGalleryButton]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['EnableSwitchStyleGalleryButton']}" class="cg_shortcode_checkbox EnableSwitchStyleGalleryButton">
+                </div>
+            </div>
+            <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none cg_border_left_none SwitchStyleGalleryButtonOnlyTopControlsContainer'>
+                <div class='cg_view_option_title cg_view_option_title_quarter'>
+                    <p>Switch style only of top controls<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Opened image view style will not be switched if activated.</span></p>
+                </div>
+                <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                    <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][SwitchStyleGalleryButtonOnlyTopControls]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['SwitchStyleGalleryButtonOnlyTopControls']}" class="cg_shortcode_checkbox SwitchStyleGalleryButtonOnlyTopControls">
+                </div>
+            </div>
+</div>
 </div>
 
 <div class='cg_view_options_row'>
@@ -278,6 +307,26 @@ if(!empty($jsonOptions[$GalleryID.'-nv']['general']['ShowTextUntilAnImageAdded']
     $ShowTextUntilAnImageAdded = '';
 }
 
+if(!isset($jsonOptions[$GalleryID.'-nv']['general']['ShowAlways']) && $ShowAlways == 'checked') {
+    $jsonOptions[$GalleryID.'-nv']['general']['ShowAlways'] = 1;
+} else if(!isset($jsonOptions[$GalleryID.'-nv']['general']['ShowAlways']) && $ShowAlways != 'checked') {
+    $jsonOptions[$GalleryID.'-nv']['general']['ShowAlways'] = 0;
+}
+
+if(!isset($jsonOptions[$GalleryID.'-nv']['general']['RegUserGalleryOnly']) && $RegUserGalleryOnly == 'checked') {
+    $jsonOptions[$GalleryID.'-nv']['general']['RegUserGalleryOnly'] = 1;
+} else if(!isset($jsonOptions[$GalleryID.'-nv']['general']['RegUserGalleryOnly']) && $RegUserGalleryOnly != 'checked') {
+    $jsonOptions[$GalleryID.'-nv']['general']['RegUserGalleryOnly'] = 0;
+}
+
+
+if(!isset($jsonOptions[$GalleryID.'-nv']['pro']['RegUserGalleryOnlyText'])){
+    $jsonOptions[$GalleryID.'-nv']['pro']['RegUserGalleryOnlyText'] = $RegUserGalleryOnlyText;
+}else{
+    $jsonOptions[$GalleryID.'-nv']['pro']['RegUserGalleryOnlyText'] = contest_gal1ery_convert_for_html_output($jsonOptions[$GalleryID.'-nv']['pro']['RegUserGalleryOnlyText']);
+}
+
+
 echo <<<HEREDOC
 
 <input class='cg_shortcode_checkbox GalleryUpload' type='checkbox' name='multiple-pics[cg_gallery_no_voting][pro][GalleryUpload]' checked="{$jsonOptions["$GalleryID-nv"]["pro"]["GalleryUpload"]}" >
@@ -294,6 +343,19 @@ echo <<<HEREDOC
 
 </div>
 
+
+            <div class='cg_view_options_row cg_go_to_target' data-cg-go-to-target="ShowAlwaysContainer">
+        <div class='cg_view_option cg_view_option_100_percent cg_border_top_none'>
+            <div class='cg_view_option_title'>
+                <p>Show constantly (without hovering)<br>vote, comments and image title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>Image title can be configured in "Edit upload form" >>> "Show as title in gallery".</span></p>
+            </div>
+            <div class='cg_view_option_checkbox'>
+             <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ShowAlways]" checked="{$jsonOptions[$GalleryID.'-nv']['general']['ShowAlways']}" class="cg_shortcode_checkbox">
+            </div>
+        </div>
+    </div>
+
+
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_full_width cg_border_top_none' id="wp-ShowTextUntilAnImageAddedGalleryNoVoting-wrap-Container">
         <div class='cg_view_option_title'>
@@ -304,6 +366,30 @@ echo <<<HEREDOC
         </div>
     </div>
 </div>
+    
+ <div class='cg_view_options_row cg_go_to_target RegUserGalleryOnlyContainer' data-cg-go-to-target="RegUserGalleryOnlyContainer">
+        <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' >
+            <div class='cg_view_option_title'>
+                <p>Allow only registered users to see the gallery<br><span class="cg_view_option_title_note">User have to be registered and logged in to be able to see the gallery</span></p>
+            </div>
+            <div class='cg_view_option_checkbox'>
+                <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][RegUserGalleryOnly]" checked="{$jsonOptions[$GalleryID.'-nv']['pro']['RegUserGalleryOnly']}" class="cg_shortcode_checkbox RegUserGalleryOnly">
+            </div>
+        </div>
+    </div>
+
+    <div class='cg_view_options_row'>
+        <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse RegUserGalleryOnlyTextContainer' id="wp-RegUserGalleryOnlyNoVotingText-wrap-Container">
+            <div class='cg_view_option_title'>
+                <p>Show text instead of gallery</p>
+            </div>
+            <div class='cg_view_option_html'>
+                <textarea class='cg-wp-editor-template' id='RegUserGalleryOnlyTextNoVoting'  name='multiple-pics[cg_gallery_no_voting][pro][RegUserGalleryOnlyText]'>{$jsonOptions[$GalleryID.'-nv']['pro']['RegUserGalleryOnlyText']}</textarea>
+            </div>
+        </div>
+    </div>
+    
+
 
 </div>
 

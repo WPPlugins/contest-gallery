@@ -804,26 +804,20 @@ jQuery(document).ready(function($){
     cgRegUserUploadOnly();*/
 
     $(document).on('click',".CheckMethodUploadContainer",function(e){
-        //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_user_reocgnising_method_upload($,$(this).find('.CheckMethodUpload'));
 
     });
 
-
-    $(document).on('click', '#RegUserGalleryOnlyContainer', function(e){
-        //cgViewOptionCheck(this,e);
-        cgJsClassAdmin.options.functions.cgRegUserGalleryOnly($);
+    $(document).on('click', '.RegUserGalleryOnlyContainer', function(e){
+        cgJsClassAdmin.options.functions.cgRegUserGalleryOnly($,$(this).closest('.cg_view_container'));
     });
 
     $(document).on('click', '.CheckMethodContainer', function(e){
-        //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_user_reocgnising_method($,$(this).find('.CheckMethod'));
     });
 
     // reset votes confirm
     $(document).on('click', '#cg_reset_votes2', function(e){
-
-        //cgViewOptionCheck(this,e);
 
         var confirmText = $('#cg_reset_votes2_explanation').html().trim();
         confirmText = confirmText.split("<br>").join("\r\n");
@@ -1159,17 +1153,6 @@ jQuery(document).ready(function($){
         $cgInGalleryUploadFormConfiguration.addClass('cg_blink');
         setTimeout(function (){
             $cgInGalleryUploadFormConfiguration.removeClass('cg_blink');
-        },2000);
-    });
-
-    $(document).on('click','a[href="#cgGoToImageViewBackgroundStyle"]',function (e) {
-        e.preventDefault();
-        //cgViewOptionCheck(this,e);
-        var $cg_image_view_background_style= $('.cg_short_code_single_pic_configuration_container').not('.cg_hide').first().find('.GalleryStyleContainer');
-        $(window).scrollTop($cg_image_view_background_style.offset().top-400);
-        $cg_image_view_background_style.addClass('cg_blink');
-        setTimeout(function (){
-            $cg_image_view_background_style.removeClass('cg_blink');
         },2000);
     });
 
@@ -1563,6 +1546,26 @@ jQuery(document).ready(function($){
     });
 
 // Check RatingVisibleForGalleryNoVoting --- END
+
+// Check EnableSwitchStyleGalleryButton
+
+    $(document).on('click',".EnableSwitchStyleGalleryButtonContainer",function (e) {
+        //cgViewOptionCheck(this,e);
+
+        cgJsClassAdmin.options.functions.cg_EnableSwitchStyleGalleryButton($,$(this).closest('.cg_view_container'));
+    });
+
+// Check EnableSwitchStyleGalleryButton --- END
+
+// Check EnableSwitchStyleImageViewButton
+
+    $(document).on('click',".EnableSwitchStyleImageViewButtonContainer",function (e) {
+        //cgViewOptionCheck(this,e);
+
+        cgJsClassAdmin.options.functions.cg_EnableSwitchStyleImageViewButton($,$(this).closest('.cg_view_container'));
+    });
+
+// Check EnableSwitchStyleImageViewButton --- END
 
 
 });

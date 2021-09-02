@@ -14,6 +14,10 @@ cgJsClass.gallery.touch = {
               //  jQuery('html').addClass('cg_no_scroll');
              //   jQuery('body').addClass('cg_body_overflow_hidden');
 
+                if(cgJsClass.gallery.views.singleViewFunctions.$zoomImageDiv){
+                    cgJsClass.gallery.views.singleViewFunctions.zoomClose(jQuery);
+                }
+
             }
 
         });

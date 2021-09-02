@@ -6,7 +6,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ThePhotoContestHasNotStartedYet</p>
+                        <p>$language_ThePhotoContestHasNotStartedYet$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ThePhotoContestHasNotStartedYet]" maxlength="100" value="$translations[$l_ThePhotoContestHasNotStartedYet]">
@@ -16,7 +16,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ThePhotoContestIsOver</p>
+                        <p>$language_ThePhotoContestIsOver$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ThePhotoContestIsOver]" maxlength="100" value="$translations[$l_ThePhotoContestIsOver]">
@@ -26,7 +26,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Yes</p>
+                        <p>$language_Yes$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Yes]" maxlength="100" value="$translations[$l_Yes]">
@@ -36,7 +36,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_No</p>
+                        <p>$language_No$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_No]" maxlength="100" value="$translations[$l_No]">

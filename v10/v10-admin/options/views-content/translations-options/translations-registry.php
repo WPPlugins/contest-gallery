@@ -13,7 +13,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ThisNicknameAlreadyExists</p>
+                        <p>$language_ThisNicknameAlreadyExists$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ThisNicknameAlreadyExists]" maxlength="100" value="$translations[$l_ThisNicknameAlreadyExists]">
@@ -21,9 +21,9 @@ echo <<<HEREDOC
                 </div>
          </div>
          <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width' >
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ThisMailAlreadyExists</p>
+                        <p>$language_ThisMailAlreadyExists$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ThisMailAlreadyExists]" maxlength="100" value="$translations[$l_ThisMailAlreadyExists]">
@@ -39,7 +39,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_PasswordsDoNotMatch</p>
+                        <p>$language_PasswordsDoNotMatch$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_PasswordsDoNotMatch]" maxlength="100" value="$translations[$l_PasswordsDoNotMatch]">
@@ -49,7 +49,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ConfirmationWentWrong<br><span style="font-weight:normal;">(Will be displayed if e-mail confirmation fails when clicking from registration mail)</span></p>
+                        <p>$language_ConfirmationWentWrong<br><span style="font-weight:normal;">(Will be displayed if e-mail confirmation fails when clicking from registration mail)</span>$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ConfirmationWentWrong]" maxlength="100" value="$translations[$l_ConfirmationWentWrong]">
@@ -59,7 +59,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_sendRegistry<br><span style="font-weight:normal;">(Submit registration form button text)</span></p>
+                        <p>$language_sendRegistry<br><span style="font-weight:normal;">(Submit registration form button text)</span>$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_sendRegistry]" maxlength="100" value="$translations[$l_sendRegistry]">

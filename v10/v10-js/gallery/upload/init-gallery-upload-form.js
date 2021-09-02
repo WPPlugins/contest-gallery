@@ -303,7 +303,7 @@ cgJsClass.gallery.upload = {
         $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
 
         if(cgJsClass.gallery.vars.isMobile){
-            $mainCGdivUploadForm.css('height',jQuery(window).height());
+            $mainCGdivUploadForm.css('height',screen.height);
             $mainCGdivUploadForm.addClass('cg_is_mobile_upload_form');
         }else{
             $mainCGdivUploadForm.css('height','unset');

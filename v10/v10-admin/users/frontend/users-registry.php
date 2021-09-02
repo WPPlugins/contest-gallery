@@ -140,26 +140,26 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
             if ($value->Field_Type == 'main-user-name' OR $value->Field_Type == 'main-mail') {
                 $placeholder = html_entity_decode(stripslashes($value->Field_Content));
                 if ($value->Field_Type == 'main-user-name') {
-                    $cgContentField = "<input type='text' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+                    $cgContentField = "<input type='text' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
                     $cgCheckUsernameMail = "id='cg_user_name_check_alert'";
                 }
                 if ($value->Field_Type == 'main-mail') {
-                    $cgContentField = "<input type='text' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+                    $cgContentField = "<input type='text' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
                     $cgCheckUsernameMail = "id='cg_mail_check_alert'";
                 }
             }
             if ($value->Field_Type == 'password' OR $value->Field_Type == 'password-confirm') {
                 $placeholder = html_entity_decode(stripslashes($value->Field_Content));
-                $cgContentField = "<input type='password' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+                $cgContentField = "<input type='password' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
             }
             if ($value->Field_Type == 'user-comment-field') {
                 $placeholder = html_entity_decode(stripslashes($value->Field_Content));
-                $cgContentField = "<textarea maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]' rows='10' ></textarea>";
+                $cgContentField = "<textarea maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]' rows='10' ></textarea>";
             }
 
             if ($value->Field_Type == 'user-text-field') {
                 $placeholder = html_entity_decode(stripslashes($value->Field_Content));
-                $cgContentField = "<input maxlength='" . $value->Max_Char . "' type='text' placeholder='$placeholder' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+                $cgContentField = "<input maxlength='" . $value->Max_Char . "' type='text' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
             }
 
             if ($value->Field_Type == 'user-html-field') {

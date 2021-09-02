@@ -100,11 +100,9 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent'>
                     <div class='cg_view_option_title'>
-                        <p>Show constantly (without hovering)<br>vote, comments and image title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>Image title can be configured in "Edit upload form" >>> "Show as title in gallery".</span></p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" name="ShowAlways"  $selectedShowAlways >
-                    </div>
+                        <p>Show constantly (without hovering)<br>vote, comments and image title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>Image title can be configured in "Edit upload form" >>> "Show as title in gallery".<br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="ShowAlwaysContainer">here</a> now for each cg_gallery type of shortcode</span>
+                        </p>
+                    </div>                    
                 </div>
             </div>
             <div class='cg_view_options_row'>
@@ -141,29 +139,16 @@ echo <<<HEREDOC
                 $deprecatedGalleryHoverDivText
             </div>
         </div>
-            
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="RegUserGalleryOnlyContainer">
+                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' >
                     <div class='cg_view_option_title'>
-                        <p>Allow only registered users to see the gallery<br><span class="cg_view_option_title_note">User have to be registered and logged in to be able to see the gallery</span></p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" name="RegUserGalleryOnly" id="RegUserGalleryOnly" $RegUserGalleryOnly>
+                        <p>Allow only registered users to see the gallery<br><span class="cg_view_option_title_note">User have to be registered and logged in to be able to see the gallery
+                        <br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="RegUserGalleryOnlyContainer">here</a> now for each cg_gallery type of shortcode 
+                        </span></p>
                     </div>
                 </div>
             </div>
-            
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse' id="wp-RegUserGalleryOnlyText-wrap-Container">
-                    <div class='cg_view_option_title'>
-                        <p>Show text instead of gallery</p>
-                    </div>
-                    <div class='cg_view_option_html'>
-                        <textarea class='cg-wp-editor-template' id='RegUserGalleryOnlyText'  name='RegUserGalleryOnlyText'>$RegUserGalleryOnlyText</textarea>
-                    </div>
-                </div>
-            </div>
-            
+                        
  </div>
  
 HEREDOC;

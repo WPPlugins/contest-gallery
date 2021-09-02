@@ -180,34 +180,59 @@ $SlideTransitionSlideHorizontalChecked = ($jsonOptions[$GalleryID.'-nv']['pro'][
 
 $SlideTransitionSlideDownChecked = ($jsonOptions[$GalleryID.'-nv']['pro']['SlideTransition']=='slideDown') ?  'checked' :  '';
 
+if(!isset($jsonOptions[$GalleryID.'-nv']['visual']['EnableSwitchStyleImageViewButton'])){
+    $jsonOptions[$GalleryID.'-nv']['visual']['EnableSwitchStyleImageViewButton'] = 0;
+}
+
+if(!isset($jsonOptions[$GalleryID.'-nv']['visual']['SwitchStyleImageViewButtonOnlyImageView'])){
+    $jsonOptions[$GalleryID.'-nv']['visual']['SwitchStyleImageViewButtonOnlyImageView'] = 0;
+}
 
 echo <<<HEREDOC
-
-        <div class='GallerySlideOutSliderViewBlogViewContainer' style='padding:0;margin:0;'>
-
-            <div class='cg_view_options_row GalleryStyleContainer'>
-                    <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
-                        <div class='cg_view_option_title'>
-                            <p>Opened image background color</p>
+        <div style='padding:0;margin:0;'>
+            <div class='cg_go_to_target' data-cg-go-to-target="OpenedImageStyleContainer">
+                <div class='cg_view_options_row GalleryStyleContainer'>
+                        <div class='cg_view_option cg_view_option_full_width cg_border_bottom_none'>
+                            <div class='cg_view_option_title'>
+                                        <p>Opened image color style<br><span class="cg_view_option_title_note">Top controls color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TopControlsStyleContainer">here</a></span></p>      
+                            </div>
+                            <div class='cg_view_option_radio_multiple'>
+                                <div class='cg_view_option_radio_multiple_container GalleryStyleCenterWhiteContainer'>
+                                    <div class='cg_view_option_radio_multiple_title'>
+                                        bright style
+                                    </div>
+                                    <div class='cg_view_option_radio_multiple_input'>
+                                         <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterWhiteChecked  value="center-white" />
+                                    </div>
+                                </div>
+                                <div class='cg_view_option_radio_multiple_container GalleryStyleCenterBlackContainer'>
+                                    <div class='cg_view_option_radio_multiple_title'>
+                                        dark style
+                                    </div>
+                                    <div class='cg_view_option_radio_multiple_input'>
+                                        <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterBlackChecked  value="center-black" >
+                                    </div>
+                                </div>
                         </div>
-                        <div class='cg_view_option_radio_multiple'>
-                            <div class='cg_view_option_radio_multiple_container GalleryStyleCenterWhiteContainer'>
-                                <div class='cg_view_option_radio_multiple_title'>
-                                    bright style
-                                </div>
-                                <div class='cg_view_option_radio_multiple_input'>
-                                     <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterWhiteChecked  value="center-white" />
-                                </div>
-                            </div>
-                            <div class='cg_view_option_radio_multiple_container GalleryStyleCenterBlackContainer'>
-                                <div class='cg_view_option_radio_multiple_title'>
-                                    dark style
-                                </div>
-                                <div class='cg_view_option_radio_multiple_input'>
-                                    <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterBlackChecked  value="center-black" >
-                                </div>
-                            </div>
                     </div>
+                </div>
+                <div class='cg_view_options_row'>
+                                <div class='cg_view_option  cg_view_option_50_percent cg_border_top_right_none  cg_border_top_none EnableSwitchStyleImageViewButtonContainer'>
+                                    <div class='cg_view_option_title'>
+                                        <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of top controls</span></p>
+                                    </div>
+                                    <div class='cg_view_option_checkbox'>
+                                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][EnableSwitchStyleImageViewButton]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['EnableSwitchStyleImageViewButton']}" class="cg_shortcode_checkbox EnableSwitchStyleImageViewButton">
+                                    </div>
+                                </div>
+                                <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none cg_border_left_none SwitchStyleImageViewButtonOnlyImageViewContainer'>
+                                    <div class='cg_view_option_title cg_view_option_title_quarter'>
+                                        <p>Switch style only of opened image (or images in blog view)<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Top controls style will not be switched if activated.</span></p>
+                                    </div>
+                                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][SwitchStyleImageViewButtonOnlyImageView]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['SwitchStyleImageViewButtonOnlyImageView']}" class="cg_shortcode_checkbox SwitchStyleImageViewButtonOnlyImageView">
+                                    </div>
+                                </div>
                 </div>
             </div>
             

@@ -933,6 +933,13 @@ cgJsClass.gallery.upload.validation = function($){
         cgJsClass.gallery.upload.validationResult = true;
         var $field = $(this);
 
+        var elementVal = $field.val();
+
+        if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
+            $field.val(elementVal.replace(cgJsClass.gallery.vars.regexEmoticons, ''));
+            return;
+        }
+
         if($field.closest('form').hasClass('cg_form_validated')){
             cgCheckFieldsInGalleryForm(e,$field);
         }

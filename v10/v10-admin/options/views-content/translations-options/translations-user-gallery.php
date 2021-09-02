@@ -6,7 +6,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
-                        <p>$language_DeleteImageQuestion</p>
+                        <p>$language_DeleteImageQuestion$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_DeleteImageQuestion]" maxlength="100" value="$translations[$l_DeleteImageQuestion]">
@@ -16,7 +16,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_DeleteImageConfirm</p>
+                        <p>$language_DeleteImageConfirm$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_DeleteImageConfirm]" maxlength="100" value="$translations[$l_DeleteImageConfirm]">
@@ -26,7 +26,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_YouCanNotVoteInOwnGallery<span class="cg-info-icon">info</span><span class="cg-info-container">This message will appear if <b>cg_gallery_user</b> shortcode is used and user try to vote own images</span></p>
+                        <p>$language_YouCanNotVoteInOwnGallery$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">This message will appear if <b>cg_gallery_user</b> shortcode is used and user try to vote own images</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_YouCanNotVoteInOwnGallery]" maxlength="100" value="$translations[$l_YouCanNotVoteInOwnGallery]">
@@ -36,7 +36,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_YouCanNotCommentInOwnGallery<span class="cg-info-icon">info</span><span class="cg-info-container">This message will appear if <b>cg_gallery_user</b> shortcode is used and user try to comment own images</span></p>
+                        <p>$language_YouCanNotCommentInOwnGallery$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">This message will appear if <b>cg_gallery_user</b> shortcode is used and user try to comment own images</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_YouCanNotCommentInOwnGallery]" maxlength="100" value="$translations[$l_YouCanNotCommentInOwnGallery]">
@@ -46,7 +46,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Edit</p>
+                        <p>$language_Edit$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Edit]" maxlength="100" value="$translations[$l_Edit]">
@@ -56,7 +56,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Save</p>
+                        <p>$language_Save$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Save]" maxlength="100" value="$translations[$l_Save]">
@@ -66,7 +66,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_DataSaved</p>
+                        <p>$language_DataSaved$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_DataSaved]" maxlength="100" value="$translations[$l_DataSaved]">
