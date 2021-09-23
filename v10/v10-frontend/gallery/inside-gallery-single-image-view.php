@@ -16,7 +16,7 @@ $emojisDiv .= '</div>';
 
 $switchStyleGalleryButton = '';
 
-if(!empty($options['visual']['EnableSwitchStyleGalleryButton'])){
+if(!empty($options['visual']['EnableSwitchStyleImageViewButton'])){
     $switchStyleGalleryButton = '<div class="cg_switch_colors" data-cg-gid="'.$galeryIDuser.'"></div>';
 }
 

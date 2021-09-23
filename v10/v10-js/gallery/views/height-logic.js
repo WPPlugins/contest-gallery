@@ -29,6 +29,10 @@ cgJsClass.gallery.heightLogic = {
      //   });
 
 
+        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
+        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
+        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
+
         var cg_horizontalSpace = parseInt(cgJsData[gid].options.visual.HeightViewSpaceWidth);
         var cg_verticalSpace = parseInt(cgJsData[gid].options.visual.HeightViewSpaceHeight);
 
@@ -48,6 +52,8 @@ cgJsClass.gallery.heightLogic = {
 
         // Breite des divs in dem sich die Galerie befindet
         var widthmain = widthMainCGallery;
+        var widthmainForCalculation = widthmain - parseInt($mainCGdiv.css('padding-left')) - parseInt($mainCGdiv.css('padding-right'));
+        cgJsData[gid].vars.widthmainForCalculation = widthmainForCalculation;
 
         cgJsClass.gallery.views.functions.destroyRangeSlider(gid);
 
@@ -190,9 +196,6 @@ cgJsClass.gallery.heightLogic = {
 
         // 1. Die neue Höhe jedes einzelnen Bildes muss ermittelt werden. Diese wird in einem Array gesammelt.
 
-        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
-        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
-        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
         $mainCGdiv.css('width',widthmain+'px');
         $mainCGallery.css('width',widthmain+cg_horizontalSpace+'px');
@@ -235,7 +238,6 @@ cgJsClass.gallery.heightLogic = {
         // needs only for row logic!!!!
         cgJsClass.gallery.resize.galleryIcons($mainCGallery,openPage,true,gid,widthmain);
 
-
         var realIdBefore;
         var offsetNow;
         var offsetTopBefore;
@@ -247,6 +249,8 @@ cgJsClass.gallery.heightLogic = {
 
         var lengthCgJsDataGidImage = Object.keys(cgJsData[gid].image).length;
 
+        //   console.log(widthmain);
+       // console.log(widthmainForCalculation);
         $.each(cgJsData[gid].image, function( index,value ) {
 
             var firstKey = Object.keys(value)[0];
@@ -373,7 +377,7 @@ cgJsClass.gallery.heightLogic = {
 
          //   console.log('aggregateWidth');
          //   console.log(aggregateWidth);
-            if (aggregateWidth < widthmain/100*90 && lastLoopProcess == r) {
+            if (aggregateWidth < widthmainForCalculation/100*90 && lastLoopProcess == r) {
                 //alert(aggregateWidth);
                 for (i = countProcessedPics; i < r; i++) {
 
@@ -402,14 +406,14 @@ cgJsClass.gallery.heightLogic = {
 
             }
             // Wenn die gesammelte Breite über 90% der Gesamtbreite ergibt, dann wird hochskaliert. Die Höhe bleibt die vorgegebene Höhe
-            else if (aggregateWidth >= widthmain/100*90 && aggregateWidth <= widthmain) {
+            else if (aggregateWidth >= widthmainForCalculation/100*90 && aggregateWidth <= widthmainForCalculation) {
                 //alert(aggregateWidth);
                 for (i = countProcessedPics; i < r; i++) {
 
                     //$(".werte").append('<br> Variante 1:<br>');
                     //$(".werte").append('<br> widthArray['+i+']: '+widthArray[i]+'<br>');
 
-                    newWidth = widthArray[i]/(aggregateWidth*100/widthmain)*100;
+                    newWidth = widthArray[i]/(aggregateWidth*100/widthmainForCalculation)*100;
                     widthArray[i] = newWidth;
                     widthDivArray[i] = newWidth;
 
@@ -447,13 +451,13 @@ cgJsClass.gallery.heightLogic = {
             }
 
             // Wenn die gesammelte Breite größer als die Gesamtbreit ist, dann wird runterskaliert oder abgeschnitten
-            else if(aggregateWidth > widthmain){
+            else if(aggregateWidth > widthmainForCalculation){
                 //	alert(3);
                 //alert(aggregateWidth);
                 // Größe des Überhangs
-                overhang = aggregateWidth - widthmain;
+                overhang = aggregateWidth - widthmainForCalculation;
 
-                overhangInPercent = overhang*100/widthmain;
+                overhangInPercent = overhang*100/widthmainForCalculation;
 
                 //$(".werte").append('<br> overhangInPercent: '+overhangInPercent+'<br/>');
 
@@ -790,11 +794,11 @@ cgJsClass.gallery.heightLogic = {
                     // wird am Anfang ein border gesetzt als width und dann später nur ein border rechts immer dazu addiert.
                     // Ansonsten wird kein Border gesetzt. Sondern danach immer rechts und links border dazu addiert.
                     if(cg_horizontalSpace==0 && cg_CircleImages==0){
-                        widthDiv = widthmain - aggregateWidth-border;
+                        widthDiv = widthmainForCalculation - aggregateWidth-border;
                     }
                     // Wenn horizontal Space an ist, dann wird Border von einer und anderen Seite abgezogen (später im CSS kommt wird es rechts und links hinzuaddiert)
                     else{
-                        widthDiv = widthmain - aggregateWidth-border*2;
+                        widthDiv = widthmainForCalculation - aggregateWidth-border*2;
                     }
 
 

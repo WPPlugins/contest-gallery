@@ -529,15 +529,15 @@ cgJsClass.gallery.function.general.tools = {
             if(cgJsClass.gallery.vars.backgroundColor.indexOf(',')){
                 cgJsClass.gallery.vars.backgroundColor = this.bgColorOptimization(cgJsClass.gallery.vars.backgroundColor);
             }
-            jQuery('#mainCGdivHelperParent'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
-            jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);// reinserted again in >= 12.1.1
+         //   jQuery('#mainCGdivHelperParent'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
+        //    jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);// reinserted again in >= 12.1.1
         }
 
         if(cgJsClass.gallery.vars.backgroundColorUploadForm){
             if(cgJsClass.gallery.vars.backgroundColorUploadForm.indexOf(',')){
                 cgJsClass.gallery.vars.backgroundColorUploadForm = this.bgColorOptimization(cgJsClass.gallery.vars.backgroundColorUploadForm);
             }
-            jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColorUploadForm);
+          //  jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColorUploadForm);
         }
 
     },
@@ -577,14 +577,16 @@ cgJsClass.gallery.function.general.tools = {
 
             if($mainCGdivHelperParent.hasClass('cg_fe_controls_style_white')){
                 isBlackNow = 1;
-                $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                cgJsData[gid].vars.mainCGdiv.removeClass('cg_fe_controls_style_white');
+                $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                 $mainCGdivHelperParent.addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                 $mainCGdivHelperParent.find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                 $('#cgMessagesContainer').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                 $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
             }else{
                 isWhiteNow = 1;
-                $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                cgJsData[gid].vars.mainCGdiv.addClass('cg_fe_controls_style_white');
+                $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                 $mainCGdivHelperParent.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                 $mainCGdivHelperParent.find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                 $('#cgMessagesContainer').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
@@ -629,14 +631,16 @@ cgJsClass.gallery.function.general.tools = {
             if(cgJsData[gid].options.visual['SwitchStyleImageViewButtonOnlyImageView']!=1){
                 var $mainCGdivHelperParent = $('#mainCGdivHelperParent'+gid);
                 if(isBlackNow){
-                    $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                    cgJsData[gid].vars.mainCGdiv.removeClass('cg_fe_controls_style_white');
+                    $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                     $mainCGdivHelperParent.addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                     $mainCGdivHelperParent.find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                     $('#cgMessagesContainer').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                     $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                 }
                 if(isWhiteNow){
-                    $('#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                    cgJsData[gid].vars.mainCGdiv.addClass('cg_fe_controls_style_white');
+                    $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                     $mainCGdivHelperParent.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                     $mainCGdivHelperParent.find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                     $('#cgMessagesContainer').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
@@ -982,5 +986,16 @@ cgJsClass.gallery.function.general.tools = {
 
         return height;
 
+    },
+    checkIfCloseFullWindowButtonIsRequiredBecauseOfNoContent: function(gid) {
+        if(cgJsClass.gallery.vars.fullwindow){
+            if(cgJsData[gid].vars.currentLook=='blog' || cgJsData[gid].vars.currentLook=='slider'){// then top controls definitely not appear, so close button not visible
+                if(!cgJsData[gid].image.length){
+                    cgJsData[gid].vars.mainCGdiv.append(jQuery(cgJsClass.gallery.vars.cgCloseFullWindowButton).attr('data-cg-gid',gid));
+                }else{
+                    cgJsData[gid].vars.mainCGdiv.find('.cg-close-full-window-if-no-content').remove();
+                }
+            }
+        }
     }
 };

@@ -1270,7 +1270,7 @@ if(!$isManipulated){
     // Forward confirmation texte after upload
 
 
-    if($_POST['cg_from_gallery_form_upload']){
+    if(!empty($_POST['cg_from_gallery_form_upload'])){
         //$GalleryUploadConfirmationText = $wpdb->get_var( "SELECT GalleryUploadConfirmationText FROM $tablenameProOptions WHERE GalleryID='$galeryID'");
         // echo 1;
 
@@ -1317,7 +1317,6 @@ if(!$isManipulated){
             }
         }
 
-
         ?>
         <script>
 
@@ -1329,6 +1328,7 @@ if(!$isManipulated){
             var redirectURL = <?php echo json_encode($Forward_URL);?>;
 
             // similar behavior as an HTTP redirect
+
             window.location.replace(redirectURL);
 
 
@@ -1354,6 +1354,7 @@ if(!$isManipulated){
             $siteURLsort = $checkPermalinkURL[0];
         }
         else{$cg_upload_forward_siteURL = $permalinkURL."?";}
+
         ?>
         <script>
 
@@ -1369,6 +1370,7 @@ if(!$isManipulated){
             var redirectURL = ""+cg_upload_forward_siteURL+"&cg_upload=success&cg_id="+galeryID+"#cg_success";
             //alert(redirectURL);
             // similar behavior as an HTTP redirect
+
             window.location.replace(redirectURL);
 
 

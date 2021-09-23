@@ -27,14 +27,16 @@ var contGallSubmitLoaderShow = function ($,$field) {
         'left' : left+'px',
         'visibility' : 'visible',
     }).addClass('cg_pointer_events_none');
-
+    $loader.closest('#cg_upload_form_container').addClass('cg_pointer_events_none');
 
 };
 
 var contGallSubmitLoaderHide = function ($,$field,value) {
 
     $field.removeClass('cg_pointer_events_none');
-    $field.val(value);
+    if(value){
+        $field.val(value);
+    }
     var $loader = $field.parent().find('.cg_form_div_image_upload_preview_loader_container');
     $loader.addClass('cg_hide');
 

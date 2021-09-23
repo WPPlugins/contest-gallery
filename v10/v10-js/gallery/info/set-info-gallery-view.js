@@ -38,6 +38,8 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeT
                 var content = cgJsClass.gallery.language.Other;
             }
 
+            content = content.replace(/\\/g,'');
+
             if(isJustChangeTextAfterEdit){
                 if(cgJsData[gid].imageObject[realId]){
                     if(cgJsData[gid].imageObject[realId].find('.cg_gallery_info_content').length){

@@ -296,6 +296,12 @@ if(empty($cgPro)){
         $valueCollect['BorderRadius'] = 1;
         $valueCollect['CopyImageLink'] = 1;
         $valueCollect['CommentsDateFormat'] = 'YYYY-MM-DD';
+        $valueCollect['FeControlsStyleUpload'] = 'white';
+        $valueCollect['FeControlsStyleRegistry'] = 'white';
+        $valueCollect['FeControlsStyleLogin'] = 'white';
+        $valueCollect['BorderRadiusUpload'] = 1;
+        $valueCollect['BorderRadiusRegistry'] = 1;
+        $valueCollect['BorderRadiusLogin'] = 1;
 
         $jsonOptions['visual']['OriginalSourceLinkInSlider'] = $valueCollect['OriginalSourceLinkInSlider'];
         $jsonOptions['visual']['FeControlsStyle'] = $valueCollect['FeControlsStyle'];
@@ -309,6 +315,12 @@ if(empty($cgPro)){
         $jsonOptions['visual']['BorderRadius'] = $valueCollect['BorderRadius'];
         $jsonOptions['visual']['CopyImageLink'] = $valueCollect['CopyImageLink'];
         $jsonOptions['visual']['CommentsDateFormat'] = $valueCollect['CommentsDateFormat'];
+        $jsonOptions['visual']['FeControlsStyleUpload'] = $valueCollect['FeControlsStyleUpload'];
+        $jsonOptions['visual']['FeControlsStyleRegistry'] = $valueCollect['FeControlsStyleRegistry'];
+        $jsonOptions['visual']['FeControlsStyleLogin'] = $valueCollect['FeControlsStyleLogin'];
+        $jsonOptions['visual']['BorderRadiusUpload'] = $valueCollect['BorderRadiusUpload'];
+        $jsonOptions['visual']['BorderRadiusRegistry'] = $valueCollect['BorderRadiusRegistry'];
+        $jsonOptions['visual']['BorderRadiusLogin'] = $valueCollect['BorderRadiusLogin'];
 
     }
 
@@ -325,8 +337,10 @@ if(empty($cgPro)){
             '%s', '%s', '%s',
             '%s', '%s',
             '%s', '%s',
-            '%s', '%s'// copy all as %s string here
-        )// CommentsDateFormat is last one
+            '%s', '%s',
+            '%s', '%s', '%s',
+            '%s', '%s', '%s'// copy all as %s string here
+        )// BorderRadiusLogin is last one
     );
 
     // Create Options Input

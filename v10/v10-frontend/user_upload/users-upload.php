@@ -12,19 +12,27 @@ if(!empty($_GET["cg_upload"])){
 
     $galeryID = @$_GET["cg_id"];
     $contest_gal1ery_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
+    $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
     $inputOptionsSQL = $wpdb->get_row( "SELECT * FROM $contest_gal1ery_options_input WHERE GalleryID='$galeryID'");
+    $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID='$galeryID'");
+
+    $FeControlsStyle = $optionsVisual->FeControlsStyle;
+    $BorderRadius = $optionsVisual->BorderRadius;
+    $FeControlsStyleUpload = ($optionsVisual->FeControlsStyleUpload=='white' || empty($optionsVisual->FeControlsStyleUpload)) ?  'cg_fe_controls_style_white' : 'cg_fe_controls_style_black';
+    $BorderRadiusUpload = ($optionsVisual->BorderRadiusUpload=='1' || empty($optionsVisual->FeControlsStyleUpload)) ? 'cg_border_radius_controls_and_containers' : '';
 
     $Confirmation_Text = $inputOptionsSQL->Confirmation_Text;
     $Confirmation_Text = html_entity_decode(stripslashes(nl2br($Confirmation_Text)));
-    echo "<div id='cg_success'>";
+    echo "<div id='cg_success' class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleUpload $BorderRadiusUpload '>";
     echo $Confirmation_Text;
     echo "</div>";
-
     ?>
 
     <script>
 
-        location.href = "#cg_success";
+        setTimeout(function (){
+            jQuery("html, body").animate({ scrollTop: jQuery('#cg_success').offset().top-60}, 0);
+        },100);
 
         window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
 
@@ -83,6 +91,8 @@ else{
     $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID = '$galeryID'");
     $FeControlsStyle = $optionsVisual->FeControlsStyle;
     $BorderRadius = $optionsVisual->BorderRadius;
+    $FeControlsStyleUpload = ($optionsVisual->FeControlsStyleUpload=='white' || empty($optionsVisual->FeControlsStyleUpload)) ?  'cg_fe_controls_style_white' : 'cg_fe_controls_style_black';
+    $BorderRadiusUpload = ($optionsVisual->BorderRadiusUpload=='1' || empty($optionsVisual->FeControlsStyleUpload)) ? 'cg_border_radius_controls_and_containers' : '';
 
     //echo "tablenameOptions: $tablenameOptions<br/>";
     //echo "tablenameFormInput: $tablenameFormInput<br/>";

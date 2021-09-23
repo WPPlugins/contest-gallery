@@ -999,7 +999,7 @@ id: '.$id.'
 
         $r = 0; // Notwendig zur Überprüfung ab wann das dritte Feld versteckt wird. ACHTUNG: Bild-Uploadfeld immer dabei, dasswegen r>=4 zum Schluss.
 
-        if ($selectFormInput == true OR $optionsSQL->FbLike==1) {
+        if ($selectFormInput == true OR $optionsSQL->FbLike==1 OR $FbLikeOnlyShare==1) {
 
             if(!empty($selectContentFieldArray)){
                 foreach($selectContentFieldArray as $key => $formvalue){
@@ -1492,7 +1492,7 @@ id: '.$id.'
             }
 
 
-            if($optionsSQL->FbLike==1){
+            if($optionsSQL->FbLike==1 || $FbLikeOnlyShare == 1){
 
 
                 if(!empty($fbLikeContentArray)){

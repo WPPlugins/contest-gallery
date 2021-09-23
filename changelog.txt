@@ -1,5 +1,27 @@
 Contest Gallery
 
+= V13.0.0.3 =
+* FIXED: Gallery reload after in gallery upload fails if cg_gallery_user and cg_gallery shortcodes with same id on same page are used and cg_gallery has no activated image.
+
+= V13.0.0.2 =
+* FIXED: Export all votes shown different WordPress user ids but always same email and user name if a logged in user voted.
+
+= V13.0.0.1 =
+* FIXED: Galleries not loaded in frontend if multiple gallery shortcodes are inserted, first gallery is a user gallery, and frontend user is not logged in.
+
+= V13.0.0 =
+* NEW: Gallery container look with bright or dark background.
+* NEW: Improved CSS and style colors for gallery bright and dark view.
+* NEW: All forms has bright and dark CSS styles now. It can be switched between bright and dark style for each form in "Edit options".
+* NEW: Round borders can be configured for all forms. It can be switched between round and normal borders for each form in "Edit options".
+* NEW: Improved frontend categories widget handling. Categories can be expanded and collapsed.
+* FIXED: Switching from blog view to normal gallery and trying to open image in gallery slide out mode not working.
+* FIXED: <br> tags were not working in "This text is visible until first image appears in the gallery" area.
+* FIXED: If "Show categories widget in frontend" is deactivated and there are categories, then gallery reload fails after upload via "In gallery form".
+* FIXED: Apostrophe and quotes appears with backslash in frontend in single image view and in gallery upload form.
+* FIXED: "Enable switch color style button" for gallery view appears only if multiple views are or full window button are activated.
+* FIXED: "Enable switch color style button" for single image view appears only if also for is activated for gallery view.
+
 = V12.3.8.1 =
 * NEW: "Show constantly (without hovering) vote, comments and image title in gallery view" can be configured for each cg_gallery shortcode type now in "Gallery view options".
 * NEW: "Allow only registered users to see the gallery" can be configured for each cg_gallery shortcode type now in "Gallery view options".

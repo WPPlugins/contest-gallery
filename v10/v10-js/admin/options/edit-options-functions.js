@@ -201,7 +201,7 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.cg_AllowRating($);
 
-        cgJsClassAdmin.options.functions.cg_FbLike($);
+        cgJsClassAdmin.options.functions.cg_FbLikeOnlyShare($);
 
         cgJsClassAdmin.options.functions.cgCheckPreselect($);
 
@@ -660,28 +660,25 @@ cgJsClassAdmin.options.functions = {
 
     },
     cg_FbLike: function ($) {
-
+        return;
         if($("#FbLike").prop( "checked" )){
-
             $("#FbLikeGalleryContainer").removeClass("cg_disabled");
             $("#FbLikeGalleryVoteContainer").removeClass("cg_disabled");
             $("#FbLikeGoToGalleryLinkContainer").removeClass("cg_disabled");
             $("#FbLikeNoShareContainer").removeClass("cg_disabled");
             $("#FbLikeOnlyShareContainer").removeClass("cg_disabled");
-
         }
         else{
-
             $("#FbLikeGalleryContainer").addClass("cg_disabled");
             $("#FbLikeGalleryVoteContainer").addClass("cg_disabled");
             $("#FbLikeGoToGalleryLinkContainer").addClass("cg_disabled");
             $("#FbLikeNoShareContainer").addClass("cg_disabled");
             $("#FbLikeOnlyShareContainer").addClass("cg_disabled");
-
         }
 
     },
     cg_FbLikeNoShare: function ($,$element) {
+        return;
 
         if($("#FbLikeOnlyShare").prop( "checked" ) && $element.prop('checked')){
 
@@ -691,15 +688,14 @@ cgJsClassAdmin.options.functions = {
         }
 
     },
-    cg_FbLikeOnlyShare: function ($,$element) {
-
-        if($("#FbLikeNoShare").prop( "checked" ) && $element.prop('checked')){
-
-            $("#FbLikeNoShare").prop("checked",false);
-            $("#FbLikeNoShareContainer").find('.cg_view_option_checkbox').addClass('cg_view_option_unchecked').removeClass('cg_view_option_checked');
-
+    cg_FbLikeOnlyShare: function ($) {
+        if($('#FbLikeOnlyShare').prop('checked')){
+            $("#FbLikeGalleryContainer").removeClass("cg_disabled");
+            $("#FbLikeGoToGalleryLinkContainer").removeClass("cg_disabled");
+        }else{
+            $("#FbLikeGalleryContainer").addClass("cg_disabled");
+            $("#FbLikeGoToGalleryLinkContainer").addClass("cg_disabled");
         }
-
     },
 /*    cg_AllowComments: function ($) {
 

@@ -56,8 +56,8 @@ if(!defined('ABSPATH')){exit;}
 <script>
 var cg_language_EmailDoesNotExist = document.getElementById("cg_language_EmailDoesNotExist").value;
 
-var cg_check_mail_name_value = document.getElementById('cg_check_mail_name_value');
-cg_check_mail_name_value.value = 1;
+var cg_check_mail_name_value_for_login = document.getElementById('cg_check_mail_name_value_for_login');
+cg_check_mail_name_value_for_login.value = 1;
 
 var cg_append_login_name_mail_fail = document.getElementById('cg_append_login_name_mail_fail');
 cg_append_login_name_mail_fail.innerHTML = cg_append_login_name_mail_fail.innerHTML + cg_language_EmailDoesNotExist;
@@ -66,8 +66,6 @@ cg_append_login_name_mail_fail.classList.remove('cg_hide');
 // Password Feld leer machen
 var cg_login_password = document.getElementById('cg_login_password');
 cg_login_password.value = '';
-
-location.href = "#cg_user_registry_anchor";
 
 </script>
 <?php
@@ -88,8 +86,8 @@ location.href = "#cg_user_registry_anchor";
 <script>
 var cg_language_PasswordIsWrong = document.getElementById("cg_language_PasswordIsWrong").value;
 
-var cg_check_mail_name_value = document.getElementById('cg_check_mail_name_value');
-cg_check_mail_name_value.value = 1;
+var cg_check_mail_name_value_for_login = document.getElementById('cg_check_mail_name_value_for_login');
+cg_check_mail_name_value_for_login.value = 1;
 
 var cg_append_login_password_fail = document.getElementById('cg_append_login_password_fail');
 cg_append_login_password_fail.innerHTML = cg_append_login_password_fail.innerHTML + cg_language_PasswordIsWrong;
@@ -98,8 +96,6 @@ cg_append_login_password_fail.classList.remove('cg_hide');
 // Password Feld leer machen
 var cg_login_password = document.getElementById('cg_login_password');
 cg_login_password.value = '';
-
-location.href = "#cg_user_registry_anchor";
 
 </script>
 <?php

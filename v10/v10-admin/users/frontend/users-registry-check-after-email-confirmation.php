@@ -38,12 +38,26 @@ if (!empty($checkUserViaKey)) {
         $cgkey."-confirmed","%$cgkey%"
     ));
 
-    echo "<a href='#cg_activation'></a>";
-    echo "<div>";
+    echo "<div id='cg_activation'  class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleRegistry $BorderRadiusRegistry' >";
     echo "<p>";
     echo nl2br(html_entity_decode(stripslashes($pro_options->TextAfterEmailConfirmation)));
     echo "</p>";
     echo "</div>";
+
+    ?>
+
+    <script>
+
+        setTimeout(function (){
+            jQuery("html, body").animate({ scrollTop: jQuery('#cg_activation').offset().top-60}, 0);
+        },100);
+
+        window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
+
+
+    </script>
+
+    <?php
 
 } else {
 
@@ -58,13 +72,26 @@ if (!empty($checkUserViaKey)) {
 
         if (!empty($checkWpUserId) AND empty($isUnconfirmedUser)) {// If user is completely confirmed then show this here, make this check because it works also for users registered in lower version then 10.9.8.8.0 for sure
 
-            echo "<a href='#cg_activation'></a>";
-            echo "<div>";
+            echo "<div id='cg_activation' >";
             echo "<p>";
             echo "This user is already registered.";
             echo "</p>";
             echo "</div>";
 
+            ?>
+
+            <script>
+
+                setTimeout(function (){
+                    jQuery("html, body").animate({ scrollTop: jQuery('#cg_activation').offset().top-60}, 0);
+                },100);
+
+                window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
+
+
+            </script>
+
+            <?php
         } else {
 
             // !!!IMPORTANT!!!, THIS HERE HAS TO WORK FOR UNCONFIRMED USERS AND NOT CREATED USERS!!!!!!
@@ -159,7 +186,7 @@ if (!empty($checkUserViaKey)) {
                 // User Rolle wird gesetzt
                 wp_update_user(array('ID' => $newWpId, 'role' => $RegistryUserRole));
 
-                echo "<div id='cg_activation'>";
+                echo "<div id='cg_activation'  class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleRegistry $BorderRadiusRegistry'>";
 
                 if(!empty($pro_options)){
                     echo "<p>";
@@ -179,8 +206,7 @@ if (!empty($checkUserViaKey)) {
 
                 <script>
 
-                    location.href = "#cg_activation";
-
+                    jQuery("html, body").animate({ scrollTop: jQuery('#cg_activation').offset().top-60}, 0);
 
                 </script>
 
@@ -189,11 +215,26 @@ if (!empty($checkUserViaKey)) {
 
             }else{
 
-                echo "<div id='cg_activation'>";
+                echo "<div id='cg_activation'  class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleRegistry $BorderRadiusRegistry'>";
 
                 echo "<p>Fields must be deleted manually from database.<br>Please contact administrator.</p>";
 
                 echo "</div>";
+
+                ?>
+
+                <script>
+
+                    setTimeout(function (){
+                        jQuery("html, body").animate({ scrollTop: jQuery('#cg_activation').offset().top-60}, 0);
+                    },100);
+
+                    window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
+
+
+                </script>
+
+                <?php
 
             }
 
@@ -203,11 +244,26 @@ if (!empty($checkUserViaKey)) {
 
     } else {
 
-        echo "<div id='cg_activation'>";
+        echo "<div id='cg_activation'  class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleRegistry $BorderRadiusRegistry'>";
 
         echo "<p>Your mail must be already confirmed or you are using wrong registration link.</p>";
 
         echo "</div>";
+
+        ?>
+
+        <script>
+
+            setTimeout(function (){
+                jQuery("html, body").animate({ scrollTop: jQuery('#cg_activation').offset().top-60}, 0);
+            },100);
+
+            window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
+
+
+        </script>
+
+        <?php
 
     }
 

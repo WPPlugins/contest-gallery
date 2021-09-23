@@ -91,7 +91,8 @@
             cgJsData[index].vars.galleryHash = <?php echo json_encode(cg_hash_function('---cngl1---'.$galeryIDuser)); ?>;
            cgJsData[index].vars.RatingVisibleForGalleryNoVoting = <?php echo json_encode($RatingVisibleForGalleryNoVoting); ?>;
            cgJsData[index].vars.UploadedFilesAmountTotal = 0;
-            cgJsData[index].vars.upload = {};
+           cgJsData[index].vars.isFbLikeOnlyShareOn = <?php echo json_encode($isFbLikeOnlyShareOn); ?>;
+           cgJsData[index].vars.upload = {};
             cgJsData[index].vars.upload.cg_upload_form_e_prevent_default = '';
             cgJsData[index].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
             cgJsData[index].vars.upload.cg_upload_form_e_prevent_default_file_not_loaded = 0;

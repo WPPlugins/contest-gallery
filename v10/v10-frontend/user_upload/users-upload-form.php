@@ -78,7 +78,7 @@ HEREDOC;
 
     echo $heredoc;
 
-    echo "<div id='cg_upload_form_container' data-cg-gid='$galeryID' class='cg_upload_form_container cg_upload_form_container_shortcode_form' style='visibility:hidden; text-align:left;'>";
+    echo "<div id='cg_upload_form_container' data-cg-gid='$galeryID' class='cg_upload_form_container cg_upload_form_container_shortcode_form mainCGdivUploadForm mainCGdivUploadFormStatic $BorderRadiusUpload $FeControlsStyleUpload' style='visibility:hidden; text-align:left;'>";
 
     // User ID �berpr�fung ob es die selbe ist
     $check = wp_create_nonce("check");
@@ -97,6 +97,9 @@ HEREDOC;
     echo "<div>";
     echo '<form action="" method="post" id="cg_upload_form" enctype="multipart/form-data" data-cg-gid="'.$galeryID.'" novalidate >';
 
+    $checkIamNotRobot = $check.uniqid('i_am_not_robot_static');
+
+    echo "<input type='hidden' id='cg_check_i_am_not_a_robot' value='$checkIamNotRobot'>";
     echo "<input type='hidden' id='cg_check' value='$check'>";
     echo "<input type='hidden' name='check' value='$check'>";
 
@@ -570,8 +573,8 @@ HEREDOC;
                 if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
             }
 
-            echo "<div class='cg_form_div' id='cg_captcha_not_a_robot_field'>";
-            echo "<label for='cg_$check' >$titel</label>";
+            echo "<div class='cg_form_div cg_captcha_not_a_robot_field_class' id='cg_captcha_not_a_robot_field'>";
+            echo "<label for='cg_$checkIamNotRobot' >$titel</label>";
             echo "<p class='cg_input_error cg_hide'></p>";
             echo "</div>";
 
@@ -659,7 +662,7 @@ HEREDOC;
 
     //echo "<div style='display:inline;width:100%;float:left;text-align:left;'>";
     echo "<div class='cg_form_div cg_form_upload_submit_div' id='cg_form_upload_submit_div'>";
-    echo '<input type="submit" name="cg_form_submit" id="cg_users_upload_submit" class="cg_form_upload_submit" value="'.$language_sendUpload.'">';
+    echo '<input type="submit" name="cg_form_submit" id="cg_users_upload_submit" class="cg_form_upload_submit cg_users_upload_submit" value="'.$language_sendUpload.'">';
     echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
     echo "<p class='cg_input_error cg_hide'></p>";
     echo "</div>";

@@ -29,6 +29,7 @@ wp_enqueue_style( 'cg_v10_contest_general_form_style',  plugins_url('/v10-css/cg
 wp_enqueue_style( 'cg_datepicker_frontend',  plugins_url('/v10-css/cg_datepicker_frontend.css', __FILE__), false, cg_get_version_for_scripts() );
 
 
+wp_enqueue_style( 'cg_v10_contest_style_loaders',  plugins_url('/v10-css/style_loaders.css', __FILE__), false, cg_get_version_for_scripts() );
 wp_enqueue_style( 'cg_v10_contest_style',  plugins_url('/v10-css/style.css', __FILE__), false, cg_get_version_for_scripts() );
 wp_enqueue_style( 'cg_v10_css_general_rotate_image', plugins_url('/v10-css/general/cg_rotate_image.css', __FILE__), false, cg_get_version_for_scripts() );
 

@@ -141,7 +141,13 @@ return array(
         'SliderThumbNav' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 11.10.2020
         'BorderRadius' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 12.03.2021
         'CopyImageLink' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 29.03.2021
-        'CommentsDateFormat' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""')// Update 14.05.2021
+        'CommentsDateFormat' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update 14.05.2021
+        'FeControlsStyleUpload' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update 10.09.2021
+        'FeControlsStyleRegistry' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update 10.09.2021
+        'FeControlsStyleLogin' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update 10.09.2021
+        'BorderRadiusUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
+        'BorderRadiusRegistry' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
+        'BorderRadiusLogin' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1)// Update ab 10.09.2021
     ),
     $tablename_form_input => array(
         'Show_Slider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016

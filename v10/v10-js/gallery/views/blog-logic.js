@@ -13,6 +13,10 @@ cgJsClass.gallery.blogLogic = {
 
         var $ = jQuery;
 
+        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
+        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
+        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
+
         if(cgJsClass.gallery.vars.fullwindow==gid){
             // -40 wegen padding 20 rechts links und 15 wege scroll bar die beim parent hinzugefügt wird
             //var widthMainCGallery = $(window).width()-55;
@@ -31,13 +35,13 @@ cgJsClass.gallery.blogLogic = {
             widthmain = 1300;
         }
 
+        var widthmainForCalculation = widthmain - parseInt($mainCGdiv.css('padding-left')) - parseInt($mainCGdiv.css('padding-right'));
+        cgJsData[gid].vars.widthmainForCalculation = widthmainForCalculation;
+
         cgJsClass.gallery.views.functions.destroyRangeSlider(gid);
 
         // Wenn pagination an ist, dann muss der erste Width Wert hier eingetragen werden
 
-        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
-        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
-        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
         // hide to go sure, might be not always be hidden
         // do it only in fullwindow
@@ -66,7 +70,7 @@ cgJsClass.gallery.blogLogic = {
         $mainCGallery.css('visibility','hidden');
         $mainCGallery.removeClass('cg_fade_in_new');
 
-        cgJsData[gid].vars.cgCenterDiv.css('width',widthmain+'px');
+        cgJsData[gid].vars.cgCenterDiv.css('width',widthmainForCalculation+'px');
         cgJsData[gid].vars.widthmain = widthmain;
 
         $mainCGallery.removeClass('cg_thumb_look');
@@ -276,6 +280,9 @@ cgJsClass.gallery.blogLogic = {
         var factor = widthNowForBlogView/widthBeforeForBlogView;
 
         cgJsData[gid].vars.widthmain = widthNowForBlogView;
+
+        cgJsData[gid].vars.widthmainForCalculation = cgJsData[gid].vars.widthmain - parseInt(cgJsData[gid].vars.mainCGdiv.css('padding-left')) - parseInt(cgJsData[gid].vars.mainCGdiv.css('padding-right'));
+
         cgJsData[gid].vars.mainCGdiv.width(widthNowForBlogView).removeClass('cg_display_inline_block').addClass('cg_display_block');
 
         if(!cgJsClass.gallery.vars.isMobile){

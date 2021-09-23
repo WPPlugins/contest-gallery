@@ -52,6 +52,7 @@ cgJsClass.gallery.categories = {
                 if(cgJsData[gid].options.pro.CatWidget==1){
 
                     $cgCatSelectArea = jQuery('#mainCGdiv'+gid).find('.cg-cat-select-area');
+                    cgJsData[gid].vars.catArea = $cgCatSelectArea;
                     $labelContainerOrigin =$cgCatSelectArea.find('label');
                     // vorher leeren bevor er mit labes gefüllt wird
                     $cgCatSelectArea.empty();
@@ -125,6 +126,48 @@ cgJsClass.gallery.categories = {
 
 
     },
+    checkIfShowMoreForCatAreaRequired:function (gid,isFromFullWindowClose,isFromClickCategories) {
+        if(cgJsData[gid].vars.catArea){
+            var lastPositionTop = undefined;
+            var showMore = false;
+            if(isFromFullWindowClose){// then container might be hidden, show first again
+                // HANDLE FIRST LIKE ON PAGE LOAD!!!!
+                cgJsData[gid].vars.catArea.removeClass('cg-cat-select-area-show-more-available cg-cat-select-area-show-less-available');
+                cgJsData[gid].vars.catArea.closest('.cg-cat-select-area-container').removeClass('cg_hide cg_hidden cg-cat-select-area-show-more-available cg-cat-select-area-show-less-available');
+                cgJsData[gid].vars.catArea.removeClass('cg_hide').addClass('cg_hidden');
+                cgJsData[gid].vars.catArea.closest('.cg-cat-select-area-container').removeClass('cg-cat-select-area-show-more-available').find('.cg-cat-select-area-show-more').addClass('cg_hide');
+                cgJsData[gid].vars.catArea.closest('.cg-cat-select-area-container').removeClass('cg-cat-select-area-show-more-available').find('.cg-cat-select-area-show-less').addClass('cg_hide');
+            }
+
+            if(isFromClickCategories){
+                if(cgJsData[gid].vars.catArea.hasClass('cg-cat-select-area-show-less-available')){// then scaling required, otherwise failure behaviour, because already opened
+                    return;
+                }
+            }
+
+            cgJsData[gid].vars.catArea.find('.cg_select_cat_label').each(function (){
+                var positionTop =  jQuery(this).position().top;
+                if(lastPositionTop !== undefined && lastPositionTop!==positionTop){
+                    showMore = true;
+                    return false;// then break!
+                }
+                lastPositionTop = positionTop;
+            });
+
+            if(showMore){
+                cgJsData[gid].vars.catArea.addClass('cg-cat-select-area-show-more-available');
+                cgJsData[gid].vars.catArea.closest('.cg-cat-select-area-container').addClass('cg-cat-select-area-show-more-available').find('.cg-cat-select-area-show-more').removeClass('cg_hide');
+                cgJsData[gid].vars.catArea.closest('.cg-cat-select-area-container').addClass('cg-cat-select-area-show-more-available').find('.cg-cat-select-area-show-less').addClass('cg_hide');
+            }else{
+                cgJsData[gid].vars.catArea.removeClass('cg-cat-select-area-show-more-available');
+                cgJsData[gid].vars.catArea.closest('.cg-cat-select-area-container').removeClass('cg-cat-select-area-show-more-available').find('.cg-cat-select-area-show-more').addClass('cg_hide');
+                cgJsData[gid].vars.catArea.closest('.cg-cat-select-area-container').removeClass('cg-cat-select-area-show-more-available').find('.cg-cat-select-area-show-less').addClass('cg_hide');
+            }
+
+            cgJsData[gid].vars.catArea.removeClass('cg_hidden');
+
+        }
+    },
     initClick:function () {
 
         jQuery(document).on('click','.cg_select_cat_label',function(){
@@ -143,6 +186,32 @@ cgJsClass.gallery.categories = {
 
             cgJsClass.gallery.categories.processCategories(gid,$element);
 
+            if(!cgJsClass.gallery.vars.fullwindow){
+           //     setTimeout(function (){
+                    cgJsClass.gallery.categories.checkIfShowMoreForCatAreaRequired(gid,false,true);// might be required because width might be changed in not full window of cat widget
+              //  },200);
+            }
+
+            cgJsClass.gallery.vars.isHashJustChangedForHandling = true;
+            window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
+
+
+        });
+
+        jQuery(document).on('click','.cg-cat-select-area-show-more',function(){
+            var $cgCatSelectAreaContainer = jQuery(this).closest('.cg-cat-select-area-container');
+            $cgCatSelectAreaContainer.addClass('cg-cat-select-area-show-less-available').removeClass('cg-cat-select-area-show-more-available');
+            $cgCatSelectAreaContainer.find('.cg-cat-select-area').addClass('cg-cat-select-area-show-less-available').removeClass('cg-cat-select-area-show-more-available');
+            $cgCatSelectAreaContainer.find('.cg-cat-select-area-show-more').addClass('cg_hide');
+            $cgCatSelectAreaContainer.find('.cg-cat-select-area-show-less').removeClass('cg_hide');
+        });
+
+        jQuery(document).on('click','.cg-cat-select-area-show-less',function(){
+            var $cgCatSelectAreaContainer = jQuery(this).closest('.cg-cat-select-area-container');
+            $cgCatSelectAreaContainer.removeClass('cg-cat-select-area-show-less-available').addClass('cg-cat-select-area-show-more-available');
+            $cgCatSelectAreaContainer.find('.cg-cat-select-area').removeClass('cg-cat-select-area-show-less-available').addClass('cg-cat-select-area-show-more-available');
+            $cgCatSelectAreaContainer.find('.cg-cat-select-area-show-more').removeClass('cg_hide');
+            $cgCatSelectAreaContainer.find('.cg-cat-select-area-show-less').addClass('cg_hide');
         });
 
     },
@@ -208,16 +277,17 @@ cgJsClass.gallery.categories = {
     },
     resetCategoriesCheckedStatusAfterUploadBeforeSorting: function (gid) {
 
-        var $cgCatSelectArea = cgJsData[gid].vars.mainCGdiv.find('.cg-cat-select-area');
-
-        $cgCatSelectArea.find('.cg_select_cat_label').each(function () {
-            cgJsData[gid].vars.categories[jQuery(this).attr('data-cg-cat-id')]['Checked'] = true;
-            if(cgJsData[gid].options.pro.ShowCatsUnchecked==1){
-                jQuery(this).removeClass('cg_cat_checkbox_checked');
-            }else{
-                jQuery(this).addClass('cg_cat_checkbox_checked');
-            }
-        });
+        if(cgJsData[gid].options.pro.CatWidget==1){// important to check it here again (other gallery might be not reloaded after upload!), might be not required
+            var $cgCatSelectArea = cgJsData[gid].vars.mainCGdiv.find('.cg-cat-select-area');
+            $cgCatSelectArea.find('.cg_select_cat_label').each(function () {
+                cgJsData[gid].vars.categories[jQuery(this).attr('data-cg-cat-id')]['Checked'] = true;
+                if(cgJsData[gid].options.pro.ShowCatsUnchecked==1){
+                    jQuery(this).removeClass('cg_cat_checkbox_checked');
+                }else{
+                    jQuery(this).addClass('cg_cat_checkbox_checked');
+                }
+            });
+        }
 
     },
     addCategoriesImagesCount: function (gid) {
@@ -327,6 +397,7 @@ cgJsClass.gallery.categories = {
         if($categoryElement){
             // check the boxes here first
             cgJsClass.gallery.categories.processCategories(gid,$categoryElement,true);
+
         }
 
         return processingInitiated;

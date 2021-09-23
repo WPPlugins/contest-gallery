@@ -30,7 +30,8 @@ cgJsClass.gallery.info.setInfo = function (realId, gid, setInfoSingleView, arrIn
         }
     }
 
-    if (Object.keys(data).length > 0) {
+    //if (Object.keys(data).length > 0) {
+    if (true) {// 12. September 2021 can be always processed for right displaying in any cases
 
         infoSetDone = true;
 

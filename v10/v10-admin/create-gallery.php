@@ -143,7 +143,10 @@ if(!empty($_POST['cg_create'])){
 					BlogLook,BlogLookOrder,BlogLookFullWindow,
 					ImageViewFullWindow,ImageViewFullScreen,
 					SliderThumbNav,BorderRadius,
-					CopyImageLink,CommentsDateFormat)
+					CopyImageLink,CommentsDateFormat,
+					FeControlsStyleUpload,FeControlsStyleRegistry,FeControlsStyleLogin,
+					BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin
+					 )
 					VALUES ( %s,%d,%s,%s,
 					%s,%s,%s,%s,%s,%s,
 					%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
@@ -152,7 +155,10 @@ if(!empty($_POST['cg_create'])){
 					%d,%d,%d,
 					%d,%d,
 					%d,%d,
-					%d,%s)
+					%d,%s,
+					%s,%s,%s,
+					%d,%d,%d
+					)
 				",
         '',$nextIDgallery,$CommentsAlignGallery,$RatingAlignGallery,
         $Field1IdGalleryView,$Field1AlignGalleryView,$Field2IdGalleryView,$Field2AlignGalleryView,$Field3IdGalleryView,$Field3AlignGalleryView,
@@ -162,7 +168,9 @@ if(!empty($_POST['cg_create'])){
         $BlogLook,$BlogLookOrder,$BlogLookFullWindow,
         $ImageViewFullWindow,$ImageViewFullScreen,
         $SliderThumbNav,$BorderRadius,
-        $CopyImageLink,$CommentsDateFormat
+        $CopyImageLink,$CommentsDateFormat,
+        $FeControlsStyleUpload,$FeControlsStyleRegistry,$FeControlsStyleLogin,
+        $BorderRadiusUpload,$BorderRadiusRegistry,$BorderRadiusLogin
     ) );
 
     // $wpdb->insert( $tablename_options_input, array( 'id' => '', 'Forward' => 0, 'Forward_URL' => '', 'Confirmation_Text' => "$confirmationText" ));

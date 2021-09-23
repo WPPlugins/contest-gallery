@@ -33,6 +33,10 @@ cgJsClass.gallery.thumbLogic = {
             DistancePicsV = parseInt(DistancePicsV);
         }
 
+        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
+        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
+        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
+
         // Ermitteln von Breite des parent Divs nach resize
 
         if(cgJsClass.gallery.vars.fullwindow==gid){
@@ -49,10 +53,8 @@ cgJsClass.gallery.thumbLogic = {
 
         // Breite des divs in dem sich die Galerie befindet
         var widthmain = widthMainCGallery;
-
-        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
-        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
-        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
+        var widthmainForCalculation = widthmain - parseInt($mainCGdiv.css('padding-left')) - parseInt($mainCGdiv.css('padding-right'));
+        cgJsData[gid].vars.widthmainForCalculation = widthmainForCalculation;
 
         $mainCGdiv.css('width',widthmain+'px');
         cgJsData[gid].vars.cgCenterDiv.css('width',widthmain+'px');
@@ -67,6 +69,11 @@ cgJsClass.gallery.thumbLogic = {
             $mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid).addClass('cg_hide');
             $mainCGslider.addClass('cg_hide');
             $mainCGslider.find('#cgLdsDualRingMainCGdivHide'+gid).addClass('cg_hide');
+            if(sliderView == true){
+                if(cgJsData[gid].vars.cgSliderRangeContainer){
+                    cgJsData[gid].vars.cgSliderRangeContainer.addClass('cg_hide');// might required to be not visible if there are not images becaause of search or clicked categories
+                }
+            }
             return;
         }else{
             if(sliderView){
@@ -95,7 +102,7 @@ cgJsClass.gallery.thumbLogic = {
 
             var approximateWidth = 150;
 
-            if(widthmain<800){
+            if(widthmainForCalculation<800){
                 approximateWidth = 130;
             }
 
@@ -111,12 +118,12 @@ cgJsClass.gallery.thumbLogic = {
                         }*/
 
 
-            var maximumVisibleImagesInSlider = Math.round(widthmain/approximateWidth);
+            var maximumVisibleImagesInSlider = Math.round(widthmainForCalculation/approximateWidth);
             if (maximumVisibleImagesInSlider % 2 == 0) {// then even!!! Has to be maken odd
                 maximumVisibleImagesInSlider = maximumVisibleImagesInSlider+1;
             }
             cgJsData[gid].vars.maximumVisibleImagesInSlider = maximumVisibleImagesInSlider;
-            var newWidth = widthmain/maximumVisibleImagesInSlider;
+            var newWidth = widthmainForCalculation/maximumVisibleImagesInSlider;
             var newWidthMultiplikator = newWidth/approximateWidth;
             var newHeight = 100*newWidthMultiplikator;
             var widthSlider = newWidth;
@@ -135,18 +142,18 @@ cgJsClass.gallery.thumbLogic = {
             // var widthmainCgSlider = newWidth*imagesCount+newWidth*maximumVisibleImagesInSlider;// newWidth*maximumVisibleImagesInSlider ist sicherheitsabstand rechts
 
             // if(stepChange!=true){
-            $mainCGallery.css('width',widthmain+'px');
+            $mainCGallery.css('width',widthmainForCalculation+'px');
 
 
             $mainCGslider.css({
-                'width': widthmain+'px',
+                'width': widthmainForCalculation+'px',
                 //'height': heightSliderContainer+'px'
             });
 
             var countImages = Object.keys(cgJsData[gid].image).length;
 
-            if(countImages*cgJsData[gid].vars.widthSliderPreview < cgJsData[gid].vars.widthmain){
-                var paddingLeftSlider = ((cgJsData[gid].vars.widthmain-(countImages*cgJsData[gid].vars.widthSliderPreview))/2)
+            if(countImages*cgJsData[gid].vars.widthSliderPreview < cgJsData[gid].vars.widthmainForCalculation){
+                var paddingLeftSlider = ((cgJsData[gid].vars.widthmainForCalculation-(countImages*cgJsData[gid].vars.widthSliderPreview))/2)
                 $mainCGslider.css('padding-left',paddingLeftSlider+'px');
             }else{
                 $mainCGslider.css('padding-left','0');
@@ -161,12 +168,12 @@ cgJsClass.gallery.thumbLogic = {
 
         }else{
             //       cgJsData[gid].vars.cgCenterDivAppearenceHelper.removeClass('cg_hide');
-            $mainCGallery.css('width',widthmain+DistancePicsX+'px');
+            $mainCGallery.css('width',widthmainForCalculation+DistancePicsX+'px');
             cgJsClass.gallery.views.functions.checkAndAppendFromSliderToGallery($mainCGallery,$mainCGslider);
         }
 
-        cgJsData[gid].vars.cgCenterDiv.css('width',widthmain+'px');
-        cgJsData[gid].vars.thumbViewWidthFromLastImageInRow = widthmain;// vorab festlegung hier, eigentliche anpassung erfolgt unten, hier ist allerdings nützlich bei open full size das erste mal
+        cgJsData[gid].vars.cgCenterDiv.css('width',widthmainForCalculation+'px');
+        cgJsData[gid].vars.thumbViewWidthFromLastImageInRow = widthmainForCalculation;// vorab festlegung hier, eigentliche anpassung erfolgt unten, hier ist allerdings nützlich bei open full size das erste mal
 
         if(openPage==true || viewChange==true){
             $('#mainCGallery'+gid).removeClass('cg_fade_in_new').addClass('cg_hidden');
@@ -268,11 +275,11 @@ cgJsClass.gallery.thumbLogic = {
         else{var cg_CircleImages=0;}
 
         //ACHTUNG!! Das hier wichtig. Int Value geht nach einem Lauf verloren.
-        widthmain = parseInt(widthmain);
+        widthmainForCalculation = parseInt(widthmainForCalculation);
 
         //alert(widthmain+DistancePicsX);
 
-        var xMultiFull  = (widthmain+DistancePicsX)/(WidthThumb+2*border+DistancePicsX);
+        var xMultiFull  = (widthmainForCalculation+DistancePicsX)/(WidthThumb+2*border+DistancePicsX);
 
         // Genauer Multiplikator zur Exakten Berechnung von WidthThumb beim Adjustment, welches jetzt standardmäßig immer aktiviert ist bei dieser Ansicht.
         if(xMultiFull<=1){
@@ -292,7 +299,7 @@ cgJsClass.gallery.thumbLogic = {
             var picsInRow = parseInt(xMulti[0]);
 
 
-            var xMulti1 = (widthmain+DistancePicsX)/(((WidthThumb+2*border+DistancePicsX)*picsInRow));
+            var xMulti1 = (widthmainForCalculation+DistancePicsX)/(((WidthThumb+2*border+DistancePicsX)*picsInRow));
 
         }
 
@@ -1120,8 +1127,14 @@ cgJsClass.gallery.thumbLogic = {
                 widthSliderHandlePercentage = 100;
             }
 
+            if(countImages<=maximumVisibleImagesInSlider){
+                $cgSliderRangeContainer.addClass('cg_hidden');
+            }else{
+                $cgSliderRangeContainer.removeClass('cg_hidden');
+            }
+
             if(widthSliderHandlePercentage!=100){
-                var widthSliderHandle = Math.floor(widthMainCGallery/100*widthSliderHandlePercentage);
+                var widthSliderHandle = Math.floor(widthmainForCalculation/100*widthSliderHandlePercentage);
             }else{
                 widthSliderHandle=0;
             }
@@ -1131,10 +1144,12 @@ cgJsClass.gallery.thumbLogic = {
             }
 
             $cgSliderRangeContainer.css({
-                'width': widthMainCGallery+'px',
+                'width': widthmainForCalculation+'px',
             });
 
             $cgSliderRangeContainer.insertAfter($mainCGslider);
+
+            cgJsData[gid].vars.cgSliderRangeContainer = $cgSliderRangeContainer;
 
             $cgSliderRange.slider({
                 value: 0,
@@ -1158,7 +1173,7 @@ cgJsClass.gallery.thumbLogic = {
             });
 
             var marginLeftHandle = widthSliderHandle/2;
-            var cgSliderRangeWidth = widthMainCGallery-widthSliderHandle;
+            var cgSliderRangeWidth = widthmainForCalculation-widthSliderHandle;
 
             $cgSliderRange.css('width',cgSliderRangeWidth+'px');
             $cgSliderRange.find('.ui-slider-handle').css({

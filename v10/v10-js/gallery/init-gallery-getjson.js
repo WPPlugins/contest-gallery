@@ -37,6 +37,16 @@ cgJsClass.gallery.getJson = {
         cgJsData[gid].vars.cgLdsDualRingMainCGdivHide = cgJsData[gid].vars.mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid);
         cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide = cgJsData[gid].vars.mainCGallery.find('#cgLdsDualRingCGcenterDivHide'+gid);
         cgJsData[gid].vars.mainCGdivContainer = $gallery.closest('#mainCGdivContainer'+gid);
+
+        if(String(gid).indexOf('-u')>=0 && !cgJsClass.gallery.vars.isLoggedIn){// so no load need to be done if user gallery shortcode and user is not logged in
+            cgJsData[gid].vars.mainCGdivContainer.addClass('cg_hide');
+            i = i+1;
+            if(typeof $mainCGallery[i] != 'undefined'){
+                cgJsClass.gallery.getJson.init($,$mainCGallery,i,length);
+            }
+            return;
+        }
+
         cgJsData[gid].vars.mainCGdivHelperParent = $gallery.closest('#mainCGdivHelperParent'+gid);
         cgJsData[gid].vars.cgLdsDualRingDivGalleryHide = cgJsData[gid].vars.mainCGdivHelperParent.find('#cgLdsDualRingDivGalleryHide'+gid);
         cgJsData[gid].vars.cgCenterDivAppearenceHelper = jQuery('#cgCenterDivAppearenceHelper'+gid).removeClass('cg_hide');
@@ -71,7 +81,9 @@ cgJsClass.gallery.getJson = {
 
         cgJsClass.gallery.function.general.tools.setBackgroundColor(gid);
 
-        if(cgJsData[gid].vars.imageDataLength<1 && cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length==0){
+        // old logic can not be actual anymore, data should be always loaded because some other gallery might posses upload button and then it will be loaded
+        // show text when empty exists so or so as option
+        /*if(cgJsData[gid].vars.imageDataLength<1 && cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length==0){
 
             var shortCodeString = '[cg_gallery id="'+cgJsData[gid].vars.gidReal+'"]';
 
@@ -88,6 +100,8 @@ cgJsClass.gallery.getJson = {
 
             cgJsClass.gallery.getJson.checkCheckControlElements(gid);
             cgJsClass.gallery.getJson.showTextUntilAnImageAdded(gid);
+            var isVisibleCGheader = cgJsClass.gallery.views.functions.checkHeader(gid);
+            cgJsClass.gallery.views.functions.checkIfGalleryContainerCanBeDisplayed(gid,isVisibleCGheader);
 
             i = i+1;
             if(typeof $mainCGallery[i] != 'undefined'){
@@ -95,7 +109,7 @@ cgJsClass.gallery.getJson = {
             }
             return;
 
-        }
+        }*/
 
       //  if(cgJsData[gid].vars.imageDataLength>10){
           //  $gallery.closest('#mainCGdivHelperParent'+gid).find('#cgLdsDualRingDivGalleryHide'+gid).removeClass('cg_hide');
@@ -207,6 +221,15 @@ cgJsClass.gallery.getJson = {
                 cgJsClass.gallery.vars.cgMessagesContainerPro.addClass('cg_border_radius_controls_and_containers');
                 cgJsData[gid].vars.mainCGdiv.addClass('cg_border_radius_controls_and_containers');
             }
+            // set options related classes
+            if(cgJsData[gid].options.visual.FeControlsStyle=='white'){
+                cgJsData[gid].vars.mainCGdiv.addClass('cg_fe_controls_style_white');
+            }
+
+            // set FbLike if FbLikeOnlyShare only is on
+            if(cgJsData[gid].vars.isFbLikeOnlyShareOn || cgJsData[gid].options.pro.FbLikeOnlyShare){
+                cgJsData[gid].options.general.FbLike = 1;
+            }
 
             $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-single-view-order.json", {_: new Date().getTime()}).done(function( data ) {
             }).done(function(data){
@@ -276,7 +299,6 @@ cgJsClass.gallery.getJson = {
                 i++;
 
                 if(length>i){
-
                     cgJsClass.gallery.getJson.init($,$mainCGallery,i,length);
                 }
 
@@ -566,7 +588,7 @@ cgJsClass.gallery.getJson = {
                 // check if no voting gallery exists
                 var gidToCheck = gid.split('-nv')[0]+'-u';
                 // then gallery must be existing
-                if(cgJsData[gidToCheck]){
+                if(cgJsData[gidToCheck] && cgJsClass.gallery.vars.isLoggedIn){// do only if user is logged in
                     cgJsClass.gallery.views.close(gidToCheck);
                     cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
@@ -588,7 +610,7 @@ cgJsClass.gallery.getJson = {
                 // check if no voting gallery exists
                 var gidToCheck = gid.split('-w')[0]+'-u';
                 // then gallery must be existing
-                if(cgJsData[gidToCheck]){
+                if(cgJsData[gidToCheck] && cgJsClass.gallery.vars.isLoggedIn){// do only if user is logged in
                     cgJsClass.gallery.views.close(gidToCheck);
                     cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                 }
@@ -603,7 +625,7 @@ cgJsClass.gallery.getJson = {
            else if(String(gid).indexOf('-u')==-1 && String(gid).indexOf('-nv')==-1 && String(gid).indexOf('-w')==-1){// then must be normal gallery, check for user gallery then
                var gidToCheck = gid+'-u';
                // then gallery must be existing
-               if(cgJsData[gidToCheck]){
+               if(cgJsData[gidToCheck] && cgJsClass.gallery.vars.isLoggedIn){// do only if user is logged in
                    cgJsClass.gallery.views.close(gidToCheck);
                    cgJsClass.gallery.getJson.getImagesOnlyForPreProcessing(gidToCheck,processedFilesCounter,newImageIdsArrayFromUpload,true);// false here important to preserve iteration!!!
                }
@@ -627,7 +649,7 @@ cgJsClass.gallery.getJson = {
 
         cgJsData[gid].vars.openedRealId = 0;
 
-        cgJsClass.gallery.function.general.tools.resetGallery(gid);
+       cgJsClass.gallery.function.general.tools.resetGallery(gid);
 
         // remove from user image ids array
         if(typeof cgJsData[gid].wpUserImageIds != 'undefined'){
@@ -647,8 +669,23 @@ cgJsClass.gallery.getJson = {
             if(realId==realIdToDelete){
                 delete cgJsData[gid].vars.rawData[realId];
                 cgJsData[gid].vars.mainCGallery.find('#cg_show'+realId).remove();
+                break;
             }
         }
+
+        // remove also from possible search data
+        for(var realId in cgJsData[gid].fullImageInfoData){
+
+            if(!cgJsData[gid].fullImageInfoData.hasOwnProperty(realId)){
+                break;
+            }
+
+            if(realId==realIdToDelete){
+                delete cgJsData[gid].fullImageInfoData[realId];
+                break;
+            }
+
+       }
 
       //  var sliderView = false;
 
@@ -735,8 +772,16 @@ cgJsClass.gallery.getJson = {
             }
         }
 
+        if(cgJsData[gid].vars.imageDataLength<1){
+            cgJsClass.gallery.getJson.showTextUntilAnImageAdded(gid);
+        }
+
     },
     imageData: function (gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload,isDoNotCheckSortValues) {//if isDoNotCheckSortValues, then must be sorted and everything is fine
+
+        if(calledFromUpload){// might happen in case of showTextUntilAnImageAdded
+            cgJsData[gid].vars.mainCGdiv.removeClass('cg_visibility_hidden');
+        }
 
         var imageDataPassedArgumentsWithoutIsDoNotCheckSortValues= [gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload];
 
@@ -817,7 +862,6 @@ cgJsClass.gallery.getJson = {
             }
 
         }
-
 
         if(cgJsData[gid].options.general['RandomSort']=='1' || cgJsData[gid].vars.sortingLastSelected=='random'){
             if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_random_sort').length){
@@ -1010,6 +1054,12 @@ cgJsClass.gallery.getJson = {
 
         cgJsClass.gallery.getJson.hideGalleryLoader(gid);
         cgJsClass.gallery.getJson.hideTextUntilAnImageAdded(gid);
+        cgJsClass.gallery.categories.checkIfShowMoreForCatAreaRequired(gid);
+  //      if(!calledFromUpload){// no requirement to check if called from upload!
+
+            var isVisibleCGheader = cgJsClass.gallery.views.functions.checkHeader(gid);
+            cgJsClass.gallery.views.functions.checkIfGalleryContainerCanBeDisplayed(gid,isVisibleCGheader);
+      //  }
 
         // prüfen ob die unteren steps auch agezeigt werden sollen
         setTimeout(function () {
@@ -1332,12 +1382,16 @@ cgJsClass.gallery.getJson = {
         cgJsData[gid].vars.isNoImagesAddedInFrontend = true;
         jQuery('#cgShowTextUntilAnImageAdded'+gid).removeClass('cg_hide');
         jQuery('#cgCenterDivAppearenceHelper'+gid).addClass('cg_hide');
-    //    if(cgJsData[gid].vars.isOnlyGalleryWinner){
-            cgJsData[gid].vars.mainCGdivContainer.removeClass('cg_hide');
-            if(!cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length){
-                cgJsData[gid].vars.mainCGdiv.find('.cg_header').addClass('cg_hide');
-            }
-            cgJsData[gid].vars.mainCGdiv.removeClass('cg_hide').show().find('.header');
+        //    if(cgJsData[gid].vars.isOnlyGalleryWinner){
+        cgJsData[gid].vars.mainCGdivContainer.removeClass('cg_hide');
+        if(!cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length){
+            cgJsData[gid].vars.mainCGdiv.find('.cg_header').addClass('cg_hide');
+        }
+        cgJsData[gid].vars.mainCGdiv.removeClass('cg_hide').show().find('.cg_header').addClass('cg_border_bottom_unset_important');
+
+        if(!cgJsData[gid].vars.mainCGdiv.find('#cgShowTextUntilAnImageAdded'+gid).text().trim().length){
+            cgJsData[gid].vars.mainCGdiv.addClass('cg_visibility_hidden');
+        }
      //   }
     },
     hideTextUntilAnImageAdded: function (gid) {

@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 12.3.8.1
+Version: 13.0.0.3
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -416,7 +416,7 @@ if(!function_exists('contest_gal1ery_users_upload')){
             wp_enqueue_script( 'jquery-ui-datepicker' );
             wp_enqueue_style( 'cg_contest_style',  plugins_url('/v10/v10-css/style.css', __FILE__), false, cg_get_version_for_scripts() );
             wp_enqueue_style( 'cg_datepicker_frontend',  plugins_url('/v10/v10-css/cg_datepicker_frontend.css', __FILE__), false, cg_get_version_for_scripts() );
-            wp_enqueue_style( 'cg_form_style', plugins_url('/v10/v10-css/cg_form_style.css', __FILE__), false , cg_get_version_for_scripts() );
+            wp_enqueue_style( 'cg_v10_contest_gallery_form_style',  plugins_url('/v10/v10-css/cg_gallery_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
             wp_enqueue_style( 'cg_general_form_style', plugins_url('/v10/v10-css/cg_general_form_style.css', __FILE__), false , cg_get_version_for_scripts() );
             wp_enqueue_script( 'cg_js_general_frontend', plugins_url( '/v10/v10-js/general_frontend.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
             wp_enqueue_script( 'cg_js_upload_init_upload', plugins_url( '/v10/v10-js/upload/init-upload.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );

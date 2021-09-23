@@ -32,6 +32,7 @@ cgJsClass.gallery.vars.byStartPageOpenedImageId = 0;
 cgJsClass.gallery.vars.isEdge = false;
 cgJsClass.gallery.vars.passThrough = false;
 cgJsClass.gallery.vars.maxImageWidth = 1800;
+cgJsClass.gallery.vars.cgCloseFullWindowButton = '<div class="cg-center-image-close-fullwindow cg-close-full-window-if-no-content" ></div>';
 cgJsClass.gallery.vars.cg_position_hrs = '<span class="cg_position_hr_1"></span><span class="cg_position_hr_2" /></span><span class="cg_position_hr_3" /></span>';
 cgJsClass.gallery.vars.ratingAndCommentsProperties = ['Rating','CountC','CountR','CountS','addCountS',
     'addCountR1','addCountR2','addCountR3','addCountR4','addCountR5',

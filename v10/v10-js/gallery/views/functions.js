@@ -83,5 +83,71 @@ cgJsClass.gallery.views.functions = {
             cgJsData[gid].vars.cgSliderRange.remove();
         }
 
+    },
+    checkHeader: function(gid){
+
+        var isVisibleCGheader = true;
+        var $cgHeader = cgJsData[gid].vars.mainCGdiv.find('.cg_header');
+
+        var noCats = false;
+        var hadCgHide = false;
+
+        if($cgHeader.hasClass('cg_hide')){
+            hadCgHide = true;
+            $cgHeader.addClass('cg_height_0_important');
+            $cgHeader.removeClass('cg_hide');
+        }
+
+        $cgHeader.removeClass('cg_border_bottom_unset_important');
+        if(!cgJsData[gid].vars.catArea){
+            noCats = true;
+            $cgHeader.find('#cgCatSelectAreaContainer'+gid).addClass('cg_hide');
+        }
+        var noSortDivElements = false;
+        if(!$cgHeader.find('.cg_sort_div > *:visible').length){
+            noSortDivElements = true;
+            $cgHeader.find('#cgGalleryViewSortControl'+gid).addClass('cg_hide');
+        }
+        var noThumbElements = false;
+        if(!$cgHeader.find('.cg_gallery_thumbs_control > *:visible').length){
+            noThumbElements = true;
+            $cgHeader.find('.cg_gallery_thumbs_control').addClass('cg_hide');
+        }
+        var noFullSizeDiv = false;
+        if(!$cgHeader.find('.cg-fullsize-div > *:visible').length){
+            noFullSizeDiv = true;
+            $cgHeader.find('.cg-fullsize-div').addClass('cg_hide');
+        }
+
+        if(noThumbElements && noFullSizeDiv){
+            $cgHeader.addClass('cg_border_bottom_unset_important');
+        }
+
+        if(noSortDivElements && noThumbElements && noFullSizeDiv && noCats){
+            isVisibleCGheader = false;
+            $cgHeader.addClass('cg_hide');
+        }
+
+        if(hadCgHide && !isVisibleCGheader){
+            $cgHeader.removeClass('cg_height_0_important');
+            $cgHeader.addClass('cg_hide');
+        } else if(hadCgHide && isVisibleCGheader){
+            $cgHeader.removeClass('cg_height_0_important');
+        }
+
+        return isVisibleCGheader;
+
+    },
+    checkIfGalleryContainerCanBeDisplayed: function(gid,isVisibleCGheader){
+
+        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
+
+        if(
+            !$mainCGdiv.find('#cgShowTextUntilAnImageAdded'+gid).text().trim().length &&
+            (!isVisibleCGheader || $mainCGdiv.find('.cg_header').hasClass('cg_hide')) &&
+            cgJsData[gid].vars.imageDataLength<1
+        ){
+            $mainCGdiv.addClass('cg_hide');
+        }
     }
 };

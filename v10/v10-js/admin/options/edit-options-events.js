@@ -362,6 +362,7 @@ jQuery(document).ready(function($){
 // Check if facebook like button is activated or not
 
     $(document).on('click',"#FbLikeContainer",function (e) {
+        return;
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_FbLike($);
     });
@@ -372,6 +373,7 @@ jQuery(document).ready(function($){
 // Check FbLikeNoShare
 
     $(document).on('click',"#FbLikeNoShareContainer",function (e) {
+        return;
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_FbLikeNoShare($,$(this).find('#FbLikeNoShare'));
     });

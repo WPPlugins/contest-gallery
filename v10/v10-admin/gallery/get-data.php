@@ -100,7 +100,7 @@ $Manipulate = $pro_options->Manipulate;
 $ShowOther = $pro_options->ShowOther;
 $IsModernFiveStar = $pro_options->IsModernFiveStar;
 $RegUserUploadOnly = $pro_options->RegUserUploadOnly;
-
+$FbLikeOnlyShare = $pro_options->FbLikeOnlyShare;
 $CatWidgetColor = ($pro_options->CatWidget==1) ? "background-color:#ffffff" : 'background-color:#ffffff';
 $CatWidgetChecked = ($pro_options->CatWidget==1) ? "checked='checked'" : '';
 $ShowCatsUnchecked = ($pro_options->ShowCatsUnchecked==1) ? "checked='checked'" : '';
@@ -448,7 +448,7 @@ if($isAjaxCall){
 
     foreach($selectSQL as $imageRow){
 
-        if($optionsSQL->FbLike==1){
+        if($optionsSQL->FbLike==1 OR $FbLikeOnlyShare==1){
             $fbLikeLinksArray[$imageRow->id] = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$imageRow->Timestamp."_".$imageRow->NamePic."413.html";
         }
 
@@ -493,7 +493,7 @@ if($isAjaxCall){
 
     $fbLikeContentArray = array();
 
-    if($optionsSQL->FbLike==1){
+    if($optionsSQL->FbLike==1 OR $FbLikeOnlyShare==1){
 
         if(count($fbLikeLinksArray)){
 

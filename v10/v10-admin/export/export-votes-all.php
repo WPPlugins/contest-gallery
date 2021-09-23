@@ -36,6 +36,45 @@ if(!function_exists('cg_votes_csv_export_all')){
 
         }
 
+        $getWpUserIds = $wpdb->get_results("
+                SELECT DISTINCT WpUserId
+                 FROM  $tablename_ip
+                 WHERE GalleryID = $GalleryID AND WpUserId > 0
+				GROUP BY WpUserId 
+				ORDER BY WpUserId DESC
+        ");
+
+        $selectQuery = '';
+        $wpUsersDataArray = [];
+
+        if(count($getWpUserIds)){
+            foreach ($getWpUserIds as $objectRow){
+                if(empty($selectQuery)){
+                    $selectQuery = 'ID = '.$objectRow->WpUserId;
+                }else{
+                    $selectQuery .= ' OR ID = '.$objectRow->WpUserId;
+                }
+            }
+
+            $getWpUserEmailAndLogin = $wpdb->get_results("
+                    SELECT DISTINCT ID, user_email, user_login
+                     FROM  $wpUsers
+                     WHERE $selectQuery
+                    GROUP BY ID 
+                    ORDER BY ID DESC
+            ");
+
+            if(count($getWpUserEmailAndLogin)){
+                foreach ($getWpUserEmailAndLogin as $objectRow){
+                    $wpUsersDataArray[$objectRow->ID] = [];
+                    $wpUsersDataArray[$objectRow->ID]['user_login'] = $objectRow->user_login;
+                    $wpUsersDataArray[$objectRow->ID]['user_email'] = $objectRow->user_email;
+                }
+            }
+
+        }
+
+        // always admin user_email and admin user_login as result in this query, this why $wpUsersDataArray will be created and used
         $queryString = "SELECT DISTINCT 
                  $wpUsers.user_login, $wpUsers.user_email,  
                  $wpPosts.post_title, $wpPosts.guid, 
@@ -107,12 +146,12 @@ if(!function_exists('cg_votes_csv_export_all')){
             $csvData[$i][$r] = (!empty($value->WpUserId)) ? $value->WpUserId : '';
             $r++;
 
-            $username = (!empty($value->WpUserId)) ? $value->user_login : "";
+            $username = (!empty($wpUsersDataArray[$value->WpUserId])) ? $wpUsersDataArray[$value->WpUserId]['user_login'] : "";
 
             $csvData[$i][$r] = $username;
             $r++;
 
-            $useremail = (!empty($value->WpUserId)) ? $value->user_email : "";
+            $useremail = (!empty($wpUsersDataArray[$value->WpUserId])) ? $wpUsersDataArray[$value->WpUserId]['user_email'] : "";
 
             $csvData[$i][$r] = $useremail;
             $r++;

@@ -22,8 +22,13 @@ include(__DIR__ . "/../../../../check-language.php");
 global $wpdb;
 $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+$tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 
 $RegistryUserRole = $wpdb->get_var("SELECT RegistryUserRole FROM $tablename_options WHERE id='$GalleryID'");
+
+$optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID='$GalleryID'");
+$FeControlsStyleRegistry = ($optionsVisual->FeControlsStyleRegistry=='white' || empty($optionsVisual->FeControlsStyleRegistry)) ?  'cg_fe_controls_style_white' : 'cg_fe_controls_style_black';
+$BorderRadiusRegistry = ($optionsVisual->BorderRadiusRegistry=='1' || empty($optionsVisual->FeControlsStyleRegistry)) ? 'cg_border_radius_controls_and_containers' : '';
 
 $pro_options = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID='$GalleryID'");
 $HideRegFormAfterLogin = $pro_options->HideRegFormAfterLogin;
@@ -44,7 +49,7 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
 
         $GalleryID = sanitize_text_field($_GET['cg_gallery_id_registry']);
 
-        echo "<div id='cg_activation'>";
+        echo "<div id='cg_activation' class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleRegistry $BorderRadiusRegistry'>";
 
             if(!empty($pro_options)){
                 $ForwardAfterRegText = nl2br(html_entity_decode(stripslashes($pro_options->ForwardAfterRegText)));
@@ -62,7 +67,11 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
 
         <script>
 
-            location.href = "#cg_activation";
+            setTimeout(function (){
+                jQuery("html, body").animate({ scrollTop: jQuery('#cg_activation').offset().top-60}, 0);
+            },100);
+
+            window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
 
 
         </script>
@@ -114,7 +123,7 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
 
     if (!$HideRegForm) {
 
-        echo "<div id='cg_user_registry_div'>";
+        echo "<div id='cg_user_registry_div' class='mainCGdivUploadForm mainCGdivUploadFormStatic $BorderRadiusRegistry $FeControlsStyleRegistry'>";
         echo "<div>";
         echo "<input type='hidden' id='cg_check_mail_name_value' value='0'>";
         echo "<input type='hidden' id='cg_site_url' value='" . get_site_url() . "'/>";
@@ -169,7 +178,7 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
 
 
             if ($value->Field_Type == 'user-robot-field') {
-                echo "<div class='cg_form_div' id='cg_captcha_not_a_robot_registry_field'>";
+                echo "<div class='cg_form_div cg_captcha_not_a_robot_field_class' id='cg_captcha_not_a_robot_registry_field'>";
             } else {
                 echo "<div id='cg-registry-" . $value->Field_Order . "' class='cg_form_div'>";
             }
@@ -293,7 +302,7 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
 
         }
 
-        echo "<div id='cg_registry_submit_container' class='cg_form_upload_submit_div'>";
+        echo "<div id='cg_registry_submit_container' class='cg_form_upload_submit_div cg_form_div'>";
         echo '<input type="submit" name="cg_registry_submit" id="cg_users_registry_check" class="cg_form_upload_submit" value="' . $language_sendRegistry . '">';
         echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
         echo "</div>";
@@ -321,7 +330,7 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
     echo $formOutput;
 
 }
-
+echo "<div id='cg_user_registry_div_messages' style='height:0;visibility: hidden;'>";
 //echo "$language_MaximumAllowedWidthForJPGsIs";
 echo "<input type='hidden' id='cg_show_upload' value='1'>";
 
@@ -366,6 +375,7 @@ echo "<input type='hidden' id='cg_language_youHaveNotSelected' value='$language_
 echo "<input type='hidden' id='cg_language_PasswordsDoNotMatch' value='$language_PasswordsDoNotMatch'>";
 
 echo "<input type='hidden' id='cg_language_pleaseConfirm' value='$language_pleaseConfirm'>";
-
+echo "<input type='hidden' id='cg_users_registry_check_submit_language' value='$language_sendRegistry'>";
+echo "</div>";
 
 ?>

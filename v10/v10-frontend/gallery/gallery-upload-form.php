@@ -14,7 +14,7 @@ $jsonUploadForm = json_decode(fread($fp,filesize($jsonFile)),true);
 fclose($fp);
 
 
-echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm cg_hide $cgFeControlsStyle'>";
+echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle'>";
 
 $jsonUploadFormSortedByFieldOrder = array();
 /*echo "<pre>";
@@ -340,7 +340,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
 
                 echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".$Field_Content['titel']." $necessary</label>";
+                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]'  value='se'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
                 echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
 
@@ -352,6 +352,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 
                 foreach($textAr as $key => $value){
 
+                    $value = contest_gal1ery_convert_for_html_output_without_nl2br($value);
                     echo "<option value='$value'>$value</option>";
 
                 }
@@ -374,7 +375,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
 
                 echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".$Field_Content['titel']." $necessary</label>";
+                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." $necessary</label>";
                 echo "<input type='hidden' name='form_input[]'  value='sec'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
                 echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
 

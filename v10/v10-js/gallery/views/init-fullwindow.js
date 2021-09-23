@@ -59,6 +59,7 @@ cgJsClass.gallery.views.fullwindow.openEvent = function(){
 
             $mainCGdivHelperParent.find('.mainCGdivFullWindowConfigurationArea').removeClass('cg_opened');
             cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
+            cgJsClass.gallery.function.general.tools.checkIfCloseFullWindowButtonIsRequiredBecauseOfNoContent(gid);
 
         });
 
@@ -125,6 +126,9 @@ cgJsClass.gallery.views.fullwindow.openEvent = function(){
                     if(!$element.find('#mainCGdivFullWindowConfigurationArea'+gid).hasClass('cg_cant_be_closed')){
                         $element.find('#mainCGdivFullWindowConfigurationArea'+gid).removeClass('cg_opened');
                     }
+
+                    cgJsClass.gallery.function.general.tools.checkIfCloseFullWindowButtonIsRequiredBecauseOfNoContent(gid);
+
                     cgJsClass.gallery.vars. fullWindowConfigurationAreaIsOpened = false;
                 }
 

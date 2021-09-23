@@ -12,6 +12,7 @@ if (!defined('ABSPATH')) {
     $tablenameProOptions = $wpdb->prefix . "contest_gal1ery_pro_options";
     $tablenameWpUsers = $wpdb->base_prefix . "users";
     $tablenameWpUserMeta = $wpdb->base_prefix . "usermeta";
+    $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 
     $proOptions = $wpdb->get_row("SELECT * FROM $tablenameProOptions WHERE GalleryID = '" . $GalleryID . "'");
 
@@ -243,7 +244,7 @@ $headers = array();
 
     }else{
 
-        echo "<div id='cg_reg_confirm'>";
+        echo "<div id='cg_reg_confirm'  class='mainCGdivUploadForm mainCGdivUploadFormStatic $BorderRadiusRegistry $FeControlsStyleRegistry'>";
         echo "<p>";
         echo "$ForwardAfterRegText";
         echo "</p>";
@@ -253,7 +254,9 @@ $headers = array();
 
         <script>
 
-            location.href = "#cg_reg_confirm";
+            setTimeout(function (){
+                jQuery("html, body").animate({ scrollTop: jQuery('#cg_reg_confirm').offset().top-60}, 0);
+            },100);
 
             window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
 

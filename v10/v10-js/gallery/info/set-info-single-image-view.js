@@ -70,8 +70,10 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
                         append = true;
                     }
 
-                    var title = data[i]['field-title'];
-                    var content = data[i]['field-content'];
+                    var title = data[i]['field-title'].replace(/\\/g,'');
+                    var content = data[i]['field-content'].replace(/\\/g,'');
+
+                    title = title.replace(/\\/g,'');
 
                     if(data[i]['field-type']=='url-f'){
                         if(content.indexOf('http')==-1){
@@ -107,11 +109,14 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
     if(((Category>0 && cgJsData[gid].vars.showCategories==true) || (cgJsData[gid].vars.showCategories==true && Category==0)) && (cgJsData[gid].vars.categoriesUploadFormField_Show_Slider == 1)){
         var title = cgJsData[gid].vars.categoriesUploadFormTitle;
+        var title = title.replace(/\\/g,'');
         if(Category>0){
             var content = cgJsData[gid].vars.categories[Category].Name;
         }else{
             var content = cgJsClass.gallery.language.Other;
         }
+        var content = content.replace(/\\/g,'');
+
         categoryContentToAppear = content;
         var $infoContent = jQuery('<div class="cg-center-image-info-div"><p>'+title+':</p><p class="cg-center-image-info-div-content">'+content+'</p></div>');
         // jQuery('#cgCenterImageInfoDiv'+gid).append(jQuery(infoContent));
@@ -164,10 +169,14 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
             var fieldId = cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[fieldOrder]['fieldId'];
             var Field_Type = cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[fieldOrder]['Field_Type'];
-            var $infoContent = jQuery('<div class="cg-center-image-info-div"><p>'+cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[fieldOrder].Field_Content.titel+':</p></div>');
+            var titleForUserSingleImageView = cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder[fieldOrder].Field_Content.titel;
+            titleForUserSingleImageView = titleForUserSingleImageView.replace(/\\/g,'');
+
+            var $infoContent = jQuery('<div class="cg-center-image-info-div"><p>'+titleForUserSingleImageView+':</p></div>');
 
             if(Field_Type=='selectc-f'){
                 if(categoryContentToAppear){
+                    categoryContentToAppear = categoryContentToAppear.replace(/\\/g,'');
                     $infoContent.append('<p class="cg-center-image-info-div-content">'+categoryContentToAppear+'</p>');
                 }else{
                     $infoContent.append('<p class="cg-center-image-info-div-content">...</p>');
@@ -176,7 +185,9 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
                 if(cgJsData[gid].vars.info[realId]){
                     if(cgJsData[gid].vars.info[realId][fieldId]){
                         if(cgJsData[gid].vars.info[realId][fieldId]['field-content']){
-                            $infoContent.append('<p class="cg-center-image-info-div-content">'+cgJsData[gid].vars.info[realId][fieldId]['field-content']+'</p>');
+                            var contentToAppear = cgJsData[gid].vars.info[realId][fieldId]['field-content'];
+                            contentToAppear = contentToAppear.replace(/\\/g,'');
+                            $infoContent.append('<p class="cg-center-image-info-div-content">'+contentToAppear+'</p>');
                         }else{
                             $infoContent.append('<p class="cg-center-image-info-div-content">...</p>');
                         }

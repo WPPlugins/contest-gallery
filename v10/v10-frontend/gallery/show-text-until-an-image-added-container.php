@@ -6,7 +6,7 @@ if(!empty($options['general']['ShowTextUntilAnImageAdded'])){
 }
 
 $heredoc = <<<HEREDOC
-<div id="cgShowTextUntilAnImageAdded$galeryIDuser" class='cg_hide $cgFeControlsStyle'>
+<div id="cgShowTextUntilAnImageAdded$galeryIDuser" class='cg_hide $cgFeControlsStyle cg-show-text-until-an-image-added'>
 $ShowTextUntilAnImageAdded
 </div>
 HEREDOC;

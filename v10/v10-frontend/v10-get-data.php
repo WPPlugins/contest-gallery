@@ -336,10 +336,61 @@ if($isShowGallery == true){
         }
     }
 
-    echo "<div id='mainCGdivContainer$galeryIDuser' class='mainCGdivContainer' data-cg-gid='$galeryIDuser'>";
+    $BorderRadiusClass = '';
+
+    if(!empty($options['visual']['BorderRadius'])){
+        if($options['visual']['BorderRadius']=='1'){
+            $BorderRadiusClass = 'cg_border_radius_controls_and_containers';
+        }
+    }
+
+    $cgHideDivContainerClass = '';
+
+    if($isUserGallery && !$is_user_logged_in){
+        $cgHideDivContainerClass = 'cg_hide';
+    }
+
+    echo "<div id='mainCGdivContainer$galeryIDuser' class='mainCGdivContainer $cgHideDivContainerClass' data-cg-gid='$galeryIDuser'>";
     echo "<div id='mainCGdivHelperParent$galeryIDuser' class='mainCGdivHelperParent cg_display_block $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
-    echo "<div id='cgLdsDualRingDivGalleryHide$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-parent $cgFeControlsStyle'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle'></div></div>";
-    echo "<div id='mainCGdiv$galeryIDuser' class='mainCGdiv cg_hide' style='display:none;' data-cg-gid='$galeryIDuser'>";
+
+  echo "<div id='cgLdsDualRingDivGalleryHide$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-parent $cgFeControlsStyle'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle'></div></div>";
+
+
+
+    // future project
+    /*$heredoc = <<<HEREDOC
+<div id="cgLdsDualRingDivGalleryHide$galeryIDuser" class="cgMainCGdivLoaderContainer cg_border_radius_controls_and_containers" data-cg-gid="$galeryIDuser">
+       <div class="cg-header-loader">
+                        <div class="cg-center-div-skeleton-box" style="width:90%;"></div>
+                        <div class="cg-center-div-skeleton-box" style="width:100%;"></div>
+                        <div class="cg-center-div-skeleton-box" style="width:80%;"></div>
+                         <span class="cg-center-div-skeleton-box" style="width:60%;"></span>
+                        <span class="cg-center-div-skeleton-box" style="width:40%;"></span>
+        </div>
+       <div class="cg-gallery-loader-container">
+           <div class="cg-gallery-loader">
+                            <span class="cg-center-div-skeleton-box" ></span>
+                            <span class="cg-center-div-skeleton-box" ></span>
+                            <span class="cg-center-div-skeleton-box" ></span>
+            </div>
+           <div class="cg-gallery-loader">
+                            <span class="cg-center-div-skeleton-box" ></span>
+                            <span class="cg-center-div-skeleton-box" ></span>
+                            <span class="cg-center-div-skeleton-box" ></span>
+            </div>
+           <div class="cg-gallery-loader">
+                            <span class="cg-center-div-skeleton-box" ></span>
+                            <span class="cg-center-div-skeleton-box" ></span>
+                            <span class="cg-center-div-skeleton-box" ></span>
+            </div>
+        </div>
+</div>
+HEREDOC;
+
+    echo $heredoc;*/
+
+
+    echo "<div id='mainCGdiv$galeryIDuser' class='mainCGdiv cg_hide $cgFeControlsStyle $BorderRadiusClass' style='display:none;' data-cg-gid='$galeryIDuser'>";
 
     if(is_user_logged_in()){
         if(current_user_can('manage_options')){
@@ -395,7 +446,7 @@ if($isShowGallery == true){
     echo "<div id='mainCGdivHelperChild$galeryIDuser' class='mainCGdivHelperChild' data-cg-gid='$galeryIDuser'>";
 
     echo "<div id='mainCGdivFullWindowConfigurationArea$galeryIDuser' class='mainCGdivFullWindowConfigurationArea cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
-    echo "<div class='mainCGdivFullWindowConfigurationAreaCloseButtonContainer'><div class='mainCGdivFullWindowConfigurationAreaCloseButton'></div></div>";
+    echo "<div class='mainCGdivFullWindowConfigurationAreaCloseButtonContainer' data-cg-gid='$galeryIDuser'><div class='mainCGdivFullWindowConfigurationAreaCloseButton' data-cg-gid='$galeryIDuser'></div></div>";
     echo "</div>";
 
     echo "<span id='cgViewHelper$galeryIDuser' class='cg_view_helper'></span>";

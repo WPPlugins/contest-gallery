@@ -379,37 +379,32 @@ if(!empty($FbLikeNoShare)){
 
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
-            <p class='cg_view_options_rows_container_title'>Facebook like button options</p>
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_50_percent cg_border_right_none' id="FbLikeContainer" >
+            <p class='cg_view_options_rows_container_title'>Facebook like and share button options
+            <br><span class="cg_view_options_rows_container_title_note"><b style="font-weight: 700;">Facebook removed like button functionality during 2021.<br>Share button still works if "Facebook share button only" is activated.</b></span>
+            </p>
+HEREDOC;
+
+$fbDeprecated = '';
+
+if(floatval($galleryDbVersion)>=13.00){
+    $fbDeprecated = 'cg_disabled';
+}
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_100_percent $fbDeprecated' id="FbLikeContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Vote via Facebook like button<br/><span class="cg_view_option_title_note">Can not be manipulated.<br>New fields will be added to images backend area and also new field types will be added to upload form if activated. Upload form field types are connected to images backend area fields.</span></p>
+                        <p>Vote via Facebook like button<br/><span class="cg_view_option_title_note">Deprecated</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="FbLike" id="FbLike" $selectedCheckFbLike>
                     </div>
                 </div>
-               <div class='cg_view_option cg_view_option_50_percent' id="FbLikeGalleryContainer" >
-                    <div class='cg_view_option_title'>
-                        <p>Show Facebook like button out of gallery<br><span class="cg_view_option_title_note">Slower browser loading of gallery. Needs more computing power. Pagination with not so many images at one step is better in that case. Will be not shown in small images overview of slider.</span></p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" name="FbLikeGallery" id="FbLikeGallery" $selectedCheckFbLikeGallery>
-                    </div>
-                </div>
             </div>
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none $cgProFalse' id="FbLikeNoShareContainer" >
+               <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="FbLikeOnlyShareContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Hide Facebook share button</p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" name="FbLikeNoShare" id="FbLikeNoShare" $FbLikeNoShare>
-                    </div>
-                </div>
-               <div class='cg_view_option cg_view_option_50_percent cg_border_top_none $cgProFalse' id="FbLikeOnlyShareContainer" >
-                    <div class='cg_view_option_title'>
-                        <p>Show Facebook share button only</p>
+                        <p>Show Facebook share button only<br><span class="cg_view_option_title_note">New fields will be added to images backend area and also new field types will be added to upload form if activated. Upload form field types are connected to images backend area fields.</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="FbLikeOnlyShare" id="FbLikeOnlyShare" $FbLikeOnlyShare>
@@ -417,9 +412,19 @@ echo <<<HEREDOC
                 </div>
             </div>
             <div class='cg_view_options_row'>
+               <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="FbLikeGalleryContainer" >
+                    <div class='cg_view_option_title'>
+                        <p>Show Facebook share button out of gallery<br><span class="cg_view_option_title_note">(Activate "Show Facebook share button only first")<br>Slower browser loading of gallery. Needs more computing power. Pagination with not so many images at one step is better in that case. Will be not shown in small images overview of slider.</span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" name="FbLikeGallery" id="FbLikeGallery" $selectedCheckFbLikeGallery>
+                    </div>
+                </div>
+            </div>
+            <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse' id="FbLikeGoToGalleryLinkContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Gallery shortcode URL for Facebook share button<br><span class="cg_view_option_title_note">It will be forwarded to this page when Facebook share button is used</span></p>
+                        <p>Gallery shortcode URL for Facebook share button<br><span class="cg_view_option_title_note">(Activate "Show Facebook share button only first")<br>It will be forwarded to this page when Facebook share button is used</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type='text' class='' name='FbLikeGoToGalleryLink' id='FbLikeGoToGalleryLink' maxlength='1000' placeholder='$FbLikeGoToGalleryLinkPlaceholder' value='$FbLikeGoToGalleryLink'>

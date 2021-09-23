@@ -53,7 +53,7 @@ cgJsClass.gallery.upload.validation = function($){
 
     // hier noch keine gid übergeben als okein mainCGdivUploadForm+gid
 //
-    $('.cg_captcha_not_a_robot_field_in_gallery').each(function () {
+    $('.mainCGdivUploadFormAjax .cg_captcha_not_a_robot_field_in_gallery').each(function () {
 
         var $element = $(this);
         var gid = $(this).attr('data-cg-gid');
@@ -90,7 +90,7 @@ cgJsClass.gallery.upload.validation = function($){
 
         var preventDefault = cgJsClass.gallery.upload.preventDefault;
 
-        var $mainCGdivUploadForm = $('#mainCGdivUploadForm'+gid);
+        var $mainCGdivUploadForm = $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid);
      //   var $cgGalleryUploadForm = $('#cgGalleryUploadForm'+gid);
 
         $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div:not(.cg_form_div_error_file_resolution)').removeClass('cg_form_div_error').find('.cg_input_error:not(.cg_form_div_error_file_resolution)').addClass('cg_hide');
@@ -920,15 +920,14 @@ cgJsClass.gallery.upload.validation = function($){
 
 
 //$( "#cg_users_upload_submit" ).click(function() {
-    $(document).on('click', '.cg_users_upload_submit', function(e){
+    $(document).on('click', '.mainCGdivUploadFormAjax .cg_users_upload_submit', function(e){
 
         cgJsClass.gallery.upload.validationResult = true;
         cgCheckFieldsInGalleryForm(e,$(this),true);
 
     });
 
-
-    $(document).on('input change', '.cg_upload_form_field_in_gallery', function(e){
+    $(document).on('input change', '.mainCGdivUploadFormAjax .cg_upload_form_field_in_gallery', function(e){
 
         cgJsClass.gallery.upload.validationResult = true;
         var $field = $(this);
@@ -946,7 +945,7 @@ cgJsClass.gallery.upload.validation = function($){
 
     });
 
-    $('input[type="file"].cg_input_image_upload_id_in_gallery').change(function (e) {
+    $('.mainCGdivUploadFormAjax input[type="file"].cg_input_image_upload_id_in_gallery').change(function (e) {
 
         $(this).closest('.cg_form_div').removeClass('cg_form_div_error cg_form_div_error_file_resolution').find('.cg_input_error').removeClass('cg_form_div_error_file_resolution').addClass('cg_hide');
 
@@ -969,7 +968,7 @@ cgJsClass.gallery.upload.validation = function($){
     });
 
     // cg_recaptcha_form can be displayed only 1 time! Otherwise validation on second form does not work!
-    $('.cg_recaptcha_form').each(function(index){
+    $('.mainCGdivUploadFormAjax .cg_recaptcha_form').each(function(index){
 
         if(index>=1){
            $(this).closest('.cg_form_div').remove();

@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 12.3.8.1
-Tested up to: 5.8
+Stable tag: 13.0.0.3
+Tested up to: 5.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,11 +32,10 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 * Display gallery images of all users
 * User see only his images which were uploaded by the user after registration and login
 
-= Four voting types =
+= Three voting types =
 * IP recognition
 * Cookie recognition
 * Login session based (create account registration and login)
-* Facebook like button
 
 = Drag & Drop image upload form creator =
 * Add field types and arrange them
@@ -98,7 +97,6 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 * Show only users votes (user see only his votes not the whole rating)
 * Votes in time interval per user
 * Delete votes (Frontend users can delete their votes and give them to another picture.)
-* Vote via Facebook like button
 
 = Photo contest end options =
 * End photo contest immediately
@@ -214,9 +212,8 @@ You can add and name a text field, a textarea field for comments, an input field
 and an "Check agreement" with an url or text you like. Of course an image upload is always on, it's a
 photo contest plugin :)
 
-= Can I add Facebook Like button? =
-Yes. You can activate Fb button  and vote every image via Fb button.
-Normal (1 or 5 stars) voting and Fb like voting can run simultaneously at one contest.
+= Can I add Facebook Share button? =
+Yes. You can activate Facebook Share button for every image.
 
 = How many photo contests can i run? =
 As many you like :)
@@ -230,6 +227,28 @@ EVEN MORE! An enormous amount of options to configure the look of you gallery an
 lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V13.0.0.3 =
+* FIXED: Gallery reload after in gallery upload fails if cg_gallery_user and cg_gallery shortcodes with same id on same page are used and cg_gallery has no activated image.
+
+= V13.0.0.2 =
+* FIXED: Export all votes shown different WordPress user ids but always same email and user name if a logged in user voted.
+
+= V13.0.0.1 =
+* FIXED: Galleries not loaded in frontend if multiple gallery shortcodes are inserted, first gallery is a user gallery, and frontend user is not logged in.
+
+= V13.0.0 =
+* NEW: Gallery container look with bright or dark background.
+* NEW: Improved CSS and style colors for gallery bright and dark view.
+* NEW: All forms has bright and dark CSS styles now. It can be switched between bright and dark style for each form in "Edit options".
+* NEW: Round borders can be configured for all forms. It can be switched between round and normal borders for each form in "Edit options".
+* NEW: Improved frontend categories widget handling. Categories can be expanded and collapsed.
+* FIXED: Switching from blog view to normal gallery and trying to open image in gallery slide out mode not working.
+* FIXED: <br> tags were not working in "This text is visible until first image appears in the gallery" area.
+* FIXED: If "Show categories widget in frontend" is deactivated and there are categories, then gallery reload fails after upload via "In gallery form".
+* FIXED: Apostrophe and quotes appears with backslash in frontend in single image view and in gallery upload form.
+* FIXED: "Enable switch color style button" for gallery view appears only if multiple views are or full window button are activated.
+* FIXED: "Enable switch color style button" for single image view appears only if also for is activated for gallery view.
 
 = V12.3.8.1 =
 * NEW: "Show constantly (without hovering) vote, comments and image title in gallery view" can be configured for each cg_gallery shortcode type now in "Gallery view options".

@@ -436,6 +436,12 @@ foreach($selectSQL3 as $value3){
     $PreviewInSlider = ($value3->PreviewInSlider==1) ? 'checked' : '';
     $FeControlsStyleWhite = ($value3->FeControlsStyle=='white' OR empty($value3->FeControlsStyle)) ? 'checked' : '';
     $FeControlsStyleBlack = ($value3->FeControlsStyle=='black') ? 'checked' : '';
+    $FeControlsStyleWhiteUpload = ($value3->FeControlsStyleUpload=='white' OR empty($value3->FeControlsStyleUpload)) ? 'checked' : '';
+    $FeControlsStyleBlackUpload = ($value3->FeControlsStyleUpload=='black') ? 'checked' : '';
+    $FeControlsStyleWhiteRegistry = ($value3->FeControlsStyleRegistry=='white' OR empty($value3->FeControlsStyleRegistry)) ? 'checked' : '';
+    $FeControlsStyleBlackRegistry = ($value3->FeControlsStyleRegistry=='black') ? 'checked' : '';
+    $FeControlsStyleWhiteLogin = ($value3->FeControlsStyleLogin=='white' OR empty($value3->FeControlsStyleLogin)) ? 'checked' : '';
+    $FeControlsStyleBlackLogin = ($value3->FeControlsStyleLogin=='black') ? 'checked' : '';
     $GalleryStyleCenterWhiteChecked = ($value3->GalleryStyle=='center-white') ? 'checked' : '';
     $GalleryStyleCenterBlackChecked = ($value3->GalleryStyle=='center-black' OR empty($value3->GalleryStyle)) ? 'checked' : '';
     $AllowSortOptions = (!empty($value3->AllowSortOptions)) ? $value3->AllowSortOptions : 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random';
@@ -446,6 +452,9 @@ foreach($selectSQL3 as $value3){
     $ImageViewFullScreen = ($value3->ImageViewFullScreen==1) ? 'checked' : '';
     $SliderThumbNav = ($value3->SliderThumbNav==1) ? 'checked' : '';
     $BorderRadius = ($value3->BorderRadius==1) ? 'checked' : '';
+    $BorderRadiusUpload = ($value3->BorderRadiusUpload==1) ? 'checked' : '';
+    $BorderRadiusRegistry = ($value3->BorderRadiusRegistry==1) ? 'checked' : '';
+    $BorderRadiusLogin = ($value3->BorderRadiusLogin==1) ? 'checked' : '';
     $CopyImageLink = ($value3->CopyImageLink==1) ? 'checked' : '';
     $CommentsDateFormat = (!empty($value3->CommentsDateFormat)) ? $value3->CommentsDateFormat : 'YYYY-MM-DD';
 
@@ -603,7 +612,6 @@ if(file_exists($fileMailExceptions)){
 // get mail exception logs --- END
 
 $cg_get_version = cg_get_version();
-
 
 // get possible domain mail ending
 $bloginfo_wpurl = get_bloginfo('wpurl');

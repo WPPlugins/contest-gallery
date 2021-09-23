@@ -74,6 +74,9 @@ $jsonOptions['visual']['GalleryBackgroundColor'] = $GalleryBackgroundColor;
 $jsonOptions['visual']['OriginalSourceLinkInSlider'] = $OriginalSourceLinkInSlider;
 $jsonOptions['visual']['PreviewInSlider'] = $PreviewInSlider;
 $jsonOptions['visual']['FeControlsStyle'] = $FeControlsStyle;
+$jsonOptions['visual']['FeControlsStyleUpload'] = $FeControlsStyleUpload;
+$jsonOptions['visual']['FeControlsStyleRegistry'] = $FeControlsStyleRegistry;
+$jsonOptions['visual']['FeControlsStyleLogin'] = $FeControlsStyleLogin;
 $jsonOptions['visual']['GalleryStyle'] = $GalleryStyle;
 $jsonOptions['visual']['AllowSortOptions'] = $AllowSortOptions;
 $jsonOptions['visual']['BlogLook'] = $BlogLook;
@@ -83,6 +86,9 @@ $jsonOptions['visual']['ImageViewFullWindow'] = $ImageViewFullWindow;
 $jsonOptions['visual']['ImageViewFullScreen'] = $ImageViewFullScreen;
 $jsonOptions['visual']['SliderThumbNav'] = $SliderThumbNav;
 $jsonOptions['visual']['BorderRadius'] = $BorderRadius;
+$jsonOptions['visual']['BorderRadiusUpload'] = $BorderRadiusUpload;
+$jsonOptions['visual']['BorderRadiusRegistry'] = $BorderRadiusRegistry;
+$jsonOptions['visual']['BorderRadiusLogin'] = $BorderRadiusLogin;
 $jsonOptions['visual']['CopyImageLink'] = $CopyImageLink;
 
 $jsonOptions['general']['WidthThumb'] = $WidthThumb;
@@ -257,6 +263,7 @@ $jsonOptions['general']['HideCommentNameField'] = $HideCommentNameField;
 $jsonOptions['general']['RatingVisibleForGalleryNoVoting'] = $RatingVisibleForGalleryNoVoting;
 
 $jsonOptions['pro']['CommNoteActive'] = $CommNoteActive;
+$jsonOptions['pro']['FbLikeOnlyShare'] = $FbLikeOnlyShare;
 
 $jsonOptions['visual']['EnableSwitchStyleGalleryButton'] = $EnableSwitchStyleGalleryButton;
 $jsonOptions['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = $SwitchStyleGalleryButtonOnlyTopControls;

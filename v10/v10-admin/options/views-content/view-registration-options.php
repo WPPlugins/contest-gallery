@@ -61,6 +61,48 @@ echo <<<HEREDOC
         </div>
 HEREDOC;
 
+
+echo <<<HEREDOC
+    <div class='cg_view_options_rows_container'>
+        <p class='cg_view_options_rows_container_title'>Registry form shortcode <b>visual</b> configuration</p>
+        <div class="cg_view_options_row">
+            <div class="cg_view_option cg_view_option_100_percent" id="BorderRadiusContainer">
+                <div class="cg_view_option_title">
+                    <p style="margin-right: -30px;">Round borders form container and and field inputs</p>
+                </div>
+                <div class="cg_view_option_checkbox cg_view_option_checked">
+                    <input type="checkbox" name="BorderRadiusRegistry" id="BorderRadiusRegistry" $BorderRadiusRegistry>
+                </div>
+            </div>
+    </div>
+     <div class='cg_view_options_row '  >
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+                    <div class='cg_view_option_title'>
+                        <p>Background, fields and font color style</p>
+                    </div>
+                    <div class='cg_view_option_radio_multiple'>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Bright style
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="FeControlsStyleWhiteRegistry" class="FeControlsStyleWhiteRegistry cg_view_option_radio_multiple_input_field" $FeControlsStyleWhiteRegistry value="white"/>
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Dark style
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="FeControlsStyleBlackRegistry" class="FeControlsStyleBlackRegistry cg_view_option_radio_multiple_input_field" $FeControlsStyleBlackRegistry value="black">
+                            </div>
+                        </div>
+                </div>
+            </div>
+</div>
+    </div>
+HEREDOC;
+
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Registration options</p>

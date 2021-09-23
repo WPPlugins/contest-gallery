@@ -93,6 +93,11 @@ cgJsClass.gallery.rowLogic = {
             }
         }
 
+
+        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
+        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
+        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
+
         if(cgJsClass.gallery.vars.fullwindow==gid){
             // -40 wegen padding 20 rechts links und 15 wege scroll bar die beim parent hinzugefügt wird
             //var widthMainCGallery = $(window).width()-55;
@@ -106,17 +111,13 @@ cgJsClass.gallery.rowLogic = {
         }
 
         var widthmain = widthMainCGallery;
+        var widthmainForCalculation = widthmain - parseInt($mainCGdiv.css('padding-left')) - parseInt($mainCGdiv.css('padding-right'))-3;// -3 additionally to go sure, because of special border calculation
+        cgJsData[gid].vars.widthmainForCalculation = widthmainForCalculation;
 
-
+        console.log(widthmain)
+        console.log(widthmainForCalculation)
 
         cgJsClass.gallery.views.functions.destroyRangeSlider(gid);
-
-
-        var $mainCGallery = cgJsData[gid].vars.mainCGallery;
-        var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
-        var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
-
-
 
         $mainCGdiv.css('width',widthmain+'px');
         $mainCGallery.css('width',100+'%');
@@ -158,41 +159,36 @@ cgJsClass.gallery.rowLogic = {
         // Der erste horizontalSpace (von links kommend) darf nicht vorkommen, der letzte soll abgezogen werden!
         // Wenn nicht null dann muss immer von beiden seiten border hinzugefügt werden
 
-
-
-
         if(parseInt(cgJsData[gid].options.visual.RowViewBorderRadius)>5){var cg_CircleImages=1;}
         else{var cg_CircleImages=0;}
 
-
-
         if(cg_horizontalSpace!=0 || cg_CircleImages==1){
-            widthmain = widthmain-(border*2+cg_horizontalSpace)* picsInRow+cg_horizontalSpace;
+            widthmainForCalculation = widthmainForCalculation-(border*2+cg_horizontalSpace)* picsInRow+cg_horizontalSpace;
         }
         // Wenn null dann muss border immer nur von einer Seite hinzugefügt werden
         else{
-            widthmain = widthmain-(border+cg_horizontalSpace)* picsInRow+cg_horizontalSpace-border;
+            widthmainForCalculation = widthmainForCalculation-(border+cg_horizontalSpace)* picsInRow+cg_horizontalSpace-border;
         }
 
 
-//	alert(widthmain);
+//	alert(widthmainForCalculation);
 
 
         // Gesamtbreite wird neu berechnet, da Anzahl der Bilder (.cg_image) kleiner ist als eingestellte Anzahl der Bilder in einer Reihe in Options
         if(n < picsInRow){
 
-            widthmain = widthmain/picsInRow*n;
+            widthmainForCalculation = widthmainForCalculation/picsInRow*n;
             picsInRow = n;
 
-            //alert("Widthmain"+widthmain);
+            //alert("widthmainForCalculation"+widthmainForCalculation);
 
         }
 
 
-        // alert("Widthmain: "+widthmain);
+        // alert("widthmainForCalculation: "+widthmainForCalculation);
 
 
-        var widthLastRow = widthmain/picsInRow*(n-Math.floor(n/picsInRow)*picsInRow);
+        var widthLastRow = widthmainForCalculation/picsInRow*(n-Math.floor(n/picsInRow)*picsInRow);
 
 
         //var lastRow = $("#cg_last_row").val();
@@ -313,7 +309,7 @@ cgJsClass.gallery.rowLogic = {
 
                 denominator1.push(ratio);
 
-                newHeight = Math.floor(widthmain/ratio);
+                newHeight = Math.floor(widthmainForCalculation/ratio);
 
                 newHeight1.push(newHeight);
 
@@ -341,7 +337,7 @@ cgJsClass.gallery.rowLogic = {
                 denominator1.push(ratio);
 
                 //Neue Breite wird berechnet
-                var newWidthmain = widthmain/picsInRow*picsInLastRow;
+                var newWidthmain = widthmainForCalculation/picsInRow*picsInLastRow;
 
                 newHeight = Math.floor(newWidthmain/ratio);
 
@@ -504,9 +500,9 @@ cgJsClass.gallery.rowLogic = {
                     //	  alert("aggregateWidth:" +aggregateWidth);
 
                     if(onlyFirstTime==0){
-                        var newWidthDiv = newWidthDiv+(widthmain-aggregateWidth)+border;
+                        var newWidthDiv = newWidthDiv+(widthmainForCalculation-aggregateWidth)+border;
                     }
-                    else{var newWidthDiv = newWidthDiv+(widthmain-aggregateWidth);}
+                    else{var newWidthDiv = newWidthDiv+(widthmainForCalculation-aggregateWidth);}
 
                     var setNewHeight = newWidthDiv*heightOriginalImg/widthOriginalImg;
 

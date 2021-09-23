@@ -61,6 +61,48 @@ echo <<<HEREDOC
     </div>
 HEREDOC;
 
+
+echo <<<HEREDOC
+    <div class='cg_view_options_rows_container'>
+        <p class='cg_view_options_rows_container_title'>Upload form shortcode <b>visual</b> configuration<br><span class="cg_view_options_rows_container_title_note">Is not for in gallery upload form. It is for upload form shortcode: [cg_users_upload id="$galeryNR"]</span></p>
+        <div class="cg_view_options_row">
+            <div class="cg_view_option cg_view_option_100_percent" id="BorderRadiusContainer">
+                <div class="cg_view_option_title" >
+                    <p style="margin-right: -30px;">Round borders form container and and field inputs</p>
+                </div>
+                <div class="cg_view_option_checkbox cg_view_option_checked">
+                    <input type="checkbox" name="BorderRadiusUpload" id="BorderRadiusUpload" $BorderRadiusUpload>
+                </div>
+            </div>
+    </div>
+     <div class='cg_view_options_row '  >
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+                    <div class='cg_view_option_title'>
+                        <p>Background, fields and font color style</p>
+                    </div>
+                    <div class='cg_view_option_radio_multiple'>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Bright style
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="FeControlsStyleWhiteUpload" class="FeControlsStyleWhiteUpload cg_view_option_radio_multiple_input_field" $FeControlsStyleWhiteUpload value="white"/>
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Dark style
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="FeControlsStyleBlackUpload" class="FeControlsStyleBlackUpload cg_view_option_radio_multiple_input_field" $FeControlsStyleBlackUpload value="black">
+                            </div>
+                        </div>
+                </div>
+            </div>
+</div>
+    </div>
+HEREDOC;
+
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Upload form shortcode configuration<br><span class="cg_view_options_rows_container_title_note">Is not for in gallery upload form. It is for upload form shortcode: [cg_users_upload id="$galeryNR"]</span></p>
@@ -117,7 +159,6 @@ echo <<<HEREDOC
      
     </div>
 HEREDOC;
-
 
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>

@@ -692,6 +692,10 @@ if (!empty($_POST['changeSize'])) {
     $FeControlsStyle = (!empty($_POST['FeControlsStyle'])) ? $_POST['FeControlsStyle'] : 'white';
     $GalleryStyle = (!empty($_POST['GalleryStyle'])) ? $_POST['GalleryStyle'] : 'center-black';
 
+    $FeControlsStyleUpload = (!empty($_POST['FeControlsStyleWhiteUpload'])) ? 'white' : 'black';
+    $FeControlsStyleRegistry = (!empty($_POST['FeControlsStyleWhiteRegistry'])) ? 'white' : 'black';
+    $FeControlsStyleLogin = (!empty($_POST['FeControlsStyleWhiteLogin'])) ? 'white' : 'black';
+
 
     // view order
 
@@ -748,6 +752,9 @@ if (!empty($_POST['changeSize'])) {
     $ImageViewFullScreen = (!empty($_POST['ImageViewFullScreen'])) ? 1 : 0;
     $SliderThumbNav = (!empty($_POST['SliderThumbNav'])) ? 1 : 0;
     $BorderRadius = (!empty($_POST['BorderRadius'])) ? 1 : 0;
+    $BorderRadiusUpload = (!empty($_POST['BorderRadiusUpload'])) ? 1 : 0;
+    $BorderRadiusRegistry = (!empty($_POST['BorderRadiusRegistry'])) ? 1 : 0;
+    $BorderRadiusLogin = (!empty($_POST['BorderRadiusLogin'])) ? 1 : 0;
     $CopyImageLink = (!empty($_POST['CopyImageLink'])) ? 1 : 0;
     $CommentsDateFormat = (!empty($_POST['CommentsDateFormat'])) ? $_POST['CommentsDateFormat'] : 'YYYY-MM-DD';
 
@@ -766,7 +773,11 @@ if (!empty($_POST['changeSize'])) {
             'BlogLook' => $BlogLook, 'BlogLookOrder' => $BlogLookOrder, 'BlogLookFullWindow' => $BlogLookFullWindow,
             'ImageViewFullWindow' => $ImageViewFullWindow, 'ImageViewFullScreen' => $ImageViewFullScreen,
             'SliderThumbNav' => $SliderThumbNav,'BorderRadius' => $BorderRadius,
-            'CopyImageLink' => $CopyImageLink,'CommentsDateFormat' => $CommentsDateFormat),
+            'CopyImageLink' => $CopyImageLink,'CommentsDateFormat' => $CommentsDateFormat,
+            'FeControlsStyleUpload' => $FeControlsStyleUpload,'FeControlsStyleRegistry' => $FeControlsStyleRegistry,'FeControlsStyleLogin' => $FeControlsStyleLogin,
+            'BorderRadiusUpload' => $BorderRadiusUpload,'BorderRadiusRegistry' => $BorderRadiusRegistry,'BorderRadiusLogin' => $BorderRadiusLogin
+
+        ),
         array('GalleryID' => $id),
         array('%d', '%d',
             '%s', '%s',
@@ -780,7 +791,10 @@ if (!empty($_POST['changeSize'])) {
             '%d', '%d', '%d',
             '%d', '%d',
             '%d', '%d',
-            '%d', '%s'),
+            '%d', '%s',
+            '%s', '%s', '%s',
+            '%d', '%d', '%d'
+        ),
         array('%d')
     );
 
@@ -2076,26 +2090,21 @@ if (!empty($_POST['changeSize'])) {
     fwrite($fp, time());
     fclose($fp);
 
-    $isChangeFbLikeNoShare = false;
-    if ($FbLikeNoShare != $FbLikeNoShareBefore) {
-        $isChangeFbLikeNoShare = true;
-    }
-
     $isChangeFbLikeOnlyShare = false;
     if ($FbLikeOnlyShare != $FbLikeOnlyShareBefore) {
         $isChangeFbLikeOnlyShare = true;
     }
 
-    if ($isChangeFbLikeNoShare OR $isChangeFbLikeOnlyShare) {
+    if ($isChangeFbLikeOnlyShare) {
 
-        if ($FbLikeNoShare == 1) {
+/*        if ($FbLikeNoShare == 1) {
             $searchDataShare = 'data-share="true"';
             $replaceDataShare = 'data-share="false"';
             $searchClass = 'class="fb-share-button"';
             $replaceClass = 'class="fb-like"';
             $searchDataLayout = 'data-layout="button"';
             $replaceDataLayout = 'data-layout="button_count"';
-        } else if ($FbLikeOnlyShare == 1) {
+        } else*/ if ($FbLikeOnlyShare == 1) {
             $searchDataShare = 'data-share="false"';
             $replaceDataShare = 'data-share="true"';
             $searchClass = 'class="fb-like"';

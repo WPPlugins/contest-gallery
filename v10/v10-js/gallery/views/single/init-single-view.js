@@ -77,11 +77,11 @@ cgJsClass.gallery.views.singleView = {
             sliderView = true;
         }
 
-        if(isBlogView){
+        if(isBlogView){// trick for calculation!
             sliderView = true;
         }
 
-        if(sliderView){
+        if(sliderView && !isBlogView){
             cgJsData[gid].vars.mainCGallery.addClass('cg_slider').removeClass('cg_hide');
         }else{
             cgJsData[gid].vars.mainCGallery.removeClass('cg_slider');
@@ -90,7 +90,9 @@ cgJsClass.gallery.views.singleView = {
         var windowHeight = jQuery(window).height();
      //   var windowWidth = jQuery(window).width();
 
-        var cgCenterDivWidth = cgJsData[gid].vars.widthmain;
+        //var cgCenterDivWidth = cgJsData[gid].vars.widthmain;
+        var cgCenterDivWidth = cgJsData[gid].vars.widthmainForCalculation;
+
 
         var scalingMultiplicatorCenterDiv = 9;
 
@@ -218,7 +220,7 @@ cgJsClass.gallery.views.singleView = {
         //jQuery('#cgCenterDiv'+gidForCenterDivElements).height(setHeightToMakeDivStable);
         var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
 
-        if(sliderView){
+        if(sliderView || !isBlogView){
             // remove cg_hide first
             cgCenterDiv.removeClass('cg_hide');
 
@@ -264,7 +266,8 @@ cgJsClass.gallery.views.singleView = {
             cgCenterDiv.find('#cgCenterImageFullwindow'+gid).attr('data-cg-real-id',+realId);
 
             if(order==0){
-                cgCenterDiv.addClass('cg_margin_top_0');
+                //cgCenterDiv.addClass('cg_margin_top_0');
+                cgCenterDiv.addClass('cg_border_top_unset_important');
                 cgJsData[gid].vars.firstOrderRealIdBlogView = realId;
             }
 
@@ -327,10 +330,10 @@ cgJsClass.gallery.views.singleView = {
         }
 
         if(sliderView){
-            cgCenterDiv.closest('.mainCGdiv').addClass('cg-slider-view');
+            cgJsData[gid].vars.mainCGdiv.addClass('cg-slider-view');
             cgCenterDiv.find('.cg-center-div-helper').addClass('cg-slider-view');
         }else{
-            cgCenterDiv.closest('.mainCGdiv').removeClass('cg-slider-view');
+            cgJsData[gid].vars.mainCGdiv.removeClass('cg-slider-view');
             cgCenterDiv.find('.cg-center-div-helper').removeClass('cg-slider-view');
         }
 
@@ -353,7 +356,7 @@ cgJsClass.gallery.views.singleView = {
 
         if(isBlogView){
             if(order+1==cgJsDataGidImageLength){
-                cgCenterDiv.addClass('cg_margin_bottom_0');
+                //cgCenterDiv.addClass('cg_margin_bottom_0');
             }
         }
 
@@ -469,8 +472,8 @@ cgJsClass.gallery.views.singleView = {
             }
             imageObject.addClass('cg_selected');
 
-            cgJsData[gid].vars.mainCGallery.find('.cg_position_hr_1, .cg_position_hr_2, .cg_position_hr_3').remove();
-            imageObject.append($(cgJsClass.gallery.vars.cg_position_hrs));
+            //cgJsData[gid].vars.mainCGallery.find('.cg_position_hr_1, .cg_position_hr_2, .cg_position_hr_3').remove();
+            //imageObject.append($(cgJsClass.gallery.vars.cg_position_hrs));
 
         }
 

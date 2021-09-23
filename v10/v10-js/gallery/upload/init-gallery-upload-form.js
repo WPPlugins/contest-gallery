@@ -17,7 +17,7 @@ cgJsClass.gallery.upload = {
          //   }
 
             if(cgJsClass.gallery.vars.dom.body.hasClass('cg_upload_in_progress')){
-                $('#mainCGdivUploadForm'+cgJsClass.gallery.vars.openedUploadFormGalleryId).removeClass('cg_upload_in_progress');
+                $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+cgJsClass.gallery.vars.openedUploadFormGalleryId).removeClass('cg_upload_in_progress');
                 cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
                 return;
             }
@@ -25,8 +25,20 @@ cgJsClass.gallery.upload = {
             cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
             cgJsClass.gallery.vars.dom.body.addClass('cg_upload_modal_opened');
 
-            var $mainCGdivUploadForm = $('#mainCGdivUploadForm'+gid);
+            var $mainCGdivUploadForm = $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid);
             cgJsData[gid].vars.mainCGdivUploadForm = $mainCGdivUploadForm;
+
+            if(cgJsData[gid].options.visual.BorderRadius){
+                cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_border_radius_controls_and_containers');
+            }
+
+            var $mainCGdivHelperParent = $('#mainCGdivHelperParent'+gid);
+
+            if($mainCGdivHelperParent.hasClass('cg_fe_controls_style_white')){
+                cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_fe_controls_style_white');
+            }else{
+                cgJsData[gid].vars.mainCGdivUploadForm.removeClass('cg_fe_controls_style_white');
+            }
 
             if(cgJsData[gid].options.visual.BorderRadius){
                 cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_border_radius_controls_and_containers');
@@ -110,13 +122,13 @@ cgJsClass.gallery.upload = {
 
         });
 
-        $(document).on('click','.cg-refresh-upload-form',function () {
+        $(document).on('click','.mainCGdivUploadFormAjax .cg-refresh-upload-form',function () {
 
             $('#mainCGdivHelperParent'+cgJsClass.gallery.vars.openedUploadFormGalleryId).find('.cg-gallery-upload').click();
 
         });
 
-        $(document).on('click','.mainCGdivUploadForm.cg_upload_in_progress',function (e) {
+        $(document).on('click','.mainCGdivUploadFormAjax.mainCGdivUploadForm.cg_upload_in_progress',function (e) {
 
             e.preventDefault();
 
@@ -135,7 +147,7 @@ cgJsClass.gallery.upload = {
 
             e.preventDefault();
 
-            var $mainCGdivUploadForm = $(this).closest('.mainCGdivUploadForm');
+            var $mainCGdivUploadForm = $(this).closest('.mainCGdivUploadFormAjax.mainCGdivUploadForm');
 
             cgJsClass.gallery.upload.minimizeUploadForm($mainCGdivUploadForm);
 
@@ -196,7 +208,7 @@ cgJsClass.gallery.upload = {
 
             var isOnUploadFormClicked = false;
 
-            if($eTarget.hasClass('.mainCGdivUploadForm') || $eTarget.closest('.mainCGdivUploadForm').length || $eTarget.hasClass('.ui-datepicker.cg_upload_form_container') || $eTarget.closest('.ui-datepicker.cg_upload_form_container').length){
+            if($eTarget.hasClass('.mainCGdivUploadFormAjax.mainCGdivUploadForm') || $eTarget.closest('.mainCGdivUploadForm').length || $eTarget.hasClass('.ui-datepicker.cg_upload_form_container') || $eTarget.closest('.ui-datepicker.cg_upload_form_container').length){
                 isOnUploadFormClicked = true;
             }
 
@@ -253,7 +265,7 @@ cgJsClass.gallery.upload = {
     },
     resizeAllForms: function (){
 
-        jQuery('.mainCGdivUploadForm:visible').each(function () {
+        jQuery('.mainCGdivUploadFormAjax.mainCGdivUploadForm:visible').each(function () {
             var $element = jQuery(this);
             cgJsClass.gallery.upload.resize($element);
             cgJsClass.gallery.upload.resizeVertical($element);

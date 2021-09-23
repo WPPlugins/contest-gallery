@@ -1,5 +1,8 @@
 cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$closeButton,isNoInitOrder) {
 
+    cgJsData[gid].vars.mainCGdiv.removeClass('mainCGdivFullWindowBlogView');
+    cgJsData[gid].vars.mainCGdiv.find('.cg-close-full-window-if-no-content').remove();
+
     // remember, then switch views in full window is not possible, thats why that can be done!
     if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
         cgJsData[gid].vars.currentLook = cgJsData[gid].vars.previousLook;
@@ -28,6 +31,10 @@ cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$clos
     cgJsData[gid].vars.openedRealId = parseInt($closeButton.attr('data-cg-real-id'));
 
     var sliderView = false;
+
+    if(cgJsData[gid].options.pro.SliderFullWindow==1){
+        cgJsData[gid].vars.mainCGdiv.find('.cg_header').removeClass('cg_hide');// complete header was hidden before when full window
+    }
 
     if(cgJsData[gid].vars.currentLook=='slider'){
         sliderView = true;
@@ -67,7 +74,7 @@ cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$clos
 
     var $mainCGdivFullWindowConfigurationArea = jQuery('#mainCGdivFullWindowConfigurationArea'+gid);
     $mainCGdivFullWindowConfigurationArea.find('.cg_sort_div').appendTo($mainCGdivHelperParent.find('.cg_gallery_view_sort_control'));
-    $mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area').prependTo($mainCGdivHelperParent.find('.cg_thumbs_and_categories_control '));
+    $mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area').prependTo($mainCGdivHelperParent.find('.cg-cat-select-area-container'));
     $mainCGdivFullWindowConfigurationArea.removeClass('cg_opened');
 
     cgJsClass.gallery.categories.removeTitleAttributeGeneral(gid);
@@ -370,7 +377,11 @@ cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$clos
 
                  });*/
 
-            },1500);
+                setTimeout(function (){
+                    cgJsClass.gallery.categories.checkIfShowMoreForCatAreaRequired(gid,true);
+                },0);
+
+            },0);
         }else{// no animation scroll required because image will be opened
 
             // all variants should be considered this way for $divToScroll
@@ -450,6 +461,10 @@ cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$clos
                 // latest here it can be removed to go sure
                 cgJsClass.gallery.vars.isFromFullWindowAndDataCgRealIdHasToBeOpened = false;
 
+                setTimeout(function (){
+                    cgJsClass.gallery.categories.checkIfShowMoreForCatAreaRequired(gid,true);
+                },0);
+
             },timeout);
         }
 
@@ -457,6 +472,11 @@ cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$clos
         if(cgJsData[gid].vars.currentLook=='blog'){
             cgJsClass.gallery.blogLogic.removeVisibilityHiddenFromCgCenterDivBlogObjects(gid);
         }
+        setTimeout(function (){
+            cgJsClass.gallery.categories.checkIfShowMoreForCatAreaRequired(gid,true);
+        },0);// requires more timeout in this case, 1500 seems to work always properly
     }
+
+
 
 };

@@ -139,6 +139,9 @@ $GalleryBackgroundOpacity = 1;
 $OriginalSourceLinkInSlider = 1;
 $PreviewInSlider = 1;
 $FeControlsStyle = 'white';
+$FeControlsStyleUpload = 'white';
+$FeControlsStyleRegistry = 'white';
+$FeControlsStyleLogin = 'white';
 
 // input
 $Forward = 0;
@@ -215,6 +218,9 @@ $VotePerCategory = 0;
 $VotesPerCategory = 0;
 
 $BorderRadius = 1;
+$BorderRadiusUpload = 1;
+$BorderRadiusRegistry = 1;
+$BorderRadiusLogin = 1;
 $CopyImageLink = 1;
 
 $ShowExifModel = 1;

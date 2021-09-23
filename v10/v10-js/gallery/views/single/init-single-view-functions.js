@@ -47,10 +47,12 @@ cgJsClass.gallery.views.singleViewFunctions = {
                             content = cgJsData[gid].vars.info[realId][fieldId]['field-content'];
                         }
                     }
+                    content = content.replace(/\\/g,'');
 
                     var fieldTitle = cgJsData[gid].forms.upload[fieldId]['Field_Content']['titel'];
+                    fieldTitle = fieldTitle.replace(/\\/g,'');
 
-                    var $cgCenterImageInfoDiv = $('<div class="cg-center-image-info-div"><p>'+cgJsData[gid].forms.upload[fieldId]['Field_Content']['titel']+':</p></div>');
+                    var $cgCenterImageInfoDiv = $('<div class="cg-center-image-info-div"><p>'+fieldTitle+':</p></div>');
                     //if(Field_Type=='url-f' || Field_Type=='select-f' || Field_Type=='date-f' || Field_Type=='selectc-f' || Field_Type=='text-f' || Field_Type=='comment-f'){// then there are fields to edit for user gallery
                     if(Field_Type=='text-f' || Field_Type=='url-f'){
                         $cgCenterImageInfoDiv.append('<div class="cg-center-image-info-div-content-input"><input type="text" name="cg-field-id['+fieldId+']" data-cg-input-field-id="'+fieldId+'" data-cg-input-field-title="'+fieldTitle+'" data-cg-input-field-type="'+Field_Type+'"  class="cg-field-id-input-content" value="'+content+'" /></div>');
@@ -67,6 +69,9 @@ cgJsClass.gallery.views.singleViewFunctions = {
                             if(cgJsData[gid].vars.info[realId]){
                                 if(cgJsData[gid].vars.info[realId][fieldId]){
                                     // trim important here
+                                    var contentToCompare = cgJsData[gid].vars.info[realId][fieldId]['field-content'];
+                                    contentToCompare = contentToCompare.replace(/\\/g,'');
+                                    selectValue = selectValue.replace(/\\/g,'');
                                     if(cgJsData[gid].vars.info[realId][fieldId]['field-content'].trim() == selectValue.trim()){
                                         selected = 'selected';
                                     }
@@ -79,7 +84,8 @@ cgJsClass.gallery.views.singleViewFunctions = {
                         $cgCenterImageInfoDiv.append($cgCenterImageInfoDivContentInput);
                     }
                     if(Field_Type=='selectc-f'){
-                        var $contentForSelect = $('<select name="cg-cat-id" class="cg-cat-id-input-content"><option value="0">'+cgJsClass.gallery.language.pleaseSelect+'</option></select>');
+                        var pleaseSelect = cgJsClass.gallery.language.pleaseSelect.replace(/\\/g,'');
+                        var $contentForSelect = $('<select name="cg-cat-id" class="cg-cat-id-input-content"><option value="0">'+pleaseSelect+'</option></select>');
                         for(var categoryId in cgJsData[gid].vars.categories){
                             if(!cgJsData[gid].vars.categories.hasOwnProperty(categoryId)){
                                 break;
@@ -89,7 +95,9 @@ cgJsClass.gallery.views.singleViewFunctions = {
                                 if(cgJsData[gid].vars.rawData[realId].Category==categoryId){
                                     selected = 'selected';
                                 }
-                                $contentForSelect.append('<option value="'+categoryId+'" '+selected+'>'+cgJsData[gid].vars.categories[categoryId]['Name']+'</option>');
+                                var nameToAppear = cgJsData[gid].vars.categories[categoryId]['Name'];
+                                nameToAppear = nameToAppear.replace(/\\/g,'');
+                                $contentForSelect.append('<option value="'+categoryId+'" '+selected+'>'+nameToAppear+'</option>');
                             }
                         }
                         var $cgCenterImageInfoDivContentInput = $('<div class="cg-center-image-info-div-content-input"></div>');
@@ -105,6 +113,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
                                 content = cgJsData[gid].vars.info[realId][fieldId]['field-content'];
                             }
                         }
+                        content = content.replace(/\\/g,'');
                         var $inputSelector = $('<input type="text" id="'+inputSelector+'" autocomplete="off" data-cg-date-format="'+format+'" data-cg-input-field-id="'+fieldId+'" data-cg-input-field-title="'+fieldTitle+'" data-cg-input-field-type="'+Field_Type+'"  value="'+content+'" name="cg-field-id['+fieldId+']" class="cg-field-id-input-content" />');
                         var cgCenterDivClass = 'cg_center_div_image_edit';
                         if(cgJsData[gid].vars.centerWhite){

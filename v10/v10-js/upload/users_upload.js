@@ -24,7 +24,8 @@ jQuery(document).ready(function ($) {
     /*I am not a robot captcha here*/
 
     // Prüfen der Wordpress Session id
-    var check = $("#cg_upload_form #cg_check").val();
+    var check = $("#cg_upload_form #cg_check_i_am_not_a_robot").val();
+
     $("#cg_captcha_not_a_robot_field").prepend("<input type='checkbox' class='cg_upload_form_field' id='cg_" + check + "' >");
 
     var cgPreviewOnload = function (fileReaderBase64, index, $cg_upload_form_container) {

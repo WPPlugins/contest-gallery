@@ -196,7 +196,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row '  >
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_bottom_none'>
                     <div class='cg_view_option_title'>
-                    <p>Top controls color style<br><span class="cg_view_option_title_note">Spinning loader color is also included<br>Opened image view color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="OpenedImageStyleContainer">here</a></span></p>
+                    <p>Top controls color style<br><span class="cg_view_option_title_note"><span class="cg_font_weight_bold">"In gallery upload form"</span> also included<br>Spinning loader color is also included<br>Opened image view color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="OpenedImageStyleContainer">here</a></span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>
@@ -241,7 +241,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none GalleryUploadContainer'>
         <div class='cg_view_option_title'>
-            <p>In gallery upload form button</p>
+            <p>In gallery upload form button<br><span class="cg_view_option_title_note">Background, fields and font color are dependent from "Top controls color style" above</span></p>
         </div>
         <div class='cg_view_option_checkbox'>
 HEREDOC;

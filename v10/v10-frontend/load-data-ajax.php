@@ -94,6 +94,15 @@ foreach ($realGidsArray as $realGid) {
 
     $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
 
+    $isFbLikeOnlyShareOn = false;
+
+    if(isset($options['pro']['FbLikeOnlyShare'])){
+        if($options['pro']['FbLikeOnlyShare']==1){
+            $options['general']['FbLike'] = 1;
+            $isFbLikeOnlyShareOn = true;
+        }
+    }
+
     $jsonImagesFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json';
     $fp = fopen($jsonImagesFile, 'r');
     $jsonImages = json_decode(fread($fp,filesize($jsonImagesFile)),true);

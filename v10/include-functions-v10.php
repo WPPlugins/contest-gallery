@@ -74,7 +74,7 @@ if(!function_exists('cg_custom_login_direct_after_reg')){
             $galleryID = sanitize_text_field($_GET['cg_gallery_id_registry']);
             $activation_key = sanitize_text_field($_GET['cg_activation_key']);
 
-            $wpUser = $wpdb->get_row("SELECT ID FROM $tablenameWpUsers WHERE user_activation_key LIKE '%" . $activation_key . "%'");
+            $wpUser = $wpdb->get_row("SELECT ID, user_activation_key FROM $tablenameWpUsers WHERE user_activation_key LIKE '%" . $activation_key . "%'");
 
             // set cookie only first time!!! Then it should be not possible anymore to login by activation_key
             if(strpos($wpUser->user_activation_key,'-unconfirmed')===false AND strpos($wpUser->user_activation_key,'-confirmed')===false){
@@ -129,7 +129,7 @@ if(!function_exists('contest_gal1ery_users_registry')){
         $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
         wp_enqueue_style( 'cg_contest_style',  plugins_url('/../v10/v10-css/style.css', __FILE__), false, cg_get_version_for_scripts() );
         wp_enqueue_style( 'cg_general_form_style', plugins_url('/../v10/v10-css/cg_general_form_style.css', __FILE__), false , cg_get_version_for_scripts() );
-        wp_enqueue_style( 'cg_form_style', plugins_url('/../v10/v10-css/cg_form_style.css', __FILE__), false , cg_get_version_for_scripts() );
+        wp_enqueue_style( 'cg_v10_contest_gallery_form_style',  plugins_url('/../v10/v10-css/cg_gallery_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
         wp_enqueue_script( 'cg_js_general_frontend', plugins_url( '/../v10/v10-js/general_frontend.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
         wp_enqueue_script( 'cg_registry', plugins_url( '/../v10/v10-js/registry/users-registry.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
 
@@ -217,7 +217,7 @@ if(!function_exists('contest_gal1ery_users_login')){
         // PLUGIN VERSION CHECK HERE --- END
 
         wp_enqueue_style( 'cg_contest_style',  plugins_url('/../v10/v10-css/style.css', __FILE__), false, cg_get_version_for_scripts() );
-        wp_enqueue_style( 'cg_form_style', plugins_url('/../v10/v10-css/cg_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
+        wp_enqueue_style( 'cg_v10_contest_gallery_form_style',  plugins_url('/../v10/v10-css/cg_gallery_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
         wp_enqueue_style( 'cg_general_form_style', plugins_url('/../v10/v10-css/cg_general_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
         wp_enqueue_script( 'cg_js_general_frontend', plugins_url( '/../v10/v10-js/general_frontend.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
         wp_enqueue_script( 'cg_login', plugins_url( '/../v10/v10-js/login/users-login.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );

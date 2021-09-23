@@ -3,6 +3,11 @@ cgJsClass.gallery.hashchange = {
 
         window.onhashchange = function() {
 
+            if(cgJsClass.gallery.vars.isHashJustChangedForHandling == true){
+                cgJsClass.gallery.vars.isHashJustChangedForHandling = false;
+                return;
+            }
+
             if(cgJsClass.gallery.vars.isHashJustChangedNewLogic == true){
                 cgJsClass.gallery.vars.isHashJustChangedNewLogic = false;
                 return;
@@ -16,11 +21,13 @@ cgJsClass.gallery.hashchange = {
             }
 
             if(location.href.indexOf('#!gallery') == -1 && cgJsClass.gallery.vars.fullwindow && !(location.href.indexOf('#cgUploadFormOpened') > -1 || location.href.indexOf('#cgFullWindowOpened') > -1)){
+
                 var gid = cgJsClass.gallery.vars.fullwindow;
                 //cgJsData[gid].vars.openedRealId = 0; do not reset anymore since 08.10.2021
                 cgJsClass.gallery.views.fullwindow.closeFunction(gid,true);
                 return;
             }else{
+
                 if(!cgJsClass.gallery.vars.fullwindow && cgJsClass.gallery.vars.openedGallery){
                     var gid = cgJsClass.gallery.vars.openedGallery;
                     if(cgJsData[gid].vars.currentLook!='slider'){

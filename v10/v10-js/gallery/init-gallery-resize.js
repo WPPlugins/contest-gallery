@@ -124,6 +124,8 @@ cgJsClass.gallery.resize = {
                         //    },300);
                     }
 
+                    cgJsClass.gallery.categories.checkIfShowMoreForCatAreaRequired(gid);
+
 
                     //    cgJsClass.gallery.resize.resizeInfo(gid);
 

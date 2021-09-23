@@ -36,12 +36,12 @@ if(@$_SESSION["cg_login_count"]>15){
 
 
 
-if(!@$_SESSION["cg_start_time"]){
+if(empty($_SESSION["cg_start_time"])){
 	$_SESSION["cg_start_time"]=time();
 }
 
 // Nach 10 Minuten wird die Session von der Zeit und von den Counts neu gesetzt
-if($_SESSION["cg_start_time"]){
+if(!empty($_SESSION["cg_start_time"])){
 	if(time()-600 > $_SESSION["cg_start_time"]){
 		$_SESSION["cg_start_time"]=time();
 		$_SESSION["cg_login_count"]=0;
@@ -60,12 +60,17 @@ include(__DIR__ ."/../../../../check-language.php");
 global $wpdb;
 $tablenameCreateUserForm = $wpdb->prefix . "contest_gal1ery_create_user_form";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+$tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 
-if(@$_POST['cg_login_check']){
+$optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID='$GalleryID'");
+$FeControlsStyleLogin = ($optionsVisual->FeControlsStyleLogin=='white' || empty($optionsVisual->FeControlsStyleLogin)) ?  'cg_fe_controls_style_white' : 'cg_fe_controls_style_black';
+$BorderRadiusLogin = ($optionsVisual->BorderRadiusLogin=='1' || empty($optionsVisual->FeControlsStyleLogin)) ? 'cg_border_radius_controls_and_containers' : '';
+
+if(!empty($_POST['cg_login_check'])){
 	
 	$ForwardAfterLoginText = html_entity_decode(stripslashes(nl2br($wpdb->get_var("SELECT ForwardAfterLoginText FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'"))));
 
-							echo "<div id='cg_login'>";
+							echo "<div id='cg_login' class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleLogin $BorderRadiusLogin'>";
 							echo "<p>$ForwardAfterLoginText</p>";
 							echo "</div>";
 							
@@ -74,8 +79,11 @@ if(@$_POST['cg_login_check']){
 
 <script>
 
-location.href = "#cg_login";
-		
+    setTimeout(function (){
+        jQuery("html, body").animate({ scrollTop: jQuery('#cg_login').offset().top-60}, 0);
+    },100);
+
+    window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
 
 </script>
 
@@ -83,7 +91,6 @@ location.href = "#cg_login";
 			
 
 }
-
 else{
 	
 	if(!is_user_logged_in()){
@@ -113,9 +120,9 @@ else{
 		$i=1;
 
 
-		echo "<div id='cg_user_login_div' >";
+		echo "<div id='cg_user_login_div' class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleLogin $BorderRadiusLogin'>";
 			echo "<div>";
-				echo "<input type='hidden' id='cg_check_mail_name_value' value='0'>";
+				echo "<input type='hidden' id='cg_check_mail_name_value_for_login' value='0'>";
 				echo "<input type='hidden' id='cg_site_url' value='".get_site_url()."'/>";
 				echo "<input type='hidden' id='cg_gallery_id_login' value='$GalleryID'/>";
 				echo "<input type='hidden' id='cg_ForwardAfterLoginUrlCheck' value='$ForwardAfterLoginUrlCheck'/>";
@@ -139,7 +146,7 @@ else{
 								echo "</div>";
 
 
-				echo "<div class='cg_form_upload_submit_div' >";
+				echo "<div class='cg_form_upload_submit_div cg_form_div' >";
 				    echo '<input type="submit" name="submit" id="cg_user_login_check" value="'.$language_sendLogin.'">';
                     echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
                 echo "</div>";
@@ -148,7 +155,7 @@ else{
 		echo "</div>";
 
 		// Wichtig! Ajax Abarbeitung hier!
-		echo "<div id='cg_message'>";
+		echo "<div id='cg_login_message'>";
 
 		echo "</div>";
 		
@@ -159,7 +166,7 @@ else{
 	}
 	else{
 
-	    echo "<div class='cg_logged_in_message'>";
+	    echo "<div class='cg_logged_in_message mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleLogin $BorderRadiusLogin'>";
 		echo "$language_YouAreAlreadyLoggedIn";
 		echo "</div>";
 	}
@@ -190,7 +197,7 @@ echo "<input type='hidden' id='cg_max_allowed_height_gif' value='$language_Maxim
 
 
 echo "<input type='hidden' id='cg_check_agreement' value='$language_YouHaveToCheckThisAgreement '>";
-echo "<input type='hidden' id='cg_check_email_upload' value='$language_EmailAdressHasToBeValid'>";
+echo "<input type='hidden' id='cg_check_email_upload_for_login' value='$language_EmailAdressHasToBeValid'>";
 echo "<input type='hidden' id='cg_min_characters_text' value='$language_MinAmountOfCharacters'>";
 echo "<input type='hidden' id='cg_max_characters_text' value='$language_MaxAmountOfCharacters'>";
 echo "<input type='hidden' id='cg_no_picture_is_choosed' value='$language_ChooseYourImage'>";

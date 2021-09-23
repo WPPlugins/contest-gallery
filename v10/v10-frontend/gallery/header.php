@@ -94,6 +94,12 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
             echo "</div>";
         }
 
+        if($Search==1){
+            echo "<div id='cgSearchInputDiv$galeryIDuser' class='cg_search_input_div cg_gallery_control_element $cgFeControlsStyle'>";
+            echo "<input type='text' id='cgSearchInput$galeryIDuser' class='cg_search_input' data-cg-gid='$galeryIDuser' />";
+            echo "</div>";
+        }
+
         if($AllowSort == 1 OR $options['general']['RandomSortButton']==1){
 
             if($AllowSort == 1){
@@ -182,11 +188,6 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
 
         }
 
-        if($Search==1){
-            echo "<div id='cgSearchInputDiv$galeryIDuser' class='cg_search_input_div cg_gallery_control_element $cgFeControlsStyle'>";
-            echo "<input type='text' id='cgSearchInput$galeryIDuser' class='cg_search_input' data-cg-gid='$galeryIDuser' />";
-            echo "</div>";
-        }
 
         echo "</div>";
 
@@ -198,13 +199,16 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
 
     echo "<div class='cg_thumbs_and_categories_control cg_gallery_control_element'>";
 
-
     include('categories-container.php');
 
+    $showThumbsControl = false;
+
+    if(!empty($options['visual']['EnableSwitchStyleGalleryButton'])){
+        $showThumbsControl = true;
+    }
 
     if(count($orderGalleries)>1){
 
-        $showThumbsControl = false;
 
         foreach($orderGalleries as $key => $value){
 

@@ -24,6 +24,7 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
     cgJsClass.gallery.upload.close(gid);
 
     if(cgJsData[gid].vars.currentLook=='blog'){
+        cgJsData[gid].vars.mainCGdiv.addClass('mainCGdivFullWindowBlogView');
         cgJsClass.gallery.blogLogic.addVisibilityHiddenToCgCenterDivBlogObjects(gid);
     }
 
@@ -64,6 +65,7 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
 
         if(cgJsData[gid].options.pro.SliderFullWindow==1){
             $mainCGdivHelperParent.find('.cg_gallery_thumbs_control').addClass('cg_hide');// switch views can be removed then
+            $mainCGdivHelperParent.find('.cg_header').addClass('cg_hide');// complete header can be removed
         }
 
         cgJsClass.gallery.views.switchView.sortViewSlider(gid);
@@ -71,6 +73,7 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
     }
 
     // jQuery('#mainCGdivHelperParent'+gid).addClass('cg_hide').appendTo('body').removeClass('cg_hide').addClass('cg_blink_image_appear_gallery_load');
+    $mainCGdivHelperParent.find('.cg-cat-select-area-container').addClass('cg_hide');
     $mainCGdivHelperParent.find('.cg_header .cg-center-image-close').removeClass('cg_hide');
     $mainCGdivHelperParent.find('.cg-center-image-fullwindow.cg_gallery_control_element').addClass('cg_hide');
     $mainCGdivHelperParent.find('.cg-inside-center-image-div').addClass('cg-center-image-close-fullwindow').removeClass('cg-center-image-fullwindow');
@@ -149,5 +152,9 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
         cgJsClass.gallery.vars.isHashJustChangedNewLogic = true;
         window.location.hash = '#cgFullWindowOpened';
     }
+
+    setTimeout(function (){
+        cgJsClass.gallery.function.general.tools.checkIfCloseFullWindowButtonIsRequiredBecauseOfNoContent(gid);
+    },100);
 
 };

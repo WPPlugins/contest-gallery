@@ -380,7 +380,13 @@ if(!function_exists('contest_gal1ery_create_table')){
 		SliderThumbNav TINYINT DEFAULT 0,
 		BorderRadius TINYINT DEFAULT 0,
 		CopyImageLink TINYINT DEFAULT 0,
-		CommentsDateFormat VARCHAR(20)
+		CommentsDateFormat VARCHAR(20),
+		FeControlsStyleUpload VARCHAR(20),
+		FeControlsStyleRegistry VARCHAR(20),
+		FeControlsStyleLogin VARCHAR(20),
+		BorderRadiusUpload TINYINT DEFAULT 0,
+		BorderRadiusRegistry TINYINT DEFAULT 0,
+		BorderRadiusLogin TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
 
 
@@ -403,7 +409,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 								BlogLook,BlogLookOrder,BlogLookFullWindow,
 								ImageViewFullWindow,ImageViewFullScreen,
 								SliderThumbNav,BorderRadius,
-								CopyImageLink,CommentsDateFormat)
+								CopyImageLink,CommentsDateFormat,
+								FeControlsStyleUpload,FeControlsStyleRegistry,FeControlsStyleLogin,
+								 BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin
+								 )
 								VALUES ( %s,%d,%s,%s,
 								%s,%s,%s,%s,%s,%s,
 								%d,%d,%s,%d,%d,%d,%s,%d,%d,%d,
@@ -412,7 +421,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 								%d,%d,%d,
 								%d,%d,
 								%d,%d,
-								%d,%s)
+								%d,%s,
+								%s,%s,%s,
+								%d,%d,%d 
+								)
 							",
                         '',$value,'left','left',
                         '','left','','left','','left',
@@ -422,7 +434,9 @@ if(!function_exists('contest_gal1ery_create_table')){
                         0,0,0,
                         1,1,
                         1,1,
-                        1,'YYYY-MM-DD'
+                        1,'YYYY-MM-DD',
+                        'white','white','white',
+                        1,1,1
                     ) );
 
                 }
