@@ -1049,11 +1049,16 @@ jQuery(document).ready(function ($) {
 
         var elementVal = $field.val();
 
+        var regexJapanese = /[\u3000-\u303F]|[\u3040-\u309F]|[\u30A0-\u30FF]|[\uFF00-\uFFEF]|[\u4E00-\u9FAF]|[\u2605-\u2606]|[\u2190-\u2195]|\u203B/g;
         var regexEmoticons = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g;// this regex works better!!!
 
-        if(regexEmoticons.test(elementVal)){
-            $field.val(elementVal.replace(regexEmoticons, ''));
-            return;
+        if(regexJapanese.test(elementVal)){
+            // do nothing then
+        }else{
+            if(regexEmoticons.test(elementVal)){
+                $field.val(elementVal.replace(regexEmoticons, ''));
+                return;
+            }
         }
 
         if ($field.closest('form').hasClass('cg_form_validated')) {

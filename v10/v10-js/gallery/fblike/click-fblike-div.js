@@ -10,7 +10,7 @@ cgJsClass.gallery.fbLike.clickFbLikeDiv = function (gid) {
         e.preventDefault();
         var gid = jQuery(this).attr('data-cg-gid');
         if(gid.indexOf('-u')>=0){
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotVoteInOwnGallery);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery);
             return;
         }
     });

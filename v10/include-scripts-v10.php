@@ -45,6 +45,7 @@ wp_enqueue_style( 'cg_v10_css_general_rotate_image', plugins_url('/v10-css/gener
 wp_enqueue_script( 'cg_js_general_frontend', plugins_url( '/v10-js/general_frontend.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_init', plugins_url( '/v10-js/gallery/init-gallery-v10.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_init_getjson', plugins_url( '/v10-js/gallery/init-gallery-getjson.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_general_getjson_image_data', plugins_url( '/v10-js/gallery/function/general/get-json/image-data.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_init_resize', plugins_url( '/v10-js/gallery/init-gallery-resize.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_init_hover', plugins_url( '/v10-js/gallery/init-gallery-hover.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_init_touch', plugins_url( '/v10-js/gallery/init-gallery-touch.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());

@@ -179,8 +179,8 @@ foreach ($realGidsArray as $realGid) {
 
     if($options['general']['AllowRating']==1) {
         if(
-                empty($isOnlyGalleryNoVoting) ||
-                !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting){
+             empty($isOnlyGalleryNoVoting) ||
+             !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting){
             include ('data/rating/configuration-five-star.php');
         }
     }

@@ -302,6 +302,7 @@ if(empty($cgPro)){
         $valueCollect['BorderRadiusUpload'] = 1;
         $valueCollect['BorderRadiusRegistry'] = 1;
         $valueCollect['BorderRadiusLogin'] = 1;
+        $valueCollect['ThankVote'] = 1;
 
         $jsonOptions['visual']['OriginalSourceLinkInSlider'] = $valueCollect['OriginalSourceLinkInSlider'];
         $jsonOptions['visual']['FeControlsStyle'] = $valueCollect['FeControlsStyle'];
@@ -321,6 +322,7 @@ if(empty($cgPro)){
         $jsonOptions['visual']['BorderRadiusUpload'] = $valueCollect['BorderRadiusUpload'];
         $jsonOptions['visual']['BorderRadiusRegistry'] = $valueCollect['BorderRadiusRegistry'];
         $jsonOptions['visual']['BorderRadiusLogin'] = $valueCollect['BorderRadiusLogin'];
+        $jsonOptions['visual']['ThankVote'] = $valueCollect['ThankVote'];
 
     }
 
@@ -339,8 +341,8 @@ if(empty($cgPro)){
             '%s', '%s',
             '%s', '%s',
             '%s', '%s', '%s',
-            '%s', '%s', '%s'// copy all as %s string here
-        )// BorderRadiusLogin is last one
+            '%s', '%s', '%s', '%s'// copy all as %s string here
+        )// ThankVote is last one
     );
 
     // Create Options Input

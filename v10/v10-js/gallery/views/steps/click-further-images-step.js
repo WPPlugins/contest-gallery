@@ -2,6 +2,28 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
     waitingInterval: null,
     init: function () {
 
+        jQuery(document).on('change','.cg_further_images_select',function () {
+
+            //cgJsData[jQuery(this).attr('data-cg-gid')].vars.stepsNavigationTop.find('.cg_further_images[data-cg-step="'+jQuery(this).val()+'"]').click();
+            // work with this instead of stepsNavigationTop because then scrolls to top if required
+            jQuery(this).closest('.cg_further_images_container').find('.cg_further_images[data-cg-step="'+jQuery(this).val()+'"]').click();
+
+        });
+
+        jQuery(document).on('click','.cg_further_images_select_nav_prev',function () {
+
+            var $step = jQuery(this).closest('.cg_further_images_container').find('.cg_further_images_hidden_nav .cg_further_images.cg_further_images_selected');
+            $step.prev().click();
+
+        });
+
+        jQuery(document).on('click','.cg_further_images_select_nav_next',function () {
+
+            var $step = jQuery(this).closest('.cg_further_images_container').find('.cg_further_images_hidden_nav .cg_further_images.cg_further_images_selected');
+            $step.next().click();
+
+        });
+
         jQuery(document).on('click','.cg_further_images',function () {
 
             cgJsClass.gallery.vars.cgFurtherImagesClickedInfoForCloneStep = true;
@@ -35,6 +57,7 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
                 $element.removeClass('cg_view_change');
                 isViewChange = true;
             }
+
             var cg_sorting_changed = false;
 
             if($element.hasClass('cg_sorting_changed')){

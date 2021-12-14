@@ -145,7 +145,7 @@ if(!empty($_POST['cg_create'])){
 					SliderThumbNav,BorderRadius,
 					CopyImageLink,CommentsDateFormat,
 					FeControlsStyleUpload,FeControlsStyleRegistry,FeControlsStyleLogin,
-					BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin
+					BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin, ThankVote
 					 )
 					VALUES ( %s,%d,%s,%s,
 					%s,%s,%s,%s,%s,%s,
@@ -157,7 +157,7 @@ if(!empty($_POST['cg_create'])){
 					%d,%d,
 					%d,%s,
 					%s,%s,%s,
-					%d,%d,%d
+					%d,%d,%d,%d
 					)
 				",
         '',$nextIDgallery,$CommentsAlignGallery,$RatingAlignGallery,
@@ -170,7 +170,7 @@ if(!empty($_POST['cg_create'])){
         $SliderThumbNav,$BorderRadius,
         $CopyImageLink,$CommentsDateFormat,
         $FeControlsStyleUpload,$FeControlsStyleRegistry,$FeControlsStyleLogin,
-        $BorderRadiusUpload,$BorderRadiusRegistry,$BorderRadiusLogin
+        $BorderRadiusUpload,$BorderRadiusRegistry,$BorderRadiusLogin,$BorderRadiusLogin
     ) );
 
     // $wpdb->insert( $tablename_options_input, array( 'id' => '', 'Forward' => 0, 'Forward_URL' => '', 'Confirmation_Text' => "$confirmationText" ));

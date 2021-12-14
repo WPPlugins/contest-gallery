@@ -159,7 +159,6 @@ if(!function_exists('cgDropTables')){
         cg_delete_blog_option( $i,"p_cgal1ery_count_users");
         cg_delete_blog_option( $i,"p_cgal1ery_reg_code");
 
-        /**###PRO###**/
         // just to go sure all this old database entries are getting deleted
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_fail_status");
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_main_key");
@@ -175,7 +174,6 @@ if(!function_exists('cgDropTables')){
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_fail_domain_switched");
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_key_activation_time");
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_key_expiration_time");
-        /**###PRO-END###**/
 
     }
 }

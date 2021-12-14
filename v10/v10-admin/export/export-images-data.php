@@ -3,6 +3,10 @@ if(!function_exists('cg_images_data_csv_export')){
 
     function cg_images_data_csv_export(){
 
+        if(!current_user_can('manage_options')){
+            echo "Logged in user have to be able to manage_options to export images.";die;
+        }
+
         global $wpdb;
 
         $tablename = $wpdb->prefix . "contest_gal1ery";

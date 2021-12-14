@@ -130,7 +130,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteMessageSuccessActiveContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show HTML message after every successful vote<span class="cg_view_option_title_note"><br>If <strong>voting limitation is not reached</strong> like "vote/votes per category, one vote per picture, votes per user" then the HTML message appears.</span></p>
+                        <p>Show HTML message after every successful vote<span class="cg_view_option_title_note"><br>If <strong>voting limitation is not reached</strong> like "vote/votes per category, one vote per picture, votes per user" then HTML message appears.<br>"Show thank you for voting message after voting" message will be not used then.</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteMessageSuccessActive"  id="VoteMessageSuccessActive" $VoteMessageSuccessActive>
@@ -150,7 +150,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteMessageWarningActiveContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show HTML message if voting limitation reached<span class="cg_view_option_title_note"><br>If <strong>voting limitation is reached</strong> like "vote/votes per category, one vote per picture, votes per user" then the HTML message appears.<br><strong>If deactivated corresponding translation messages for each case will be shown.</strong></span></p>
+                        <p>Show HTML message if voting limitation reached<span class="cg_view_option_title_note"><br>If <strong>voting limitation is reached</strong> like "vote/votes per category, one vote per picture, votes per user" then HTML message appears.<br><strong>If deactivated corresponding translation messages for each case will be shown.</strong></span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteMessageWarningActive"  id="VoteMessageWarningActive" $VoteMessageWarningActive>
@@ -248,6 +248,16 @@ HEREDOC;
 
 echo <<<HEREDOC
             <div class='cg_view_options_row'>
+               <div class='cg_view_option cg_view_option_100_percent cg_border_top_none' id="ThankVoteContainer" >
+                    <div class='cg_view_option_title'>
+                        <p><strong>NEW!!!</strong> Show thank you for voting message after voting<br/><span class="cg_view_option_title_note">After vote is done thank you for voting message appears.<br>Translation for the message can be found  <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="l_ThankVote">here</a></span></span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" name="ThankVote" id="ThankVote" $ThankVote>
+                    </div>
+                </div>
+            </div>
+            <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none' id="RatingOutGalleryContainer" >
                     <div class='cg_view_option_title'>
                         <p>Allow vote out of gallery<br/><span class="cg_view_option_title_note">It is not necessary to open image for voting, just vote out of gallery</span></p>
@@ -323,7 +333,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="MinusVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Delete votes<br/><span class="cg_view_option_title_note">Frontend users can delete their votes<br>and give them to another picture</span></p>
+                        <p>Delete (undo) votes<br/><span class="cg_view_option_title_note">Frontend users can delete (take back / undo) their votes<br>and vote again or give their taken back vote to another picture</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="MinusVote" id="MinusVote" $MinusVote>

@@ -110,7 +110,7 @@ else {
 
             cgJsClass.gallery.views.close(gid,true);
 
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.DeleteImageConfirm);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].DeleteImageConfirm);
 
         </script>
         <?php

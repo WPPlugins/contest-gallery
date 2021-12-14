@@ -35,7 +35,7 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeT
             if (categoryId > 0) {
                 var content = cgJsData[gid].vars.categories[categoryId].Name;
             } else {
-                var content = cgJsClass.gallery.language.Other;
+                var content = cgJsClass.gallery.language[gid].Other;
             }
 
             content = content.replace(/\\/g,'');

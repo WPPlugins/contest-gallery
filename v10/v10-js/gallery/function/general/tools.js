@@ -1,14 +1,14 @@
 cgJsClass.gallery.function.general.tools = {
     setHeightForInfoBlockInGallery: function(gid,$infoTitleDiv,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad,isPrependInfoTitleDiv,isFromHover){
 
-/*        if($imageObject){
-            if($imageObject.attr('data-cg-id') == '12641'){
-                //debugger
-            }
-            if($imageObject.attr('data-cg-id') == '12593' && !cgJsData[gid].vars.isUserGallery){
-                // debugger
-            }
-        }*/
+        /*        if($imageObject){
+                    if($imageObject.attr('data-cg-id') == '12641'){
+                        //debugger
+                    }
+                    if($imageObject.attr('data-cg-id') == '12593' && !cgJsData[gid].vars.isUserGallery){
+                        // debugger
+                    }
+                }*/
 
         if(cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1 && $imageObject){
             $imageObject.find('.cg_gallery_info').removeClass('cg_justify_content_flex_start');// do this here generally at the beginning
@@ -40,7 +40,7 @@ cgJsClass.gallery.function.general.tools = {
 
                         $cg_gallery_info.addClass('cg_visibility_hidden');
 
-                       if (cgJsData[gid].options.general.ShowAlways != 1) {
+                        if (cgJsData[gid].options.general.ShowAlways != 1) {
                             $cg_gallery_info.removeClass('cg_hide_till_hover');
                         }
 
@@ -316,7 +316,7 @@ cgJsClass.gallery.function.general.tools = {
 
         if(cgJsData[gid].options.general.FullSizeSlideOutStart==1
             &&
-         (cgJsData[gid].vars.currentLook=='thumb' || cgJsData[gid].vars.currentLook=='height' || cgJsData[gid].vars.currentLook=='row')
+            (cgJsData[gid].vars.currentLook=='thumb' || cgJsData[gid].vars.currentLook=='height' || cgJsData[gid].vars.currentLook=='row')
         ) {
             return true;
         } else{
@@ -349,19 +349,19 @@ cgJsClass.gallery.function.general.tools = {
 
         var ua = window.navigator.userAgent;
 
-/*        var msie = ua.indexOf('MSIE ');
+        /*        var msie = ua.indexOf('MSIE ');
 
-        if (msie > 0) {
-            // IE 10 or older => return version number
-            cgJsClass.gallery.vars.isEdge = true;
-        }
+                if (msie > 0) {
+                    // IE 10 or older => return version number
+                    cgJsClass.gallery.vars.isEdge = true;
+                }
 
-        var trident = ua.indexOf('Trident/');
-        if (trident > 0) {
-            // IE 11 => return version number
-            var rv = ua.indexOf('rv:');
-            cgJsClass.gallery.vars.isEdge = true;
-        }*/
+                var trident = ua.indexOf('Trident/');
+                if (trident > 0) {
+                    // IE 11 => return version number
+                    var rv = ua.indexOf('rv:');
+                    cgJsClass.gallery.vars.isEdge = true;
+                }*/
 
         if (ua.indexOf('Edge/') > 0 || ua.indexOf('Edg/')) {
             cgJsClass.gallery.vars.isEdge = true;
@@ -475,7 +475,7 @@ cgJsClass.gallery.function.general.tools = {
     removeImageWhenError: function (gid,realId) {
 
         cgJsClass.gallery.getJson.removeImageFromImageData(gid,realId);
-        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ImageDeleted);
+        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ImageDeleted);
 
     },
     checkSetUserGalleryOptions: function (gid) {
@@ -529,15 +529,15 @@ cgJsClass.gallery.function.general.tools = {
             if(cgJsClass.gallery.vars.backgroundColor.indexOf(',')){
                 cgJsClass.gallery.vars.backgroundColor = this.bgColorOptimization(cgJsClass.gallery.vars.backgroundColor);
             }
-         //   jQuery('#mainCGdivHelperParent'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
-        //    jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);// reinserted again in >= 12.1.1
+            //   jQuery('#mainCGdivHelperParent'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
+            //    jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);// reinserted again in >= 12.1.1
         }
 
         if(cgJsClass.gallery.vars.backgroundColorUploadForm){
             if(cgJsClass.gallery.vars.backgroundColorUploadForm.indexOf(',')){
                 cgJsClass.gallery.vars.backgroundColorUploadForm = this.bgColorOptimization(cgJsClass.gallery.vars.backgroundColorUploadForm);
             }
-          //  jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColorUploadForm);
+            //  jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColorUploadForm);
         }
 
     },
@@ -576,6 +576,7 @@ cgJsClass.gallery.function.general.tools = {
             var isBlackNow = 0;
 
             if($mainCGdivHelperParent.hasClass('cg_fe_controls_style_white')){
+                $element.attr('data-cg-tooltip', cgJsClass.gallery.language[gid].BrightStyle);
                 isBlackNow = 1;
                 cgJsData[gid].vars.mainCGdiv.removeClass('cg_fe_controls_style_white');
                 $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
@@ -583,14 +584,17 @@ cgJsClass.gallery.function.general.tools = {
                 $mainCGdivHelperParent.find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                 $('#cgMessagesContainer').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                 $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
             }else{
                 isWhiteNow = 1;
+                $element.attr('data-cg-tooltip', cgJsClass.gallery.language[gid].DarkStyle);
                 cgJsData[gid].vars.mainCGdiv.addClass('cg_fe_controls_style_white');
                 $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid).find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                 $mainCGdivHelperParent.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                 $mainCGdivHelperParent.find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                 $('#cgMessagesContainer').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                 $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
             }
 
             if(cgJsData[gid].options.visual['SwitchStyleGalleryButtonOnlyTopControls']!=1){
@@ -598,14 +602,21 @@ cgJsClass.gallery.function.general.tools = {
                     cgJsData[gid].vars.centerWhite = 1;
                     cgJsData[gid].vars.mainCGallery.addClass('cg_center_white');
                     cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').addClass('cg_center_white').removeClass('cg_center_black');
+                    cgJsData[gid].vars.mainCGallery.find('.cg_switch_colors').attr('data-cg-tooltip', cgJsClass.gallery.language[gid].DarkStyle);
+
                 }
                 if(isBlackNow){
                     cgJsData[gid].vars.centerWhite = 0;
                     cgJsData[gid].vars.mainCGallery.removeClass('cg_center_white');
                     cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').removeClass('cg_center_white').addClass('cg_center_black');
+                    cgJsData[gid].vars.mainCGallery.find('.cg_switch_colors').attr('data-cg-tooltip', cgJsClass.gallery.language[gid].BrightStyle);
                 }
 
             }
+
+            setTimeout(function (){
+                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element);
+            },100);// because of clickevent on data cg tooltip will remove mouseenter process instantly, this why timeout
 
         });
 
@@ -621,11 +632,13 @@ cgJsClass.gallery.function.general.tools = {
                 cgJsData[gid].vars.centerWhite = 0;
                 cgJsData[gid].vars.mainCGallery.removeClass('cg_center_white');
                 cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').removeClass('cg_center_white').addClass('cg_center_black');
+                cgJsData[gid].vars.mainCGallery.find('.cg_switch_colors').attr('data-cg-tooltip', cgJsClass.gallery.language[gid].BrightStyle);
             }else{
                 isWhiteNow = 1;
                 cgJsData[gid].vars.centerWhite = 1;
                 cgJsData[gid].vars.mainCGallery.addClass('cg_center_white');
                 cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').addClass('cg_center_white').removeClass('cg_center_black');
+                cgJsData[gid].vars.mainCGallery.find('.cg_switch_colors').attr('data-cg-tooltip', cgJsClass.gallery.language[gid].DarkStyle);
             }
 
             if(cgJsData[gid].options.visual['SwitchStyleImageViewButtonOnlyImageView']!=1){
@@ -637,6 +650,8 @@ cgJsClass.gallery.function.general.tools = {
                     $mainCGdivHelperParent.find('.cg_fe_controls_style_white').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                     $('#cgMessagesContainer').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
                     $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                    cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
+                    cgJsData[gid].vars.mainCGdiv.find('.cg_gallery_thumbs_control .cg_switch_colors').attr('data-cg-tooltip',cgJsClass.gallery.language[gid].BrightStyle);
                 }
                 if(isWhiteNow){
                     cgJsData[gid].vars.mainCGdiv.addClass('cg_fe_controls_style_white');
@@ -645,8 +660,14 @@ cgJsClass.gallery.function.general.tools = {
                     $mainCGdivHelperParent.find('.cg_fe_controls_style_black').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                     $('#cgMessagesContainer').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
                     $('#cgMessagesContainerPro').addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                    cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
+                    cgJsData[gid].vars.mainCGdiv.find('.cg_gallery_thumbs_control .cg_switch_colors').attr('data-cg-tooltip',cgJsClass.gallery.language[gid].DarkStyle);
                 }
             }
+
+            setTimeout(function (){
+                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element);
+            },100);// because of clickevent on data cg tooltip will remove mouseenter process instantly, this why timeout
 
         });
 
@@ -955,27 +976,27 @@ cgJsClass.gallery.function.general.tools = {
         $object.find('div:visible').each(function (){
             var $element = jQuery(this);
 
-           // console.log($element.attr('id'));
-          //  console.log($element.attr('class'));
-      //      console.log($element.outerHeight());
+            // console.log($element.attr('id'));
+            //  console.log($element.attr('class'));
+            //      console.log($element.outerHeight());
 
             var isAvoidClass = false;
 
             if(classNamesToAvoidArray){
                 classNamesToAvoidArray.forEach(function (className){
                     if($element.hasClass(className)){
-                    //    debugger
+                        //    debugger
                         isAvoidClass = true;
                     }
                 });
             }
 
             if(isAvoidClass){
-             //   debugger
+                //   debugger
                 return; // then continue and not count height of this element, might be a parent wrapper
             }
 
-          if($element.hasClass(classNameToBreak)){
+            if($element.hasClass(classNameToBreak)){
                 height = height - $element.outerHeight();
                 return false;
             }
@@ -997,5 +1018,203 @@ cgJsClass.gallery.function.general.tools = {
                 }
             }
         }
+    },
+    tooltip: null,
+    initTooltip: function($) {
+
+        var div = $('<div id="cgTooltip" class="cg_hide"></div>');
+        cgJsClass.gallery.vars.dom.body.append(div);
+
+        cgJsClass.gallery.function.general.tools.tooltip = div;
+
+        $(document).on('mouseenter', '.mainCGdivHelperParent [data-cg-tooltip],.mainCGdivUploadForm [data-cg-tooltip]' ,function (e) {
+            if(cgJsClass.gallery.vars.isMobile){
+                return;
+            }
+            cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($(this),e);
+        });
+
+        $(document).on('mouseleave', '.mainCGdivHelperParent [data-cg-tooltip],.mainCGdivUploadForm [data-cg-tooltip]' ,function (e) {
+            if(cgJsClass.gallery.vars.isMobile){
+                return;
+            }
+            cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_hide');
+        });
+
+        $(document).on('click', '.mainCGdivHelperParent [data-cg-tooltip],.mainCGdivUploadForm [data-cg-tooltip]' ,function (e) {
+            if(cgJsClass.gallery.vars.isMobile){
+                return;
+            }
+            cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_hide');
+        });
+
+    },
+    tooltipAddedToFullscreen: false,
+    tooltipMouseenterFunction: function($element,e){
+
+        if(cgJsClass.gallery.function.general.tools.tooltip.hasClass('cg_do_not_show_tooltip') || cgJsClass.gallery.vars.isMobile){
+            return;
+        }
+        //console.log('mouseenter');
+        var $cgCenterDiv = $element.closest('.cgCenterDiv');
+        if($cgCenterDiv.length){
+            var gid = $cgCenterDiv.attr('data-cg-gid');
+        }else{
+            var $mainCGdivHelperParent = $element.closest('.mainCGdivHelperParent');
+            if($mainCGdivHelperParent.length){
+                var gid = $mainCGdivHelperParent.attr('data-cg-gid');
+            }else{
+                var $mainCGdivUploadForm = $element.closest('.mainCGdivUploadForm');
+                var gid = $mainCGdivUploadForm.attr('data-cg-gid');
+            }
+        }
+
+        if(cgJsClass.gallery.vars.fullscreen && e){
+            var $eTarget = jQuery(e.target);
+
+            if($eTarget.hasClass('mainCGdivFullWindowConfigurationArea') || $eTarget.closest('.mainCGdivFullWindowConfigurationArea').length){
+                // almoust impossible to calculate right in this case
+                return;
+            }
+
+            if(!$mainCGdivHelperParent){
+                var $mainCGdivHelperParent = $element.closest('.mainCGdivHelperParent');
+            }
+            if($cgCenterDiv.length){
+                $cgCenterDiv.append(cgJsClass.gallery.function.general.tools.tooltip);
+            }else{
+                $mainCGdivHelperParent.append(cgJsClass.gallery.function.general.tools.tooltip);
+            }
+            this.tooltipAddedToFullscreen = true;
+        }else{
+            if(this.tooltipAddedToFullscreen){
+                cgJsClass.gallery.vars.dom.body.append(cgJsClass.gallery.function.general.tools.tooltip);
+                this.tooltipAddedToFullscreen = false;
+            }
+        }
+
+        if($element.hasClass('cg_gallery_rating_div_star') && cgJsData[gid].vars.isUserGallery){// no vote now showing for user gallery
+            return;
+        }
+
+        if($element.hasClass('cg_gallery_rating_div_star') && !$cgCenterDiv.length){
+            if(cgJsData[$element.attr('data-cg-gid')].options.general.RatingOutGallery!='1'){
+                return;
+            }
+        }
+
+        if($element.hasClass('cg_gallery_rating_div_star')){
+            if(cgJsData[gid].vars.allVotesUsed==1){
+                $element.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].AllVotesUsed);
+            }else{
+                $element.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].VoteNow);
+            }
+        }
+
+        if(cgJsData[gid].options.visual.BorderRadius){
+            cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_border_radius_controls_and_containers');
+        }else{
+            cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_border_radius_controls_and_containers');
+        }
+
+        if($cgCenterDiv.length){
+            if(cgJsData[gid].vars.mainCGallery.hasClass('cg_center_white')){
+                cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_white');
+            }else{
+                cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_fe_controls_style_white');
+            }
+        }else if($mainCGdivHelperParent.length){
+            if($mainCGdivHelperParent.hasClass('cg_fe_controls_style_white')){
+                cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_white');
+            }else{
+                cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_fe_controls_style_white');
+            }
+        }else if($mainCGdivUploadForm.length){
+            if($mainCGdivUploadForm.hasClass('cg_fe_controls_style_white')){
+                cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_white');
+            }else{
+                cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_fe_controls_style_white');
+            }
+        }else{
+            cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_fe_controls_style_white');
+        }
+
+        var isShowFiveStarOnTop = false;
+
+        if(cgJsData[gid].options.general.AllowRating==1){
+            if($element.hasClass('cg_gallery_rating_div_star')){
+                isShowFiveStarOnTop = true;
+            }
+        }
+
+        if(cgJsData[gid].vars.currentLook=='blog' && cgJsClass.gallery.vars.fullwindow && e){
+            var $eTarget = jQuery(e.target);
+            if($element.hasClass('cg_further_images_container_bottom') || $eTarget.closest('.cg_further_images_container_bottom').length){
+                isShowFiveStarOnTop = true;
+            }
+        }
+
+        if(cgJsClass.gallery.vars.fullscreen){
+            var x = $element.offset().left;
+            var y = $element.offset().top;
+
+            //     console.log('y before');
+            //   console.log(y);
+            if($cgCenterDiv.length){
+                y = y-$cgCenterDiv.offset().top;
+            }else{
+                y = y-$mainCGdivHelperParent.offset().top;
+            }
+            //var x = e.clientX;
+            //var y = e.clientY+10;
+        }else{
+            var x = $element.offset().left;
+            var y = $element.offset().top;
+        }
+
+        var top;
+
+        var elementHeight = $element.outerHeight();
+
+        if(isShowFiveStarOnTop){
+            top = y-elementHeight-5;
+            if(!$cgCenterDiv.length){
+                if($element.closest('.cg_small_width_xs').length || $element.closest('.cg_small_width_xss').length){
+                    top = top-10;
+                }
+            }
+        }else{
+            top = y+elementHeight+13;
+        }
+
+        var elementWidth = $element.outerWidth();
+        cgJsClass.gallery.function.general.tools.tooltip.text($element.attr('data-cg-tooltip')).addClass('cg_visibility_hidden').removeClass('cg_hide');
+        var widthTootip = cgJsClass.gallery.function.general.tools.tooltip.outerWidth();
+
+        if(elementWidth>widthTootip){
+            var left = x+((elementWidth-widthTootip)/2);
+        }else{
+            var left = x-((widthTootip-elementWidth)/2);
+        }
+
+        if(left<10){
+            left = 5;
+        }else{
+
+            var windowWidth = jQuery(window).width();
+
+            if(elementWidth>widthTootip){
+                // sor far no cases for it
+            }else{
+                if(left+elementWidth>windowWidth){
+                    left = windowWidth - 10 + elementWidth;
+                }
+            }
+
+        }
+
+        cgJsClass.gallery.function.general.tools.tooltip.css( { top: top, left: left } );
+        cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_visibility_hidden');
+
     }
 };

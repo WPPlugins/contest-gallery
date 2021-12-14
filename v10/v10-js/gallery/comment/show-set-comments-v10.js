@@ -49,7 +49,7 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
 
     //if(String(gid).indexOf('-u')==-1) {// now also possible to comment in own gallery if admin set the option
         var thankYouDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
-        thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language.ThankYouForYourComment+'</p>');
+        thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language[gid].ThankYouForYourComment+'</p>');
         $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(thankYouDiv);
  //   }
 
@@ -86,7 +86,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     var $cgCenterDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterDiv'+gidForElements);
 
    // if(String(gid).indexOf('-u')>=0){// then must be from user gallery, user can not comment in own gallery
-      //  cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotCommentInOwnGallery);
+      //  cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouCanNotCommentInOwnGallery);
       //  return;
     //}
 
@@ -106,12 +106,12 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     //var comment = "😀00000🍟11111🍔2222222";
 
     if(name.length<2 && cgJsData[gid].options.general.HideCommentNameField!=1){
-        var errorMessage = cgJsClass.gallery.language.TheNameFieldMustContainTwoCharactersOrMore;
+        var errorMessage = cgJsClass.gallery.language[gid].TheNameFieldMustContainTwoCharactersOrMore;
         cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTitleError'+gidForElements).text(errorMessage).removeClass('cg_hide');
     }
 
     if(comment.length<3){
-        var errorMessage = cgJsClass.gallery.language.TheCommentFieldMustContainThreeCharactersOrMore;
+        var errorMessage = cgJsClass.gallery.language[gid].TheCommentFieldMustContainThreeCharactersOrMore;
         cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextareaError'+gidForElements).text(errorMessage).removeClass('cg_hide');
     }
 
@@ -220,7 +220,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
 
                 if(i==0){
                     $cgCenterImageCommentsDivEnterSubmit.prop('disabled',false);
-                    $cgCenterImageCommentsDivEnterSubmit.text(cgJsClass.gallery.language.Send);
+                    $cgCenterImageCommentsDivEnterSubmit.text(cgJsClass.gallery.language[gid].Send);
                     $cgCenterImageCommentsDivEnterSubmit.removeAttr('style');
                     return;
                 }

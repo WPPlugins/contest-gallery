@@ -3,6 +3,10 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
 
     function cg_user_data_registry_csv_new_export(){
 
+        if(!current_user_can('manage_options')){
+            echo "Logged in user have to be able to manage_options to execute export.";die;
+        }
+
         global $wpdb;
 
         $tablename_contest_gal1ery_options = $wpdb->prefix . "contest_gal1ery_options";
@@ -21,15 +25,13 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
             $cgSearchGalleryIdParam = '&cg-search-gallery-id='.$cgSearchGalleryId;
         }
 
-        $cgUserName = '';
-        $cgUserNameGetParam = '';
-
         $toSelect = "$wpUsers.ID, $wpUsers.user_login, $wpUsers.user_email";
 
         if(!empty($_POST['cg-search-user-name-original']) OR !empty($_GET['cg-search-user-name-original'])){
 
             $cgUserName = (!empty($_POST['cg-search-user-name-original'])) ? sanitize_text_field(htmlentities(html_entity_decode($_POST['cg-search-user-name-original']))) : sanitize_text_field(htmlentities(html_entity_decode($_GET['cg-search-user-name'])));
-            $cgUserNameGetParam = '&cg-search-user-name='.$cgUserName;
+
+            $cgUserName  = esc_sql( $wpdb->esc_like( $cgUserName ));
 
             if(!empty($cgSearchGalleryId)){
 

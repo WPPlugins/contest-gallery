@@ -64,7 +64,8 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         var cg_rate_minus = '';
     }
 
-    var ratingDivChild = jQuery('<div class="cg_gallery_rating_div_star" data-cg-gid="' + gid + '" >' +
+    var ratingDivChild = jQuery(
+        '<div class="cg_gallery_rating_div_star" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'" data-cg-gid="' + gid + '" >' +
         '<div data-cg_rate_star="1" data-cg-gid="' + gid + '"  class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star1 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
         '<div data-cg_rate_star="2" data-cg-gid="' + gid + '" class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star2 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
         '<div data-cg_rate_star="3" data-cg-gid="' + gid + '" class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star3 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
@@ -270,7 +271,6 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
         }
     }
-
 
 };
 cgJsClass.gallery.rating.setRatingFiveStarSameGalleryId = function (realId, addVoteR,ratingAdd,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isFromSingleView,isSetUserVoteToNull) {
@@ -524,6 +524,13 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
     // Order important! Has to be done at the bottom!
     if(!isSetFromSameGalleryId && addVoteR){// then it is already done
         cgJsClass.gallery.rating.setRatingFiveStarSameGalleryId(realId, addVoteR,ratingAdd,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isFromSingleView,isSetUserVoteToNull);
+    }
+
+    if(ratingFileData){
+        cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_do_not_show_tooltip');
+        setTimeout(function (){
+            cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_do_not_show_tooltip');
+        },3000);
     }
 
 };

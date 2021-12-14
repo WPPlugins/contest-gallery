@@ -54,19 +54,24 @@ cgJsClass.gallery.views.singleViewClickEvents = {
         $(document).on('click','.cg-emojis-add.cg-emojis-add-textarea,.cg-emojis-add.cg-emojis-add-title',function () {
 
             var $cgCenterImageCommentsDivEnterContainer = $(this).closest('.cg-center-image-comments-div-enter-container');
+            var gid = $cgCenterImageCommentsDivEnterContainer.attr('data-cg-gid');
 
             var $cgEmojisDiv = $cgCenterImageCommentsDivEnterContainer.find('.cg-emojis-div');
 
             if($(this).hasClass('cg-emojis-add-textarea')){
                 $(this).closest('.cg-center-image-comments-div-enter').find('.cg-center-image-comments-div-enter-title-div .cg-emojis-div').addClass('cg_hide');
+                $(this).closest('.cg-center-image-comments-div-enter').find('.cg-center-image-comments-div-enter-title-div .cg-emojis-add').attr('data-cg-tooltip',cgJsClass.gallery.language[gid].AddAnEmoji);
             }else if($(this).hasClass('cg-emojis-add-title')){
                 $(this).closest('.cg-center-image-comments-div-enter').find('.cg-center-image-comments-div-enter-textarea-div .cg-emojis-div').addClass('cg_hide');
+                $(this).closest('.cg-center-image-comments-div-enter').find('.cg-center-image-comments-div-enter-textarea-div .cg-emojis-add').attr('data-cg-tooltip',cgJsClass.gallery.language[gid].AddAnEmoji);
             }
 
             if($cgEmojisDiv.hasClass('cg_hide')){
                 $cgEmojisDiv.removeClass('cg_hide');
+                $(this).attr('data-cg-tooltip',cgJsClass.gallery.language[gid].HideEmojis);
             }else{
                 $cgEmojisDiv.addClass('cg_hide');
+                $(this).attr('data-cg-tooltip',cgJsClass.gallery.language[gid].AddAnEmoji);
             }
 
         });
@@ -119,6 +124,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             var $element = $(this);
             var $cgCenterDiv = $element.closest('.cgCenterDiv');
+            var gid = $cgCenterDiv.attr('data-cg-gid');
             var $elementVal = $element.val();
          //   console.log($elementVal);
 
@@ -156,7 +162,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                             $cgCenterDiv.find('.cg-emojis-add-title').click();
                         }
                     }
-                    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.PleaseUseAvailableEmoticons);
+                    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].PleaseUseAvailableEmojis);
                     event.preventDefault();
                 }else{
                     if($element.hasClass('cg-center-image-comments-div-enter-textarea')){
@@ -194,7 +200,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             document.execCommand('copy');
             document.body.removeChild(el);
 
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ImageLinkCopied);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[$(this).attr('data-cg-gid')].ImageLinkCopied);
 
         });
 
@@ -467,13 +473,12 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             if($element.hasClass('cg-center-image-show-more-expanded')){
                 $cgCenterDiv.find('.cg-center-image-comments-div-parent-parent').removeClass('cg-center-image-show-more-expanded');
                 $cgCenterDiv.find('.cg-center-image-comments-div-parent').removeClass('cg-center-image-show-more-expanded');
-                $element.removeClass('cg-center-image-show-more-expanded');
+                $element.removeClass('cg-center-image-show-more-expanded').attr('data-cg-tooltip',cgJsClass.gallery.language[$cgCenterDiv.attr('data-cg-gid')].ShowMoreComments);
             }else{
                 $cgCenterDiv.find('.cg-center-image-comments-div-parent-parent').addClass('cg-center-image-show-more-expanded');
                 $cgCenterDiv.find('.cg-center-image-comments-div-parent').addClass('cg-center-image-show-more-expanded');
-                $element.addClass('cg-center-image-show-more-expanded');
+                $element.addClass('cg-center-image-show-more-expanded').attr('data-cg-tooltip',cgJsClass.gallery.language[$cgCenterDiv.attr('data-cg-gid')].ShowLessComments);
             }
-
 
         });
 
@@ -486,11 +491,11 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             if($element.hasClass('cg-center-image-show-more-expanded')){
                 $cgCenterDiv.find('.cg-center-image-info-div-parent-parent').removeClass('cg-center-image-show-more-expanded');
                 $cgCenterDiv.find('.cg-center-image-info-div-container').removeClass('cg-center-image-show-more-expanded');
-                $element.removeClass('cg-center-image-show-more-expanded');
+                $element.removeClass('cg-center-image-show-more-expanded').attr('data-cg-tooltip',cgJsClass.gallery.language[$cgCenterDiv.attr('data-cg-gid')].ShowMoreInfo);
             }else{
                 $cgCenterDiv.find('.cg-center-image-info-div-parent-parent').addClass('cg-center-image-show-more-expanded');
                 $cgCenterDiv.find('.cg-center-image-info-div-container').addClass('cg-center-image-show-more-expanded');
-                $element.addClass('cg-center-image-show-more-expanded');
+                $element.addClass('cg-center-image-show-more-expanded').attr('data-cg-tooltip',cgJsClass.gallery.language[$cgCenterDiv.attr('data-cg-gid')].ShowLessInfo);
             }
 
         });

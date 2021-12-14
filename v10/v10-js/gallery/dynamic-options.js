@@ -161,7 +161,6 @@ cgJsClass.gallery.dynamicOptions = {
             data.id = realId;
             data.imageObject = cgJsData[gid].imageObject[realId];
 
-
             if(data['rThumb']=='90' || data['rThumb']=='270'){
                 var Width = data['Width'];
                 var Height = data['Height'];
@@ -486,7 +485,7 @@ cgJsClass.gallery.dynamicOptions = {
         return step;
 
     },
-    checkStepsCutImageData: function ($,step,initStepChange,lazy,gid,isOpenPage,calledFromUpload,viewChange,isCopyUploadToAnotherGallery){
+    checkStepsCutImageData: function ($,step,initStepChange,lazy,gid,isOpenPage,calledFromUpload,viewChange,isCopyUploadToAnotherGallery,isFromSearch){
 
         if(cgJsData[gid].options.general.SliderLook==23){// not required in the moment 23.06.2019
 
@@ -506,8 +505,29 @@ cgJsClass.gallery.dynamicOptions = {
                 cgJsData[gid].vars.stepsNavigationTop = $mainCGdiv.find('#cgFurtherImagesContainerDiv'+gid);
             }
 
+            var lengthData = Object.keys(cgJsData[gid].fullImageDataFiltered).length;
+
+            if(lengthData==0 && isFromSearch){
+                cgJsData[gid].vars.cgNoImagesFound.removeClass('cg_hide');
+            }
+            if(lengthData!=0 && isFromSearch){
+                cgJsData[gid].vars.cgNoImagesFound.addClass('cg_hide');
+            }
+
             var stepsNavigationTop = cgJsData[gid].vars.stepsNavigationTop;
             stepsNavigationTop.find('*').not('.cg_further_images_container_position_helper').remove();
+            var $hiddenNav = jQuery('<div class="cg_further_images_hidden_nav cg_hide"></div>');
+            stepsNavigationTop.prepend($hiddenNav);
+
+            var  $divSelectOptions = $('<div class="cg_further_images_select_div cg_hide"><select class="cg_further_images_select" data-cg-tooltip="'+cgJsClass.gallery.language[gid].SelectPage+'" data-cg-gid="'+gid+'"></select></div>');
+
+            var  $divSelectNavigation = $('<div class="cg_further_images_select_nav_div cg_hide">' +
+                '<div class="cg_further_images_select_nav_prev" data-cg-tooltip="'+cgJsClass.gallery.language[gid].PreviousPage+'"></div>' +
+                '<div class="cg_further_images_select_nav_current"></div>' +
+                '<div class="cg_further_images_select_nav_of_language">'+cgJsClass.gallery.language[gid].of+'</div>' +
+                '<div class="cg_further_images_select_nav_total" >'+lengthData+'</div>' +
+                '<div class="cg_further_images_select_nav_next" data-cg-tooltip="'+cgJsClass.gallery.language[gid].NextPage+'" ></div>' +
+                '</div>');
 
             var PicsPerSite = parseInt(cgJsData[gid].options.general.PicsPerSite);
             var checkStepPicsStart = PicsPerSite*step-PicsPerSite;
@@ -522,11 +542,11 @@ cgJsClass.gallery.dynamicOptions = {
 
             var dataCutted = false;
 
-            var lengthData = Object.keys(cgJsData[gid].fullImageDataFiltered).length;
 
             var lastShortStepInserted = false;
 
             var fullImageDataToUse = cgJsClass.gallery.sorting.returnFullImageDataSorted(gid);
+
 
             for(var property in fullImageDataToUse){
 
@@ -550,8 +570,15 @@ cgJsClass.gallery.dynamicOptions = {
                         startToInsert = 2;
                     }
 
-                    var furtherImagesStep = $("<div class='cg_further_images' data-cg-gid='"+gid+"' data-cg-step='"+stepToInsert+"'></div>").text(startToInsert+"-"+i);
-                    stepsNavigationTop.append(furtherImagesStep);
+
+                    var $option = $("<option class='cg_further_images_select_option '  data-cg-gid='"+gid+"' value='"+stepToInsert+"'>"+stepToInsert+"</option>");
+
+                    $divSelectOptions.find('select').append($option);
+
+                    stepsNavigationTop.find('.cg_further_images_hidden_nav').append(furtherImagesStep);
+
+                    var furtherImagesStep = $("<div class='cg_further_images cg_hide' data-cg-gid='"+gid+"' data-cg-step='"+stepToInsert+"'></div>").text(startToInsert+"-"+i);
+                    stepsNavigationTop.find('.cg_further_images_hidden_nav').append(furtherImagesStep);
 
                     start = i;
 
@@ -582,9 +609,9 @@ cgJsClass.gallery.dynamicOptions = {
 
                         var check = index+1;
 
-
                         if(check==step){
                             $(this).addClass('cg_further_images_selected');
+                            $divSelectOptions.find('option[value="'+$(this).attr('data-cg-step')+'"]').attr('selected','1');
                         }
 
                     });
@@ -593,27 +620,62 @@ cgJsClass.gallery.dynamicOptions = {
 
                 }
 
-
-
                 // is last
-                if(i>=lengthData && lastShortStepInserted==false){
-
+                // i+1 When total activated images amount is divisible by "Number of images per screen" (Gallery view option), then frontend pagination will be not shown.
+                // i>start to be proved already in this if condition
+                // if total images is seven and start is 6, then second condition be valid and is because of this required
+                if(
+                    i+1>=lengthData && lastShortStepInserted==false && i>start && lastShortStepInserted==false
+                    ||
+                    i>=lengthData && i>start && lastShortStepInserted==false
+                ){
                     lastShortStepInserted = true;
                     if(i>start){
 
                         var lastStart = start+1;
                         var stepToInsert = start/PicsPerSite+1;
-                        var furtherImagesStep = $("<div class='cg_further_images' data-cg-gid='"+gid+"' data-cg-step='"+stepToInsert+"'></div>").text(lastStart+"-"+i);
-                        stepsNavigationTop.append(furtherImagesStep);
+
+                        var $option = $("<option class='cg_further_images_select_option '  data-cg-gid='"+gid+"' value='"+stepToInsert+"'>"+stepToInsert+"</option>");
+
+                        stepsNavigationTop.prepend($divSelectOptions);
+                        stepsNavigationTop.append($divSelectNavigation);
+                        $divSelectOptions.find('select').append($option);
+
+                        var furtherImagesStep = $("<div class='cg_further_images cg_hide' data-cg-gid='"+gid+"' data-cg-step='"+stepToInsert+"'></div>").text(lastStart+"-"+i);
+                        stepsNavigationTop.find('.cg_further_images_hidden_nav').append(furtherImagesStep);
+
+                        var lengthSteps = stepsNavigationTop.find('.cg_further_images').length;
+
+                        var count = 1;
 
                         stepsNavigationTop.find('.cg_further_images').each(function (index) {
 
                             var check = index+1;
-
+                            if(check==1){
+                                var startHowMany = check;
+                                var tillHowMany = index+PicsPerSite;
+                            } else if(check==lengthSteps){ // then must be last step!!!
+                                var startHowMany = index*PicsPerSite+1;
+                                var tillHowMany = lengthData;
+                            }else{
+                                var startHowMany = index*PicsPerSite+1;
+                                var tillHowMany = startHowMany+PicsPerSite-1;
+                            }
 
                             if(check==step){
                                 $(this).addClass('cg_further_images_selected');
+                                $divSelectOptions.find('option[value="'+$(this).attr('data-cg-step')+'"]').attr('selected','1');
+                                $divSelectNavigation.find('.cg_further_images_select_nav_current').text(startHowMany+"-"+tillHowMany);
+
+                                if(count==1){
+                                    $divSelectNavigation.find('.cg_further_images_select_nav_prev').addClass('cg_further_images_select_nav_none');
+                                } else if(count==lengthSteps){
+                                    $divSelectNavigation.find('.cg_further_images_select_nav_next').addClass('cg_further_images_select_nav_none');
+                                }
+
                             }
+
+                            count++;
 
                         });
 
@@ -628,8 +690,9 @@ cgJsClass.gallery.dynamicOptions = {
 
             }
 
-            if(lengthData<=PicsPerSite){
-                $mainCGdiv.find('.cg_further_images').hide();
+            if(lengthData>PicsPerSite){
+                $divSelectOptions.removeClass('cg_hide');
+                $divSelectNavigation.removeClass('cg_hide');
             }
 
             var cuttedDataSorted = [];
@@ -670,8 +733,6 @@ cgJsClass.gallery.dynamicOptions = {
                 var $cg_further_images_container = $mainCGdiv.find('.cg_further_images_container').first();
                     $cg_further_images_container.removeClass('cg_hide');
                 cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
-
-
                 cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,$cg_further_images_container);
 
             }

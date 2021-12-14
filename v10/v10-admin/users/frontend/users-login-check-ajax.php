@@ -14,7 +14,7 @@ if(!defined('ABSPATH')){exit;}
 			echo "Plz don't manipulate the registry Code:117";return false;
 		}*/
 
-		if(@$_SESSION["cg_login_count"]==false){
+		if(empty($_SESSION["cg_login_count"])){
 			//Achtung! Mit 1 anfangen ansonsten wird als false gezählt wenn es mit 0 anfängt.
 			$_SESSION["cg_login_count"]=1;
 		}
@@ -30,7 +30,6 @@ if(!defined('ABSPATH')){exit;}
 
         $cg_check = $_REQUEST['action3'];
         $galleryHashToCompare = md5(wp_salt( 'auth').'---cglogin---'.$GalleryID);
-
 // Hier geht die Validierung los
 		if($cg_check==$galleryHashToCompare){
 
@@ -51,17 +50,16 @@ if(!defined('ABSPATH')){exit;}
 
 		if(empty($cgWpData)){
 
-
 ?>
-<script>
-var cg_language_EmailDoesNotExist = document.getElementById("cg_language_EmailDoesNotExist").value;
+<script data-cg-processing="true">
+var cg_language_EmailAndPasswordDoNotMatch = document.getElementById("cg_language_EmailAndPasswordDoNotMatch").value;
 
 var cg_check_mail_name_value_for_login = document.getElementById('cg_check_mail_name_value_for_login');
 cg_check_mail_name_value_for_login.value = 1;
 
-var cg_append_login_name_mail_fail = document.getElementById('cg_append_login_name_mail_fail');
-cg_append_login_name_mail_fail.innerHTML = cg_append_login_name_mail_fail.innerHTML + cg_language_EmailDoesNotExist;
-cg_append_login_name_mail_fail.classList.remove('cg_hide');
+var cg_append_email_and_password_do_not_match = document.getElementById('cg_append_email_and_password_do_not_match');
+cg_append_email_and_password_do_not_match.innerHTML = cg_append_email_and_password_do_not_match.innerHTML + cg_language_EmailAndPasswordDoNotMatch;
+cg_append_email_and_password_do_not_match.classList.remove('cg_hide');
 
 // Password Feld leer machen
 var cg_login_password = document.getElementById('cg_login_password');
@@ -72,8 +70,7 @@ cg_login_password.value = '';
 		return false;
 
 		}
-
-		else{
+        else{
 
 			$cg_login_password = sanitize_text_field($_REQUEST['action2']);
 
@@ -83,15 +80,15 @@ cg_login_password.value = '';
 			if($cgCheckPw==false){
 
 ?>
-<script>
-var cg_language_PasswordIsWrong = document.getElementById("cg_language_PasswordIsWrong").value;
+<script data-cg-processing="true">
+var cg_language_EmailAndPasswordDoNotMatch = document.getElementById("cg_language_EmailAndPasswordDoNotMatch").value;
 
 var cg_check_mail_name_value_for_login = document.getElementById('cg_check_mail_name_value_for_login');
 cg_check_mail_name_value_for_login.value = 1;
 
-var cg_append_login_password_fail = document.getElementById('cg_append_login_password_fail');
-cg_append_login_password_fail.innerHTML = cg_append_login_password_fail.innerHTML + cg_language_PasswordIsWrong;
-cg_append_login_password_fail.classList.remove('cg_hide');
+var cg_append_email_and_password_do_not_match = document.getElementById('cg_append_email_and_password_do_not_match');
+cg_append_email_and_password_do_not_match.innerHTML = cg_append_email_and_password_do_not_match.innerHTML + cg_language_EmailAndPasswordDoNotMatch;
+cg_append_email_and_password_do_not_match.classList.remove('cg_hide');
 
 // Password Feld leer machen
 var cg_login_password = document.getElementById('cg_login_password');
@@ -101,25 +98,30 @@ cg_login_password.value = '';
 <?php
 			}
 			else{
-					// Anzahl Login Versuche beginnt von Vorne
+                // Anzahl Login Versuche beginnt von Vorne
 					$_SESSION["cg_login_count"]=1;
 					$creds = array();
 					$creds['user_login'] = $cgWpData->user_login;
 					$creds['user_password'] = $cg_login_password;
 					$creds['remember'] = true;
 					$user = wp_signon( $creds, true );
+
+                    ?>
+                    <script data-cg-processing="true">
+                        var cg_ForwardAfterLoginUrl = $("#cg_ForwardAfterLoginUrl").val();
+                        window.location.href = cg_ForwardAfterLoginUrl;
+                    </script>
+                    <?php
+                    die();
 			}
 
-
-
 		}
 
 		}
-
 		else{
 
             ?>
-            <script>
+            <script data-cg-processing="true">
                 console.log("Login manipulation prevention code 341. Please contact Administrator if you have questions.");
             </script>
             <?php

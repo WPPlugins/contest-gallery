@@ -48,6 +48,7 @@ cgJsClass.gallery.blogLogic = {
         if(cgJsData[gid].vars.cgCenterDiv){
             if(cgJsClass.gallery.vars.fullwindow){
                 cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide');
+                cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
             }
         }
 
@@ -209,9 +210,12 @@ cgJsClass.gallery.blogLogic = {
             cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,cgJsData[gid].vars.$cg_further_images_container_top,true);
         }
 
+        cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
+
     },
     scrollToElement: function (gid,$openButton,isBlogLogicChangeWidthOnly){
 
+        cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
         cgJsData[gid].vars.mainCGdivHelperParent.addClass('cg_no_scroll');
 
       //  setTimeout(function () {
@@ -221,11 +225,12 @@ cgJsClass.gallery.blogLogic = {
                 cgJsData[gid].vars.stepsNavigationTop.addClass('cg_visibility_hidden');
                 cgJsClass.gallery.blogLogic.showLoader(gid);
       //      }
-            cgJsData[gid].vars.mainCGdivHelperParent.removeClass('cg_no_scroll');
+         //
             if(cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')]){
                 cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
                 setTimeout(function () {
-                        cgJsData[gid].vars.mainCGdivHelperParent.animate({
+                    cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
+                    cgJsData[gid].vars.mainCGdivHelperParent.animate({
                         //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.height()+75+'px'
                         //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+'px'
                         scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+10+'px'
@@ -236,6 +241,7 @@ cgJsClass.gallery.blogLogic = {
                             cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg_thumbs_and_categories_control').removeClass('cg_visibility_hidden');
                             //     }
                                 cgJsClass.gallery.blogLogic.removeVisibilityHiddenFromCgCenterDivBlogObjects(gid);
+                            cgJsData[gid].vars.mainCGdivHelperParent.removeClass('cg_no_scroll');
                         });
                 },1000);
             }else{
@@ -243,6 +249,7 @@ cgJsClass.gallery.blogLogic = {
                 cgJsData[gid].vars.mainCGdiv.removeClass('cg_hidden');
                 cgJsClass.gallery.blogLogic.removeVisibilityHiddenFromCgCenterDivBlogObjects(gid);
                 cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
+                cgJsData[gid].vars.mainCGdivHelperParent.removeClass('cg_no_scroll');
             }
 
             cgJsClass.gallery.views.singleView.createImageUrl(gid,$openButton.attr('data-cg-real-id'));

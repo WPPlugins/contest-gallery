@@ -44,7 +44,7 @@ cgJsClass.gallery.function.search.input = function(){
                 cgJsClass.gallery.function.search.getFullImageDataFiltered(gid,ids);
 
                 var step = 1; // Weil fängt mit erstem Schritt an
-                cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid);
+                cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid,undefined,undefined,undefined,undefined,true);
                 //var $step = jQuery('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]');
                 //$step.click();
 

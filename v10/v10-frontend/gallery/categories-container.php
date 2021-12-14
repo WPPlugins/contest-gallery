@@ -15,9 +15,8 @@ $heredoc = <<<HEREDOC
                 <span class="cg_select_cat_check_icon"></span>
            </label>
     </div>
-    <div class="cg-cat-select-area-show-more cg_hide"></div>
-    <div class="cg-cat-select-area-show-less cg_hide"></div>
-
+    <div class="cg-cat-select-area-show-more cg_hide" data-cg-tooltip="$language_ShowAllCategories"></div>
+    <div class="cg-cat-select-area-show-less cg_hide"  data-cg-tooltip="$language_ShowLessCategories"></div>
 </div>
 
 HEREDOC;

@@ -47,7 +47,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
         }
 
         var ratingDivChild =
-            '<div data-cg_rate_star_id="' + realId + '" data-cg-gid="' + gid + '" class="cg_rate_star cg_gallery_rating_div_star cg_gallery_rating_div_star_one_star '+starLook+' '+cg_rate_out_gallery_disallowed+'">' +
+            '<div data-cg_rate_star_id="' + realId + '" data-cg-gid="' + gid + '" class="cg_rate_star cg_gallery_rating_div_star cg_gallery_rating_div_star_one_star '+starLook+' '+cg_rate_out_gallery_disallowed+'" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'">' +
             /*                '<img src="' + star + '" style="cursor:pointer;" class="cg_rate_star" id="cg_rate_star' + realId + '" data-cg_rate_star_id="' + realId + '">' +*/
             '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count">' + countS + '</div>'
         ;
@@ -59,7 +59,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
 
             if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
                 imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
-                imageObject.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
+                imageObject.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"  data-cg-tooltip="'+cgJsClass.gallery.language[gid].UndoYourLastVote+'" ></div>');
             }else{
                 imageObject.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
             }
@@ -75,7 +75,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
              ratingDivContainer.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
             if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
                 ratingDivContainer.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
-                ratingDivContainer.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>');
+                ratingDivContainer.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"  data-cg-tooltip="'+cgJsClass.gallery.language[gid].UndoYourLastVote+'"></div>');
             }else{
                 ratingDivContainer.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
             }
@@ -104,7 +104,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
         }
 
         if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
-            var cg_rate_minus = '<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"></div>';
+            var cg_rate_minus = '<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '" data-cg-tooltip="'+cgJsClass.gallery.language[gid].UndoYourLastVote+'"></div>';
         }else{
             var cg_rate_minus = '';
         }
@@ -118,7 +118,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
         // hide until vote condition -- END
         var ratingDiv = '<div class="cg_gallery_rating_div cg_gallery_rating_div_one_star '+$cg_pointer_events_none+'" id="cg_gallery_rating_div' + realId + '">' +
             '<div class="cg_gallery_rating_div_child '+position+'" id="cg_gallery_rating_div_child' + realId + '">' +
-            '<div data-cg_rate_star_id="' + realId + '" data-cg-gid="' + gid + '" class="cg_rate_star cg_gallery_rating_div_star cg_gallery_rating_div_star_one_star '+starLook+' '+cg_rate_out_gallery_disallowed+'">' +
+            '<div data-cg_rate_star_id="' + realId + '" data-cg-gid="' + gid + '" class="cg_rate_star cg_gallery_rating_div_star cg_gallery_rating_div_star_one_star '+starLook+' '+cg_rate_out_gallery_disallowed+'" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'">' +
             /*            '<img src="' + star + '" style="cursor:pointer;" class="cg_rate_star" id="cg_rate_star' + realId + '" data-cg_rate_star_id="' + realId + '">' +*/
             '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count">' + countS + '</div>' +
             cg_rate_minus+
@@ -168,7 +168,6 @@ cgJsClass.gallery.rating.setRatingOneStarSameGalleryId = function (realId,addVot
 
 };
 cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isSetUserVoteToNull,isSetFromSameGalleryId) {
-
     if(cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting){
         return;
     }
@@ -307,6 +306,13 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
     // Order important! Has to be done at the bottom!
     if(!isSetFromSameGalleryId && addVoteS){// then it is already done
         cgJsClass.gallery.rating.setRatingOneStarSameGalleryId(realId,addVoteS,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isSetUserVoteToNull);
+    }
+
+    if(ratingFileData){
+        cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_do_not_show_tooltip');
+        setTimeout(function (){
+            cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_do_not_show_tooltip');
+        },3000);
     }
 
 

@@ -1,5 +1,9 @@
 cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
 
+    if(cgJsData[gid].vars.currentLook=='blog'){
+        cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
+    }
+
     // remember, then switch views in full window is not possible, thats why that can be done!
     if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
         cgJsData[gid].vars.previousLook = cgJsData[gid].vars.currentLook;
@@ -111,6 +115,10 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
         isBlogLogicChangeWidthOnly = true;
     }
 
+    if(cgJsData[gid].vars.currentLook=='blog'){
+        cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
+    }
+
     if(cgJsData[gid].vars.currentLook=='blog' && BlogLookFullWindowInitiated){// blogview has to be created then
         $mainCGdivHelperParent.find('.cg_header .cg-center-image-close-fullwindow, .cg_header .cg-fullscreen-button').addClass('cg_hide');// full screen and close button can be also removed then, because available in single view, same behaviour like open in full window slider
         $mainCGdivHelperParent.find('.cg_gallery_thumbs_control').addClass('cg_hide');// switch views can be removed then
@@ -120,10 +128,6 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
         cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true,false,false,false,false,$openButton.attr('data-cg-real-id'),false,BlogLookFullWindowInitiated);
         cgJsClass.gallery.vars.isInitFullWindowOpen = false;
     }
-
-    /*if(cgJsData[gid].vars.currentLook=='blog' && $openButton.attr('data-cg-real-id')){
-        cgJsClass.gallery.blogLogic.showLoader(gid);
-    }*/
 
     if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
         cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg-gallery-upload, .cg_header .cg-fullwindow-configuration-button').addClass('cg_hide');// upload button and categoriesSearchSortButton can be also removed then in header
@@ -139,7 +143,7 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
 
     cgJsClass.gallery.views.fullwindow.checkAndHideFullWindowConfigurationButton(gid);
 
-    if($openButton.attr('data-cg-real-id') && cgJsData[gid].vars.currentLook=='blog'){
+    if(cgJsData[gid].vars.currentLook=='blog' && $openButton.attr('data-cg-real-id')){
         cgJsClass.gallery.blogLogic.scrollToElement(gid,$openButton,isBlogLogicChangeWidthOnly);
     }else if(cgJsData[gid].vars.currentLook=='blog'){
         cgJsClass.gallery.blogLogic.hideLoader(gid);

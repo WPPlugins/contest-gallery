@@ -24,7 +24,7 @@ echo <<<HEREDOC
 <div class="cg_view_options_row RatingVisibleForGalleryNoVoting">
         <div class="cg_view_option cg_view_option_100_percent" >
             <div class="cg_view_option_title">
-                <p>Make current voting status visible<br><span class="cg_view_option_title_note">Sows current image rating (but still not possible to vote)</span></p>
+                <p>Make current voting status visible<br><span class="cg_view_option_title_note">Shows current image rating (but still not possible to vote)</span></p>
             </div>
             <div class="cg_view_option_checkbox cg_view_option_checked">
                 <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][RatingVisibleForGalleryNoVoting]" class="cg_shortcode_checkbox RatingVisibleForGalleryNoVotingCheckbox" checked="$RatingVisibleForGalleryNoVoting">

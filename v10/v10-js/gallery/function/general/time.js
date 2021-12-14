@@ -3,7 +3,7 @@ cgJsClass.gallery.function.general.time = {
 
         if(ActualTimeSecondsFromPhp<ContestStartTimeFromPhp && cg_ContestStart == 1){
 
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ThePhotoContestHasNotStartedYet);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ThePhotoContestHasNotStartedYet);
             return false;
         }else{
             return true;
@@ -13,7 +13,7 @@ cgJsClass.gallery.function.general.time = {
     photoContestEndTimeCheck: function(gid,ActualTimeSecondsFromPhp,ContestStartTimeFromPhp,cg_ContestEnd){
 
         if((ContestStartTimeFromPhp >= ActualTimeSecondsFromPhp && cg_ContestEnd == 1) || cg_ContestEnd==2){
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ThePhotoContestIsOver);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ThePhotoContestIsOver);
             return false;
         }else{
             return true;

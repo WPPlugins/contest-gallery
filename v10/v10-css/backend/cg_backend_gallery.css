@@ -753,13 +753,13 @@
 
 #cgPreviewImagesToDeleteContainerFadeBackground{
     top: 0;
+    left: 0;
     display: block;
     position: fixed;
     height: 100%;
     width: 100%;
     background-color: black;
     opacity: 0.3;
-    margin-left: -25px;
     z-index: 999998;
 }
 
@@ -826,19 +826,19 @@
 }
 
 #cgPreviewImagesToDeleteContainer .cg_preview_images_to_delete_button_container{
-   margin-bottom: 25px;
+    margin-bottom: 25px;
 }
 
 #cgPreviewImagesToDeleteContainer .cg_preview_images_to_delete_button_container#cgPreviewImagesToDeleteButtonContinue{
-   margin-bottom: 40px;
+    margin-bottom: 40px;
 }
 
 #cgPreviewImagesToDeleteContainer .cg_preview_images_to_delete_button_container#cgPreviewImagesToDeleteButtonGoBackToEdit span{
-   background: linear-gradient(0deg, #f1f1f1 50%, #f1f1f1 50%);
+    background: linear-gradient(0deg, #f1f1f1 50%, #f1f1f1 50%);
 }
 
 #cgPreviewImagesToDeleteContainer .cg_preview_images_to_delete_button_container#cgPreviewImagesToDeleteButtonContinueWithDeletingOriginalSource span{
-   background: linear-gradient(0deg , #fef050 50%, #fef050 50%);
+    background: linear-gradient(0deg , #fef050 50%, #fef050 50%);
 }
 
 #cgPreviewImagesToDeleteContainer #cgPreviewImagesToDeleteContainerExplanation{

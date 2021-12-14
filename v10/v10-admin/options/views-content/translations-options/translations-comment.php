@@ -68,10 +68,10 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_PleaseUseAvailableEmoticons$cgShortcodeCopy</p>
+                        <p>$language_PleaseUseAvailableEmojis$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_PleaseUseAvailableEmoticons]" maxlength="100" value="$translations[$l_PleaseUseAvailableEmoticons]">
+                        <input type="text" name="translations[$l_PleaseUseAvailableEmojis]" maxlength="100" value="$translations[$l_PleaseUseAvailableEmojis]">
                     </div>
                 </div>
         </div>

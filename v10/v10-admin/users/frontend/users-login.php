@@ -148,7 +148,9 @@ else{
 
 				echo "<div class='cg_form_upload_submit_div cg_form_div' >";
 				    echo '<input type="submit" name="submit" id="cg_user_login_check" value="'.$language_sendLogin.'">';
-                    echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
+                    echo "<p id='cg_append_validation_system_fail' class='cg_input_error cg_hide' ></p>";// Fehlermeldung erscheint hier
+                    echo "<p id='cg_append_email_and_password_do_not_match' class='cg_input_error cg_hide' ></p>";// Fehlermeldung erscheint hier
+        echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
                 echo "</div>";
 				echo '</form>';
 			echo "</div>";
@@ -214,10 +216,6 @@ echo "<input type='hidden' id='cg_language_ThisNicknameAlreadyExists' value='$la
 echo "<input type='hidden' id='cg_language_PasswordRequired' value='$language_PasswordRequired'>";
 echo "<input type='hidden' id='cg_language_EmailRequired' value='$language_EmailRequired'>";
 
-echo "<input type='hidden' id='cg_language_EmailDoesNotExist' value='$language_EmailDoesNotExist'>";
-echo "<input type='hidden' id='cg_language_PasswordIsWrong' value='$language_PasswordIsWrong'>";
-
-
-
+echo "<input type='hidden' id='cg_language_EmailAndPasswordDoNotMatch' value='$language_EmailAndPasswordDoNotMatch'>";
 
 ?>

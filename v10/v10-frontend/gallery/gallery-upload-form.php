@@ -14,7 +14,7 @@ $jsonUploadForm = json_decode(fread($fp,filesize($jsonFile)),true);
 fclose($fp);
 
 
-echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle'>";
+echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
 
 $jsonUploadFormSortedByFieldOrder = array();
 /*echo "<pre>";
@@ -32,13 +32,13 @@ print_r($jsonUploadFormSortedByFieldOrder);
 echo "</pre>";*/
 
 
-echo "<div id='cgCloseUploadForm$galeryIDuser' class='cg-close-upload-form $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
+echo "<div id='cgCloseUploadForm$galeryIDuser' class='cg-close-upload-form $cgFeControlsStyle' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_Close'>";
     echo "</div>";
 
-echo "<div id='cgMinimizeUploadForm$galeryIDuser' class='cg-minimize-upload-form cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
+echo "<div id='cgMinimizeUploadForm$galeryIDuser' class='cg-minimize-upload-form cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_MinimizeUploadForm'>";
     echo "</div>";
 
-echo "<div id='cgRefreshUploadForm$galeryIDuser' class='cg-refresh-upload-form cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
+echo "<div id='cgRefreshUploadForm$galeryIDuser' class='cg-refresh-upload-form cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_FurtherUpload'>";
 echo "</div>";
 
 echo "<div id='mainCGdivUploadFormLdsDualRing$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide $cgFeControlsStyle cg_hide'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle'></div></div>";

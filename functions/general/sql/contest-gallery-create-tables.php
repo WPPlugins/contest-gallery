@@ -386,7 +386,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 		FeControlsStyleLogin VARCHAR(20),
 		BorderRadiusUpload TINYINT DEFAULT 0,
 		BorderRadiusRegistry TINYINT DEFAULT 0,
-		BorderRadiusLogin TINYINT DEFAULT 0
+		BorderRadiusLogin TINYINT DEFAULT 0,
+		ThankVote TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
 
 
@@ -411,7 +412,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 								SliderThumbNav,BorderRadius,
 								CopyImageLink,CommentsDateFormat,
 								FeControlsStyleUpload,FeControlsStyleRegistry,FeControlsStyleLogin,
-								 BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin
+								 BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin,ThankVote
 								 )
 								VALUES ( %s,%d,%s,%s,
 								%s,%s,%s,%s,%s,%s,
@@ -423,7 +424,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 								%d,%d,
 								%d,%s,
 								%s,%s,%s,
-								%d,%d,%d 
+								%d,%d,%d,%d
 								)
 							",
                         '',$value,'left','left',
@@ -436,7 +437,7 @@ if(!function_exists('contest_gal1ery_create_table')){
                         1,1,
                         1,'YYYY-MM-DD',
                         'white','white','white',
-                        1,1,1
+                        1,1,1,1
                     ) );
 
                 }

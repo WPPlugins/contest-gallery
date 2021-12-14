@@ -3,7 +3,7 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 13.0.0.3
+Stable tag: 13.1.0.9
 Tested up to: 5.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -227,6 +227,39 @@ EVEN MORE! An enormous amount of options to configure the look of you gallery an
 lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V13.1.0.9 =
+* FIXED: Pagination select page element appearance for some themes broken in frontend.
+* FIXED: Remove votes manually in backend not always executed.
+* FIXED: Background alignment of overlay when deleting images in backend. Was imprecise before.
+
+= V13.1.0.7 =
+* FIXED: Security issue - improved conditions user authentication when exporting data Contest Gallery backend area.
+
+= V13.1.0.6 =
+* FIXED: Security issue - possible SQL injection.
+
+= V13.1.0.5 =
+* FIXED: Some japanese characters could not be typed in upload form.
+
+= V13.1.0.3 =
+* NEW: "of" as translation validation message available now for pagination translation in frontend.
+* FIXED: When total activated images amount is divisible by "Number of images per screen" (Gallery view option), then frontend pagination will be not shown.
+
+= V13.1.0.2 =
+* NEW: "Email and password do not match" translation validation message instead of "Email wrong" or "Password is wrong" is used now in login form.
+* FIXED: "This email is not valid" translation validation message was not shown if not valid email was typed in login form.
+* FIXED: Successful login might not cause required redirect in some cases.
+
+= V13.1.0.1 =
+* FIXED: Opening gallery in frontend in "Full window blog view" might cause to open one of the images twice.
+
+= V13.1.0 =
+* NEW: Tooltip appears on hover of frontend gallery elements.
+* NEW: Gallery icons tooltips translations are available in "Edit options".
+* NEW: Pagination new handling. Steps replaced by modern click through and select page handling.
+* NEW: "Show thank you for voting message after voting" option available in "Voting options".
+* NEW: "No images found" translation message appears in frontend if no images found when search in frontend.
 
 = V13.0.0.3 =
 * FIXED: Gallery reload after in gallery upload fails if cg_gallery_user and cg_gallery shortcodes with same id on same page are used and cg_gallery has no activated image.

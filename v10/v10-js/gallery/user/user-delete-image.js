@@ -1,6 +1,6 @@
 cgJsClass.gallery.user.deleteImageConfirmShow = function($deleteButton){
 
-    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.DeleteImageQuestion,true,'cgJsClass.gallery.user.deleteImageConfirmProcess',[$deleteButton.attr('data-cg-gid'),$deleteButton.attr('data-cg-image-id')],$deleteButton);
+    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[$deleteButton.attr('data-cg-gid')].DeleteImageQuestion,true,'cgJsClass.gallery.user.deleteImageConfirmProcess',[$deleteButton.attr('data-cg-gid'),$deleteButton.attr('data-cg-image-id')],$deleteButton);
 
 };
 cgJsClass.gallery.user.deleteImageConfirmProcess = function($deleteImageConfirmButton){

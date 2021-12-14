@@ -256,3 +256,5 @@ $SwitchStyleGalleryButtonOnlyTopControls = 0;
 
 $EnableSwitchStyleImageViewButton = 1;
 $SwitchStyleImageViewButtonOnlyImageView = 0;
+
+$ThankVote = 1;

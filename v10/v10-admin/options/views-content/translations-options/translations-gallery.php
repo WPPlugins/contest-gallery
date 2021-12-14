@@ -9,80 +9,20 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
-                        <p>$language_SortBy$cgShortcodeCopy</p>
+                        <p>$language_of$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_SortBy]" maxlength="100" value="$translations[$l_SortBy]">
+                        <input type="text" name="translations[$l_of]" maxlength="100" value="$translations[$l_of]">
                     </div>
                 </div>
         </div>
          <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Comments$cgShortcodeCopy</p>
+                        <p>$language_NoImagesFound$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_Comments]" maxlength="100" value="$translations[$l_Comments]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_VoteFirst$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_VoteFirst]" maxlength="100" value="$translations[$l_VoteFirst]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_SliderView$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_SliderView]" maxlength="100" value="$translations[$l_SliderView]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_HeightView$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_HeightView]" maxlength="100" value="$translations[$l_HeightView]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_ThumbView$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_ThumbView]" maxlength="100" value="$translations[$l_ThumbView]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_RowView$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_RowView]" maxlength="100" value="$translations[$l_RowView]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_BlogView$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_BlogView]" maxlength="100" value="$translations[$l_BlogView]">
+                        <input type="text" name="translations[$l_NoImagesFound]" maxlength="100" value="$translations[$l_NoImagesFound]">
                     </div>
                 </div>
         </div>

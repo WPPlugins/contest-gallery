@@ -63,7 +63,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
                     if(Field_Type=='select-f'){
                         var content = cgJsData[gid].forms.upload[fieldId]['Field_Content']['content'];
                         content = content.replace( /\n/g, " " ).split(" ");
-                        var $contentForSelect = $('<select class="cg-field-id-input-content"  data-cg-input-field-id="'+fieldId+'"  data-cg-input-field-title="'+fieldTitle+'" data-cg-input-field-type="'+Field_Type+'"  ><option value="0">'+cgJsClass.gallery.language.pleaseSelect+'</option></select>');
+                        var $contentForSelect = $('<select class="cg-field-id-input-content"  data-cg-input-field-id="'+fieldId+'"  data-cg-input-field-title="'+fieldTitle+'" data-cg-input-field-type="'+Field_Type+'"  ><option value="0">'+cgJsClass.gallery.language[gid].pleaseSelect+'</option></select>');
                         content.forEach(function (selectValue){
                             var selected = '';
                             if(cgJsData[gid].vars.info[realId]){
@@ -84,7 +84,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
                         $cgCenterImageInfoDiv.append($cgCenterImageInfoDivContentInput);
                     }
                     if(Field_Type=='selectc-f'){
-                        var pleaseSelect = cgJsClass.gallery.language.pleaseSelect.replace(/\\/g,'');
+                        var pleaseSelect = cgJsClass.gallery.language[gid].pleaseSelect.replace(/\\/g,'');
                         var $contentForSelect = $('<select name="cg-cat-id" class="cg-cat-id-input-content"><option value="0">'+pleaseSelect+'</option></select>');
                         for(var categoryId in cgJsData[gid].vars.categories){
                             if(!cgJsData[gid].vars.categories.hasOwnProperty(categoryId)){
@@ -449,7 +449,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
             // then image in last row was clicked!!!
             if(set==false){
 
-                console.log('last row');
+                //console.log('last row');
 
                 isLastRow = true;
 
@@ -612,17 +612,11 @@ cgJsClass.gallery.views.singleViewFunctions = {
 
         var $cgCenterDiv = $object.closest('.cgCenterDiv');
         var $mainCGallery = $object.closest('.mainCGallery');
-     //   var gid = $cgCenterDiv.attr('data-cg-gid');
 
-       // if(cgJsData[gid].vars.isUserGallery){
-         //   $cgCenterDiv.find('.cg-center-image-comments-div-enter').empty().append(jQuery('<p class="cg-center-image-comments-div-enter-you-can-not-comment-in-own-gallery">'+cgJsClass.gallery.language.YouCanNotCommentInOwnGallery+'</p>')).show();
-     //   }else{
         $mainCGallery.find('.cg-center-image-comments-div-enter').addClass('cg_hide');
         $mainCGallery.find('.cg-center-image-comments-div-add-comment').removeClass('cg_hide');
         $object.addClass('cg_hide');
         $cgCenterDiv.find('.cg-center-image-comments-div-enter').removeClass('cg_hide');
-
-     //   }
 
     },
     $zoomImageDiv: null,

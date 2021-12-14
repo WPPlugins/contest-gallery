@@ -113,7 +113,7 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
         if(Category>0){
             var content = cgJsData[gid].vars.categories[Category].Name;
         }else{
-            var content = cgJsClass.gallery.language.Other;
+            var content = cgJsClass.gallery.language[gid].Other;
         }
         var content = content.replace(/\\/g,'');
 

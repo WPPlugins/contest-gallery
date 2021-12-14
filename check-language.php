@@ -47,14 +47,22 @@ if(empty($translations['pro']['VotesPerUserAllVotesUsedHtmlMessage'])){$translat
 $language_VotesPerUserAllVotesUsedHtmlMessage = $translations['pro']['VotesPerUserAllVotesUsedHtmlMessage'];
 //PRO json translations --- END
 
-// Gallery
+// Gallery icons
+__('Upload image');$l_ImageUpload = "Upload image"; $language_ImageUpload = (!empty($translations[$l_ImageUpload]) && $is_frontend) ? $translations[$l_ImageUpload] : ((empty(trim(__($l_ImageUpload,$domain)))) ? __($l_ImageUpload,$domainDefault) : __($l_ImageUpload,$domain)); if(empty($translations[$l_ImageUpload])){$translations[$l_ImageUpload]='';}
+
+__('Minimize upload form');$l_MinimizeUploadForm = "Minimize upload form"; $language_MinimizeUploadForm = (!empty($translations[$l_MinimizeUploadForm]) && $is_frontend) ? $translations[$l_MinimizeUploadForm] : ((empty(trim(__($l_MinimizeUploadForm,$domain)))) ? __($l_MinimizeUploadForm,$domainDefault) : __($l_MinimizeUploadForm,$domain)); if(empty($translations[$l_MinimizeUploadForm])){$translations[$l_MinimizeUploadForm]='';}
+
+__('Further upload');$l_FurtherUpload = "Further upload"; $language_FurtherUpload = (!empty($translations[$l_FurtherUpload]) && $is_frontend) ? $translations[$l_FurtherUpload] : ((empty(trim(__($l_FurtherUpload,$domain)))) ? __($l_FurtherUpload,$domainDefault) : __($l_FurtherUpload,$domain)); if(empty($translations[$l_FurtherUpload])){$translations[$l_FurtherUpload]='';}
+
+__('Search');$l_Search = "Search"; $language_Search = (!empty($translations[$l_Search]) && $is_frontend) ? $translations[$l_Search] : ((empty(trim(__($l_Search,$domain)))) ? __($l_Search,$domainDefault) : __($l_Search,$domain)); if(empty($translations[$l_Search])){$translations[$l_Search]='';}
+
 __('Sort by');$l_SortBy = "Sort by"; $language_SortBy = (!empty($translations[$l_SortBy]) && $is_frontend) ? $translations[$l_SortBy] : ((empty(trim(__($l_SortBy,$domain)))) ? __($l_SortBy,$domainDefault) : __($l_SortBy,$domain)); if(empty($translations[$l_SortBy])){$translations[$l_SortBy]='';}
 
-__('Comments');$l_Comments = "Comments"; $language_Comments = (!empty($translations[$l_Comments]) && $is_frontend) ? $translations[$l_Comments] : ((empty(trim(__($l_Comments,$domain)))) ? __($l_Comments,$domainDefault) : __($l_Comments,$domain)); if(empty($translations[$l_Comments])){$translations[$l_Comments]='';}
+__('Random sort');$l_RandomSortIcon = "Random sort"; $language_RandomSortIcon = (!empty($translations[$l_RandomSortIcon]) && $is_frontend) ? $translations[$l_RandomSortIcon] : ((empty(trim(__($l_RandomSortIcon,$domain)))) ? __($l_RandomSortIcon,$domainDefault) : __($l_RandomSortIcon,$domain)); if(empty($translations[$l_RandomSortIcon])){$translations[$l_RandomSortIcon]='';}
 
-__('Vote first');$l_VoteFirst = "Vote first"; $language_VoteFirst = (!empty($translations[$l_VoteFirst]) && $is_frontend) ? $translations[$l_VoteFirst] : ((empty(trim(__($l_VoteFirst,$domain)))) ? __($l_VoteFirst,$domainDefault) : __($l_VoteFirst,$domain)); if(empty($translations[$l_VoteFirst])){$translations[$l_VoteFirst]='';}
+__('Show all categories');$l_ShowAllCategories = "Show all categories"; $language_ShowAllCategories = (!empty($translations[$l_ShowAllCategories]) && $is_frontend) ? $translations[$l_ShowAllCategories] : ((empty(trim(__($l_ShowAllCategories,$domain)))) ? __($l_ShowAllCategories,$domainDefault) : __($l_ShowAllCategories,$domain)); if(empty($translations[$l_ShowAllCategories])){$translations[$l_ShowAllCategories]='';}
 
-__('Slider view');$l_SliderView = "Slider view"; $language_SliderView = (!empty($translations[$l_SliderView]) && $is_frontend) ? $translations[$l_SliderView] : ((empty(trim(__($l_SliderView,$domain)))) ? __($l_SliderView,$domainDefault) : __($l_SliderView,$domain)); if(empty($translations[$l_SliderView])){$translations[$l_SliderView]='';}
+__('Show less categories');$l_ShowLessCategories = "Show less categories"; $language_ShowLessCategories = (!empty($translations[$l_ShowLessCategories]) && $is_frontend) ? $translations[$l_ShowLessCategories] : ((empty(trim(__($l_ShowLessCategories,$domain)))) ? __($l_ShowLessCategories,$domainDefault) : __($l_ShowLessCategories,$domain)); if(empty($translations[$l_ShowLessCategories])){$translations[$l_ShowLessCategories]='';}
 
 __('Height view');$l_HeightView = "Height view"; $language_HeightView = (!empty($translations[$l_HeightView]) && $is_frontend) ? $translations[$l_HeightView] : ((empty(trim(__($l_HeightView,$domain)))) ? __($l_HeightView,$domainDefault) : __($l_HeightView,$domain)); if(empty($translations[$l_HeightView])){$translations[$l_HeightView]='';}
 
@@ -62,7 +70,68 @@ __('Thumb view');$l_ThumbView = "Thumb view"; $language_ThumbView = (!empty($tra
 
 __('Row view');$l_RowView = "Row view"; $language_RowView = (!empty($translations[$l_RowView]) && $is_frontend) ? $translations[$l_RowView] : ((empty(trim(__($l_RowView,$domain)))) ? __($l_RowView,$domainDefault) : __($l_RowView,$domain)); if(empty($translations[$l_RowView])){$translations[$l_RowView]='';}
 
+__('Slider view');$l_SliderView = "Slider view"; $language_SliderView = (!empty($translations[$l_SliderView]) && $is_frontend) ? $translations[$l_SliderView] : ((empty(trim(__($l_SliderView,$domain)))) ? __($l_SliderView,$domainDefault) : __($l_SliderView,$domain)); if(empty($translations[$l_SliderView])){$translations[$l_SliderView]='';}
+
 __('Blog view');$l_BlogView = "Blog view"; $language_BlogView = (!empty($translations[$l_BlogView]) && $is_frontend) ? $translations[$l_BlogView] : ((empty(trim(__($l_BlogView,$domain)))) ? __($l_BlogView,$domainDefault) : __($l_BlogView,$domain)); if(empty($translations[$l_BlogView])){$translations[$l_BlogView]='';}
+
+__('Dark style');$l_DarkStyle = "Dark style"; $language_DarkStyle = (!empty($translations[$l_DarkStyle]) && $is_frontend) ? $translations[$l_DarkStyle] : ((empty(trim(__($l_DarkStyle,$domain)))) ? __($l_DarkStyle,$domainDefault) : __($l_DarkStyle,$domain)); if(empty($translations[$l_DarkStyle])){$translations[$l_DarkStyle]='';}
+
+__('Bright style');$l_BrightStyle = "Bright style"; $language_BrightStyle = (!empty($translations[$l_BrightStyle]) && $is_frontend) ? $translations[$l_BrightStyle] : ((empty(trim(__($l_BrightStyle,$domain)))) ? __($l_BrightStyle,$domainDefault) : __($l_BrightStyle,$domain)); if(empty($translations[$l_BrightStyle])){$translations[$l_BrightStyle]='';}
+
+__('Select page');$l_SelectPage = "Select page"; $language_SelectPage = (!empty($translations[$l_SelectPage]) && $is_frontend) ? $translations[$l_SelectPage] : ((empty(trim(__($l_SelectPage,$domain)))) ? __($l_SelectPage,$domainDefault) : __($l_SelectPage,$domain)); if(empty($translations[$l_SelectPage])){$translations[$l_SelectPage]='';}
+
+__('Previous page');$l_PreviousPage = "Previous page"; $language_PreviousPage = (!empty($translations[$l_PreviousPage]) && $is_frontend) ? $translations[$l_PreviousPage] : ((empty(trim(__($l_PreviousPage,$domain)))) ? __($l_PreviousPage,$domainDefault) : __($l_PreviousPage,$domain)); if(empty($translations[$l_PreviousPage])){$translations[$l_PreviousPage]='';}
+
+__('Next page');$l_NextPage = "Next page"; $language_NextPage = (!empty($translations[$l_NextPage]) && $is_frontend) ? $translations[$l_NextPage] : ((empty(trim(__($l_NextPage,$domain)))) ? __($l_NextPage,$domainDefault) : __($l_NextPage,$domain)); if(empty($translations[$l_NextPage])){$translations[$l_NextPage]='';}
+
+__('Previous image');$l_PreviousImage = "Previous image"; $language_PreviousImage = (!empty($translations[$l_PreviousImage]) && $is_frontend) ? $translations[$l_PreviousImage] : ((empty(trim(__($l_PreviousImage,$domain)))) ? __($l_PreviousImage,$domainDefault) : __($l_PreviousImage,$domain)); if(empty($translations[$l_PreviousImage])){$translations[$l_PreviousImage]='';}
+
+__('Next image');$l_NextImage = "Next image"; $language_NextImage = (!empty($translations[$l_NextImage]) && $is_frontend) ? $translations[$l_NextImage] : ((empty(trim(__($l_NextImage,$domain)))) ? __($l_NextImage,$domainDefault) : __($l_NextImage,$domain)); if(empty($translations[$l_NextImage])){$translations[$l_NextImage]='';}
+
+__('Go to top of the gallery');$l_GoToTopOfTheGallery = "Go to top of the gallery"; $language_GoToTopOfTheGallery = (!empty($translations[$l_GoToTopOfTheGallery]) && $is_frontend) ? $translations[$l_GoToTopOfTheGallery] : ((empty(trim(__($l_GoToTopOfTheGallery,$domain)))) ? __($l_GoToTopOfTheGallery,$domainDefault) : __($l_GoToTopOfTheGallery,$domain)); if(empty($translations[$l_GoToTopOfTheGallery])){$translations[$l_GoToTopOfTheGallery]='';}
+
+__('Search or sort');$l_SearchOrSort = "Search or sort"; $language_SearchOrSort = (!empty($translations[$l_SearchOrSort]) && $is_frontend) ? $translations[$l_SearchOrSort] : ((empty(trim(__($l_SearchOrSort,$domain)))) ? __($l_SearchOrSort,$domainDefault) : __($l_SearchOrSort,$domain)); if(empty($translations[$l_SearchOrSort])){$translations[$l_SearchOrSort]='';}
+
+__('Close');$l_Close = "Close"; $language_Close = (!empty($translations[$l_Close]) && $is_frontend) ? $translations[$l_Close] : ((empty(trim(__($l_Close,$domain)))) ? __($l_Close,$domainDefault) : __($l_Close,$domain)); if(empty($translations[$l_Close])){$translations[$l_Close]='';}
+
+__('Open gallery in full window');$l_FullWindow = "Open gallery in full window"; $language_FullWindow = (!empty($translations[$l_FullWindow]) && $is_frontend) ? $translations[$l_FullWindow] : ((empty(trim(__($l_FullWindow,$domain)))) ? __($l_FullWindow,$domainDefault) : __($l_FullWindow,$domain)); if(empty($translations[$l_FullWindow])){$translations[$l_FullWindow]='';}
+
+__('Close view');$l_CloseView= "Close view";$language_CloseView = (!empty($translations[$l_CloseView]) && $is_frontend) ? $translations[$l_CloseView] : ((empty(trim(__($l_CloseView,$domain)))) ? __($l_CloseView,$domainDefault) : __($l_CloseView,$domain)); if(empty($translations[$l_CloseView])){$translations[$l_CloseView]='';}
+
+__('Full screen mode');$l_FullScreen = "Full screen mode"; $language_FullScreen = (!empty($translations[$l_FullScreen]) && $is_frontend) ? $translations[$l_FullScreen] : ((empty(trim(__($l_FullScreen,$domain)))) ? __($l_FullScreen,$domainDefault) : __($l_FullScreen,$domain)); if(empty($translations[$l_FullScreen])){$translations[$l_FullScreen]='';}
+
+__('Close full screen mode');$l_CloseFullScreen = "Close full screen"; $language_CloseFullScreen = (!empty($translations[$l_CloseFullScreen]) && $is_frontend) ? $translations[$l_CloseFullScreen] : ((empty(trim(__($l_CloseFullScreen,$domain)))) ? __($l_CloseFullScreen,$domainDefault) : __($l_CloseFullScreen,$domain)); if(empty($translations[$l_CloseFullScreen])){$translations[$l_CloseFullScreen]='';}
+
+__('Copy image link');$l_CopyImageLink = "Copy image link"; $language_CopyImageLink = (!empty($translations[$l_CopyImageLink]) && $is_frontend) ? $translations[$l_CopyImageLink] : ((empty(trim(__($l_CopyImageLink,$domain)))) ? __($l_CopyImageLink,$domainDefault) : __($l_CopyImageLink,$domain)); if(empty($translations[$l_CopyImageLink])){$translations[$l_CopyImageLink]='';}
+
+__('Download image');$l_ImageDownload = "Download image"; $language_ImageDownload = (!empty($translations[$l_ImageDownload]) && $is_frontend) ? $translations[$l_ImageDownload] : ((empty(trim(__($l_ImageDownload,$domain)))) ? __($l_ImageDownload,$domainDefault) : __($l_ImageDownload,$domain)); if(empty($translations[$l_ImageDownload])){$translations[$l_ImageDownload]='';}
+
+__('Delete image');$l_DeleteImage = "Delete image"; $language_DeleteImage = (!empty($translations[$l_DeleteImage]) && $is_frontend) ? $translations[$l_DeleteImage] : ((empty(trim(__($l_DeleteImage,$domain)))) ? __($l_DeleteImage,$domainDefault) : __($l_DeleteImage,$domain)); if(empty($translations[$l_DeleteImage])){$translations[$l_DeleteImage]='';}
+
+__('Show more info');$l_ShowMoreInfo = "Show more info"; $language_ShowMoreInfo = (!empty($translations[$l_ShowMoreInfo]) && $is_frontend) ? $translations[$l_ShowMoreInfo] : ((empty(trim(__($l_ShowMoreInfo,$domain)))) ? __($l_ShowMoreInfo,$domainDefault) : __($l_ShowMoreInfo,$domain)); if(empty($translations[$l_ShowMoreInfo])){$translations[$l_ShowMoreInfo]='';}
+
+__('Show less info');$l_ShowLessInfo = "Show less info"; $language_ShowLessInfo = (!empty($translations[$l_ShowLessInfo]) && $is_frontend) ? $translations[$l_ShowLessInfo] : ((empty(trim(__($l_ShowLessInfo,$domain)))) ? __($l_ShowLessInfo,$domainDefault) : __($l_ShowLessInfo,$domain)); if(empty($translations[$l_ShowLessInfo])){$translations[$l_ShowLessInfo]='';}
+
+__('Add comment');$l_AddComment = "Add comment"; $language_AddComment = (!empty($translations[$l_AddComment]) && $is_frontend) ? $translations[$l_AddComment] : ((empty(trim(__($l_AddComment,$domain)))) ? __($l_AddComment,$domainDefault) : __($l_AddComment,$domain)); if(empty($translations[$l_AddComment])){$translations[$l_AddComment]='';}
+
+__('Show more comments');$l_ShowMoreComments = "Show more comments"; $language_ShowMoreComments = (!empty($translations[$l_ShowMoreComments]) && $is_frontend) ? $translations[$l_ShowMoreComments] : ((empty(trim(__($l_ShowMoreComments,$domain)))) ? __($l_ShowMoreComments,$domainDefault) : __($l_ShowMoreComments,$domain)); if(empty($translations[$l_ShowMoreComments])){$translations[$l_ShowMoreComments]='';}
+
+__('Show less comments');$l_ShowLessComments = "Show less comments"; $language_ShowLessComments = (!empty($translations[$l_ShowLessComments]) && $is_frontend) ? $translations[$l_ShowLessComments] : ((empty(trim(__($l_ShowLessComments,$domain)))) ? __($l_ShowLessComments,$domainDefault) : __($l_ShowLessComments,$domain)); if(empty($translations[$l_ShowLessComments])){$translations[$l_ShowLessComments]='';}
+
+__('Add an emoji');$l_AddAnEmoji = "Add an emoji"; $language_AddAnEmoji = (!empty($translations[$l_AddAnEmoji]) && $is_frontend) ? $translations[$l_AddAnEmoji] : ((empty(trim(__($l_AddAnEmoji,$domain)))) ? __($l_AddAnEmoji,$domainDefault) : __($l_AddAnEmoji,$domain)); if(empty($translations[$l_AddAnEmoji])){$translations[$l_AddAnEmoji]='';}
+
+__('Hide emojis');$l_HideEmojis = "Hide emojis"; $language_HideEmojis = (!empty($translations[$l_HideEmojis]) && $is_frontend) ? $translations[$l_HideEmojis] : ((empty(trim(__($l_HideEmojis,$domain)))) ? __($l_HideEmojis,$domainDefault) : __($l_HideEmojis,$domain)); if(empty($translations[$l_HideEmojis])){$translations[$l_HideEmojis]='';}
+
+__('Vote');$l_VoteNow = "Vote"; $language_VoteNow = (!empty($translations[$l_VoteNow]) && $is_frontend) ? $translations[$l_VoteNow] : ((empty(trim(__($l_VoteNow,$domain)))) ? __($l_VoteNow,$domainDefault) : __($l_VoteNow,$domain)); if(empty($translations[$l_VoteNow])){$translations[$l_VoteNow]='';}
+
+__('Thank you for voting');$l_ThankYouForVoting = "Thank you for voting"; $language_ThankYouForVoting = (!empty($translations[$l_ThankYouForVoting]) && $is_frontend) ? $translations[$l_ThankYouForVoting] : ((empty(trim(__($l_ThankYouForVoting,$domain)))) ? __($l_ThankYouForVoting,$domainDefault) : __($l_ThankYouForVoting,$domain)); if(empty($translations[$l_ThankYouForVoting])){$translations[$l_ThankYouForVoting]='';}
+
+__('Undo your last vote');$l_UndoYourLastVote = "Undo your last vote"; $language_UndoYourLastVote = (!empty($translations[$l_UndoYourLastVote]) && $is_frontend) ? $translations[$l_UndoYourLastVote] : ((empty(trim(__($l_UndoYourLastVote,$domain)))) ? __($l_UndoYourLastVote,$domainDefault) : __($l_UndoYourLastVote,$domain)); if(empty($translations[$l_UndoYourLastVote])){$translations[$l_UndoYourLastVote]='';}
+
+// Gallery
+__('of');$l_of = "of"; $language_of = (!empty($translations[$l_of]) && $is_frontend) ? $translations[$l_of] : (empty((trim(__($l_of,$domain)))) ? __($l_of,$domainDefault) : __($l_of,$domain)); if(empty($translations[$l_of])){$translations[$l_of]='';}
+
+__('No images found');$l_NoImagesFound = "No images found"; $language_NoImagesFound = (!empty($translations[$l_NoImagesFound]) && $is_frontend) ? $translations[$l_NoImagesFound] : (empty((trim(__($l_NoImagesFound,$domain)))) ? __($l_NoImagesFound,$domainDefault) : __($l_NoImagesFound,$domain)); if(empty($translations[$l_NoImagesFound])){$translations[$l_NoImagesFound]='';}
 
 __('Random');$l_RandomSortSorting = "Random"; $language_RandomSortSorting = (!empty($translations[$l_RandomSortSorting]) && $is_frontend) ? $translations[$l_RandomSortSorting] : (empty((trim(__($l_RandomSortSorting,$domain)))) ? __($l_RandomSortSorting,$domainDefault) : __($l_RandomSortSorting,$domain)); if(empty($translations[$l_RandomSortSorting])){$translations[$l_RandomSortSorting]='';}
 
@@ -102,7 +171,7 @@ __('You can not vote in own gallery');$l_YouCanNotVoteInOwnGallery = "You can no
 
 __('You can not comment in own gallery');$l_YouCanNotCommentInOwnGallery = "You can not comment in own gallery"; $language_YouCanNotCommentInOwnGallery = (!empty($translations[$l_YouCanNotCommentInOwnGallery]) && $is_frontend) ? $translations[$l_YouCanNotCommentInOwnGallery] : ((empty(trim(__($l_YouCanNotCommentInOwnGallery,$domain)))) ? __($l_YouCanNotCommentInOwnGallery,$domainDefault) : __($l_YouCanNotCommentInOwnGallery,$domain)); if(empty($translations[$l_YouCanNotCommentInOwnGallery])){$translations[$l_YouCanNotCommentInOwnGallery]='';}
 
-__('Please use available emoticons');$l_PleaseUseAvailableEmoticons = "Please use available emoticons"; $language_PleaseUseAvailableEmoticons = (!empty($translations[$l_PleaseUseAvailableEmoticons]) && $is_frontend) ? $translations[$l_PleaseUseAvailableEmoticons] : ((empty(trim(__($l_PleaseUseAvailableEmoticons,$domain)))) ? __($l_PleaseUseAvailableEmoticons,$domainDefault) : __($l_PleaseUseAvailableEmoticons,$domain)); if(empty($translations[$l_PleaseUseAvailableEmoticons])){$translations[$l_PleaseUseAvailableEmoticons]='';}
+__('Please use available emojis');$l_PleaseUseAvailableEmojis = "Please use available emojis"; $language_PleaseUseAvailableEmojis = (!empty($translations[$l_PleaseUseAvailableEmojis]) && $is_frontend) ? $translations[$l_PleaseUseAvailableEmojis] : ((empty(trim(__($l_PleaseUseAvailableEmojis,$domain)))) ? __($l_PleaseUseAvailableEmojis,$domainDefault) : __($l_PleaseUseAvailableEmojis,$domain)); if(empty($translations[$l_PleaseUseAvailableEmojis])){$translations[$l_PleaseUseAvailableEmojis]='';}
 
 __('Send');$l_Send = "Send"; $language_Send = (!empty($translations[$l_Send]) && $is_frontend) ? $translations[$l_Send] : ((empty(trim(__($l_Send,$domain)))) ? __($l_Send,$domainDefault) : __($l_Send,$domain));
 if(empty($translations[$l_Send])){$translations[$l_Send]='';}
@@ -144,7 +213,7 @@ __('It is not allowed to vote for your own picture');$l_ItIsNotAllowedToVoteForY
 
 __('Only registered users are allowed to vote');$l_OnlyRegisteredUsersCanVote= "Only registered users are allowed to vote";$language_OnlyRegisteredUsersCanVote = (!empty($translations[$l_OnlyRegisteredUsersCanVote]) && $is_frontend) ? $translations[$l_OnlyRegisteredUsersCanVote] : ((empty(trim(__($l_OnlyRegisteredUsersCanVote,$domain)))) ? __($l_OnlyRegisteredUsersCanVote,$domainDefault) : __($l_OnlyRegisteredUsersCanVote,$domain)); if(empty($translations[$l_OnlyRegisteredUsersCanVote])){$translations[$l_OnlyRegisteredUsersCanVote]='';}
 
-__('Back to gallery');$l_BackToGallery= "Back to gallery";$language_BackToGallery = (!empty($translations[$l_BackToGallery]) && $is_frontend) ? $translations[$l_BackToGallery] : ((empty(trim(__($l_BackToGallery,$domain)))) ? __($l_BackToGallery,$domainDefault) : __($l_BackToGallery,$domain)); if(empty($translations[$l_BackToGallery])){$translations[$l_BackToGallery]='';}
+
 
 __('This file type is not allowed');$l_ThisFileTypeIsNotAllowed= "This file type is not allowed";$language_ThisFileTypeIsNotAllowed = (!empty($translations[$l_ThisFileTypeIsNotAllowed]) && $is_frontend) ? $translations[$l_ThisFileTypeIsNotAllowed] : ((empty(trim(__($l_ThisFileTypeIsNotAllowed,$domain)))) ? __($l_ThisFileTypeIsNotAllowed,$domainDefault) : __($l_ThisFileTypeIsNotAllowed,$domain)); if(empty($translations[$l_ThisFileTypeIsNotAllowed])){$translations[$l_ThisFileTypeIsNotAllowed]='';}
 
@@ -209,13 +278,11 @@ __('Email');$l_Email= "Email";$language_Email = (!empty($translations[$l_Email])
 
 __('Email required');$l_EmailRequired= "Email required";$language_EmailRequired = (!empty($translations[$l_EmailRequired]) && $is_frontend) ? $translations[$l_EmailRequired] : ((empty(trim(__($l_EmailRequired,$domain)))) ? __($l_EmailRequired,$domainDefault) : __($l_EmailRequired,$domain)); if(empty($translations[$l_EmailRequired])){$translations[$l_EmailRequired]='';}
 
-__('Email does not exist');$l_EmailDoesNotExist= "Email does not exist";$language_EmailDoesNotExist = (!empty($translations[$l_EmailDoesNotExist]) && $is_frontend) ? $translations[$l_EmailDoesNotExist] : ((empty(trim(__($l_EmailDoesNotExist,$domain)))) ? __($l_EmailDoesNotExist,$domainDefault) : __($l_EmailDoesNotExist,$domain)); if(empty($translations[$l_EmailDoesNotExist])){$translations[$l_EmailDoesNotExist]='';}
-
 __('Password');$l_Password = "Password";$language_Password = (!empty($translations[$l_Password]) && $is_frontend) ? $translations[$l_Password] : ((empty(trim(__($l_Password,$domain)))) ? __($l_Password,$domainDefault) : __($l_Password,$domain)); if(empty($translations[$l_Password])){$translations[$l_Password]='';}
 
 __('Password required');$l_PasswordRequired= "Password required";$language_PasswordRequired = (!empty($translations[$l_PasswordRequired]) && $is_frontend) ? $translations[$l_PasswordRequired] : ((empty(trim(__($l_PasswordRequired,$domain)))) ? __($l_PasswordRequired,$domainDefault) : __($l_PasswordRequired,$domain)); if(empty($translations[$l_PasswordRequired])){$translations[$l_PasswordRequired]='';}
 
-__('Password is wrong');$l_PasswordIsWrong= "Password is wrong";$language_PasswordIsWrong = (!empty($translations[$l_PasswordIsWrong]) && $is_frontend) ? $translations[$l_PasswordIsWrong] : ((empty(trim(__($l_PasswordIsWrong,$domain)))) ? __($l_PasswordIsWrong,$domainDefault) : __($l_PasswordIsWrong,$domain)); if(empty($translations[$l_PasswordIsWrong])){$translations[$l_PasswordIsWrong]='';}
+__('Email and password do not match');$l_EmailAndPasswordDoNotMatch = "Email and password do not match";$language_EmailAndPasswordDoNotMatch = (!empty($translations[$l_EmailAndPasswordDoNotMatch]) && $is_frontend) ? $translations[$l_EmailAndPasswordDoNotMatch] : ((empty(trim(__($l_EmailAndPasswordDoNotMatch,$domain)))) ? __($l_EmailAndPasswordDoNotMatch,$domainDefault) : __($l_EmailAndPasswordDoNotMatch,$domain)); if(empty($translations[$l_EmailAndPasswordDoNotMatch])){$translations[$l_EmailAndPasswordDoNotMatch]='';}
 
 __('You are already logged in');$l_YouAreAlreadyLoggedIn= "You are already logged in";$language_YouAreAlreadyLoggedIn = (!empty($translations[$l_YouAreAlreadyLoggedIn]) && $is_frontend) ? $translations[$l_YouAreAlreadyLoggedIn] : ((empty(trim(__($l_YouAreAlreadyLoggedIn,$domain)))) ? __($l_YouAreAlreadyLoggedIn,$domainDefault) : __($l_YouAreAlreadyLoggedIn,$domain)); if(empty($translations[$l_YouAreAlreadyLoggedIn])){$translations[$l_YouAreAlreadyLoggedIn]='';}
 

@@ -456,6 +456,7 @@ foreach($selectSQL3 as $value3){
     $BorderRadiusRegistry = ($value3->BorderRadiusRegistry==1) ? 'checked' : '';
     $BorderRadiusLogin = ($value3->BorderRadiusLogin==1) ? 'checked' : '';
     $CopyImageLink = ($value3->CopyImageLink==1) ? 'checked' : '';
+    $ThankVote = ($value3->ThankVote==1) ? 'checked' : '';
     $CommentsDateFormat = (!empty($value3->CommentsDateFormat)) ? $value3->CommentsDateFormat : 'YYYY-MM-DD';
 
 }

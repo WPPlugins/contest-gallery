@@ -94,7 +94,7 @@ cgJsClass.gallery.info.collectCategory = function (gid,realId,collectDataInfo) {
 
                 }else if(cgJsData[gid].vars.categoriesLength>=1 && cgJsData[gid].options.pro.ShowOther==1){
 
-                    collectDataInfo += ' ; '+cgJsClass.gallery.language.Other;
+                    collectDataInfo += ' ; '+cgJsClass.gallery.language[gid].Other;
                 }
 
                 return collectDataInfo;

@@ -11,7 +11,7 @@ if(!function_exists('cg_actualize_all_images_data_sort_values_file')){
 
         $actualizingFilePath = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt';
 
-        if(!file_exists($actualizingFilePath)){
+        if(!file_exists($actualizingFilePath) OR $isActualizeInstant){
 
             if(file_exists($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-sort-values-tstamp.json')){
                 $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-sort-values-tstamp.json';
@@ -24,9 +24,9 @@ if(!function_exists('cg_actualize_all_images_data_sort_values_file')){
 
             $timeCheck = $tstamp + 30;
 
-            if($timeCheck<time()){
+            if($timeCheck<time() OR $isActualizeInstant){
 
-                if(!file_exists($actualizingFilePath)){
+                if(!file_exists($actualizingFilePath) OR $isActualizeInstant){
 
                     // go for sure that not actualized in that time
                     if(!$isActualizeInstant){
@@ -45,10 +45,10 @@ if(!function_exists('cg_actualize_all_images_data_sort_values_file')){
                     }
 
 
-                    if($timeCheck<time()){
+                    if($timeCheck<time() OR $isActualizeInstant){
 
                         // go for sure that not actualized in the moment
-                        if(!file_exists($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt')){
+                        if(!file_exists($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt') OR $isActualizeInstant){
 
                             // actualize
                             $fp = fopen($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt', 'w');

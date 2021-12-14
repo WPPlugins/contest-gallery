@@ -6,6 +6,15 @@ if(!empty($options['general']['ShowTextUntilAnImageAdded'])){
 }
 
 $heredoc = <<<HEREDOC
+<div id="cgNoImagesFound$galeryIDuser" class='cg_hide $cgFeControlsStyle cg-no-images-found-container'>
+    <div class='cg-no-images-found'>
+    $language_NoImagesFound
+    </div>
+</div>
+HEREDOC;
+echo $heredoc;
+
+$heredoc = <<<HEREDOC
 <div id="cgShowTextUntilAnImageAdded$galeryIDuser" class='cg_hide $cgFeControlsStyle cg-show-text-until-an-image-added'>
 $ShowTextUntilAnImageAdded
 </div>

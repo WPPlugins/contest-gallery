@@ -236,7 +236,7 @@ else {
             var catId = <?php echo json_encode($categoryId);?>;
 
             cgJsClass.gallery.info.setInfoFromEditImageData(gid,realId,data,catId);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.DataSaved);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].DataSaved);
 
         </script>
         <?php

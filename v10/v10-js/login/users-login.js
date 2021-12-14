@@ -51,7 +51,7 @@ $(document).on('click', '#cg_user_login_div #cg_user_login_check', function(e){
 				if (!emailRegex.test(cg_login_name_mail)){
 
 					// $( this ).parent().find('.cg_input_error p').remove();
-					var cg_check_email_upload = $("#cg_user_registry_div_messages #cg_check_email_upload").val();
+					var cg_check_email_upload = $("#cg_check_email_upload_for_login").val();
 					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_check_email_upload);
 
 					check = 1;
@@ -113,13 +113,41 @@ $(document).on('click', '#cg_user_login_div #cg_user_login_check', function(e){
 				async: false,	// Ganz wichtig! Führt die Operation live aus. Nicht asynchron!
 				}).done(function(response) {
 
-                    jQuery("#cg_login_message").html( response );
+                   // jQuery("#cg_login_message").html( response );
                     //var script = jQuery(response).text();
                     // eval(script);
-					var test = 1;
+
+				var test = 1;
+
+				var parser = new DOMParser();
+				var parsedHtml = parser.parseFromString(response, 'text/html');
+				parsedHtml = jQuery(parsedHtml);
+
+				$scriptDataCgProcessing = parsedHtml.find('script[data-cg-processing="true"]');
+
+				// else, then login data must be uncorrect
+				if($scriptDataCgProcessing.length){
+
+					$scriptDataCgProcessing.each(function () {
+
+						var script = jQuery(this).html();
+						eval(script);
+
+					});
+
+				}else{// then login data must be uncorrect
+					$("#cg_check_mail_name_value_for_login").val(1);
+					$("#cg_append_validation_system_fail").text('Something went wrong during validation code 371. Please contact administrator.').removeClass('cg_hide');
+				}
+
+				cgLoginCheck($,e,$field,inputValue);
+
             }).fail(function(xhr, status, error) {
 
             	var test = 1;
+
+				$("#cg_check_mail_name_value_for_login").val(1);
+				$("#cg_append_validation_system_fail").text('Something went wrong during validation code 373. Please contact administrator.').removeClass('cg_hide');
 
                 }).always(function() {
 
@@ -127,30 +155,22 @@ $(document).on('click', '#cg_user_login_div #cg_user_login_check', function(e){
 
             });
 
-
-            contGallSubmitLoaderShow($,$field);
-
-			if(document.readyState === "complete"){
-				var cg_check_mail_name_value_for_login = $("#cg_check_mail_name_value_for_login").val();// Wird auf 1 gesetzt wenn Login Daten unkorrekt
-				if(cg_check_mail_name_value_for_login==1){
-					contGallSubmitLoaderHide($,$field,inputValue);
-                    $("#cg_check_mail_name_value_for_login").val(0);
-					e.preventDefault();// preventDefault before go to!!!
-					cgGoTo($('#cg_user_login_div'));
-				}
-				else{
-					var cg_ForwardAfterLoginUrlCheck = $("#cg_ForwardAfterLoginUrlCheck").val();
-					if(cg_ForwardAfterLoginUrlCheck==1){
-						e.preventDefault();
-						var cg_ForwardAfterLoginUrl = $("#cg_ForwardAfterLoginUrl").val();
-						window.location.href = cg_ForwardAfterLoginUrl;
-					}
-				}
-			}
-
 		}
 
 });
+
+function cgLoginCheck($,e,$field,inputValue){
+
+	var cg_check_mail_name_value_for_login = $("#cg_check_mail_name_value_for_login").val();// Wird auf 1 gesetzt wenn Login Daten unkorrekt
+	if(cg_check_mail_name_value_for_login==1){
+		contGallSubmitLoaderHide($,$field,inputValue);
+		$("#cg_check_mail_name_value_for_login").val(0);
+		e.preventDefault();// preventDefault before go to!!!
+		cgGoTo($('#cg_user_login_div'));
+	}
+	// else then must be success and page reload from ajax
+
+}
 
 
 });

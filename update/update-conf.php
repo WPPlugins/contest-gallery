@@ -147,7 +147,8 @@ return array(
         'FeControlsStyleLogin' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update 10.09.2021
         'BorderRadiusUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
         'BorderRadiusRegistry' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
-        'BorderRadiusLogin' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1)// Update ab 10.09.2021
+        'BorderRadiusLogin' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
+        'ThankVote' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 25.09.2021
     ),
     $tablename_form_input => array(
         'Show_Slider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016

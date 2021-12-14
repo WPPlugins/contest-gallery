@@ -53,20 +53,10 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_EmailDoesNotExist$cgShortcodeCopy</p>
+                        <p>$language_EmailAndPasswordDoNotMatch$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_EmailDoesNotExist]" maxlength="100" value="$translations[$l_EmailDoesNotExist]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_PasswordIsWrong$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_PasswordIsWrong]" maxlength="100" value="$translations[$l_PasswordIsWrong]">
+                        <input type="text" name="translations[$l_EmailAndPasswordDoNotMatch]" maxlength="100" value="$translations[$l_EmailAndPasswordDoNotMatch]">
                     </div>
                 </div>
         </div>

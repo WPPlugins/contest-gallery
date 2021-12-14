@@ -79,18 +79,19 @@ cgJsClass.gallery.views.initSingleViewScroll = function (){
 
 };
 cgJsClass.gallery.views.scrollUp = function (gid){
+
     if(cgJsClass.gallery.vars.fullwindow){
         cgJsData[gid].vars.mainCGdivHelperParent.animate({
             scrollTop: 0+'px'
         }, 'fast', function () {
         });
-
     }else{
         cgJsClass.gallery.vars.dom.html.animate({
-            scrollTop: cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header').offset().top - 40+'px'
+            scrollTop: cgJsData[gid].vars.mainCGdivHelperParent.offset().top - 40+'px'
         }, 'fast', function () {
         });
     }
+
 };
 cgJsClass.gallery.views.scrollBlogView = function (object,isWindowScroll){
 

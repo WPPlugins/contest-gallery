@@ -100,7 +100,7 @@ cgJsClass.gallery.upload.validation = function($){
 
         if(!filename){
 
-            var cg_no_picture_is_choosed = cgJsClass.gallery.language.ChooseYourImage;
+            var cg_no_picture_is_choosed = cgJsClass.gallery.language[gid].ChooseYourImage;
             $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_no_picture_is_choosed+'');
             cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
             $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
@@ -128,7 +128,7 @@ cgJsClass.gallery.upload.validation = function($){
 
             if ((fileType != 'image/jpeg' && fileType != 'image/png' && fileType != 'image/gif') || allowedFileEndings.indexOf(fileTypeEndingString)==-1)
             {
-                var cg_file_not_allowed = cgJsClass.gallery.language.ThisFileTypeIsNotAllowed;
+                var cg_file_not_allowed = cgJsClass.gallery.language[gid].ThisFileTypeIsNotAllowed;
                 $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
                 cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                 $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
@@ -184,7 +184,7 @@ cgJsClass.gallery.upload.validation = function($){
 
             if (sizePic >= upload_max_filesize && !isFileTypeNotAllowed) {
 
-                var cg_file_size_to_big = cgJsClass.gallery.language.TheFileYouChoosedIsToBigMaxAllowedSize;
+                var cg_file_size_to_big = cgJsClass.gallery.language[gid].TheFileYouChoosedIsToBigMaxAllowedSize;
 
                 $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_size_to_big+': '+upload_max_filesize+'MB');
                 cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
@@ -228,7 +228,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                     if (filesCountTotal > cgJsData[gid].options.pro.RegUserMaxUpload) {
 
-                        $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+cgJsClass.gallery.language.MaximumAmountOfUploadsIs+': '+cgJsData[gid].options.pro.RegUserMaxUpload+'');
+                        $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+cgJsClass.gallery.language[gid].MaximumAmountOfUploadsIs+': '+cgJsData[gid].options.pro.RegUserMaxUpload+'');
                         cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                         $(this).closest('.cg_form_div').addClass('cg_form_div_error');
                         preventDefault(e);
@@ -254,7 +254,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                 if(all_files_length>BulkUploadQuantity){
 
-                    var cg_language_BulkUploadQuantityIs = cgJsClass.gallery.language.BulkUploadQuantityIs;
+                    var cg_language_BulkUploadQuantityIs = cgJsClass.gallery.language[gid].BulkUploadQuantityIs;
                     $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_language_BulkUploadQuantityIs+': '+BulkUploadQuantity+'');
                     cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                     $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
@@ -264,7 +264,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                 if(all_files_length<BulkUploadMinQuantity){
 
-                    var cg_language_BulkUploadLowQuantityIs = cgJsClass.gallery.language.BulkUploadLowQuantityIs;
+                    var cg_language_BulkUploadLowQuantityIs = cgJsClass.gallery.language[gid].BulkUploadLowQuantityIs;
                     $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_language_BulkUploadLowQuantityIs+': '+BulkUploadMinQuantity+'');
                     cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                     $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
@@ -295,7 +295,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                             //var cg_to_high_resolution = $("#cg_to_high_resolution").val();
                             //var cg_max_allowed_resolution_jpg = $("#cg_max_allowed_resolution_jpg").val();
-                            var cg_max_allowed_width_jpg = cgJsClass.gallery.language.MaximumAllowedWidthForJPGsIs;
+                            var cg_max_allowed_width_jpg = cgJsClass.gallery.language[gid].MaximumAllowedWidthForJPGsIs;
                             //alert(cg_max_allowed_width_jpg);
                             $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_jpg+': '+MaxResJPGwidth+'px');
                             cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
@@ -309,7 +309,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                         if (this.height > MaxResJPGheight && MaxResJPGheight!=0) {
 
-                            var cg_max_allowed_height_jpg = cgJsClass.gallery.language.MaximumAllowedHeightForJPGsIs;
+                            var cg_max_allowed_height_jpg = cgJsClass.gallery.language[gid].MaximumAllowedHeightForJPGsIs;
                             //alert(cg_max_allowed_height_jpg);
                             $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_jpg+': '+MaxResJPGheight+'px');
                             cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
@@ -358,7 +358,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                         if (this.width > MaxResPNGwidth  && MaxResPNGwidth!=0) {
 
-                            var cg_max_allowed_width_png = cgJsClass.gallery.language.MaximumAllowedWidthForPNGsIs;
+                            var cg_max_allowed_width_png = cgJsClass.gallery.language[gid].MaximumAllowedWidthForPNGsIs;
                             $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_png+': '+MaxResPNGwidth+'px');
                             cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                             cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
@@ -373,7 +373,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                         if (this.height > MaxResPNGheight  && MaxResPNGheight!=0) {
 
-                            var cg_max_allowed_height_png = cgJsClass.gallery.language.MaximumAllowedHeightForPNGsIs;
+                            var cg_max_allowed_height_png = cgJsClass.gallery.language[gid].MaximumAllowedHeightForPNGsIs;
                             $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_png+': '+MaxResPNGheight+'px');
                             cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                             cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
@@ -417,7 +417,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                         if (this.width > MaxResGIFwidth && MaxResGIFwidth!=0) {
 
-                            var cg_max_allowed_width_gif = cgJsClass.gallery.language.MaximumAllowedWidthForGIFsIs;
+                            var cg_max_allowed_width_gif = cgJsClass.gallery.language[gid].MaximumAllowedWidthForGIFsIs;
                             $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_gif+': '+MaxResGIFwidth+'px');
                             cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                             cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
@@ -431,7 +431,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                         if (this.height > MaxResGIFheight && MaxResGIFheight!=0) {
 
-                            var cg_max_allowed_height_gif = cgJsClass.gallery.language.MaximumAllowedHeightForGIFsIs;
+                            var cg_max_allowed_height_gif = cgJsClass.gallery.language[gid].MaximumAllowedHeightForGIFsIs;
                             $mainCGdivUploadForm.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_gif+': '+MaxResGIFheight+'px');
                             cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                             cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
@@ -516,7 +516,7 @@ cgJsClass.gallery.upload.validation = function($){
 
             if(ActualTimeSeconds>cg_ContestEndTime){
 
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ThePhotoContestIsOver);
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ThePhotoContestIsOver);
 
                 preventDefault(e);
                 return false;
@@ -529,7 +529,7 @@ cgJsClass.gallery.upload.validation = function($){
 
 //	var cg_photo_contest_over = $("#cg_photo_contest_over").val();
 //	alert(cg_photo_contest_over);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ThePhotoContestIsOver);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ThePhotoContestIsOver);
 
             preventDefault(e);
             return false;
@@ -537,7 +537,7 @@ cgJsClass.gallery.upload.validation = function($){
         }
 
         if($cgGalleryUploadForm.find('.cg_recaptcha_not_valid_in_gallery_form_error').length>=1){
-            var cg_language_pleaseConfirm = cgJsClass.gallery.language.pleaseConfirm;
+            var cg_language_pleaseConfirm = cgJsClass.gallery.language[gid].pleaseConfirm;
             $cgGalleryUploadForm.find('.cg_recaptcha_not_valid_in_gallery_form_error').text(cg_language_pleaseConfirm).removeClass('cg_hide');
             cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
             $cgGalleryUploadForm.find('.cg_recaptcha_not_valid_in_gallery_form_error').closest('.cg_form_div').addClass('cg_form_div_error');
@@ -557,7 +557,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                 if(!$(this).prop('checked')){
 
-                    $( this ).closest('.cg_form_div').find('.cg_input_error').removeClass('cg_hide').text(''+cgJsClass.gallery.language.YouHaveToCheckThisAgreement+'');
+                    $( this ).closest('.cg_form_div').find('.cg_input_error').removeClass('cg_hide').text(''+cgJsClass.gallery.language[gid].YouHaveToCheckThisAgreement+'');
                     cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
                     preventDefault(e);
@@ -580,7 +580,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                 if(email.length == 0){
 
-                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language.PleaseFillOut);
+                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language[gid].PleaseFillOut);
                     cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
                     preventDefault(e);
@@ -591,7 +591,7 @@ cgJsClass.gallery.upload.validation = function($){
 
                     if (!emailRegex.test(email)){
 
-                        $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language.EmailAdressHasToBeValid);
+                        $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language[gid].EmailAdressHasToBeValid);
                         cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                         $(this).closest('.cg_form_div').addClass('cg_form_div_error');
                         preventDefault(e);
@@ -622,13 +622,13 @@ cgJsClass.gallery.upload.validation = function($){
 
             // 	  alert('nf');
 
-            var cg_min_characters_text = cgJsClass.gallery.language.MinAmountOfCharacters;
-            var cg_max_characters_text = cgJsClass.gallery.language.MaxAmountOfCharacters;
+            var cg_min_characters_text = cgJsClass.gallery.language[gid].MinAmountOfCharacters;
+            var cg_max_characters_text = cgJsClass.gallery.language[gid].MaxAmountOfCharacters;
 
             if (checkIfNeed == 'on') {
 
                 if(realsize == 0){
-                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language.PleaseFillOut);
+                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language[gid].PleaseFillOut);
                     cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
                     preventDefault(e);
@@ -712,7 +712,7 @@ cgJsClass.gallery.upload.validation = function($){
             if (checkIfNeed == 'on') {
 
                 if(realsize == 0){
-                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language.PleaseFillOut);
+                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language[gid].PleaseFillOut);
                     cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
                     preventDefault(e);
@@ -724,14 +724,14 @@ cgJsClass.gallery.upload.validation = function($){
         // Überprüft ob URL verlangt ist und richtig geschrieben wird
         $mainCGdivUploadForm.find('.cg_input_url_class').each(function( i ) {
 
-            var cg_language_URLnotValid = cgJsClass.gallery.language.URLnotValid;
+            var cg_language_URLnotValid = cgJsClass.gallery.language[gid].URLnotValid;
 
             var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
             if (checkIfNeed == 'on') {
                 var value = $( this ).val();
 
                 if(value.length==0){
-                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language.PleaseFillOut);
+                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language[gid].PleaseFillOut);
                     cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
                     preventDefault(e);
@@ -758,7 +758,7 @@ cgJsClass.gallery.upload.validation = function($){
         $mainCGdivUploadForm.find('.cg_input_select_class').each(function( i ) {
 
             var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
-            var cg_language_youHaveNotSelected = cgJsClass.gallery.language.youHaveNotSelected;
+            var cg_language_youHaveNotSelected = cgJsClass.gallery.language[gid].youHaveNotSelected;
 
             if (checkIfNeed == 'on') {
 
@@ -791,14 +791,14 @@ cgJsClass.gallery.upload.validation = function($){
 
             var realsize = $( this ).val().length;
 
-            var cg_min_characters_text = cgJsClass.gallery.language.MinAmountOfCharacters;
-            var cg_max_characters_text = cgJsClass.gallery.language.MaxAmountOfCharacters;
+            var cg_min_characters_text = cgJsClass.gallery.language[gid].MinAmountOfCharacters;
+            var cg_max_characters_text = cgJsClass.gallery.language[gid].MaxAmountOfCharacters;
 
             if (checkIfNeed == 'on') {
 
                 if(realsize == 0){
 
-                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language.PleaseFillOut);
+                    $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(cgJsClass.gallery.language[gid].PleaseFillOut);
                     cgJsClass.gallery.upload.cg_upload_form_e_prevent_default = 1;
                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
                     preventDefault(e);
@@ -861,7 +861,7 @@ cgJsClass.gallery.upload.validation = function($){
         // Check captcha I am not a robot
         if($mainCGdivUploadForm.find('.cg_captcha_not_a_robot_field_in_gallery  input[type="checkbox"]' ).length >= 1 && $mainCGdivUploadForm.find('.cg_captcha_not_a_robot_field_in_gallery  input[type="checkbox"]' ).is(':checked')===false){
             preventDefault(e);
-            var cg_language_pleaseConfirm = cgJsClass.gallery.language.pleaseConfirm;
+            var cg_language_pleaseConfirm = cgJsClass.gallery.language[gid].pleaseConfirm;
             $mainCGdivUploadForm.find('.cg_captcha_not_a_robot_field_in_gallery').find('.cg_input_error').removeClass('cg_hide').text(cg_language_pleaseConfirm);
         }
 
@@ -934,9 +934,13 @@ cgJsClass.gallery.upload.validation = function($){
 
         var elementVal = $field.val();
 
-        if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
-            $field.val(elementVal.replace(cgJsClass.gallery.vars.regexEmoticons, ''));
-            return;
+        if(cgJsClass.gallery.vars.regexJapanese.test(elementVal)){
+            // do nothing then
+        }else{
+            if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
+                $field.val(elementVal.replace(cgJsClass.gallery.vars.regexEmoticons, ''));
+                return;
+            }
         }
 
         if($field.closest('form').hasClass('cg_form_validated')){

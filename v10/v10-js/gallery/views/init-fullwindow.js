@@ -149,9 +149,12 @@ cgJsClass.gallery.views.fullwindow.closeEvent = function (gid) {
         if(cgJsClass.gallery.vars.fullscreen){
             cgJsClass.gallery.views.fullscreen.close(gid);
             cgJsData[gid].vars.cgCenterDivLastHeight = null;
+            cgJsClass.gallery.vars.fullscreen = false;// might be not done on close if close button is clicked, so do this here
+
         }else{
             var $element = jQuery(this);
             cgJsClass.gallery.views.fullwindow.closeFunction(gid,true,$element);
+            cgJsClass.gallery.vars.fullscreen = false;// might be not done on close if close button is clicked, so do this here
         }
 
     });

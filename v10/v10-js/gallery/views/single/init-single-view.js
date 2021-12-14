@@ -2,6 +2,9 @@ cgJsClass.gallery.views.singleView = {
     openImage:function ($,order,openComment,gid,direction,isGalleryOpened,isGalleryOpenedSliderLook,isBlogView,isResizeBlogViewOnly,isFirstScrollOrder,blogViewImagesLoadedCount,isFromTopScroll,fullWindowBlogLogicRealIdToShow,BlogLookFullWindowInitiated) {
 
         if(cgJsData[gid].vars.blogViewImagesLoaded && !isResizeBlogViewOnly){
+            if(isBlogView){
+                cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// to go sure that original cgCenterDiv does not appear in the background when loading
+            }
             return;
         }
 
@@ -20,6 +23,9 @@ cgJsClass.gallery.views.singleView = {
                     cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.removeClass('cg_hide');
                 }else{
                     cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.removeClass('cg_hide');
+                }
+                if(isBlogView){
+                    cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// to go sure that original cgCenterDiv does not appear in the background when loading
                 }
                 return 'break';
             }
@@ -219,6 +225,8 @@ cgJsClass.gallery.views.singleView = {
         // height setzten damit es nicht springt, später wieder entfernen ganz unten
         //jQuery('#cgCenterDiv'+gidForCenterDivElements).height(setHeightToMakeDivStable);
         var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
+        var originalCgCenterDiv = cgCenterDiv;
+
 
         if(sliderView || !isBlogView){
             // remove cg_hide first
@@ -230,8 +238,23 @@ cgJsClass.gallery.views.singleView = {
             cgCenterDiv.removeClass('cg_blog_view_visible');
         }
 
+        if(isBlogView){
+            cgCenterDiv.addClass('cg_hide_cg_center_div');// so for sure original center div will be hidden in any case! Otherwise might appear at the beginning as not recognized image, so it looks like one of images was duplicated. Extra special class cg_hide_cg_center_div will be used for this case. Because cg_hide might be removed in further process.
+        }else{
+            cgCenterDiv.removeClass('cg_hide_cg_center_div');
+        }
+
         // can be removed here generallay otherwise might always appear as fade in
         cgCenterDiv.removeClass('cg_fade_in');
+
+/*        console.log('gid');
+        console.log(gid);
+
+        console.log('realId');
+        console.log(realId);
+
+        console.log('isResizeBlogViewOnly');
+        console.log(isResizeBlogViewOnly);*/
 
         if(isBlogView){
 
@@ -239,17 +262,19 @@ cgJsClass.gallery.views.singleView = {
                 //console.log('get per realId');
                 cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[realId];
                 cgJsData[gid].cgCenterDivBlogObjects.push(cgCenterDiv);
+                originalCgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed. Seems like removing from clone might also remove from original!!!!
+
             }else{
-                if(!cgCenterDiv.hasClass('cg_hide')){// seems in some cases it has not cg_hide at the beginning!
-                    cgCenterDiv.addClass('cg_hide');// so for sure original center div will be hidden in any case! Otherwise might appear at the beginning as not recognized image, so it looks like one of images was duplicated
-                    cgCenterDiv = cgCenterDiv.clone();
-                }else{
-                    cgCenterDiv = cgCenterDiv.clone();
-                }
-                cgCenterDiv.removeClass('cg_hide');// has to done additionally in case of blog view, because cgCenterDiv got class cg_hide at beginning of blog-logic.js
-                //console.log('clone');
+
+                var originalCgCenterDiv = cgCenterDiv;
+
+                cgCenterDiv = cgCenterDiv.clone();
+
+                cgCenterDiv.removeClass('cg_hide cg_hide_cg_center_div');// has to done additionally in case of blog view, because cgCenterDiv got class cg_hide at beginning of blog-logic.js
+                originalCgCenterDiv.addClass('cg_hide_cg_center_div'); // Do not remove!!! To go sure that div will be not displayed before blog view loader removed. Seems like removing from clone might also remove from original!!!!
+
                 if(BlogLookFullWindowInitiated){
-                    cgCenterDiv.addClass('cg_visibility_hidden');//to go sure that div will be not displayed before blog view loader removed
+                    cgCenterDiv.addClass('cg_visibility_hidden');//// Do not remove!!! For right scroll top required!!!! To go sure that div will be not displayed before blog view loader removed.
                 }
                 cgJsData[gid].cgCenterDivBlogObject[realId] = cgCenterDiv;
                 cgJsData[gid].cgCenterDivBlogObjects.push(cgCenterDiv);
@@ -507,6 +532,8 @@ cgJsClass.gallery.views.singleView = {
         var cgRotationThumbNumber = cgJsData[gid].image[order][firstKey].rThumb;
         var $cgCenterImage = cgCenterDiv.find('.cg-center-image');
 
+        var cgCenterImageFullwindow = cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements);
+
         if(!isResizeBlogViewOnly){
 
             if(sliderView){
@@ -518,12 +545,19 @@ cgJsClass.gallery.views.singleView = {
             // 25.04.2020 always hide this button now!!! Modern style
             cgCenterDiv.find('#cgCenterImageClose'+gidForCenterDivElements).addClass('cg_hide');
 
+
+            if(cgJsClass.gallery.vars.fullwindow){
+                cgCenterImageFullwindow.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].CloseView);
+            }else{
+                cgCenterImageFullwindow.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].FullWindow);
+            }
+
             if(cgJsClass.gallery.vars.fullwindow && cgJsData[gid].options.visual['ImageViewFullScreen']==1){
                 cgCenterDiv.find('.cg-header-controls-show-only-full-window').removeClass('cg_hide');
 
                 // somehow the full window needs to be closed then!
                 //if(!cgJsData[gid].vars.mainCGdiv.find('.cg_header .cg-center-image-close-fullwindow').length){// check if close button available in header before hide
-                    cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).removeClass('cg_hide');
+                cgCenterImageFullwindow.attr('data-cg-real-id',realId).removeClass('cg_hide');
                 //}
 
             }else{
@@ -541,7 +575,8 @@ cgJsClass.gallery.views.singleView = {
            // cgCenterDiv.find('.cg-center-image-info-comments-separator').addClass('cg_hide');
             cgCenterDiv.find('.cg-center-image-comments-div-parent-parent').addClass('cg_hide');
             cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements).addClass('cg_hide').find('.cg-exif').addClass('cg_hide');
-            cgCenterDiv.find('.cg-center-image-comments-div-show-more').addClass('cg_hide');
+            cgCenterDiv.find('.cg-center-image-comments-div-show-more.cg-center-image-comments-div-show-more-info').attr('data-cg-tooltip',cgJsClass.gallery.language[gid].ShowMoreInfo).addClass('cg_hide');
+            cgCenterDiv.find('.cg-center-image-comments-div-show-more.cg-center-image-comments-div-show-more-comments').attr('data-cg-tooltip',cgJsClass.gallery.language[gid].ShowMoreComments).addClass('cg_hide');
             cgCenterDiv.find('.cg-center-image-info-div-container').removeClass('cg-center-image-comments-div-show-more-available cg-center-image-show-more-expanded');
             cgCenterDiv.find('.cg-center-image-info-div-parent-parent').removeClass('cg-center-image-show-more-expanded');
             cgCenterDiv.find('.cg-center-image-comments-div-parent').removeClass('cg-center-image-comments-div-show-more-available cg-center-image-show-more-expanded');
@@ -649,7 +684,8 @@ cgJsClass.gallery.views.singleView = {
                     cgCenterDiv.find('#cgCenterArrowLeft'+gidForCenterDivElements).removeClass('cg-center-arrow-left cg_center_pointer_event_none').addClass('cg-center-arrow-left-prev-step cg_further_images').attr({
                         'data-cg-step':prevStepNumber,
                         'data-cg-step-prev-real-id':prevRealId,
-                        'data-cg-gid':gid
+                        'data-cg-gid':gid,
+                        'data-cg-tooltip':cgJsClass.gallery.language[gid].PreviousPage
                     });
 
                 }else{
@@ -667,6 +703,10 @@ cgJsClass.gallery.views.singleView = {
                 else{
                     cgCenterDiv.find('#cgCenterArrowLeft'+gidForCenterDivElements).removeClass('cg_center_pointer_event_none');
                 }
+
+                cgCenterDiv.find('#cgCenterArrowLeft'+gidForCenterDivElements).attr({
+                    'data-cg-tooltip':cgJsClass.gallery.language[gid].PreviousImage
+                });
 
             }
 
@@ -704,7 +744,8 @@ cgJsClass.gallery.views.singleView = {
                     cgCenterDiv.find('#cgCenterArrowRight'+gidForCenterDivElements).removeClass('cg-center-arrow-right cg_center_pointer_event_none').addClass('cg-center-arrow-right-next-step cg_further_images').attr({
                         'data-cg-step':nextStepNumber,
                         'data-cg-step-next-real-id':nextRealId,
-                        'data-cg-gid':gid
+                        'data-cg-gid':gid,
+                        'data-cg-tooltip':cgJsClass.gallery.language[gid].NextPage
                     });
 
                 }else{
@@ -714,7 +755,7 @@ cgJsClass.gallery.views.singleView = {
             }
             else{
                 cgCenterDiv.find('#cgCenterArrowRight'+gidForCenterDivElements).removeClass('cg_center_pointer_event_none cg-center-arrow-right-next-step cg_further_images')
-                    .addClass('cg-center-arrow-right').removeAttr('data-cg-step data-cg-step-prev-real-id data-cg-step-next-real-id');// Pauschal die eventuell gesetzten Attribute für Pagination entfernen
+                    .addClass('cg-center-arrow-right').removeAttr('data-cg-step data-cg-step-prev-real-id data-cg-step-next-real-id');
 
                 if(cgJsData[gid].image.length==orderCheck){
                     cgCenterDiv.find('#cgCenterArrowRight'+gidForCenterDivElements).addClass('cg_center_pointer_event_none');
@@ -722,6 +763,10 @@ cgJsClass.gallery.views.singleView = {
                 else{
                     cgCenterDiv.find('#cgCenterArrowRight'+gidForCenterDivElements).removeClass('cg_center_pointer_event_none');
                 }
+
+                cgCenterDiv.find('#cgCenterArrowRight'+gidForCenterDivElements).attr({
+                    'data-cg-tooltip':cgJsClass.gallery.language[gid].NextImage
+                });
 
             }
 
@@ -777,32 +822,32 @@ cgJsClass.gallery.views.singleView = {
         if(cgJsClass.gallery.vars.fullwindow && cgJsData[gid].options.visual['ImageViewFullScreen']==1){
             // 05.10.2020, do not remove this. Works right if full window has always to be available in single image view
             if(cgJsData[gid].vars.mainCGdiv.find('.cg_header .cg-center-image-close-fullwindow').length){// check if close button available in header before hide
-                cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).removeClass('cg_hide');
+                cgCenterImageFullwindow.attr('data-cg-real-id',realId).removeClass('cg_hide');
             }
         }else{
             // 05.10.2020, do not remove this. Works right if full window has always to be available in single image view
             if((cgJsData[gid].vars.galleryAlreadyFullWindow==true || (FullSizeGallery!=1 &&  cgJsData[gid].options.pro.SliderFullWindow!=1)) && !cgJsClass.gallery.vars.fullwindow){
                 if(cgJsData[gid].vars.mainCGdiv.find('.cg_header .cg-center-image-close-fullwindow').length){// check if close button available in header before hide
-                    cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).addClass('cg_hide');
+                    cgCenterImageFullwindow.attr('data-cg-real-id',realId).addClass('cg_hide');
                 }else{
                     if(cgJsData[gid].options.visual['ImageViewFullWindow']==1){
-                        cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).removeClass('cg_hide');
+                        cgCenterImageFullwindow.attr('data-cg-real-id',realId).removeClass('cg_hide');
                     }else{
                         if(cgJsClass.gallery.vars.fullwindow){
-                            cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).removeClass('cg_hide');
+                            cgCenterImageFullwindow.attr('data-cg-real-id',realId).removeClass('cg_hide');
                         }else{
-                            cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).addClass('cg_hide');
+                            cgCenterImageFullwindow.attr('data-cg-real-id',realId).addClass('cg_hide');
                         }
                     }
                 }
             }else{
                 if(cgJsData[gid].options.visual['ImageViewFullWindow']==1){
-                    cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).removeClass('cg_hide');
+                    cgCenterImageFullwindow.attr('data-cg-real-id',realId).removeClass('cg_hide');
                 }else{
                     if(cgJsClass.gallery.vars.fullwindow){
-                        cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).removeClass('cg_hide');
+                        cgCenterImageFullwindow.attr('data-cg-real-id',realId).removeClass('cg_hide');
                     }else{
-                        cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).addClass('cg_hide');
+                        cgCenterImageFullwindow.attr('data-cg-real-id',realId).addClass('cg_hide');
                     }
                 }
             }
@@ -810,7 +855,7 @@ cgJsClass.gallery.views.singleView = {
 
 
         if((cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1) && cgJsClass.gallery.vars.fullwindow){
-            cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements).attr('data-cg-real-id',realId).removeClass('cg_hide');
+            cgCenterImageFullwindow.attr('data-cg-real-id',realId).removeClass('cg_hide');
         }
 
         if(
@@ -829,6 +874,7 @@ cgJsClass.gallery.views.singleView = {
                     cgCenterDiv.find('.cg_gallery_rating_div .cg_rate_star').removeClass('cg_rate_out_gallery_disallowed').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
                     cgCenterDiv.find('.cg_gallery_rating_div .cg_gallery_rating_div_count').removeClass('cg_sm').removeClass('cg_xs').removeClass('cg_xxs');
                     cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').addClass('cg_hide');
+                    cgCenterDiv.find('.cg_gallery_rating_div_star').attr('data-cg-tooltip',cgJsClass.gallery.language[gid].VoteNow);
             }
 
         }
@@ -1521,6 +1567,10 @@ cgJsClass.gallery.views.singleView = {
                 cgCenterDiv.removeClass('cg_min_height_1000');
                 cgCenterDiv.css('min-height','unset');
             }
+        }
+
+        if(isBlogView){
+            cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
         }
 
     },

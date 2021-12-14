@@ -280,7 +280,7 @@ cgJsClass.gallery.upload = {
         if(windowWidth <= 600){
             var widthUploadForm = windowWidth-50;
             $mainCGdivUploadForm.css({
-                'left':0
+                'left':-2+'px'
             });
         }else{
             var widthUploadForm = windowWidth/100*70;
@@ -294,8 +294,15 @@ cgJsClass.gallery.upload = {
                 var widthUploadForm = windowWidth/100*40;
             }
             var left = (windowWidth-widthUploadForm)/2-30;
+
+            if(cgJsClass.gallery.vars.isMobile && left < 1){
+                left = -2;// so border is not visible on the left side
+            }
+
             $mainCGdivUploadForm.css('left',left+'px');
+
         }
+
 
         $mainCGdivUploadForm.width(widthUploadForm);
 
@@ -315,7 +322,7 @@ cgJsClass.gallery.upload = {
         $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
 
         if(cgJsClass.gallery.vars.isMobile){
-            $mainCGdivUploadForm.css('height',screen.height);
+            $mainCGdivUploadForm.css('height',screen.height+4);// +4 px because of -2px for top of border and bottom border also not visible, this why +4px
             $mainCGdivUploadForm.addClass('cg_is_mobile_upload_form');
         }else{
             $mainCGdivUploadForm.css('height','unset');

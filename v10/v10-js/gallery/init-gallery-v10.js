@@ -102,6 +102,9 @@ jQuery(document).ready(function($){ //   return false;
     cgJsClass.gallery.vars.dom.body = $('body');
     cgJsClass.gallery.vars.dom.html = $('html');
 
+    // do it here because body dom element is already cached then
+    cgJsClass.gallery.function.general.tools.initTooltip($);
+
     contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOne($);
     contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOnePro($);
 

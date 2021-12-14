@@ -270,6 +270,4 @@ $jsonOptions['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = $SwitchStyle
 
 $jsonOptions['visual']['EnableSwitchStyleImageViewButton'] = $EnableSwitchStyleImageViewButton;
 $jsonOptions['visual']['SwitchStyleImageViewButtonOnlyImageView'] = $SwitchStyleImageViewButtonOnlyImageView;
-
-
-
+$jsonOptions['visual']['ThankVote'] = $ThankVote;

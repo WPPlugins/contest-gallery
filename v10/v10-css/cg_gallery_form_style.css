@@ -13,7 +13,7 @@
 .mainCGdivUploadForm.mainCGdivUploadFormAjax {
 	top: 0;
 	left: 0;
-	z-index: 999999999;
+	z-index: 999999998;
 	width: 80%;
 	height: unset;
 	position: fixed;
@@ -303,7 +303,7 @@ textarea{
 }
 
 .mainCGdivUploadForm.cg_is_mobile_upload_form {
-	top: 0 !important;
+	top: -2px !important; /* so border is not visible! */
 	max-height: unset;
 }
 

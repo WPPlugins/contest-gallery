@@ -99,15 +99,15 @@ cgJsClass.gallery.categories = {
                     if(cgJsData[gid].options.pro.CatWidget==1){
                         $labelContainerOrigin.attr('data-cg-cat-id',0);
                         $labelContainerOrigin.attr('data-cg-gid',gid);
-                     //   $labelContainerOrigin.find('input').attr('data-cg-cat-id',0).val(0).prop('checked',true).attr('data-cg-gid',gid);
-                        $labelContainerOrigin.find('span.cg_select_cat').html(cgJsClass.gallery.language.Other+' <span class="cg_select_cat_count">(0)</span>');
+                        //   $labelContainerOrigin.find('input').attr('data-cg-cat-id',0).val(0).prop('checked',true).attr('data-cg-gid',gid);
+                        $labelContainerOrigin.find('span.cg_select_cat').html(cgJsClass.gallery.language[gid].Other+' <span class="cg_select_cat_count">(0)</span>');
                         $cgCatSelectArea.append($labelContainerOrigin);
                     }
 
                     // show other category object anlegen
                     cgJsData[gid].vars.categories[0] = {};
                     cgJsData[gid].vars.categories[0]['Checked'] = true;
-                    cgJsData[gid].vars.categories[0]['Name'] = cgJsClass.gallery.language.Other;
+                    cgJsData[gid].vars.categories[0]['Name'] = cgJsClass.gallery.language[gid].Other;
                 }
 
                 if($cgCatSelectArea){
@@ -128,6 +128,19 @@ cgJsClass.gallery.categories = {
     },
     checkIfShowMoreForCatAreaRequired:function (gid,isFromFullWindowClose,isFromClickCategories) {
         if(cgJsData[gid].vars.catArea){
+
+            var $cg_header = cgJsData[gid].vars.mainCGdiv.find('.cg_header');
+            var cgHeaderVisibilityHidden = false;
+            if($cg_header.hasClass('cg_visibility_hidden')){
+                cgHeaderVisibilityHidden = true;
+            }
+            var cgHeaderHide = false;
+            if($cg_header.hasClass('cg_hide')){
+                cgHeaderHide = true;
+            }
+
+            $cg_header.removeClass('cg_visibility_hidden cg_hide');
+
             var lastPositionTop = undefined;
             var showMore = false;
             if(isFromFullWindowClose){// then container might be hidden, show first again
@@ -164,6 +177,13 @@ cgJsClass.gallery.categories = {
                 cgJsData[gid].vars.catArea.closest('.cg-cat-select-area-container').removeClass('cg-cat-select-area-show-more-available').find('.cg-cat-select-area-show-less').addClass('cg_hide');
             }
 
+            if(cgHeaderVisibilityHidden){
+                $cg_header.addClass('cg_visibility_hidden');
+            }
+            if(cgHeaderHide){
+                $cg_header.addClass('cg_hide');
+            }
+
             cgJsData[gid].vars.catArea.removeClass('cg_hidden');
 
         }
@@ -194,7 +214,6 @@ cgJsClass.gallery.categories = {
 
             cgJsClass.gallery.vars.isHashJustChangedForHandling = true;
             window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
-
 
         });
 
@@ -269,7 +288,7 @@ cgJsClass.gallery.categories = {
         cgJsClass.gallery.function.search.getFullImageDataFiltered(gid,ids);
 
         var step = 1; // Weil fängt mit erstem Schritt an
-        cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid);
+        cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid,undefined,undefined,undefined,undefined,true);
 
 
         cgJsClass.gallery.vars.categoryClicked = false;

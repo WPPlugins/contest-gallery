@@ -755,6 +755,7 @@ if (!empty($_POST['changeSize'])) {
     $BorderRadiusUpload = (!empty($_POST['BorderRadiusUpload'])) ? 1 : 0;
     $BorderRadiusRegistry = (!empty($_POST['BorderRadiusRegistry'])) ? 1 : 0;
     $BorderRadiusLogin = (!empty($_POST['BorderRadiusLogin'])) ? 1 : 0;
+    $ThankVote = (!empty($_POST['ThankVote'])) ? 1 : 0;
     $CopyImageLink = (!empty($_POST['CopyImageLink'])) ? 1 : 0;
     $CommentsDateFormat = (!empty($_POST['CommentsDateFormat'])) ? $_POST['CommentsDateFormat'] : 'YYYY-MM-DD';
 
@@ -775,7 +776,7 @@ if (!empty($_POST['changeSize'])) {
             'SliderThumbNav' => $SliderThumbNav,'BorderRadius' => $BorderRadius,
             'CopyImageLink' => $CopyImageLink,'CommentsDateFormat' => $CommentsDateFormat,
             'FeControlsStyleUpload' => $FeControlsStyleUpload,'FeControlsStyleRegistry' => $FeControlsStyleRegistry,'FeControlsStyleLogin' => $FeControlsStyleLogin,
-            'BorderRadiusUpload' => $BorderRadiusUpload,'BorderRadiusRegistry' => $BorderRadiusRegistry,'BorderRadiusLogin' => $BorderRadiusLogin
+            'BorderRadiusUpload' => $BorderRadiusUpload,'BorderRadiusRegistry' => $BorderRadiusRegistry,'BorderRadiusLogin' => $BorderRadiusLogin,'ThankVote' => $ThankVote
 
         ),
         array('GalleryID' => $id),
@@ -793,7 +794,7 @@ if (!empty($_POST['changeSize'])) {
             '%d', '%d',
             '%d', '%s',
             '%s', '%s', '%s',
-            '%d', '%d', '%d'
+            '%d', '%d', '%d', '%d'
         ),
         array('%d')
     );

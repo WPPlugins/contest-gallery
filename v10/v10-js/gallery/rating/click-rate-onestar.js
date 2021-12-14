@@ -8,7 +8,7 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
         /*
         if(cgJsData[gid].onlyLoggedInUserImages===true){
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotVoteInOwnGallery);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery);
             return;
         }*/
 
@@ -49,8 +49,7 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
         }
 
         if(cgJsData[gid].vars.cg_check_login==1 && cgJsData[gid].vars.cg_user_login_check==0){
-
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.OnlyRegisteredUsersCanVote);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].OnlyRegisteredUsersCanVote);
             return false;
         }
 

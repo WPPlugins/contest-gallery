@@ -71,7 +71,7 @@ else {
             var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,galeryIDuser,false,false,ratingFileData);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouCanNotVoteInOwnGallery);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery);
 
         </script>
         <?php
@@ -286,7 +286,7 @@ else {
                 var pictureID = <?php echo json_encode($pictureID);?>;
 
                 cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,true);
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.ItIsNotAllowedToVoteForYourOwnPicture);
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ItIsNotAllowedToVoteForYourOwnPicture);
 
             </script>
 
@@ -545,6 +545,13 @@ else {
 
     if($MinusVote == 1 && !empty($minusVoteNow)){
 
+        /**###NORMAL###**/
+        if(is_dir ($plugin_dir_path.'/../../../../../contest-gallery')){
+            cg_update_to_pro_one_star($galeryIDuser,$pictureID,$ratingFileData,'Update to PRO version to use "One vote per picture" function');
+            return true;
+        }
+        /**###NORMAL-END###**/
+
         $lastVotedIpId = 0;
 
         if ($CheckLogin == 1 && $wpUserId>0){
@@ -616,6 +623,8 @@ else {
                 }
 
                 cgJsClass.gallery.rating.setRatingOneStar(pictureID,-1,false,gid,false,false,ratingFileData,isSetUserVoteToNull);
+
+                cgJsData[gid].vars.allVotesUsed = 0;
 
             </script>
             <?php
@@ -741,7 +750,7 @@ else {
             if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
                 cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
             }else{
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisPicture);
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPicture);
             }
 
 
@@ -776,8 +785,10 @@ else {
             }else if(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage){
                 cgJsClass.gallery.function.message.showPro(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage);
             }else{
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.AllVotesUsed);
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].AllVotesUsed);
             }
+
+            cgJsData[gid].vars.allVotesUsed = 1;
 
         </script>
         <?php
@@ -800,7 +811,7 @@ else {
             if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
                 cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
             }else{
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveAlreadyVotedThisCategory);
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisCategory);
             }
             //    cgJsData[gid].vars.allVotesUsed = 1;
 
@@ -832,7 +843,7 @@ else {
             if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
                 cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
             }else{
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language.YouHaveNoMoreVotesInThisCategory);
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveNoMoreVotesInThisCategory);
             }
             //    cgJsData[gid].vars.allVotesUsed = 1;
 
@@ -915,6 +926,10 @@ else {
 
                 if(cgJsData[gid].options.pro.VoteMessageSuccessActive==1){
                     cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageSuccessText);
+                }else{
+                    if(cgJsData[gid].options.visual.ThankVote==1){
+                        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ThankYouForVoting);
+                    }
                 }
 
             }else{

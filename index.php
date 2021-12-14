@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 13.0.0.3
+Version: 13.1.0.9
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -88,11 +88,11 @@ if(!empty($_POST['cg_export_votes'])){
 
         if(!empty($_POST['cg_export_votes_all'])){
             include('v10/v10-admin/export/export-votes-all.php');
-            add_action('cg_votes_csv_export_all','cg_votes_csv_export_all');
+            add_action('init','cg_votes_csv_export_all');
             do_action('cg_votes_csv_export_all');
         }else{
             include('v10/v10-admin/export/export-votes.php');
-            add_action('cg_votes_csv_export','cg_votes_csv_export');
+            add_action('init','cg_votes_csv_export');
             do_action('cg_votes_csv_export');
         }
 
@@ -109,11 +109,11 @@ if(!empty($_POST['contest_gal1ery_post_create_data_csv']) && !empty($_GET['edit_
         }
 
         include('v10/v10-admin/export/export-images-data.php');
-        add_action('cg_images_data_csv_export','cg_images_data_csv_export');
+        add_action('init','cg_images_data_csv_export');
         do_action('cg_images_data_csv_export');
 
         include('v10/v10-admin/export/controller.php');
-        add_action('cg_remove_not_required_coded_csvs','cg_remove_not_required_coded_csvs');
+        add_action('init','cg_remove_not_required_coded_csvs');
         do_action('cg_remove_not_required_coded_csvs');
 
     }
@@ -130,16 +130,16 @@ if(!empty($_POST['cg_create_user_data_csv']) && !empty($_GET['users_management']
 
         if(!empty($_POST['cg_create_user_data_csv_new_export'])){
             include('v10/v10-admin/export/export-user-data-registry-new-export.php');
-            add_action('cg_user_data_registry_csv_new_export','cg_user_data_registry_csv_new_export');
+            add_action('init','cg_user_data_registry_csv_new_export');
             do_action('cg_user_data_registry_csv_new_export');
         }else{
             include('v10/v10-admin/export/export-user-data-registry.php');
-            add_action('cg_user_data_registry_csv_export','cg_user_data_registry_csv_export');
+            add_action('init','cg_user_data_registry_csv_export');
             do_action('cg_user_data_registry_csv_export');
         }
 
         include('v10/v10-admin/export/controller.php');
-        add_action('cg_remove_not_required_coded_csvs','cg_remove_not_required_coded_csvs');
+        add_action('init','cg_remove_not_required_coded_csvs');
         do_action('cg_remove_not_required_coded_csvs');
 
     }
