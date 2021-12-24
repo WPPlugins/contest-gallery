@@ -126,15 +126,15 @@ echo <<<HEREDOC
         <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='random' class='cg-allow-sort-input' />
 
         <div class="cgAllowSortOptionsContainer">
-             <label class="cg-allow-sort-option $cgDateDescSortCheck" data-cg-target="date-desc"><span class="cg-allow-sort-option-cat">Date desc</span><span class="cg-allow-sort-option-icon"></span></label>
-            <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgDateDescSortCheck" data-cg-target="date-desc"><span class="cg-allow-sort-option-cat">Date desc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
             <label class="cg-allow-sort-option $cgRateDescSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br>(quantity)</span><span class="cg-allow-sort-option-icon"></span></label>
             <label class="cg-allow-sort-option $cgRateAscSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br>(quantity)</span><span class="cg-allow-sort-option-icon"></span></label>
             <label class="cg-allow-sort-option $cgRateDescAverageSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc</span><span class="cg-allow-sort-option-icon"></span></label>
             <label class="cg-allow-sort-option $cgRateAscAverageSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc</span><span class="cg-allow-sort-option-icon"></span></label>
-            <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
-            <label class="cg-allow-sort-option $cgCommentAscSortCheck" data-cg-target="comment-asc"><span class="cg-allow-sort-option-cat">Comments asc</span><span class="cg-allow-sort-option-icon"></span></label>
-            <label class="cg-allow-sort-option $cgRandomSortCheck" data-cg-target="random"><span class="cg-allow-sort-option-cat">Random</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgCommentAscSortCheck" data-cg-target="comment-asc"><span class="cg-allow-sort-option-cat">Comments asc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRandomSortCheck" data-cg-target="random"><span class="cg-allow-sort-option-cat">Random</span><span class="cg-allow-sort-option-icon"></span></label>
         </div>
         </div>
     </div>
@@ -366,7 +366,7 @@ echo <<<HEREDOC
         </div>
     </div>
 </div>
-    
+
  <div class='cg_view_options_row cg_go_to_target RegUserGalleryOnlyContainer' data-cg-go-to-target="RegUserGalleryOnlyContainer">
         <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' >
             <div class='cg_view_option_title'>

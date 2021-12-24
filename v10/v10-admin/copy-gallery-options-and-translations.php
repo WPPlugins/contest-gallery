@@ -47,6 +47,8 @@
         $valueCollect['CheckCookie'] = 0;
         $valueCollect['CheckCookieAlertMessage'] = 'Please allow cookies to vote';
         $valueCollect['SliderLook'] = 1;
+        $valueCollect['ContestStart'] = 1;
+        $valueCollect['ContestStartTime'] = 1;
 
         $jsonOptions['general']['AllowGalleryScript'] = $valueCollect['AllowGalleryScript'];
         $jsonOptions['general']['FullSize'] = $valueCollect['FullSize'];
@@ -57,6 +59,7 @@
         $jsonOptions['general']['FbLikeGoToGalleryLink'] = $valueCollect['FbLikeGoToGalleryLink'];
         $jsonOptions['general']['CheckIp'] = $valueCollect['CheckIp'];
         $jsonOptions['general']['CheckCookie'] = $valueCollect['CheckCookie'];
+        $jsonOptions['general']['CheckCookieAlertMessage'] = $valueCollect['CheckCookieAlertMessage'];
         $jsonOptions['general']['SliderLook'] = 1;
         $jsonOptions['general']['ContestStart'] = 0;
         $jsonOptions['general']['ContestStartTime'] = '';
@@ -303,6 +306,7 @@ if(empty($cgPro)){
         $valueCollect['BorderRadiusRegistry'] = 1;
         $valueCollect['BorderRadiusLogin'] = 1;
         $valueCollect['ThankVote'] = 1;
+        $valueCollect['GeneralID'] = 0;
 
         $jsonOptions['visual']['OriginalSourceLinkInSlider'] = $valueCollect['OriginalSourceLinkInSlider'];
         $jsonOptions['visual']['FeControlsStyle'] = $valueCollect['FeControlsStyle'];
@@ -323,6 +327,7 @@ if(empty($cgPro)){
         $jsonOptions['visual']['BorderRadiusRegistry'] = $valueCollect['BorderRadiusRegistry'];
         $jsonOptions['visual']['BorderRadiusLogin'] = $valueCollect['BorderRadiusLogin'];
         $jsonOptions['visual']['ThankVote'] = $valueCollect['ThankVote'];
+        $jsonOptions['visual']['GeneralID'] = $valueCollect['GeneralID'];
 
     }
 
@@ -341,8 +346,8 @@ if(empty($cgPro)){
             '%s', '%s',
             '%s', '%s',
             '%s', '%s', '%s',
-            '%s', '%s', '%s', '%s'// copy all as %s string here
-        )// ThankVote is last one
+            '%s', '%s', '%s', '%s', '%s'// copy all as %s string here
+        )// GeneralID is last one
     );
 
     // Create Options Input
@@ -648,6 +653,7 @@ if(empty($cgPro)){
         $jsonOptions['pro']['VoteMessageWarningText'] = '';
 
         $jsonOptions['pro']['CommNoteActive'] = 0;
+        $jsonOptions['pro']['GeneralID'] = 0;
 
     }
 
@@ -670,8 +676,8 @@ if(empty($cgPro)){
             '%d', '%s', '%d',
             '%d', '%d', '%d',
             '%d', '%d', '%s', '%s',
-            '%d'
-        )// CommNoteActive was last one
+            '%d', '%d'
+        )// GeneralID was last one
     );
 
     $shortcodeSpecificToSetArray = include(__DIR__.'/../../vars/general/short-code-specific-to-set-array.php');
@@ -777,39 +783,12 @@ foreach ($galleryToCopy as $key => $value) {
 
 }
 
-// Create create user form
+// Create a registry form and options for all galleries since 14.0.0
+// since version 14.0.0 general form will be created if required, no copying anymore
+cg_create_general_registration_form_v14();
+cg_create_registry_and_login_options_v14();
+// reate a registry form and options for all galleries since 14.0.0--- END
 
-$galleryToCopy = $wpdb->get_results("SELECT * FROM $tablename_create_user_form WHERE GalleryID = '$idToCopy' ");
-
-$valueCollect = array();
-
-foreach ($galleryToCopy as $key => $value) {
-
-    foreach ($value as $key1 => $value1) {
-
-        if ($key1 == 'id') {
-            $value1 = '';
-        }
-        if ($key1 == 'GalleryID') {
-            $value1 = $nextIDgallery;
-        }
-        $valueCollect[$key1] = $value1;
-
-    }
-//var_dump($valueCollect);
-    $wpdb->insert(
-        $tablename_create_user_form,
-        $valueCollect,
-        array(
-            '%s', '%d', '%s', '%s',
-            '%s', '%s', '%d', '%d',
-            '%d', '%d', '%s', '%s'
-        )
-    );
-
-    $valueCollect = array();
-
-}
 
 // Create comment notification options
 

@@ -21,7 +21,7 @@ echo <<<HEREDOC
             </div>
         </div>
         
-    <div class='cg_view_options_rows_container'>
+    <div class='cg_view_options_rows_container' id="CheckMethodsContainer">
         <p class='cg_view_options_rows_container_title'>User recognition methods<br><span class="cg_view_options_rows_container_title_note"><b style="font-weight: 700;">Every vote is tracked and is visible in images area for every image in "Show votes"</b></span></p>
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent CheckMethodContainer' id="CheckIpContainer" >
@@ -66,7 +66,9 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent CheckMethodContainer cg_border_top_none $cgProFalse'   id="CheckLoginContainer"   >
                     <div class='cg_view_option_title'>
-                        <p>Check if is registered user<br/><span class="cg_view_option_title_note">User have to be registered and logged in to be able to vote.<br>User WordPress ID based voting  – uncheatable, can not be manipulated.<br>User WordPress ID will be always tracked if user is logged in.</span></p>
+                        <p>Check if is registered user<br/><span class="cg_view_option_title_note">User have to be registered and logged in to be able to vote.<br>User WordPress ID based voting  – uncheatable, can not be manipulated.<br>User WordPress ID will be always tracked if user is logged in.
+                        <br><strong>NEW!</strong> WordPress account can be easy created via Google sign in button now!<br>Check "Login via Google" options.</span>
+                        </p>
                     </div>
                     <div class='cg_view_option_radio'>
                         <input type="radio" name="CheckMethod" class="CheckMethod" id="CheckLogin" value="login" $CheckLogin>
@@ -401,7 +403,7 @@ if(floatval($galleryDbVersion)>=13.00){
 }
 
 echo <<<HEREDOC
-<div class='cg_view_options_row'>
+            <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent $fbDeprecated' id="FbLikeContainer" >
                     <div class='cg_view_option_title'>
                         <p>Vote via Facebook like button<br/><span class="cg_view_option_title_note">Deprecated</span></p>
@@ -419,8 +421,8 @@ echo <<<HEREDOC
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="FbLikeOnlyShare" id="FbLikeOnlyShare" $FbLikeOnlyShare>
                     </div>
+                    </div>
                 </div>
-            </div>
             <div class='cg_view_options_row'>
                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="FbLikeGalleryContainer" >
                     <div class='cg_view_option_title'>

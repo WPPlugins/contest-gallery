@@ -263,6 +263,15 @@ else {
     }
 
     $userIP = cg_get_user_ip();
+    if(empty($userIP) OR $userIP == 'unknown'){
+        ?>
+        <script data-cg-processing="true">
+            cgJsClass.gallery.function.message.show("IP could not be identified, code 506. Please contact administrator.");
+        </script>
+        <?php
+        echo 'IP could not be identified, code 506. Please contact administrator.';
+        die;
+    }
 
     if($VoteNotOwnImage==1 && empty($minusVoteNow) && $CheckCookie!=1){//does not need to work for check cookie in the moment
 

@@ -143,6 +143,12 @@ jQuery(document).ready(function ($) {
         var del1 = $(this).attr("titel");
 
         var confirmText = "Delete field? All Contest Gallery user information connected to this field will be deleted.";
+        if($(this).closest('.formField').find('.cg_Field_WP_FN').length){
+            confirmText = "Delete field? WordPress first names of users registered over this form will be not deleted. Only this field will be removed from form.";
+        }
+        if($(this).closest('.formField').find('.cg_Field_WP_LN').length){
+            confirmText = "Delete field? WordPress last names of users registered over this form will be not deleted. Only this field will be removed from form.";
+        }
 
         if ($(this).closest('.formField').find('.cg_Field_Robot_Type').length || $(this).closest('.formField').find('.cg_Field_HTML_Type').length) {
             var confirmText = "Delete field?";
@@ -308,6 +314,76 @@ jQuery(document).ready(function ($) {
 // 5 = Feldkrieterium1
 // 6 = Feldkrieterium2
 // 7 = Felderfordernis
+
+        if ($('#dauswahl').val() == "wpfn") {// wpfn text field!
+
+            // alert(i);
+
+            var wpfnCount = 100 + $('.cg_Field_WP_FN').length;
+            var wpfnHiddenCount = 1000 + $('.cg_Field_WP_FN').length;
+
+            if ($('.cg_Field_WP_FN').length == 1) {
+                alert("This field can be added only once.");
+            }
+            else {
+                $("#ausgabe1").prepend($("<div id='cg" + wpfnCount + "' class='formField'>" +
+                    "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createRegistry.vars.cgDragIcon + "'></div>" +
+                    "<div class='formFieldInnerDiv'>" +
+                    "<input type='hidden' class='Field_Type' name='Field_Type[" + i + "]' value='wpfn'>" +
+                    "<input type='hidden' class='cg_Field_WP_FN' >" + // Zum Zählen von Text Feldern
+                    "<input type='hidden' class='Field_Order' name='Field_Order[" + i + "]' >" + // Nummer des neuen Feldes wird extra versendet
+                    "<strong>WP First Name</strong><br>" +
+                    //"<input type='hidden' name='upload[]' class='fieldnumber' value='"+ i +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank
+                    //"<input type='hidden' class='fieldnumber' value='"+ i +"'>"+
+                    //"<input type='hidden' name='upload[]' value='"+ i +"' size='30' class='changeUploadFieldOrder'>"+// Feldreihenfolge
+                    "<div class='cg_name_field_and_delete_button_container'><input type='text' class='Field_Name' name='Field_Name[" + i + "]' value='First Name' maxlength='100' size='30'>" +
+                    "<input class='cg_delete_form_field_new' type='button' value='-' alt='" + wpfnCount + "'> &nbsp;&nbsp;(First Name of user: WordPress-Profile-Field)<br/></div>" +
+                    "<input type='text' class='Field_Content' name='Field_Content[" + i + "]'  placeholder='Placeholder' maxlength='1000' value='' style='width:855px;'><br/>" +
+                    "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[" + i + "]' value='3' size='7' maxlength='3'><br/>" +
+                    "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[" + i + "]' value='100' size='7' maxlength='3' ><br/><br/>" +
+                    "Required <input type='checkbox' class='necessary-check' name='Necessary[" + i + "]' >" +
+                    "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+                    "<input type='hidden' name='Necessary[" + i + "]' class='necessary-hidden' value='off' ><br/></div></div>").addClass('cg_blink'));
+            }
+
+            cgJsClassAdmin.createRegistry.functions.goToField($);
+
+        }
+
+        if ($('#dauswahl').val() == "wpln") {// wpln text field!
+
+            // alert(i);
+
+            var wplnCount = 110 + $('.cg_Field_WP_LN').length;
+            var wplnHiddenCount = 1100 + $('.cg_Field_WP_LN').length;
+
+            if ($('.cg_Field_WP_LN').length == 1) {
+                alert("This field can be added only once.");
+            }
+            else {
+                $("#ausgabe1").prepend($("<div id='cg" + wplnCount + "' class='formField'>" +
+                    "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createRegistry.vars.cgDragIcon + "'></div>" +
+                    "<div class='formFieldInnerDiv'>" +
+                    "<input type='hidden' class='Field_Type' name='Field_Type[" + i + "]' value='wpln'>" +
+                    "<input type='hidden' class='cg_Field_WP_LN' >" + // Zum Zählen von Text Feldern
+                    "<input type='hidden' class='Field_Order' name='Field_Order[" + i + "]' >" + // Nummer des neuen Feldes wird extra versendet
+                    "<strong>WP Last Name</strong><br>" +
+                    //"<input type='hidden' name='upload[]' class='fieldnumber' value='"+ i +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank
+                    //"<input type='hidden' class='fieldnumber' value='"+ i +"'>"+
+                    //"<input type='hidden' name='upload[]' value='"+ i +"' size='30' class='changeUploadFieldOrder'>"+// Feldreihenfolge
+                    "<div class='cg_name_field_and_delete_button_container'><input type='text' class='Field_Name' name='Field_Name[" + i + "]' value='Last Name' maxlength='100' size='30'>" +
+                    "<input class='cg_delete_form_field_new' type='button' value='-' alt='" + wplnCount + "'> &nbsp;&nbsp;(Last Name of user: WordPress-Profile-Field)<br/></div>" +
+                    "<input type='text' class='Field_Content' name='Field_Content[" + i + "]'  placeholder='Placeholder' maxlength='1000' value='' style='width:855px;'><br/>" +
+                    "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[" + i + "]' value='3' size='7' maxlength='3'><br/>" +
+                    "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[" + i + "]' value='100' size='7' maxlength='3' ><br/><br/>" +
+                    "Required <input type='checkbox' class='necessary-check' name='Necessary[" + i + "]' >" +
+                    "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+                    "<input type='hidden' name='Necessary[" + i + "]' class='necessary-hidden' value='off' ><br/></div></div>").addClass('cg_blink'));
+            }
+
+            cgJsClassAdmin.createRegistry.functions.goToField($);
+
+        }
 
         if ($('#dauswahl').val() == "nf") {// text field!
 

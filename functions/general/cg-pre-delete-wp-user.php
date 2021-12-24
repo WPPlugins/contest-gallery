@@ -3,6 +3,8 @@ add_action( 'delete_user', 'cg1l_pre_delete_user');
 if(!function_exists('cg1l_pre_delete_user')){
     function cg1l_pre_delete_user( $user_id) {
 
+        $user_id = intval($user_id);
+
         /*    echo "<pre>";
         print_r($_POST);
         echo "</pre>";
@@ -16,7 +18,9 @@ if(!function_exists('cg1l_pre_delete_user')){
             $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
             $tablenameIp = $wpdb->prefix . "contest_gal1ery_ip";
             $contest_gal1ery_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
+            $tablename_contest_gal1ery_google_users = $wpdb->prefix."contest_gal1ery_google_users";
             $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
+            $wp_usermeta_table = $wpdb->prefix . "usermeta";
 
             // do json files before by selecting all image ids with galleries, group by galleries
             // insert in all galeries user id which was deleted, files imporved then by load in frontend
@@ -92,11 +96,17 @@ if(!function_exists('cg1l_pre_delete_user')){
                     $wpdb->query( "DELETE FROM  $tablenameComments WHERE $collect");
                 }
 
+                // firstname, lastname description and so on are official wordpress fields and will be deleted from wordpress
+                $wpdb->query("DELETE FROM $wp_usermeta_table WHERE meta_key LIKE '%cg_custom_field_id_%' AND user_id='$user_id' ");
+
+                // delete from eventually cg google users table
+                $wpdb->query("DELETE FROM $tablename_contest_gal1ery_google_users WHERE WpUserId = '$user_id' ");
+
             }
 
             if($_POST['delete_option'] == 'reassign' AND !empty($_POST['reassign_user'])){
 
-                $reassign_user_id = $_POST['reassign_user'];
+                $reassign_user_id = intval($_POST['reassign_user']);
 
                 // User "Edit options" >>> "Status and repair" >>> "Repair frontend" if somebeody asks relating display_name of images in frontend
 
@@ -110,7 +120,8 @@ if(!function_exists('cg1l_pre_delete_user')){
                     $user_id
                 ));
 
-                // User "Edit options" >>> "Status and repair" >>> "Repair frontend" if somebeody asks relating display_name of images in frontend
+                // update in eventually cg google users table
+                $wpdb->query("UPDATE $tablename_contest_gal1ery_google_users SET WpUserId=$reassign_user_id WHERE WpUserId = $user_id");
 
             }
 

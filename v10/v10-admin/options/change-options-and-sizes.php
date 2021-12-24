@@ -22,6 +22,10 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 //$tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
 $tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
+$tablenameGoogleOptions = $wpdb->prefix . "contest_gal1ery_google_options";
+$tablename_registry_and_login_options = $wpdb->prefix . "contest_gal1ery_registry_and_login_options";
+
+$optionsForGeneralIDsinceV14 = [];
 
 $wp_upload_dir = wp_upload_dir();
 $galleryUploadFolder = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $id . '';
@@ -359,6 +363,7 @@ if (!empty($_POST['changeSize'])) {
         unset($_POST['CustomImageName']);// added on 03.09.2020 // bool $tablename_pro_options $jsonOptions['pro']['CustomImageName']
         unset($_POST['CommNoteActive']);// added on 14.08.2021 // bool $tablename_pro_options $jsonOptions['pro']['CommNoteActive']
         unset($_POST['VotesPerUserAllVotesUsedHtmlMessage']);// added on 01.02.2020 // string - not reset
+        unset($_POST['LostPasswordMailActive']);// added on 02.21.2021 // bool
         $_POST['CustomImageNamePath'] = '';// string - not reset
         $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowNickname'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowNickname']
         $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowNickname'] = 0; // bool
@@ -689,13 +694,12 @@ if (!empty($_POST['changeSize'])) {
 //    var_dump($OriginalSourceLinkInSlider);
 //    var_dump($PreviewInSlider);
 
-    $FeControlsStyle = (!empty($_POST['FeControlsStyle'])) ? $_POST['FeControlsStyle'] : 'white';
-    $GalleryStyle = (!empty($_POST['GalleryStyle'])) ? $_POST['GalleryStyle'] : 'center-black';
+    $FeControlsStyle = (!empty($_POST['FeControlsStyle'])) ? sanitize_text_field($_POST['FeControlsStyle']) : 'white';
+    $GalleryStyle = (!empty($_POST['GalleryStyle'])) ? sanitize_text_field($_POST['GalleryStyle']) : 'center-black';
 
     $FeControlsStyleUpload = (!empty($_POST['FeControlsStyleWhiteUpload'])) ? 'white' : 'black';
     $FeControlsStyleRegistry = (!empty($_POST['FeControlsStyleWhiteRegistry'])) ? 'white' : 'black';
     $FeControlsStyleLogin = (!empty($_POST['FeControlsStyleWhiteLogin'])) ? 'white' : 'black';
-
 
     // view order
 
@@ -759,6 +763,12 @@ if (!empty($_POST['changeSize'])) {
     $CopyImageLink = (!empty($_POST['CopyImageLink'])) ? 1 : 0;
     $CommentsDateFormat = (!empty($_POST['CommentsDateFormat'])) ? $_POST['CommentsDateFormat'] : 'YYYY-MM-DD';
 
+    $optionsForGeneralIDsinceV14['visual'] = [];
+    $optionsForGeneralIDsinceV14['visual']['BorderRadiusRegistry'] = $BorderRadiusRegistry;
+    $optionsForGeneralIDsinceV14['visual']['FeControlsStyleRegistry'] = $FeControlsStyleRegistry;
+    $optionsForGeneralIDsinceV14['visual']['BorderRadiusLogin'] = $BorderRadiusLogin;
+    $optionsForGeneralIDsinceV14['visual']['FeControlsStyleLogin'] = $FeControlsStyleLogin;
+
     $wpdb->update(
         "$tablename_options_visual",
         array('ThumbViewBorderWidth' => $ThumbViewBorderWidth, 'ThumbViewBorderRadius' => $ThumbViewBorderRadius,
@@ -777,7 +787,6 @@ if (!empty($_POST['changeSize'])) {
             'CopyImageLink' => $CopyImageLink,'CommentsDateFormat' => $CommentsDateFormat,
             'FeControlsStyleUpload' => $FeControlsStyleUpload,'FeControlsStyleRegistry' => $FeControlsStyleRegistry,'FeControlsStyleLogin' => $FeControlsStyleLogin,
             'BorderRadiusUpload' => $BorderRadiusUpload,'BorderRadiusRegistry' => $BorderRadiusRegistry,'BorderRadiusLogin' => $BorderRadiusLogin,'ThankVote' => $ThankVote
-
         ),
         array('GalleryID' => $id),
         array('%d', '%d',
@@ -1041,7 +1050,13 @@ if (!empty($_POST['changeSize'])) {
 
     $CheckCookieAlertMessage = (isset($_POST['CheckCookieAlertMessage'])) ? sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace($_POST['CheckCookieAlertMessage'])) : $CheckCookieAlertMessage;
 
-    $RegistryUserRole = sanitize_text_field(htmlentities((isset($_POST['RegistryUserRole'])) ? $_POST['RegistryUserRole'] : ''));
+    if($dbVersion>=14){// for new galleries after 14
+        $RegistryUserRole = '';
+        $RegistryUserRoleForRegistryAndLoginOptions = sanitize_text_field(htmlentities((isset($_POST['RegistryUserRole'])) ? $_POST['RegistryUserRole'] : ''));
+    }else{// for older galleries before 14
+        $RegistryUserRole = sanitize_text_field(htmlentities((isset($_POST['RegistryUserRole'])) ? $_POST['RegistryUserRole'] : ''));
+        $RegistryUserRoleForRegistryAndLoginOptions = '';
+    }
 
     $Manipulate = (!empty($_POST['Manipulate'])) ? '1' : '0';
     $Search = (!empty($_POST['Search'])) ? '1' : '0';
@@ -1397,6 +1412,22 @@ if (!empty($_POST['changeSize'])) {
 
     $VotesPerCategory = (!empty($_POST['VotesPerCategory'])) ? sanitize_text_field($_POST['VotesPerCategory']) : 0;
 
+    $optionsForGeneralIDsinceV14['pro'] = [];
+    $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginUrlCheck'] = $ForwardAfterLoginUrlCheck;
+    $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginUrl'] = $ForwardAfterLoginUrl;
+    $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginTextCheck'] = $ForwardAfterLoginTextCheck;
+    $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginText'] = $ForwardAfterLoginText;
+    $optionsForGeneralIDsinceV14['pro']['RegMailOptional'] = $RegMailOptional;
+    $optionsForGeneralIDsinceV14['pro']['ForwardAfterRegText'] = $ForwardAfterRegText;
+    $optionsForGeneralIDsinceV14['pro']['TextAfterEmailConfirmation'] = $TextAfterEmailConfirmation;
+    $optionsForGeneralIDsinceV14['pro']['HideRegFormAfterLogin'] = $HideRegFormAfterLogin;
+    $optionsForGeneralIDsinceV14['pro']['HideRegFormAfterLoginShowTextInstead'] = $HideRegFormAfterLoginShowTextInstead;
+    $optionsForGeneralIDsinceV14['pro']['HideRegFormAfterLoginTextToShow'] = $HideRegFormAfterLoginTextToShow;
+    $optionsForGeneralIDsinceV14['pro']['RegMailAddressor'] = $RegMailAddressor;
+    $optionsForGeneralIDsinceV14['pro']['RegMailReply'] = $RegMailReply;
+    $optionsForGeneralIDsinceV14['pro']['RegMailSubject'] = $RegMailSubject;
+    $optionsForGeneralIDsinceV14['pro']['TextEmailConfirmation'] = $TextEmailConfirmation;
+
     // save number values extra
     $wpdb->update(
         "$tablename_pro_options",
@@ -1547,6 +1578,36 @@ if (!empty($_POST['changeSize'])) {
 
     // Save changes in table user comments mail --- ENDE
 
+    // Update google options
+
+    $unsavingValues = $wpdb->get_row("SELECT * FROM $tablenameGoogleOptions WHERE GeneralID = '1'");
+    $ClientId = $unsavingValues->ClientId;
+    $ButtonTextOnLoad = $unsavingValues->ButtonTextOnLoad;
+    $ButtonStyle = $unsavingValues->ButtonStyle;
+
+    $ClientId = sanitize_text_field(isset($_POST['GoogleClientId']) ? $_POST['GoogleClientId'] : $ClientId);
+    $ButtonTextOnLoad = sanitize_text_field(isset($_POST['GoogleButtonTextOnLoad']) ? $_POST['GoogleButtonTextOnLoad'] : $ButtonTextOnLoad);
+    $ButtonStyle = sanitize_text_field(isset($_POST['GoogleButtonStyle']) ? $_POST['GoogleButtonStyle'] : $ButtonStyle);
+    $GoogleButtonBorderRadius = (!empty($_POST['GoogleButtonBorderRadius'])) ? '1' : '0';
+    $FeControlsStyleGoogleSignIn = (!empty($_POST['FeControlsStyleWhiteGoogleSignIn'])) ? 'white' : 'black';
+    $TextBeforeGoogleSignInButton = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['TextBeforeGoogleSignInButton']) ? $_POST['TextBeforeGoogleSignInButton'] : '');
+
+    $wpdb->update(
+        $tablenameGoogleOptions,
+        array(
+            'ClientId' => $ClientId,'ButtonTextOnLoad' => $ButtonTextOnLoad,
+            'ButtonStyle' => $ButtonStyle, 'BorderRadius' => $GoogleButtonBorderRadius,
+            'FeControlsStyle' => $FeControlsStyleGoogleSignIn,'TextBeforeGoogleSignInButton' => $TextBeforeGoogleSignInButton
+        ),
+        array('GeneralID' => 1),
+        array('%s','%s',
+            '%s', '%d', '%s', '%s'),
+        array('%d')
+    );
+
+    // Update google options --- END
+
+
         $CommNoteAddressor = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteAddressor']) ? $_POST['CommNoteAddressor'] : '');
         $CommNoteAdminMail = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteAdminMail']) ? $_POST['CommNoteAdminMail'] : '');
         $CommNoteCC = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['CommNoteCC']) ? $_POST['CommNoteCC'] : '');
@@ -1571,13 +1632,42 @@ if (!empty($_POST['changeSize'])) {
             array('%d')
         );
 
-    // Save changes in table user comments mail --- ENDE
+    // Save changes in table user comments mail --- END
+
+        $LogoutLink = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['LogoutLink']) ? $_POST['LogoutLink'] : '');
+    $BackToGalleryLink = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['BackToGalleryLink']) ? $_POST['BackToGalleryLink'] : '');
+        $LostPasswordMailAddressor = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['LostPasswordMailAddressor']) ? $_POST['LostPasswordMailAddressor'] : '');
+        $LostPasswordMailReply = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['LostPasswordMailReply']) ? $_POST['LostPasswordMailReply'] : '');
+        $LostPasswordMailSubject = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['LostPasswordMailSubject']) ? $_POST['LostPasswordMailSubject'] : '');
+        $LostPasswordMailConfirmation = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['LostPasswordMailConfirmation']) ? $_POST['LostPasswordMailConfirmation'] : '');
+        $TextBeforeLoginForm = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['TextBeforeLoginForm']) ? $_POST['TextBeforeLoginForm'] : '');
+
+    $optionsForGeneralIDsinceV14['registry-login'] = [];
+    $optionsForGeneralIDsinceV14['registry-login']['LogoutLink'] = $LogoutLink;
+    $optionsForGeneralIDsinceV14['registry-login']['BackToGalleryLink'] = $BackToGalleryLink;
+    $optionsForGeneralIDsinceV14['registry-login']['RegistryUserRole'] = $RegistryUserRoleForRegistryAndLoginOptions;
+    $optionsForGeneralIDsinceV14['registry-login']['LostPasswordMailActive'] = (isset($_POST['LostPasswordMailActive'])) ? 1 : 0;
+    $optionsForGeneralIDsinceV14['registry-login']['LostPasswordMailAddressor'] = $LostPasswordMailAddressor;
+    $optionsForGeneralIDsinceV14['registry-login']['LostPasswordMailReply'] = $LostPasswordMailReply;
+    $optionsForGeneralIDsinceV14['registry-login']['LostPasswordMailSubject'] = $LostPasswordMailSubject;
+    $optionsForGeneralIDsinceV14['registry-login']['LostPasswordMailConfirmation'] = $LostPasswordMailConfirmation;
+    $optionsForGeneralIDsinceV14['registry-login']['TextBeforeLoginForm'] = $TextBeforeLoginForm;
+
+    if($dbVersion>=14){
+        cg_update_registry_and_login_options_v14($optionsForGeneralIDsinceV14);
+    }else{
+        cg_update_registry_and_login_options_v14($optionsForGeneralIDsinceV14,$id);
+    }
 
     // Save translations
 
     $translations = array();
 
     foreach ($_POST['translations'] as $defaultKey => $translation) {
+
+        if($defaultKey=='pro' OR $defaultKey=='general'){
+            continue;
+        }
         $translations[$defaultKey] = contest_gal1ery_htmlentities_and_preg_replace(trim($translation));
     }
 
@@ -1599,6 +1689,22 @@ if (!empty($_POST['changeSize'])) {
     $fp = fopen($translationsFile, 'w');
     fwrite($fp, json_encode($translations));
     fclose($fp);
+
+    if(!empty( $_POST['translations']['general'] )){
+        if(is_array( $_POST['translations']['general'])){
+            $translations= array();
+
+            foreach ($_POST['translations']['general'] as $defaultKey => $translation) {
+                $translations[$defaultKey] = contest_gal1ery_htmlentities_and_preg_replace(trim($translation));
+            }
+
+            $translationsFile = $wp_upload_dir["basedir"] . "/contest-gallery/gallery-general/json/translations.json";
+            $fp = fopen($translationsFile, 'w');
+            fwrite($fp, json_encode($translations));
+            fclose($fp);
+
+        }
+    }
 
     // Save translations --- ENDE
 

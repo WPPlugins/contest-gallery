@@ -273,18 +273,10 @@ else{
         $is_user_logged_in = is_user_logged_in();
 
         if(!isset($_POST['cg_form_submit'])){
-
-/*            ob_start();
-
-            $formOutput = ob_get_clean();*/
-
-            if(@$proOptions->RegUserUploadOnly==1 && $is_user_logged_in==false){
-                echo "<div>".contest_gal1ery_convert_for_html_output(@$proOptions->RegUserUploadOnlyText)."</div>";
-            }
-            else{
-
+            if($proOptions->RegUserUploadOnly==1 && $is_user_logged_in==false){
+                echo "<div>".contest_gal1ery_convert_for_html_output($proOptions->RegUserUploadOnlyText)."</div>";
+            }else{
                 include('users-upload-form.php');
-
             }
         }
         //echo "$language_MaximumAllowedWidthForJPGsIs";
@@ -314,7 +306,7 @@ else{
 
 
         echo "<input type='hidden' id='cg_check_agreement' value='$language_YouHaveToCheckThisAgreement '>";
-        echo "<input type='hidden' id='cg_check_email_upload' value='$language_EmailAdressHasToBeValid'>";
+        echo "<input type='hidden' id='cg_check_email_upload' value='$language_EmailAddressHasToBeValid'>";
         echo "<input type='hidden' id='cg_min_characters_text' value='$language_MinAmountOfCharacters'>";
         echo "<input type='hidden' id='cg_max_characters_text' value='$language_MaxAmountOfCharacters'>";
         echo "<input type='hidden' id='cg_no_picture_is_choosed' value='$language_ChooseYourImage'>";

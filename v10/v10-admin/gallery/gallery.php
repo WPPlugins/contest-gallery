@@ -130,7 +130,6 @@ if($isAjaxCall){
     $heightOriginalImg = 1;
     $widthOriginalImg = 1;
 
-//echo plugin_dir_path(__FILE__);
 
 // Bestimmen ob ABSTEIGEND oder AUFSTEIGEND
 
@@ -150,10 +149,6 @@ if($isAjaxCall){
         }
         echo '<div id="cgUncheckedCategoriesMessageAboveGallery" style="" class="'.$cgUncheckedCategoriesMessageAboveGalleryHide.'"><strong>NOTE</strong><br>There are unchecked categories above. Unless there are no activated images for checked categories no images will be visible in frontend.</div>';
     }
-
-
-
-
 
     if(!empty($_POST['cgGalleryFormSubmit'])){
         echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
@@ -420,7 +415,7 @@ if($isAjaxCall){
             echo "<input type='hidden' class='cg_wp_post_title' value='$post_title'>";
             echo "<input type='hidden' class='cg_wp_post_name' value='$post_name'>";
             echo "<input type='hidden' class='cg_wp_post_content' value='$post_description'>";
-            if($WpUserId>=1){
+            if($WpUserId>=1 AND !empty($allWpUsersByIdArray[$WpUserId])){
                 echo "<input type='hidden' class='cg_wp_user_login' value='".$allWpUsersByIdArray[$WpUserId]['user_login']."'>";
                 echo "<input type='hidden' class='cg_wp_user_nicename' value='".$allWpUsersByIdArray[$WpUserId]['user_nicename']."'>";
                 echo "<input type='hidden' class='cg_wp_user_email' value='".$allWpUsersByIdArray[$WpUserId]['user_email']."'>";
@@ -955,15 +950,20 @@ id: '.$id.'
 
         }
 
-
         // Link zum Wordpress User in WP Management
 
         if($WpUserId>0){
 
-
             if(!empty($allWpUsersByIdArray[$WpUserId])){
-                echo "<div class='cg_backend_info_user_link_container'>";
 
+                $cgAddedByGoogleUser = '';
+
+                if(!empty($googleUsersArray[$WpUserId])){
+                    $cgAddedByGoogleUser = "<div class='cg_added_by_google_user'></div>";
+                }
+
+                echo "<div class='cg_backend_info_user_link_container'>";
+                echo $cgAddedByGoogleUser;
                 echo "<span style='margin-bottom: 4px !important;'>Added by</span><a class=\"cg_image_action_href cg_load_backend_link\" href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$allWpUsersByIdArray[$WpUserId]['ID']."'>
 <div class=\"cg_image_action_span cg_for_id_wp_username_by_search_sort\" style='width:110px;margin-left:20px;text-align:center;overflow:hidden;text-overflow: ellipsis;'>".$allWpUsersByIdArray[$WpUserId]['user_login']."</div></a>";
 
@@ -1338,7 +1338,7 @@ id: '.$id.'
                         $emailStatus = true;
                         $emailStatusText = 'Not confirmed';
 
-                        if(!empty($WpUserId)){
+                        if(!empty($WpUserId) AND !empty($allWpUsersByIdArray[$WpUserId])){// check for sure both, because user might be deleted
                             //$getEntries = $wpUser->user_email;
 
                             $getEntriesMail = $allWpUsersByIdArray[$WpUserId]['user_email'];
@@ -1582,7 +1582,7 @@ id: '.$id.'
                     if(!empty($exifData['MakeAndModel'])){// Make And Model or only Model might be available
                         echo '<div class="cg-exif cg-exif-date-time-original"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-date-time-original-text cg-exif-text">'.$exifData['MakeAndModel'].'</span></div>';
                     } else if(!empty($exifData['Model'])){// Make And Model or only Model might be available
-                        echo '<div class="cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.$exifData['MakeAndModel'].'</span></div>';
+                        echo '<div class="cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.$exifData['Model'].'</span></div>';
                     }
                     if(!empty($exifData['ApertureFNumber'])){
                         echo '<div class="cg-exif cg-exif-aperturefnumber cg-exif"><span class="cg-exif-aperturefnumber-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.$exifData['ApertureFNumber'].'</span></div>';

@@ -10,6 +10,7 @@ $realGidsArray = explode(',',$realGidsString);
 global $wpdb;
 
 $tablename = $wpdb->prefix . "contest_gal1ery";
+$table_usermeta = $wpdb->base_prefix . "usermeta";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
 $tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
@@ -38,6 +39,7 @@ else{
 }
 
 $validGalleryIdLoaded = false;
+$nickNamesArray = [];
 
 foreach ($realGidsArray as $realGid) {
     $realGidArray = explode('-',$realGid);
@@ -117,20 +119,17 @@ foreach ($realGidsArray as $realGid) {
     $check = wp_create_nonce("check");
     $wpNickname = '';
 
-    if($is_user_logged_in){
-        $wpUserId = get_current_user_id();
-    }
-    else{
-        $wpUserId=0;
-    }
-
+    $wpUser = null;
     $WpUserId = '';
 
-    if(is_user_logged_in()){
+    if($is_user_logged_in){
         $WpUserId = get_current_user_id();
+        $current_user = wp_get_current_user();
+        $wpNickname = get_user_meta( $WpUserId, 'nickname');
+        if(is_array($wpNickname)){
+            $wpNickname = $wpNickname[0];
+        }
     }
-
-    if($is_user_logged_in){$current_user = wp_get_current_user();$wpNickname = $current_user->display_name;}
 
     $userIP = cg_get_user_ip();
     $userIPtype = cg_get_user_ip_type();
@@ -139,7 +138,7 @@ foreach ($realGidsArray as $realGid) {
 
 
     if($options['general']['CheckLogin']==1 and ($options['general']['AllowRating']==1 or $options['general']['AllowRating']==2)){
-        if($is_user_logged_in){$UserLoginCheck = 1;$current_user = wp_get_current_user();$wpNickname = $current_user->display_name;} // Allow only registered users to vote (Wordpress profile) wird dadurch aktiviert
+        if($is_user_logged_in){$UserLoginCheck = 1;} // Allow only registered users to vote (Wordpress profile) wird dadurch aktiviert
         else{$UserLoginCheck=0;}//Allow only registered users to vote (Wordpress profile): wird dadurch deaktiviert
     }
     else{$UserLoginCheck=0;}
@@ -155,15 +154,56 @@ foreach ($realGidsArray as $realGid) {
         }
     }
 
+    // add WpUserId to images data if gallery before 14
+    if(intval($options['general']['Version'])<14){
+        if(intval($options['general']['Version'])<14){
+            if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/wp-user-ids-added.txt')){
+                $imagesArray = json_decode(file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json'),true);
+                $imagesFromLoggedInUsers = $wpdb->get_results( "SELECT id, WpUserId FROM $tablename WHERE WpUserId > 0 AND Active = 1 AND GalleryID = $galeryID");
+                foreach($imagesFromLoggedInUsers as $image){
+                    if(!empty($imagesArray[$image->id])){
+                        $imagesArray[$image->id]['WpUserId'] = $image->WpUserId;
+                    }
+                    if(file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json')){
+                        $imageArray = json_decode(file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json'),true);
+                        $imageArray['WpUserId']=$image->WpUserId;
+                        file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json',json_encode($imageArray));
+                    }
+                }
+                file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json',json_encode($imagesArray));
+                file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/wp-user-ids-added.txt','true');
+            }
+        }
+    }
+
+    // collect nicknames
+    $collectForNicknames = "";
+    foreach($jsonImages as $image){
+        if(!empty($image['WpUserId'])){
+            if($collectForNicknames==''){
+                $collectForNicknames .= "user_id = ".$image['WpUserId'];
+            }else{
+                $collectForNicknames .= " OR user_id = ".$image['WpUserId'];
+            }
+        }
+    }
+
+    if(!empty($collectForNicknames)){
+        $nicknames = $wpdb->get_results( "SELECT meta_value, user_id FROM $table_usermeta WHERE ($collectForNicknames) AND (meta_key = 'nickname')");
+    }
+
+    if(!empty($nicknames)){
+        foreach ($nicknames as $wpUser){
+            $nickNamesArray[$wpUser->user_id] = $wpUser->meta_value;
+        }
+    }
 
     /*foreach ($realGidsArray as $galeryIDuser){
         include(__DIR__ ."/../../check-language.php");
         include('data/variables-javascript.php');
         include('data/check-language-javascript.php');
-
         $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
         $isModernOptions = (!empty($options[$galeryIDuser])) ? true : false;
-
     }*/
 
     $RatingVisibleForGalleryNoVoting = (!empty($options['general']['RatingVisibleForGalleryNoVoting'])) ? true : false;
@@ -179,8 +219,8 @@ foreach ($realGidsArray as $realGid) {
 
     if($options['general']['AllowRating']==1) {
         if(
-             empty($isOnlyGalleryNoVoting) ||
-             !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting){
+                empty($isOnlyGalleryNoVoting) ||
+                !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting){
             include ('data/rating/configuration-five-star.php');
         }
     }

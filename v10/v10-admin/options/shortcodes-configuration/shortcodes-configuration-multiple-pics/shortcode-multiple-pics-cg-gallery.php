@@ -295,7 +295,7 @@ echo <<<HEREDOC
                     </div>
                 </div>
             </div>
-            
+
             <div class='cg_view_options_row cg_go_to_target RegUserGalleryOnlyContainer' data-cg-go-to-target="RegUserGalleryOnlyContainer">
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' >
                     <div class='cg_view_option_title'>

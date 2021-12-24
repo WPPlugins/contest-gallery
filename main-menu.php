@@ -77,7 +77,6 @@ if($cgPro){
     }
 }
 
-
 echo '<div class="main-table" id="mainTable">';
 
 echo "<div id='cgDocumentation'>";
@@ -167,6 +166,13 @@ foreach($selectSQL as $value){
     $Version = $value->Version;
     $FbLike = $value->FbLike;
     $AllowRating = $value->AllowRating;
+        $galleryDbVersion = $value->Version;
+
+        $cgCopyForV14ExplanationRequired = 0;
+        if(intval($galleryDbVersion)<14){
+            $cgCopyForV14ExplanationRequired = 1;
+        }
+
 
     if ($option_id % 2 != 0) {
         $backgroundColor = "#DFDFDF";
@@ -279,7 +285,7 @@ foreach($selectSQL as $value){
     echo $prevV7text;
 
         echo '<input type="hidden" name="page" value="'.cg_get_version().'/index.php"><input name="" value="Copy gallery" type="Submit" id="cgCopySubmit'.$option_id.'" class="'.$cg_copy_submit.'" data-cg-version-to-copy="'.$Version.'"
-        data-cg-copy-fb-on="'.$FbLike.'" data-cg-copy-id="'.$option_id.'"></form></p></div>';
+        data-cg-copy-fb-on="'.$FbLike.'" data-cg-copy-for-v14-explanation="'.$cgCopyForV14ExplanationRequired.'" data-cg-copy-id="'.$option_id.'"></form></p></div>';
 
     // DELETE GALLERY
 
@@ -292,7 +298,7 @@ foreach($selectSQL as $value){
 
         echo "</div>";
 
-    @$option_id++;
+    $option_id++;
 }
 
 echo "<br/>";
@@ -335,7 +341,10 @@ echo "<label for='cg_copy_type_options_and_images'>Copy images, options and form
 echo "</p>";
 echo "<p class='cg_copy_type_all_container'>";
 echo "<input type='radio' class='cg_copy_type' id='cg_copy_type_all' name='cg_copy_type' value='cg_copy_type_all' />";
-echo "<label for='cg_copy_type_all' class='cg_copy_type_all_label'>Copy everything (options, forms, images, votes and comments)<span id='cg_copy_type_all_fb_hint' class='cg_hide'><br><strong> Facebook likes and shares will be not copied</strong></span></label>";
+echo "<label for='cg_copy_type_all' class='cg_copy_type_all_label'>Copy everything (options, forms, images, votes and comments)
+<span id='cg_copy_for_v14_explanation' class='cg_hide'><br><br><strong><span class='cg_color_red'>NOTE:</span> \"Registration options\", \"Login options\" and \"Registration form\"  will be not copied. For new galleries created or copied since v14 \"Registration options\", \"Login options\" and \"Registration form\" are general for all galleries.</strong><br></span>
+<span id='cg_copy_type_all_fb_hint' class='cg_hide'><br><strong> Facebook likes and shares will be not copied</strong></span>
+</label>";
 echo "</p>";
 echo "<p  id=\"cgCopyMessageSubmitContainer\" >";
 echo '<input class=\'cg_backend_button cg_backend_button_gallery_action\' value="Copy" type="button" id="cgCopyMessageSubmit" data-cg-copy-id="" style="text-align:center;width:70px;background:linear-gradient(0deg, #f1f1f1 50%, #f1f1f1 50%);">';

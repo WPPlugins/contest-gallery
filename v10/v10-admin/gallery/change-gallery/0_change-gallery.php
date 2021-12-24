@@ -38,6 +38,7 @@ global $wpdb;
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $table_posts = $wpdb->prefix . "posts";
 $table_users = $wpdb->base_prefix . "users";
+$table_usermeta = $wpdb->base_prefix . "usermeta";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";

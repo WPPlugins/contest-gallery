@@ -25,6 +25,7 @@ $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 //$tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
+$table_usermeta = $wpdb->base_prefix . "usermeta";
 $table_posts = $wpdb->prefix."posts";
 $table_users = $wpdb->base_prefix."users";
 
@@ -467,46 +468,6 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
 
     $picsSQL = $wpdb->get_results( "SELECT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE $tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload ORDER BY $tablename.id DESC");
 
-    // first get user ids in this array $imageId
-    $wpUserIdsAndDisplayNames = array();
-    $collect = "";
-    foreach($picsSQL as $object){
-        if(!empty($object->WpUserId)){
-            $wpUserIdsAndDisplayNames[$object->id] = $object->WpUserId;
-            if($collect==''){
-                $collect .= "ID = $object->WpUserId";
-            }else{
-                $collect .= " OR ID = $object->WpUserId";
-            }
-        }
-        else{
-            $wpUserIdsAndDisplayNames[$object->id] = '';
-        }
-    }
-
-    if(!empty($collect)){
-        $displayNames = $wpdb->get_results( "SELECT ID, display_name FROM $table_users WHERE ($collect) ORDER BY ID DESC");
-    }
-
-    // now get user names in this array
-    if(!empty($displayNames)){
-        foreach($displayNames as $wpUser){
-
-            if(in_array($wpUser->ID,$wpUserIdsAndDisplayNames)){
-                foreach($wpUserIdsAndDisplayNames as $imageId => $wpUserId){
-
-                    if($wpUserId==$wpUser->ID){
-                        //$imageArray[$rowObject->id]['display_name'] = '' wurde pauschal in cg_create_json_files_when_activating
-                        $imageArray[$imageId]['display_name'] = $wpUser->display_name;
-                        $wpUserIdsAndDisplayNames[$imageId] = $wpUser->display_name;
-
-                    }
-
-                }
-            }
-        }
-    }
-
     $imageArray = [];
 
     $jsonUploadImageDataDir = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-data';
@@ -519,9 +480,15 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
     do_action('cg_delete_files_and_folder', $jsonUploadImageCommentsDir);
 
     // delete all files first for clean data and removed images really removed
+    if(file_exists($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json')){
     unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json');
+    }
+    if(file_exists($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json')){
     unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json');
+    }
+    if(file_exists($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json')){
     unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json');
+    }
 
     // recreate folders then for clean data and removed images really removed
     if(!is_dir($jsonUploadImageDataDir)){
@@ -539,7 +506,7 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
     // add all json files and generate images array
     foreach($picsSQL as $object){
 
-        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$wpUserIdsAndDisplayNames,true);
+        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray);
 
         $isCorrectAndImprove = true;
 

@@ -3,7 +3,7 @@
 ?>
     <script data-cg-processing="true">
 
-        cgJsClass.gallery.language = cgJsClass.gallery.language ||  {};
+            cgJsClass.gallery.language = cgJsClass.gallery.language ||  {};
 
         // general stuff
         var index = <?php echo json_encode($galeryIDuser); ?>;
@@ -115,7 +115,7 @@
         cgJsClass.gallery.language[index].MaximumAllowedHeightForGIFsIs = <?php echo json_encode($language_MaximumAllowedHeightForGIFsIs); ?>;
 
         cgJsClass.gallery.language[index].YouHaveToCheckThisAgreement = <?php echo json_encode($language_YouHaveToCheckThisAgreement); ?>;
-        cgJsClass.gallery.language[index].EmailAdressHasToBeValid = <?php echo json_encode($language_EmailAdressHasToBeValid); ?>;
+        cgJsClass.gallery.language[index].EmailAdressHasToBeValid = <?php echo json_encode($language_EmailAddressHasToBeValid); ?>;
         cgJsClass.gallery.language[index].MinAmountOfCharacters = <?php echo json_encode($language_MinAmountOfCharacters); ?>;
         cgJsClass.gallery.language[index].MaxAmountOfCharacters = <?php echo json_encode($language_MaxAmountOfCharacters); ?>;
         cgJsClass.gallery.language[index].ChooseYourImage = <?php echo json_encode($language_ChooseYourImage); ?>;
@@ -141,8 +141,6 @@
 
         cgJsClass.gallery.language[index].Password = <?php echo json_encode($language_Password); ?>;
         cgJsClass.gallery.language[index].PasswordRequired = <?php echo json_encode($language_PasswordRequired); ?>;
-
-        cgJsClass.gallery.language[index].YouAreAlreadyLoggedIn = <?php echo json_encode($language_YouAreAlreadyLoggedIn); ?>;
 
         cgJsClass.gallery.language[index].PleaseFillOut = <?php echo json_encode($language_PleaseFillOut); ?>;
 

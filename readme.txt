@@ -3,15 +3,17 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 13.1.0.9
+Stable tag: 14.0.3
 Tested up to: 5.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 Highly configurable photo contest gallery plugin for WordPress.
+Create responsive galleries and allow to vote images.
 Create image upload frontend forms.
 Create user registration frontend forms.
-Create responsive galleries and allow to vote images.
+Add login form.
+**Add Google sign in button to login via Google account (PRO Version)**
 
 == Plugin limitations ==
 * **Since 2019: No uploads limitation anymore**
@@ -35,7 +37,7 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 = Three voting types =
 * IP recognition
 * Cookie recognition
-* Login session based (create account registration and login)
+* Login session based (**create account via registration form or Google sign in button** and login)
 
 = Drag & Drop image upload form creator =
 * Add field types and arrange them
@@ -227,6 +229,30 @@ EVEN MORE! An enormous amount of options to configure the look of you gallery an
 lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V14.0.3 =
+* FIXED: Appearence of select field rows in upload form and registration form in frontend was broken.
+
+= V14.0.2 =
+* NEW: Text before login form before logged in.
+* NEW: Text before Google sign in button before logged in.
+* NEW: "You are already logged in" translation will be not displayed anymore, because not required.
+* FIXED: Confirmation text after login did not appear.
+
+= V14.0.1 =
+* FIXED: General login options might be not created.
+* FIXED: Forward to configured URL after successfully login might not work if configured.
+* FIXED: Some general registration and login options might be not saved.
+
+= V14.0.0 =
+* NEW: Login via Google (Google sign in) button options.
+* NEW: New "Contest Gallery User since v14". user group with "Edit profile" abilities when logged in.
+* NEW: "Logout URL" in "Login options".
+* NEW: "Back to gallery URL" in "Login options".
+* NEW: "Lost password e-mail options" in "Login options".
+* NEW: "Username" and "Nickname" as registration form fields available for new galleries since v14.
+* NEW: "WP First Name" and "WP Last" as registration form fields available for new galleries since v14.
+* FIXED: Eventually Cross-Site Scripting (XSS) attacks possibilities.
 
 = V13.1.0.9 =
 * FIXED: Pagination select page element appearance for some themes broken in frontend.
@@ -618,173 +644,5 @@ lift Contest Gallery off all another gallery plugins that are available today!
 
 = V10.9.9.0.9 =
 * FIXED: Searching for a value in backend did not show all available images in some cases.
-
-= V10.9.9.0.8 =
-* FIXED: Backend load could fail in some cases.
-* FIXED: Wrong calculation if one star rating is active in some cases.
-
-= V10.9.9.0.7 =
-* FIXED: Sorting by five star average in backend is not available till at least one vote is done. Otherwise query and images load would fail.
-
-= V10.9.9.0.6 =
-* NEW: Sorting by average in backend images area.
-* NEW: Show active or show inactive only in backend images area.
-* FIXED: Search by picture id in backend did not work.
-* FIXED: Search for a value in frontend did not work for all content types for pagination with steps.
-* FIXED: Administrator rating manipulation in backend buggy or not saved for frontend.
-
-= V10.9.9.0.5 =
-* FIXED: If changing only image category then it was not saved for frontend.
-
-= V10.9.9.0.4 =
-* FIXED: Possible to save save frontend upload form even if resolution of image is lower then restricted in settings.
-
-= V10.9.9.0.3 =
-* FIXED: Closing full window did not calculate right width for the gallery in some cases.
-* FIXED: Closing full window button did not exist if completely all header options were deactivated.
-* FIXED: Some options could not be saved if other were not activated.
-* FIXED: Activating slider look and only one another look, did not show both looks.
-
-= V10.9.9.0.2 =
-* FIXED: Not required script tags were generated in frontend for some option cases.
-
-= V10.9.9.0.1 =
-* FIXED: Uncheck winners in backend has no affect in frontend. Already unchecked winners can be repaired in "Edit options" >>> "Status and repair" >>> "Repair frontend".
-
-= V10.9.9.0.0 =
-* NEW: Mark images as winner and display winners with cg_gallery_winner shortcode.
-* FIXED: Not all gallery information were displayed in frontend when gallery was copied.
-* FIXED: Wrong calculation if five star voting and "Hide until user voted" is activated.
-
-= V10.9.8.9.2 =
-* FIXED: "Enable full window button" option could not be disabled.
-
-= V10.9.8.9.1 =
-* NEW: Improved queries backend.
-* FIXED: Wrong voting was displayed when voting again and "Hide until vote" was activated.
-
-= V10.9.8.9.0 =
-* NEW: Configure gallery view and image view options for each gallery shortcode.
-* NEW: Prepared for upcomming WordPress version 5.5.
-* FIXED: "Forward directly to original source" single view option was not working if slider view is first in order.
-* FIXED: Messages could not be clicked away if upload form and gallery shortcodes on same site.
-
-= V10.9.8.8.6 =
-* NEW: Further condition added in case correction file of broken rating file is broken.
-
-= V10.9.8.8.5 =
-* NEW: Correction process if rating data of an image could not be process to the end due to high server load.
-
-= V10.9.8.8.4 =
-* NEW: Extending IP recognition. Further recognition variants added. Message in backend if IP can not be recognized.
-* NEW: If "Show as title in gallery" is activated for URL field, then field headline will be displayed and forwards to URL if clicked.
-* FIXED: Wrong order in frontend when copying a gallery.
-
-= V10.9.8.8.3 =
-* FIXED: Remove and correct votes in backend did not work in right way.
-* FIXED: Image descriptions in frontend might disappear in some cases when changing upload form.
-* FIXED: Repair frontend in "Status and repair" did not repaired image descriptions.
-
-= V10.9.8.8.2 =
-* FIXED: Year and month can be selected for photo contest start and end time.
-* FIXED: Remove and correct votes did not work.
-* FIXED: Facebook share shown for new added images when "Hide Facebook share button" is activated. To correct images already this happend uncheck "Hide Facebook share button" option and save options. Then check "Hide Facebook share button" again and save options. Reload frontend.
-
-= V10.9.8.8.1 =
-* FIXED: Data was not saved for frontend in some cases. If some data is not visible in frontend it can be repaired in "Edit options" >>> "Status and repair".
-
-= V10.9.8.8.0 =
-* NEW: Create user account and login user immediately after registration.
-* FIXED: Changing thumb sizes in WordPress >>> Settings >>> Media gallery does not affect frontend conditions for already added images.
-
-= V10.9.8.7.0 =
-* NEW: Backend completely AJAX now. Faster areas loading.
-* NEW: Improved frontend load for galleries with many images.
-* FIXED: Date picker did not appear in fullscreen in frontend.
-* FIXED: Uploading in frontend did not show new image if a category was checked.
-* FIXED: Copying categories did not work in right way.
-
-= V10.9.8.6.2 =
-* FIXED: Comments were not displayed in no voting gallery if five star rating and show only user votes were activated.
-* FIXED: If multiple galleries with same id (normal, user, no voting) on same page, show messages did not appear in full window.
-
-= V10.9.8.6.1 =
-* FIXED: Date field was not working in "In gallery form".
-* FIXED: Datepicker was visible at the bottom of the page when cg_users_upload shortcode was used.
-
-= V10.9.8.6.0 =
-* NEW: Date time field for upload forms.
-* FIXED: Unnecessary jumping to top when navigating in slider view.
-
-= V10.9.8.5.4 =
-* NEW: Active images count when categories exist in backend.
-* NEW: Precreated categories when new gallery is created.
-* FIXED: Category widget might be hidden in some cases when saving options.
-* FIXED: Show as HTML title attribute in gallery did not work for category field.
-
-= V10.9.8.5.3 =
-* FIXED: Categories could not be changed after update 10.9.8.5.0.
-
-= V10.9.8.5.2 =
-* NEW: 50 images can be displayed now in backend if max input vars is 2000 or higher.
-* FIXED: Uploaded images over user gallery or gallery with now voting and in gallery form did not appear right after upload. Only after page reload.
-
-= V10.9.8.5.1 =
-* NEW: Failed mailing will be logged now in "Corrections and Improvements" area.
-
-= V10.9.8.5.0 =
-* NEW: "Show categories unchecked on page load" option.
-* FIXED: Create data CSV showed exported data displaced if URL or Facebook fields were active.
-* FIXED: "Show as HTML title attribute in gallery" fields option did not work in some cases.
-
-= V10.9.8.4.3 =
-* NEW: Improved slider performance. Works smoothly with many images now. Will be opened fast with many images now.
-* FIXED: Draggable elements in backend were not draggable on mobile devices.
-
-= V10.9.8.4.2 =
-* FIXED: Registry and login might not worked for some WordPress installations.
-
-= V10.9.8.4.1 =
-* NEW: Option to repair gallery if not activated images are visible in frontend in "Corrections and Improvements" area.
-* FIXED: "In gallery upload form" can handle higher upload size now. Not necessary data was send before.
-
-= V10.9.8.4.0 =
-* NEW: Allow sort options. Select which sort options should be available in frontend.
-
-= V10.9.8.3.0 =
-* NEW: Limit uploads by IP or cookie.
-* FIXED: Search was not working in frontend in some cases.
-
-= V10.9.8.2.7 =
-* FIXED: Unnecessary do no manipulate upload form message if field was not required an min amount of characters was set.
-* FIXED: To much height for single image view container if switch was done from slider view to any other view back.
-
-= V10.9.8.2.6 =
-* NEW: Export votes function available in "Show votes" for every image.
-* FIXED: Min and max amount of characters were no validated if field was not set as required.
-
-= V10.9.8.2.5 =
-* NEW: Facebook share button title and description upload form fields.
-
-= V10.9.8.2.3 =
-* NEW: Edit Facebook pages title and description.
-* FIXED: Registry form did not checked if nickname or email already exists before submitting.
-* FIXED: Appearence of five stars details in slider view in full window at top cutted. Now appears at top of rating.
-* FIXED: In gallery upload form not as wide anymore on wide window sizes.
-
-= V10.9.8.2.0 =
-* NEW: Preselect sort order.
-* FIXED: No background color opacity 0 for upload frame, full window or full screen in some cases.
-
-= V10.9.8.0.2 =
-* NEW: Higher scaling in slider view for big monitors.
-* NEW: User IP of uploaded image will be also exported now in "Create data CSV" now.
-* FIXED: Not required margin right in mobile devices removed.
-* FIXED: One star rating does not disappear anymore in row view with more then two images per row and low view width.
-
-= V10.9.8.0.1 =
-* FIXED: High width images in high size views were still cropped a bit in single view.
-* FIXED: Vote self-added pictures now difference between IP and registered users block.
-* FIXED: Activating check cookie processing when page reload was not done before.
 
 Full updates history can be found in changelog.txt in plugins directory.

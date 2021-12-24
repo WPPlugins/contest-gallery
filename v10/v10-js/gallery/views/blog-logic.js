@@ -230,7 +230,7 @@ cgJsClass.gallery.blogLogic = {
                 cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
                 setTimeout(function () {
                     cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
-                    cgJsData[gid].vars.mainCGdivHelperParent.animate({
+                        cgJsData[gid].vars.mainCGdivHelperParent.animate({
                         //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.height()+75+'px'
                         //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+'px'
                         scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+10+'px'

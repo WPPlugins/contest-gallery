@@ -11,6 +11,7 @@ include('functions/general/option/cg-add-blog-option.php');
 include('functions/general/option/cg-update-blog-option.php');
 include('functions/general/option/cg-get-blog-option.php');
 include('functions/general/option/cg-delete-blog-option.php');
+include('functions/general/cg-remove-folder-recursively.php');
 
 if(!function_exists('contest_gal1ery_rm_uploads_content')){
     function contest_gal1ery_rm_uploads_content($dir){
@@ -94,7 +95,10 @@ if(!function_exists('cgDropTables')){
         $tablename_mail_confirmation = $wpdb->prefix . "$i"."contest_gal1ery_mail_confirmation";
         $tablename_mails_collected = $wpdb->prefix . "$i"."contest_gal1ery_mails_collected";
         $tablename_categories = $wpdb->prefix . "$i"."contest_gal1ery_categories";
-
+        $tablename_comments_notification_options = $wpdb->base_prefix . "$i"."contest_gal1ery_comments_notification_options";
+        $tablename_registry_and_login_options = $wpdb->base_prefix . "$i"."contest_gal1ery_registry_and_login_options";
+        $tablename_google_options = $wpdb->base_prefix . "$i"."contest_gal1ery_google_options";
+        $tablename_google_users = $wpdb->base_prefix . "$i"."contest_gal1ery_google_users";
 
         $sqlWpOptionsDelete = 'DELETE FROM ' . $wpOptions . ' WHERE';
         $sqlWpOptionsDelete .= ' option_name = %s';
@@ -124,6 +128,10 @@ if(!function_exists('cgDropTables')){
         $sql16 = "DROP TABLE $tablename_mail_confirmation";
         $sql17 = "DROP TABLE $tablename_mails_collected";
         $sql18 = "DROP TABLE $tablename_categories";
+        $sql19 = "DROP TABLE $tablename_comments_notification_options";
+        $sql20 = "DROP TABLE $tablename_registry_and_login_options";
+        $sql21 = "DROP TABLE $tablename_google_options";
+        $sql22 = "DROP TABLE $tablename_google_users";
 
         $wpdb->query($sql);
         $wpdb->query($sql1);
@@ -145,6 +153,10 @@ if(!function_exists('cgDropTables')){
         $wpdb->query($sql16);
         $wpdb->query($sql17);
         $wpdb->query($sql18);
+        $wpdb->query($sql19);
+        $wpdb->query($sql20);
+        $wpdb->query($sql21);
+        $wpdb->query($sql22);
 
         cg_delete_blog_option($i,"p_cgal1ery_reg_code");
         cg_delete_blog_option($i,"p_c1_k_g_r_9");

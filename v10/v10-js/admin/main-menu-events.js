@@ -59,6 +59,12 @@ jQuery(document).ready(function ($) {
             $('#cg_copy_type_all_fb_hint').addClass('cg_hide');
         }
 
+        if($(this).attr('data-cg-copy-for-v14-explanation')==1){
+            $('#cg_copy_for_v14_explanation').removeClass('cg_hide');
+        }else{
+            $('#cg_copy_for_v14_explanation').addClass('cg_hide');
+        }
+
     });
 
     $(document).on('click','#cgCopyMessageSubmit',function (e) {

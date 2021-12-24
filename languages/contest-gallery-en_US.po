@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2021-10-15 07:32+0200\n"
-"PO-Revision-Date: 2021-10-15 07:32+0200\n"
+"POT-Creation-Date: 2021-12-18 17:08+0100\n"
+"PO-Revision-Date: 2021-12-18 17:08+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: en\n"
@@ -21,538 +21,599 @@ msgstr ""
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.js\n"
 
-#: check-language.php:51
+#: check-language-general.php:41
+#: functions/general/registry/cg-registry-functions.php:93
+msgid "Account"
+msgstr "Account"
+
+#: check-language-general.php:43
+msgid "Edit Profile"
+msgstr "Edit Profile"
+
+#: check-language-general.php:45
+msgid "Log Out"
+msgstr "Log Out"
+
+#: check-language-general.php:47
+#, fuzzy
+#| msgid "Back to gallery"
+msgid "Back To Gallery"
+msgstr "Back to gallery"
+
+#: check-language-general.php:49 check-language.php:287
+#: functions/general/registry/cg-registry-functions.php:223
+msgid "This nickname is already taken"
+msgstr "This nickname is already taken"
+
+#: check-language.php:53
 msgid "Upload image"
 msgstr "Upload image"
 
-#: check-language.php:53
+#: check-language.php:55
 msgid "Minimize upload form"
 msgstr "Minimize upload form"
 
-#: check-language.php:55
+#: check-language.php:57
 msgid "Further upload"
 msgstr "Further upload"
 
-#: check-language.php:57
+#: check-language.php:59
 msgid "Search"
 msgstr "Search"
 
-#: check-language.php:59
+#: check-language.php:61
 msgid "Sort by"
 msgstr "Sort by"
 
-#: check-language.php:61
+#: check-language.php:63
 msgid "Random sort"
 msgstr "Random sort"
 
-#: check-language.php:63
+#: check-language.php:65
 msgid "Show all categories"
 msgstr "Show all categories"
 
-#: check-language.php:65
+#: check-language.php:67
 msgid "Show less categories"
 msgstr "Show less categories"
 
-#: check-language.php:67
+#: check-language.php:69
 msgid "Height view"
 msgstr "Height view"
 
-#: check-language.php:69
+#: check-language.php:71
 msgid "Thumb view"
 msgstr "Thumb view"
 
-#: check-language.php:71
+#: check-language.php:73
 msgid "Row view"
 msgstr "Row view"
 
-#: check-language.php:73
+#: check-language.php:75
 msgid "Slider view"
 msgstr "Slider view"
 
-#: check-language.php:75
+#: check-language.php:77
 msgid "Blog view"
 msgstr "Blog view"
 
-#: check-language.php:77
+#: check-language.php:79
 msgid "Dark style"
 msgstr "Dark style"
 
-#: check-language.php:79
+#: check-language.php:81
 msgid "Bright style"
 msgstr "Bright style"
 
-#: check-language.php:81
+#: check-language.php:83
 msgid "Select page"
 msgstr "Select page"
 
-#: check-language.php:83
+#: check-language.php:85
 msgid "Previous page"
 msgstr "Previous page"
 
-#: check-language.php:85
+#: check-language.php:87
 msgid "Next page"
 msgstr "Next page"
 
-#: check-language.php:87
+#: check-language.php:89
 msgid "Previous image"
 msgstr "Previous image"
 
-#: check-language.php:89
+#: check-language.php:91
 msgid "Next image"
 msgstr "Next image"
 
-#: check-language.php:91
+#: check-language.php:93
 msgid "Go to top of the gallery"
 msgstr "Go to top of the gallery"
 
-#: check-language.php:93
+#: check-language.php:95
 msgid "Search or sort"
 msgstr "Search or sort"
 
-#: check-language.php:95
+#: check-language.php:97
 msgid "Close"
 msgstr "Close"
 
-#: check-language.php:97
+#: check-language.php:99
 msgid "Open gallery in full window"
 msgstr "Open gallery in full window"
 
-#: check-language.php:99
+#: check-language.php:101
 msgid "Close view"
 msgstr "Close view"
 
-#: check-language.php:101
+#: check-language.php:103
 msgid "Full screen mode"
 msgstr "Full screen mode"
 
-#: check-language.php:103
+#: check-language.php:105
 msgid "Close full screen mode"
 msgstr "Close full screen mode"
 
-#: check-language.php:105
+#: check-language.php:107
 msgid "Copy image link"
 msgstr "Copy image link"
 
-#: check-language.php:107
+#: check-language.php:109
 msgid "Download image"
 msgstr "Download image"
 
-#: check-language.php:109
+#: check-language.php:111
 msgid "Delete image"
 msgstr "Delete image"
 
-#: check-language.php:111
+#: check-language.php:113
 msgid "Show more info"
 msgstr "Show more info"
 
-#: check-language.php:113
+#: check-language.php:115
 msgid "Show less info"
 msgstr "Show less info"
 
-#: check-language.php:115
+#: check-language.php:117
 msgid "Add comment"
 msgstr "Add comment"
 
-#: check-language.php:117
+#: check-language.php:119
 msgid "Show more comments"
 msgstr "Show more comments"
 
-#: check-language.php:119
+#: check-language.php:121
 msgid "Show less comments"
 msgstr "Show less comments"
 
-#: check-language.php:121
+#: check-language.php:123
 msgid "Add an emoji"
 msgstr "Add an emoji"
 
-#: check-language.php:123
+#: check-language.php:125
 msgid "Hide emojis"
 msgstr "Hide emojis"
 
-#: check-language.php:125
+#: check-language.php:127
 msgid "Vote"
 msgstr "Vote"
 
-#: check-language.php:127
+#: check-language.php:129
 msgid "Thank you for voting"
 msgstr "Thank you for voting"
 
-#: check-language.php:129
+#: check-language.php:131
 msgid "Undo your last vote"
 msgstr "Undo your last vote"
 
-#: check-language.php:132
+#: check-language.php:134
 msgid "of"
 msgstr "of"
 
-#: check-language.php:134
+#: check-language.php:136
 msgid "No images found"
 msgstr "No images found"
 
-#: check-language.php:136
+#: check-language.php:138
 msgid "Random"
 msgstr "Random"
 
-#: check-language.php:138
+#: check-language.php:140
 msgid "Date descend"
 msgstr "Date descend"
 
-#: check-language.php:140
+#: check-language.php:142
 msgid "Date ascend"
 msgstr "Date ascend"
 
-#: check-language.php:142
+#: check-language.php:144
 msgid "Comments descend"
 msgstr "Comments descend"
 
-#: check-language.php:144
+#: check-language.php:146
 msgid "Comments ascend"
 msgstr "Comments ascend"
 
-#: check-language.php:146
+#: check-language.php:148
 msgid "Rating descend"
 msgstr "Rating descend"
 
-#: check-language.php:148
+#: check-language.php:150
 msgid "Rating ascend"
 msgstr "Rating ascend"
 
-#: check-language.php:150
+#: check-language.php:152
 msgid "Rating quantity descend"
 msgstr "Rating quantity descend"
 
-#: check-language.php:152
+#: check-language.php:154
 msgid "Rating quantity ascend"
 msgstr "Rating quantity ascend"
 
-#: check-language.php:154
+#: check-language.php:156
 msgid "Rating average descend"
 msgstr "Rating average descend"
 
-#: check-language.php:156
+#: check-language.php:158
 msgid "Rating average ascend"
 msgstr "Rating average ascend"
 
-#: check-language.php:158
+#: check-language.php:160
 msgid "Full size"
 msgstr "Full size"
 
-#: check-language.php:160
+#: check-language.php:162
 msgid "Picture comments"
 msgstr "Picture comments"
 
-#: check-language.php:162
+#: check-language.php:164
 msgid "Your comment"
 msgstr "Your comment"
 
-#: check-language.php:164
+#: check-language.php:166
 msgid "Name"
 msgstr "Name"
 
-#: check-language.php:166
+#: check-language.php:168
 msgid "Comment"
 msgstr "Comment"
 
-#: check-language.php:168
+#: check-language.php:170
 msgid "I am not a robot"
 msgstr "I am not a robot"
 
-#: check-language.php:170
+#: check-language.php:172
 msgid "You can not vote in own gallery"
 msgstr "You can not vote in own gallery"
 
-#: check-language.php:172
+#: check-language.php:174
 msgid "You can not comment in own gallery"
 msgstr "You can not comment in own gallery"
 
-#: check-language.php:174
+#: check-language.php:176
 msgid "Please use available emojis"
 msgstr "Please use available emojis"
 
-#: check-language.php:176
+#: check-language.php:178
 msgid "Send"
 msgstr "Send"
 
-#: check-language.php:179
+#: check-language.php:181
 msgid "Image was deleted"
 msgstr "Image was deleted"
 
 #: check-language.php:184
+msgid "Successfully logged in via Google. Page will be reloaded..."
+msgstr "Successfully logged in via Google. Page will be reloaded..."
+
+#: check-language.php:188
 msgid "Delete image?"
 msgstr "Delete image?"
 
-#: check-language.php:186
+#: check-language.php:190
 msgid "Image successfully deleted"
 msgstr "Image successfully deleted"
 
-#: check-language.php:188
+#: check-language.php:192
 msgid "Edit"
 msgstr "Edit"
 
-#: check-language.php:189
+#: check-language.php:193
 msgid "Save"
 msgstr "Save"
 
-#: check-language.php:191
+#: check-language.php:195
 msgid "Data saved"
 msgstr "Data saved"
 
-#: check-language.php:193
+#: check-language.php:197
 msgid "Image link copied"
 msgstr "Image link copied"
 
-#: check-language.php:196
+#: check-language.php:200
 msgid "The name field must contain two characters or more"
 msgstr "The name field must contain two characters or more"
 
-#: check-language.php:198
+#: check-language.php:202
 msgid "The comment field must contain three characters or more"
 msgstr "The comment field must contain three characters or more"
 
-#: check-language.php:200
+#: check-language.php:204
 msgid "Plz check the checkbox to prove that you are not a robot"
 msgstr "Plz check the checkbox to prove that you are not a robot"
 
-#: check-language.php:202
+#: check-language.php:206
 msgid "Thank you for your comment"
 msgstr "Thank you for your comment"
 
-#: check-language.php:204
+#: check-language.php:208
 msgid "You have already voted for this picture"
 msgstr "You have already voted for this picture"
 
-#: check-language.php:206
+#: check-language.php:210
 msgid "You have already voted for this category"
 msgstr "You have already voted for this category"
 
-#: check-language.php:208
+#: check-language.php:212
 msgid "You have no more votes in this category"
 msgstr "You have no more votes in this category"
 
-#: check-language.php:210
+#: check-language.php:214
 msgid "You have already used all your votes"
 msgstr "You have already used all your votes"
 
-#: check-language.php:212
+#: check-language.php:216
 msgid "It is not allowed to vote for your own picture"
 msgstr "It is not allowed to vote for your own picture"
 
-#: check-language.php:214
+#: check-language.php:218
 msgid "Only registered users are allowed to vote"
 msgstr "Only registered users are allowed to vote"
 
-#: check-language.php:218
+#: check-language.php:222
 msgid "This file type is not allowed"
 msgstr "This file type is not allowed"
 
-#: check-language.php:220
+#: check-language.php:224
 msgid "The selected file is too large, max allowed size"
 msgstr "The selected file is too large, max allowed size"
 
-#: check-language.php:222
+#: check-language.php:226
 msgid "The resolution of this image is"
 msgstr "The resolution of this image is"
 
-#: check-language.php:224
+#: check-language.php:228
 msgid "Maximum number of images for one upload is"
 msgstr "Maximum number of images for one upload is"
 
-#: check-language.php:225
+#: check-language.php:229
 msgid "Minimum number of images for one upload is"
 msgstr "Minimum number of images for one upload is"
 
-#: check-language.php:227
+#: check-language.php:231
 msgid "Maximum allowed resolution for JPG is"
 msgstr "Maximum allowed resolution for JPG is"
 
-#: check-language.php:229
+#: check-language.php:233
 msgid "Maximum allowed width for JPG is"
 msgstr "Maximum allowed width for JPG is"
 
-#: check-language.php:231
+#: check-language.php:235
 msgid "Maximum allowed height for JPG is"
 msgstr "Maximum allowed height for JPG is"
 
-#: check-language.php:233
+#: check-language.php:237
 msgid "Maximum allowed resolution for PNG is"
 msgstr "Maximum allowed resolution for PNG is"
 
-#: check-language.php:235
+#: check-language.php:239
 msgid "Maximum allowed width for PNG is"
 msgstr "Maximum allowed width for PNG is"
 
-#: check-language.php:236
+#: check-language.php:240
 msgid "Maximum allowed height for PNG is"
 msgstr "Maximum allowed height for PNG is"
 
-#: check-language.php:238
+#: check-language.php:242
 msgid "Maximum allowed resolution for GIF is"
 msgstr "Maximum allowed resolution for GIF is"
 
-#: check-language.php:240
+#: check-language.php:244
 msgid "Maximum allowed width for GIF is"
 msgstr "Maximum allowed width for GIF is"
 
-#: check-language.php:242
+#: check-language.php:246
 msgid "Maximum allowed height for GIF is"
 msgstr "Maximum allowed height for GIF is"
 
-#: check-language.php:244
+#: check-language.php:248
 msgid "You have to check this agreement"
 msgstr "You have to check this agreement"
 
-#: check-language.php:246
+#: check-language.php:250
 msgid "This email is not valid"
 msgstr "This email is not valid"
 
-#: check-language.php:248
+#: check-language.php:252
+msgid "Reset password link is not valid anymore"
+msgstr "Reset password link is not valid anymore"
+
+#: check-language.php:254
+#, fuzzy
+#| msgid "Image successfully deleted"
+msgid "Password successfully changed"
+msgstr "Image successfully deleted"
+
+#: check-language.php:256
+msgid "Back to login form"
+msgstr "Back to login form"
+
+#: check-language.php:258
 msgid "Min amount of characters"
 msgstr "Min amount of characters"
 
-#: check-language.php:250
+#: check-language.php:260
 msgid "Max amount of characters"
 msgstr "Max amount of characters"
 
-#: check-language.php:252
+#: check-language.php:262
 msgid "Select your image"
 msgstr "Select your image"
 
-#: check-language.php:254
+#: check-language.php:264
 msgid "The photo contest has not started yet"
 msgstr "The photo contest has not started yet"
 
-#: check-language.php:256
+#: check-language.php:266
 msgid "The photo contest is over"
 msgstr "The photo contest is over"
 
-#: check-language.php:258
+#: check-language.php:268
 msgid "Hold left mouse to see user info"
 msgstr "Hold left mouse to see user info"
 
-#: check-language.php:260
+#: check-language.php:270
 msgid "Maximum amount of uploads per user is"
 msgstr "Maximum amount of uploads per user is"
 
-#: check-language.php:265
+#: check-language.php:275
 msgid "This email address is already registered"
 msgstr "This email address is already registered"
 
-#: check-language.php:267
+#: check-language.php:277
 msgid "This username is already taken"
 msgstr "This username is already taken"
 
-#: check-language.php:269
+#: check-language.php:279
 msgid "Username or email"
 msgstr "Username or email"
 
-#: check-language.php:271
+#: check-language.php:281
 msgid "Username or email required"
 msgstr "Username or email required"
 
-#: check-language.php:273
+#: check-language.php:283
 msgid "Username or email does not exist"
 msgstr "Username or email does not exist"
 
-#: check-language.php:275
-msgid "This nickname is already taken"
-msgstr "This nickname is already taken"
+#: check-language.php:285
+#, fuzzy
+#| msgid "This username is already taken"
+msgid "This username already exists"
+msgstr "This username is already taken"
 
-#: check-language.php:277
+#: check-language.php:289
 msgid "Email"
 msgstr "Email"
 
-#: check-language.php:279
+#: check-language.php:291
+msgid "An email was sent to reset password"
+msgstr "An email was sent to reset password"
+
+#: check-language.php:293
+msgid "Type in your e-mail to receive link for resetting your password"
+msgstr "Type in your e-mail to receive link for resetting your password"
+
+#: check-language.php:295
 msgid "Email required"
 msgstr "Email required"
 
-#: check-language.php:281
+#: check-language.php:298
 msgid "Password"
 msgstr "Password"
 
-#: check-language.php:283
+#: check-language.php:300
+msgid "New Password"
+msgstr "New Password"
+
+#: check-language.php:302
+msgid "New Password repeat"
+msgstr "New Password repeat"
+
+#: check-language.php:304
 msgid "Password required"
 msgstr "Password required"
 
-#: check-language.php:285
+#: check-language.php:306
 msgid "Email and password do not match"
 msgstr "Email and password do not match"
 
-#: check-language.php:287
+#: check-language.php:308
+msgid "Login and password do not match"
+msgstr "Login and password do not match"
+
+#: check-language.php:310
 msgid "You are already logged in"
 msgstr "You are already logged in"
 
-#: check-language.php:289
+#: check-language.php:312
 msgid "Please fill out"
 msgstr "Please fill out"
 
-#: check-language.php:291
+#: check-language.php:314
 msgid "Passwords do not match"
 msgstr "Passwords do not match"
 
-#: check-language.php:293
+#: check-language.php:316
 msgid "Upload"
 msgstr "Upload"
 
-#: check-language.php:295
+#: check-language.php:318
 msgid "Register"
 msgstr "Register"
 
-#: check-language.php:297
+#: check-language.php:320
 msgid "Login"
 msgstr "Login"
 
-#: check-language.php:298
+#: check-language.php:321
 msgid "Please select"
 msgstr "Please select"
 
-#: check-language.php:300
+#: check-language.php:323
 msgid "You have not selected"
 msgstr "You have not selected"
 
-#: check-language.php:302
+#: check-language.php:325
 msgid "Please confirm"
 msgstr "Please confirm"
 
-#: check-language.php:304
+#: check-language.php:327
 msgid "Image is not activated"
 msgstr "Image is not activated"
 
-#: check-language.php:306
+#: check-language.php:329
 msgid "Your email could not be confirmed."
 msgstr "Your email could not be confirmed."
 
-#: check-language.php:308
+#: check-language.php:331
 msgid "Please enter a valid URL"
 msgstr "Please enter a valid URL"
 
-#: check-language.php:310
+#: check-language.php:333
 msgid "Other"
 msgstr "Other"
 
-#: check-language.php:313
+#: check-language.php:336
 msgid "Yes"
 msgstr "Yes"
 
-#: check-language.php:314
+#: check-language.php:337
 msgid "No"
 msgstr "No"
 
-#: functions/general/sql/contest-gallery-create-tables.php:486
-msgid "Contest Gallery User"
-msgstr ""
-
-#: index.php:936
-msgid "Account"
-msgstr "Account"
-
-#: index.php:937
+#: functions/general/registry/cg-registry-functions.php:94
 msgid "Logout?"
 msgstr "Logout?"
+
+#: functions/general/registry/create/cg-registry-create-functions.php:7
+#: functions/general/registry/update/cg-registry-update-functions.php:7
+msgid "Contest Gallery User since v14"
+msgstr "Contest Gallery User since v14"
 
 #. Plugin Name of the plugin/theme
 #. Author of the plugin/theme
 msgid "Contest Gallery"
-msgstr ""
+msgstr "Contest Gallery"
 
 #. Description of the plugin/theme
 msgid ""
@@ -560,10 +621,16 @@ msgid ""
 "upload frontend forms. Create user registration frontend forms. Create "
 "responsive galleries and allow to vote images."
 msgstr ""
+"Highly configurable photo contest gallery plugin for WordPress. Create image "
+"upload frontend forms. Create user registration frontend forms. Create "
+"responsive galleries and allow to vote images."
 
 #. Author URI of the plugin/theme
 msgid "http://www.contest-gallery.com/"
-msgstr ""
+msgstr "http://www.contest-gallery.com/"
+
+#~ msgid "Please use Google sign in to be able to vote"
+#~ msgstr "Please use Google sign in to be able to vote"
 
 #~ msgid "Email does not exist"
 #~ msgstr "Email does not exist"
@@ -573,9 +640,6 @@ msgstr ""
 
 #~ msgid "Image upload"
 #~ msgstr "Image upload"
-
-#~ msgid "Back to gallery"
-#~ msgstr "Back to gallery"
 
 #~ msgid "Image download"
 #~ msgstr "Image download"

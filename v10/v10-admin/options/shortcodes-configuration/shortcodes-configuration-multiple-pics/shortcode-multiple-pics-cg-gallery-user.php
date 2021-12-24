@@ -354,7 +354,7 @@ echo <<<HEREDOC
                 <p>Allow only registered users to see the gallery<br><span class="cg_view_option_title_note">cg_gallery_user shortcode can be used only for logged in users. Read info at the top.</span></p>
             </div>
         </div>
-</div>
+    </div>
 
 </div>
 

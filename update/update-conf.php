@@ -106,7 +106,8 @@ return array(
         'SliderLookOrder' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 23.06.2019
         'RegistryUserRole' => array('COLUMN_TYPE' => 'VARCHAR(1000)','DEFAULT' => '"contest_gallery_user"'),//Update 01.09.2019
         'ContestStart' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 04.12.2019
-        'ContestStartTime' => array('COLUMN_TYPE' => 'VARCHAR(100)','DEFAULT' => '""')//Update 04.12.2019
+        'ContestStartTime' => array('COLUMN_TYPE' => 'VARCHAR(100)','DEFAULT' => '""'),//Update 04.12.2019
+        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 18.11.2021
     ),
     $tablename_options_visual => array(
         'ThumbViewBorderOpacity' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => 1), // first update
@@ -148,7 +149,8 @@ return array(
         'BorderRadiusUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
         'BorderRadiusRegistry' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
         'BorderRadiusLogin' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
-        'ThankVote' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 25.09.2021
+        'ThankVote' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 25.09.2021
+        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 18.11.2021
     ),
     $tablename_form_input => array(
         'Show_Slider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016
@@ -210,22 +212,32 @@ return array(
         'VoteMessageWarningActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 21.05.2021
         'VoteMessageSuccessText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 21.05.2021
         'VoteMessageWarningText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 21.05.2021
-        'CommNoteActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 14.08.2021
+        'CommNoteActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 14.08.2021
+        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 18.11.2021
     ),
     $tablename_create_user_entries => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
         'Checked' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 26.04.2020
-        'Version' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""')// Update ab 26.04.2020
+        'Version' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 26.04.2020,
+        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 21.11.2021,
+        'Tstamp' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0)// Update ab 08.12.2021
     ),
     $tablename_create_user_form => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019,
         'ReCaKey' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),// Update ab 08.04.2019
         'ReCaLang' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 08.04.2019
-        'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1)// Update ab 23.06.2019 <<< Feld aber schon länger vorhanden
+        'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 23.06.2019 <<< Feld aber schon länger vorhanden
+        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 16.11.2021
     ),
     $tablename_mail_confirmation => array(
         'Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
         'ConfirmationText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 23.02.2019
+    ),
+    $tablename_registry_and_login_options => array(
+        'TextBeforeLoginForm' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 22.12.2021
+    ),
+    $tablename_google_options => array(
+        'TextBeforeGoogleSignInButton' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 22.12.2021
     )
 )
 

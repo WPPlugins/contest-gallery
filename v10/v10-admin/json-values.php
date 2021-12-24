@@ -98,6 +98,12 @@ $BulkUploadQuantity = 3;
 $BulkUploadMinQuantity = 2;
 $ShowOnlyUsersVotes = 0;
 $FbLikeGoToGalleryLink = '';
+
+// might be empty when getting values from some function like cg_create_registry_and_login_options_v14
+if(empty($dbVersion)){
+    $dbVersion = get_option( "p_cgal1ery_db_version" );
+}
+
 $Version = $dbVersion;
 
 // visual
@@ -186,7 +192,8 @@ $HideRegFormAfterLogin = 0;
 $HideRegFormAfterLoginShowTextInstead = 0;
 $HideRegFormAfterLoginTextToShow = '';
 
-$RegistryUserRole = 'contest_gallery_user';
+$RegistryUserRole = '';
+$RegistryUserRoleForRegistryAndLoginOptions = 'contest_gallery_user_since_v14';
 
 $RegUserGalleryOnly = 0;
 $RegUserGalleryOnlyText = 'You have to be registered and logged in to see the gallery.';
@@ -258,3 +265,5 @@ $EnableSwitchStyleImageViewButton = 1;
 $SwitchStyleImageViewButtonOnlyImageView = 0;
 
 $ThankVote = 1;
+
+$GoogleSignInUserUploadOnlyText = 'Please sign in via Google to upload your images.';

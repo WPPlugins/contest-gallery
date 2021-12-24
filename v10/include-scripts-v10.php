@@ -25,6 +25,7 @@ wp_enqueue_script( 'jquery-ui-datepicker' );
 
 wp_enqueue_style( 'cg_v10_contest_style',  plugins_url('/v10-css/style.css', __FILE__), false, cg_get_version_for_scripts() );
 wp_enqueue_style( 'cg_v10_contest_gallery_form_style',  plugins_url('/v10-css/cg_gallery_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
+wp_enqueue_style( 'cg_v10_contest_gallery_registry_form_style',  plugins_url('/v10-css/cg_gallery_registry_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
 wp_enqueue_style( 'cg_v10_contest_general_form_style',  plugins_url('/v10-css/cg_general_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
 wp_enqueue_style( 'cg_datepicker_frontend',  plugins_url('/v10-css/cg_datepicker_frontend.css', __FILE__), false, cg_get_version_for_scripts() );
 

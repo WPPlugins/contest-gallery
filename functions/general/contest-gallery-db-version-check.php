@@ -13,6 +13,7 @@ if(!function_exists('contest_gal1ery_db_check')){
 
         if ( $p_cgal1ery_db_installed_ver != $p_cgal1ery_db_new_version ) {
             if(function_exists('contest_gal1ery_create_table')){
+
                 // Important! If multisite, then updating might happen from network/admin or from a subsite!
                 if (is_multisite()) {
 

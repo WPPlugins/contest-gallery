@@ -117,7 +117,7 @@ jQuery(document).ready(function($){ //   return false;
             realGidsString += $(this).val();
         }else{
             realGidsString += ','+$(this).val();
-        }
+}
     });
 
     jQuery.ajax({
@@ -133,7 +133,7 @@ jQuery(document).ready(function($){ //   return false;
 
 
         // console.log('done');
-       // console.log(response);
+        // console.log(response);
 
 
         var parser = new DOMParser();
@@ -146,20 +146,20 @@ jQuery(document).ready(function($){ //   return false;
 
             $scriptDataCgProcessing.each(function () {
 
-            var script = jQuery(this).html();
-            eval(script);
+                var script = jQuery(this).html();
+                eval(script);
 
-        });
+            });
 
         cgJsClass.gallery.getJson.init($,$mainCGallery,0,length);
 
-        cgJsClass.gallery.views.initSingleViewScroll();
+            cgJsClass.gallery.views.initSingleViewScroll();
 
-        cgJsClass.gallery.views.singleViewClickEvents.init($);
+            cgJsClass.gallery.views.singleViewClickEvents.init($);
 
-        cgJsClass.gallery.resize.init(jQuery);
-        cgJsClass.gallery.upload.init(jQuery);
-        cgJsClass.gallery.user.events(jQuery);
+            cgJsClass.gallery.resize.init(jQuery);
+            cgJsClass.gallery.upload.init(jQuery);
+            cgJsClass.gallery.user.events(jQuery);
 
         }else{
 
@@ -177,4 +177,4 @@ jQuery(document).ready(function($){ //   return false;
     });
 
 
-});
+    });

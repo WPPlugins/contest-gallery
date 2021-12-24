@@ -3,11 +3,11 @@ jQuery(document).ready(function($){
     // Scroll Function here
 
     var cgGoTo = function($field) {
-		$('html, body').animate({
+        $('html, body').animate({
 			scrollTop: $field.offset().top - 40+'px'
-		}, 'fast');
-		return this; // for chaining...
-	};
+        }, 'fast');
+        return this; // for chaining...
+    };
 
     // Scroll Function here --- ENDE
 
@@ -36,76 +36,75 @@ jQuery(document).ready(function($){
 			$field.addClass('cg_form_validated');
 		}
 
-		//alert(cg_main_mail);
-		$form.find('.cg_form_div').removeClass('cg_form_div_error');
-		$form.find('.cg_input_error').addClass('cg_hide').empty();
+			//alert(cg_main_mail);
+    $form.find('.cg_form_div').removeClass('cg_form_div_error');
+    $form.find('.cg_input_error').addClass('cg_hide').empty();
 
-		var check = 0;
-
+	var check = 0;
+	
 		if($form.find('.cg_recaptcha_not_valid_reg_form_error').length>=1){
 			var cg_language_pleaseConfirm = $("#cg_user_registry_div_messages #cg_language_pleaseConfirm").val();
 			$form.find('.cg_recaptcha_not_valid_reg_form_error').text(cg_language_pleaseConfirm).removeClass('cg_hide');
 			$form.find('.cg_recaptcha_not_valid_reg_form_error').closest('.cg_form_div').addClass('cg_form_div_error');
-			check = 1;
-			e.preventDefault();
-		}
+        check = 1;
+        e.preventDefault();
+    }
 
 
-//  var emailRegex = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
-
-		// new regEx RFC 5322
-		var emailRegex = /^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@[a-zA-Z0-9.-]+$/;
-
+//  var emailRegex = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;   
+  
+  // new regEx RFC 5322
+  var emailRegex = /^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@[a-zA-Z0-9.-]+$/;
+  
 		$form.find( ".cg_check_f_checkbox" ).each(function( i ) {
 
-			var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
+              var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
 
-			if(checkIfNeed=='1'){
+              if(checkIfNeed=='1'){
 
-				//	alert(2);
-				if(!$(this).prop('checked')){
-					// alert('cf 1');
-					//$( this ).parent().find('.cg_input_error p').remove();
+                  //	alert(2);
+                  if(!$(this).prop('checked')){
+                      // alert('cf 1');
+                      //$( this ).parent().find('.cg_input_error p').remove();
 					var cg_check_agreement = $("#cg_user_registry_div_messages #cg_check_agreement").val();
-					//alert(cg_check_agreement);
-					$( this ).closest('.cg_form_div').find('.cg_input_error').removeClass('cg_hide').append(cg_check_agreement);
-					check = 1;
-					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-					e.preventDefault();
-				}
+                      //alert(cg_check_agreement);
+                      $( this ).closest('.cg_form_div').find('.cg_input_error').removeClass('cg_hide').append(cg_check_agreement);
+                      check = 1;
+                      $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                      e.preventDefault();
+                  }
 
-			}
+              }
 
-		});
-
+		  }); 
 
 		$form.find( ".cg-main-mail" ).each(function( i ) {
+		  
+			  var cg_main_mail = $(this).val();			  
 
-			var cg_main_mail = $(this).val();
+			 var realsize = $( this ).val().length;
+			 
+				 
+				if(realsize == 0){		  
+				   $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
+				   check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+				   e.preventDefault();			  
+				}	
 
-			var realsize = $( this ).val().length;
+				if(realsize > 0){
+						if (!emailRegex.test(cg_main_mail)){
+						 // $( this ).parent().find('.cg_input_error p').remove();
+					var cg_check_email_upload = $("#cg_check_email_upload").val();
+						  $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_check_email_upload);
+						  check = 1;
+                            $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+						  e.preventDefault();
+					  }
+			    }				 
 
-
-			if(realsize == 0){
-				$( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
-				check = 1;
-				$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-				e.preventDefault();
-			}
-
-			if(realsize > 0){
-				if (!emailRegex.test(cg_main_mail)){
-					// $( this ).parent().find('.cg_input_error p').remove();
-					var cg_check_email_upload = $("#cg_check_email_upload_for_login").val();
-					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_check_email_upload);
-					check = 1;
-					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-					e.preventDefault();
-				}
-			}
-
-		});
-
+		  }); 
+		  
 // Validate Emailadress --- ENDE
 
 		// Validiere please confirm
@@ -118,13 +117,64 @@ jQuery(document).ready(function($){
 
 		}
 
-		// Validiere please confirm --- ENDE
-
+    // Validiere please confirm --- ENDE
 
 
 		$form.find( ".cg-main-user-name" ).each(function( i ) {
-
+			
 			var cg_main_user_name = $(this).val();
+			
+			var cg_Real_Size = $( this ).val().length;
+			var cg_Min_Char = $( this ).parent().find(".cg_Min_Char").val();
+			var cg_Max_Char = $( this ).parent().find(".cg_Max_Char").val();
+
+			var cg_min_characters_text = $("#cg_user_registry_div_messages #cg_min_characters_text").val();
+			var cg_max_characters_text = $("#cg_user_registry_div_messages #cg_max_characters_text").val();
+		 
+				 
+				 if(cg_Real_Size == 0){
+				  
+				   $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
+					check = 1;
+                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+				   e.preventDefault();
+				  
+				}
+				 
+		 		else if (cg_Real_Size<cg_Min_Char){
+			 
+					// $( this ).parent().find('.cg_input_error p').remove();
+
+					 $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
+					 
+					check = 1;
+                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+					e.preventDefault();
+						
+				}						
+				
+				else if (cg_Real_Size>cg_Max_Char) {			 
+			 
+				//	$( this ).parent().find('.cg_input_error p').remove();	
+
+					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
+					 
+					check = 1;
+                     $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+					e.preventDefault();
+						
+				}
+				
+				else{
+					
+					
+				}
+				 
+		});
+
+		$form.find( ".cg-main-nick-name" ).each(function( i ) {
+
+			var cg_main_nick_name = $(this).val();
 
 			var cg_Real_Size = $( this ).val().length;
 			var cg_Min_Char = $( this ).parent().find(".cg_Min_Char").val();
@@ -132,7 +182,6 @@ jQuery(document).ready(function($){
 
 			var cg_min_characters_text = $("#cg_user_registry_div_messages #cg_min_characters_text").val();
 			var cg_max_characters_text = $("#cg_user_registry_div_messages #cg_max_characters_text").val();
-
 
 			if(cg_Real_Size == 0){
 
@@ -172,97 +221,94 @@ jQuery(document).ready(function($){
 
 			}
 
-
-
-		});
-
-
+		   });
+		   
 
 		$form.find( ".cg-user-comment-field" ).each(function( i ) {
-
-			var cg_Real_Size = $( this ).val().length;
-			var cg_Min_Char = $( this ).parent().find(".cg_Min_Char").val();
-			var cg_Max_Char = $( this ).parent().find(".cg_Max_Char").val();
-
+		 
+				var cg_Real_Size = $( this ).val().length;
+				var cg_Min_Char = $( this ).parent().find(".cg_Min_Char").val();
+				var cg_Max_Char = $( this ).parent().find(".cg_Max_Char").val();		 
+			 
 			var cg_min_characters_text = $("#cg_user_registry_div_messages #cg_min_characters_text").val();
 			var cg_max_characters_text = $("#cg_user_registry_div_messages #cg_max_characters_text").val();
+				
+				 var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
 
-			var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
+				 if(checkIfNeed=='1'){
 
-			if(checkIfNeed=='1'){
+					if(cg_Real_Size == 0){
+					   $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
+					   check = 1;
+                        $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+					   e.preventDefault();
+					}
 
-				if(cg_Real_Size == 0){
-					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
-					check = 1;
-					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-					e.preventDefault();
-				}
-
-				else if (cg_Real_Size<cg_Min_Char) {
-
-					// $( this ).parent().find('.cg_input_error p').remove();
-
-					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
-
-					check = 1;
-					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-					e.preventDefault();
-
-				}
-
-				else if (cg_Real_Size>cg_Max_Char) {
-
-					//	$( this ).parent().find('.cg_input_error p').remove();
-
-					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
-
-					check = 1;
-					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-					e.preventDefault();
-
-				}
-
-				else{
-
-				}
-
-			}else{
-
-				if(cg_Min_Char && cg_Real_Size>=1){
-
-					if (cg_Real_Size<cg_Min_Char) {
+					else if (cg_Real_Size<cg_Min_Char) {
 
 						// $( this ).parent().find('.cg_input_error p').remove();
 
-						$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
+						 $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
 
 						check = 1;
-						$(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                        $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 						e.preventDefault();
 
 					}
 
-				}
+					else if (cg_Real_Size>cg_Max_Char) {
 
-				if(cg_Min_Char && cg_Real_Size>=1){
-
-					if (cg_Real_Size>cg_Max_Char) {
-
-						//	$( this ).parent().find('.cg_input_error p').remove();
+					//	$( this ).parent().find('.cg_input_error p').remove();
 
 						$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
 
 						check = 1;
-						$(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                        $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 						e.preventDefault();
 
 					}
 
-				}
+					else{
 
-			}
+					}
 
-		});
+				 }else{
+
+				 	if(cg_Min_Char && cg_Real_Size>=1){
+
+                        if (cg_Real_Size<cg_Min_Char) {
+
+                            // $( this ).parent().find('.cg_input_error p').remove();
+
+                            $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
+
+                            check = 1;
+                            $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                            e.preventDefault();
+
+                        }
+
+					}
+
+                    if(cg_Min_Char && cg_Real_Size>=1){
+
+                         if (cg_Real_Size>cg_Max_Char) {
+
+                             //	$( this ).parent().find('.cg_input_error p').remove();
+
+                             $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
+
+                             check = 1;
+                             $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                             e.preventDefault();
+
+                         }
+
+                     }
+
+				 }
+
+		   });
 
 
 		// Überprüfen ob leeres select field gewählt wurde
@@ -290,249 +336,269 @@ jQuery(document).ready(function($){
 
 			}
 
-
-
-
 		});
-
-
-		$form.find( ".cg-user-text-field" ).each(function( i ) {
-
+		   
+		$form.find( ".cg-user-text-field,.cg-wpfn,.cg-wpln" ).each(function( i ) {
+		 	
 			var cg_Real_Size = $( this ).val().length;
 			var cg_Min_Char = $( this ).parent().find(".cg_Min_Char").val();
-			var cg_Max_Char = $( this ).parent().find(".cg_Max_Char").val();
-
+			var cg_Max_Char = $( this ).parent().find(".cg_Max_Char").val();		 
+		 
 			var cg_min_characters_text = $("#cg_user_registry_div_messages #cg_min_characters_text").val();
 			var cg_max_characters_text = $("#cg_user_registry_div_messages #cg_max_characters_text").val();
 
 			var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
-
-			if(checkIfNeed=='1'){
-
+			 
+			 if(checkIfNeed=='1'){				 
+				 
 				if(cg_Real_Size == 0){
-					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
-					check = 1;
-					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-					e.preventDefault();
+				   $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
+				   check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+				   e.preventDefault();			  
 				}
 
-				else if (cg_Real_Size<cg_Min_Char) {
-
+				else if (cg_Real_Size<cg_Min_Char) {			 
+			 
 					// $( this ).parent().find('.cg_input_error p').remove();
 
-					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
-
+					 $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
+					 
 					check = 1;
-					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
-
-				}
-
-				else if (cg_Real_Size>cg_Max_Char) {
-
-					//$( this ).parent().find('.cg_input_error p').remove();
+						
+				}					
+				
+				else if (cg_Real_Size>cg_Max_Char) {		 
+			 
+					//$( this ).parent().find('.cg_input_error p').remove();	
 
 					$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
-
+					 
 					check = 1;
-					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
 					e.preventDefault();
-
+						
 				}
-
+				
 				else{
-
+										
 				}
 
-			}else{
+			 }else{
 
-				if(cg_Min_Char && cg_Real_Size>=1){
+                 if(cg_Min_Char && cg_Real_Size>=1){
 
-					if (cg_Real_Size<cg_Min_Char) {
+                     if (cg_Real_Size<cg_Min_Char) {
 
-						// $( this ).parent().find('.cg_input_error p').remove();
+                         // $( this ).parent().find('.cg_input_error p').remove();
 
-						$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
+                         $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
 
-						check = 1;
-						$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-						e.preventDefault();
+                         check = 1;
+                         $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                         e.preventDefault();
 
-					}
+                     }
 
-				}
+                 }
 
-				if(cg_Min_Char && cg_Real_Size>=1){
+                 if(cg_Min_Char && cg_Real_Size>=1){
 
-					if (cg_Real_Size>cg_Max_Char) {
+                     if (cg_Real_Size>cg_Max_Char) {
 
-						//$( this ).parent().find('.cg_input_error p').remove();
+                         //$( this ).parent().find('.cg_input_error p').remove();
 
-						$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
+                         $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
 
-						check = 1;
-						$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-						e.preventDefault();
+                         check = 1;
+                         $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+                         e.preventDefault();
 
-					}
+                     }
 
-				}
+                 }
 
-			}
-
-		});
-
-
+             }
+		 
+		   });
 
 
-
-// Passwort Felder überprüfen
-
+// Passwort Felder überprüfen	
+		
 		var pw_count = 0;
-
+		
 		var cg_password_1='';
 		var cg_password_2='';
-
+		
 		$form.find( "[class*=cg-password]" ).each(function( i ) {
-			//	alert(4);
-			pw_count++;
-
-			//Überprüfen ob passwort oder password confirm typ ist
-			var cg_password_type = $(this).attr("class");
-
-			if(pw_count==1){
-				cg_password_1 = $( this ).val();
-			}
-
-			if(pw_count==2){
-				cg_password_2 = $( this ).val();
-			}
-
-			var cg_Real_Size = $( this ).val().length;
-			var cg_Min_Char = $( this ).parent().find(".cg_Min_Char").val();
-			var cg_Max_Char = $( this ).parent().find(".cg_Max_Char").val();
-
-			var cg_Real_Size = $( this ).val().length;
+		//	alert(4);
+		pw_count++;
+			
+		 //Überprüfen ob passwort oder password confirm typ ist		 
+		 var cg_password_type = $(this).attr("class");
+		 
+		 if(pw_count==1){
+			  cg_password_1 = $( this ).val();
+		 }
+		 
+		 if(pw_count==2){
+			  cg_password_2 = $( this ).val();
+		 }	
+			
+		var cg_Real_Size = $( this ).val().length;
+		var cg_Min_Char = $( this ).parent().find(".cg_Min_Char").val();
+		var cg_Max_Char = $( this ).parent().find(".cg_Max_Char").val();	
+		 
+		 var cg_Real_Size = $( this ).val().length;		
 
 			var cg_min_characters_text = $("#cg_user_registry_div_messages #cg_min_characters_text").val();
 			var cg_max_characters_text = $("#cg_user_registry_div_messages #cg_max_characters_text").val();
+		 
+				
+				if(cg_Real_Size==0){					
+					
+				  $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
+				   check = 1;
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+				   e.preventDefault();					
+					
+				}
 
 
-			if(cg_Real_Size==0){
-
-				$( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_PleaseFillOut').val()+'');
-				check = 1;
-				$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-				e.preventDefault();
-
-			}
-
-
-			else if (cg_Real_Size<cg_Min_Char) {
-
-				// $( this ).parent().find('.cg_input_error p').remove();
-				//alert(1);
-				$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
+		 		else if (cg_Real_Size<cg_Min_Char) {
+		 
+				// $( this ).parent().find('.cg_input_error p').remove();			
+				 //alert(1);
+				 $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_min_characters_text+': '+cg_Min_Char);
 
 				// alert("check: "+check);
 				check = 1;
-				$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-				e.preventDefault();
-
-			}
-
-			else if (cg_Real_Size>cg_Max_Char) {
-
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+				 e.preventDefault();
+				
+				}
+						
+				else if (cg_Real_Size>cg_Max_Char) {
+				
 				//alert(2);
-
-
-				// $( this ).parent().find('.cg_input_error p').remove();
-
-				$( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
-
+				
+				
+				// $( this ).parent().find('.cg_input_error p').remove();			
+				 
+				 $( this ).parent().find('.cg_input_error').removeClass('cg_hide').append(cg_max_characters_text+': '+cg_Max_Char);
+				 
 				// alert("check: "+check);
 				check = 1;
-				$(this).closest('.cg_form_div').addClass('cg_form_div_error');
-				e.preventDefault();
+                    $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+				 e.preventDefault();
 
-			}
-			else{
-
-			}
-
-			//alert(pw_count);
-			if(pw_count==2){
-				//alert("pw1 "+cg_password_1);
-				//alert("pw2 "+cg_password_2);
-				if(cg_password_1!=cg_password_2){check = 1; e.preventDefault();
+				}
+				else{
+					
+				}				
+				
+				//alert(pw_count);
+				if(pw_count==2){
+					//alert("pw1 "+cg_password_1);
+					//alert("pw2 "+cg_password_2);
+					if(cg_password_1!=cg_password_2){check = 1; e.preventDefault();
 					if(submit){
 						alert($("#cg_user_registry_div_messages #cg_language_PasswordsDoNotMatch").val());
 					}
-				}
-			}
-
-		});
+					}
+				}			
+			
+			 });
 
 		if(check==1 && submit){
-			cgGoTo($form.find(".cg_form_div_error"));
+			if(!$form.closest('.mainCGdivUploadFormAjax').length){
+				cgGoTo($form.find(".cg_form_div_error"));
+			}
 		}
-
-
+		   
 		// AJAX Action
 		if(check==0 && submit){
-			//	e.preventDefault();
-
+		//	e.preventDefault();
+			
 			$("#cg_registry_message").empty();
 
-			var cg_check = $("#cg_user_registry_form #cg_check").val();
-
+/*		var cg_check = $("#cg_user_registry_form #cg_check").val();
+			
 			var cg_main_mail = $( ".cg-main-mail" ).val();
 			var cg_main_user_name = $( ".cg-main-user-name" ).val();
-			var cg_gallery_id_registry = $( "#cg_gallery_id_registry" ).val();
+			var cg_gallery_id_registry = $( "#cg_gallery_id_registry" ).val();*/
 
 			contGallSubmitLoaderShow($, $('#cg_users_registry_check'));// in this case submit button has to be taken!!
 
-			//e.preventDefault();
-			jQuery.ajax({
-				//url : cg_site_url+"/wp-admin/admin-ajax.php",
-				url : post_cg_registry_wordpress_ajax_script_function_name.cg_registry_ajax_url,
-				type : 'post',
-				data : {
-					action : 'post_cg_registry',
-					action1 : cg_main_mail,
-					action2 : cg_main_user_name,
-					action3 : cg_check,
-					gid : cg_gallery_id_registry
-				},
-				async: false,	// Ganz wichtig! Führt die Operation live aus. Nicht asynchron!
-			}).done(function(response) {
+			var formPostData = new FormData($form.get(0));
 
-				var script = jQuery(response).text();
-				eval(script);
+			formPostData.append('cg-main-mail',$form.find( ".cg-main-mail" ).val());
+			formPostData.append('cg-main-user-name',$form.find( ".cg-main-user-name" ).val());
+			formPostData.append('cg-main-nick-name',$form.find( ".cg-main-nick-name" ).val());
+
+			$("#cg_check_mail_name_value").val(1);// create an error. It has to be 0 so form can be submitted.
+
+			$.ajax({
+				url : post_cg_registry_wordpress_ajax_script_function_name.cg_registry_ajax_url,
+				method: 'post',
+				data: formPostData,
+				dataType: null,
+				contentType: false,
+				processData: false,
+				async: false,	// Ganz wichtig! Führt die Operation live aus. Nicht asynchron!
+			}).done(function (response) {
+
+				var parser = new DOMParser();
+				var parsedHtml = parser.parseFromString(response, 'text/html');
+				parsedHtml = jQuery(parsedHtml);
+
+				var $scriptDataCgProcessing = parsedHtml.find('script[data-cg-processing="true"]');
+
+				// else, then login data must be uncorrect
+				if($scriptDataCgProcessing.length){
+					e.preventDefault();
+					$scriptDataCgProcessing.each(function () {
+						var script = jQuery(this).html();
+						eval(script);
+					});
+					cgCheckRegistryResult(e,$field);
+				}else{// normally script[data-cg-processing="true"] will be always provided
+					e.preventDefault();
+					contGallSubmitLoaderHide($,$('#cg_users_registry_check'),$('#cg_users_registry_check_submit_language').val());
+				}
 
 			}).fail(function(xhr, status, error) {
 
-				var test = 1;
+				e.preventDefault();// preventDefault before go to!!!
+				contGallSubmitLoaderHide($,$('#cg_users_registry_check'),$('#cg_users_registry_check_submit_language').val());
+
+            	var test = 1;
+
 
 			}).always(function() {
 
-				var test = 1;
+                var test = 1;
 
-			});
+            });
 
-			var cg_check_mail_name_value = $("#cg_check_mail_name_value").val();// Beim Ajax request wird eine 1 gesetzt wenn Name oder E-Mail schon existieren
-			//alert(cg_check_mail_name_value);
-
-			if(cg_check_mail_name_value==1){
-				contGallSubmitLoaderHide($,$('#cg_users_registry_check'),$('#cg_users_registry_check_submit_language').val());
-				e.preventDefault();
-				$("#cg_check_mail_name_value").val(0);
 			}
 
 		}
 
+		var cgCheckRegistryResult = function(){
 
-	}
+			var cg_check_mail_name_value = $("#cg_check_mail_name_value").val();// Beim Ajax request wird eine 1 gesetzt wenn Name oder E-Mail schon existieren
+
+			if(cg_check_mail_name_value==1){
+				contGallSubmitLoaderHide($,$('#cg_users_registry_check'),$('#cg_users_registry_check_submit_language').val());
+				$("#cg_check_mail_name_value").val(0);
+			}else{
+				// user is registered and page will be reloaded from ajax!
+			}
+
+		}
 
 	$(document).on('input change', '.cg_registry_form_field', function (e) {
 
@@ -559,6 +625,27 @@ jQuery(document).ready(function($){
 
 	});
 
+	$(document).on('click', '.cgRegistryFormButtonGallery', function(e){
+		var $mainCGdiv = $(this).closest('.mainCGdiv');
+		if($mainCGdiv.length || $(this).hasClass('cgRegistryFormButtonAjaxForm')){
 
+			if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
+				var gid = cgJsClass.gallery.vars.openedUploadFormGalleryId;
+				cgJsClass.gallery.upload.close(gid,true);
+			}
+
+			cgOpenUploadForm($,$(this));
+
+			// in case that registered just now and open registration again!
+/*			if(cgJsClass.gallery.vars.openedUploadFormGalleryId){ // in the moment seems that should not be done, confirmation text will be always visible. Seems to be best behaviour.
+				var gid = cgJsClass.gallery.vars.openedUploadFormGalleryId;
+				cgJsData[gid].vars.mainCGdivUploadForm.find('#cg_user_registry_form').removeClass('cg_hide');
+				cgJsData[gid].vars.mainCGdivUploadForm.find('.mainCGdivUploadFormAjaxRegistryButtonDivider').removeClass('cg_hide');
+				cgJsData[gid].vars.mainCGdivUploadForm.find('.cgLoginFormButton').removeClass('cg_hide');
+				cgJsData[gid].vars.mainCGdivUploadForm.find('.cgConfirmationTextAfterRegistry').addClass('cg_hide');
+			}*/
+
+		}
+	});
 
 });

@@ -195,31 +195,31 @@ echo <<<HEREDOC
 
         <div style='padding:0;margin:0;'>
             <div class='cg_go_to_target' data-cg-go-to-target="OpenedImageStyleContainer">
-                <div class='cg_view_options_row GalleryStyleContainer'>
+            <div class='cg_view_options_row GalleryStyleContainer'>
                         <div class='cg_view_option cg_view_option_full_width cg_border_bottom_none'>
-                            <div class='cg_view_option_title'>
+                        <div class='cg_view_option_title'>
                                 <p>Opened image color style<br><span class="cg_view_option_title_note">Top controls color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TopControlsStyleContainer">here</a></span></p>                   
-                            </div>
-                            <div class='cg_view_option_radio_multiple'>
-                                <div class='cg_view_option_radio_multiple_container GalleryStyleCenterWhiteContainer'>
-                                    <div class='cg_view_option_radio_multiple_title'>
-                                        bright style
-                                    </div>
-                                    <div class='cg_view_option_radio_multiple_input'>
-                                         <input type="radio" name="multiple-pics[cg_gallery_winner][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterWhiteChecked  value="center-white" />
-                                    </div>
-                                </div>
-                                <div class='cg_view_option_radio_multiple_container GalleryStyleCenterBlackContainer'>
-                                    <div class='cg_view_option_radio_multiple_title'>
-                                        dark style
-                                    </div>
-                                    <div class='cg_view_option_radio_multiple_input'>
-                                        <input type="radio" name="multiple-pics[cg_gallery_winner][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterBlackChecked  value="center-black" >
-                                    </div>
-                                </div>
                         </div>
+                        <div class='cg_view_option_radio_multiple'>
+                            <div class='cg_view_option_radio_multiple_container GalleryStyleCenterWhiteContainer'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    bright style
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                     <input type="radio" name="multiple-pics[cg_gallery_winner][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterWhiteChecked  value="center-white" />
+                                </div>
+                            </div>
+                            <div class='cg_view_option_radio_multiple_container GalleryStyleCenterBlackContainer'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    dark style
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                    <input type="radio" name="multiple-pics[cg_gallery_winner][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterBlackChecked  value="center-black" >
+                                </div>
+                            </div>
                     </div>
                 </div>
+            </div>
                 <div class='cg_view_options_row'>
                             <div class='cg_view_option  cg_view_option_50_percent cg_border_top_right_none  cg_border_top_none EnableSwitchStyleImageViewButtonContainer'>
                                 <div class='cg_view_option_title'>

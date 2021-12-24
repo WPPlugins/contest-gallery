@@ -1,0 +1,95 @@
+.cg_visibility_hidden_after_google_sign_in{
+    visibility: hidden !important;
+}
+
+#cg_upload_form_container .cgGoogleSignInContainerParent{
+    margin: 6px auto 0;
+}
+
+.cgGoogleSignInContainerParent{
+    max-width: 580px;
+    margin: 15px auto 15px;
+}
+
+.cgGoogleSignInContainerParent .cgGoogleSignInContainer{
+    margin: 15px 0;
+}
+
+.cgGoogleSignInContainerParent .abcRioButtonContentWrapper{
+    display: flex;
+    max-width: 100%;
+}
+
+.cgGoogleSignInContainerParent .abcRioButtonContents{
+    color: black;
+    font-size: 16px;
+    display: inline-block;
+    max-width: 100%;
+    flex: 1;
+    width: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-top: 1px;
+    margin-left: 0 !important;
+    font-weight: bold;
+}
+
+.cgGoogleSignInContainerParent.cg_border_radius_controls_and_containers .abcRioButton{
+    /*border-radius: 8px;*/
+}
+
+.cgGoogleSignInContainerParent .abcRioButton{
+/*    border: thin solid #d6d6d6;
+    color: #d6d6d6;
+    box-shadow: unset;*/
+}
+
+.cgGoogleSignInContainerParent.cg_fe_controls_style_white .abcRioButton{
+/*    border: thin solid black;*/
+    color: black;
+    /*background-color: white; do not set white here otherwise will be not visible when blue dark theme of google sign in button is activated*/
+}
+
+.cgGoogleSignInContainerParent .abcRioButton.abcRioButtonBlue .abcRioButtonContents{
+    color: white;
+}
+
+.cgGoogleSignInContainerParent.cgGoogleSignInPhpVersionChanged .abcRioButton{
+    padding: 5px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.cgGoogleUserAvatarDataContainer{
+    max-width: 650px;
+    margin: 10px auto 0;
+   display: flex;
+   flex-flow: row;
+   border: thin solid #d6d6d6;
+   box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.25);
+    font-size: 16px;
+    color: #d6d6d6;
+}
+
+.cgGoogleUserAvatarDataContainer.cg_border_radius_controls_and_containers{
+    border-radius: 8px;
+}
+
+.cgGoogleUserAvatarDataContainer.cg_fe_controls_style_white{
+    border: thin solid black;
+    color: #000000;
+}
+
+.cgGoogleUserAvatarDataContainer .cgGoogleUserAvatarContainer .cgGoogleUserAvatar img {
+    border-radius: 8px;
+    width: 66px;
+    height: 66px;
+}
+
+.cgGoogleUserAvatarDataContainer .cgGoogleUserDataContainer{
+    display: flex;
+    flex-flow: row;
+    justify-content: center;
+    align-items: center;
+    flex-grow: 1;
+}

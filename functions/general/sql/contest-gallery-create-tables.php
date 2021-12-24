@@ -26,6 +26,10 @@ if(!function_exists('contest_gal1ery_create_table')){
         $tablename_mail_confirmation = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_confirmation";
         $tablename_categories = $wpdb->base_prefix . "$i"."contest_gal1ery_categories";
 //    $tablename_mails_users_relations = $wpdb->base_prefix . "$i"."contest_gal1ery_mails_users_realations";
+        $tablename_registry_and_login_options = $wpdb->base_prefix . "$i"."contest_gal1ery_registry_and_login_options";
+        $tablename_google_options = $wpdb->base_prefix . "$i"."contest_gal1ery_google_options";
+        $tablename_google_users = $wpdb->base_prefix . "$i"."contest_gal1ery_google_users";
+
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_categories'") != $tablename_categories){
             $sql = "CREATE TABLE $tablename_categories (
@@ -387,7 +391,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 		BorderRadiusUpload TINYINT DEFAULT 0,
 		BorderRadiusRegistry TINYINT DEFAULT 0,
 		BorderRadiusLogin TINYINT DEFAULT 0,
-		ThankVote TINYINT DEFAULT 0
+		ThankVote TINYINT DEFAULT 0,
+		GeneralID TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
 
 
@@ -412,7 +417,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 								SliderThumbNav,BorderRadius,
 								CopyImageLink,CommentsDateFormat,
 								FeControlsStyleUpload,FeControlsStyleRegistry,FeControlsStyleLogin,
-								 BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin,ThankVote
+								 BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin,ThankVote,GeneralID
 								 )
 								VALUES ( %s,%d,%s,%s,
 								%s,%s,%s,%s,%s,%s,
@@ -424,7 +429,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 								%d,%d,
 								%d,%s,
 								%s,%s,%s,
-								%d,%d,%d,%d
+								%d,%d,%d,%d,%d
 								)
 							",
                         '',$value,'left','left',
@@ -437,7 +442,7 @@ if(!function_exists('contest_gal1ery_create_table')){
                         1,1,
                         1,'YYYY-MM-DD',
                         'white','white','white',
-                        1,1,1,1
+                        1,1,1,1,0
                     ) );
 
                 }
@@ -480,14 +485,7 @@ if(!function_exists('contest_gal1ery_create_table')){
             dbDelta($sql);
         }
 
-
-            add_role(
-                'contest_gallery_user',
-                __( 'Contest Gallery User' ),
-                array(
-                    'read' => false
-                )
-            );
+        cg_create_contest_gallery_user_role();
 
             if($wpdb->get_var("SHOW TABLES LIKE '$tablename_pro_options'") != $tablename_pro_options){
                 $sql = "CREATE TABLE $tablename_pro_options (
@@ -548,7 +546,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 			VoteMessageWarningActive TINYINT DEFAULT 0,
 			VoteMessageSuccessText TEXT,
 			VoteMessageWarningText TEXT,
-			CommNoteActive TINYINT DEFAULT 0
+			CommNoteActive TINYINT DEFAULT 0,
+			GeneralID TINYINT DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
@@ -623,6 +622,7 @@ HEREDOC;
                     $VoteMessageSuccessText = '';
                     $VoteMessageWarningText = '';
                     $CommNoteActive = 0;
+                    $GeneralID = 0;
 
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(
@@ -641,7 +641,7 @@ HEREDOC;
 								UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,
 								CustomImageName,CustomImageNamePath,FbLikeOnlyShare,DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
                                 VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
-                                CommNoteActive)
+                                CommNoteActive,GeneralID)
                                 VALUES (%s,%d,%s,%s,
                                 %d,%s,
                                 %d,%s,
@@ -656,7 +656,7 @@ HEREDOC;
                                 %s,%d,%d,
                                 %d,%s,%d,%d,%d,%d,
                                 %d,%d,%s,%s,
-                                %d
+                                %d,%d
                                 )
                             ",
                             '',$value,'',$ForwardAfterRegText,
@@ -672,12 +672,11 @@ HEREDOC;
                             $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,
                             $CustomImageName,$CustomImageNamePath,$FbLikeOnlyShare,$DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
                             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
-                            $CommNoteActive
+                            $CommNoteActive,$GeneralID
                         ) );
                     }
                 }
             }
-
 
             if($wpdb->get_var("SHOW TABLES LIKE '$tablename_create_user_entries'") != $tablename_create_user_entries){
                 $sql = "CREATE TABLE $tablename_create_user_entries (
@@ -689,12 +688,13 @@ HEREDOC;
 			Field_Content TEXT DEFAULT '',
 			activation_key VARCHAR(200) DEFAULT '',
 			Checked TINYINT DEFAULT 0,
-			Version VARCHAR(20) DEFAULT ''
+			Version VARCHAR(20) DEFAULT '',
+			GeneralID TINYINT DEFAULT 0,
+            Tstamp INT (11) DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
             }
-
 
             if($wpdb->get_var("SHOW TABLES LIKE '$tablename_create_user_form'") != $tablename_create_user_form){
                 $sql = "CREATE TABLE $tablename_create_user_form (
@@ -709,13 +709,13 @@ HEREDOC;
 			Required TINYINT,
 			Active TINYINT DEFAULT 1,
             ReCaKey VARCHAR(200) DEFAULT '',
-            ReCaLang VARCHAR(20) DEFAULT ''
+            ReCaLang VARCHAR(20) DEFAULT '',
+            GeneralID TINYINT DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
 
                 if($tableOptionsHasToBeCreated==false){
-
 
                     foreach ($collectIDs as $key => $value) {
 
@@ -969,8 +969,59 @@ HEREDOC;
             dbDelta($sql);
         }
 
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_registry_and_login_options'") != $tablename_registry_and_login_options){
+            $sql = "CREATE TABLE $tablename_registry_and_login_options (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT(99) DEFAULT 0,
+		GeneralID TINYINT DEFAULT 0,
+        LogoutLink VARCHAR(1000) DEFAULT '',
+        BackToGalleryLink VARCHAR(1000) DEFAULT '',
+        RegistryUserRole VARCHAR(1000) DEFAULT '',
+        LostPasswordMailActive TINYINT DEFAULT 0,
+        LostPasswordMailAddressor VARCHAR(200) DEFAULT '',
+        LostPasswordMailReply VARCHAR(200) DEFAULT '',
+        LostPasswordMailSubject VARCHAR(200) DEFAULT '',
+        LostPasswordMailConfirmation TEXT DEFAULT '',
+        TextBeforeLoginForm TEXT DEFAULT ''
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+        }
 
-        //ADD first first Galery
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_google_options'") != $tablename_google_options){
+            $sql = "CREATE TABLE $tablename_google_options (
+    		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            GeneralID TINYINT DEFAULT 0,
+            ClientId VARCHAR(1000) DEFAULT '',
+            ButtonTextOnLoad VARCHAR(1000) DEFAULT '',
+            ButtonStyle VARCHAR(100) DEFAULT '',
+            BorderRadius TINYINT DEFAULT 0,
+		    FeControlsStyle VARCHAR(20) DEFAULT '',
+		    TextBeforeGoogleSignInButton TEXT DEFAULT ''
+            ) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+        }
+
+        // best way to do it right here, when first time a gallery will be created or db version will be checked
+        cg_create_google_options($i);
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_google_users'") != $tablename_google_users){
+            $sql = "CREATE TABLE $tablename_google_users (
+            id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            GoogleId VARCHAR(1000) DEFAULT '',
+            Email VARCHAR(1000) DEFAULT '',
+            NickName VARCHAR(1000) DEFAULT '',
+            GivenName VARCHAR(1000) DEFAULT '',
+            FamilyName VARCHAR(1000) DEFAULT '',
+            ImageUrl VARCHAR(1000) DEFAULT '',
+            WpUserId INT (11) DEFAULT 0
+            ) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+        }
+
+        //ADD first first Gallery
 
         $uploads = wp_upload_dir();
         $checkUploads = $uploads['basedir'].'/contest-gallery';

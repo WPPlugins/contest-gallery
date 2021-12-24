@@ -420,7 +420,7 @@ cgJsClassAdmin.gallery.functions = {
             return false;
         }
     },
-   checkIfFurtherImagesAvailable: function($){
+    checkIfFurtherImagesAvailable: function($){
 
         $('#chooseAction1').val(1); //!Important to do it here, otherwise will try to delete pics again!!!
         if($('#cgStepsNavigationTop .cg_step').length){// happens when images in last step were deleted!!!
@@ -456,6 +456,8 @@ cgJsClassAdmin.gallery.functions = {
 
     },
     sortableInit: function($) {
+
+        return;
 
         //Sortieren der Galerie
 

@@ -4,6 +4,16 @@ echo <<<HEREDOC
 <div class='cg_view_container'>
 HEREDOC;
 
+if(intval($galleryDbVersion)>=14){
+    echo <<<HEREDOC
+    <div class='cg_view_options_rows_container'> 
+        <p class="cg_view_options_rows_container_title ">
+                <strong><span class="cg_color_red cg_v14_note_caret">NOTE:</span> E-mail confirmation e-mail options are <u>deprecated</u> and can not be used for galleries created or copied in plugin version 14 or higher.</strong><br>
+        </p>
+    </div>
+HEREDOC;
+}
+
 if(strpos($mailExceptions,'E-mail confirmation e-mail') !== false){
     echo "<div style=\"width:330px;margin: 0 auto 18px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_warning\" type=\"button\" value=\"There were mail exceptions for this mailing type\" style=\"width:330px;\"></a>
 </div>";

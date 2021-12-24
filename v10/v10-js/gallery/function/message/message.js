@@ -4,14 +4,17 @@ cgJsClass.gallery.function.message.init = function (){
     cgJsClass.gallery.function.message.clickClose();
 
 };
-cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass, isFromUploadOrRegistryForm){
+cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass, isFromUploadOrRegistryForm, isHideCgMessagesClose){
 
   //  if(cgJsClass.gallery.vars.fullwindow){
    //     var $cgMessagesContainer = jQuery('#mainCGdiv'+cgJsClass.gallery.vars.fullwindow).find('#cgMessagesContainer');
   //      $cgMessagesContainer.addClass('cg_hide');
     //}else{
     var $cgMessagesContainer = cgJsClass.gallery.vars.cgMessagesContainer;
-   // }
+    $cgMessagesContainer.removeClass('cg-lds-dual-ring-star-loading');// remove this class generally
+    $cgMessagesContainer.find('#cgMessagesClose').removeClass('cg_hide');// remove this class generally
+
+    // }
 
     if(isFromUploadOrRegistryForm){
         if(jQuery('#cgBorderRadiusForUploadFormFromGallerySettings').val()==1){
@@ -97,7 +100,12 @@ cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functi
 
     cgJsClass.gallery.function.general.tools.backdropShow();
 
+    if(isHideCgMessagesClose){
+        $cgMessagesContainer.find('#cgMessagesClose').addClass('cg_hide');
+    }
+
     cgJsClass.gallery.function.message.containerDisplay($cgMessagesContainer);
+
 
 
 };
@@ -118,11 +126,15 @@ cgJsClass.gallery.function.message.containerDisplay = function ($cgMessagesConta
     },1);
 
 }
-// for example if VotesPerUserAllVotesUsedHtmlMessage should be displayed
-cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass){
+cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass,isShowGoogleSignIn){
 
-    // convert to correct HTMLT if required
-    message = jQuery('<textarea />').html(message).text();
+    if(isShowGoogleSignIn){
+        // because first id will be taken from google
+        message = jQuery('#cgGoogleSignInContainerParent').clone().removeClass('cgGoogleSignInContainerParentFirst');
+    }else{
+        // convert to correct HTMLT if required
+        message = jQuery('<textarea />').html(message).text();
+    }
 
   //  if(cgJsClass.gallery.vars.fullwindow){
    //     var $cgMessagesContainer = jQuery('#mainCGdiv'+cgJsClass.gallery.vars.fullwindow).find('#cgMessagesContainer');
@@ -130,7 +142,6 @@ cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,fun
     //}else{
     var $cgMessagesContainer = cgJsClass.gallery.vars.cgMessagesContainerPro;
     cgJsClass.gallery.vars.cgMessagesContainerProIsVisible = true;
-
    // }
 
     var $cgMessagesContent = $cgMessagesContainer.find('#cgMessagesContent');
@@ -145,7 +156,6 @@ cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,fun
         $cgMessagesContainer.find('#cgMessagesContent').empty();
         $cgMessagesContainer.find('#cgMessagesConfirm').remove();
         $cgMessagesContainer.addClass('cg-lds-dual-ring-star-loading');
-
         return $cgMessagesContainer;
     }
 
@@ -269,6 +279,7 @@ cgJsClass.gallery.function.message.addCloseMessageFrameOnBodyClick = function(){
 };
 cgJsClass.gallery.function.message.clickCloseInitieted = false;
 cgJsClass.gallery.function.message.clickClose = function (){
+
     if(!cgJsClass.gallery.function.message.clickCloseInitieted){
 
         cgJsClass.gallery.function.message.clickCloseInitieted = true;
@@ -300,6 +311,11 @@ cgJsClass.gallery.function.message.clickClose = function (){
     }
 
 };
+
+jQuery(document).on('click','#cgMessagesClose',function(e){// can be initiated always
+    cgJsClass.gallery.function.message.close();
+});
+
 cgJsClass.gallery.function.message.close = function (){
 
     var $cgMessagesContainer = jQuery('.cg_messages_container');

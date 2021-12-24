@@ -1056,8 +1056,8 @@ cgJsClass.gallery.getJson = {
         jQuery('#cgLdsDualRingDivGalleryHide'+gid).removeClass('cg_hide');
     },
     hideGalleryLoader: function (gid) {
-        jQuery('#mainCGdivHelperParent'+gid).removeClass('cg_display_block');
-        jQuery('#cgLdsDualRingDivGalleryHide'+gid).addClass('cg_hide');
+            jQuery('#mainCGdivHelperParent'+gid).removeClass('cg_display_block');
+            jQuery('#cgLdsDualRingDivGalleryHide'+gid).addClass('cg_hide');
     },
     showTextUntilAnImageAdded: function (gid) {
        // console.log(gid);
@@ -1083,14 +1083,14 @@ cgJsClass.gallery.getJson = {
         //jQuery('#cgCenterDivAppearenceHelper'+gid).removeClass('cg_hide'); not required to do it here
     },
     checkCheckControlElements: function (gid){
-        if(cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length==0){
-            jQuery('#mainCGdivContainer'+gid).addClass('cg_hide');
-            cgJsClass.gallery.getJson.hideGalleryLoader(gid);
-        }else{
-            cgJsData[gid].vars.mainCGdiv.removeClass('cg_hide').show().find('.cg_header').removeClass('cg_hide').find('.cg_gallery_control_element').addClass('cg_hide');
-            cgJsClass.gallery.getJson.hideGalleryLoader(gid);
-            cgJsData[gid].vars.mainCGdiv.find('.cg-gallery-upload').removeClass('cg_hide');
+            if(cgJsData[gid].vars.mainCGdiv.find('#cgGalleryViewSortControl'+gid).find('.cg-gallery-upload').length==0){
+                jQuery('#mainCGdivContainer'+gid).addClass('cg_hide');
+                cgJsClass.gallery.getJson.hideGalleryLoader(gid);
+            }else{
+                cgJsData[gid].vars.mainCGdiv.removeClass('cg_hide').show().find('.cg_header').removeClass('cg_hide').find('.cg_gallery_control_element').addClass('cg_hide');
+                cgJsClass.gallery.getJson.hideGalleryLoader(gid);
+                cgJsData[gid].vars.mainCGdiv.find('.cg-gallery-upload').removeClass('cg_hide');
+            }
+            jQuery('#mainCGdivHelperParent'+gid).removeClass('cg_display_block');
         }
-        jQuery('#mainCGdivHelperParent'+gid).removeClass('cg_display_block');
-    }
 };

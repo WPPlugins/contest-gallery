@@ -68,7 +68,7 @@ echo <<<HEREDOC
         <div class="cg_view_options_row">
             <div class="cg_view_option cg_view_option_100_percent" id="BorderRadiusContainer">
                 <div class="cg_view_option_title" >
-                    <p style="margin-right: -30px;">Round borders form container and and field inputs</p>
+                    <p style="margin-right: -30px;">Round borders form container and field inputs</p>
                 </div>
                 <div class="cg_view_option_checkbox cg_view_option_checked">
                     <input type="checkbox" name="BorderRadiusUpload" id="BorderRadiusUpload" $BorderRadiusUpload>
@@ -122,7 +122,7 @@ echo <<<HEREDOC
                         <p>Forward to URL</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input id="forward_url" placeholder="$get_site_url" type="text" name="forward_url" maxlength="999" value="$Forward_URL" />
+                        <input id="forward_url" type="text" name="forward_url" maxlength="999" value="$Forward_URL" />
                     </div>
                 </div>
             </div>
@@ -206,7 +206,10 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent CheckMethodUploadContainer cg_border_top_none $cgProFalse'   id="CheckLoginUploadContainer"   >
                     <div class='cg_view_option_title'>
-                        <p>Check if is registered user<br/><span class="cg_view_option_title_note">User have to be registered and logged in to be able to upload.<br>User WordPress ID will be always tracked if user is logged in.</span></p>
+                        <p>Check if is registered user<br/><span class="cg_view_option_title_note">User have to be registered and logged in to be able to upload.<br>User WordPress ID will be always tracked if user is logged in.
+                        <br><strong>NEW!</strong> WordPress account can be easy created via Google sign in button now!<br>Check "Login via Google" options.</span>
+                        </span>
+                        </p>
                     </div>
                     <div class='cg_view_option_radio'>
                         <input type="radio" name="RegUserUploadOnly" class="CheckMethodUpload" id="CheckLoginUpload" value="1" $CheckLoginUpload>

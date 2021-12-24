@@ -1055,10 +1055,10 @@ jQuery(document).ready(function ($) {
         if(regexJapanese.test(elementVal)){
             // do nothing then
         }else{
-            if(regexEmoticons.test(elementVal)){
-                $field.val(elementVal.replace(regexEmoticons, ''));
-                return;
-            }
+        if(regexEmoticons.test(elementVal)){
+            $field.val(elementVal.replace(regexEmoticons, ''));
+            return;
+        }
         }
 
         if ($field.closest('form').hasClass('cg_form_validated')) {

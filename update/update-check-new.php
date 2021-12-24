@@ -22,6 +22,9 @@ $tablename_form_output = $wpdb->base_prefix . "$i"."contest_gal1ery_f_output";
 $tablename_mails_collected = $wpdb->base_prefix . "$i"."contest_gal1ery_mails_collected";
 $tablename_mail_confirmation = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_confirmation";
 $tablename_categories = $wpdb->base_prefix . "$i"."contest_gal1ery_categories";
+$tablename_registry_and_login_options = $wpdb->base_prefix . "$i"."contest_gal1ery_registry_and_login_options";
+$tablename_google_options = $wpdb->base_prefix . "$i"."contest_gal1ery_google_options";
+$tablename_google_users = $wpdb->base_prefix . "$i"."contest_gal1ery_google_users";
 
 $columnsToRepairArray = array();
 
@@ -51,6 +54,9 @@ $dtacaoo[$tablename_pro_options] = $wpdb->get_results( "SHOW COLUMNS FROM $table
 $dtacaoo[$tablename_create_user_entries] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_create_user_entries" );
 $dtacaoo[$tablename_create_user_form] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_create_user_form" );
 $dtacaoo[$tablename_mail_confirmation] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_mail_confirmation" );
+$dtacaoo[$tablename_registry_and_login_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_registry_and_login_options" );
+$dtacaoo[$tablename_google_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_google_options" );
+$dtacaoo[$tablename_google_users] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_google_users" );
 
 /*
 echo "<pre>";

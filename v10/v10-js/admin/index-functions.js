@@ -229,7 +229,7 @@ cgJsClassAdmin.index.functions = {
                     if($wpBodyContent.find('#cgImgThumbContainerMain').length){
                         jQuery("#cg_rotate_image").addClass('cg_hidden');
                         setTimeout(function (){// is set to go sure content loaded when adding height to rotate container
-                            cgJsClassAdmin.gallery.functions.cgRotateOnLoad(jQuery);
+                        cgJsClassAdmin.gallery.functions.cgRotateOnLoad(jQuery);
                             jQuery("#cg_rotate_image").removeClass('cg_hidden');
                         },200);
                     }
@@ -273,11 +273,11 @@ cgJsClassAdmin.index.functions = {
         if(cgJsClassAdmin.index.functions.getWpVersionAsInteger()>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){// then tinymce can be initialized
 
             if(wp.editor.hasOwnProperty('remove') && wp.editor.hasOwnProperty('initialize')){
-                wp.editor.remove(id);
-                wp.editor.initialize(id, {
-                    tinymce: true,
-                    quicktags: true
-                });
+            wp.editor.remove(id);
+            wp.editor.initialize(id, {
+                tinymce: true,
+                quicktags: true
+            });
             }else{
                 wp.oldEditor.remove(id);
                 wp.oldEditor.initialize(id, {
@@ -359,10 +359,9 @@ cgJsClassAdmin.index.functions = {
     },
     cgGoTo: function ($cgTranslationOther) {
 
-
         jQuery('html, body').animate({
             scrollTop: $cgTranslationOther.offset().top - 300+'px'
-        }, 0, function () {
+            }, 0, function () {
         });
 
         $cgTranslationOther.addClass('cg_blink');

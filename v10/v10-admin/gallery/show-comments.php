@@ -43,7 +43,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 				//$wpdb->query($updateCountC);
 
 	if (!empty($_POST['delete-comment'])) {
-	
+
 			//$deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
             $wp_upload_dir = wp_upload_dir();
 
@@ -128,8 +128,8 @@ include(__DIR__.'/../../../vars/general/emojis.php');
         echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 
     }
-		
-// DATEN Löschen und exit ENDE
+
+// DATEN Löschen und exit ENDE	
 
         $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
 
@@ -156,7 +156,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
         $heightOriginalImg = $imageData->Height;
         $rThumb = $imageData->rThumb;
 
-        $select_comments = $wpdb->get_results( "SELECT * FROM $tablename_comments WHERE pid='$pid' ORDER BY Timestamp DESC" );
+		$select_comments = $wpdb->get_results( "SELECT * FROM $tablename_comments WHERE pid='$pid' ORDER BY Timestamp DESC" );
 
         $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = $WpUpload");
         $image_url = $wp_image_info->guid;
@@ -249,10 +249,10 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
 
 		if($select_comments){
-       echo "<form action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
+            echo "<form action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
 
         echo "<div id='cgShowComments' class='cg_border_top_none' >";
-
+		
 		foreach($select_comments as $value){
 		
 		$id = $value->id;
@@ -271,9 +271,9 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $name = preg_replace("/$emoji/i","$emoji ",$name);// do both to go sure
         }
 
-        $date = htmlspecialchars($value->Date);
+		$date = htmlspecialchars($value->Date);
 		$timestamp = $value->Timestamp;
-        $comment1 = contest_gal1ery_convert_for_html_output($value->Comment);
+            $comment1 = contest_gal1ery_convert_for_html_output($value->Comment);
         $comment1 = preg_replace("/&amp;amp;#x/","&#x",$comment1);// do both to go sure
         $comment1 = preg_replace("/&amp;#x/","&#x",$comment1);// do both to go sure
 
@@ -281,7 +281,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $comment1 = preg_replace("/$emoji/i","$emoji ",$comment1);// do both to go sure
         }
 
-		echo "<div style='margin-bottom:20px;margin-top:20px;'>";
+            echo "<div style='margin-bottom:20px;margin-top:20px;'>";
 		echo "<hr style='margin-left:0;'>";
 		echo "<div style='display:inline;'><b>".$name."</b> ";
 		echo "(<div id='cg-comment-$id' style='display:inline;'></div>):</div><div style='display:inline;float:right;'>Delete: &nbsp;&nbsp;&nbsp;&nbsp;<input type='checkbox' name='delete-comment[]' value='$id'></div>";
@@ -339,9 +339,9 @@ elem.innerHTML  = commentDate;
 
 
 <?php
-		
 
-		
+
+
 		echo "<p>".html_entity_decode(stripslashes($comment1))."</p>";
 				echo "<br/>";
 

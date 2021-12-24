@@ -939,13 +939,19 @@ cgJsClass.gallery.views.singleView = {
 
         }
 
-        if(ShowNickname==1 && cgJsData[gid].vars.rawData[realId]['display_name']!=''){
+        if(ShowNickname==1 && cgJsData[gid].vars.rawData[realId]['WpUserId']){
             cgCenterDiv.find('#cgCenterImageDivButtonsBorder'+gidForCenterDivElements).removeClass('cg_hide');
             cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements).removeClass('cg_hide').css({
                 'height':'auto',
                 'visibility':'visible'
             });
-            cgCenterDiv.find('#cgCenterShowNicknameText'+gidForCenterDivElements).text(cgJsData[gid].vars.rawData[realId]['display_name']);
+            var nickname = '';
+            if(cgJsData[gid].vars.rawData[realId]['WpUserId']){
+                if(cgJsClass.gallery.vars.nickNames[cgJsData[gid].vars.rawData[realId]['WpUserId']]){
+                    nickname = cgJsClass.gallery.vars.nickNames[cgJsData[gid].vars.rawData[realId]['WpUserId']];
+                }
+            }
+            cgCenterDiv.find('#cgCenterShowNicknameText'+gidForCenterDivElements).text(nickname);
         }else{
             if(ShowNickname==1){
                 cgCenterDiv.find('#cgCenterImageDivButtonsBorder'+gidForCenterDivElements).addClass('cg_hide');

@@ -7,6 +7,7 @@ $tablename_contest_gal1ery_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_contest_gal1ery_create_user_form = $wpdb->prefix . "contest_gal1ery_create_user_form";
 $userFormShort = $tablename_contest_gal1ery_create_user_form;
 $tablename_contest_gal1ery_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
+$tablename_contest_gal1ery_google_users = $wpdb->prefix."contest_gal1ery_google_users";
 $entriesShort = $tablename_contest_gal1ery_create_user_entries;
 $wpUsers = $wpdb->base_prefix . "users";
 
@@ -139,8 +140,6 @@ echo"&nbsp;&nbsp;Show users per Site:";
 
 */
 
-$iconUrl = plugins_url('icon.png', __FILE__ )."";
-
 echo "<form id='cgUsersManagementForm' style='font-size: 16px;display:inline;' method='POST' action='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID#cg-search-results-container' class='cg_load_backend_submit'>";
 
 
@@ -153,7 +152,7 @@ if(!empty($_GET['wp_user_id'])){
     }
 
 }
-echo '<input type="text" placeholder="Username/Email" style="width:342px;" name="cg-search-user-name" value="'.$cgUserName.'" /> &nbsp; AND &nbsp;';
+echo '<input type="text" placeholder="Username/Email" style="width:740px;" name="cg-search-user-name" value="'.$cgUserName.'" />';
 
 
 echo '<input type="hidden" name="cg-search-user-name-original" value="'.$cgUserName.'" />';
@@ -162,10 +161,7 @@ echo "<input type='hidden' name='cg_create_user_data_csv_new_export' id='cg_crea
 echo '<input type="hidden" name="cg-search-gallery-id-original" value="'.$cgSearchGalleryId.'" />';
 
 
-//echo '<input type="submit" value="" style="border:none;cursor:pointer;display: inline-block; width: 20px; height: 24px;';
-//echo 'position: relative; left: -27px;  top: 8px; background: url('.$iconUrl.');background-size: 22px 22px;"/>';
-
-echo '<select name="cg-search-gallery-id" style="margin-bottom: 6px;
+echo '<select class="cg_hide" name="cg-search-gallery-id" style="margin-bottom: 6px;
     width: 342px;">';
 echo '<option value="">';
 echo 'Select users registered about a certain gallery';
@@ -256,9 +252,6 @@ echo "</div>";
 
 
 
-
-
-
 if(!empty($_GET['edit_registration_entries']) AND !empty($_GET['wp_user_id'])){
 
     include("management-show-user.php");
@@ -303,7 +296,6 @@ HEREDOC;
 
 HEREDOC;
 
-
     $wp_roles = wp_roles();
 
     echo $usersTableHtmlStart;
@@ -326,11 +318,40 @@ HEREDOC;
         foreach ($allWpUsersNotConfirmed as $notConfirmedUser){
             $wpUsersIdsWithNotConfirmedMailArray[] = $notConfirmedUser->wp_user_id;
         }
+        // select not confirmed users --- END
+
+        // select google users
+        $googleUsersArray = [];
+
+        $selectGoogleUsersQuery = "SELECT DISTINCT WpUserId, ImageUrl FROM $tablename_contest_gal1ery_google_users WHERE";
+
+        foreach ($selectWPusers as $user){
+            $userId = $user->ID;
+            $selectGoogleUsersQuery .= " WpUserId = $userId OR ";
+        }
+
+        $selectGoogleUsersQuery = substr($selectGoogleUsersQuery,0,-3);
+        $googleUsers = $wpdb->get_results($selectGoogleUsersQuery);
+
+        foreach ($googleUsers as $googleUser){
+            $googleUsersArray[$googleUser->WpUserId] = [];
+            $googleUsersArray[$googleUser->WpUserId]['ImageUrl'] = $googleUser->ImageUrl;
+        }
+        // select google users --- END
 
 
         foreach($selectWPusers as $user){
 
-            $avatarImage = get_avatar( $user->ID,null,null,null,array('width'=>32,'height'=>32));
+            $cgAddedByGoogleUser = '';
+
+            if(!empty($googleUsersArray[$user->ID])){
+                $cgAddedByGoogleUser = "<div class='cg_added_by_google_user'></div>";
+                $googleUserImageUrl = contest_gal1ery_convert_for_html_output($googleUsersArray[$user->ID]['ImageUrl']);
+                $avatarImage = '<img src="'.$googleUserImageUrl.'" height="32px" width="32px" />';
+            }else{
+                $avatarImage = get_avatar( $user->ID,null,null,null,array('width'=>32,'height'=>32));
+            }
+
             $userId = $user->ID;
             $editUserWPprofileLink = get_edit_user_link($userId);
             $user_login = $user->user_login;
@@ -339,7 +360,9 @@ HEREDOC;
 
             $user_roles=$user_meta->roles; //array of roles the user is part of.
 
-            if(!empty(($user_roles[0]))){
+            $firstRoleKey = '';
+
+            if(!empty($user_roles[0])){
                 $firstRoleKey = $user_roles[0];
                 $firstRoleName = $wp_roles->roles[$firstRoleKey]['name'];
             }else{
@@ -349,18 +372,17 @@ HEREDOC;
 
             $user_email = $user->user_email;
 
-            //$contestGalleryEntriesEditLink = "<span><a href=\"http://localhost:8080/author/test/\">(No Contest Gallery registration form entries to edit)</a></span></div>";
+            $contestGalleryEntriesEditLink = "";
 
-            $cgEntriesCheck = $wpdb->get_var( "SELECT COUNT(*) FROM $entriesShort WHERE (wp_user_id  = $userId) AND (Field_Type = 'user-select-field' OR Field_Type = 'user-comment-field' OR Field_Type = 'user-text-field' OR Field_Type = 'user-check-agreement-field') ");
+            $cgEntriesCheck = $wpdb->get_var( "SELECT COUNT(*) FROM $entriesShort WHERE (wp_user_id  = $userId) AND (Field_Type = 'user-select-field' OR Field_Type = 'user-comment-field' OR Field_Type = 'user-text-field' OR Field_Type = 'user-check-agreement-field') AND GeneralID = '0'");
 
             if(!empty($cgEntriesCheck)){
-
                 $contestGalleryEntriesEditLink =  "<span><a href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$userId&edit_registration_entries=true' class='cg_load_backend_link' >Edit Contest Gallery registration form entries</a></span>";
-
             }else{
-                $contestGalleryEntriesEditLink = "<span>(No Contest Gallery registration form entries to edit)</span>";
+                if($firstRoleKey=='contest_gallery_user'){// then might be an old v14 entry user
+                    $contestGalleryEntriesEditLink = "<span>(No Contest Gallery registration form entries to edit)</span>";
+                }
             }
-
 
             // var_dump(get_avatar( 1));
 
@@ -370,8 +392,7 @@ HEREDOC;
                                                                  src=\"http://0.gravatar.com/avatar/f84d37ce99493155ee296c2b746191d0?s=32&amp;d=mm&amp;r=g\"
                                                                  srcset=\"http://0.gravatar.com/avatar/f84d37ce99493155ee296c2b746191d0?s=64&amp;d=mm&amp;r=g 2x\"
                                                                  class=\"avatar avatar-32 photo\" height=\"32\" width=\"32\">-->
-                                                     $avatarImage            
-                                                                 
+                                                     $cgAddedByGoogleUser$avatarImage                                                                             
                                     <strong><a
                                             href=\"$editUserWPprofileLink\">$user_login</a></strong>";
             if(in_array($userId,$wpUsersIdsWithNotConfirmedMailArray)){

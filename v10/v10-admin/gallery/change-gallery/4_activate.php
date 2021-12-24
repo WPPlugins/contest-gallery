@@ -290,52 +290,10 @@
             $blog_title = get_bloginfo('name');
             $blog_description = get_bloginfo('description');
 
-            // first get user ids in this array $imageId
-            $wpUserIdsAndDisplayNames = array();
-            $collect = "";
-            foreach($picsSQL as $object){
-                if(!empty($object->WpUserId)){
-                    $wpUserIdsAndDisplayNames[$object->id] = $object->WpUserId;
-                    if($collect==''){
-                        $collect .= "ID = $object->WpUserId";
-                    }else{
-                        $collect .= " OR ID = $object->WpUserId";
-                    }
-                }
-                else{
-                    $wpUserIdsAndDisplayNames[$object->id] = '';
-                }
-            }
-
-            if(!empty($collect)){
-                $displayNames = $wpdb->get_results( "SELECT ID, display_name FROM $table_users WHERE ($collect) ORDER BY ID DESC");
-            }
-
-            // now get user names in this array
-            if(!empty($displayNames)){
-                foreach($displayNames as $wpUser){
-
-                    if(in_array($wpUser->ID,$wpUserIdsAndDisplayNames)){
-                        foreach($wpUserIdsAndDisplayNames as $imageId => $wpUserId){
-
-                            if($wpUserId==$wpUser->ID){
-                                //$imageArray[$rowObject->id]['display_name'] = '' wurde pauschal in cg_create_json_files_when_activating
-                                $imageArray[$imageId]['display_name'] = $wpUser->display_name;
-                                $wpUserIdsAndDisplayNames[$imageId] = $wpUser->display_name;
-
-                            }
-
-                        }
-                    }
-                }
-            }
-
-            // get wpUser display_name --- END
-
             // add all json files and generate images array
             foreach($picsSQL as $object){
 
-                $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$wpUserIdsAndDisplayNames,$galeryrow->Version);
+                $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$galeryrow->Version);
 
                 include('4_2_fb-creation.php');
 

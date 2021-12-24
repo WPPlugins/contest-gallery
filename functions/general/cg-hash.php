@@ -4,7 +4,7 @@ if(!function_exists('cg_hash_function')){
     function cg_hash_function ($addString, $forwardedHash = '', $method = 'sha256') {
 
         if(!empty($forwardedHash)){
-            if(strlen($forwardedHash)==32){
+            if(strlen($forwardedHash)==32){// in case earlier md5 from previous version was send after update but not reload
                 $method = 'md5';
             }
         }

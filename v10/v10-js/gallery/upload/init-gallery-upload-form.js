@@ -7,110 +7,110 @@ cgJsClass.gallery.upload = {
 
             var gid = $(this).attr('data-cg-gid');
 
-            cgJsClass.gallery.vars.openedUploadFormGalleryId = gid;
+    cgJsClass.gallery.vars.openedUploadFormGalleryId = gid;
 
         //    if(cgJsClass.gallery.vars.isHashAlreadyCreatedOneTimeForThisPage){
           //      cgJsClass.gallery.function.general.tools.replaceStateOnCloseOrMinimize('#cgUploadFormOpened');
            // }else{
-                cgJsClass.gallery.vars.isHashJustChangedNewLogic = true;
-                window.location.hash = '#cgUploadFormOpened';
+    cgJsClass.gallery.vars.isHashJustChangedNewLogic = true;
+    window.location.hash = '#cgUploadFormOpened';
          //   }
 
-            if(cgJsClass.gallery.vars.dom.body.hasClass('cg_upload_in_progress')){
-                $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+cgJsClass.gallery.vars.openedUploadFormGalleryId).removeClass('cg_upload_in_progress');
-                cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
-                return;
-            }
+    if(cgJsClass.gallery.vars.dom.body.hasClass('cg_upload_in_progress')){
+        $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+cgJsClass.gallery.vars.openedUploadFormGalleryId).removeClass('cg_upload_in_progress');
+        cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
+        return;
+    }
 
-            cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
-            cgJsClass.gallery.vars.dom.body.addClass('cg_upload_modal_opened');
+    cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
+    cgJsClass.gallery.vars.dom.body.addClass('cg_upload_modal_opened');
 
-            var $mainCGdivUploadForm = $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid);
-            cgJsData[gid].vars.mainCGdivUploadForm = $mainCGdivUploadForm;
+        var $mainCGdivUploadForm = $('.mainCGdivUploadFormAjax#mainCGdivUploadForm'+gid);
+    cgJsData[gid].vars.mainCGdivUploadForm = $mainCGdivUploadForm;
 
-            if(cgJsData[gid].options.visual.BorderRadius){
-                cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_border_radius_controls_and_containers');
-            }
+    if(cgJsData[gid].options.visual.BorderRadius){
+        cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_border_radius_controls_and_containers');
+    }
 
-            var $mainCGdivHelperParent = $('#mainCGdivHelperParent'+gid);
+    var $mainCGdivHelperParent = $('#mainCGdivHelperParent'+gid);
 
-            if($mainCGdivHelperParent.hasClass('cg_fe_controls_style_white')){
-                cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_fe_controls_style_white');
-            }else{
-                cgJsData[gid].vars.mainCGdivUploadForm.removeClass('cg_fe_controls_style_white');
-            }
+    if($mainCGdivHelperParent.hasClass('cg_fe_controls_style_white')){
+        cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_fe_controls_style_white');
+    }else{
+        cgJsData[gid].vars.mainCGdivUploadForm.removeClass('cg_fe_controls_style_white');
+    }
 
-            if(cgJsData[gid].options.visual.BorderRadius){
-                cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_border_radius_controls_and_containers');
-            }
+    if(cgJsData[gid].options.visual.BorderRadius){
+        cgJsData[gid].vars.mainCGdivUploadForm.addClass('cg_border_radius_controls_and_containers');
+    }
 
-            $mainCGdivUploadForm.find('#mainCGdivUploadFormLdsDualRing'+gid).addClass('cg_hide');
-            $mainCGdivUploadForm.find('.cg-refresh-upload-form').addClass('cg_hide');
+    $mainCGdivUploadForm.find('#mainCGdivUploadFormLdsDualRing'+gid).addClass('cg_hide');
+    $mainCGdivUploadForm.find('.cg-refresh-upload-form').addClass('cg_hide');
 
-            $mainCGdivUploadForm.find('#mainCGdivUploadFormResult'+gid).addClass('cg_hide');
-            $mainCGdivUploadForm.find('#mainCGdivUploadFormResultFailed'+gid).addClass('cg_hide');
+    $mainCGdivUploadForm.find('#mainCGdivUploadFormResult'+gid).addClass('cg_hide');
+    $mainCGdivUploadForm.find('#mainCGdivUploadFormResultFailed'+gid).addClass('cg_hide');
 
-            $mainCGdivUploadForm.find('#mainCGdivUploadFormContainer'+gid).removeClass('cg_hide');
-            $mainCGdivUploadForm.find('#mainCGdivUploadForm'+gid+' .cg_form_div').removeClass('cg_form_div_error');
-            $mainCGdivUploadForm.find('#mainCGdivUploadForm'+gid+' .cg_input_error').addClass('cg_hide').empty();
-            $mainCGdivUploadForm.find('#mainCGdivUploadFormContainer'+gid+' .cg_form_div_image_upload_preview').addClass('cg_hide');
-            $mainCGdivUploadForm.find('#mainCGdivUploadFormContainer'+gid+' .cg_input_image_upload_id_in_gallery').val('');
-            $mainCGdivUploadForm.find('#mainCGdivUploadFormContainer'+gid+' .cg_input_date_class').val('');
-
-
-            if(cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened){
-                var $cgCenterImageFullWindowConfiguration = $('#cgCenterImageFullWindowConfiguration'+gid);
-                $cgCenterImageFullWindowConfiguration.click();
-            }
-
-            cgJsClass.gallery.vars.openedUploadFormGalleryId = gid;
-
-            $mainCGdivUploadForm.css('height','unset');
-            $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
-
-            if(cgJsClass.gallery.vars.isMobile){
-                $mainCGdivUploadForm.css('height',jQuery(window).height());
-                $mainCGdivUploadForm.addClass('cg_is_mobile_upload_form');
-            }
-
-            cgJsClass.gallery.upload.resize($mainCGdivUploadForm);
-
-            cgJsClass.gallery.function.general.tools.backdropShow($mainCGdivUploadForm,true);
-
-            // cg_invisible invisible für height berechnung
-            if(cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen){
-                $mainCGdivUploadForm.appendTo('#mainCGdivHelperParent'+gid).removeClass('cg_hide').addClass('cg_invisible');
-            }else{
-                $mainCGdivUploadForm.appendTo('body').removeClass('cg_hide').addClass('cg_invisible');
-            }
-
-            cgJsClass.gallery.upload.resizeVertical($mainCGdivUploadForm);
-
-            if(cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen){
-                $mainCGdivUploadForm.appendTo('#mainCGdivHelperParent'+gid).removeClass('cg_invisible');
-            }else{
-                $mainCGdivUploadForm.appendTo('body').removeClass('cg_invisible');
-            }
-
-            cgJsClass.gallery.upload.addCloseUploadFrameOnBodyClick($);
+    $mainCGdivUploadForm.find('#mainCGdivUploadFormContainer'+gid).removeClass('cg_hide');
+    $mainCGdivUploadForm.find('#mainCGdivUploadForm'+gid+' .cg_form_div').removeClass('cg_form_div_error');
+    $mainCGdivUploadForm.find('#mainCGdivUploadForm'+gid+' .cg_input_error').addClass('cg_hide').empty();
+    $mainCGdivUploadForm.find('#mainCGdivUploadFormContainer'+gid+' .cg_form_div_image_upload_preview').addClass('cg_hide');
+    $mainCGdivUploadForm.find('#mainCGdivUploadFormContainer'+gid+' .cg_input_image_upload_id_in_gallery').val('');
+    $mainCGdivUploadForm.find('#mainCGdivUploadFormContainer'+gid+' .cg_input_date_class').val('');
 
 
-            if(cgJsData[gid].options.pro.RegUserUploadOnly==2 && cgJsData[gid].options.pro.RegUserMaxUpload>=1){
+    if(cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened){
+        var $cgCenterImageFullWindowConfiguration = $('#cgCenterImageFullWindowConfiguration'+gid);
+        $cgCenterImageFullWindowConfiguration.click();
+    }
 
-                var cookieName = 'contest-gal1ery-'+gid+'-upload';
-                var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
+    cgJsClass.gallery.vars.openedUploadFormGalleryId = gid;
 
-                if(!cookieValue){
-                    cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName,$('#cgUploadCookieId'+gid).val());
-                }
+    $mainCGdivUploadForm.css('height','unset');
+    $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
 
-                var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
+    if(cgJsClass.gallery.vars.isMobile){
+        $mainCGdivUploadForm.css('height',jQuery(window).height());
+        $mainCGdivUploadForm.addClass('cg_is_mobile_upload_form');
+    }
 
-                if(!cookieValue && cgJsData[gid].options.pro.UploadRequiresCookieMessage){
-                    cgJsClass.gallery.function.message.show(cgJsData[gid].options.pro.UploadRequiresCookieMessage);
-                }
+    cgJsClass.gallery.upload.resize($mainCGdivUploadForm);
 
-            }
+    cgJsClass.gallery.function.general.tools.backdropShow($mainCGdivUploadForm,true);
+
+    // cg_invisible invisible für height berechnung
+    if(cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen){
+        $mainCGdivUploadForm.appendTo('#mainCGdivHelperParent'+gid).removeClass('cg_hide').addClass('cg_invisible');
+    }else{
+        $mainCGdivUploadForm.appendTo('body').removeClass('cg_hide').addClass('cg_invisible');
+    }
+
+    cgJsClass.gallery.upload.resizeVertical($mainCGdivUploadForm);
+
+    if(cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen){
+        $mainCGdivUploadForm.appendTo('#mainCGdivHelperParent'+gid).removeClass('cg_invisible');
+    }else{
+        $mainCGdivUploadForm.appendTo('body').removeClass('cg_invisible');
+    }
+
+    cgJsClass.gallery.upload.addCloseUploadFrameOnBodyClick($);
+
+
+    if(cgJsData[gid].options.pro.RegUserUploadOnly==2 && cgJsData[gid].options.pro.RegUserMaxUpload>=1){
+
+        var cookieName = 'contest-gal1ery-'+gid+'-upload';
+        var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
+
+        if(!cookieValue){
+            cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName,$('#cgUploadCookieId'+gid).val());
+        }
+
+        var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
+
+        if(!cookieValue && cgJsData[gid].options.pro.UploadRequiresCookieMessage){
+            cgJsClass.gallery.function.message.show(cgJsData[gid].options.pro.UploadRequiresCookieMessage);
+        }
+
+    }
 
         });
 

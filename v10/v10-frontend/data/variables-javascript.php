@@ -28,6 +28,7 @@
             cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
             cgJsClass.gallery.vars.loadedGalleryIDs = <?php echo json_encode(array()); ?>;
             cgJsClass.gallery.vars.cgPageUrl = <?php echo json_encode($cgPageUrl); ?>;
+            cgJsClass.gallery.vars.nickNames = <?php echo json_encode($nickNamesArray); ?>;
 
            if(typeof cgJsData == 'undefined' ){ // required in JavaScript for first initialisation cgJsData = cgJsData || {}; would not work
                cgJsData = {};
@@ -90,9 +91,9 @@
             cgJsData[index].vars.isOnlyGalleryWinner = <?php echo json_encode($isOnlyGalleryWinner); ?>;
             cgJsData[index].vars.galleryHash = <?php echo json_encode(cg_hash_function('---cngl1---'.$galeryIDuser)); ?>;
            cgJsData[index].vars.RatingVisibleForGalleryNoVoting = <?php echo json_encode($RatingVisibleForGalleryNoVoting); ?>;
-           cgJsData[index].vars.UploadedFilesAmountTotal = 0;
+            cgJsData[index].vars.UploadedFilesAmountTotal = 0;
            cgJsData[index].vars.isFbLikeOnlyShareOn = <?php echo json_encode($isFbLikeOnlyShareOn); ?>;
-           cgJsData[index].vars.upload = {};
+            cgJsData[index].vars.upload = {};
             cgJsData[index].vars.upload.cg_upload_form_e_prevent_default = '';
             cgJsData[index].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
             cgJsData[index].vars.upload.cg_upload_form_e_prevent_default_file_not_loaded = 0;

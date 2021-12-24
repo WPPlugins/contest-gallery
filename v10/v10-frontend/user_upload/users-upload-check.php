@@ -23,7 +23,6 @@ $_POST = cg1l_sanitize_post($_POST);
 $_FILES = cg1l_sanitize_files($_FILES);
 //$_FILES['data']['name'][0] = "fire-3792<script>95<script>1_1920.jpg";
 
-
 if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $isManipulated = true;
 }else{
@@ -34,6 +33,7 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $tablename1 = $wpdb->prefix . "contest_gal1ery";
     $galeryID = intval($_POST['GalleryID']);
     $galeryIDuser = $galeryID;
+
     if(isset($_POST['galeryIDuser'])){
         $galeryIDuser = $_POST['galeryIDuser'];
     }
@@ -106,6 +106,16 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
         }else if($RegUserUploadOnly==3 && !empty($RegUserMaxUpload)){
             $isCountCheckHasToBeDone = true;
             $userIP = cg_get_user_ip();
+            if(empty($userIP) OR $userIP == 'unknown'){
+                ?>
+                <script data-cg-processing="true">
+                    cgJsClass.gallery.upload.doneUploadFailed = true;
+                    cgJsClass.gallery.upload.failMessage = <?php echo json_encode("IP could not be identified, code 504. Please contact administrator.");?>;
+                </script>
+                <?php
+                echo 'IP could not be identified, code 504. Please contact administrator.';
+                die;
+            }
             if(!empty($userIP)){
                 $regUserUploadsCount = $wpdb->get_var("SELECT COUNT(*) FROM $tablename1 WHERE IP = '$userIP' and GalleryID = '$galeryID'");
             }else{
@@ -1056,9 +1066,9 @@ if(!$isManipulated){
                 }
 
                 if(is_user_logged_in()==true){
-                    $userData = $wpdb->get_row("SELECT user_email, display_name FROM $wpUsers WHERE ID = $WpUserId");
+                    $userData = $wpdb->get_row("SELECT user_email FROM $wpUsers WHERE ID = $WpUserId");
                     $userMail = $userData->user_email;
-                    $displayName = $userData->display_name;
+                    $displayName = get_user_meta( $WpUserId, 'nickname');
                 }
                 else{
                     $userMail = $sendUserMail;
@@ -1080,16 +1090,13 @@ if(!$isManipulated){
                         array('%d')
                     );
 
-
                     if(!empty($userMail) && $InformUser == 1){
                         include(plugin_dir_path(__FILE__).'mail_image_activation.php');
                     }
 
-
                 }
 
                 // create FB page
-
                 $object = new stdClass();
                 $object->id = $nextId;
                 $object->Timestamp = $unixadd;
@@ -1193,25 +1200,10 @@ if(!$isManipulated){
 
             if(!empty($picsSQL)){
 
-                $wpUserIdsAndDisplayNames = array();
-
-                if(is_user_logged_in()==true){
-                    foreach($picsSQL as $object){
-                        //   $imageArray[$object->id]['display_name'] = $displayName;
-                        $wpUserIdsAndDisplayNames[$object->id] = $displayName;
-
-                    }
-                }else{
-                    foreach($picsSQL as $object){
-                        //   $imageArray[$object->id]['display_name'] = '';
-                        $wpUserIdsAndDisplayNames[$object->id] = '';
-                    }
-                }
-
                 foreach($picsSQL as $object){
 
                     if(empty($imageArray)){
-                        $imageArray = cg_create_json_files_when_activating($galeryID,$object,$thumbSizesWp,$uploadFolder,null,$wpUserIdsAndDisplayNames);
+                        $imageArray = cg_create_json_files_when_activating($galeryID,$object,$thumbSizesWp,$uploadFolder,null);
                         /*                        echo "<pre>";
                                                 print_r($imageArray);
                                                 echo "</pre>";*/
@@ -1219,7 +1211,7 @@ if(!$isManipulated){
                         /*                        echo "<pre>";
                                                 print_r($imageArray);
                                                 echo "</pre>";*/
-                        $imageArray = cg_create_json_files_when_activating($galeryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$wpUserIdsAndDisplayNames);
+                        $imageArray = cg_create_json_files_when_activating($galeryID,$object,$thumbSizesWp,$uploadFolder,$imageArray);
                         /*                        echo "<pre>";
                                                 print_r($imageArray);
                                                 echo "</pre>";*/

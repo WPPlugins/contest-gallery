@@ -683,11 +683,11 @@ jQuery(document).ready(function($){
 
 // Activate in gallery upload form
 
-/*    $(document).on('click',"#GalleryUpload",function(){
+    /*    $(document).on('click',"#GalleryUpload",function(){
 
-        cgJsClassAdmin.options.functions.checkInGalleryUpload($);
+            cgJsClassAdmin.options.functions.checkInGalleryUpload($);
 
-    });*/
+        });*/
 
 
 
@@ -806,7 +806,7 @@ jQuery(document).ready(function($){
     cgRegUserUploadOnly();*/
 
     $(document).on('click',".CheckMethodUploadContainer",function(e){
-        cgJsClassAdmin.options.functions.cg_user_reocgnising_method_upload($,$(this).find('.CheckMethodUpload'));
+        cgJsClassAdmin.options.functions.cg_user_recognising_method_upload($,$(this).find('.CheckMethodUpload'));
 
     });
 
@@ -976,7 +976,6 @@ jQuery(document).ready(function($){
         //  },10);
     });
 
-
     $( window ).scroll(function() {
 
         var $cgGoTopOptions = cgJsClassAdmin.options.vars.$cgGoTopOptions;
@@ -1008,11 +1007,11 @@ jQuery(document).ready(function($){
         }
 
         if(windowScrollTop>=$cg_main_options_content.offset().top && windowScrollTop>=lastScrollTop){//then Downscroll
-            $cg_main_options_tab.addClass('cg_sticky');
+            $cg_main_options_tab.addClass('cg_sticky').css('top',heightWpadminbar+'px');
         }
 
         if(windowScrollTop<$cg_main_options_content.offset().top && windowScrollTop<lastScrollTop){//then Downscroll
-            $cg_main_options_tab.removeClass('cg_sticky');
+            $cg_main_options_tab.removeClass('cg_sticky').removeAttr('style');
             $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').removeClass('cg_sticky');
             $cg_main_options.find('.cg_short_code_single_pic_configuration_buttons').removeClass('cg_sticky');
         }
@@ -1553,7 +1552,6 @@ jQuery(document).ready(function($){
 
     $(document).on('click',".EnableSwitchStyleGalleryButtonContainer",function (e) {
         //cgViewOptionCheck(this,e);
-
         cgJsClassAdmin.options.functions.cg_EnableSwitchStyleGalleryButton($,$(this).closest('.cg_view_container'));
     });
 
@@ -1563,11 +1561,213 @@ jQuery(document).ready(function($){
 
     $(document).on('click',".EnableSwitchStyleImageViewButtonContainer",function (e) {
         //cgViewOptionCheck(this,e);
-
         cgJsClassAdmin.options.functions.cg_EnableSwitchStyleImageViewButton($,$(this).closest('.cg_view_container'));
     });
 
 // Check EnableSwitchStyleImageViewButton --- END
 
+// CheckGoogleContainer
+
+    var cgShowDownloadGoogleSignInLib = function (){
+        jQuery('#cgGoogleSignInLibDownloadErrorMessage').addClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadSuccessMessage').addClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadMessage').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadMessageBackground').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadButtonContainer').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadConfirmCheckboxContainer').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadConfirmCheckbox').prop('checked',false);
+    }
+
+    $(document).on('click',"#CheckGoogleContainer,#CheckGoogleUploadContainer,.GoogleSignInLibModificationRequired",function (e) {
+
+        e.preventDefault();
+        if(jQuery('#cgGoogleSignInLibAvailable').val()=='0' || jQuery(this).hasClass('GoogleSignInLibModificationRequired')){
+            cgShowDownloadGoogleSignInLib();
+        }
+    });
+
+    $(document).on('click', '#cgGoogleSignInLibDownloadMessageBackground', function (e) {
+
+        if ($(e.target).closest('#cgGoogleSignInLibDownloadMessage').length || $(e.target).is('#cgGoogleSignInLibDownloadMessage')) {
+
+        } else {
+            jQuery('#cgGoogleSignInLibDownloadMessage').addClass('cg_hide');
+            jQuery('#cgGoogleSignInLibDownloadMessageBackground').addClass('cg_hide');
+            jQuery('#cgGoogleSignInTestClientIdForDomainMessage').addClass('cg_hide');
+        }
+
+    });
+
+// CheckGoogleContainer --- END
+
+// GoogleSignInLibDownloadButton
+
+    $(document).on('click',"#cgGoogleSignInLibDownloadButton",function (e) {
+        if(!jQuery('#cgGoogleSignInLibDownloadConfirmCheckbox').prop('checked')){
+                jQuery('#cgGoogleSignInLibDownloadConfirmCheckboxErrorMessage').removeClass('cg_hide');
+        }else{
+
+            var $cgGoogleSignInLibDownloadMessage = jQuery('#cgGoogleSignInLibDownloadMessage');
+
+            $cgGoogleSignInLibDownloadMessage.find('#cgGoogleSignInLibDownloadButtonContainer').addClass('cg_hide');
+            $cgGoogleSignInLibDownloadMessage.find('#cgGoogleSignInLibDownloadConfirmCheckboxContainer').addClass('cg_hide');
+            $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoader').removeClass('cg_hide');// might be added when first time tried and there was error and then have to be added again
+            $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoaderContainer').removeClass('cg_hide');
+            jQuery('#cgGoogleSignInLibDownloadMessageBackground').addClass('cg_pointer_events_none');
+
+            var form = document.getElementById('cgGetGoogleSignInLibForm');
+            var formPostData = new FormData(form);
+
+            $.ajax({
+                url: 'admin-ajax.php',
+                method: 'post',
+                data: formPostData,
+                dataType: null,
+                contentType: false,
+                processData: false
+            }).done(function (response) {
+
+                $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoaderMessage').addClass('cg_hide');
+                $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoader').addClass('cg_hide');
+
+                console.log('success');
+                console.log(response);
+
+                if(response.indexOf('successfull-installed') >= 0){
+
+                    if(jQuery('#cg_main_options').length){// then must be edit options
+
+                        jQuery('#cgGoogleSignInLibAvailable').val(1);
+                        jQuery('#cgGoogleSignInLibDownloadSuccessMessage').html(response).removeClass('cg_hide');
+
+                        setTimeout(function (){
+                            cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
+                            location.hash = location.hash+'&cgGoogleSignInLib=downloaded';
+                            $('#cgSaveOptionsButton').click();
+                        },5000);
+
+                    }else{
+
+                        jQuery('#GoogleSignInLibModificationRequiredParent').css('padding','0');
+                        jQuery('#GoogleSignInLibModificationRequiredParent .cg_pro_version_info_container').css({
+                            'border':'none',
+                            'padding':'0'
+                        });
+                        jQuery('.GoogleSignInLibModificationRequired').addClass('cg_hide');
+                        // then must be from main-menu.php
+                        if(jQuery('#GoogleSignInLibModificationRequiredLink').hasClass('cg-google-sign-in-is-update-only')){
+                            jQuery('#cgGoogleSignInLibDownloadSuccessMessage').html('Google sign in authentication library successfully updated.').removeClass('cg_hide');
+                        }else{
+                            jQuery('#cgGoogleSignInLibDownloadSuccessMessage').html('Google sign in authentication library successfully installed.' +
+                                '<br>You can now use Google sign in button.' +
+                                '<br>Please check your Login via Google options.').removeClass('cg_hide');
+                        }
+
+                        setTimeout(function (){
+                            jQuery('#cgGoogleSignInLibDownloadMessageBackground').removeClass('cg_pointer_events_none');
+                        },2000);
+
+                    }
+
+                    jQuery('#GoogleSignInLibModificationRequiredContainer').addClass('cg_hide');
+                }else{
+
+                    jQuery('#cgGoogleSignInLibDownloadErrorMessage').html(response).removeClass('cg_hide');
+                    jQuery('#cgGoogleSignInLibDownloadMessageBackground').removeClass('cg_pointer_events_none');
+
+                }
+
+            }).fail(function (xhr, status, error) {
+
+                $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoaderMessage').addClass('cg_hide');
+                $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoader').addClass('cg_hide');
+
+                console.log('fail');
+
+            }).always(function () {
+
+            });
+
+        }
+    });
+
+    $(document).on('change',"#cgGoogleSignInLibDownloadConfirmCheckbox",function (e) {
+        if(jQuery(this).prop('checked')){
+                jQuery('#cgGoogleSignInLibDownloadConfirmCheckboxErrorMessage').addClass('cg_hide');
+        }else{
+                jQuery('#cgGoogleSignInLibDownloadConfirmCheckboxErrorMessage').removeClass('cg_hide');
+        }
+    });
+
+    $(document).on('click',"#cgGoogleSignInLibDownloadMessage .cg_message_close",function (e) {
+        jQuery('#cgGoogleSignInLibDownloadMessage').addClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadMessageBackground').addClass('cg_hide');
+        jQuery('#cgGoogleSignInTestClientIdForDomainMessage').addClass('cg_hide');
+    });
+
+// GoogleSignInLibDownloadButton --- END
+
+
+// cgGoogleSignInTestClientIdForDomain
+
+
+    // MIGHT BE REQUIRED IN FUTURE - DO NOT DELETE IN THE MOMENT
+
+    var cgGoogleSignInTestUri;
+
+    $(document).on('click',"#cgGoogleSignInTestClientIdForDomain",function (e) {
+
+        return;
+
+        jQuery('#cgGoogleSignInTestClientIdForDomainMessage').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadMessageBackground').removeClass('cg_hide');
+
+        $('#cgGoogleClientIdDomainMessage').text($('#GoogleClientId').val());
+
+        var cgGoogleSignInDomain = $('#cgGoogleSignInDomain').text();
+
+        if(cgGoogleSignInDomain.split('//')[1].indexOf('/') > -1){
+
+            var part1 = cgGoogleSignInDomain.split('//')[0];
+            var part2 = cgGoogleSignInDomain.split('//')[1].split('/')[0];
+
+            cgGoogleSignInDomain = part1+'//'+part2;
+        }
+
+        $('#cgGoogleSignInDomainMessage').text(cgGoogleSignInDomain);
+
+        cgGoogleSignInTestUri = 'https://accounts.google.com/o/oauth2/auth?client_id='+$('#GoogleClientId').val()+'&response_type=token&redirect_uri='+encodeURIComponent(cgGoogleSignInDomain)+'&scope=openid%20profile%20email&time='+new Date().getTime();
+
+    });
+
+    $(document).on('click',"#cgGoogleSignInTestClientIdForDomainButton",function (e) {
+
+        return;
+
+        window.open(cgGoogleSignInTestUri,'MyWindow','width=600,height=300');
+
+    });
+
+    // MIGHT BE REQUIRED IN FUTURE - DO NOT DELETE IN THE MOMENT --- END
+
+    $(document).on('change',"#GoogleClientId",function (e) {
+
+        var $cgGoogleSignInTestClientIdForDomain = $('#cgGoogleSignInTestClientIdForDomain');
+
+        var cgGoogleSignInTestUri = $cgGoogleSignInTestClientIdForDomain.attr('href').split('#')[0];
+            console.log(cgGoogleSignInTestUri)
+        $cgGoogleSignInTestClientIdForDomain.attr('href',cgGoogleSignInTestUri+'#'+$(this).val())
+
+    });
+
+// cgGoogleSignInTestClientIdForDomain --- END
+
+    // MIGHT BE REQUIRED IN FUTURE - DO NOT DELETE IN THE MOMENT --- END
+
+    $(document).on('click',"#LostPasswordMailActiveContainer",function (e) {
+        cgJsClassAdmin.options.functions.cg_LostPasswordMailActiveCheck($);
+    });
+
+// cgGoogleSignInTestClientIdForDomain --- END
 
 });

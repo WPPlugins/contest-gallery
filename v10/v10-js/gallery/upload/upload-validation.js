@@ -937,10 +937,10 @@ cgJsClass.gallery.upload.validation = function($){
         if(cgJsClass.gallery.vars.regexJapanese.test(elementVal)){
             // do nothing then
         }else{
-            if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
-                $field.val(elementVal.replace(cgJsClass.gallery.vars.regexEmoticons, ''));
-                return;
-            }
+        if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
+            $field.val(elementVal.replace(cgJsClass.gallery.vars.regexEmoticons, ''));
+            return;
+        }
         }
 
         if($field.closest('form').hasClass('cg_form_validated')){

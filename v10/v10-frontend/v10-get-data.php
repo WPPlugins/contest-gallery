@@ -299,6 +299,15 @@ if($isShowGallery == true){
         }
     }
 
+
+
+    $CheckLogin = 0;
+    if(isset($options['general']['CheckLogin'])){// to go sure there is no undefined key error
+        if($options['general']['CheckLogin']==1){
+            $CheckLogin = 1;
+        }
+    }
+
     $galeryID = $galeryID;
 
     include(__DIR__ ."/../../check-language.php");
@@ -307,6 +316,7 @@ if($isShowGallery == true){
     global $wp;
     $cgPageUrl = home_url( $wp->request );
     echo "<input type='hidden' id='cgPageUrl' value='$cgPageUrl'>";
+    echo "<input type='hidden' id='cgIsUserLoggedIn' value='$is_user_logged_in'>";
 
     if(empty($options['general']['CheckIp']) && empty($options['general']['CheckLogin']) && empty($options['general']['CheckCookie'])){
         $options['general']['CheckIp']=1;

@@ -949,4 +949,8 @@ echo <<<HEREDOC
 </div>
 HEREDOC;
 
+echo <<<HEREDOC
+</div>
+HEREDOC;
+
 

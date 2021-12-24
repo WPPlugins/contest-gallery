@@ -1,6 +1,5 @@
 <?php
 if(!defined('ABSPATH')){exit;}
-
 $is_admin = is_admin();
 //$is_frontend = (!$is_admin) ? true : false;
 if(empty($is_frontend)){
@@ -8,11 +7,14 @@ if(empty($is_frontend)){
 }
 
 $domainDefault = 'default';
-$domain = ($is_admin) ? 'contest-gallery' : 'contest-gallery';
+$domain = 'contest-gallery';
 $domainBackend = 'contest-gallery';
 
 $wp_upload_dir = wp_upload_dir();
-$wp_upload_dir['basedir'];
+
+if(empty($galeryID) AND !empty($GalleryID)){
+    $galeryID = $GalleryID;
+}
 
 $translationsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-translations.json';
 
@@ -179,6 +181,8 @@ if(empty($translations[$l_Send])){$translations[$l_Send]='';}
 __('Image was deleted');$l_ImageDeleted = "Image was deleted"; $language_ImageDeleted = (!empty($translations[$l_ImageDeleted]) && $is_frontend) ? $translations[$l_ImageDeleted] : ((empty(trim(__($l_ImageDeleted,$domain)))) ? __($l_ImageDeleted,$domainDefault) : __($l_ImageDeleted,$domain));
 if(empty($translations[$l_ImageDeleted])){$translations[$l_ImageDeleted]='';}
 
+__('Successfully logged in via Google. Page will be reloaded...');$l_GoogleSignSuccessfull = "Successfully logged in via Google. Page will be reloaded..."; $language_GoogleSignSuccessfull = (!empty($translations[$l_GoogleSignSuccessfull]) && $is_frontend) ? $translations[$l_GoogleSignSuccessfull] : ((empty(trim(__($l_GoogleSignSuccessfull,$domain)))) ? __($l_GoogleSignSuccessfull,$domainDefault) : __($l_GoogleSignSuccessfull,$domain));
+if(empty($translations[$l_GoogleSignSuccessfull])){$translations[$l_GoogleSignSuccessfull]='';}
 
 // Gallery User
 __('Delete image?');$l_DeleteImageQuestion = "Delete image?"; $language_DeleteImageQuestion = (!empty($translations[$l_DeleteImageQuestion]) && $is_frontend) ? $translations[$l_DeleteImageQuestion] : ((empty(trim(__($l_DeleteImageQuestion,$domain)))) ? __($l_DeleteImageQuestion,$domainDefault) : __($l_DeleteImageQuestion,$domain)); if(empty($translations[$l_DeleteImageQuestion])){$translations[$l_DeleteImageQuestion]='';}
@@ -243,7 +247,13 @@ __('Maximum allowed height for GIF is');$l_MaximumAllowedHeightForGIFsIs= "Maxim
 
 __('You have to check this agreement');$l_YouHaveToCheckThisAgreement= "You have to check this agreement";$language_YouHaveToCheckThisAgreement = (!empty($translations[$l_YouHaveToCheckThisAgreement]) && $is_frontend) ? $translations[$l_YouHaveToCheckThisAgreement] : ((empty(trim(__($l_YouHaveToCheckThisAgreement,$domain)))) ? __($l_YouHaveToCheckThisAgreement,$domainDefault) : __($l_YouHaveToCheckThisAgreement,$domain)); if(empty($translations[$l_YouHaveToCheckThisAgreement])){$translations[$l_YouHaveToCheckThisAgreement]='';}
 
-__('This email is not valid');$l_EmailAdressHasToBeValid= "This email is not valid";$language_EmailAdressHasToBeValid = (!empty($translations[$l_EmailAdressHasToBeValid]) && $is_frontend) ? $translations[$l_EmailAdressHasToBeValid] : ((empty(trim(__($l_EmailAdressHasToBeValid,$domain)))) ? __($l_EmailAdressHasToBeValid,$domainDefault) : __($l_EmailAdressHasToBeValid,$domain)); if(empty($translations[$l_EmailAdressHasToBeValid])){$translations[$l_EmailAdressHasToBeValid]='';}
+__('This email is not valid');$l_EmailAddressHasToBeValid= "This email is not valid";$language_EmailAddressHasToBeValid = (!empty($translations[$l_EmailAddressHasToBeValid]) && $is_frontend) ? $translations[$l_EmailAddressHasToBeValid] : ((empty(trim(__($l_EmailAddressHasToBeValid,$domain)))) ? __($l_EmailAddressHasToBeValid,$domainDefault) : __($l_EmailAddressHasToBeValid,$domain)); if(empty($translations[$l_EmailAddressHasToBeValid])){$translations[$l_EmailAddressHasToBeValid]='';}
+
+__('Reset password link is not valid anymore');$l_LostPasswordUrlIsNotValidAnymore = "Reset password link is not valid anymore";$language_LostPasswordUrlIsNotValidAnymore = (!empty($translations[$l_LostPasswordUrlIsNotValidAnymore]) && $is_frontend) ? $translations[$l_LostPasswordUrlIsNotValidAnymore] : ((empty(trim(__($l_LostPasswordUrlIsNotValidAnymore,$domain)))) ? __($l_LostPasswordUrlIsNotValidAnymore,$domainDefault) : __($l_LostPasswordUrlIsNotValidAnymore,$domain)); if(empty($translations[$l_LostPasswordUrlIsNotValidAnymore])){$translations[$l_LostPasswordUrlIsNotValidAnymore]='';}
+
+__('Password successfully changed');$l_ResetPasswordSuccessfully = "Password successfully changed";$language_ResetPasswordSuccessfully = (!empty($translations[$l_ResetPasswordSuccessfully]) && $is_frontend) ? $translations[$l_ResetPasswordSuccessfully] : ((empty(trim(__($l_ResetPasswordSuccessfully,$domain)))) ? __($l_ResetPasswordSuccessfully,$domainDefault) : __($l_ResetPasswordSuccessfully,$domain)); if(empty($translations[$l_ResetPasswordSuccessfully])){$translations[$l_ResetPasswordSuccessfully]='';}
+
+__('Back to login form');$l_BackToLoginForm = "Back to login form";$language_BackToLoginForm = (!empty($translations[$l_BackToLoginForm]) && $is_frontend) ? $translations[$l_BackToLoginForm] : ((empty(trim(__($l_BackToLoginForm,$domain)))) ? __($l_BackToLoginForm,$domainDefault) : __($l_BackToLoginForm,$domain)); if(empty($translations[$l_BackToLoginForm])){$translations[$language_BackToLoginForm]='';}
 
 __('Min amount of characters');$l_MinAmountOfCharacters= "Min amount of characters";$language_MinAmountOfCharacters = (!empty($translations[$l_MinAmountOfCharacters]) && $is_frontend) ? $translations[$l_MinAmountOfCharacters] : ((empty(trim(__($l_MinAmountOfCharacters,$domain)))) ? __($l_MinAmountOfCharacters,$domainDefault) : __($l_MinAmountOfCharacters,$domain)); if(empty($translations[$l_MinAmountOfCharacters])){$translations[$l_MinAmountOfCharacters]='';}
 
@@ -272,19 +282,30 @@ __('Username or email required');$l_UsernameOrEmailRequired= "Username or email 
 
 __('Username or email does not exist');$l_UsernameOrEmailDoesNotExist= "Username or email does not exist";$language_UsernameOrEmailDoesNotExist = (!empty($translations[$l_UsernameOrEmailDoesNotExist]) && $is_frontend) ? $translations[$l_UsernameOrEmailDoesNotExist] : ((empty(trim(__($l_UsernameOrEmailDoesNotExist,$domain)))) ? __($l_UsernameOrEmailDoesNotExist,$domainDefault) : __($l_UsernameOrEmailDoesNotExist,$domain)); if(empty($translations[$l_UsernameOrEmailDoesNotExist])){$translations[$l_UsernameOrEmailDoesNotExist]='';}
 
+__('This username already exists');$l_ThisUsernameAlreadyExists= "This username already taken";$language_ThisUsernameAlreadyExists = (!empty($translations[$l_ThisUsernameAlreadyExists]) && $is_frontend) ? $translations[$l_ThisUsernameAlreadyExists] : ((empty(trim(__($l_ThisUsernameAlreadyExists,$domain)))) ? __($l_ThisUsernameAlreadyExists,$domainDefault) : __($l_ThisUsernameAlreadyExists,$domain)); if(empty($translations[$l_ThisUsernameAlreadyExists])){$translations[$l_ThisUsernameAlreadyExists]='';}
+
 __('This nickname is already taken');$l_ThisNicknameAlreadyExists= "This nickname is already taken";$language_ThisNicknameAlreadyExists = (!empty($translations[$l_ThisNicknameAlreadyExists]) && $is_frontend) ? $translations[$l_ThisNicknameAlreadyExists] : ((empty(trim(__($l_ThisNicknameAlreadyExists,$domain)))) ? __($l_ThisNicknameAlreadyExists,$domainDefault) : __($l_ThisNicknameAlreadyExists,$domain)); if(empty($translations[$l_ThisNicknameAlreadyExists])){$translations[$l_ThisNicknameAlreadyExists]='';}
 
 __('Email');$l_Email= "Email";$language_Email = (!empty($translations[$l_Email]) && $is_frontend) ? $translations[$l_Email] : ((empty(trim(__($l_Email,$domain)))) ? __($l_Email,$domainDefault) : __($l_Email,$domain)); if(empty($translations[$l_Email])){$translations[$l_Email]='';}
 
+__('An email was sent to reset password');$l_EmailLostPasswordSent = "An email was sent to reset password";$language_EmailLostPasswordSent = (!empty($translations[$l_EmailLostPasswordSent]) && $is_frontend) ? $translations[$l_EmailLostPasswordSent] : ((empty(trim(__($l_EmailLostPasswordSent,$domain)))) ? __($l_EmailLostPasswordSent,$domainDefault) : __($l_EmailLostPasswordSent,$domain)); if(empty($translations[$l_EmailLostPasswordSent])){$translations[$l_EmailLostPasswordSent]='';}
+
+__('Type in your e-mail to receive link for resetting your password');$l_LostPasswordExplanation = "Type in your e-mail to receive link for resetting your password";$language_LostPasswordExplanation = (!empty($translations[$l_LostPasswordExplanation]) && $is_frontend) ? $translations[$l_LostPasswordExplanation] : ((empty(trim(__($l_LostPasswordExplanation,$domain)))) ? __($l_LostPasswordExplanation,$domainDefault) : __($l_LostPasswordExplanation,$domain)); if(empty($translations[$l_LostPasswordExplanation])){$translations[$l_LostPasswordExplanation]='';}
+
 __('Email required');$l_EmailRequired= "Email required";$language_EmailRequired = (!empty($translations[$l_EmailRequired]) && $is_frontend) ? $translations[$l_EmailRequired] : ((empty(trim(__($l_EmailRequired,$domain)))) ? __($l_EmailRequired,$domainDefault) : __($l_EmailRequired,$domain)); if(empty($translations[$l_EmailRequired])){$translations[$l_EmailRequired]='';}
 
+
 __('Password');$l_Password = "Password";$language_Password = (!empty($translations[$l_Password]) && $is_frontend) ? $translations[$l_Password] : ((empty(trim(__($l_Password,$domain)))) ? __($l_Password,$domainDefault) : __($l_Password,$domain)); if(empty($translations[$l_Password])){$translations[$l_Password]='';}
+
+__('New Password');$l_NewPassword = "New Password";$language_NewPassword = (!empty($translations[$l_NewPassword]) && $is_frontend) ? $translations[$l_NewPassword] : ((empty(trim(__($l_NewPassword,$domain)))) ? __($l_NewPassword,$domainDefault) : __($l_NewPassword,$domain)); if(empty($translations[$l_NewPassword])){$translations[$l_NewPassword]='';}
+
+__('New Password repeat');$l_NewPasswordRepeat = "New Password repeat";$language_NewPasswordRepeat = (!empty($translations[$l_NewPasswordRepeat]) && $is_frontend) ? $translations[$l_NewPasswordRepeat] : ((empty(trim(__($l_NewPasswordRepeat,$domain)))) ? __($l_NewPasswordRepeat,$domainDefault) : __($l_NewPasswordRepeat,$domain)); if(empty($translations[$l_NewPasswordRepeat])){$translations[$l_NewPasswordRepeat]='';}
 
 __('Password required');$l_PasswordRequired= "Password required";$language_PasswordRequired = (!empty($translations[$l_PasswordRequired]) && $is_frontend) ? $translations[$l_PasswordRequired] : ((empty(trim(__($l_PasswordRequired,$domain)))) ? __($l_PasswordRequired,$domainDefault) : __($l_PasswordRequired,$domain)); if(empty($translations[$l_PasswordRequired])){$translations[$l_PasswordRequired]='';}
 
 __('Email and password do not match');$l_EmailAndPasswordDoNotMatch = "Email and password do not match";$language_EmailAndPasswordDoNotMatch = (!empty($translations[$l_EmailAndPasswordDoNotMatch]) && $is_frontend) ? $translations[$l_EmailAndPasswordDoNotMatch] : ((empty(trim(__($l_EmailAndPasswordDoNotMatch,$domain)))) ? __($l_EmailAndPasswordDoNotMatch,$domainDefault) : __($l_EmailAndPasswordDoNotMatch,$domain)); if(empty($translations[$l_EmailAndPasswordDoNotMatch])){$translations[$l_EmailAndPasswordDoNotMatch]='';}
 
-__('You are already logged in');$l_YouAreAlreadyLoggedIn= "You are already logged in";$language_YouAreAlreadyLoggedIn = (!empty($translations[$l_YouAreAlreadyLoggedIn]) && $is_frontend) ? $translations[$l_YouAreAlreadyLoggedIn] : ((empty(trim(__($l_YouAreAlreadyLoggedIn,$domain)))) ? __($l_YouAreAlreadyLoggedIn,$domainDefault) : __($l_YouAreAlreadyLoggedIn,$domain)); if(empty($translations[$l_YouAreAlreadyLoggedIn])){$translations[$l_YouAreAlreadyLoggedIn]='';}
+__('Login and password do not match');$l_LoginAndPasswordDoNotMatch = "Login and password do not match";$language_LoginAndPasswordDoNotMatch = (!empty($translations[$l_LoginAndPasswordDoNotMatch]) && $is_frontend) ? $translations[$l_LoginAndPasswordDoNotMatch] : ((empty(trim(__($l_LoginAndPasswordDoNotMatch,$domain)))) ? __($l_LoginAndPasswordDoNotMatch,$domainDefault) : __($l_LoginAndPasswordDoNotMatch,$domain)); if(empty($translations[$l_LoginAndPasswordDoNotMatch])){$translations[$l_LoginAndPasswordDoNotMatch]='';}
 
 __('Please fill out');$l_PleaseFillOut= "Please fill out";$language_PleaseFillOut = (!empty($translations[$l_PleaseFillOut]) && $is_frontend) ? $translations[$l_PleaseFillOut] : ((empty(trim(__($l_PleaseFillOut,$domain)))) ? __($l_PleaseFillOut,$domainDefault) : __($l_PleaseFillOut,$domain)); if(empty($translations[$l_PleaseFillOut])){$translations[$l_PleaseFillOut]='';}
 

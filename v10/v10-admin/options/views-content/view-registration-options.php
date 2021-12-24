@@ -4,31 +4,85 @@ echo <<<HEREDOC
 <div class='cg_view_container'>
 HEREDOC;
 
+if($cgBeforeSinceV14ExplanationRequired){
+    echo <<<HEREDOC
+    <div class='cg_view_options_rows_container'> 
+        <p class="cg_view_options_rows_container_title ">
+                <strong>NOTE:</strong> For galleries created or copied in plugin version 14 or higher
+                 "Registration options"  are general<br>and valid for all galleries created or copied in plugin version 14 or higher.<br>
+        </p>
+    </div>
+HEREDOC;
+}else{
+    if(intval($galleryDbVersion)>=14){// only if higher then 14 then this explanation required!
+        echo <<<HEREDOC
+        <div class='cg_view_options_rows_container' id="cgGoogleOptionsRowsContainer">
+            <p class="cg_view_options_rows_container_title ">
+                    <strong>NOTE:</strong> Registration options are valid for all galleries.<br>
+            </p>
+        </div>
+HEREDOC;
+    }
+}
+
+$cgV14UserGroupRoleNote = '';
+
+if(intval($galleryDbVersion)>=14){
+    $cgV14UserGroupRoleNote = '<br><span class="cg_view_option_title_note">
+                            <span class="cg_color_red">NOTE:</span> For galleries created or copied after version 14 new "Contest Gallery User since v14" will be used.<br>
+                            <b>It allows to edit user profile when logged in.</b>
+                            </span>';
+}else{
+    $cgV14UserGroupRoleNote = '<br><span class="cg_view_option_title_note">
+                            <span class="cg_color_red">NOTE:</span> For galleries created or copied before version 14 old "Contest Gallery User" will be used.<br>
+                            <b>Create a new gallery or copy the current to be able to use the new "Contest Gallery User since v14" role<br>with capability to edit user profile when logged in.</b>
+                            </span>';
+}
+
 echo <<<HEREDOC
-        <div class='cg_view_options_row'>
+        <div class='cg_view_options_row cg_go_to_target'  data-cg-go-to-target="RegOptionsUserGroupRolesContainer" >
             <div class="cg_view_option cg_view_option_full_width cg_margin_bottom_30" id="RegistryUserRoleContainer">
                 <div class="cg_view_option_title">
-                    <p>Select user role group for registered users over Contest Gallery</p>
+                    <p>Select user role group for registered users over Contest Gallery registration form
+                        <br>
+                        or Contest Gallery Google sign in button
+                        $cgV14UserGroupRoleNote
+                    </p>
                 </div>
                 <div class="cg_view_option_select">
                     <select name='RegistryUserRole'>
 HEREDOC;
 
 $roles = get_editable_roles();
-// show as last!!!!
-$wordPressRolesAndContestGalleryRoleKeys = ["contest_gallery_user","subscriber", "contributor", "editor", "author", "administrator"];
 
-$cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user') ? 'selected' : '';
-echo "<option value='contest_gallery_user' $cgRegistryUserRoleSelected>Contest Gallery User</option>";
+
+
+// show as last!!!!
+if(intval($galleryDbVersion)>=14){
+    $wordPressRolesAndContestGalleryRoleKeys = ["contest_gallery_user_since_v14","subscriber", "contributor", "editor", "author", "administrator"];
+    $cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user_since_v14') ? 'selected' : '';
+    echo "<option value='contest_gallery_user_since_v14' $cgRegistryUserRoleSelected>Contest Gallery User since v14</option>";
+}else{
+    $wordPressRolesAndContestGalleryRoleKeys = ["contest_gallery_user","subscriber", "contributor", "editor", "author", "administrator"];
+    $cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user') ? 'selected' : '';
+    echo "<option value='contest_gallery_user' $cgRegistryUserRoleSelected>Contest Gallery User</option>";
+}
 
 foreach($roles as $keyOfRole => $roleValues){
-
+    if(intval($galleryDbVersion)>=14){
+        if($keyOfRole=='contest_gallery_user'){// not selectable if gallery created after v14
+            continue;
+        }
+    }else{
+        if($keyOfRole=='contest_gallery_user_since_v14'){// not selectable if gallery created before v14
+            continue;
+        }
+    }
     if(in_array($keyOfRole,$wordPressRolesAndContestGalleryRoleKeys)){
         continue;
     }
     $otherRegistryUserRoleSelected = ($RegistryUserRole==$keyOfRole) ? 'selected' : '';
     echo "<option value='$keyOfRole' $otherRegistryUserRoleSelected>".$roleValues['name']."</option>";
-
     // subscriber, contributor, editor, author, administrator
 }
 
@@ -68,7 +122,7 @@ echo <<<HEREDOC
         <div class="cg_view_options_row">
             <div class="cg_view_option cg_view_option_100_percent" id="BorderRadiusContainer">
                 <div class="cg_view_option_title">
-                    <p style="margin-right: -30px;">Round borders form container and and field inputs</p>
+                    <p style="margin-right: -30px;">Round borders form container and field inputs</p>
                 </div>
                 <div class="cg_view_option_checkbox cg_view_option_checked">
                     <input type="checkbox" name="BorderRadiusRegistry" id="BorderRadiusRegistry" $BorderRadiusRegistry>
@@ -107,7 +161,7 @@ echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Registration options</p>
         <div class='cg_view_options_row'>
-            <div class="cg_view_option cg_view_option_100_percent $cgProFalse" id="CustomImageNameContainer">
+            <div class="cg_view_option cg_view_option_100_percent $cgProFalse" id="RegMailOptionalContainer">
                 <div class="cg_view_option_title">
                     <p>Login user immediately after registration<br><span class="cg_view_option_title_note">User account will be created right after registration and user will be logged in. 
 User has not to confirm e-mail to be able to login. Confirmation e-mail will be sent additionally.</span></p>

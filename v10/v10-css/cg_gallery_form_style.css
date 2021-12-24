@@ -40,7 +40,7 @@
 	height: unset;
 	color: #d6d6d6;
 	opacity: 1;
-	margin: 0 auto;
+	margin: 15px auto;
 	padding: 20px 25px 20px 25px;
 	overflow-y: visible;
 	box-sizing: border-box;
@@ -120,6 +120,7 @@ textarea{
 
 .mainCGdivUploadForm label{
 	font-size: 16px;
+	font-weight: 500;
 }
 
 .mainCGdivUploadForm input[type="text"],
@@ -186,6 +187,8 @@ textarea{
 	background-color: white;
 	border: thin solid black;
 	color: black;
+	font-weight: 500;
+	width: auto;
 }
 
 .mainCGdivUploadForm.cg_fe_controls_style_white .cg_form_div input[type="submit"]:hover
@@ -475,7 +478,7 @@ body>.mainCGdivHelperParent .mainCGdivUploadForm.cg_upload_in_progress {
 }
 
 .mainCGdivUploadForm .cg-close-upload-form.cg_fe_controls_style_white {
-    border: thin solid #000;
+	border: thin solid #000;
 	background-size: 23px 23px !important;
 	background-color: white !important;
 }
@@ -558,13 +561,21 @@ div.mainCGdivUploadForm .cg_form_div p.cg_input_error{
 	margin-bottom: 5px;
 }
 
-
 .mainCGdivUploadForm div{
 	display:block;
 	width:100%;
 	text-align:left;
 	margin:0;
 	padding:0;
+}
+
+.mainCGdivUploadForm  .cgGoogleSignInContainerParent div {
+	width: unset;
+	text-align: center;
+}
+
+.mainCGdivUploadForm  .cgGoogleSignInContainerParent .abcRioButtonIconImage{
+	width: unset;
 }
 
 .mainCGdivUploadForm .mainCGdivUploadFormResult{
@@ -795,7 +806,9 @@ div.mainCGdivUploadForm .cg_form_div p.cg_input_error{
 	margin: 0 auto;
 }
 
-.mainCGdivUploadForm.mainCGdivUploadFormStatic  .cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader:after {
+.mainCGdivUploadForm.mainCGdivUploadFormStatic  .cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader:after,
+.mainCGdivUploadForm.mainCGdivUploadFormAjax  .cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader:after
+{
 	content: " ";
 	display: block;
 	width: 17px;
@@ -810,7 +823,9 @@ div.mainCGdivUploadForm .cg_form_div p.cg_input_error{
 	position: relative;
 }
 
-.mainCGdivUploadForm.mainCGdivUploadFormStatic.cg_fe_controls_style_white .cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader:after {
+.mainCGdivUploadForm.mainCGdivUploadFormStatic.cg_fe_controls_style_white .cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader:after,
+.mainCGdivUploadForm.mainCGdivUploadFormAjax.cg_fe_controls_style_white .cg_form_upload_submit_div .cg_form_div_image_upload_preview_loader:after
+{
 	border: 2px solid #fff;
 	border-color: #000 transparent #000 transparent;
 }

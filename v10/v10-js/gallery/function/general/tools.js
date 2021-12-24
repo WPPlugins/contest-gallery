@@ -1,14 +1,14 @@
 cgJsClass.gallery.function.general.tools = {
     setHeightForInfoBlockInGallery: function(gid,$infoTitleDiv,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad,isPrependInfoTitleDiv,isFromHover){
 
-        /*        if($imageObject){
-                    if($imageObject.attr('data-cg-id') == '12641'){
-                        //debugger
-                    }
-                    if($imageObject.attr('data-cg-id') == '12593' && !cgJsData[gid].vars.isUserGallery){
-                        // debugger
-                    }
-                }*/
+/*        if($imageObject){
+            if($imageObject.attr('data-cg-id') == '12641'){
+                //debugger
+            }
+            if($imageObject.attr('data-cg-id') == '12593' && !cgJsData[gid].vars.isUserGallery){
+                // debugger
+            }
+        }*/
 
         if(cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1 && $imageObject){
             $imageObject.find('.cg_gallery_info').removeClass('cg_justify_content_flex_start');// do this here generally at the beginning
@@ -40,7 +40,7 @@ cgJsClass.gallery.function.general.tools = {
 
                         $cg_gallery_info.addClass('cg_visibility_hidden');
 
-                        if (cgJsData[gid].options.general.ShowAlways != 1) {
+                       if (cgJsData[gid].options.general.ShowAlways != 1) {
                             $cg_gallery_info.removeClass('cg_hide_till_hover');
                         }
 
@@ -316,7 +316,7 @@ cgJsClass.gallery.function.general.tools = {
 
         if(cgJsData[gid].options.general.FullSizeSlideOutStart==1
             &&
-            (cgJsData[gid].vars.currentLook=='thumb' || cgJsData[gid].vars.currentLook=='height' || cgJsData[gid].vars.currentLook=='row')
+         (cgJsData[gid].vars.currentLook=='thumb' || cgJsData[gid].vars.currentLook=='height' || cgJsData[gid].vars.currentLook=='row')
         ) {
             return true;
         } else{
@@ -349,19 +349,19 @@ cgJsClass.gallery.function.general.tools = {
 
         var ua = window.navigator.userAgent;
 
-        /*        var msie = ua.indexOf('MSIE ');
+/*        var msie = ua.indexOf('MSIE ');
 
-                if (msie > 0) {
-                    // IE 10 or older => return version number
-                    cgJsClass.gallery.vars.isEdge = true;
-                }
+        if (msie > 0) {
+            // IE 10 or older => return version number
+            cgJsClass.gallery.vars.isEdge = true;
+        }
 
-                var trident = ua.indexOf('Trident/');
-                if (trident > 0) {
-                    // IE 11 => return version number
-                    var rv = ua.indexOf('rv:');
-                    cgJsClass.gallery.vars.isEdge = true;
-                }*/
+        var trident = ua.indexOf('Trident/');
+        if (trident > 0) {
+            // IE 11 => return version number
+            var rv = ua.indexOf('rv:');
+            cgJsClass.gallery.vars.isEdge = true;
+        }*/
 
         if (ua.indexOf('Edge/') > 0 || ua.indexOf('Edg/')) {
             cgJsClass.gallery.vars.isEdge = true;
@@ -529,15 +529,15 @@ cgJsClass.gallery.function.general.tools = {
             if(cgJsClass.gallery.vars.backgroundColor.indexOf(',')){
                 cgJsClass.gallery.vars.backgroundColor = this.bgColorOptimization(cgJsClass.gallery.vars.backgroundColor);
             }
-            //   jQuery('#mainCGdivHelperParent'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
-            //    jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);// reinserted again in >= 12.1.1
+         //   jQuery('#mainCGdivHelperParent'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);
+        //    jQuery('#mainCGdivFullWindowConfigurationArea'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColor);// reinserted again in >= 12.1.1
         }
 
         if(cgJsClass.gallery.vars.backgroundColorUploadForm){
             if(cgJsClass.gallery.vars.backgroundColorUploadForm.indexOf(',')){
                 cgJsClass.gallery.vars.backgroundColorUploadForm = this.bgColorOptimization(cgJsClass.gallery.vars.backgroundColorUploadForm);
             }
-            //  jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColorUploadForm);
+          //  jQuery('#mainCGdivUploadForm'+gid).css('background-color',cgJsClass.gallery.vars.backgroundColorUploadForm);
         }
 
     },
@@ -976,27 +976,27 @@ cgJsClass.gallery.function.general.tools = {
         $object.find('div:visible').each(function (){
             var $element = jQuery(this);
 
-            // console.log($element.attr('id'));
-            //  console.log($element.attr('class'));
-            //      console.log($element.outerHeight());
+           // console.log($element.attr('id'));
+          //  console.log($element.attr('class'));
+      //      console.log($element.outerHeight());
 
             var isAvoidClass = false;
 
             if(classNamesToAvoidArray){
                 classNamesToAvoidArray.forEach(function (className){
                     if($element.hasClass(className)){
-                        //    debugger
+                    //    debugger
                         isAvoidClass = true;
                     }
                 });
             }
 
             if(isAvoidClass){
-                //   debugger
+             //   debugger
                 return; // then continue and not count height of this element, might be a parent wrapper
             }
 
-            if($element.hasClass(classNameToBreak)){
+          if($element.hasClass(classNameToBreak)){
                 height = height - $element.outerHeight();
                 return false;
             }
@@ -1101,7 +1101,7 @@ cgJsClass.gallery.function.general.tools = {
             if(cgJsData[$element.attr('data-cg-gid')].options.general.RatingOutGallery!='1'){
                 return;
             }
-        }
+         }
 
         if($element.hasClass('cg_gallery_rating_div_star')){
             if(cgJsData[gid].vars.allVotesUsed==1){
@@ -1129,15 +1129,15 @@ cgJsClass.gallery.function.general.tools = {
             }else{
                 cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_fe_controls_style_white');
             }
-        }else if($mainCGdivUploadForm.length){
+         }else if($mainCGdivUploadForm.length){
             if($mainCGdivUploadForm.hasClass('cg_fe_controls_style_white')){
                 cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_white');
             }else{
                 cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_fe_controls_style_white');
             }
-        }else{
-            cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_fe_controls_style_white');
-        }
+         }else{
+                cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_fe_controls_style_white');
+          }
 
         var isShowFiveStarOnTop = false;
 
@@ -1158,12 +1158,12 @@ cgJsClass.gallery.function.general.tools = {
             var x = $element.offset().left;
             var y = $element.offset().top;
 
-            //     console.log('y before');
-            //   console.log(y);
+       //     console.log('y before');
+         //   console.log(y);
             if($cgCenterDiv.length){
                 y = y-$cgCenterDiv.offset().top;
             }else{
-                y = y-$mainCGdivHelperParent.offset().top;
+                    y = y-$mainCGdivHelperParent.offset().top;
             }
             //var x = e.clientX;
             //var y = e.clientY+10;
@@ -1216,5 +1216,8 @@ cgJsClass.gallery.function.general.tools = {
         cgJsClass.gallery.function.general.tools.tooltip.css( { top: top, left: left } );
         cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_visibility_hidden');
 
+    },
+    encodeHTML(s){
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     }
 };

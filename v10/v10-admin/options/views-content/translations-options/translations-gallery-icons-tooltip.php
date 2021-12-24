@@ -2,7 +2,7 @@
 
 echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
-         <p class='cg_view_options_rows_container_title'><strong>NEW!!!</strong> Gallery icons tooltips (on hover)</p>
+         <p class='cg_view_options_rows_container_title'>Gallery icons tooltips (on hover)</p>
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>

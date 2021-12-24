@@ -45,7 +45,7 @@ $heredoc = <<<HEREDOC
                          <div class="cg-center-image-download" data-cg-tooltip="$language_ImageDownload"></div>
                          <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_ImageUpload"></div>
                         <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_FullScreen"></div>
-                        <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>
+                    <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>
                         <div class="cg-center-image-fullwindow cg-inside-center-image-div" id="cgCenterImageFullwindow$galeryIDuser" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_FullWindow"></div>
                     </div>
             </div>
@@ -133,7 +133,7 @@ $heredoc = <<<HEREDOC
                                 
                             </div>
                             
-
+                            
                             
                             
                              <div id="cgCenterImageCommentsDivParent$galeryIDuser" class="cg-center-image-comments-div-parent">
@@ -153,7 +153,7 @@ $heredoc = <<<HEREDOC
                                    
                                     </span> 
                                 </div>
-                            
+                                            
                              <div id="cgCenterImageCommentsDivShowMoreComments$galeryIDuser" class="cg-center-image-comments-div-show-more cg-center-image-comments-div-show-more-comments cg_hide">
                              </div>
                                             
@@ -163,9 +163,9 @@ $heredoc = <<<HEREDOC
                                 <div id="cgCenterImageCommentsDivEnter$galeryIDuser" class="cg-scroll-info-single-image-view cg-center-image-comments-div-enter cg_hide" >
                                     <div id="cgCenterImageCommentsDivEnterTitleDiv$galeryIDuser" data-cg-gid="$galeryIDuser" class="cg-center-image-comments-div-enter-container cg-center-image-comments-div-enter-title-div">
                                       <div class="cg-center-image-comments-div-enter-title-label-container">
-                                            <label for="cgCenterImageCommentsDivEnterTitle$galeryIDuser">
-                                                $language_Name
-                                            </label>
+                                        <label for="cgCenterImageCommentsDivEnterTitle$galeryIDuser">
+                                            $language_Name
+                                        </label>
                                             <span class="cg-emojis-add cg-emojis-add-title" data-cg-tooltip="$language_AddAnEmoji">
                                             </span>
                                             <span class="cg-center-image-comments-div-enter-counter">100
@@ -177,9 +177,9 @@ $heredoc = <<<HEREDOC
                                     </div>
                                     <div id="cgCenterImageCommentsDivEnterTextareaDiv$galeryIDuser" data-cg-gid="$galeryIDuser" class="cg-center-image-comments-div-enter-container cg-center-image-comments-div-enter-textarea-div">
                                         <div class="cg-center-image-comments-div-enter-textarea-label-container">
-                                            <label for="cgCenterImageCommentsDivEnterTextarea$galeryIDuser">
-                                                $language_Comment
-                                            </label>
+                                        <label for="cgCenterImageCommentsDivEnterTextarea$galeryIDuser">
+                                            $language_Comment
+                                        </label>
                                             <span class="cg-emojis-add cg-emojis-add-textarea" data-cg-tooltip="$language_AddAnEmoji">
                                             </span>
                                            <span class="cg-center-image-comments-div-enter-counter">1000

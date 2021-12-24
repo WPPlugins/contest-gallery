@@ -73,6 +73,10 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
                     comment = jQuery('<textarea />').html(comment).text();
                     name = jQuery('<textarea />').html(name).text();
 
+                    comment = cgJsClass.gallery.function.general.tools.encodeHTML(comment);
+                    name = cgJsClass.gallery.function.general.tools.encodeHTML(name);
+                    date = cgJsClass.gallery.function.general.tools.encodeHTML(date);
+
                     commentDiv.append('<p>'+comment+'</p>');
                     commentDiv.prepend('<p>'+name+'</p>');
                     commentDiv.prepend('<p>'+date+'</p>');

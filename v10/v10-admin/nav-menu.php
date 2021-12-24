@@ -45,7 +45,6 @@ include("nav-shortcode.php");
     if(!empty($isEditOptions)){
         include('nav-users-management-with-status-and-repair.php');
     }else{
-        echo "<br/>";
         include('nav-users-management.php');
     }
 

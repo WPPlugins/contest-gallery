@@ -24,6 +24,7 @@ if(!function_exists('cg_reset_to_normal_version_options_if_required')){
             return;
         }
 
+        $cgOptionsDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json';
         $cgSwitchedFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-switched.txt';
         if(!file_exists($cgSwitchedFile)){
             // do not remove p_cgal1ery_pro_version_main_key, has to be done for each gallery
@@ -33,7 +34,6 @@ if(!function_exists('cg_reset_to_normal_version_options_if_required')){
 
                     $cgOptionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
                     if(!file_exists($cgOptionsFile)===0){// will be done for sure this condition and logic in it
-                        $cgOptionsDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json';
                         if(!is_dir($cgOptionsDir)){
                             mkdir($cgOptionsDir,0755,true);
                         }
@@ -48,12 +48,21 @@ if(!function_exists('cg_reset_to_normal_version_options_if_required')){
                     $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
                     $tablename_create_user_form = $wpdb->prefix . "contest_gal1ery_create_user_form";
                     $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
+                    $tablename_registry_and_login_options = $wpdb->base_prefix . "contest_gal1ery_registry_and_login_options";
 
                     // reset options
 
                     $wpdb->update(
+                        "$tablename_registry_and_login_options",
+                        array('LostPasswordMailActive' => 0),
+                        array('GeneralID' => 1),
+                        array('%d'),
+                        array('%d')
+                    );
+
+                    $wpdb->update(
                         "$tablename_mail_confirmation",
-                        array('SendConfirm' => "0"),
+                        array('SendConfirm' => 0),
                         array('GalleryID' => $GalleryID),
                         array('%d'),
                         array('%d')
@@ -193,8 +202,14 @@ if(!function_exists('cg_reset_to_normal_version_options_if_required')){
 
                 }
             }
+
+            if(!is_dir($cgOptionsDir)){
+                mkdir($cgOptionsDir,0755,true);
+            }
+
             // will be set in normal version generally, removed in pro
-            file_put_contents($cgSwitchedFile,time());
+             file_put_contents($cgSwitchedFile,time());
+
         }
 
     }

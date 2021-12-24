@@ -1,7 +1,9 @@
 <?php
 
 if(!function_exists('cg_create_json_files_when_activating')){
-    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$wpUserIdsAndDisplayNames=null,$galleryDBversion = 0){
+    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$galleryDBversion = 0){
+
+        $WpUserId = '';
 
         if($imagesDataArray!=null){
             $imagesDataArray[$rowObject->id] = array();
@@ -93,10 +95,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imagesDataArray[$rowObject->id]['rSource'] = intval($rowObject->rSource);
         $imagesDataArray[$rowObject->id]['rThumb'] = intval($rowObject->rThumb);
         $imagesDataArray[$rowObject->id]['Category'] = intval($rowObject->Category);
-        if(!empty($wpUserIdsAndDisplayNames)){
-            $imagesDataArray[$rowObject->id]['display_name'] = $wpUserIdsAndDisplayNames[$rowObject->id];
-        }
-
+        $imagesDataArray[$rowObject->id]['WpUserId'] = intval($rowObject->WpUserId);
 
         $imageRatingArray['rowid'] = intval($rowObject->rowid);
         $imageRatingArray['Timestamp'] = intval($rowObject->Timestamp);
@@ -113,8 +112,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imageRatingArray['rSource'] = intval($rowObject->rSource);
         $imageRatingArray['rThumb'] = intval($rowObject->rThumb);
         $imageRatingArray['Category'] = intval($rowObject->Category);
-        $imageRatingArray['display_name'] = $wpUserIdsAndDisplayNames[$rowObject->id];
-
+        $imageRatingArray['WpUserId']= intval($rowObject->WpUserId);
 
         // rating comment save here
 

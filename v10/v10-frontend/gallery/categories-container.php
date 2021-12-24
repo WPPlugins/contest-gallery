@@ -9,12 +9,12 @@ if($ShowCatsUnchecked==1){
 $heredoc = <<<HEREDOC
 
 <div id="cgCatSelectAreaContainer$galeryIDuser" class="cg-cat-select-area-container $cgFeControlsStyle">
-    <div id="cgCatSelectArea$galeryIDuser" class="cg-cat-select-area $cgFeControlsStyle">
-           <label class="$cg_cat_checkbox_checked cg_select_cat_label">
-                <span class="cg_select_cat" ></span>
-                <span class="cg_select_cat_check_icon"></span>
-           </label>
-    </div>
+<div id="cgCatSelectArea$galeryIDuser" class="cg-cat-select-area $cgFeControlsStyle">
+       <label class="$cg_cat_checkbox_checked cg_select_cat_label">
+            <span class="cg_select_cat" ></span>
+            <span class="cg_select_cat_check_icon"></span>
+       </label>
+</div>
     <div class="cg-cat-select-area-show-more cg_hide" data-cg-tooltip="$language_ShowAllCategories"></div>
     <div class="cg-cat-select-area-show-less cg_hide"  data-cg-tooltip="$language_ShowLessCategories"></div>
 </div>

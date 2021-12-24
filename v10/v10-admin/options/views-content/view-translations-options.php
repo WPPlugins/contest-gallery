@@ -20,6 +20,7 @@ include(__DIR__.'/translations-options/translations-comment.php');
 include(__DIR__.'/translations-options/translations-upload-registry.php');
 include(__DIR__.'/translations-options/translations-registry.php');
 include(__DIR__.'/translations-options/translations-login.php');
+include(__DIR__.'/translations-options/translations-login-lost-password.php');
 
 echo <<<HEREDOC
 </div>

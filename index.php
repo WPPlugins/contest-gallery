@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 13.1.0.9
+Version: 14.0.3
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -70,7 +70,15 @@ include('functions/general/cg-on-wp-mail-error.php');
 include('functions/general/cg-create-json-files-when-activating.php');
 include('functions/general/convert-values.php');
 include('functions/general/cg-hash.php');
+include('functions/general/cg-general-functions.php');
 include('functions/frontend/cg-create-noscript-html.php');
+include('functions/google/cg-create-get-google-options.php');
+include('functions/frontend/cg-google-sign-in-verification.php');
+include('functions/general/registry/cg-registry-functions.php');
+include('functions/general/registry/create/cg-registry-create-functions.php');
+include('functions/general/registry/update/cg-registry-update-functions.php');
+include('ajax/ajax-functions-frontend.php');
+include('ajax/ajax-functions-backend.php');
 /**###NORMAL###**/
 include('functions/general/normal/cg-update-to-pro.php');
 /**###NORMAL-END###**/
@@ -166,286 +174,24 @@ if(!empty($_POST['cg_action_check_and_download_mail_log_for_gallery'])){
 
 // Register a new shortcode: [book]
 add_shortcode( 'cg_gallery', 'contest_gal1ery_frontend_gallery' );
+include(__DIR__.'/shortcodes/cg_gallery.php');
 add_shortcode( 'cg_gallery_user', 'contest_gal1ery_frontend_gallery_user_images' );
+include(__DIR__.'/shortcodes/cg_gallery_user.php');
 add_shortcode( 'cg_gallery_no_voting', 'contest_gal1ery_frontend_gallery_no_voting' );
+include(__DIR__.'/shortcodes/cg_gallery_no_voting.php');
 add_shortcode( 'cg_gallery_winner', 'contest_gal1ery_frontend_gallery_winner' );
+include(__DIR__.'/shortcodes/cg_gallery_winner.php');
 add_shortcode( 'cg_users_upload', 'contest_gal1ery_users_upload' );
+include(__DIR__.'/shortcodes/cg_users_upload.php');
 add_shortcode( 'cg_mail_confirm', 'contest_gal1ery_check_confirmation_link' );// Achtung !!! Mail Confirm wird schon verwendet in users-upload-check
-
-if(!function_exists('contest_gal1ery_check_confirmation_link')){
-
-    function contest_gal1ery_check_confirmation_link($atts){
-
-        // PLUGIN VERSION CHECK HERE
-        contest_gal1ery_db_check();
-
-        extract( shortcode_atts( array(
-            'id' => ''
-        ), $atts ) );
-        $galeryID = trim($atts['id']);
-
-        $wp_upload_dir = wp_upload_dir();
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
-
-        ob_start();
-
-        if(file_exists($optionsFile)){
-
-            include('v10/v10-frontend/mail_confirm/mail_confirm_email_link.php');
-
-        }
-        else{
-
-            $usedShortcode = 'cg_mail_confirm';
-
-            include('prev10/information.php');
-
-        }
-
-
-        $mail_confirm = ob_get_clean();
-
-        return $mail_confirm;
-
-    }
-}
-
-if(!function_exists('contest_gal1ery_frontend_gallery')){
-
-    function contest_gal1ery_frontend_gallery($atts){
-
-        // PLUGIN VERSION CHECK HERE
-
-        contest_gal1ery_db_check();
-
-        if(is_admin()){
-            return '';
-        }
-
-        extract( shortcode_atts( array(
-            'id' => ''
-        ), $atts ) );
-        $galeryID = trim($atts['id']);
-
-        $frontend_gallery = '';
-
-        $wp_upload_dir = wp_upload_dir();
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
-
-        if(file_exists($optionsFile)){
-
-            $fp = fopen($optionsFile, 'r');
-            $options =json_decode(fread($fp,filesize($optionsFile)),true);
-            fclose($fp);
-            include('v10/include-scripts-v10.php');
-
-        }
-        else{
-
-            $usedShortcode = 'cg_gallery';
-            include('prev10/information.php');
-
-        }
-
-        return $frontend_gallery;
-
-    }
-}
-if(!function_exists('contest_gal1ery_frontend_gallery_user_images')){
-
-    function contest_gal1ery_frontend_gallery_user_images($atts){
-
-        // PLUGIN VERSION CHECK HERE
-
-        contest_gal1ery_db_check();
-
-        if(is_admin()){
-            return '';
-        }
-
-        extract( shortcode_atts( array(
-            'id' => ''
-        ), $atts ) );
-        $galeryID = trim($atts['id']);
-
-        $frontend_gallery = '';
-
-        $wp_upload_dir = wp_upload_dir();
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
-
-        if(file_exists($optionsFile)){
-
-            $isOnlyGalleryUser = true;
-
-            $fp = fopen($optionsFile, 'r');
-            $options =json_decode(fread($fp,filesize($optionsFile)),true);
-            fclose($fp);
-            include('v10/include-scripts-v10.php');
-
-        }
-        else{
-
-            $usedShortcode = 'cg_gallery_user';
-
-            include('prev10/information.php');
-
-        }
-
-        return $frontend_gallery;
-
-    }
-}
-if(!function_exists('contest_gal1ery_frontend_gallery_no_voting')){
-
-    function contest_gal1ery_frontend_gallery_no_voting($atts){
-
-        // PLUGIN VERSION CHECK HERE
-
-        contest_gal1ery_db_check();
-
-        if(is_admin()){
-            return '';
-        }
-
-        extract( shortcode_atts( array(
-            'id' => ''
-        ), $atts ) );
-        $galeryID = trim($atts['id']);
-
-        $frontend_gallery = '';
-
-        $wp_upload_dir = wp_upload_dir();
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
-
-        if(file_exists($optionsFile)){
-
-            $isOnlyGalleryNoVoting = true;
-
-            $fp = fopen($optionsFile, 'r');
-            $options =json_decode(fread($fp,filesize($optionsFile)),true);
-            fclose($fp);
-            include('v10/include-scripts-v10.php');
-
-        }
-        else{
-
-            $usedShortcode = 'cg_gallery_no_voting';
-
-            include('prev10/information.php');
-
-        }
-
-        return $frontend_gallery;
-
-    }
-}
-
-
-if(!function_exists('contest_gal1ery_frontend_gallery_winner')){
-
-    function contest_gal1ery_frontend_gallery_winner($atts){
-
-        // PLUGIN VERSION CHECK HERE
-
-        contest_gal1ery_db_check();
-
-        if(is_admin()){
-            return '';
-        }
-
-        extract( shortcode_atts( array(
-            'id' => ''
-        ), $atts ) );
-        $galeryID = trim($atts['id']);
-
-        $frontend_gallery = '';
-
-        $wp_upload_dir = wp_upload_dir();
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
-
-        if(file_exists($optionsFile)){
-
-            $isOnlyGalleryWinner = true;
-
-            $fp = fopen($optionsFile, 'r');
-            $options =json_decode(fread($fp,filesize($optionsFile)),true);
-            fclose($fp);
-            include('v10/include-scripts-v10.php');
-
-        }
-        else{
-
-            $usedShortcode = 'cg_gallery_winner';
-
-            include('prev10/information.php');
-
-        }
-
-        return $frontend_gallery;
-
-    }
-}
-
-
-if(!function_exists('contest_gal1ery_users_upload')){
-
-    function contest_gal1ery_users_upload($atts){
-
-        // PLUGIN VERSION CHECK HERE
-
-        contest_gal1ery_db_check();
-
-        if(is_admin()){
-            return '';
-        }
-
-        extract( shortcode_atts( array(
-            'id' => ''
-        ), $atts ) );
-        $galeryID = trim(trim($atts['id']));
-
-        $wp_upload_dir = wp_upload_dir();
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
-
-        global $wp_version;
-        $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
-        if(file_exists($optionsFile)){
-            // PLUGIN VERSION CHECK HERE --- END
-
-            wp_enqueue_script( 'jquery-ui-dialog' );
-            wp_enqueue_script( 'jquery-ui-datepicker' );
-            wp_enqueue_style( 'cg_contest_style',  plugins_url('/v10/v10-css/style.css', __FILE__), false, cg_get_version_for_scripts() );
-            wp_enqueue_style( 'cg_datepicker_frontend',  plugins_url('/v10/v10-css/cg_datepicker_frontend.css', __FILE__), false, cg_get_version_for_scripts() );
-            wp_enqueue_style( 'cg_v10_contest_gallery_form_style',  plugins_url('/v10/v10-css/cg_gallery_form_style.css', __FILE__), false, cg_get_version_for_scripts() );
-            wp_enqueue_style( 'cg_general_form_style', plugins_url('/v10/v10-css/cg_general_form_style.css', __FILE__), false , cg_get_version_for_scripts() );
-            wp_enqueue_script( 'cg_js_general_frontend', plugins_url( '/v10/v10-js/general_frontend.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
-            wp_enqueue_script( 'cg_js_upload_init_upload', plugins_url( '/v10/v10-js/upload/init-upload.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
-            wp_enqueue_script( 'cg_js_upload_users_upload', plugins_url( '/v10/v10-js/upload/users_upload.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
-            wp_enqueue_script( 'cg_gallery_form_upload_functions', plugins_url( '/v10/v10-js/gallery/upload/functions.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
-            wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_message_show_message', plugins_url( '/v10/v10-js/gallery/function/message/message.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
-            wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_function_general_tools', plugins_url( '/v10/v10-js/gallery/function/general/tools.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
-            // cg_v10_show_gallery_jquery_gallery_dynamic_options take care of order, have to be bottom. Do not rename, because will be also used for gallery same name (if both shortcodes are on the site)
-            wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_dynamic_options', plugins_url( '/v10/v10-js/gallery/dynamic-options.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts() );
-
-            ob_start();
-            include('v10/v10-frontend/user_upload/users-upload.php');
-            $users_upload = ob_get_clean();
-
-            //apply_filters('cg_filter_users_upload', $users_upload);
-        }
-        else{
-
-            $usedShortcode = 'cg_users_upload';
-
-            include('prev10/information.php');
-
-        }
-
-        return $users_upload;
-
-    }
-}
-
+include(__DIR__.'/shortcodes/cg_mail_confirm.php');
+
+// setup_theme runs before theme is loaded!
+// see https://codex.wordpress.org/Plugin_API/Action_Reference
+add_shortcode( 'cg_users_reg', 'contest_gal1ery_users_registry' );
+include(__DIR__.'/shortcodes/cg_users_reg.php');
+add_shortcode( 'cg_users_login', 'contest_gal1ery_users_login' );
+include(__DIR__.'/shortcodes/cg_users_login.php');
 
 include('functions/general/sql/contest-gallery-create-tables.php');
 
@@ -453,17 +199,10 @@ register_activation_hook( __FILE__, 'contest_gal1ery_db_check' );
 
 include('functions/general/contest-gallery-db-version-check.php');
 
-
 // Update DB
 
 
 // Update DB - END
-
-
-
-
-
-
 
 // Add a top level menu to wordpress
 
@@ -676,6 +415,7 @@ if(!function_exists('post_cg_changes_recognized')){
 
 // Remove image user gallery ---- END
 
+
 // view control backend
 
 add_action( 'wp_ajax_post_cg_gallery_view_control_backend', 'post_cg_gallery_view_control_backend' );
@@ -769,7 +509,6 @@ if(!function_exists('post_cg_gallery_save_categories_changes')){
         $isAjaxCall = true;
 
         $isAjaxCategoriesCall = true;
-
 
         global $wp_version;
         $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
@@ -909,66 +648,6 @@ if (is_admin ()){
 
 
 
-
-
-// Prüfen ob eingeloggt und welche Role
-if(!function_exists('cg_remove_admin_bar_links')){
-
-    function cg_remove_admin_bar_links() {
-        global $wp_admin_bar, $current_user;
-
-        if(in_array("contest_gallery_user",$current_user->roles)==true){
-            $wp_admin_bar->remove_menu('wp-logo');          // Remove the WordPress logo
-            $wp_admin_bar->remove_menu('about');            // Remove the about WordPress link
-            $wp_admin_bar->remove_menu('wporg');            // Remove the WordPress.org link
-            $wp_admin_bar->remove_menu('documentation');    // Remove the WordPress documentation link
-            $wp_admin_bar->remove_menu('support-forums');   // Remove the support forums link
-            $wp_admin_bar->remove_menu('feedback');         // Remove the feedback link
-            $wp_admin_bar->remove_menu('site-name');        // Remove the site name menu
-            $wp_admin_bar->remove_menu('view-site');        // Remove the view site link
-            $wp_admin_bar->remove_menu('updates');          // Remove the updates link
-            $wp_admin_bar->remove_menu('comments');         // Remove the comments link
-            $wp_admin_bar->remove_menu('new-content');      // Remove the content link
-            $wp_admin_bar->remove_menu('w3tc');             // If you use w3 total cache remove the performance link
-            $wp_admin_bar->remove_menu('my-account');       // Remove the user details tab
-            $wp_admin_bar->remove_menu('search');       // Remove the user details tab
-
-            $AccountTitle = __("Account","contest-gallery");
-            $LogoutTitle = __("Logout?","contest-gallery");
-
-            $args = array(
-                'id'    => 'contest_gallery_user_bar',
-                'title' => "$AccountTitle: $current_user->display_name",
-            );
-            $wp_admin_bar->add_node($args);
-
-            $args = array(
-                'id'    => 'contest_gallery_user_bar_logout',
-                'parent'    => 'contest_gallery_user_bar',
-                'title' => $LogoutTitle,
-                'href' => wp_logout_url(get_permalink())
-            );
-            $wp_admin_bar->add_node($args);       // Remove the user details tab
-        }
-    }
-
-}
-add_action( 'wp_before_admin_bar_render', 'cg_remove_admin_bar_links' );
-
-
-// NOTE: Of course change 3 to the appropriate user ID
-//$u = new WP_User( 106 );
-
-// Remove role
-//$u->remove_role( 'contest_gallery_user' );
-
-// Add role
-//$u->add_role( 'contest_gallery_user' );
-
-
-// ----------------------------------------------------------- Pro Version Abschnitt ----------------------ENDE
-
-
 //------------------------------------------------------------
 // ----------------------------------------------------------- Hauptseite fÃ¼r hochgeladene Bilder ----------------------------------------------------------
 //------------------------------------------------------------
@@ -1097,12 +776,10 @@ if(!function_exists('contest_gallery_action')){
 
     function contest_gallery_action() {
 
-
             $cgVersion = cg_get_version_for_scripts();
 
             include('index-scripts.php');
             include('index-functions.php');
-
 
     }
 

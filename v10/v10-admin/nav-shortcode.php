@@ -1,9 +1,33 @@
 <?php
 
-echo "<div class='td_gallery_info_content'>";
+echo "<div class='td_gallery_info_content' style='width:75%;box-sizing: border-box;padding-top: 7px;'>";
 
-echo "<div class='td_gallery_info_shortcode'>
+echo "<div class='td_gallery_info_shortcode' >
 <div class='td_gallery_info_name' style='border-bottom: none;'><div>Gallery name<br><div class='td_gallery_info_name_span'><span class='td_gallery_info_name_span_bold'>$GalleryName</span></div></div><a class='td_gallery_info_name_edit_link cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&edit_options=true&option_id=".$galeryNR."&cg_go_to=cgEditGalleryNameLink\" ><div class='td_gallery_info_name_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div></a></div>
+</div>";
+
+echo "</div>";
+
+echo "<div class='td_gallery_info_content' style='width: 24.5%;
+    border-left: thin solid black;
+    border-right: unset;
+    box-sizing: border-box;
+    border-bottom: thin solid black;
+    margin-left: 0.5px;'>";
+
+echo "<div class='td_gallery_info_shortcode $cgProFalse' >
+    <div>
+      <div class='td_gallery_info_name_title'>Google sign in button</div>
+      <div class='td_gallery_info_name_span'>[cg_google_sign_in id=\"".$galeryNR."\"]</div>
+        <div>
+            <span class=\"cg-info-icon\">read info</span>
+            <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">
+            Displays Google sign in button<br>
+            <b>Can only be added once on a page<br>
+            <br>Google sign in button options <br>have to be configured<br><br>[cg_google_sign_in id=\"".$galeryNR."\"] shortcode still requires id because of possible translations for a gallery.</b></span>
+        </div>
+    </div>
+    <div class='td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div>
 </div>";
 
 echo "</div>";
@@ -69,13 +93,49 @@ echo "</div>";
 echo "<div class='td_gallery_info_content'>";
 
 
+//if(intval($galleryDbVersion)<14){
+    $cgGalleryIdToShowForShortcode  = <<<HEREDOC
+ id="$galeryNR"
+HEREDOC;
+//}
+
+$cg_v14_note_caret = '';
+$cg_v14_note_caret_text = '';
+
+if(empty($galleryDbVersion)){
+    global $wpdb;
+    $tablename_options = $wpdb->prefix . "contest_gal1ery";
+    $galleryDbVersion = $wpdb->get_var( "SELECT Version FROM $tablename_options WHERE id='$GalleryID'");
+}
+
+$cgBeforeSinceV14ExplanationRequired = false;
+
+if(cg_check_if_new_registry_logic_explanation_note_required($galleryDbVersion)){
+    $cgBeforeSinceV14ExplanationRequired = true;
+}
+
+if($cgBeforeSinceV14ExplanationRequired){
+    $cg_v14_note_caret = 'cg_v14_note_caret';
+    $cg_v14_note_caret_text = <<<HEREDOC
+    <br><br><strong><span class="cg_color_red cg_v14_note_caret">NOTE:</span> For galleries created or copied in plugin version 14 or higher
+                 "Registration form" and "Registration options"  are general and valid for all galleries created or copied in plugin version 14 or higher.<br><br>[cg_users_reg $cgGalleryIdToShowForShortcode] shortcode still requires id because of possible form translations for a gallery</strong><br>
+HEREDOC;
+}else{// then automatically must be higher then version 14 if this is the case
+    if(intval($galleryDbVersion)>=14){
+        $cg_v14_note_caret = 'cg_v14_note_caret';
+        $cg_v14_note_caret_text = <<<HEREDOC
+    <br><br><strong><span class="cg_color_red cg_v14_note_caret">NOTE:</span> "Registration form" and "Registration options" are general and valid for all galleries.<br><br>[cg_users_reg $cgGalleryIdToShowForShortcode] shortcode still requires id because of possible form translations for a gallery</strong><br>
+HEREDOC;
+    }
+}
+
 echo "<div class='td_gallery_info_shortcode'>
     <div>
-         <div class='td_gallery_info_name_title'>Registration form</div>
-    <div class='td_gallery_info_name_span'>[cg_users_reg id=\"".$galeryNR."\"]</div>
+         <div class='td_gallery_info_name_title'><span class='td_gallery_info_name_title_span $cg_v14_note_caret'>Registration form</span></div>
+    <div class='td_gallery_info_name_span'>[cg_users_reg$cgGalleryIdToShowForShortcode]</div>
         <div>
-            <span class=\"cg-info-icon\">read info</span>
-<span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Displays registration form<br><strong>Can only be added once on a page</strong></span>
+            <span class=\"cg-info-icon $cg_v14_note_caret\">read info</span>
+<span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Displays registration form<br><strong>Can only be added once on a page</strong>$cg_v14_note_caret_text</span>
         </div>
     </div>
     <div class='td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div>
@@ -100,14 +160,29 @@ echo "</div>";
 
 echo "<div class='td_gallery_info_content' style='border-right: none;'>";
 
+$cg_v14_note_caret = '';
+$cg_v14_note_caret_text = '';
+
+if($cgBeforeSinceV14ExplanationRequired){
+    $cg_v14_note_caret = 'cg_v14_note_caret';
+    $cg_v14_note_caret_text = <<<HEREDOC
+    <br><br><strong><span class="cg_color_red cg_v14_note_caret">NOTE:</span> For galleries created or copied in plugin version 14 or higher "Login form" and "Login options" are general and valid for all galleries created or copied in plugin version 14 or higher.<br><br>[cg_users_login $cgGalleryIdToShowForShortcode] shortcode still requires id because of possible form translations for a gallery</strong><br>
+HEREDOC;
+}else{// then automatically must be higher then version 14 if this is the case
+    if(intval($galleryDbVersion)>=14){
+        $cg_v14_note_caret_text = <<<HEREDOC
+    <br><br><strong><span class="cg_color_red cg_v14_note_caret">NOTE:</span> "Login form" and "Login options" are valid for all galleries.<br><br>[cg_users_login $cgGalleryIdToShowForShortcode] shortcode still requires id because of possible form translations for a gallery</strong><br>
+HEREDOC;
+    }
+}
 
 echo "<div class='td_gallery_info_shortcode'  >
     <div>
-        <div class='td_gallery_info_name_title'>User login</div>
-    <div class='td_gallery_info_name_span'>[cg_users_login id=\"".$galeryNR."\"]</div>
+        <div class='td_gallery_info_name_title'><span class='td_gallery_info_name_title_span $cg_v14_note_caret'>User login</span></div>
+    <div class='td_gallery_info_name_span'>[cg_users_login$cgGalleryIdToShowForShortcode]</div>
         <div>
-            <span class=\"cg-info-icon\">read info</span>
-<span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Displays login form<br><strong>Can only be added once on a page</strong></span>
+            <span class=\"cg-info-icon $cg_v14_note_caret\">read info</span>
+<span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Displays login form<br><strong>Can only be added once on a page</strong>$cg_v14_note_caret_text</span>
         </div>
     </div>
     <div class='td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div>

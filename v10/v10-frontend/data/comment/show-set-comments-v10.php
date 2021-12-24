@@ -12,7 +12,6 @@ if ($galleryHash != $galleryHashToCompare){
     return;
 }
 
-
 // open and write file
 $wp_upload_dir = wp_upload_dir();
 
@@ -33,16 +32,16 @@ if($options['general']['AllowComments']!=1){
     // show message will be shown in javascript when trying to comment
    // return;
 //}
-$Name = trim(stripslashes($_REQUEST['name']));
+
+$Name = sanitize_text_field($_REQUEST['name']);
+$Name = trim(stripslashes($Name));
 $Name = htmlentities($Name, ENT_QUOTES);
-$Name = sanitize_text_field($Name);
 $Name = substr($Name,0,300);// 100 is max as message in frontend but because of smylies it can be some more
 
-$Comment = trim(stripslashes($_REQUEST['comment']));
+$Comment = sanitize_textarea_field($_REQUEST['comment']);
+$Comment = trim(stripslashes($Comment));
 $Comment = nl2br(htmlspecialchars($Comment, ENT_QUOTES));
-$Comment = sanitize_textarea_field($Comment);
 $Comment = substr($Comment,0,3000);// 1000 is max as message in frontend but because of smilies it can be some more
-
 
 $pictureID = intval(sanitize_text_field($_REQUEST['pid']));
 $unix = time();

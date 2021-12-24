@@ -1,3 +1,19 @@
+if(typeof cgJsClass === 'undefined'){
+    cgJsClass = {};
+}
+
+cgJsClass.gallery = cgJsClass.gallery || {};
+cgJsClass.gallery.function = cgJsClass.gallery.function  || {};
+cgJsClass.gallery.function.message = cgJsClass.gallery.function.message  || {};
+cgJsClass.gallery.function.general = cgJsClass.gallery.function.general  || {};
+cgJsClass.gallery.function.general.tools = cgJsClass.gallery.function.general.tools  || {};
+cgJsClass.gallery.vars = cgJsClass.gallery.vars  || {};
+cgJsClass.gallery.vars.messageContainerShown=false;
+cgJsClass.gallery.user = cgJsClass.gallery.user  || {};
+cgJsClass.gallery.dynamicOptions = cgJsClass.gallery.dynamicOptions  || {};
+cgJsClass.gallery.uploadGeneral = cgJsClass.gallery.uploadGeneral ||  {};
+
+
 var contGallSubmitLoaderShow = function ($,$field) {
 
     // position for loader will be calculated
@@ -35,7 +51,7 @@ var contGallSubmitLoaderHide = function ($,$field,value) {
 
     $field.removeClass('cg_pointer_events_none');
     if(value){
-        $field.val(value);
+    $field.val(value);
     }
     var $loader = $field.parent().find('.cg_form_div_image_upload_preview_loader_container');
     $loader.addClass('cg_hide');
@@ -51,9 +67,7 @@ var contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOne = function ($) {
         var $cgMessagesContainer = $cg_messages_container.first().clone();
         cgJsClass.gallery.vars.dom.body.prepend($cgMessagesContainer);
         $cg_messages_container.remove();
-
         cgJsClass.gallery.vars.cgMessagesContainer = $cgMessagesContainer;
-
         cgJsClass.gallery.vars.isCgMessagesContainerPrepared = true;
 
     }
@@ -77,3 +91,57 @@ var contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOnePro = function ($
     }
 
 };
+
+var cgGetRealdIds = function ($cgRealIdsHiddenInputs,$cgUploadFormInputWithGalleryId) {
+
+    var realGidsString = '';
+    var realGidsArray = [];
+
+    $cgRealIdsHiddenInputs.each(function (){
+        if(!realGidsString){
+            realGidsString += jQuery(this).val();
+            realGidsArray.push(jQuery(this).val());
+        }else{
+            realGidsString += ','+jQuery(this).val();
+            realGidsArray.push(jQuery(this).val());
+        }
+    });
+
+    // then must be for checking upload counts
+    if($cgUploadFormInputWithGalleryId){
+        if($cgUploadFormInputWithGalleryId.length){
+            if(realGidsArray.indexOf($cgUploadFormInputWithGalleryId.val())===-1){
+                realGidsString += ','+$cgUploadFormInputWithGalleryId.val();
+            }
+        }
+    }
+
+    return realGidsString;
+
+};
+
+var cgCheckIfLoggedInAfterGoogleSignIn = function () {
+
+    jQuery(document).ready(function($){
+        if(!cgJsClass.gallery.vars.isCgMessagesContainerPrepared){
+            cgJsClass.gallery.vars.dom = cgJsClass.gallery.vars.dom || {};
+            if(!cgJsClass.gallery.vars.dom.body){
+                cgJsClass.gallery.vars.dom.body = $('body');
+            }
+            if(!cgJsClass.gallery.vars.dom.html){
+                cgJsClass.gallery.vars.dom.html = $('html');
+            }
+            contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOne(jQuery);
+            contGallRemoveNotRequiredCgMessagesContainerAppendUniqueOnePro(jQuery);
+        }
+
+        if(localStorage.getItem('cgSignedIn')){
+            localStorage.removeItem('cgSignedIn');
+        }
+
+    });
+
+};
+
+cgCheckIfLoggedInAfterGoogleSignIn();
+

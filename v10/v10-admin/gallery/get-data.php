@@ -13,6 +13,7 @@ global $wpdb;
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+$tablename_google_users = $wpdb->prefix . "contest_gal1ery_google_users";
 $isNewGallery = false;
 
 $thumbSizesWp = array();
@@ -255,7 +256,6 @@ if(!empty($_POST['cg_image_rotate_save_values'])){
 
 }
 
-
 // Reset Informed
 
 // Reset von allen Informed
@@ -285,6 +285,7 @@ if(!empty($_GET['resetInformed'])){
 
 $optionsSQL = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$GalleryID'" );
 $AllowRating = $optionsSQL->AllowRating;
+$galleryDbVersion = $optionsSQL->Version;
 
 //echo "$GalleryID";
 
@@ -355,7 +356,6 @@ if($search===''){
     $rows = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly" );
 
 }else{
-
     $rows = $countSearchSQL;
 }
 
@@ -436,6 +436,7 @@ if($isAjaxCall){
 
     $allEntriesByImageIdArrayWithContent = array();
     $wpUsersIdsArray = array();
+    $googleUsersIdsArray = array();
     $wpUsersIdsWithNotConfirmedMailArray = array();
 
     $querySETrowLongText = 'UPDATE ' . $tablenameentries . ' SET Long_Text = CASE';
@@ -444,7 +445,6 @@ if($isAjaxCall){
     $wpPostIdsArray = array();
     $wpPostIdsArray = array();
     $fbLikeLinksArray = array();
-
 
     foreach($selectSQL as $imageRow){
 
@@ -558,10 +558,6 @@ if($isAjaxCall){
 
     }
 
-/*    echo "<pre>";
-    print_r($fbLikeContentArray);
-    echo "</pre>";*/
-
 
     // select not confirmed users
     $selectWpUsersNotConfirmedQuery = "SELECT DISTINCT wp_user_id FROM $tablename_create_user_entries WHERE";
@@ -577,12 +573,15 @@ if($isAjaxCall){
         $wpUsersIdsWithNotConfirmedMailArray[] = $notConfirmedUser->wp_user_id;
     }
 
+
+
+
+
+
+
     // wp users select here
     $selectWpUsersQuery = "SELECT ID, user_login, user_nicename, user_email, display_name FROM $wpUsers WHERE";
 
-/*    echo "<pre>";
-    print_r($wpUsersIdsArray);
-    echo "</pre>";*/
 
     foreach ($wpUsersIdsArray as $userId){
         $selectWpUsersQuery .= " (ID = $userId) OR";
@@ -599,10 +598,7 @@ if($isAjaxCall){
             $allWpUsersByIdArray[$wpUserRow->ID] =  json_decode(json_encode($wpUserRow), true);
         }
     }
-/*
-    echo "<pre>";
-    print_r($allWpUsersByIdArray);
-    echo "</pre>";*/
+
 
     // image post info select here
 
@@ -614,7 +610,6 @@ if($isAjaxCall){
 
     $selectWpPostsQuery = substr($selectWpPostsQuery,0,-3);
     $selectWpPostsQuery .= " ORDER BY ID DESC";
-    //   var_dump($selectWpPostsQuery);
     $allWpPosts = $wpdb->get_results($selectWpPostsQuery);
 
     $allWpPostsByWpUploadIdArray = array();
@@ -624,15 +619,27 @@ if($isAjaxCall){
             $allWpPostsByWpUploadIdArray[$wpPostRow->ID] =  json_decode(json_encode($wpPostRow), true);
         }
     }
+    // wp users select here --- END
 
-     /*echo "<pre>";
-       print_r($allWpPostsByWpUploadIdArray);
-       echo "</pre>";*/
+    // select google users
+    $googleUsersArray = [];
+
+    $selectGoogleUsersQuery = "SELECT DISTINCT WpUserId, ImageUrl FROM $tablename_google_users WHERE";
+
+    foreach ($wpUsersIdsArray as $userId){
+        $selectGoogleUsersQuery .= " WpUserId = $userId OR ";
+    }
+
+    $selectGoogleUsersQuery = substr($selectGoogleUsersQuery,0,-3);
+    $googleUsers = $wpdb->get_results($selectGoogleUsersQuery);
+
+    foreach ($googleUsers as $googleUser){
+        $googleUsersArray[$googleUser->WpUserId] = [];
+        $googleUsersArray[$googleUser->WpUserId]['ImageUrl'] = $googleUser->ImageUrl;
+    }
+    // select google users --- END
 
 }
-
-
-
 
 $selectContentFieldArray = array();
 $dateFieldFormatTypesArray = array();

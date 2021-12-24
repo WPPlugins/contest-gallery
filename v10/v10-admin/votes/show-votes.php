@@ -25,6 +25,7 @@ $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
 $table_posts = $wpdb->prefix."posts";
 $table_wp_users = $wpdb->base_prefix."users";
+$tablename_google_users = $wpdb->base_prefix."contest_gal1ery_google_users";
 
 $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$imageId'");
 $WpUserId = $imageData->WpUserId;
@@ -77,6 +78,7 @@ if(count($votingData)){
         if(!empty($row->WpUserId)){
             $wpUserIdsArray[$row->WpUserId] = true;
         }
+
     }
 }
 
@@ -101,6 +103,25 @@ if(count($wpUserIdsArray)){
     }
 
 }
+
+// select google users
+$googleUsersArray = [];
+
+$selectGoogleUsersQuery = "SELECT DISTINCT WpUserId, Email FROM $tablename_google_users WHERE";
+
+foreach ($wpUserIdsArray as $wpUserId => $wpUserData){
+    $selectGoogleUsersQuery .= " WpUserId = $wpUserId OR ";
+}
+
+$selectGoogleUsersQuery = substr($selectGoogleUsersQuery,0,-3);
+$googleUsers = $wpdb->get_results($selectGoogleUsersQuery);
+
+foreach ($googleUsers as $googleUser){
+    $googleUsersArray[$googleUser->WpUserId] = [];
+    $googleUsersArray[$googleUser->WpUserId]['Email'] = $googleUser->Email;
+}
+// select google users --- END
+
 
 /*echo "<pre>";
 print_r($wpUserIdsArray);
@@ -375,18 +396,21 @@ if($votingDataLength>50){
         echo "<div id='cgVotesContent'>";
 
         // Header
-        echo "<div class='cg-votes-header'>User recognition Method</div>";
-        echo "<div class='cg-votes-header'>vote id</div>";
-        echo "<div class='cg-votes-header'>IP</div>";
-        echo "<div class='cg-votes-header'>Cookie id</div>";
-        echo "<div class='cg-votes-header'>Category of image as voting was done<br>id (name)</div>";
-        echo "<div class='cg-votes-header'>Rating<br>one star</div>";
-        echo "<div class='cg-votes-header'>Rating<br>five star</div>";
-        echo "<div class='cg-votes-header'>WordPress<br>user id</div>";
-        echo "<div class='cg-votes-header'>WordPress<br>user name</div>";
-        echo "<div class='cg-votes-header'>WordPress<br>user email</div>";
-        echo "<div class='cg-votes-header'>Vote date <br>(server time)</div>";
-        echo "<div class='cg-votes-header'>Select all <br/><input type='checkbox' id='cgVotesSelectAll'><br/><br/>Remove vote</div>";
+        echo "<div id='cgVotesHeaderContainer'>";
+            echo "<div class='cg-votes-header'>User recognition Method</div>";
+            echo "<div class='cg-votes-header'>vote id</div>";
+            echo "<div class='cg-votes-header'>IP</div>";
+            echo "<div class='cg-votes-header'>Cookie id</div>";
+            echo "<div class='cg-votes-header'>Google email</div>";
+            echo "<div class='cg-votes-header'>Category of image as voting was done<br>id (name)</div>";
+            echo "<div class='cg-votes-header'>Rating<br>one star</div>";
+            echo "<div class='cg-votes-header'>Rating<br>five star</div>";
+            echo "<div class='cg-votes-header'>WordPress<br>user id</div>";
+            echo "<div class='cg-votes-header'>WordPress<br>user name</div>";
+            echo "<div class='cg-votes-header'>WordPress<br>user email</div>";
+            echo "<div class='cg-votes-header'>Vote date <br>(server time)</div>";
+            echo "<div class='cg-votes-header'>Select all <br/><input type='checkbox' id='cgVotesSelectAll'><br/><br/>Remove vote</div>";
+        echo "</div>";
 
         // Rows
         foreach ($votingData as $row) {
@@ -395,7 +419,17 @@ if($votingDataLength>50){
                 echo "<div class='cg-votes-row'>$row->id</div>";
                 echo "<div class='cg-votes-row'>$row->IP</div>";
                 echo "<div class='cg-votes-row cg-votes-row-cookie-id-parent' data-title='$row->CookieId'><div class='cg-votes-row-cookie-id'>$row->CookieId</div></div>";
-                // Categories were available in that time when CategoriesOn not empty
+
+            $GoogleEmail = '';
+
+            if(!empty($row->WpUserId)){
+                if(!empty($googleUsersArray[$row->WpUserId])){
+                    $GoogleEmail = $googleUsersArray[$row->WpUserId]['Email'];
+                }
+            }
+
+            echo "<div class='cg-votes-row'>$GoogleEmail</div>";
+            // Categories were available in that time when CategoriesOn not empty
             if (!empty($row->CategoriesOn)){
                 $category = (!empty($categoriesUidsNames[$row->Category])) ? $row->Category.' ('.$categoriesUidsNames[$row->Category].')' : $row->Category.' (deleted category)';
             }else{

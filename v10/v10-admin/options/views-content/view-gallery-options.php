@@ -102,7 +102,7 @@ echo <<<HEREDOC
                     <div class='cg_view_option_title'>
                         <p>Show constantly (without hovering)<br>vote, comments and image title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>Image title can be configured in "Edit upload form" >>> "Show as title in gallery".<br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="ShowAlwaysContainer">here</a> now for each cg_gallery type of shortcode</span>
                         </p>
-                    </div>                    
+                    </div>
                 </div>
             </div>
             <div class='cg_view_options_row'>
@@ -148,7 +148,7 @@ echo <<<HEREDOC
                     </div>
                 </div>
             </div>
-                        
+            
  </div>
  
 HEREDOC;

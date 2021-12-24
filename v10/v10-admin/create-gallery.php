@@ -17,6 +17,7 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
 $tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
 $tablename_entries = $wpdb->prefix . "contest_gal1ery_entries";
+$tablenameGoogleOptions = $wpdb->prefix . "contest_gal1ery_google_options";
 $table_posts = $wpdb->prefix . "posts";
 
 $thumbSizesWp = array();
@@ -28,7 +29,6 @@ $dbVersion = intval(get_option( "p_cgal1ery_db_version" ));
 if(empty($dbVersion)){
     $dbVersion = cg_get_db_version();
 }
-
 /* $wpdb->insert( $tablenameOptions, array( 'id' => '', 'GalleryName' => '', 'PicsPerSite' => 20, 'WidthThumb' => 200, 'HeightThumb' => 150, 'WidthGallery' => 600,
  'HeightGallery' => 400, 'DistancePics' => 100, 'DistancePicsV' => 50, 'MaxResJPGon' => 0, 'MaxResPNGon' => 0, 'MaxResGIFon' => 0,
  'MaxResJPG' => 25000000, 'MaxResPNG' => 25000000, 'MaxResGIF' => 25000000, 'ScaleOnly' => 1, 'ScaleAndCut' => 0, 'FullSize' => 1,
@@ -51,7 +51,6 @@ if(!empty($_POST['cg_create'])){
 "Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
     $confirmation_text = htmlentities($confirmation_text, ENT_QUOTES);
-
 
     // NICHT LÖSCHEN!!!! $GalleryUploadConfirmationText wird in create-options nicht neu kreiert
     $GalleryUploadConfirmationText = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
@@ -445,7 +444,6 @@ if(!empty($_POST['cg_create'])){
 
     // Erschaffen von Form_Output single pic
 
-
     $wpdb->query($wpdb->prepare(
         "
 						INSERT INTO $tablename_form_output
@@ -482,7 +480,6 @@ if(!empty($_POST['cg_create'])){
         'image-f',3,'Picture upload'
     ));
 
-
     // Erschaffen von Form_Output single pic --- ENDE
 
 
@@ -491,71 +488,6 @@ if(!empty($_POST['cg_create'])){
     $fp = fopen($backToGalleryFile, 'w');
     fwrite($fp, $FbLikeGoToGalleryLink);
     fclose($fp);
-
-        // Kreieren der notwendigen formular Felder
-
-        $wpdb->query( $wpdb->prepare(
-            "
-						INSERT INTO $tablename_create_user_form
-						( id, GalleryID, Field_Type, Field_Order,
-						Field_Name,Field_Content,Min_Char,Max_Char,
-						Required,Active)
-						VALUES ( %s,%d,%s,%s,
-						%s,%s,%d,%d,
-						%d,%d)
-					",
-            '',$nextIDgallery,'main-user-name',1,
-            'Nickname','',6,100,
-            1,1
-        ) );
-
-        $wpdb->query( $wpdb->prepare(
-            "
-						INSERT INTO $tablename_create_user_form
-						( id, GalleryID, Field_Type, Field_Order,
-						Field_Name,Field_Content,Min_Char,Max_Char,
-						Required,Active)
-						VALUES ( %s,%d,%s,%s,
-						%s,%s,%d,%d,
-						%d,%d)
-					",
-            '',$nextIDgallery,'main-mail',2,
-            'E-mail','',0,0,
-            1,1
-        ) );
-
-        $wpdb->query( $wpdb->prepare(
-            "
-						INSERT INTO $tablename_create_user_form
-						( id, GalleryID, Field_Type, Field_Order,
-						Field_Name,Field_Content,Min_Char,Max_Char,
-						Required,Active)
-						VALUES ( %s,%d,%s,%s,
-						%s,%s,%d,%d,
-						%d,%d)
-					",
-            '',$nextIDgallery,'password',3,
-            'Password','',6,100,
-            1,1
-        ) );
-
-        $wpdb->query( $wpdb->prepare(
-            "
-						INSERT INTO $tablename_create_user_form
-						( id, GalleryID, Field_Type, Field_Order,
-						Field_Name,Field_Content,Min_Char,Max_Char,
-						Required,Active)
-						VALUES ( %s,%d,%s,%s,
-						%s,%s,%d,%d,
-						%d,%d)
-					",
-            '',$nextIDgallery,'password-confirm',4,
-            'Password confirm','',6,100,
-            1,1
-        ) );
-
-
-        // Kreieren der notwendigen formular Felder --- ENDE
 
         // Kreieren PRO options
 
@@ -611,6 +543,13 @@ if(!empty($_POST['cg_create'])){
             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
             $CommNoteActive
         ) );
+
+        // Create a registry form and options for all galleries since 14.0.0
+
+        cg_create_general_registration_form_v14();
+        cg_create_registry_and_login_options_v14();
+
+        // Create a registry form and options  for all galleries since 14.0.0 --- END
 
         include('options/json-options.php');
 

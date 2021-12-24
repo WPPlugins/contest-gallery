@@ -23,7 +23,7 @@ HEREDOC;
 if($isUserGallery == true && $is_user_logged_in){// then show definetly for user gallery
     echo $heredoc;
 } else if(!empty($isShowGallery) && $isUserGallery == false){// if not logged in not user gallery and Reg
-    echo $heredoc;
+echo $heredoc;
 }
 
 ?>

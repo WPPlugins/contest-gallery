@@ -632,7 +632,7 @@ if(!empty($_POST['upload'])){
 
                 $kfFieldsArray = array();
                 $kfFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
-                $kfFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
+                $kfFieldsArray['content'] = $sanitize_textarea_field(htmlentities($field['content'], ENT_QUOTES));
                 $kfFieldsArray['min-char'] = sanitize_text_field(htmlentities($field['min-char'], ENT_QUOTES));
                 $kfFieldsArray['max-char'] = sanitize_text_field(htmlentities($field['max-char'], ENT_QUOTES));
 

@@ -8,12 +8,14 @@ $GalleryID = $_GET['option_id'];
 
 $upload_dir = wp_upload_dir();
 $uploadFolder = wp_upload_dir();
+$plugin_dir_path = plugin_dir_path(__FILE__);
 
 $isEditOptions = true;
 
 $replyMailNote = '<br><b>(Note for testing: mail is send to and "Reply e-mail" can not be the same)</b>';
 
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
+$tablenameGoogleOptions = $wpdb->prefix . "contest_gal1ery_google_options";
 $tablename_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
@@ -23,6 +25,7 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 //$tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
 $tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
+$tablename_registry_and_login_options = $wpdb->prefix . "contest_gal1ery_registry_and_login_options";
 
 /*$tinymceStyle = '<style type="text/css">
 				   .switch-tmce {display:inline;}
@@ -44,9 +47,9 @@ $settingsHTMLarea = array(
 //$optionID = @@$_POST['option_id'];
 $galeryID = $GalleryID;
 include(__DIR__ ."/../../../check-language.php");
+include(__DIR__ ."/../../../check-language-general.php");
 
 // create options if required
-
 $checkCommentsNotificationOptions = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablename_comments_notification_options WHERE GalleryID = '$galeryNR'");
 if(empty($checkCommentsNotificationOptions)){
     include(__DIR__ ."/../../../update/update-entries-check/update-entries-comments-notification-options.php");
@@ -57,6 +60,25 @@ $selectSQL2 = $wpdb->get_results( "SELECT * FROM $tablename_options_input WHERE 
 $selectSQL3 = $wpdb->get_results( "SELECT * FROM $tablename_options_visual WHERE GalleryID = '$galeryNR'" );
 
 $selectSQL4 = $wpdb->get_results( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$galeryNR'" );
+
+$selectSQLgoogleOptions = cg_get_google_options();
+
+$ClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLgoogleOptions->ClientId);
+$GoogleButtonBorderRadius = ($selectSQLgoogleOptions->BorderRadius==1) ? 'checked' : '';
+$TextBeforeGoogleSignInButton = contest_gal1ery_convert_for_html_output($selectSQLgoogleOptions->TextBeforeGoogleSignInButton);
+$ButtonTextOnLoad = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLgoogleOptions->ButtonTextOnLoad);
+$FeControlsStyleGoogleSignIn = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLgoogleOptions->FeControlsStyle);
+$FeControlsStyleWhiteGoogleSignIn = ($FeControlsStyleGoogleSignIn=='white' OR empty($FeControlsStyleGoogleSignIn)) ? 'checked' : '';
+$FeControlsStyleBlackGoogleSignIn = ($FeControlsStyleGoogleSignIn=='black') ? 'checked' : '';
+$ButtonStyle = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLgoogleOptions->ButtonStyle);
+$ButtonStyleBrightChecked = '';
+$ButtonStyleDarkChecked = '';
+if($ButtonStyle=='bright'){
+    $ButtonStyleBrightChecked = 'checked';
+}
+if($ButtonStyle=='dark'){
+    $ButtonStyleDarkChecked = 'checked';
+}
 
 $commentsNotificationOptions = $wpdb->get_results( "SELECT * FROM $tablename_comments_notification_options WHERE GalleryID = '$galeryNR'" );
 
@@ -320,16 +342,16 @@ foreach($selectSQL1 as $value){
 
     // Forward images to URL options
 
-    @$Use_as_URL = $wpdb->get_var( "SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$galeryNR' AND Use_as_URL = '1' ");
+    $Use_as_URL = $wpdb->get_var( "SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$galeryNR' AND Use_as_URL = '1' ");
     //echo "<br>Use_as_URL: $Use_as_URL<br>";
-    @$ForwardToURL = ($value->ForwardToURL==1) ? 'checked' : '';
-    @$ForwardType = ($value->ForwardType==2) ? 'checked' : '';
+    $ForwardToURL = ($value->ForwardToURL==1) ? 'checked' : '';
+    $ForwardType = ($value->ForwardType==2) ? 'checked' : '';
     //echo $ForwardType;
     //Prüfen ob Forward URL aus dem Slider oder aus der Gallerie weiterleiten soll
-    @$ForwardFrom = $value->ForwardFrom;
-    @$ForwardFromSlider = ($ForwardFrom==1) ? 'checked' : '';
-    @$ForwardFromGallery = ($ForwardFrom==2) ? 'checked' : '';
-    @$ForwardFromSinglePic = ($ForwardFrom==3) ? 'checked' : '';
+    $ForwardFrom = $value->ForwardFrom;
+    $ForwardFromSlider = ($ForwardFrom==1) ? 'checked' : '';
+    $ForwardFromGallery = ($ForwardFrom==2) ? 'checked' : '';
+    $ForwardFromSinglePic = ($ForwardFrom==3) ? 'checked' : '';
 
     // Forward images to URL options --- ENDE
 
@@ -458,8 +480,88 @@ foreach($selectSQL3 as $value3){
     $CopyImageLink = ($value3->CopyImageLink==1) ? 'checked' : '';
     $ThankVote = ($value3->ThankVote==1) ? 'checked' : '';
     $CommentsDateFormat = (!empty($value3->CommentsDateFormat)) ? $value3->CommentsDateFormat : 'YYYY-MM-DD';
+}
+
+$LogoutLink = '';
+$BackToGalleryLink = '';
+if(intval($galleryDbVersion)<14){
+    $count_tablename_registry_and_login_options = $wpdb->get_var( "SELECT id FROM $tablename_registry_and_login_options WHERE GalleryID = $galeryNR LIMIT 1");
+    if(empty($count_tablename_registry_and_login_options)){
+        cg_create_registry_and_login_options($galeryNR);
+    }
+}
+if(intval($galleryDbVersion)>=14){
+    $optionsForGeneralIDsinceV14 = cg_get_registry_and_login_options_v14();
+
+    $BorderRadiusRegistry = $optionsForGeneralIDsinceV14['visual']['BorderRadiusRegistry'];
+    $BorderRadiusRegistry = ($value3->BorderRadiusRegistry==1) ? 'checked' : '';
+    $FeControlsStyleRegistry = $optionsForGeneralIDsinceV14['visual']['FeControlsStyleRegistry'];
+    $FeControlsStyleWhiteRegistry = ($value3->FeControlsStyleRegistry=='white' OR empty($value3->FeControlsStyleRegistry)) ? 'checked' : '';
+    $FeControlsStyleBlackRegistry = ($value3->FeControlsStyleRegistry=='black') ? 'checked' : '';
+    $BorderRadiusLogin = $optionsForGeneralIDsinceV14['visual']['BorderRadiusLogin'];
+    $BorderRadiusLogin = ($value3->BorderRadiusLogin==1) ? 'checked' : '';
+    $FeControlsStyleLogin = $optionsForGeneralIDsinceV14['visual']['FeControlsStyleLogin'];
+    $FeControlsStyleWhiteLogin = ($value3->FeControlsStyleLogin=='white' OR empty($value3->FeControlsStyleLogin)) ? 'checked' : '';
+    $FeControlsStyleBlackLogin = ($value3->FeControlsStyleLogin=='black') ? 'checked' : '';
+
+    $ForwardAfterLoginUrlCheck = $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginUrlCheck'];
+    $ForwardAfterLoginUrlCheck = ($ForwardAfterLoginUrlCheck==1) ? 'checked' : '';
+    $ForwardAfterLoginUrl = $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginUrl'];
+    $ForwardAfterLoginUrl = contest_gal1ery_convert_for_html_output_without_nl2br($ForwardAfterLoginUrl);
+
+    $ForwardAfterLoginTextCheck = $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginTextCheck'];
+    $ForwardAfterLoginTextCheck = ($ForwardAfterLoginTextCheck==1) ? 'checked' : '';
+    $ForwardAfterLoginText = $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginText'];
+    $ForwardAfterLoginText = contest_gal1ery_convert_for_html_output_without_nl2br($ForwardAfterLoginText);
+
+    $RegMailOptional = $optionsForGeneralIDsinceV14['pro']['RegMailOptional'];
+    $RegMailOptional = ($RegMailOptional==1) ? 'checked' : '';
+
+    $ForwardAfterRegText = $optionsForGeneralIDsinceV14['pro']['ForwardAfterRegText'];
+    $ForwardAfterRegText = contest_gal1ery_convert_for_html_output_without_nl2br($ForwardAfterRegText);
+
+    $TextAfterEmailConfirmation = $optionsForGeneralIDsinceV14['pro']['TextAfterEmailConfirmation'];
+    $TextAfterEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($TextAfterEmailConfirmation);
+
+    $HideRegFormAfterLogin = $optionsForGeneralIDsinceV14['pro']['HideRegFormAfterLogin'];
+    $HideRegFormAfterLogin = ($HideRegFormAfterLogin==1) ? 'checked' : '';
+
+    $HideRegFormAfterLoginShowTextInstead = $optionsForGeneralIDsinceV14['pro']['HideRegFormAfterLoginShowTextInstead'];
+    $HideRegFormAfterLoginShowTextInstead = ($HideRegFormAfterLoginShowTextInstead) ? 'checked' : '';
+
+    $HideRegFormAfterLoginTextToShow = $optionsForGeneralIDsinceV14['pro']['HideRegFormAfterLoginTextToShow'];
+    $HideRegFormAfterLoginTextToShow = contest_gal1ery_convert_for_html_output_without_nl2br($HideRegFormAfterLoginTextToShow);
+
+    $RegMailAddressor = $optionsForGeneralIDsinceV14['pro']['RegMailAddressor'];
+    $RegMailAddressor = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailAddressor);
+
+    $RegMailReply = $optionsForGeneralIDsinceV14['pro']['RegMailReply'];
+    $RegMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailReply);
+
+    $RegMailSubject = $optionsForGeneralIDsinceV14['pro']['RegMailSubject'];
+    $RegMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailSubject);
+
+    $TextEmailConfirmation = $optionsForGeneralIDsinceV14['pro']['TextEmailConfirmation'];
+    $TextEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($TextEmailConfirmation);
 
 }
+
+
+if(intval($galleryDbVersion)>=14){
+    $registryAndLoginOptions = $wpdb->get_row( "SELECT * FROM $tablename_registry_and_login_options WHERE GeneralID = '1'" );
+    $RegistryUserRole = html_entity_decode(stripslashes($registryAndLoginOptions->RegistryUserRole));
+}else{
+    $registryAndLoginOptions = $wpdb->get_row( "SELECT * FROM $tablename_registry_and_login_options WHERE GalleryID = '$galeryNR'" );
+}
+
+$LogoutLink = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LogoutLink);
+$BackToGalleryLink = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->BackToGalleryLink);
+$LostPasswordMailActive = ($registryAndLoginOptions->LostPasswordMailActive==1) ? "checked" : "";
+$LostPasswordMailAddressor = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailAddressor);
+$LostPasswordMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailReply);
+$LostPasswordMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailSubject);
+$LostPasswordMailConfirmation = contest_gal1ery_convert_for_html_output($registryAndLoginOptions->LostPasswordMailConfirmation);
+$TextBeforeLoginForm = contest_gal1ery_convert_for_html_output($registryAndLoginOptions->TextBeforeLoginForm);
 
 $AllowSortOptionsArray = explode(',',$AllowSortOptions);
 
@@ -614,6 +716,7 @@ if(file_exists($fileMailExceptions)){
 
 $cg_get_version = cg_get_version();
 
+
 // get possible domain mail ending
 $bloginfo_wpurl = get_bloginfo('wpurl');
 $cgYourDomainName = 'your domain name';
@@ -632,6 +735,9 @@ if(floatval($galleryDbVersion)>=12.10){
 }
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
+
+
+
 
 echo "<form action='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$galeryNR' method='post' class='cg_load_backend_submit cg_load_backend_submit_save_data'>";
 
@@ -660,39 +766,64 @@ if(!empty($_POST['changeSize'])){
 
 }
 
+$cg_v14_note_caret = '';
+$cg_v14_general = '';
+$cg_v14_email_confirmation_disabled_style = '';
+$cg_v14_general_options_title_string = '';
+
+if($galleryDbVersion>=14){
+    $cg_v14_note_caret = 'cg_v14_note_caret';
+    $cg_v14_general = 'cg_v14_general';
+    $cg_v14_email_confirmation_disabled_style = 'opacity: 0.5;';
+    $cg_v14_general_options_title_string = ' (general)';
+}
+
 
 echo <<<HEREDOC
 
     <div id="cg_main_options" class="cg_hidden">
         <div id="cg_main_options_tab">
-            <ul class="tabs" data-persist="true">
-                <li class='cg_view_select cg_selected' data-view="#view1" data-count="1"><a data-view="#view1" data-href="cgViewHelper1">Gallery view options</a></li>
-                <li class='cg_view_select' data-view="#view2" data-count="2"><a data-view="#view2" data-href="cgViewHelper2">Image view options</a></li>
-                <li class='cg_view_select' data-view="#view3" data-count="3"><a data-view="#view3" data-href="cgViewHelper3">Gallery options</a></li>
-                <li class='cg_view_select' data-view="#view4" data-count="4"><a data-view="#view4" data-href="cgViewHelper4">Voting options</a></li>
-                <li class='cg_view_select' data-view="#view5" data-count="5"><a data-view="#view5" data-href="cgViewHelper5">Upload options</a></li>
-                <li class='cg_view_select' data-view="#view6" data-count="6"><a data-view="#view6" data-href="cgViewHelper6">Registration options</a></li>
+             <div id="cg_tabs_container" >
+            <div class="tabs" data-persist="true">
+                  <div id="cg_main_options_tab_first_row" class="cg_main_options_tab_row" style="margin-bottom: 7px;border-bottom: thin solid black;padding-bottom: 10px;">
+                        <div class='cg_view_select cg_selected' data-view="#view1" data-count="1" ><a data-view="#view1" data-href="cgViewHelper1">Gallery view</a></div>
+                        <div class='cg_view_select' data-view="#view2" data-count="2"><a data-view="#view2" data-href="cgViewHelper2">Image view</a></div>
+                        <div class='cg_view_select' data-view="#view3" data-count="3"><a data-view="#view3" data-href="cgViewHelper3">Gallery</a></div>
+                        <div class='cg_view_select' data-view="#view4" data-count="4"><a data-view="#view4" data-href="cgViewHelper4">Voting</a></div>
+                        <div class='cg_view_select' data-view="#view5" data-count="5"><a data-view="#view5" data-href="cgViewHelper5">Upload</a></div>
+                         <div class='cg_view_select' data-view="#view6" data-count="6"><a data-view="#view6" data-href="cgViewHelper6">Image activation e-mail</a></div>
+                        <div class='cg_view_select' data-view="#view7" data-count="7"><a data-view="#view7" data-href="cgViewHelper7">Translations</a></div>
+                          <div class='cg_view_select' data-view="#view8" data-count="8"><a data-view="#view8" data-href="cgViewHelper8">Icons</a></div>
+                </div>
 HEREDOC;
 $styleTabContents="style='border-radius:none !important;position:relative;'";
 echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row">
-                    <div id="cg_main_options_tab_second_row_inner">
-                        <li class='cg_view_select' data-view="#view7" data-count="7"><a data-view="#view7" data-href="cgViewHelper7">Login options</a></li>
-                        <li class='cg_view_select' data-view="#view8" data-count="8"><a data-view="#view8" data-href="cgViewHelper8">E-mail confirmation e-mail</a></li>
-                        <li class='cg_view_select' data-view="#view9" data-count="9"><a data-view="#view9" data-href="cgViewHelper9">Image activation e-mail</a></li>
-                        <li class='cg_view_select' data-view="#view10" data-count="10"><a data-view="#view10" data-href="cgViewHelper10">Translations</a></li>
-                        <li class='cg_view_select' data-view="#view11" data-count="11"><a data-view="#view11" data-href="cgViewHelper11">Icons</a></li>
-                        <li id="cgSaveOptionsNavButton"><input type="button" class="cg_backend_button_gallery_action" value="Save all options"></li>
+                    <div id="cg_main_options_tab_second_row_inner" class="cg_main_options_tab_row">
+                      <div class='cg_view_select $cg_v14_note_caret' data-view="#view9" data-count="9"><a data-view="#view9" data-href="cgViewHelper9" style="$cg_v14_email_confirmation_disabled_style">E-mail confirmation e-mail</a></div>
+                      <div class='cg_view_select $cg_v14_note_caret' data-view="#view10" data-count="10"><a data-view="#view10" data-href="cgViewHelper10">Registration</a></div>
+                      <div class='cg_view_select $cg_v14_note_caret' data-view="#view11" data-count="11"><a data-view="#view11" data-href="cgViewHelper11">Login</a></div>
+                                           <div class='cg_view_select cg_v14_note_caret' data-view="#view12" data-count="12"><a data-view="#view12" data-href="cgViewHelper12" id="cgSignInOptionsTabLink">Login via Google</a></div>
+                      <div class='cg_view_select cg_v14_note_caret' data-view="#view13" data-count="13"><a data-view="#view13" data-href="cgViewHelper13">Translations</a></div>
+                      <div data-view="#view13" data-count="13" id="cgSaveOptionsNavButton">
+                        <span data-view="#view13" data-href="cgViewHelper13" class="cg_backend_button_gallery_action" >Save all options</span>
+                      </div>
                     </div>
                 </div>
 HEREDOC;
 
+/*<div id="cg_main_options_tab_save_options_button_container">
+                    <div id="cgSaveOptionsNavButton"><span class="cg_backend_button_gallery_action"
+                    style="padding: 8px 7px;display: inline-block;text-align: center;width: 60px;cursor:pointer;" >Save all options</span></div>
+            </div>*/
+
 echo <<<HEREDOC
-            </ul>
+            </div>
+        </div>
+
         </div>
         <div id="cg_main_options_content" class="tabcontents" $styleTabContents>
             <h4 id="view1" class="cg_view_header">Gallery view options</h4>
-            
 <div class="cg_short_code_multiple_pics_configuration_buttons">
     <div class="cg_short_code_multiple_pics_configuration_buttons_container">
         <div class="cg_short_code_multiple_pics_configuration cg_short_code_multiple_pics_configuration_cg_gallery cg_active"> cg_gallery</div>
@@ -825,18 +956,64 @@ include(__DIR__.'/views-content/view-upload-options.php');
 
 echo "</div>";
 
+echo <<<HEREDOC
+            <h4 id="view6" class="cg_view_header">Image activation e-mail</h4>
+	<div class="cg_view  cgViewHelper6">
+HEREDOC;
+
+include(__DIR__.'/views-content/view-image-activation-email-options.php');
+
+echo "</div>";
+
 
 echo <<<HEREDOC
-            <h4 id="view6" class="cg_view_header">Registration options</h4>
-	<div class="cg_view cgRegistrationOptions cgViewHelper6">
+
+            <h4 id="view7" class="cg_view_header">Translations</h4>
+            <div class="cg_view cgTranslationOptions cgViewHelper7" id="cgTranslationOptions">
+HEREDOC;
+
+include(__DIR__.'/views-content/view-translations-options.php');
+
+echo "</div>";
+
+
+echo <<<HEREDOC
+            <h4 id="view8" class="cg_view_header">Icons</h4>
+	<div class="cg_view  cgViewHelper8">
+HEREDOC;
+
+include(__DIR__.'/views-content/view-icons-options.php');
+
+echo "</div>";
+
+$cgV14disabled = '';
+
+if(intval($galleryDbVersion)>=14){
+    $cgV14disabled = 'cg_disabled';
+}
+
+echo <<<HEREDOC
+            <h4 id="view9" class="cg_view_header">E-mail confirmation e-mail</h4>
+	<div class='cg_view cgEmailConfirmationEmail cgViewHelper9 $cgV14disabled'>
+HEREDOC;
+
+include(__DIR__.'/views-content/view-email-confirmation-email-options.php');
+
+echo "</div>";
+
+
+echo <<<HEREDOC
+            <h4 id="view10" class="cg_view_header">Registration$cg_v14_general_options_title_string options</h4>
+	<div class="cg_view cgRegistrationOptions cgViewHelper10">
 HEREDOC;
 
 include(__DIR__.'/views-content/view-registration-options.php');
 
 echo "</div>";
+
 echo <<<HEREDOC
-            <h4 id="view7" class="cg_view_header">Login options</h4>
-	<div class="cg_view cgLoginOptions cgViewHelper7">
+            <h4 id="view11" class="cg_view_header">Login$cg_v14_general_options_title_string options</h4>
+	<div class="cg_view cgLoginOptions cgViewHelper12">
 HEREDOC;
 
 include(__DIR__.'/views-content/view-login-options.php');
@@ -844,42 +1021,20 @@ include(__DIR__.'/views-content/view-login-options.php');
 echo "</div>";
 
 echo <<<HEREDOC
-            <h4 id="view8" class="cg_view_header">E-mail confirmation e-mail</h4>
-	<div class='cg_view cgEmailConfirmationEmail cgViewHelper8'>
+            <h4 id="view12" class="cg_view_header">Login via Google (general) options</h4>
+	<div class="cg_view cgGoogleSignInOptions cgViewHelper11">
 HEREDOC;
 
-include(__DIR__.'/views-content/view-email-confirmation-email-options.php');
+include(__DIR__.'/views-content/view-google-sign-in-options.php');
 
 echo "</div>";
 
 echo <<<HEREDOC
-            <h4 id="view9" class="cg_view_header">Image activation e-mail</h4>
-	<div class="cg_view  cgViewHelper9">
+            <h4 id="view13" class="cg_view_header">Translations (general) options</h4>
+	<div class="cg_view cgLoginOptions cgViewHelper13">
 HEREDOC;
 
-include(__DIR__.'/views-content/view-image-activation-email-options.php');
-
-echo "</div>";
-
-echo <<<HEREDOC
-
-            <h4 id="view10" class="cg_view_header">Translations</h4>
-            <div class="cg_view cgTranslationOptions cgViewHelper10" id="cgTranslationOptions">
-HEREDOC;
-
-include(__DIR__.'/views-content/view-translations-options.php');
-
-echo <<<HEREDOC
-            </div>
-            
-HEREDOC;
-
-echo <<<HEREDOC
-            <h4 id="view11" class="cg_view_header">Icons</h4>
-	<div class="cg_view  cgViewHelper11">
-HEREDOC;
-
-include(__DIR__.'/views-content/view-icons-options.php');
+include(__DIR__.'/views-content/view-translations-general-options.php');
 
 echo "</div>";
 

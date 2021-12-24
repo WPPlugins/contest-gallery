@@ -1,5 +1,29 @@
 Contest Gallery
 
+= V14.0.3 =
+* FIXED: Appearence of select field rows in upload form and registration form in frontend was broken.
+
+= V14.0.2 =
+* NEW: Text before login form before logged in.
+* NEW: Text before Google sign in button before logged in.
+* NEW: "You are already logged in" translation will be not displayed anymore, because not required.
+* FIXED: Confirmation text after login did not appear.
+
+= V14.0.1 =
+* FIXED: General login options might be not created.
+* FIXED: Forward to configured URL after successfully login might not work if configured.
+* FIXED: Some general registration and login options might be not saved.
+
+= V14.0.0 =
+* NEW: Login via Google (Google sign in) button options.
+* NEW: New "Contest Gallery User since v14". user group with "Edit profile" abilities when logged in.
+* NEW: "Logout URL" in "Login options".
+* NEW: "Back to gallery URL" in "Login options".
+* NEW: "Lost password e-mail options" in "Login options".
+* NEW: "Username" and "Nickname" as registration form fields available for new galleries since v14.
+* NEW: "WP First Name" and "WP Last" as registration form fields available for new galleries since v14.
+* FIXED: Eventually Cross-Site Scripting (XSS) attacks possibilities.
+
 = V13.1.0.9 =
 * FIXED: Pagination select page element appearance for some themes broken in frontend.
 * FIXED: Remove votes manually in backend not always executed.

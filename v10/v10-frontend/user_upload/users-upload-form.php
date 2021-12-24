@@ -94,7 +94,7 @@ HEREDOC;
     //$path = $_SERVER['REQUEST_URI'];
 
     //	echo get_page_link(NULL,false,NULL);
-    echo "<div>";
+    echo "<div id='cg_upload_form_container_child' >";
     echo '<form action="" method="post" id="cg_upload_form" enctype="multipart/form-data" data-cg-gid="'.$galeryID.'" novalidate >';
 
     $checkIamNotRobot = $check.uniqid('i_am_not_robot_static');
@@ -170,7 +170,7 @@ HEREDOC;
             $Field_Content = $value->Field_Content;
             $Field_Content = unserialize($Field_Content);
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); break;}
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); break;}
             }
 
             echo "<div class='cg_form_div'>";
@@ -193,8 +193,8 @@ HEREDOC;
             $necessary = '';
 
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='content'){ $content = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
                 if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
                 if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
@@ -227,8 +227,8 @@ HEREDOC;
             $necessary = '';
 
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='format'){ $format = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                if($key=='format'){ $format = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
                 if($key=='mandatory'){
                     $necessary = ($fieldContentValue=='on') ? '*' : '' ;
@@ -257,8 +257,8 @@ HEREDOC;
             $necessary = '';
 
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='content'){ $content = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
                 if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
                 if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
@@ -291,8 +291,8 @@ HEREDOC;
             $Field_Content = unserialize($Field_Content);
             $necessary = '';
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='content'){ $content = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
                 if($key=='mandatory'){
                     $necessary = ($fieldContentValue=='on') ? '*' : '' ;
@@ -323,8 +323,8 @@ HEREDOC;
                 $necessary = '';
 
                 foreach($Field_Content as $key => $fieldContentValue){
-                    if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                    if($key=='content'){ $content = html_entity_decode(stripslashes($fieldContentValue)); }
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
                     if($key=='mandatory'){
                         $necessary = ($fieldContentValue=='on') ? '*' : '' ;
                         $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
@@ -353,8 +353,8 @@ HEREDOC;
             $necessary = '';
 
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='content'){ $content = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
                 if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
                 if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
@@ -388,8 +388,8 @@ HEREDOC;
             $necessary = '';
 
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='content'){ $content = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
                 if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
                 if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
@@ -426,7 +426,7 @@ HEREDOC;
             $necessary = '*';
 
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
                 if($key=='content'){ $content = contest_gal1ery_convert_for_html_output($fieldContentValue); }
                 if($key=='mandatory'){
                     $necessary = ($fieldContentValue=='on') ? '*' : '' ;
@@ -467,9 +467,10 @@ HEREDOC;
             $necessary = '';
 
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='content'){ $content = html_entity_decode(stripslashes($fieldContentValue)); }
-
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                if($key=='content'){
+                    $content = $fieldContentValue; // not sanitizing here, will be sanitized after $textAr = explode("\n", $content);
+                }
                 if($key=='mandatory'){
                     $necessary = ($fieldContentValue=='on') ? '*' : '' ;
                     $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
@@ -488,6 +489,8 @@ HEREDOC;
             echo "<option value='0'>$language_pleaseSelect</option>";
 
             foreach($textAr as $key => $fieldContentValue){
+
+                $fieldContentValue = sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($fieldContentValue));
 
                 echo "<option value='$fieldContentValue'>$fieldContentValue</option>";
 
@@ -509,8 +512,8 @@ HEREDOC;
             $Field_Content = $value->Field_Content;
             $Field_Content = unserialize($Field_Content);
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='content'){ $content = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
                 $necessary = '';
 
@@ -570,7 +573,7 @@ HEREDOC;
             $Field_Content = $value->Field_Content;
             $Field_Content = unserialize($Field_Content);
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
             }
 
             echo "<div class='cg_form_div cg_captcha_not_a_robot_field_class' id='cg_captcha_not_a_robot_field'>";
@@ -589,7 +592,7 @@ HEREDOC;
             $ReCaLang = $value->ReCaLang;
             $Field_Content = unserialize($Field_Content);
             foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
+                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
             }
 
 

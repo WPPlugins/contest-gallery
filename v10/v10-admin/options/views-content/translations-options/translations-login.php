@@ -10,20 +10,30 @@ $cgGoToEmailInputField = '<a
                           href="?page='.cg_get_version().'/index.php&create_user_form=true&option_id='.$GalleryID.'&cg_go_to=cgGoToEmailInputField" target="_blank">Registration form</a>';
 
 echo <<<HEREDOC
-         <div class='cg_view_options_row' id="cgTranslationLanguageEmail">
-                <div class='cg_view_option cg_view_option_full_width' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_Email$cgShortcodeCopy<br><span style='font-weight:normal;'>(login field)</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_Email]" maxlength="100" value="$translations[$l_Email]">
-                        </div>
+         <div class='cg_view_options_row'>
+            <div class='cg_view_option cg_view_option_full_width' >
+                <div class='cg_view_option_title'>
+                    <p>$language_GoogleSignSuccessfull$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[$l_GoogleSignSuccessfull]" maxlength="100" value="$translations[$l_GoogleSignSuccessfull]">
                     </div>
                 </div>
+         </div>
+         <div class='cg_view_options_row' id="cgTranslationLanguageEmail">
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_Email$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[$l_Email]" maxlength="100" value="$translations[$l_Email]">
+                    </div>
+                </div>
+         </div>
          <div class='cg_view_options_row' id="cgTranslationLanguagePassword">
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Password$cgShortcodeCopy<br><span style='font-weight:normal;'>(login field)</span></p>
+                        <p>$language_Password$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Password]" maxlength="100" value="$translations[$l_Password]">
@@ -63,10 +73,10 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_YouAreAlreadyLoggedIn$cgShortcodeCopy<br><span style='font-weight:normal;'>(Will be displayed if user is logged in)</span></p>
+                        <p>$language_LoginAndPasswordDoNotMatch$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_YouAreAlreadyLoggedIn]" maxlength="100" value="$translations[$l_YouAreAlreadyLoggedIn]">
+                        <input type="text" name="translations[$l_LoginAndPasswordDoNotMatch]" maxlength="100" value="$translations[$l_LoginAndPasswordDoNotMatch]">
                     </div>
                 </div>
         </div>

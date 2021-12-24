@@ -2,7 +2,7 @@
 
 $heredoc = <<<HEREDOC
 
-<div id="cgMessagesContainer" class="cg_hide cg_messages_container $cgFeControlsStyle">
+<div id="cgMessagesContainer" class="cg_hide cg_messages_container $cgFeControlsStyle $BorderRadiusClass">
    <div id="cgMessagesDiv">
        <div id="cgMessagesClose">
    
@@ -19,7 +19,7 @@ echo $heredoc;
 
 $heredoc = <<<HEREDOC
 
-<div id="cgMessagesContainerPro" class="cg_hide cg_messages_container_pro $cgFeControlsStyle">
+<div id="cgMessagesContainerPro" class="cg_hide cg_messages_container_pro $cgFeControlsStyle $BorderRadiusClass">
    <div id="cgMessagesDiv">
        <div id="cgMessagesCloseProContainer">
            <div id="cgMessagesClose">
