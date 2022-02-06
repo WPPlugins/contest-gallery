@@ -339,6 +339,7 @@ if (!empty($_POST['changeSize'])) {
         unset($_POST['mConfirmSendConfirm']);// bool SendConfirm $tablename_mail_confirmation
         unset($_POST['InformUsers']);// bool Inform is column name $tablenameOptions $jsonOptions['general']['Inform']
         unset($_POST['ShowNickname']);// bool $tablename_pro_options $jsonOptions['pro']['ShowNickname']
+        unset($_POST['ShowProfileImage']);// bool $tablename_pro_options $jsonOptions['pro']['ShowProfileImage']
         unset($_POST['ShowExifDateTimeOriginal']);// bool no table option $jsonOptions['general']['ShowExifDateTimeOriginal']
         unset($_POST['ShowExifDateTimeOriginalFormat']);// string - not reset
         unset($_POST['VoteMessageSuccessActive']);// bool $tablename_pro_options  $jsonOptions['pro']['VoteMessageSuccessActive']
@@ -368,7 +369,13 @@ if (!empty($_POST['changeSize'])) {
         $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowNickname'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowNickname']
         $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowNickname'] = 0; // bool
         $_POST['multiple-pics']['cg_gallery_winner']['pro']['ShowNickname'] = 0; // bool
-
+        $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowProfileImage'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowProfileImage']
+        $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowProfileImage'] = 0; // bool
+        $_POST['multiple-pics']['cg_gallery_winner']['pro']['ShowProfileImage'] = 0; // bool
+        $_POST['multiple-pics']['cg_gallery']['pro']['CheckLoginComment'] = 0;
+        $_POST['multiple-pics']['cg_gallery_user']['pro']['CheckLoginComment'] = 0;
+        $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['CheckLoginComment'] = 0;
+        $_POST['multiple-pics']['cg_gallery_winner']['pro']['CheckLoginComment'] = 0;
     }
 
 
@@ -477,6 +484,8 @@ if (!empty($_POST['changeSize'])) {
     }
 
     $ShowNickname = (!empty($_POST['ShowNickname'])) ? '1' : '0';
+
+    $ShowProfileImage = (!empty($_POST['ShowProfileImage'])) ? '1' : '0';
 
     $ShowExif = (!empty($_POST['ShowExif'])) ? '1' : '0';
 
@@ -1446,7 +1455,7 @@ if (!empty($_POST['changeSize'])) {
             'FbLikeOnlyShare' => $FbLikeOnlyShare,'DeleteFromStorageIfDeletedInFrontend' => $DeleteFromStorageIfDeletedInFrontend,
             'VotePerCategory' => $VotePerCategory,'VotesPerCategory' => $VotesPerCategory,
             'VoteMessageSuccessActive' => $VoteMessageSuccessActive,'VoteMessageWarningActive' => $VoteMessageWarningActive,
-            'CommNoteActive' => $CommNoteActive
+            'CommNoteActive' => $CommNoteActive,'ShowProfileImage' => $ShowProfileImage
         ),
         array('GalleryID' => $id),
         array(
@@ -1464,7 +1473,7 @@ if (!empty($_POST['changeSize'])) {
             '%d','%d',
             '%d','%d',
             '%d','%d',
-            '%d'
+            '%d','%d'
         ),
         array('%d')
     );
@@ -1641,6 +1650,8 @@ if (!empty($_POST['changeSize'])) {
         $LostPasswordMailSubject = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['LostPasswordMailSubject']) ? $_POST['LostPasswordMailSubject'] : '');
         $LostPasswordMailConfirmation = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['LostPasswordMailConfirmation']) ? $_POST['LostPasswordMailConfirmation'] : '');
         $TextBeforeLoginForm = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['TextBeforeLoginForm']) ? $_POST['TextBeforeLoginForm'] : '');
+    $TextBeforeRegFormBeforeLoggedIn = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['TextBeforeRegFormBeforeLoggedIn']) ? $_POST['TextBeforeRegFormBeforeLoggedIn'] : '');
+    $PermanentTextWhenLoggedIn = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['PermanentTextWhenLoggedIn']) ? $_POST['PermanentTextWhenLoggedIn'] : '');
 
     $optionsForGeneralIDsinceV14['registry-login'] = [];
     $optionsForGeneralIDsinceV14['registry-login']['LogoutLink'] = $LogoutLink;
@@ -1652,6 +1663,9 @@ if (!empty($_POST['changeSize'])) {
     $optionsForGeneralIDsinceV14['registry-login']['LostPasswordMailSubject'] = $LostPasswordMailSubject;
     $optionsForGeneralIDsinceV14['registry-login']['LostPasswordMailConfirmation'] = $LostPasswordMailConfirmation;
     $optionsForGeneralIDsinceV14['registry-login']['TextBeforeLoginForm'] = $TextBeforeLoginForm;
+    $optionsForGeneralIDsinceV14['registry-login']['EditProfileGroups'] = (!empty($_POST['EditProfileGroups'])) ? serialize($_POST['EditProfileGroups'])  : serialize([]);
+    $optionsForGeneralIDsinceV14['registry-login']['TextBeforeRegFormBeforeLoggedIn'] = $TextBeforeRegFormBeforeLoggedIn;
+    $optionsForGeneralIDsinceV14['registry-login']['PermanentTextWhenLoggedIn'] = $PermanentTextWhenLoggedIn;
 
     if($dbVersion>=14){
         cg_update_registry_and_login_options_v14($optionsForGeneralIDsinceV14);
@@ -1707,6 +1721,16 @@ if (!empty($_POST['changeSize'])) {
     }
 
     // Save translations --- ENDE
+
+    $_POST['multiple-pics']['cg_gallery']['visual']['EnableEmojis'] = (!empty($_POST['multiple-pics']['cg_gallery']['visual']['EnableEmojis'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['visual']['EnableEmojis'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['visual']['EnableEmojis'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['visual']['EnableEmojis'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['EnableEmojis'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['visual']['EnableEmojis'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['visual']['EnableEmojis'])) ? 1 : 0;
+
+    $_POST['multiple-pics']['cg_gallery']['pro']['CheckLoginComment'] = (!empty($_POST['multiple-pics']['cg_gallery']['pro']['CheckLoginComment'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_user']['pro']['CheckLoginComment'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['pro']['CheckLoginComment'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['CheckLoginComment'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['pro']['CheckLoginComment'])) ? 1 : 0;
+    $_POST['multiple-pics']['cg_gallery_winner']['pro']['CheckLoginComment'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['pro']['CheckLoginComment'])) ? 1 : 0;
 
     $_POST['multiple-pics']['cg_gallery']['general']['ShowTextUntilAnImageAdded'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery']['general']['ShowTextUntilAnImageAdded']);
     $_POST['multiple-pics']['cg_gallery_user']['general']['ShowTextUntilAnImageAdded'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_user']['general']['ShowTextUntilAnImageAdded']);
@@ -1780,6 +1804,9 @@ if (!empty($_POST['changeSize'])) {
     $_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText']) : '';
 
     $GalleryID = $id;
+
+    $EnableEmojis = (!empty($_POST['multiple-pics']['cg_gallery']['visual']['EnableEmojis'])) ? 1 : 0;
+    $CheckLoginComment = (!empty($_POST['multiple-pics']['cg_gallery']['pro']['CheckLoginComment'])) ? 1 : 0;
 
     include('json-options.php');
 

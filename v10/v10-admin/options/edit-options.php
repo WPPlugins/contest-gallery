@@ -47,7 +47,6 @@ $settingsHTMLarea = array(
 //$optionID = @@$_POST['option_id'];
 $galeryID = $GalleryID;
 include(__DIR__ ."/../../../check-language.php");
-include(__DIR__ ."/../../../check-language-general.php");
 
 // create options if required
 $checkCommentsNotificationOptions = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablename_comments_notification_options WHERE GalleryID = '$galeryNR'");
@@ -177,6 +176,7 @@ foreach($selectSQL4 as $value4){
 
     $GalleryUploadOnlyUser = ($value4->GalleryUploadOnlyUser==1) ? 'checked' : '';
     $ShowNickname = ($value4->ShowNickname==1) ? 'checked' : '';
+    $ShowProfileImage = ($value4->ShowProfileImage==1) ? 'checked' : '';
     $ShowExif = ($value4->ShowExif==1) ? 'checked' : '';
     $GalleryUploadConfirmationText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadConfirmationText);
     $GalleryUploadTextAfter = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadTextAfter);
@@ -466,7 +466,7 @@ foreach($selectSQL3 as $value3){
     $FeControlsStyleBlackLogin = ($value3->FeControlsStyleLogin=='black') ? 'checked' : '';
     $GalleryStyleCenterWhiteChecked = ($value3->GalleryStyle=='center-white') ? 'checked' : '';
     $GalleryStyleCenterBlackChecked = ($value3->GalleryStyle=='center-black' OR empty($value3->GalleryStyle)) ? 'checked' : '';
-    $AllowSortOptions = (!empty($value3->AllowSortOptions)) ? $value3->AllowSortOptions : 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random';
+    $AllowSortOptions = (!empty($value3->AllowSortOptions)) ? $value3->AllowSortOptions : 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,rate-sum-desc,rate-sum-asc,comment-desc,comment-asc,random';
     $BlogLook = (!empty($value3->BlogLook)) ? 'checked' : '';
     $BlogLookOrder = (!empty($value3->BlogLookOrder)) ? $value3->BlogLookOrder : 5;
     $BlogLookFullWindow = ($value3->BlogLookFullWindow==1) ? 'checked' : '';
@@ -562,6 +562,9 @@ $LostPasswordMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($
 $LostPasswordMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailSubject);
 $LostPasswordMailConfirmation = contest_gal1ery_convert_for_html_output($registryAndLoginOptions->LostPasswordMailConfirmation);
 $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output($registryAndLoginOptions->TextBeforeLoginForm);
+$TextBeforeRegFormBeforeLoggedIn = contest_gal1ery_convert_for_html_output($registryAndLoginOptions->TextBeforeRegFormBeforeLoggedIn);
+$PermanentTextWhenLoggedIn = contest_gal1ery_convert_for_html_output($registryAndLoginOptions->PermanentTextWhenLoggedIn);
+$EditProfileGroups = (!empty($registryAndLoginOptions->EditProfileGroups)) ? unserialize($registryAndLoginOptions->EditProfileGroups) : [];
 
 $AllowSortOptionsArray = explode(',',$AllowSortOptions);
 
@@ -751,8 +754,7 @@ echo '<input type="hidden" name="option_id" value="'.$galeryNR.'" >';
 $i=0;
 
 echo <<<HEREDOC
-<div id="cgGoTopOptions" class='cg_hide'>
-^
+<div id="cgGoTopOptions" class='cg_hide' title="Go to top">
 </div>
 <div id="cgOptionsLoader" class="cg_hide cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery">
     <div class="cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery">

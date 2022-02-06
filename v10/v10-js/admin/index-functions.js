@@ -201,14 +201,15 @@ cgJsClassAdmin.index.functions = {
 
                 }else{
 
-                    if(jQuery("#cgOptionsLoader").length){
+                    // setTimeout removed since 14.0.4
+                 //  if(jQuery("#cgOptionsLoader").length){
                         setTimeout(function () {
                             jQuery("#cgOptionsLoader").addClass('cg_hide');
                             //jQuery("#cg_main_options").addClass('cg_fade_in_0_2');
                             jQuery("#cg_main_options").removeClass('cg_hidden');
                             jQuery("#cg_save_all_options").removeClass('cg_hidden');
-                        },500);
-                    }
+                        },50);
+               //    }
 
                     if($wpBodyContent.find('#cgGalleryBackendDataManagement').length){
                         cgJsClassAdmin.gallery.functions.load(jQuery,false,$formLinkObject);
@@ -224,6 +225,10 @@ cgJsClassAdmin.index.functions = {
 
                     if($wpBodyContent.find('#ausgabe1.cg_registry_form_container').length){
                         cgJsClassAdmin.createRegistry.functions.load(jQuery,$formLinkObject,$response);
+                    }
+
+                    if($wpBodyContent.find('#mainTable.cg-main-table').length){
+                        cgJsClassAdmin.mainMenu.functions.load(jQuery,$formLinkObject,$response);
                     }
 
                     if($wpBodyContent.find('#cgImgThumbContainerMain').length){

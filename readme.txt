@@ -3,7 +3,7 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 14.0.3
+Stable tag: 14.1.8.3
 Tested up to: 5.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -47,7 +47,7 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 
 = Drag & Drop user account registration form creator =
 * Add field types and arrange them
-* Available field types: (WP-Nickname, WP-Email, WP-Password, WP-Password-Confirm, Input, Textarea, Select, Check agreement, HTML, Simple Captcha, Google reCAPTCHA)
+* Available field types: (WP-Last-Name, WP-First-Name, WP-Username, WP-Nickname, WP-Email, WP-Password, WP-Password-Confirm, Input, Textarea, Select, Check agreement, Profile Image, HTML, Simple Captcha, Google reCAPTCHA)
 * Allows membership as "Contest Gallery User" WordPress role
 
 = Create login area =
@@ -191,8 +191,8 @@ In frontend uploaded images appears also in Wordpress repository and in gallery.
 
 = Can i upload more then one image? =
 Yes. As default you can upload as many images as you want in backend.
-Default in frontend is one image per upload. But you can can reconfigure
-an amout you like. So you are also able to upload multiple images during one upload in frontend.
+Default in frontend is one image per upload. But you can can configure
+an amount you like. So you are also able to upload multiple images during one upload in frontend.
 
 = Can i sort to gallery added images? =
 Yes. You can sort images by moving with mouse over image block,
@@ -230,8 +230,55 @@ lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
 
+= V14.1.8.3 =
+* FIXED: Comments of not logged in users in frontend couldn't be set if cg_gallery and cg_gallery_user shortcodes with same id are added to a page.
+
+= V14.1.8.2 =
+* NEW: "Rating sum descending" and "Rating sum ascending" (five stars voting) can be now configured for "Preselect order when page loads" option in "Gallery view options".
+* FIXED: Sorting by rating sum five star voting in frontend might not work correctly.
+* FIXED: "Preselect order when page loads" might not work correctly.
+
+= V14.1.8.1 =
+* FIXED: Content of textarea is not visible when entering comment in dark style single image view in frontend. Because font has same color as background.
+
+= V14.1.8 =
+* FIXED: Cross-site Scripting (XSS) attack possibility.
+* FIXED: Line breaks in comments were not visible in frontend.
+
+= V14.1.7 =
+* NEW: Order galleries by id descend and ascend in backend.
+
+= V14.1.6 =
+* FIXED: Clicking on "Add comment" in frontend might change visually names for already done comments of the picture.
+
+= V14.1.5 =
+* NEW: Sort by "Rating sum" for "5 stars voting" in backend and frontend.
+* FIXED: Tooltip on scroll over frontend gallery elements appearance not precise for all kind of themes.
+* FIXED: "Show thank you for voting message" option might not work in all cases. Requires options resave if not working.
+
+= V14.1.3 =
+* NEW: "Allow only logged in users to comment" option in "Image view options".
+* NEW: When commenting as logged in user then "Nickname" (WordPress profile field) and "Profile image" (available in "Edit registration form") will be displayed instead of enter "Name" field.
+* NEW: "Enable emojis" option "Image view options" in comments area. Option is enabled by default.
+
+= V14.1.2 =
+* NEW: "Text before registration form before logged in" option available in "Registration options".
+* NEW: "Permanent text when logged in" option available in "Login options".
+
+= V14.1.1 =
+* NEW: Watermarks - "Input", "Select" and "Select categories field" fields in "Upload form" can be used as CSS based gallery images watermarks.
+
+= V14.1.0 =
+* NEW: "Profile image" for "Registration form". A user can upload a profile image when registering.
+* NEW: Edit "Profile image" when logged in.
+* NEW: Validation of edited registration form fields when logged in.
+* NEW: "Show profile image who uploaded image" option in "Image view" options. If profile image exists it will be visible and clickable in a gallery in frontend.
+* NEW: Role groups to check which can edit fields from "Registration form" in "Edit profile" when logged in. Available in "Registration options".
+* NEW: More translations added in "Translations (general) options".
+* FIXED: Undefined variable message when cg_users_login shortcode is used and user is not logged in for some PHP versions.
+
 = V14.0.3 =
-* FIXED: Appearence of select field rows in upload form and registration form in frontend was broken.
+* FIXED: Appearance of select field rows in upload form and registration form in frontend was broken.
 
 = V14.0.2 =
 * NEW: Text before login form before logged in.
@@ -368,7 +415,7 @@ lift Contest Gallery off all another gallery plugins that are available today!
 
 = V12.3.4 =
 * NEW: "This text is visible until first image appears in the gallery" option in "Gallery view options".
-* FIXED: "Show as title in gallery" in "Edit upload form" did not work in all cases.
+* FIXED: "Show as title in gallery view" in "Edit upload form" did not work in all cases.
 * FIXED: Remove image button disappeared in cg_gallery_user single image view.
 * FIXED: Datepicker might appear wrong positioned in frontend.
 

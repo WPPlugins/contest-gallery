@@ -78,7 +78,7 @@ echo "<div class='td_gallery_info_shortcode'>
             <span class=\"cg-info-icon\">read info</span>
             <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Display only uploaded images of logged in user
             <br>Voting is not possible<br>Show always all votes<br>\"Hide until vote\" and \"Show only user votes\" options are disabled<br>\"Delete votes\" is not possible<br>User can delete own images if they are activated
-            <br><strong>User can edit edit image fields information if<br>\"Show as info in single view\" or \"Show as title in gallery\"<br>for a field is activated.</strong>
+            <br><strong>User can edit edit image fields information if<br>\"Show as info in single view\" or \"Show as title in gallery view\"<br>for a field is activated.</strong>
             <br>Can be added multiple times on a page with different id’s
             <br><b>\"Delete by frontend user deleted images from storage also\"</b> option<br>can be configured in \"Upload options\"
             </span>
@@ -182,7 +182,7 @@ echo "<div class='td_gallery_info_shortcode'  >
     <div class='td_gallery_info_name_span'>[cg_users_login$cgGalleryIdToShowForShortcode]</div>
         <div>
             <span class=\"cg-info-icon $cg_v14_note_caret\">read info</span>
-<span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Displays login form<br><strong>Can only be added once on a page</strong>$cg_v14_note_caret_text</span>
+<span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Displays login form<br><br><strong>Login form is invisible if logged in</strong><br><br><strong>Can only be added once on a page</strong>$cg_v14_note_caret_text</span>
         </div>
     </div>
     <div class='td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div>

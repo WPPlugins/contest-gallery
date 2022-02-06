@@ -122,18 +122,19 @@ if($search===''){
                         GROUP BY id $orderBy
                         " );
 
-    /*var_dump("SELECT wp_contest_gal1ery.*,
-                        (
-                   CASE WHEN NOT EXISTS(SELECT NULL FROM wp_contest_gal1ery_entries WHERE wp_contest_gal1ery.id = wp_contest_gal1ery_entries.pid)
+    /*var_dump("SELECT $countFields, $CountRtotalAverageCalculated, $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
+                  (
+                   CASE WHEN NOT EXISTS(SELECT NULL FROM $tablenameIP WHERE $tablename.id = $tablenameIP.pid)
                       THEN 1
                       ELSE 0
-                   END
-                  ) AS Short_Text
-      FROM wp_contest_gal1ery, wp_contest_gal1ery_entries
-            WHERE wp_contest_gal1ery.GalleryID = 218
-        AND wp_contest_gal1ery_entries.GalleryID = 218
-        AND wp_contest_gal1ery.id = wp_contest_gal1ery_entries.pid
-      UNION");*/
+                   END 
+                  ) AS CountRnotExists
+                        FROM $tablenameIP, $tablename WHERE 
+                        ($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0 $selectWinnersOnly$selectActiveOnly$selectInactiveOnly) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)
+                        GROUP BY $tablename.id) AS CountRtotalAverage 
+                        GROUP BY id $orderBy
+                        ");*/
 
     /*
 

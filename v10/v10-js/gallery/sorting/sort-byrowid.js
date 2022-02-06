@@ -1,30 +1,3 @@
-cgJsClass.gallery.sorting.desc = function (newData) {// by rowId sorted data!!!
-
-    // create array for reverse
-    var arr = [];
-
-    for (var key in newData) {
-
-        // add hasOwnPropertyCheck if needed
-        var obj = {};
-
-        obj[key] = newData[key];
-        arr.push(obj);
-
-    }
-
-    var arrReverse = [];
-
-    var iAdd = 0;
-
-    for (var i=arr.length-1; i>=0; i--) {
-        arrReverse[iAdd] =arr[i];
-        iAdd++;
-    }
-    return arrReverse;
-
-
-};
 cgJsClass.gallery.sorting.findNewRowId = function(newData,newKey){
 
     newKey = parseInt(newKey);
@@ -36,6 +9,7 @@ cgJsClass.gallery.sorting.findNewRowId = function(newData,newKey){
     }
 
 };
+// since 02.2022 sort by id!!!
 cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageDataFiltered) {
 
     var data = cgJsData[gid].vars.rawData;
@@ -56,6 +30,9 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
             break;
         }
 
+        // since 02.2022 sort by id!!!
+        var id = key;
+
         // check rThumb
         if(init===true){
 
@@ -67,7 +44,7 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
             }
         }
 
-        if(data[key]['rowid']!='0'){
+        /*if(data[key]['rowid']!='0'){
             var newKey = startValue + parseInt(data[key]['rowid']);
 
             // simply go sure, if saving go wrong, for example same rowids multiple times, then with this image will still appear
@@ -86,7 +63,7 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
             }
             //var newKey = key;// this is image id then!!!!
 
-        }
+        }*/
 
         // old code
 /*        if(newData[newKey]){
@@ -96,15 +73,15 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
             newData[newKey] = data[key];
         }*/
 
-        newData[newKey] = data[key];
+        newData[id] = data[key];
         // add real id to new object value, to go sure
-        newData[newKey]['id']  = parseInt(key);
+        newData[id]['id']  = parseInt(key);
 
       //  var newObject = {};
         //newObject[newData[newKey]['id']] = data[key];// für weitere verarbeitung in der art etabliert
         if(!isDoNotAddToImageDataFiltered){
             cgJsData[gid].fullImageDataFiltered[i] = {};
-            cgJsData[gid].fullImageDataFiltered[i][newData[newKey]['id']] = data[key];
+            cgJsData[gid].fullImageDataFiltered[i][newData[id]['id']] = data[key];
         }
 
         i++;
@@ -113,8 +90,8 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
 
     return newData;
 
-
 };
+// since 02.2022 sort by id!!!
 cgJsClass.gallery.sorting.sortByRowIdFiltered = function (gid) {
 
     var newObj = {};
@@ -128,11 +105,11 @@ cgJsClass.gallery.sorting.sortByRowIdFiltered = function (gid) {
         // firstKey = object Key
         var firstKey = Object.keys(value)[0]; // objectKey = image ID
         var object = value[firstKey];
-
-        var rowid = object['rowid']; // objectKey = image ID
+        // since 02.2022 sort by id!!!
+        var id = firstKey; // objectKey = image ID
 
         // HAS ALSO TO BE DONE ABOVE in sortByRowId!!!
-        if(rowid!='0'){
+        /*if(rowid!='0'){
             var rowid = startValue + parseInt(rowid);
 
             // simply go sure, if saving go wrong, for example same rowids multiple times, then with this image will still appear
@@ -149,7 +126,7 @@ cgJsClass.gallery.sorting.sortByRowIdFiltered = function (gid) {
                 var rowid = lastUnsortedValue;
             }
            // rowid = object['id'];// this is image id then!!!!
-        }
+        }*/
 
         // old code
 /*        if(newObj[rowid]){
@@ -161,7 +138,7 @@ cgJsClass.gallery.sorting.sortByRowIdFiltered = function (gid) {
 
 
 
-        newObj[rowid] = object;
+        newObj[id] = object;
 
     });
 

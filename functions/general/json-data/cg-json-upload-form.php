@@ -50,6 +50,7 @@ if(!function_exists('cg_json_upload_form')){
 
             $formDataArray[$jsonKey]['Show_Slider'] = $object->Show_Slider;
             $formDataArray[$jsonKey]['Use_as_URL'] = $object->Use_as_URL;
+            $formDataArray[$jsonKey]['WatermarkPosition'] = $object->WatermarkPosition;
             $formDataArray[$jsonKey]['Active'] = $object->Active;
 
         }

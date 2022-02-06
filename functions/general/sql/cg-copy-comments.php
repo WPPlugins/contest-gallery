@@ -33,7 +33,7 @@ if(!function_exists('cg_copy_comments')){
                 //FROM wp_contest_gal1ery_ip
                 //WHERE GalleryID IN (3000)
                 $query = "INSERT INTO $tablename_comments
-    SELECT NULL, pid, $nextGalleryID, Name, Date, Comment, Timestamp
+    SELECT NULL, pid, $nextGalleryID, Name, Date, Comment, Timestamp, IP, WpUserId 
     FROM $tablename_comments
     WHERE GalleryID IN ($oldGalleryID)";
                 $wpdb->query($query);
@@ -95,6 +95,7 @@ if(!function_exists('cg_copy_comments')){
                     $imageCommentsArray[$comment->id]['timestamp'] = $comment->Timestamp;
                     $imageCommentsArray[$comment->id]['name'] = $comment->Name;
                     $imageCommentsArray[$comment->id]['comment'] = $comment->Comment;
+                    $imageCommentsArray[$comment->id]['WpUserId'] = $comment->WpUserId;
 
                 }
             //    echo "<br>";

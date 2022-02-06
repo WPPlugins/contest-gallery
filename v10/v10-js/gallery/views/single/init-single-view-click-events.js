@@ -116,8 +116,21 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
         $(document).on("keydown",'.cgCenterDiv .cg-center-image-comments-div-enter-textarea,.cgCenterDiv .cg-center-image-comments-div-enter-title', function (event){
             var $element = $(this);
-            var $elementVal = $element.val();
-            cgJsClass.gallery.vars.enteredTextBefore = $elementVal;
+            var elementVal = $element.val();
+
+            if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
+                if(cgJsClass.gallery.vars.regexJapanese.test(elementVal)){
+                    // do nothing then
+                }else{
+                    var $cgCenterDiv = $element.closest('.cgCenterDiv');
+                    var gid = $cgCenterDiv.attr('data-cg-gid');
+                    if(cgJsData[gid].options.visual['EnableEmojis']!=1){
+                        cgJsClass.gallery.vars.enteredTextBefore = cgJsClass.gallery.vars.enteredTextBefore;// simply keep text before
+                        return;
+                    }
+                }
+            }
+            cgJsClass.gallery.vars.enteredTextBefore = elementVal;
         });
 
         $(document).on("input",'.cgCenterDiv .cg-center-image-comments-div-enter-textarea,.cgCenterDiv .cg-center-image-comments-div-enter-title', function (event){
@@ -125,13 +138,23 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             var $element = $(this);
             var $cgCenterDiv = $element.closest('.cgCenterDiv');
             var gid = $cgCenterDiv.attr('data-cg-gid');
-            var $elementVal = $element.val();
-         //   console.log($elementVal);
+            var elementVal = $element.val();
+         //   console.log(elementVal);
 
-            if(cgJsClass.gallery.vars.regexEmoticons.test($elementVal)){
+            if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
+
+                if(cgJsClass.gallery.vars.regexJapanese.test(elementVal)){
+                    // do nothing then
+                }else{
+                    if(cgJsData[gid].options.visual['EnableEmojis']!=1){
+                        $element.val(cgJsClass.gallery.vars.enteredTextBefore);
+                        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].EmojisAreNotAllowed);
+                        return;
+                    }
+                }
 
                 var $cgEmjoisSelects = $element.closest('.cgCenterDiv').find('.cg-emojis-div').first().find('.cg-emoji-select');
-                var addEmoticonsArray = $elementVal.match(cgJsClass.gallery.vars.regexEmoticons);
+                var addEmoticonsArray = elementVal.match(cgJsClass.gallery.vars.regexEmoticons);
                 // console.log(addEmoticonsArray);
 
                 var isUnallowedEmoticonsUsage = false;
@@ -521,6 +544,35 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
         jQuery(document).on('click','.cg_zoom_close',function () {
             cgJsClass.gallery.views.singleViewFunctions.zoomClose(jQuery,$(this));
+        });
+
+        jQuery(document).on('click','.cg-center-show-profile-image,.cg-center-image-comments-profile-image',function () {
+
+            var gid =$(this).closest('.cgCenterDiv').attr('data-cg-gid');
+            var realId =$(this).closest('.cgCenterDiv').attr('data-cg-real-id');
+            var $cgCenterInfoDiv = $(this).closest('.cg-center-info-div');
+
+            var nickname = '';
+
+            if(cgJsData[gid].vars.rawData[realId]['WpUserId']){
+                if(cgJsClass.gallery.vars.nicknames[cgJsData[gid].vars.rawData[realId]['WpUserId']]){
+                    nickname = cgJsClass.gallery.vars.nicknames[cgJsData[gid].vars.rawData[realId]['WpUserId']];
+                }
+            }
+
+            var profileImage = '';
+            if(cgJsData[gid].vars.rawData[realId]['WpUserId']){
+                if(cgJsClass.gallery.vars.profileImages[cgJsData[gid].vars.rawData[realId]['WpUserId']]){
+                    profileImage = cgJsClass.gallery.vars.profileImages[cgJsData[gid].vars.rawData[realId]['WpUserId']];
+                }
+            }
+
+            if((cgJsData[gid].options.pro.ShowNickname && nickname) || $cgCenterInfoDiv.length){
+                cgJsClass.gallery.function.message.showPro('<div class="cg-center-show-profile-image-full-nickname">'+nickname+'</div><div class="cg-center-show-profile-image-full-show" style="background-image: url('+profileImage+');"></div>');
+            }else{
+                cgJsClass.gallery.function.message.showPro('<div class="cg-center-show-profile-image-full-show" style="background-image: url('+profileImage+');"></div>');
+            }
+
         });
 
     }

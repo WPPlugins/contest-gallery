@@ -139,6 +139,25 @@ if(intval($galleryDbVersion)>=14){
 
 
 
+if(intval($galleryDbVersion)>=14){
+    $optGroupWpFields = '<optgroup label="WP fields">
+			<option value="wpfn">WP First Name</option>
+			<option value="wpln">WP Last Name</option>
+		</optgroup>';
+}
+
+
+$beforeSinceV14Explanation = '';
+$beforeSinceV14Disabled = '';
+
+if(intval($galleryDbVersion)<14 AND empty($cgProFalse)){
+    $beforeSinceV14Disabled = 'disabled';
+    $beforeSinceV14Explanation = '- available only for galleries created or copied in plugin version 14 or higher';
+}
+
+
+
+
 $heredoc = <<<HEREDOC
 	<select name="dauswahl" id="dauswahl" >
 		$optGroupWpFields
@@ -147,6 +166,7 @@ $heredoc = <<<HEREDOC
 			<option value="kf">Textarea</option>
 			<option value="se">Select</option>
 			<option value="cb" class="$cgProFalse">Check agreement $cgProFalseText</option>
+			<option value="pi" class="$cgProFalse" $beforeSinceV14Disabled>Profile image $cgProFalseText$beforeSinceV14Explanation</option>
 		</optgroup>
 		<optgroup label="Admin fields">
 			<option class="$cgProFalse" value="ht">HTML $cgProFalseText</option>
@@ -215,6 +235,7 @@ $caRoCount = 80;
 $caRoReCount = 90;
 $wpfnCount = 100;
 $wplnCount = 110;
+$piCount = 120;
 
 // Further IDs of the div boxes
 $nfHiddenCount = 100;
@@ -228,6 +249,7 @@ $caRoHiddenCount = 800;
 $caRoReHiddenCount = 900;
 $wpfnHiddenCount = 1000;
 $wplnHiddenCount = 1100;
+$piHiddenCount = 1200;
 
 // FELDBENENNUNGEN
 
@@ -249,7 +271,7 @@ if ($selectFormInput) {
 	foreach ($selectFormInput as $key => $value) {
 	
 
-		if(@$value->Field_Type == 'main-mail'){
+		if($value->Field_Type == 'main-mail'){
 		
 		// Feldtyp
 		// Feldreihenfolge 
@@ -310,7 +332,7 @@ if ($selectFormInput) {
 		}	
 					
 		
-		if(@$value->Field_Type == 'password'){
+		if($value->Field_Type == 'password'){
 		
 		// Feldtyp
 		// Feldreihenfolge 
@@ -374,7 +396,7 @@ if ($selectFormInput) {
 	
 		}
 		
-		if(@$value->Field_Type == 'password-confirm'){
+		if($value->Field_Type == 'password-confirm'){
 		
 		// Feldtyp
 		// Feldreihenfolge 
@@ -429,8 +451,6 @@ if ($selectFormInput) {
 
 
 		}
-		
-		
 		
 		if($value->Field_Type == 'main-user-name'){
 		
@@ -548,7 +568,7 @@ if ($selectFormInput) {
             }
         }
 
-		if($value->Field_Type == 'wpfn'){
+		if($value->Field_Type == 'profile-image'){
 		
 		// Feldtyp
 		// Feldreihenfolge 
@@ -578,6 +598,70 @@ if ($selectFormInput) {
             }
 		
 		// Anfang des Formularteils
+		echo "<div id='cg$piCount'  class='formField'>";
+            echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
+
+            echo "<div class='formFieldInnerDiv'>";
+		echo "<input type='hidden' class='Field_Type' name='Field_Type[$i]' value='$Field_Type'>";
+        echo "<strong>Profile image (jpg, png, gif allowed, max size 2MB - not configurable)</strong><br>";
+		echo "<input type='hidden' class='cg_Field_Profile_Image_Type' >"; // Zum Z�hlen von Text Feldern
+		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";
+		
+		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
+		
+		// Feld l�schen M�glichkeit
+		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$piCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+				
+		// Aktuelle Feld ID mitschicken
+		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
+					
+					echo "<div class='cg_name_field_and_delete_button_container'><input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField<br/></div>";
+
+					echo "<input type='file' disabled><br/><br/>";
+										
+					if($cg_Necessary==1){$cg_Necessary_checked="checked";}
+					else{$cg_Necessary_checked="";}
+					
+					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked >";
+
+					echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
+
+					echo "<br/></div></div>";
+
+                    $piCount++;
+					$piHiddenCount++;
+		}
+
+		if($value->Field_Type == 'wpfn'){
+
+		// Feldtyp
+		// Feldreihenfolge
+		// 1 = Feldtitel
+		// 2 = Feldinhalt
+		// 3 = Feldkrieterium1
+		// 4 = Feldkrieterium2
+		// 5 = Felderfordernis
+
+		//ermitteln der Feldnummer
+		$fieldOrder = $value->Field_Order;
+		$Min_Char = $value->Min_Char;
+		$Max_Char = $value->Max_Char;
+		$Field_Name = html_entity_decode(stripslashes($value->Field_Name));
+		$Field_Content = html_entity_decode(stripslashes($value->Field_Content));
+		$Field_Order = $value->Field_Order;
+		$Field_Type = $value->Field_Type;
+		$cg_Necessary = $value->Required;
+		$fieldOrderKey = "$fieldOrder";
+		$id = $value->id; // Unique ID des Form Feldes
+		$idKey = "$id";
+            if($value->Active==0){
+                $hideChecked = "checked='checked'";
+            }
+            else{
+                $hideChecked = "";
+            }
+
+		// Anfang des Formularteils
 		echo "<div id='cg$wpfnCount'  class='formField'>";
             echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
@@ -586,27 +670,27 @@ if ($selectFormInput) {
         echo "<strong>WP First Name</strong><br>";
 		echo "<input type='hidden' class='cg_Field_WP_FN' >"; // Zum Z�hlen von Text Feldern
 		echo "<input type='hidden' class='Field_Order' value='$Field_Order' >";
-		
-				
+
+
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
-		
+
 		// Feld l�schen M�glichkeit
 		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$wpfnCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
-				
+
 		// Aktuelle Feld ID mitschicken
-		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
-					
+		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";
+
 					echo "<div class='cg_name_field_and_delete_button_container'><input type='text' class='Field_Name' name='Field_Name[$i]' value='$Field_Name'  size='30' maxlength='100'>$deleteField &nbsp;&nbsp;(First Name of user: WordPress-Profile-Field)<br/></div>";
 
 					echo "<input type='text' class='Field_Content' name='Field_Content[$i]' value='$Field_Content' placeholder='Placeholder' maxlength='1000' style='width:855px;'><br/>";
-										
+
 					echo "Min. number of characters:&nbsp; <input type='text' class='Min_Char' name='Min_Char[$i]' value='$Min_Char' size='7' maxlength='4' ><br/>";
-										
+
 					echo "Max. number of characters: <input type='text' class='Max_Char' name='Max_Char[$i]' value='$Max_Char' size='7' maxlength='4' ><br/><br/>";
-					
+
 					if($cg_Necessary==1){$cg_Necessary_checked="checked";}
 					else{$cg_Necessary_checked="";}
-					
+
 					echo "Required <input type='checkbox' class='necessary-check' name='Necessary[$i]' $cg_Necessary_checked >";
 
 					echo "<span class='cg-active'>Hide <input type='checkbox' name='hide[]' $hideChecked ></span>";
@@ -730,7 +814,7 @@ if ($selectFormInput) {
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 
 		// Feld l�schen M�glichkeit
-		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";
@@ -759,7 +843,7 @@ if ($selectFormInput) {
 		}
 
 
-		if(@$value->Field_Type == 'user-comment-field'){
+		if($value->Field_Type == 'user-comment-field'){
 
 		// Feldtyp
 		// Feldreihenfolge
@@ -804,7 +888,7 @@ if ($selectFormInput) {
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 
 		// Feld l�schen M�glichkeit
-		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$nfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";
@@ -833,7 +917,7 @@ if ($selectFormInput) {
 		}
 		
 		
-		if(@$value->Field_Type == 'user-select-field'){
+		if($value->Field_Type == 'user-select-field'){
 
 		// Feldtyp
 		// Feldreihenfolge 
@@ -877,7 +961,7 @@ if ($selectFormInput) {
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 		
 		// Feld l�schen M�glichkeit
-		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$kfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$kfCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 				
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
@@ -903,7 +987,7 @@ if ($selectFormInput) {
 		}
 		
 		
-		if(@$value->Field_Type == 'user-check-agreement-field'){
+		if($value->Field_Type == 'user-check-agreement-field'){
 		
 		// Feldtyp
 		// Feldreihenfolge 
@@ -947,7 +1031,7 @@ if ($selectFormInput) {
 		echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 		
 		// Feld l�schen M�glichkeit
-		@$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$cbCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+		$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$cbCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 				
 		// Aktuelle Feld ID mitschicken
 		echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";		
@@ -999,7 +1083,7 @@ if ($selectFormInput) {
 		}
 
 
-        if(@$value->Field_Type == 'user-robot-field'){
+        if($value->Field_Type == 'user-robot-field'){
 
             // Feldtyp
             // Feldreihenfolge
@@ -1042,7 +1126,7 @@ if ($selectFormInput) {
             echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 
             // Feld l�schen M�glichkeit
-            @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$caRoCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+            $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$caRoCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 
             // Aktuelle Feld ID mitschicken
             echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";
@@ -1062,7 +1146,7 @@ if ($selectFormInput) {
         }
 
 
-        if(@$value->Field_Type == 'user-robot-recaptcha-field'){
+        if($value->Field_Type == 'user-robot-recaptcha-field'){
 
             // Feldtyp
             // Feldreihenfolge
@@ -1107,7 +1191,7 @@ if ($selectFormInput) {
             echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 
             // Feld l�schen M�glichkeit
-            @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$caRoReCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
+            $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$caRoReCount' titel='$id'><input type='hidden' name='originalRow[$key]' value='$fieldOrder'>";
 
             // Aktuelle Feld ID mitschicken
             echo "<input type='hidden' class='cg_actualID' name='actualID[]' value='$id' >";
@@ -1152,7 +1236,7 @@ if ($selectFormInput) {
         }
 
 		
-		if(@$value->Field_Type == 'user-html-field'){
+		if($value->Field_Type == 'user-html-field'){
 		
 		// Feldtyp
 		// Feldreihenfolge 

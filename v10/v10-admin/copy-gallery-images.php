@@ -145,7 +145,7 @@ foreach($galleryToCopy as $key => $value){
             '%d', '%d', '%d', '%d', '%d', // CountR1-5 added since modern five star rating
             '%s', // Added version
             '%s', '%s', // Added CheckSet and CookieId
-            '%d' // Added Winner
+            '%d', '%d' // Added IsProfileImage
         )
     );
 

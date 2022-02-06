@@ -31,24 +31,45 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
 
     $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTitleError'+gidForElements).addClass('cg_hide');
     $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTextareaError'+gidForElements).addClass('cg_hide');
+    $cgCenterDiv.find('.cg-center-image-comments-div-recently-added').removeClass('cg-center-image-comments-div-recently-added');
 
     // in der function später kommt *1000 vor weil auf php unix time eingestellt ist welches mit 1000 weniger zurückgibt
     var timestamp = parseInt(new Date().getTime())/1000;
 
     var date = cgJsClass.gallery.comment.getDateDependsOnLocaleLang(gid,timestamp);
 
-    var commentDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
-    commentDiv.append('<p>'+comment+'</p>');
-    commentDiv.prepend('<p>'+name+'</p>');
-    commentDiv.prepend('<p>'+date+'</p>');
+    var commentDiv = jQuery('<div class="cg-center-image-comments-div cg-center-image-comments-div-recently-added"></div>');
+    commentDiv.append('<p class="cg-center-image-comments-comment-content">'+comment+'</p>');
+
+    var $nameDateContainer = jQuery('<div class="cg-center-image-comments-name-date-container">' +
+        '</div>');
+
+    var isSetNameDateContainer = false;
+
+    if(cgJsData[gid].options.general.HideCommentNameField!=1 && !cgJsClass.gallery.vars.isLoggedIn){
+        $nameDateContainer.prepend('<p class="cg-center-image-comments-name-content">'+name+'</p>');
+        isSetNameDateContainer = true;
+    }
+
+    if(cgJsClass.gallery.vars.isLoggedIn){
+        var $cgCenterImageCommentsUserDataClone = $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-user-data').clone();
+        commentDiv.prepend($cgCenterImageCommentsUserDataClone.append('<div class="cg-center-image-comments-date"><p>'+date+'</p></div>'));
+    }else{
+        $nameDateContainer.append('<p class="cg-center-image-comments-date-content">'+date+'</p>');
+        isSetNameDateContainer = true;
+    }
+
+    if(isSetNameDateContainer){
+        commentDiv.prepend($nameDateContainer);
+    }
+
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(commentDiv);
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message').remove();
 
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message').remove();
 
-
     //if(String(gid).indexOf('-u')==-1) {// now also possible to comment in own gallery if admin set the option
-        var thankYouDiv = jQuery('<div class="cg-center-image-comments-div"></div>');
+        var thankYouDiv = jQuery('<div class="cg-center-image-comments-div cg-center-image-comments-div-recently-added"></div>');
         thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language[gid].ThankYouForYourComment+'</p>');
         $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(thankYouDiv);
  //   }
@@ -60,20 +81,24 @@ cgJsClass.gallery.comment.appendCommentUserGalleryIfExists = function (realId,gi
     if(String(gid).indexOf('-u')>=0){// then must be user gallery, check for normal gallery then
         return; // it can't be voted in user gallery
     }
+
     if(String(gid).indexOf('-u')==-1){// then must be normal gallery, check for user gallery then
         var gidToCheck = gid+'-u';
         // then gallery must be existing
         if(cgJsData[gidToCheck]){
+            if(cgJsData[gidToCheck].vars){
+                if(cgJsData[gidToCheck].vars.rawData){
+                    if(cgJsData[gidToCheck].vars.rawData[realId]){// check if image exists in this gallery
          //   cgJsClass.gallery.views.close(gidToCheck);
           //  cgJsClass.gallery.rating.showSetComments(realId,gidToCheck,true);
-
             // commentar count aktualisieren!
             cgJsClass.gallery.comment.setComment(realId,1,gidToCheck);
-            if(cgJsData[gidToCheck].vars.rawData[realId]){// check if image exists in this gallery
                 cgJsClass.gallery.comment.appendComment(realId,gidToCheck,name,comment);
                 cgJsClass.gallery.comment.checkIfTopBottomArrowsRequired(gidToCheck);
                 cgJsClass.gallery.views.scrollInfoOrCommentTopFullHeight(gidToCheck);
             }
+        }
+    }
         }
     }
 
@@ -96,7 +121,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
    // var comment = $cgCenterImageCommentsDivEnterTextareaClone.html().replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
     var name = '';
 
-    if(cgJsData[gid].options.general.HideCommentNameField!=1){
+    if(cgJsData[gid].options.general.HideCommentNameField!=1 && !cgJsClass.gallery.vars.isLoggedIn){
         name = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTitle'+gidForElements).val();
     }
 
@@ -105,7 +130,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     //var name = "😀0000🍟11111🍔2222222";
     //var comment = "😀00000🍟11111🍔2222222";
 
-    if(name.length<2 && cgJsData[gid].options.general.HideCommentNameField!=1){
+    if(name.length<2 && cgJsData[gid].options.general.HideCommentNameField!=1 && !cgJsClass.gallery.vars.isLoggedIn){
         var errorMessage = cgJsClass.gallery.language[gid].TheNameFieldMustContainTwoCharactersOrMore;
         cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTitleError'+gidForElements).text(errorMessage).removeClass('cg_hide');
     }
@@ -115,7 +140,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
         cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterTextareaError'+gidForElements).text(errorMessage).removeClass('cg_hide');
     }
 
-    if((name.length<2 && cgJsData[gid].options.general.HideCommentNameField!=1) || comment.length<3){ return; }
+    if((name.length<2 && cgJsData[gid].options.general.HideCommentNameField!=1 && !cgJsClass.gallery.vars.isLoggedIn) || comment.length<3){ return; }
 
     // for proper view in browser, because will be modified for save as next
     // makes deep copy of string

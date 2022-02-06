@@ -131,10 +131,8 @@ jQuery(document).ready(function($){ //   return false;
         },
     }).done(function(response) {
 
-
         // console.log('done');
         // console.log(response);
-
 
         var parser = new DOMParser();
         var parsedHtml = parser.parseFromString(response, 'text/html');

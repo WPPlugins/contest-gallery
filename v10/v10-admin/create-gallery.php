@@ -63,13 +63,13 @@ if(!empty($_POST['cg_create'])){
 
     $ForwardAfterRegText = 'Thank you for your registration<br/>Check your email account to confirm your email and complete the registration. If you don\'t see any message then plz check also the spam folder.';
     $ForwardAfterLoginText = 'You are now logged in. Have fun with photo contest.';
-    $TextEmailConfirmation = 'Thank you for your registration by clicking on the link below: <br/><br/> $regurl$';
+    $TextEmailConfirmation = 'Complete your registration by clicking on the link below: <br/><br/> $regurl$';
     $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the photo contest.';
     $RegUserUploadOnlyText = 'You have to be registered and logged in to upload your images.';
     // Determine email of blog admin and variables for email table
     $RegMailAddressor = trim(get_option('blogname'));
     $RegMailReply = get_option('admin_email');
-    $RegMailSubject = 'Please confirm your registration';
+    $RegMailSubject = 'Please complete your registration';
 
     include('json-values.php');
 
@@ -508,7 +508,7 @@ if(!empty($_POST['cg_create'])){
 					UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,FbLikeOnlyShare,
 					DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
 					VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
-					CommNoteActive
+					CommNoteActive,ShowProfileImage
 					)
 					VALUES (%s,%d,%s,%s,
 					%d,%s,
@@ -524,7 +524,7 @@ if(!empty($_POST['cg_create'])){
                     %s,%d,%d,%d,
                     %d,%d,%d,
                     %d,%d,%s,%s,
-                    %d
+                    %d,%d
 					)
 				",
             '',$nextIDgallery,$ForwardAfterRegUrl,$ForwardAfterRegText,
@@ -541,7 +541,7 @@ if(!empty($_POST['cg_create'])){
             $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,$FbLikeOnlyShare,
             $DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
-            $CommNoteActive
+            $CommNoteActive,$ShowProfileImage
         ) );
 
         // Create a registry form and options for all galleries since 14.0.0

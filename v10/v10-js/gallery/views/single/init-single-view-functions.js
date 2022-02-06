@@ -10,6 +10,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
         cgJsClass.gallery.views.checkIfTopBottomArrowsRequired(gid,gidForCenterDivElements,true);
 
         cgJsClass.gallery.views.setInfoSingleImageView(realId,gid,false,gidForCenterDivElements);
+        cgJsClass.gallery.info.setWatermarkGalleryView(realId,gid);
         cgJsClass.gallery.info.setInfoGalleryView(realId, gid, true,cgJsData[gid].imageObject[realId],(cgJsData[gid].imageObject[realId]) ? cgJsData[gid].imageObject[realId].height : undefined);
         var $cgCenterImageInfoDivParent = $cgCenterDiv.find('.cg-center-image-info-div-parent');
         $cgCenterImageInfoDivParent.removeClass('cg_edit');
@@ -563,6 +564,10 @@ cgJsClass.gallery.views.singleViewFunctions = {
             $cgCenterDiv.find('#cgCenterImageCommentsDivEnter'+gidForElements+'').addClass('cg_hide');
         }
 
+        if(cgJsData[gid].options.general.HideCommentNameField==1 || cgJsClass.gallery.vars.isLoggedIn){
+            $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTitleDiv'+gidForElements+'').addClass('cg_hide');
+        }
+
         if(cgJsData[gid].options.general.HideCommentNameField==1){
             $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTitleDiv'+gidForElements+'').addClass('cg_hide');
         }
@@ -604,19 +609,56 @@ cgJsClass.gallery.views.singleViewFunctions = {
         if(cgJsData[gid].rateAndCommentNumbers[realId].CountC >= 1){
             //$cgCenterDiv.find('.cg-center-image-comments-div-parent > .cg-center-image-comments-div-add-comment').removeClass('cg_hide');
             $cgCenterDiv.find('.cg-center-image-comments-div-parent .cg-center-image-info-div-title').removeClass('cg-center-image-info-div-title-no-comments');
-
         }
 
     },
     showCommentsAreaOnAddCommentClick: function ($object) {
 
         var $cgCenterDiv = $object.closest('.cgCenterDiv');
+        var gid = $cgCenterDiv.attr('data-cg-gid');
+
+        if(cgJsData[gid].options.pro['CheckLoginComment']==1 && !cgJsClass.gallery.vars.isLoggedIn){
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveToBeLoggedInToComment);
+            return;
+        }
+
         var $mainCGallery = $object.closest('.mainCGallery');
 
         $mainCGallery.find('.cg-center-image-comments-div-enter').addClass('cg_hide');
         $mainCGallery.find('.cg-center-image-comments-div-add-comment').removeClass('cg_hide');
         $object.addClass('cg_hide');
         $cgCenterDiv.find('.cg-center-image-comments-div-enter').removeClass('cg_hide');
+
+        if(cgJsData[gid].options.general.HideCommentNameField!=1 && !cgJsClass.gallery.vars.isLoggedIn){
+            $cgCenterDiv.find('.cg-center-image-comments-div-enter-title-div').removeClass('cg_hide');
+        }
+
+        var profileImage = '';
+        var nickname = '';
+
+        if(cgJsClass.gallery.vars.isLoggedIn){
+            if(cgJsClass.gallery.vars.profileImages[cgJsClass.gallery.vars.wpUserId]){
+                profileImage = cgJsClass.gallery.vars.profileImages[cgJsClass.gallery.vars.wpUserId];
+            }
+            if(cgJsClass.gallery.vars.nicknames[cgJsClass.gallery.vars.wpUserId]){
+                nickname = cgJsClass.gallery.vars.nicknames[cgJsClass.gallery.vars.wpUserId];
+            }
+        }
+
+        if(profileImage || nickname){
+            if(profileImage){
+                $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-nickname-avatar').addClass('cg_hide');
+                $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-profile-image').css('background-image','url('+profileImage+')').removeClass('cg_hide');
+                $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-nickname-text').addClass('cg-center-show-profile-image-full');
+            }
+            if(nickname){
+                if(!profileImage){
+                    $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-nickname-avatar').removeClass('cg_hide');
+                }
+                $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-nickname-text').text(nickname).removeClass('cg_hide');
+            }
+            $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-user-data').removeClass('cg_hide');
+        }
 
     },
     $zoomImageDiv: null,
@@ -626,8 +668,8 @@ cgJsClass.gallery.views.singleViewFunctions = {
             var windowWidth = screen.width;
             var windowHeight = screen.height;
         }else{// hits here is for testing on simlators!!!
-        var windowWidth = jQuery(window).width();
-        var windowHeight = jQuery(window).height();
+            var windowWidth = jQuery(window).width();
+            var windowHeight = jQuery(window).height();
         }
 
         // if isFromResize then must be already launched on mobile and has to be rechecked in any case!

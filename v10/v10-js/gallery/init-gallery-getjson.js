@@ -233,6 +233,11 @@ cgJsClass.gallery.getJson = {
                 cgJsData[gid].options.general.FbLike = 1;
             }
 
+            // Execution update adaptation here: modify available emoji option if still not isset after update and options were not resaved
+            if(cgJsData[gid].options.visual['EnableEmojis'] === undefined){
+                cgJsData[gid].options.visual['EnableEmojis'] = 1;
+            }
+
             $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-single-view-order.json", {_: new Date().getTime()}).done(function( data ) {
             }).done(function(data){
 
@@ -240,7 +245,6 @@ cgJsClass.gallery.getJson = {
 
             $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-form-upload.json", {_: new Date().getTime()}).done(function( data ) {
             }).done(function(data) {
-
                 cgJsData[gid].forms.upload = data;
                 cgJsData[gid].vars.isUserGalleryAndHasFieldsToEdit = false;
                 cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder = {};

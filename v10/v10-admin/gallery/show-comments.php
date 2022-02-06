@@ -330,27 +330,20 @@ var tagID = 'cg-comment-'+id;
 var elem = document.getElementById(tagID);
 elem.innerHTML  = commentDate;
 
-
 //alert(id);
 //alert(commentDate);
 
 </script>
 
 
-
 <?php
 
-
-
-		echo "<p>".html_entity_decode(stripslashes($comment1))."</p>";
+		echo "<p>".$comment1."</p>";
 				echo "<br/>";
 
 		echo "</div>";
 		
 			}
-
-
-
 
 
 echo "</div>";

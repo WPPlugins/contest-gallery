@@ -7,7 +7,7 @@ if($is_user_logged_in){
 							FROM $tablename
 							WHERE GalleryID = %d and WpUserId = %d ORDER BY id DESC
 						",
-        $galeryID,$wpUserId
+        $galeryID,$WpUserId
     ) );
 }
 

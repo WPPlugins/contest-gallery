@@ -38,7 +38,7 @@ if(true){
         $cgLostPasswordSiteUrl = sanitize_text_field($_REQUEST['cgLostPasswordSiteUrl']);
 
         $headers = array();
-        $headers[] = "From: " . strip_tags($LostPasswordMailAddressor) . " <" . strip_tags($LostPasswordMailReply) . ">";
+        $headers[] = "From: " . html_entity_decode(strip_tags($LostPasswordMailAddressor)) . " <" . strip_tags($LostPasswordMailReply) . ">";
         $headers[] = "Reply-To: " . strip_tags($LostPasswordMailReply) . "";
         $headers[] = "MIME-Version: 1.0";
         $headers[] = "Content-Type: text/html; charset=utf-8";

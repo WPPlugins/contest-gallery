@@ -335,7 +335,7 @@ if (strpos($order, 'wp_username') !== false) {
                                         ");
 
 
-        var_dump("SELECT *
+       /* var_dump("SELECT *
                                         FROM (      
                                            SELECT DISTINCT (CASE
                                             WHEN NOT EXISTS(SELECT NULL
@@ -355,7 +355,7 @@ if (strpos($order, 'wp_username') !== false) {
                                         group by id
                                         order by user_login $orderDirection, rowid $orderDirection 
                                         LIMIT $start, $step
-                                        ");
+                                        ");*/
 
 
     }else{

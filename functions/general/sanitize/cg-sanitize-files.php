@@ -2,9 +2,9 @@
 
 if(!function_exists('cg1l_sanitize_files')){
 
-    function cg1l_sanitize_files($FILES) {
+    function cg1l_sanitize_files($FILES,$keyFiles = 'data',$allowedImageSize = 0) {
 
-        if(empty($FILES['data'])){
+        if(empty($FILES[$keyFiles])){
 
             ?>
 
@@ -36,9 +36,9 @@ if(!function_exists('cg1l_sanitize_files')){
 
         }
 
-        foreach($FILES['data']['tmp_name'] as $key => $value){
+        foreach($FILES[$keyFiles]['tmp_name'] as $key => $value){
 
-            $getimagesize = getimagesize($FILES['data']['tmp_name'][$key]);
+            $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key]);
 
             if(empty($getimagesize)){
                 ?>
@@ -71,11 +71,11 @@ if(!function_exists('cg1l_sanitize_files')){
             'png'          => 'image/png'
         );
 
-        foreach($FILES['data']['name'] as $key => $value){
+        foreach($FILES[$keyFiles]['name'] as $key => $value){
 
-            $FILES['data']['name'][$key] = sanitize_file_name($FILES['data']['name'][$key]);
+            $FILES[$keyFiles]['name'][$key] = sanitize_file_name($FILES[$keyFiles]['name'][$key]);
 
-            $fileInfo = wp_check_filetype(basename($FILES['data']['name'][$key]), $allowedMimes);
+            $fileInfo = wp_check_filetype(basename($FILES[$keyFiles]['name'][$key]), $allowedMimes);
 
             if(empty($fileInfo['ext']) OR empty($fileInfo['type'])){
                 ?>
@@ -85,6 +85,23 @@ if(!function_exists('cg1l_sanitize_files')){
                 </script>
                 <?php
                 echo "This file type is not allowed, please do not manipulate";die;
+            }
+
+        }
+
+        if(!empty($allowedImageSize)){
+
+            foreach($FILES[$keyFiles]['size'] as $key => $value){
+
+                if($value>$allowedImageSize){
+                    ?>
+                    <script data-cg-processing="true">
+                        cgJsClass.gallery.upload.doneUploadFailed = true;
+                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode("File size higher then allowed file size");?>;
+                    </script>
+                    <?php
+                    echo "File size higher then allowed file size";die;
+                }
             }
 
         }

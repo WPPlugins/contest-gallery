@@ -157,6 +157,10 @@ __('Rating average descend');$l_RatingAverageDescend = "Rating average descend";
 
 __('Rating average ascend');$l_RatingAverageAscend = "Rating average ascend"; $language_RatingAverageAscend = (!empty($translations[$l_RatingAverageAscend]) && $is_frontend) ? $translations[$l_RatingAverageAscend] : ((empty(trim(__($l_RatingAverageAscend,$domain)))) ? __($l_RatingAverageAscend,$domainDefault) : __($l_RatingAverageAscend,$domain)); if(empty($translations[$l_RatingAverageAscend])){$translations[$l_RatingAverageAscend]='';}
 
+__('Rating sum descend');$l_RatingSumDescend = "Rating sum descend"; $language_RatingSumDescend = (!empty($translations[$l_RatingSumDescend]) && $is_frontend) ? $translations[$l_RatingSumDescend] : ((empty(trim(__($l_RatingSumDescend,$domain)))) ? __($l_RatingSumDescend,$domainDefault) : __($l_RatingSumDescend,$domain)); if(empty($translations[$l_RatingSumDescend])){$translations[$l_RatingSumDescend]='';}
+
+__('Rating sum ascend');$l_RatingSumAscend = "Rating sum ascend"; $language_RatingSumAscend = (!empty($translations[$l_RatingSumAscend]) && $is_frontend) ? $translations[$l_RatingSumAscend] : ((empty(trim(__($l_RatingSumAscend,$domain)))) ? __($l_RatingSumAscend,$domainDefault) : __($l_RatingSumAscend,$domain)); if(empty($translations[$l_RatingSumAscend])){$translations[$l_RatingSumAscend]='';}
+
 __('Full size');$l_FullSize = "Full size"; $language_FullSize = (!empty($translations[$l_FullSize]) && $is_frontend) ? $translations[$l_FullSize] : ((empty(trim(__($l_FullSize,$domain)))) ? __($l_FullSize,$domainDefault) : __($l_FullSize,$domain)); if(empty($translations[$l_FullSize])){$translations[$l_FullSize]='';}
 
 __('Picture comments');$l_PictureComments = "Picture comments"; $language_PictureComments = (!empty($translations[$l_PictureComments]) && $is_frontend) ? $translations[$l_PictureComments] : ((empty(trim(__($l_PictureComments,$domain)))) ? __($l_PictureComments,$domainDefault) : __($l_PictureComments,$domain)); if(empty($translations[$l_PictureComments])){$translations[$l_PictureComments]='';}
@@ -173,7 +177,11 @@ __('You can not vote in own gallery');$l_YouCanNotVoteInOwnGallery = "You can no
 
 __('You can not comment in own gallery');$l_YouCanNotCommentInOwnGallery = "You can not comment in own gallery"; $language_YouCanNotCommentInOwnGallery = (!empty($translations[$l_YouCanNotCommentInOwnGallery]) && $is_frontend) ? $translations[$l_YouCanNotCommentInOwnGallery] : ((empty(trim(__($l_YouCanNotCommentInOwnGallery,$domain)))) ? __($l_YouCanNotCommentInOwnGallery,$domainDefault) : __($l_YouCanNotCommentInOwnGallery,$domain)); if(empty($translations[$l_YouCanNotCommentInOwnGallery])){$translations[$l_YouCanNotCommentInOwnGallery]='';}
 
+__('You have to be logged in to comment');$l_YouHaveToBeLoggedInToComment = "You have to be logged in to comment"; $language_YouHaveToBeLoggedInToComment = (!empty($translations[$l_YouHaveToBeLoggedInToComment]) && $is_frontend) ? $translations[$l_YouHaveToBeLoggedInToComment] : ((empty(trim(__($l_YouHaveToBeLoggedInToComment,$domain)))) ? __($l_YouHaveToBeLoggedInToComment,$domainDefault) : __($l_YouHaveToBeLoggedInToComment,$domain)); if(empty($translations[$l_YouHaveToBeLoggedInToComment])){$translations[$l_YouHaveToBeLoggedInToComment]='';}
+
 __('Please use available emojis');$l_PleaseUseAvailableEmojis = "Please use available emojis"; $language_PleaseUseAvailableEmojis = (!empty($translations[$l_PleaseUseAvailableEmojis]) && $is_frontend) ? $translations[$l_PleaseUseAvailableEmojis] : ((empty(trim(__($l_PleaseUseAvailableEmojis,$domain)))) ? __($l_PleaseUseAvailableEmojis,$domainDefault) : __($l_PleaseUseAvailableEmojis,$domain)); if(empty($translations[$l_PleaseUseAvailableEmojis])){$translations[$l_PleaseUseAvailableEmojis]='';}
+
+__('Emojis are not allowed');$l_EmojisAreNotAllowed = "Emojis are not allowed"; $language_EmojisAreNotAllowed = (!empty($translations[$l_EmojisAreNotAllowed]) && $is_frontend) ? $translations[$l_EmojisAreNotAllowed] : ((empty(trim(__($l_EmojisAreNotAllowed,$domain)))) ? __($l_EmojisAreNotAllowed,$domainDefault) : __($l_EmojisAreNotAllowed,$domain)); if(empty($translations[$l_EmojisAreNotAllowed])){$translations[$l_EmojisAreNotAllowed]='';}
 
 __('Send');$l_Send = "Send"; $language_Send = (!empty($translations[$l_Send]) && $is_frontend) ? $translations[$l_Send] : ((empty(trim(__($l_Send,$domain)))) ? __($l_Send,$domainDefault) : __($l_Send,$domain));
 if(empty($translations[$l_Send])){$translations[$l_Send]='';}
@@ -216,8 +224,6 @@ __('You have already used all your votes');$l_AllVotesUsed= "You have already us
 __('It is not allowed to vote for your own picture');$l_ItIsNotAllowedToVoteForYourOwnPicture = "It is not allowed to vote for your own picture";$language_ItIsNotAllowedToVoteForYourOwnPicture = (!empty($translations[$l_ItIsNotAllowedToVoteForYourOwnPicture]) && $is_frontend) ? $translations[$l_ItIsNotAllowedToVoteForYourOwnPicture] : ((empty(trim(__($l_ItIsNotAllowedToVoteForYourOwnPicture,$domain)))) ? __($l_ItIsNotAllowedToVoteForYourOwnPicture,$domainDefault) : __($l_ItIsNotAllowedToVoteForYourOwnPicture,$domain)); if(empty($translations[$l_ItIsNotAllowedToVoteForYourOwnPicture])){$translations[$l_ItIsNotAllowedToVoteForYourOwnPicture]='';}
 
 __('Only registered users are allowed to vote');$l_OnlyRegisteredUsersCanVote= "Only registered users are allowed to vote";$language_OnlyRegisteredUsersCanVote = (!empty($translations[$l_OnlyRegisteredUsersCanVote]) && $is_frontend) ? $translations[$l_OnlyRegisteredUsersCanVote] : ((empty(trim(__($l_OnlyRegisteredUsersCanVote,$domain)))) ? __($l_OnlyRegisteredUsersCanVote,$domainDefault) : __($l_OnlyRegisteredUsersCanVote,$domain)); if(empty($translations[$l_OnlyRegisteredUsersCanVote])){$translations[$l_OnlyRegisteredUsersCanVote]='';}
-
-
 
 __('This file type is not allowed');$l_ThisFileTypeIsNotAllowed= "This file type is not allowed";$language_ThisFileTypeIsNotAllowed = (!empty($translations[$l_ThisFileTypeIsNotAllowed]) && $is_frontend) ? $translations[$l_ThisFileTypeIsNotAllowed] : ((empty(trim(__($l_ThisFileTypeIsNotAllowed,$domain)))) ? __($l_ThisFileTypeIsNotAllowed,$domainDefault) : __($l_ThisFileTypeIsNotAllowed,$domain)); if(empty($translations[$l_ThisFileTypeIsNotAllowed])){$translations[$l_ThisFileTypeIsNotAllowed]='';}
 

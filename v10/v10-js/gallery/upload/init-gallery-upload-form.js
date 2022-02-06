@@ -250,7 +250,7 @@ cgJsClass.gallery.upload = {
             cgJsClass.gallery.vars.dom.body.removeClass('cg_upload_modal_opened');
 
             var mainCGdivUploadForm = jQuery('#mainCGdivUploadForm'+gid);
-            mainCGdivUploadForm.prependTo('#cgGalleryViewSortControl'+gid).addClass('cg_hide');
+            mainCGdivUploadForm.addClass('cg_hide').prependTo('#cgGalleryViewSortControl'+gid);
 
             cgJsClass.gallery.vars.openedUploadFormGalleryId = null;
          //   cgJsClass.gallery.views.fullscreen.goBackToFullscreen();

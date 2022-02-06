@@ -114,8 +114,8 @@ cgJsClass.gallery.rowLogic = {
         var widthmainForCalculation = widthmain - parseInt($mainCGdiv.css('padding-left')) - parseInt($mainCGdiv.css('padding-right'))-3;// -3 additionally to go sure, because of special border calculation
         cgJsData[gid].vars.widthmainForCalculation = widthmainForCalculation;
 
-        console.log(widthmain)
-        console.log(widthmainForCalculation)
+        //console.log(widthmain)
+        //console.log(widthmainForCalculation)
 
         cgJsClass.gallery.views.functions.destroyRangeSlider(gid);
 

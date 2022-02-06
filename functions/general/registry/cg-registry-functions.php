@@ -76,7 +76,7 @@ if(!function_exists('cg_remove_admin_bar_links')){
 
             $args = array(
                 'id'    => 'contest_gallery_user_bar',
-                'title' => "$AccountTitle: $current_user->display_name",
+                'title' => "$AccountTitle: $current_user->user_login",
             );
             $wp_admin_bar->add_node($args);
 
@@ -95,14 +95,14 @@ add_action( 'wp_before_admin_bar_render', 'cg_modified_admin_bar_for_contest_gal
 if(!function_exists('cg_modified_admin_bar_for_contest_gallery_user_v14')){
     function cg_modified_admin_bar_for_contest_gallery_user_v14() {
 
+        global $pagenow;
+        global $wpdb;
         global $wp_admin_bar, $current_user;
 
         $user = $current_user;
 
         if(in_array('contest_gallery_user_since_v14',(array)$user->roles)){
 
-            global $pagenow;
-            global $wpdb;
             $tablename_registry_and_login_options = $wpdb->prefix . "contest_gal1ery_registry_and_login_options";
 
             $is_frontend = true;
@@ -152,7 +152,7 @@ if(!function_exists('cg_modified_admin_bar_for_contest_gallery_user_v14')){
                 $args = array(
                     'id'    => 'my-account',//wp-admin-my-account << full id name in frontend
                     'parent'    => 'top-secondary',//wp-admin-bar-top-secondary <<< full id name in frontend
-                    'title' => $language_Account
+                    'title' => $language_Account.": ".$current_user->user_login
                 );
                 $wp_admin_bar->add_node($args);
 
@@ -184,21 +184,81 @@ if(!function_exists('cg_modified_admin_bar_for_contest_gallery_user_v14')){
                             'parent' => 'top-secondary',
                             'title' => '<a href="'.get_edit_profile_url().'" class="ab-item">Profile</a>'
                         ));*/
+        }else{
+            if(is_admin()){
+                if($pagenow=='profile.php'){
+                    $user = wp_get_current_user();
+
+                    $hasUserGroupAllowedToEdit = cgHasUserGroupAllowedToEdit($user);
+
+                    if($hasUserGroupAllowedToEdit){
+                        wp_enqueue_script( 'cg_contest_gallery_edit_profile_js', plugins_url('/../../../v10/v10-js/admin/profile/edit-profile.js', __FILE__), array('jquery'), cg_get_version_for_scripts());
+                    }
+                }
+            }
         }
+
     }
 }
 
 // wp_enqueue_style is better to be done in admin_bar_menu instead of wp_before_admin_bar_render, then it will be rendered in more cases
-add_action( 'admin_bar_menu', 'cg_modified_admin_bar_for_contest_gallery_user_v14_wp_enqueue_style' );
+add_action( 'wp_enqueue_scripts', 'cg_modified_admin_bar_for_contest_gallery_user_v14_wp_enqueue_style' );
 if(!function_exists('cg_modified_admin_bar_for_contest_gallery_user_v14_wp_enqueue_style')){
     function cg_modified_admin_bar_for_contest_gallery_user_v14_wp_enqueue_style($wp_admin_bar) {
 
+        $is_user_logged_in = is_user_logged_in();
+
         $user = wp_get_current_user();
-        if(in_array('contest_gallery_user_since_v14',(array)$user->roles)){
+        if($is_user_logged_in && in_array('contest_gallery_user_since_v14',(array)$user->roles)){
             wp_enqueue_style( 'cg_contest_gallery_user_profile_css', plugins_url('/../../../v10/v10-css/backend/cg_contest_gallery_user_profile.css', __FILE__), false, cg_get_version_for_scripts() );
+            wp_enqueue_style( 'cg_contest_gallery_user_profile_general_css', plugins_url('/../../../v10/v10-css/backend/cg_contest_gallery_user_profile_general.css', __FILE__), false, cg_get_version_for_scripts());
         }
 
-   }
+    }
+}
+
+// wp_enqueue_style is better to be done in admin_bar_menu instead of wp_before_admin_bar_render, then it will be rendered in more cases
+add_action( 'admin_bar_menu', 'cg_modified_admin_bar_for_eventually_contest_gallery_profile_fields_enqueue_style' );
+if(!function_exists('cg_modified_admin_bar_for_eventually_contest_gallery_profile_fields_enqueue_style')){
+    function cg_modified_admin_bar_for_eventually_contest_gallery_profile_fields_enqueue_style($wp_admin_bar) {
+
+        $is_user_logged_in = is_user_logged_in();
+
+        $user = wp_get_current_user();
+        if($is_user_logged_in && in_array('contest_gallery_user_since_v14',(array)$user->roles)){
+            wp_enqueue_style( 'cg_contest_gallery_user_profile_css', plugins_url('/../../../v10/v10-css/backend/cg_contest_gallery_user_profile.css', __FILE__), false, cg_get_version_for_scripts() );
+        }
+        if($is_user_logged_in){
+            if(is_admin()){
+                if(cgHasUserGroupAllowedToEdit(wp_get_current_user())){
+                    wp_enqueue_style( 'cg_contest_gallery_user_profile_general_css', plugins_url('/../../../v10/v10-css/backend/cg_contest_gallery_user_profile_general.css', __FILE__), false, cg_get_version_for_scripts());
+                    wp_enqueue_style( 'cg_contest_gallery_user_profile_image_css', plugins_url('/../../../v10/v10-css/backend/cg_contest_gallery_user_profile_image.css', __FILE__), false, cg_get_version_for_scripts());
+                }
+            }
+        }
+    }
+}
+
+if(!function_exists('cgHasUserGroupAllowedToEdit')){
+    function cgHasUserGroupAllowedToEdit( $user ) {
+
+        global $wpdb;
+        $tablename_registry_and_login_options = $wpdb->prefix . "contest_gal1ery_registry_and_login_options";
+
+        $registryAndLoginOptions = $wpdb->get_row( "SELECT * FROM $tablename_registry_and_login_options WHERE GeneralID = '1'" );
+        $EditProfileGroups = (!empty($registryAndLoginOptions->EditProfileGroups)) ? unserialize($registryAndLoginOptions->EditProfileGroups) : [];
+
+        $hasUserGroupAllowedToEdit = false;
+
+        foreach ($EditProfileGroups as $RoleGroupKey => $value){
+            if(in_array('contest_gallery_user_since_v14',(array)$user->roles) OR in_array($RoleGroupKey,(array)$user->roles)){
+                $hasUserGroupAllowedToEdit = true;
+                break;
+            }
+        }
+
+        return $hasUserGroupAllowedToEdit;
+    }
 }
 
 
@@ -221,85 +281,157 @@ if(!function_exists('cg_edit_additional_registry_form_user_fields')){
                 $tablenameCreateUserForm = $wpdb->prefix . "contest_gal1ery_create_user_form";
                 $tablename = $wpdb->base_prefix . "contest_gal1ery";
 
-                $cgImagesCheck = false;
+                $is_frontend = true;
+                include(__DIR__ . "/../../../check-language-general.php");
+
+                //$cgImagesCheck = false;
 
                 // preparing implementation logic
-                //$cgImagesCheck = $wpdb->get_var("SELECT COUNT(*) FROM $tablename WHERE WpUserId = $userId LIMIT 1");
+               //$cgImagesCheck = $wpdb->get_var("SELECT COUNT(*) FROM $tablename WHERE WpUserId = $userId LIMIT 1");
 
-                if(!empty($cgImagesCheck) OR (in_array('contest_gallery_user_since_v14',(array)$user->roles) OR (!empty($user->data->user_activation_key) && strpos('cg-key---',$user->data->user_activation_key)!==false))){
+                $hasUserGroupAllowedToEdit = cgHasUserGroupAllowedToEdit($user);
 
-                __('This nickname is already taken');
-                $l_ThisNicknameAlreadyExists= "This nickname is already taken";
-                $language_ThisNicknameAlreadyExists =   __($l_ThisNicknameAlreadyExists,'contest-gallery') ;
+                if($hasUserGroupAllowedToEdit){
 
-                echo "<input type='hidden' id='cg_language_ThisNicknameAlreadyExists' value='$language_ThisNicknameAlreadyExists'>";
-                echo "<input type='hidden' name='action' value='post_cg_check_nickname_edit_profile' id='post_cg_check_nickname_edit_profile'>";
-                echo "<input type='hidden' name='cg_user_id' value='".$user->ID."' >";
+                 echo "<input type='hidden' name='cg_user_data_available' value='true' >";
+                 echo "<input type='hidden' id='cg_language_ThisNicknameAlreadyExists' value='$language_ThisNicknameAlreadyExistsGeneral'>";
+                 echo "<input type='hidden' id='cg_language_ThisFileTypeIsNotAllowed' value='$language_ThisFileTypeIsNotAllowed'>";
+                 echo "<input type='hidden' id='cg_language_TheFileYouChoosedIsToBigMaxAllowedSize' value='$language_TheFileYouChoosedIsToBigMaxAllowedSize'>";
+                 echo "<input type='hidden' id='cg_language_ChooseYourImage' value='$language_ChooseYourImage'>";
+                 echo "<input type='hidden' id='cg_language_required' value='$language_required'>";
+
+                 echo "<input type='hidden' name='action' value='post_cg_check_nickname_edit_profile' id='post_cg_check_nickname_edit_profile'>";
+                 echo "<input type='hidden' name='cg_user_id' value='".$user->ID."' >";
 
                 $selectUserForm = $wpdb->get_results("SELECT * FROM $tablenameCreateUserForm WHERE GeneralID = '1' && 
                 (Field_Type = 'user-text-field' OR Field_Type = 'user-comment-field' OR Field_Type = 'user-select-field')
         ORDER BY Field_Order ASC");
 
-                if(count($selectUserForm)){
+                $selectProfileImage = $wpdb->get_row("SELECT * FROM $tablenameCreateUserForm WHERE GeneralID = '1' && 
+                (Field_Type = 'profile-image')");
+
+                if(count($selectUserForm) OR !empty($selectProfileImage)){
+
+                    echo "<h2 id='cg_language_CGProfileInformation' >$language_CGProfileInformation</h2>";
 
                     echo '<table class="form-table">';
+                    echo "<input type='hidden' name='action' value='post_cg_backend_image_upload' id='post_cg_backend_image_upload' >";
+
+                    if(!empty($selectProfileImage)){
+                        if($selectProfileImage->Required==1){
+                            echo "<input type='hidden' id='cg_input_image_upload_file_required' value='true'>";
+                        }
+                        $WpUpload = $wpdb->get_var("SELECT WpUpload FROM $tablename WHERE WpUserId = $userId AND IsProfileImage = 1");
+
+                        $required = '';
+
+                        if($selectProfileImage->Required==1){
+                            $required = " ($language_required)";
+                        }
+
+                        if(!empty($WpUpload)){
+                            echo "<input type='hidden' name='cg_input_image_upload_file_to_delete_wp_id' value='$WpUpload' id='cg_input_image_upload_file_to_delete_wp_id' disabled />";
+                            $imgSrcLarge=wp_get_attachment_image_src($WpUpload, 'large');
+                            echo '<tr>';
+                            echo '<th><label for="cg_input_image_upload_file">'.$selectProfileImage->Field_Name.$required.'</label></th>';
+                            echo '<td>';
+                            echo "<input type='file' name='cg_input_image_upload_file[]' id='cg_input_image_upload_file' /><div id='cgShowExistingProfileImage' class='cg_hide'></div>";
+                            if(!empty($imgSrcLarge)){
+                                $imgSrcLarge=$imgSrcLarge[0];
+                                echo "<div id='cg_input_image_upload_file_preview' >";
+                                echo "<div class='cg_input_image_upload_file_preview_img cg_input_image_upload_file_preview_img_existing' style='background: url($imgSrcLarge) no-repeat center center;'>";
+                                echo "</div>";
+                                echo "</div>";
+                           //     if($selectProfileImage->Required!=1){
+                                    echo "<input type='button' id='cg_input_image_upload_file_to_delete_button' class='button cg-button-remove-profile-image' value='$language_RemoveProfileImage'>";
+                               // }
+                            }else{
+                                echo "<div id='cg_input_image_upload_file_preview' class='cg_hide'>";
+                                echo "</div>";
+                               // if($selectProfileImage->Required!=1){
+                                    echo "<input type='button' id='cg_input_image_upload_file_to_delete_button' class='button cg-button-remove-profile-image cg_hide' value='$language_RemoveProfileImage'>";
+                              //  }
+                            }
+                            echo '</td>';
+                            echo '</tr>';
+                        }else{
+                            echo '<tr>';
+                            echo '<th><label for="cg_input_image_upload_file">'.$selectProfileImage->Field_Name.$required.'</label></th>';
+                            echo '<td>';
+                            echo "<input type='file' name='cg_input_image_upload_file[]' id='cg_input_image_upload_file' />";
+                            echo "<div id='cg_input_image_upload_file_preview' class='cg_hide'>";
+                            echo "</div>";
+                      //      if($selectProfileImage->Required!=1){
+                                echo "<input type='button' id='cg_input_image_upload_file_to_delete_button' class='button cg-button-remove-profile-image cg_hide' value='$language_RemoveProfileImage'>";
+                       //     }
+                            echo '</td>';
+                            echo '</tr>';
+                        }
+                    }
 
                     foreach ($selectUserForm as $formField){
 
-                        $fieldId = contest_gal1ery_convert_for_html_output($formField->id);
-                        $fieldTitle = contest_gal1ery_convert_for_html_output($formField->Field_Name);
-                        $fieldName = "cg_custom_field_id_".$fieldId;
-                        $userValue = contest_gal1ery_convert_for_html_output(get_the_author_meta( $fieldName, $user->ID ) );
+                            $fieldId = contest_gal1ery_convert_for_html_output($formField->id);
+                            $fieldTitle = contest_gal1ery_convert_for_html_output($formField->Field_Name);
+                            $fieldName = "cg_custom_field_id_".$fieldId;
+                            $userValue = contest_gal1ery_convert_for_html_output(get_the_author_meta( $fieldName, $user->ID ) );
 
-                        $fieldContent = html_entity_decode(stripslashes($formField->Field_Content));
+                            $fieldContent = html_entity_decode(stripslashes($formField->Field_Content));
 
-                        if ($formField->Field_Type == 'user-text-field') {
+                            $required = '';
+                            $cg_input_field_required = '';
 
-                            echo '<tr>
-                                <th><label for="'.$fieldName.'">'.$fieldTitle.'</label></th>
-                                <td>
-                                    <input type="text" name="'.$fieldName.'" id="'.$fieldName.'" value="'.$userValue.'" class="regular-text" />
-                                </td>
-                            </tr>';
-
-                        }
-
-                        if ($formField->Field_Type == 'user-comment-field') {
-
-                            echo '<tr>
-                                <th><label for="'.$fieldName.'">'.$fieldTitle.'</label></th>
-                                <td>
-                                    <textarea name="'.$fieldName.'" id="'.$fieldName.'" rows="5" >'.$userValue.'</textarea>
-                                </td>
-                            </tr>';
-
-                        }
-
-
-                        if ($formField->Field_Type == 'user-select-field') {
-
-                            $textAr = explode("\n", $fieldContent);
-
-                            echo '<tr>
-                                <th><label for="'.$fieldName.'">'.$fieldTitle.'</label></th>
-                                <td>
-                                    <select name="'.$fieldName.'" id="'.$fieldName.'"  >';
-                            echo "<option value='' >......</option>";
-                            foreach ($textAr as $optionKey => $optionValue) {
-                                $optionValue = preg_replace( "/\r|\n/", "", $optionValue );
-                                $selected = '';
-                                if($optionValue==$userValue){
-                                    $selected = 'selected';
-                                }
-                                echo "<option value='$optionValue' $selected>$optionValue</option>";
+                            if($formField->Required==1){
+                                $required = " ($language_required)";
+                                $cg_input_field_required = "cg_input_field_required";
                             }
-                            echo '</select>
-                                </td>
-                            </tr>';
+
+                            if ($formField->Field_Type == 'user-text-field') {
+
+                                echo '<tr>
+                                    <th><label for="'.$fieldName.'">'.$fieldTitle.$required.'</label></th>
+                                    <td>
+                                        <input type="text" name="'.$fieldName.'" id="'.$fieldName.'" value="'.$userValue.'" class="regular-text cg_input_field '.$cg_input_field_required.'" />
+                                    </td>
+                                </tr>';
+
+                            }
+
+                            if ($formField->Field_Type == 'user-comment-field') {
+
+                                echo '<tr>
+                                    <th><label for="'.$fieldName.'">'.$fieldTitle.$required.'</label></th>
+                                    <td>
+                                        <textarea name="'.$fieldName.'" id="'.$fieldName.'" rows="5" class="cg_input_field '.$cg_input_field_required.'" >'.$userValue.'</textarea>
+                                    </td>
+                                </tr>';
+
+                            }
+
+                            if ($formField->Field_Type == 'user-select-field') {
+
+                                $textAr = explode("\n", $fieldContent);
+
+                                echo '<tr>
+                                    <th><label for="'.$fieldName.'">'.$fieldTitle.$required.'</label></th>
+                                    <td>
+                                        <select name="'.$fieldName.'" id="'.$fieldName.'" class="cg_input_field '.$cg_input_field_required.'"   >';
+                                echo "<option value='' >......</option>";
+                                foreach ($textAr as $optionKey => $optionValue) {
+                                    $optionValue = preg_replace( "/\r|\n/", "", $optionValue );
+                                    $selected = '';
+                                    if($optionValue==$userValue){
+                                        $selected = 'selected';
+                                    }
+                                    echo "<option value='$optionValue' $selected>$optionValue</option>";
+                                }
+                                echo '</select>
+                                    </td>
+                                </tr>';
+
+                            }
 
                         }
-
-                    }
 
                     echo '</table>';
 

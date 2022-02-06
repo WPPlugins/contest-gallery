@@ -113,6 +113,8 @@ cgJsClass.gallery.function.message.containerDisplay = function ($cgMessagesConta
 
     if (cgJsClass.gallery.vars.fullscreen) {
         cgJsData[cgJsClass.gallery.vars.fullscreen].vars.mainCGdiv.prepend($cgMessagesContainer);
+    }else if (cgJsClass.gallery.vars.fullwindow) {
+        cgJsData[cgJsClass.gallery.vars.fullwindow].vars.mainCGdiv.prepend($cgMessagesContainer);
     }else{
         cgJsClass.gallery.vars.dom.body.prepend($cgMessagesContainer);
     }

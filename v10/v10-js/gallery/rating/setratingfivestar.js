@@ -28,7 +28,7 @@ cgJsClass.gallery.rating.setStars = function(average,gid){
     return stars;
 
 };
-cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,firstLoad,gid,stars,average,isFromSingleView){
+cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,firstLoad,gid,stars,average,isFromSingleView,isSomeMessageWillBeShown){
     //console.trace();
     var userVoted = false;
 
@@ -77,8 +77,6 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
 
     if(cgJsData[gid].options.pro.IsModernFiveStar==1){
 
-        //var averageRoundedOneDecimal = Math.round(average * 10)/10;
-
         var ratingData = cgJsData[gid].rateAndCommentNumbers[realId];
 
         var percentageR1 = (ratingData['CountR1']==0 && ratingData['addCountR1']==0) ? 0 : Math.round((parseInt(ratingData['CountR1'])+parseInt(ratingData['addCountR1']))*100/parseInt(ratingData['CountRtotal']));
@@ -97,14 +95,12 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
                     if(percentageR1>0 && percentageOffset!=0){percentageOffset=percentageOffset-1;percentageR1=percentageR1-1;}
                 }*/
 
-        var average = ratingData['RatingAverage'];
-
         var cg_hide = 'cg_hide';
 
         var $ratingDivChildShowOnHover = jQuery('<div class="cg_gallery_rating_div_star_hover">^</div>' +
             '<div class="cg_gallery_rating_div_five_star_details '+cg_hide+'" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'" id="cgDetails'+realId+'">' +
             '<div class="cg_gallery_rating_div_five_star_details_close_button"></div>' +
-            '<div class="cg_five_star_details_average">'+average+' / 5</div>' +
+            '<div class="cg_five_star_details_average">'+ratingData['RatingAverage']+' / 5 &nbsp;(<div class="cg_five_star_details_sum_char">∑</div> '+ratingData['RatingTotal']+')</div>' +
             '<div class="cg_five_star_details_row">' +
             '<div class="cg_five_star_details_row_number">5</div><div class="cg_five_star_details_row_star"></div>' +
             '<div class="cg_five_star_details_row_progress"><progress value="'+percentageR5+'" max="100"></progress></div>' +
@@ -235,8 +231,19 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
                         $cg_gallery_rating_div.find('.cg_gallery_rating_div_star_hover').remove();
                         $cg_gallery_rating_div.find('.cg_gallery_rating_div_five_star_details').remove();
                         cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').prepend($cg_gallery_rating_div);
-                        cgJsClass.gallery.rating.set_five_star_details_opened_for_mobile_voting($cg_gallery_rating_div.closest('.cg_gallery_rating_div_child'));
+
+                        // since 16.01.2021 thank you for coting and close of details will be executed
+                        if(cgJsData[gid].options.visual.ThankVote==1){
+                            cgJsClass.gallery.rating.cg_gallery_rating_div_five_star_details_close_button(cgJsClass.gallery.vars.cg_gallery_rating_div_five_star_details_close_button);
+                        }else{
+                            if(isSomeMessageWillBeShown){
+                                cgJsClass.gallery.rating.cg_gallery_rating_div_five_star_details_close_button(cgJsClass.gallery.vars.cg_gallery_rating_div_five_star_details_close_button);
+                            }else{
+                                cgJsClass.gallery.rating.set_five_star_details_opened_for_mobile_voting($cg_gallery_rating_div.closest('.cg_gallery_rating_div_child'));
+                            }
+                        }
                         //cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide cg_voting_in_process').attr('id','cg_gallery_rating_div_five_star_details_is_opened').addClass('cg_opened_for_mobile_voting');
+
                     }else{
                         cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
                         jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
@@ -296,7 +303,7 @@ cgJsClass.gallery.rating.setRatingFiveStarSameGalleryId = function (realId, addV
     }
 
 };
-cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAdd,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isFromSingleView,isSetUserVoteToNull,isSetFromSameGalleryId) {
+cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAdd,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isFromSingleView,isSetUserVoteToNull,isSetFromSameGalleryId,isSomeMessageWillBeShown) {
 
     if(cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting){
         return;
@@ -434,9 +441,11 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
 
     // ORDER IMPORTANT HERE!!!!!
     data.CountRtotal  = cgJsClass.gallery.rating.getCountRtotal(gid,data);
+    data.CountRsum  = cgJsClass.gallery.rating.getCountRsum(gid,data);
     data.RatingTotal  = cgJsClass.gallery.rating.getRatingTotal(gid,data);
     data.RatingAverage = cgJsClass.gallery.rating.getAverage(gid,data);
     data.RatingAverageForSecondarySorting = cgJsClass.gallery.rating.getAverageForSecondarySorting(gid,data);
+    data.CountRsumForSecondarySorting = cgJsClass.gallery.rating.getCountRsumForSecondarySorting(gid,data);
     var average = data.RatingAverage;
 
     if(addVoteR){
@@ -456,9 +465,11 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['Rating'] = data.Rating;
                 // !IMPORTANT, SET THIS HERE!!!!
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountRtotal'] = data.CountRtotal;
+                cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountRsum'] = data.CountRsum;
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['RatingAverage'] = data.RatingAverage;
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['RatingTotal'] = data.RatingTotal;
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['RatingAverageForSecondarySorting'] = data.RatingAverageForSecondarySorting;
+                cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountRsumForSecondarySorting'] = data.CountRsumForSecondarySorting;
 
                 if(!ratingFileData){
                     cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR1'] = data.CountR1;
@@ -486,7 +497,7 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
         }else{
             var countRtoSet = '';
         }
-        jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,countRtoSet,imageObject,false,gid,stars,average,isFromSingleView));
+        jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,countRtoSet,imageObject,false,gid,stars,average,isFromSingleView,isSomeMessageWillBeShown));
 
 
         if(VotesInTimeExceeded===true){
@@ -500,20 +511,20 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
 
         if (cgJsData[gid].cgJsCountRuser[realId] == 0 || typeof cgJsData[gid].cgJsCountRuser[realId] == 'undefined') {// passiert wenn ShowOnlyUserVotes an ist
             var stars = cgJsClass.gallery.rating.setStars(0,gid);
-            jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,'',imageObject,firstLoad,gid,stars,average,isFromSingleView));
+            jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,'',imageObject,firstLoad,gid,stars,average,isFromSingleView,isSomeMessageWillBeShown));
         }else{
             var stars = cgJsClass.gallery.rating.setStars(average,gid);
-            jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,data.CountRtotal,imageObject,firstLoad,gid,stars,average,isFromSingleView));
+            jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,data.CountRtotal,imageObject,firstLoad,gid,stars,average,isFromSingleView,isSomeMessageWillBeShown));
         }
 
     }else{
         if (data.CountRtotal < 1){
             var stars = cgJsClass.gallery.rating.setStars(0,gid);
-            jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,0,imageObject,firstLoad,gid,stars,average,isFromSingleView));
+            jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,0,imageObject,firstLoad,gid,stars,average,isFromSingleView,isSomeMessageWillBeShown));
         }
         else{
             var stars = cgJsClass.gallery.rating.setStars(average,gid);
-            cgJsClass.gallery.rating.generateRatingDiv(realId,data.CountRtotal,imageObject,firstLoad,gid,stars,average,isFromSingleView);
+            cgJsClass.gallery.rating.generateRatingDiv(realId,data.CountRtotal,imageObject,firstLoad,gid,stars,average,isFromSingleView,isSomeMessageWillBeShown);
         }
     }
 
@@ -557,6 +568,19 @@ cgJsClass.gallery.rating.getAverage = function (gid,data) {
     return average;
 
 };
+cgJsClass.gallery.rating.getAverageForSecondarySorting = function (gid,data) {
+
+    var averageForSecondarySorting = data['RatingAverage'].toString().replace('.','')+'0'+data['CountRtotal'].toString()+'00000';// int number has to be max 16 chars!, see bottom
+    //4801300000000000+1
+    //4801300000000001 <<< works
+    //48013000000000000+1
+    //48013000000000000 <<< does not work
+    averageForSecondarySorting = averageForSecondarySorting.substr(0, 13);
+    averageForSecondarySorting = parseInt(averageForSecondarySorting);
+
+    return averageForSecondarySorting;
+
+};
 cgJsClass.gallery.rating.getCountRtotal = function (gid,data) {
 
     var addCountRtotal = parseInt(data['addCountR1'])+parseInt(data['addCountR2'])+parseInt(data['addCountR3'])+parseInt(data['addCountR4'])+parseInt(data['addCountR5']);
@@ -564,12 +588,22 @@ cgJsClass.gallery.rating.getCountRtotal = function (gid,data) {
 
     return countRtotal;
 };
-cgJsClass.gallery.rating.getAverageForSecondarySorting = function (gid,data) {
+cgJsClass.gallery.rating.getCountRsum = function (gid,data) {
 
-    var averageForSecondarySorting = data['RatingAverage'].toString().replace('.','')+'0'+data['CountRtotal'].toString()+'0000000000000';
-    averageForSecondarySorting = averageForSecondarySorting.substr(0, 13);
-    averageForSecondarySorting = parseInt(averageForSecondarySorting);
+    var addCountRsum = parseInt(data['addCountR1'])*1+parseInt(data['addCountR2'])*2+parseInt(data['addCountR3'])*3+parseInt(data['addCountR4'])*4+parseInt(data['addCountR5'])*5;
+    var countRsum = parseInt(data['CountR1'])*1+parseInt(data['CountR2'])*2+parseInt(data['CountR3'])*3+parseInt(data['CountR4'])*4+parseInt(data['CountR5'])*5;
 
-    return averageForSecondarySorting;
+    return addCountRsum+countRsum;
+};
+cgJsClass.gallery.rating.getCountRsumForSecondarySorting = function (gid,data) {
+
+    var sumForSecondarySorting = data['CountRsum'].toString()+'0'+data['CountRtotal'].toString()+'00000';// int number has to be max 16 chars!, see bottom
+    //4801300000000000+1
+    //4801300000000001 <<< works
+    //48013000000000000+1
+    //48013000000000000 <<< does not work
+    sumForSecondarySorting = parseInt(sumForSecondarySorting);
+
+    return sumForSecondarySorting;
 
 };

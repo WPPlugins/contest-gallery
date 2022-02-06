@@ -27,6 +27,8 @@ cgJsClassAdmin.options.functions = {
         cgJsClassAdmin.options.vars.windowHeight = $(window).height();
         cgJsClassAdmin.options.vars.lastScrollTop = 0;
         cgJsClassAdmin.options.vars.clickTime = 0;
+        cgJsClassAdmin.mainMenu.vars.$cgMainMenuMainTable = null;
+        cgJsClassAdmin.mainMenu.vars.windowHeight = null;
 
     },
     loadOptionsArea: function ($,$formLinkObject,$response) {

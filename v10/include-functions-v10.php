@@ -22,6 +22,9 @@ if(!function_exists('cg_options_tabcontent_v10')){
         wp_enqueue_style( 'cg_backend_gallery', plugins_url('/v10-css/backend/cg_backend_gallery.css', __FILE__), false, cg_get_version_for_scripts() );
         wp_enqueue_style( 'cg_main_menu_css', plugins_url('/v10-css/backend/cg_main_menu.css', __FILE__), false, cg_get_version_for_scripts() );
 
+        if (!empty($_GET['users_management'])) {
+            wp_enqueue_style( 'cg_contest_gallery_user_profile_image_css', plugins_url('/v10-css/backend/cg_contest_gallery_user_profile_image.css', __FILE__), false, cg_get_version_for_scripts());
+        }
 
     }
 

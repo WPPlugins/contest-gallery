@@ -270,7 +270,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
         //print_r($selectFormInput);
 
         $cg_info_show_slider_title = 'Show as info in single view';
-        $cg_info_show_gallery_title = 'Show as title in gallery (only 1 allowed)';
+        $cg_info_show_gallery_title = 'Show as title in gallery view (only 1 allowed)';
         $cg_tag_show_gallery_title = 'Show as HTML title attribute in gallery (only 1 allowed)';
 
 
@@ -436,7 +436,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                             echo "</div>";
 
                             $cbCount++;
-                            @$cbHiddenCount++;
+                            $cbHiddenCount++;
 
 
                         }
@@ -446,7 +446,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
                 }
 
-                if(@$value->Field_Type == 'date-f'){
+                if($value->Field_Type == 'date-f'){
 
                     // Feldtyp
                     // Feldreihenfolge
@@ -668,6 +668,47 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     echo "</div>";
 
                     echo "<br>";
+                    echo "<hr>";
+
+                    $checkedWatermark = "";
+                    $hiddenWatermarkSelect = "cg_hidden";
+                    $watermarkPosition = "top-left";
+                    $watermarkPositionTopLeftChecked = "";
+                    $watermarkPositionTopRightChecked = "";
+                    $watermarkPositionBottomLeftChecked = "";
+                    $watermarkPositionBottomRightChecked = "";
+                    $watermarkPositionCenterChecked = "";
+                    if(!empty($value->WatermarkPosition)){
+                        $hiddenWatermarkSelect = "";
+                        $checkedWatermark = "checked='checked'";
+                        $watermarkPosition = $value->WatermarkPosition;
+                        if($watermarkPosition=='top-left'){
+                            $watermarkPositionTopLeftChecked = "selected";
+                        }else if($watermarkPosition=='top-right'){
+                            $watermarkPositionTopRightChecked = "selected";
+                        }else if($watermarkPosition=='bottom-left'){
+                            $watermarkPositionBottomLeftChecked = "selected";
+                        }else if($watermarkPosition=='bottom-right'){
+                            $watermarkPositionBottomRightChecked = "selected";
+                        }else if($watermarkPosition=='center'){
+                            $watermarkPositionCenterChecked = "selected";
+                        }
+                    }
+
+                    echo "<div class='cg_tag_show_gallery_container' style='float: none;width:unset;'>";
+                    echo "<span>Use as watermark for gallery images: (only 1 allowed):  &nbsp;</span>";
+                    echo "<span><input type='checkbox' class='cg_watermark_check' style='margin-top:0;' name='upload[$id][watermarkChecked]' $checkedWatermark value='$watermarkPosition'></span>";
+                    echo "<span class='cg_watermark_select $hiddenWatermarkSelect'> &nbsp;watermark position: 
+                                <select class='cg_watermark_position' name='upload[$id][watermarkPosition]'>
+                                    <option value='top-left' $watermarkPositionTopLeftChecked>Top Left</option>
+                                    <option value='top-right' $watermarkPositionTopRightChecked>Top Right</option>
+                                    <option value='bottom-left' $watermarkPositionBottomLeftChecked>Bottom Left</option>
+                                    <option value='bottom-right' $watermarkPositionBottomRightChecked>Bottom Right</option>
+                                    <option value='center' $watermarkPositionCenterChecked>Center</option>
+                                </select></span>";
+                    echo "<br><span class='cg_watermark_note'>(<b>NOTE:</b> CSS based, original image source will be not watermarked)</span>";
+                    echo "</div>";
+
                     echo "<hr>";
 
 
@@ -1047,7 +1088,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
                     echo "<div style='width:260px;float:right;text-align:right;display:none;'>";
 
-                    echo "Show as title in gallery (only 1 allowed): &nbsp;";
+                    echo "Show as title in gallery view (only 1 allowed): &nbsp;";
                     echo "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0px;' name='upload[$id][infoInGallery]' >";
                     echo "</div>";
 
@@ -1626,7 +1667,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
                 // Admin fields here
 
-                if(@$value->Field_Type == 'select-f'){
+                if($value->Field_Type == 'select-f'){
 
                     // Feldtyp
                     // Feldreihenfolge
@@ -1642,8 +1683,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     $idKey = "$id";
                     if($value->Active==0){
                         $hideChecked = "checked='checked'";
-                    }
-                    else{
+                    }else{
                         $hideChecked = "";
                     }
 
@@ -1669,9 +1709,9 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     else{$checked='';}
 
 
-                    @$Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
+                    $Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
 
-                    if(@$Show_Slider==1){$checkedShow_Slider='checked';}
+                    if($Show_Slider==1){$checkedShow_Slider='checked';}
                     else{$checkedShow_Slider='';}
 
 
@@ -1682,21 +1722,62 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     echo "<div class='cg_info_show_slider_container'>";
 
                     echo "$cg_info_show_slider_title: &nbsp;";
-                    echo "<input type='checkbox' class='cg_info_show_slider' style='margin-top:0px;' name='upload[$id][infoInSlider]' $checkedShow_Slider>";
+                    echo "<input type='checkbox' class='cg_info_show_slider' style='margin-top:0;' name='upload[$id][infoInSlider]' $checkedShow_Slider>";
                     echo "</div>";
 
                     echo "<div class='cg_info_show_gallery_container'>";
 
                     echo "$cg_info_show_gallery_title:  &nbsp;";
-                    echo "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0px;' name='upload[$id][infoInGallery]' $checked>";
+                    echo "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0;' name='upload[$id][infoInGallery]' $checked>";
                     echo "</div>";
 
                     echo "<div class='cg_tag_show_gallery_container'>";
                     echo "$cg_tag_show_gallery_title:  &nbsp;";
-                    echo "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0px;' name='upload[$id][tagInGallery]' $checkedShowTag>";
+                    echo "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0;' name='upload[$id][tagInGallery]' $checkedShowTag>";
                     echo "</div>";
 
                     echo "<br>";
+                    echo "<hr>";
+
+                    $checkedWatermark = "";
+                    $hiddenWatermarkSelect = "cg_hidden";
+                    $watermarkPosition = "top-left";
+                    $watermarkPositionTopLeftChecked = "";
+                    $watermarkPositionTopRightChecked = "";
+                    $watermarkPositionBottomLeftChecked = "";
+                    $watermarkPositionBottomRightChecked = "";
+                    $watermarkPositionCenterChecked = "";
+                    if(!empty($value->WatermarkPosition)){
+                        $hiddenWatermarkSelect = "";
+                        $checkedWatermark = "checked='checked'";
+                        $watermarkPosition = $value->WatermarkPosition;
+                        if($watermarkPosition=='top-left'){
+                            $watermarkPositionTopLeftChecked = "selected";
+                        }else if($watermarkPosition=='top-right'){
+                            $watermarkPositionTopRightChecked = "selected";
+                        }else if($watermarkPosition=='bottom-left'){
+                            $watermarkPositionBottomLeftChecked = "selected";
+                        }else if($watermarkPosition=='bottom-right'){
+                            $watermarkPositionBottomRightChecked = "selected";
+                        }else if($watermarkPosition=='center'){
+                            $watermarkPositionCenterChecked = "selected";
+                        }
+                    }
+
+                    echo "<div class='cg_tag_show_gallery_container' style='float: none;width:unset;'>";
+                    echo "<span>Use as watermark for gallery images: (only 1 allowed):  &nbsp;</span>";
+                    echo "<span><input type='checkbox' class='cg_watermark_check' style='margin-top:0;' name='upload[$id][watermarkChecked]' $checkedWatermark value='$watermarkPosition'></span>";
+                    echo "<span class='cg_watermark_select $hiddenWatermarkSelect'> &nbsp;watermark position: 
+                                <select class='cg_watermark_position' name='upload[$id][watermarkPosition]'>
+                                    <option value='top-left' $watermarkPositionTopLeftChecked>Top Left</option>
+                                    <option value='top-right' $watermarkPositionTopRightChecked>Top Right</option>
+                                    <option value='bottom-left' $watermarkPositionBottomLeftChecked>Bottom Left</option>
+                                    <option value='bottom-right' $watermarkPositionBottomRightChecked>Bottom Right</option>
+                                    <option value='center' $watermarkPositionCenterChecked>Center</option>
+                                </select></span>";
+                    echo "<br><span class='cg_watermark_note'>(<b>NOTE:</b> CSS based, original image source will be not watermarked)</span>";
+                    echo "</div>";
+
                     echo "<hr>";
 
                     // Formularfelder unserializen
@@ -1810,6 +1891,47 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                     echo "</div>";
 
                     echo "<br>";
+                    echo "<hr>";
+
+                    $checkedWatermark = "";
+                    $hiddenWatermarkSelect = "cg_hidden";
+                    $watermarkPosition = "top-left";
+                    $watermarkPositionTopLeftChecked = "";
+                    $watermarkPositionTopRightChecked = "";
+                    $watermarkPositionBottomLeftChecked = "";
+                    $watermarkPositionBottomRightChecked = "";
+                    $watermarkPositionCenterChecked = "";
+                    if(!empty($value->WatermarkPosition)){
+                        $hiddenWatermarkSelect = "";
+                        $checkedWatermark = "checked='checked'";
+                        $watermarkPosition = $value->WatermarkPosition;
+                        if($watermarkPosition=='top-left'){
+                            $watermarkPositionTopLeftChecked = "selected";
+                        }else if($watermarkPosition=='top-right'){
+                            $watermarkPositionTopRightChecked = "selected";
+                        }else if($watermarkPosition=='bottom-left'){
+                            $watermarkPositionBottomLeftChecked = "selected";
+                        }else if($watermarkPosition=='bottom-right'){
+                            $watermarkPositionBottomRightChecked = "selected";
+                        }else if($watermarkPosition=='center'){
+                            $watermarkPositionCenterChecked = "selected";
+                        }
+                    }
+
+                    echo "<div class='cg_tag_show_gallery_container' style='float: none;width:unset;'>";
+                    echo "<span>Use as watermark for gallery images: (only 1 allowed):  &nbsp;</span>";
+                    echo "<span><input type='checkbox' class='cg_watermark_check' style='margin-top:0;' name='upload[$id][watermarkChecked]' $checkedWatermark value='$watermarkPosition'></span>";
+                    echo "<span class='cg_watermark_select $hiddenWatermarkSelect'> &nbsp;watermark position: 
+                                <select class='cg_watermark_position' name='upload[$id][watermarkPosition]'>
+                                    <option value='top-left' $watermarkPositionTopLeftChecked>Top Left</option>
+                                    <option value='top-right' $watermarkPositionTopRightChecked>Top Right</option>
+                                    <option value='bottom-left' $watermarkPositionBottomLeftChecked>Bottom Left</option>
+                                    <option value='bottom-right' $watermarkPositionBottomRightChecked>Bottom Right</option>
+                                    <option value='center' $watermarkPositionCenterChecked>Center</option>
+                                </select></span>";
+                    echo "<br><span class='cg_watermark_note'>(<b>NOTE:</b> CSS based, original image source will be not watermarked)</span>";
+                    echo "</div>";
+
                     echo "<hr>";
 
                     echo '<div style="padding-top: 7px;text-align: center;padding-bottom: 6px;"><b>NOTE:</b> you can control which categories should be displayed in backend images area of this gallery</div>';

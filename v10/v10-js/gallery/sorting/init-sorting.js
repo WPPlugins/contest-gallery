@@ -62,6 +62,16 @@ cgJsClass.gallery.sorting.init = function () {
             cgJsData[gid].vars.sortingLastSelected='rating-asc-average';
             cgJsClass.gallery.sorting.initSort(gid);
         }
+        if(jQuery(this).find('.cg_rating_descend_sum').prop('selected')==true){
+            cgJsData[gid].vars.sorting='rating-desc-sum';
+            cgJsData[gid].vars.sortingLastSelected='rating-desc-sum';
+            cgJsClass.gallery.sorting.initSort(gid);
+        }
+        if(jQuery(this).find('.cg_rating_ascend_sum').prop('selected')==true){
+            cgJsData[gid].vars.sorting='rating-asc-sum';
+            cgJsData[gid].vars.sortingLastSelected='rating-asc-sum';
+            cgJsClass.gallery.sorting.initSort(gid);
+        }
 
         if(jQuery(this).find('.cg_comments_descend').prop('selected')==true){
             cgJsData[gid].vars.sorting='comments-desc';
@@ -80,7 +90,7 @@ cgJsClass.gallery.sorting.init = function () {
             cgJsClass.gallery.sorting.initSort(gid);
         }
 
-        // !important, will be proccessed later
+            // !important, will be proccessed later
             // will be processed later
             cgJsData[gid].fullImageDataFiltered = cgJsData[gid].image;
 
@@ -210,7 +220,27 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
 
     }
 
+    if(cgJsData[gid].vars.sorting=='rating-desc-sum'){
 
+        if(cgJsData[gid].options.general.AllowRating==1){
+            var newData = cgJsClass.gallery.sorting.countSum(gid);
+        }
+
+        cgJsData[gid].image = cgJsClass.gallery.sorting.desc(newData);
+        cgJsData[gid].vars.sortedRatingDescSumFullData = cgJsData[gid].image.slice(0);
+
+    }
+
+    if(cgJsData[gid].vars.sorting=='rating-asc-sum'){
+
+        if(cgJsData[gid].options.general.AllowRating==1){
+            var newData = cgJsClass.gallery.sorting.countSum(gid);
+        }
+
+        cgJsData[gid].image = cgJsClass.gallery.sorting.asc(newData);
+        cgJsData[gid].vars.sortedRatingAscSumFullData = cgJsData[gid].image.slice(0);
+
+    }
 
     if(cgJsData[gid].vars.sorting=='comments-desc'){
         var newData = cgJsClass.gallery.sorting.countC(gid);
@@ -254,6 +284,12 @@ cgJsClass.gallery.sorting.returnFullImageDataSorted = function(gid){
     }
     else if(cgJsData[gid].vars.sorting == 'rating-asc-average'){
         fullImageDataToUse = cgJsData[gid].vars.sortedRatingAscAverageFullData;
+    }
+    else if(cgJsData[gid].vars.sorting == 'rating-desc-sum'){
+        fullImageDataToUse = cgJsData[gid].vars.sortedRatingDescSumFullData;
+    }
+    else if(cgJsData[gid].vars.sorting == 'rating-asc-sum'){
+        fullImageDataToUse = cgJsData[gid].vars.sortedRatingAscSumFullData;
     }
     else if(cgJsData[gid].vars.sorting == 'comments-desc'){
         fullImageDataToUse = cgJsData[gid].vars.sortedCommentsDescFullData;

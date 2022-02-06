@@ -3,12 +3,17 @@ var cgJsClassAdmin = cgJsClassAdmin || {};
 cgJsClassAdmin.mainMenu = {};
 
 cgJsClassAdmin.mainMenu.vars = {
-    formLinkObject: null
+    formLinkObject: null,
+    $cgMainMenuMainTable: null
 };
 
 cgJsClassAdmin.mainMenu.functions = {
-    load: function () {
-
+    load: function ($,$formLinkObject,$response) {
+        cgJsClassAdmin.mainMenu.vars.$cgMainMenuMainTable = $('#mainTable.cg-main-table');
+        cgJsClassAdmin.mainMenu.vars.$cgGoTopOptions = $('#cgGoTopOptions');
+        cgJsClassAdmin.mainMenu.vars.windowHeight = $(window).height();
+        cgJsClassAdmin.options.vars.$cgGoTopOptions = null;
+        cgJsClassAdmin.options.vars.windowHeight = null;
     },
     cgCheckCopy: function (optionId) {
 
@@ -17,7 +22,6 @@ cgJsClassAdmin.mainMenu.functions = {
         } else {
             return false;
         }
-
 
     },
     cgCheckCopyPrevV7: function (optionId) {

@@ -7,8 +7,7 @@
 
 // Empfangen von Galerie OptiOns ID
 
-$GalleryID = intval(@$_GET['option_id']);
-
+$GalleryID = intval($_GET['option_id']);
 
 global $wpdb;
 
@@ -27,7 +26,6 @@ $cgOptions = $wpdb->get_row("SELECT GalleryName,Version FROM $tablenameoptions W
 $GalleryName = $cgOptions->GalleryName;
 $galleryDbVersion = $cgOptions->Version;
 
-
 if(intval($galleryDbVersion)>=14){
     $GalleryIDorGeneralIDstring = 'GeneralID';
     $GalleryIDorGeneralIDnumber = 1;
@@ -39,7 +37,6 @@ if(intval($galleryDbVersion)>=14){
     $GeneralID = 0;
     $GeneralIDtoInsert = $GalleryID;
 }
-
 
 // Check if certain fieldnumber should be deleted
 
@@ -66,6 +63,7 @@ if(!empty($_POST['deleteFieldnumber'])){
 
     if(intval($galleryDbVersion)>=14){
 
+        // wpfn, wpln and profile image will be not deleted because named other way or stored in other table
         $wpdb->query($wpdb->prepare(
             "
 				DELETE FROM $wp_usermeta_table WHERE meta_key = %s
@@ -81,22 +79,22 @@ if(!empty($_POST['deleteFieldnumber'])){
         ));
 
     }else{
-    $wpdb->query( $wpdb->prepare(
-        "
-            DELETE FROM $tablename_create_user_form WHERE GalleryID = %d AND id = %d
-        ",
-            $GalleryID, $deleteFieldnumber
-     ));
 
-    $wpdb->query( $wpdb->prepare(
-        "
-            DELETE FROM $tablename_create_user_entries WHERE GalleryID = %d AND f_input_id = %d
-        ",
-            $GalleryID, $deleteFieldnumber
-     ));
+        $wpdb->query( $wpdb->prepare(
+            "
+                DELETE FROM $tablename_create_user_form WHERE GalleryID = %d AND id = %d
+            ",
+                $GalleryID, $deleteFieldnumber
+         ));
+
+        $wpdb->query( $wpdb->prepare(
+            "
+                DELETE FROM $tablename_create_user_entries WHERE GalleryID = %d AND f_input_id = %d
+            ",
+                $GalleryID, $deleteFieldnumber
+         ));
+
     }
-
-
 
 }
 
@@ -159,6 +157,57 @@ foreach($get_Field_Type as $key => $value){
 
 		// Das gel�schte Feld soll nicht nochmal kreiert werden. Unbedingt auf true pr�fen! Ansonsten bei zwei leeren Werten ist die Bedingung auch erf�llt.
 		if(!empty($_POST['deleteFieldnumber']) && !empty($get_Field_Id[$i]) && $_POST['deleteFieldnumber']==$get_Field_Id[$i]){continue;}
+
+        if($value=="profile-image"){
+
+            $fieldOrder++;
+            if(!empty($_POST['hide'][$fieldOrder])){
+                $Active = 0;
+            }
+            else{
+                $Active = 1;
+            }
+
+            if(!isset($get_Necessary[$i])){
+                $get_Necessary[$i] = false;
+            }
+
+            if($get_Necessary[$i]=='on'){$update_Necessary=1;}
+            else{$update_Necessary=0;}
+
+            $get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+
+            if(isset($get_Field_Id[$i])){
+                $wpdb->update(
+                    "$tablename_create_user_form",
+                    array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
+                        'Field_Content' => '','Min_Char' => '','Max_Char' => '', 'Required' => $update_Necessary, 'Active' => $Active),
+                    array('id' => $get_Field_Id[$i]),
+                    array('%d','%s',
+                        '%s','%s','%s','%d','%d'),
+                    array('%d')
+                );
+            }
+            else{
+
+                $wpdb->query( $wpdb->prepare(
+                    "
+                                INSERT INTO $tablename_create_user_form
+                                ( id, GalleryID, Field_Type, Field_Order,
+                                Field_Name,Field_Content,Min_Char,Max_Char,
+                                Required,Active,GeneralID)
+                                VALUES ( %s,%d,%s,%d,
+                                %s,%s,%d,%d,
+                                %d,%d,%d)
+                            ",
+                    '',$GeneralIDtoInsert,'profile-image',$i,
+                    $get_Field_Name[$i],'','','',
+                    $update_Necessary,$Active,$GeneralID
+                ) );
+
+            }
+
+        }
 
         if($value=="wpfn"){
 
@@ -617,25 +666,25 @@ foreach($get_Field_Type as $key => $value){
 	
 	if($value=="main-mail"){
 		
-					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
-					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
+            $get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
+            $get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));
 
 
         if(!isset($get_Field_Content[$i])){
             $get_Field_Content[$i] = '';
         }
 
-					if($get_Field_Id[$i]){
-							$wpdb->update(
-							"$tablename_create_user_form",
-							array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
-							'Field_Content' => @$get_Field_Content[$i],'Min_Char' => 0,'Max_Char' => 0),
-							array('id' => $get_Field_Id[$i]),
-							array('%d','%s',
-							'%s','%s','%s'),
-							array('%d')
-							);			
-					}
+        if($get_Field_Id[$i]){
+                $wpdb->update(
+                "$tablename_create_user_form",
+                array('Field_Order' => $i, 'Field_Name' => $get_Field_Name[$i],
+                'Field_Content' => @$get_Field_Content[$i],'Min_Char' => 0,'Max_Char' => 0),
+                array('id' => $get_Field_Id[$i]),
+                array('%d','%s',
+                '%s','%s','%s'),
+                array('%d')
+                );
+        }
 		
 						
 	}
@@ -669,7 +718,7 @@ foreach($get_Field_Type as $key => $value){
 					}
 					
 		}
-	if($value=="password-confirm"){
+	    if($value=="password-confirm"){
 
 					$get_Field_Name[$i]=sanitize_text_field(htmlentities($get_Field_Name[$i], ENT_QUOTES));
 					$get_Field_Content[$i]=$sanitize_textarea_field(htmlentities($get_Field_Content[$i], ENT_QUOTES));

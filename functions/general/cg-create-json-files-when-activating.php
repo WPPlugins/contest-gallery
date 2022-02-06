@@ -3,8 +3,6 @@
 if(!function_exists('cg_create_json_files_when_activating')){
     function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$galleryDBversion = 0){
 
-        $WpUserId = '';
-
         if($imagesDataArray!=null){
             $imagesDataArray[$rowObject->id] = array();
         }else{

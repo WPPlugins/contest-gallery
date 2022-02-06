@@ -12,18 +12,49 @@ if ($galleryHash != $galleryHashToCompare){
     return;
 }
 
+if(strpos($galeryIDuser,'-')!==false){
+    $galeryIDuserArray = explode('-',$galeryIDuser);
+    if($galeryIDuserArray[0]!=$galeryID){
+        return;
+    }
+}else{
+    if($galeryIDuser!=$galeryID){
+        return;
+    }
+}
+
 // open and write file
 $wp_upload_dir = wp_upload_dir();
 
 $options = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
 $fp = fopen($options, 'r');
 $options =json_decode(fread($fp,filesize($options)),true);
-if(!empty($options[$galeryID])){
-    $options = $options[$galeryID];
+if(!empty($options[$galeryIDuser])){
+    $options = $options[$galeryIDuser];
 }
+
 fclose($fp);
 
 if($options['general']['AllowComments']!=1){
+    return;
+}
+
+// set already here maybe required for not logged in message
+$pictureID = intval(sanitize_text_field($_REQUEST['pid']));
+
+if(isset($options['pro']['CheckLoginComment']) && $options['pro']['CheckLoginComment']==1 AND !is_user_logged_in()){
+    ?>
+    <script data-cg-processing="true">// if this exists then everything is fine. Will check if this exits or not
+
+        var gid = <?php echo json_encode($galeryID);?>;
+        var pictureID = <?php echo json_encode($pictureID);?>;
+        jQuery(".cg-center-image-comments-div-recently-added").remove();
+
+        cgJsClass.gallery.comment.setComment(pictureID,-1,gid);
+        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveToBeLoggedInToComment);
+
+    </script>
+    <?php
     return;
 }
 
@@ -43,7 +74,6 @@ $Comment = trim(stripslashes($Comment));
 $Comment = nl2br(htmlspecialchars($Comment, ENT_QUOTES));
 $Comment = substr($Comment,0,3000);// 1000 is max as message in frontend but because of smilies it can be some more
 
-$pictureID = intval(sanitize_text_field($_REQUEST['pid']));
 $unix = time();
 $date = date("Y-m-d H:i",$unix);
 
@@ -53,13 +83,20 @@ $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
 $tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
 
+$userIP = cg_get_user_ip();
+
+$WpUserId=0;
+if(is_user_logged_in()){
+    $WpUserId = get_current_user_id();
+}
+
 $wpdb->query( $wpdb->prepare(
     "
 				INSERT INTO $tablenameComments
-				( id, pid, GalleryID, Name, Date, Comment, Timestamp)
-				VALUES ( %s,%d,%d,%s,%s,%s,%d )
+				( id, pid, GalleryID, Name, Date, Comment, Timestamp,IP,WpUserId)
+				VALUES ( %s,%d,%d,%s,%s,%s,%d,%s,%d)
 			",
-    '',$pictureID,$galeryID,$Name,$date,$Comment,$unix
+    '',$pictureID,$galeryID,$Name,$date,$Comment,$unix,$userIP,$WpUserId
 ) );
 
 $lastCommentId = $wpdb->get_var("SELECT id FROM $tablenameComments WHERE pid = '$pictureID' ORDER BY id DESC LIMIT 0, 1");
@@ -81,6 +118,7 @@ $commentsFileData[$lastCommentId]['date'] = $date;
 $commentsFileData[$lastCommentId]['timestamp'] = $unix;
 $commentsFileData[$lastCommentId]['name'] = $Name;
 $commentsFileData[$lastCommentId]['comment'] = $Comment;
+$commentsFileData[$lastCommentId]['WpUserId'] = $WpUserId;
 
 
 $fp = fopen($commentsFile, 'w');
@@ -154,7 +192,7 @@ if(!empty($options['pro']['CommNoteActive'])){
     $CommNoteContent = contest_gal1ery_convert_for_html_output($checkCommentsNotificationOptions->CommNoteContent);
 
     $headers = array();
-    $headers[] = "From: " . strip_tags($CommNoteAddressor) . " <" . strip_tags($CommNoteReply) . ">";
+    $headers[] = "From: " . html_entity_decode(strip_tags($CommNoteAddressor)) . " <" . strip_tags($CommNoteReply) . ">";
     $headers[] = "Reply-To: " . strip_tags($CommNoteReply) . "";
     $headers[] = "MIME-Version: 1.0";
     $headers[] = "Content-Type: text/html; charset=utf-8";

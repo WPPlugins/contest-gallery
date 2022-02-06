@@ -149,6 +149,9 @@ jQuery(document).ready(function ($) {
         if($(this).closest('.formField').find('.cg_Field_WP_LN').length){
             confirmText = "Delete field? WordPress last names of users registered over this form will be not deleted. Only this field will be removed from form.";
         }
+        if($(this).closest('.formField').find('.cg_Field_Profile_Image_Type').length){
+            confirmText = "Delete field? Profile images of users registered over this form will be not deleted. Only this field will be removed from form. Profile images will be not editable for logged in users anymore. You can also hide this field if you want only to make this field invisible in the form.";
+        }
 
         if ($(this).closest('.formField').find('.cg_Field_Robot_Type').length || $(this).closest('.formField').find('.cg_Field_HTML_Type').length) {
             var confirmText = "Delete field?";
@@ -315,6 +318,41 @@ jQuery(document).ready(function ($) {
 // 6 = Feldkrieterium2
 // 7 = Felderfordernis
 
+        if ($('#dauswahl').val() == "pi") {// wpfn text field!
+
+            if ($('select[name="dauswahl"] :selected').hasClass('cg-pro-false')) {
+                alert('Only available in PRO version');
+                return;
+            }
+
+            // alert(i);
+
+            var piCount = 120 + $('.cg_Field_Profile_Image_Type').length;
+            var piHiddenCount = 1200 + $('.cg_Field_Profile_Image_Type').length;
+
+            if ($('.cg_Field_Profile_Image_Type').length == 1) {
+                alert("This field can be added only once.");
+            }
+            else {
+                $("#ausgabe1").prepend($("<div id='cg" + piCount + "' class='formField'>" +
+                    "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createRegistry.vars.cgDragIcon + "'></div>" +
+                    "<div class='formFieldInnerDiv'>" +
+                    "<input type='hidden' class='Field_Type' name='Field_Type[" + i + "]' value='profile-image'>" +
+                    "<input type='hidden' class='cg_Field_Profile_Image_Type' >" + // Zum Zählen von Text Feldern
+                    "<input type='hidden' class='Field_Order' name='Field_Order[" + i + "]' >" + // Nummer des neuen Feldes wird extra versendet
+                    "<strong>Profile image  (jpg, png, gif allowed, max size 2MB - not configurable)</strong><br>" +
+                    "<div class='cg_name_field_and_delete_button_container'><input type='text' class='Field_Name' name='Field_Name[" + i + "]' value='Profile image' maxlength='100' size='30'>" +
+                    "<input class='cg_delete_form_field_new' type='button' value='-' alt='" + piCount + "'><br/></div>" +
+                    "<input type='file' disabled><br/><br/>" +
+                    "Required <input type='checkbox' class='necessary-check' name='Necessary[" + i + "]' >" +
+                    "<span class='cg-active'>Hide <input type='checkbox' name='hide[]'></span>" +
+                    "<input type='hidden' name='Necessary[" + i + "]' class='necessary-hidden' value='off' ><br/></div></div>").addClass('cg_blink'));
+            }
+
+            cgJsClassAdmin.createRegistry.functions.goToField($);
+
+        }
+
         if ($('#dauswahl').val() == "wpfn") {// wpfn text field!
 
             // alert(i);
@@ -425,18 +463,14 @@ jQuery(document).ready(function ($) {
 
         if ($('#dauswahl').val() == "kf") {
 
-
             var kfCount = 20 + $('.cg_Field_Comment_Type').length;
             var kfHiddenCount = 200 + $('.cg_Field_Comment_Type').length;
 
-
             // alert(i);
-
 
             if ($('.cg_Field_Comment_Type').size() == 10) {
                 alert("This field can be produced maximum 10 times.");
             }
-
 
             else {
                 $("#ausgabe1").prepend($("<div id='cg" + kfCount + "' class='formField'>" +

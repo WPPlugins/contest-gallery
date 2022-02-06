@@ -16,7 +16,12 @@ global $wpdb;
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 
-$selectSQL = $wpdb->get_results( "SELECT * FROM $tablename_options ORDER BY id ASC" );
+$cg_order = 'DESC';
+if(!empty($_GET['cg_order']) && $_GET['cg_order']=='asc'){
+    $cg_order = 'ASC';
+}
+
+$selectSQL = $wpdb->get_results( "SELECT * FROM $tablename_options ORDER BY id $cg_order" );
 
 $imagesTotal = $wpdb->get_results(
     "SELECT GalleryID,COUNT(*) as count FROM $tablename GROUP BY GalleryID ORDER BY count DESC;"
@@ -77,14 +82,14 @@ if($cgPro){
     }
 }
 
-echo '<div class="main-table" id="mainTable">';
+echo '<div class="main-table cg-main-table" id="mainTable">';
 
-echo "<div id='cgDocumentation'>";
+echo "<div id='cgDocumentation' style='width:938px;'>";
 echo "<a href='https://www.contest-gallery.com/documentation/' target='_blank'><span>";
 echo "Contest Gallery documentation";
 echo "</span></a>";
 echo "</div>";
-echo "<table style='border: thin solid black;background-color:#ffffff;' width='937px'>";
+echo "<table style='border: thin solid black;background-color:#ffffff;' width='938px'>";
 echo "<tr>";
 $cgLink = '';
 if($cgPro){
@@ -154,6 +159,35 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
 // Die nexte ID des Option Tables ermitteln
 $last = $wpdb->get_row("SHOW TABLE STATUS LIKE '$tablename_options'");
 $nextID = $last->Auto_increment;
+
+$cg_order_desc_selected = '';
+$cg_order_asc_selected = '';
+
+if($cg_order=='DESC'){
+    $cg_order_desc_selected = 'selected';
+}
+
+if($cg_order=='ASC'){
+    $cg_order_asc_selected = 'selected';
+}
+
+
+echo "<div id='cgViewControl' class='cg-main-menu'>
+<div class='cg_order'><select id='cgOrderSelect'>
+<option value='desc' $cg_order_desc_selected>id descend (order)</option>
+<option value='asc' $cg_order_asc_selected>id ascend (order)</option>
+</select>
+<a href='?page=".cg_get_version()."/index.php&cg_order=desc'  class='cg_load_backend_link cg_hide cg_load_main_menu_desc'></a>
+<a href='?page=".cg_get_version()."/index.php&cg_order=asc'  class='cg_load_backend_link cg_hide cg_load_main_menu_asc'></a>
+</div>";
+echo "<div style='margin-left: auto;padding-right: 20px;'>";
+echo '<form action="?page='.cg_get_version().'/index.php&option_id='.$nextID.'&edit_gallery=true" method="POST" class="cg_load_backend_submit cg_load_backend_create_gallery" >';
+echo '<input type="hidden" name="cg_create" value="true">';
+echo '<input type="hidden" name="option_id" value="'.$nextID.'">';
+echo '<input type="hidden" name="create" value="true"><input type="hidden" name="page" value="'.cg_get_version().'/index.php">
+    <input class=\'cg_backend_button cg_button_new_gallery\' name="" value="New gallery" type="Submit"></form>';
+echo "</div>";
+echo "</div>";
 
 $unix = time();
 
@@ -304,15 +338,6 @@ foreach($selectSQL as $value){
 echo "<br/>";
 
 
-echo "<table style='border: thin solid black;background-color:#ffffff;' width='937px'>";
-echo '<tr><td style="padding-left:20px;overflow:hidden;" colspan="4"><p><form action="?page='.cg_get_version().'/index.php&option_id='.$nextID.'&edit_gallery=true" method="POST" class="cg_load_backend_submit cg_load_backend_create_gallery" >';
-echo '<input type="hidden" name="cg_create" value="true">';
-echo '<input type="hidden" name="option_id" value="'.$nextID.'">';
-echo '<input type="hidden" name="create" value="true"><input type="hidden" name="page" value="'.cg_get_version().'/index.php">
-    <input class=\'cg_backend_button cg_button_new_gallery\' name="" value="New gallery" type="Submit"></form></p></td></tr>';
-
-echo "</table>";
-
 echo '</div>';
 
 echo "<div id='cgCopyMessageContainer' class='cg_hide'>";
@@ -342,14 +367,13 @@ echo "</p>";
 echo "<p class='cg_copy_type_all_container'>";
 echo "<input type='radio' class='cg_copy_type' id='cg_copy_type_all' name='cg_copy_type' value='cg_copy_type_all' />";
 echo "<label for='cg_copy_type_all' class='cg_copy_type_all_label'>Copy everything (options, forms, images, votes and comments)
-<span id='cg_copy_for_v14_explanation' class='cg_hide'><br><br><strong><span class='cg_color_red'>NOTE:</span> \"Registration options\", \"Login options\" and \"Registration form\"  will be not copied. For new galleries created or copied since v14 \"Registration options\", \"Login options\" and \"Registration form\" are general for all galleries.</strong><br></span>
+<span id='cg_copy_for_v14_explanation' class='cg_hide'><br><br><strong><span class='cg_color_red'>NOTE:</span> \"Registration options\", \"Login options\" and \"Registration form\"  will be not copied. For new galleries created or copied since plugin version 14 \"Registration options\", \"Login options\" and \"Registration form\" are general for all galleries.</strong><br></span>
 <span id='cg_copy_type_all_fb_hint' class='cg_hide'><br><strong> Facebook likes and shares will be not copied</strong></span>
 </label>";
 echo "</p>";
 echo "<p  id=\"cgCopyMessageSubmitContainer\" >";
 echo '<input class=\'cg_backend_button cg_backend_button_gallery_action\' value="Copy" type="button" id="cgCopyMessageSubmit" data-cg-copy-id="" style="text-align:center;width:70px;background:linear-gradient(0deg, #f1f1f1 50%, #f1f1f1 50%);">';
 echo "</p>";
-
 
 echo "</div>";
 
@@ -361,5 +385,14 @@ echo "<div id='cgCopyInProgressOnSubmit' class='cg_hide'>";
 echo "<h2>In progress ...</h2>";
 echo "<p><strong>Do not cancel</strong></p>";
 echo "</div>";
+
+echo <<<HEREDOC
+<div id="cgGoTopOptions" class='cg_hide' title="Go to top">
+</div>
+<div id="cgOptionsLoader" class="cg_hide cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery">
+    <div class="cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery">
+    </div>
+</div>
+HEREDOC;
 
 ?>

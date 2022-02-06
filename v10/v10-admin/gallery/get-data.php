@@ -306,11 +306,13 @@ if($isAjaxCall){
     }else{
 
         // dann muss es ein ajax call sein!!!
-        if($search==='' && !($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
+        if($search==='' && !($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip' || $order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-without-search-and-average.php');
             //  var_dump('simple search');
         }else if(($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-by-average-with-and-without-search.php');
+        }else if(($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip') && strpos($order, '_for_id_') === false){
+            include ('order-gallery/order-by-sum-with-and-without-search.php');
         }else if(strpos($order, '_for_id_') !== false){
            // var_dump('_for_id_');
             include ('order-gallery/order-custom-fields-with-and-without-search.php');

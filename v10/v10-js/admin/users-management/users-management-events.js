@@ -25,4 +25,11 @@ jQuery(document).ready(function($){
 
     });
 
+    $(document).on('click','#cg_input_image_upload_file_to_delete_button',function () {
+        $(this).remove();
+        $('#cg_input_image_upload_file_preview').remove();
+        $('#cg_input_image_upload_file_to_delete_wp_id').prop('disabled',false);
+        $('#cg_profile_image_removed').removeClass('cg_hide');
+    });
+
 });

@@ -46,7 +46,7 @@ if(empty($checkWpMail) AND $checkCGMailResult==0){
 
 
         $headers = array();
-        $headers[] = "From: $Admin <". strip_tags(@$Reply) . ">\r\n";
+        $headers[] = "From: $Admin <". html_entity_decode(strip_tags(@$Reply)) . ">\r\n";
         $headers[] = "Reply-To: ". strip_tags(@$Reply) . "\r\n";
 
         if(strpos($cc,';')){

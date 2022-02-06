@@ -12,6 +12,8 @@ return array(
     ),
     $tablename_comments => array(
         'Name' => array('COLUMN_TYPE' => 'VARCHAR(1000)','DEFAULT' => '""'),// Update 07.08.2021
+        'IP' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),// Update 07.01.2022
+        'WpUserId' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0)// Update 07.01.2022
     ),
     $tablename_entries => array(
         'Long_Text' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
@@ -44,7 +46,8 @@ return array(
         'Version' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update 14.05.2020
         'CheckSet' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update ab 19.05.2020
         'CookieId' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""'),// Update ab 19.05.2020
-        'Winner' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 03.08.2020
+        'Winner' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 03.08.2020
+        'IsProfileImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 26.12.2021
     ),
     $tablename_ip => array(
         'RatingS' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 0),// Update ab 11.06.2016
@@ -159,7 +162,8 @@ return array(
         'ReCaKey' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),// Update ab 08.04.2019
         'ReCaLang' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 08.04.2019
         'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 23.06.2019 <<< Feld aber schon länger vorhanden
-        'Version' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""')// Update ab 27.04.2020
+        'Version' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 27.04.2020
+        'WatermarkPosition' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""')// Update ab 02.01.2022
     ),
     $tablename_form_output => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 23.02.2019
@@ -213,7 +217,8 @@ return array(
         'VoteMessageSuccessText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 21.05.2021
         'VoteMessageWarningText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 21.05.2021
         'CommNoteActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 14.08.2021
-        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 18.11.2021
+        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 18.11.2021
+        'ShowProfileImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 29.12.2021
     ),
     $tablename_create_user_entries => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
@@ -234,7 +239,10 @@ return array(
         'ConfirmationText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 23.02.2019
     ),
     $tablename_registry_and_login_options => array(
-        'TextBeforeLoginForm' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 22.12.2021
+        'TextBeforeLoginForm' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 22.12.2021
+        'EditProfileGroups' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 28.12.2021
+        'TextBeforeRegFormBeforeLoggedIn' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 05.01.2022
+        'PermanentTextWhenLoggedIn' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 05.01.2022
     ),
     $tablename_google_options => array(
         'TextBeforeGoogleSignInButton' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 22.12.2021

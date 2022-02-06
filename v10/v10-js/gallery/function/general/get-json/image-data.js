@@ -80,6 +80,16 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
                 $mainCGdiv.find('#cg_select_order'+gid).val("9");
             }
             cgJsData[gid].vars.sorting = 'rating-asc-average';
+        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_sum_descend' && cgJsData[gid].options.general.AllowRating==1){
+            if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_rating_descend_sum').length){
+                $mainCGdiv.find('#cg_select_order'+gid).val("10");
+            }
+            cgJsData[gid].vars.sorting = 'rating-desc-sum';
+        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_sum_ascend' && cgJsData[gid].options.general.AllowRating==1){
+            if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_rating_ascend_sum').length){
+                $mainCGdiv.find('#cg_select_order'+gid).val("11");
+            }
+            cgJsData[gid].vars.sorting = 'rating-asc-sum';
         }
 
     }

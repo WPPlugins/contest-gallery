@@ -11,7 +11,7 @@ if(!function_exists('cg_update_additional_registry_form_user_fields')){
 
         if(is_admin()){
             $user = wp_get_current_user();
-            if(in_array('contest_gallery_user_since_v14',(array)$user->roles) OR (!empty($user->data->user_activation_key) && strpos('cg-key---',$user->data->user_activation_key)!==false)){
+            if(!empty($_POST['cg_user_data_available'])){
                 $_POST = cg1l_sanitize_post($_POST);
                 foreach ($_POST as $key => $value){
                     if(strpos($key,'cg_custom_field_id_')!==false){
@@ -108,11 +108,14 @@ if(!function_exists('cg_update_registry_and_login_options_v14')){
                 'LostPasswordMailReply' => $options['registry-login']['LostPasswordMailReply'],
                 'LostPasswordMailSubject' => $options['registry-login']['LostPasswordMailSubject'],
                 'LostPasswordMailConfirmation' => $options['registry-login']['LostPasswordMailConfirmation'],
-                'TextBeforeLoginForm' => $options['registry-login']['TextBeforeLoginForm']
+                'TextBeforeLoginForm' => $options['registry-login']['TextBeforeLoginForm'],
+                'EditProfileGroups' => $options['registry-login']['EditProfileGroups'],
+                'TextBeforeRegFormBeforeLoggedIn' => $options['registry-login']['TextBeforeRegFormBeforeLoggedIn'],
+                'PermanentTextWhenLoggedIn' => $options['registry-login']['PermanentTextWhenLoggedIn']
             ),
             array($GalleryGeneralIDString => $GalleryGeneralID),
             array(
-                '%s','%s','%s','%d','%s','%s','%s','%s','%s'
+                '%s','%s','%s','%d','%s','%s','%s','%s','%s','%s','%s','%s'
             ),
             array('%d')
         );

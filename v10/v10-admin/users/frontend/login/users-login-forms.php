@@ -16,14 +16,6 @@ if(!isset($galeryIDuser)){
     $galeryIDuser = $GalleryID;
 }
 
-if(!isset($FeControlsStyleLogin)){
-    $FeControlsStyleLogin = $cgFeControlsStyle;
-}
-
-if(!isset($BorderRadiusLogin)){
-    $BorderRadiusLogin = $BorderRadiusClass;
-}
-
 if(!is_user_logged_in()){
     if(!empty($TextBeforeLoginForm)){
         echo "<div id='cgTextBeforeLoginFormContainer' >";
@@ -34,7 +26,7 @@ if(!is_user_logged_in()){
 
 echo "<div id='cg_user_login_div' class='mainCGdivUploadForm mainCGdivLoginForm $mainCGdivUploadFormType $cgHideUserAjaxLoginForm $FeControlsStyleLogin $BorderRadiusLogin' data-cg-gid='$galeryIDuser' >";
 
-echo "<div class='cg-close-upload-form $cgFeControlsStyle $cgHideUserAjaxLoginFormCloseButton' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_Close'>";
+echo "<div class='cg-close-upload-form $FeControlsStyleLogin $cgHideUserAjaxLoginFormCloseButton' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_Close'>";
 echo "</div>";
 
 //$check = wp_create_nonce("check");
@@ -84,7 +76,7 @@ echo "</div>";
 
 if(isset($isForAjax)){
     echo "<hr class='mainCGdivUploadFormAjaxRegistryButtonDivider'>";
-    echo "<div class='cgRegistryFormButton cgRegistryFormButtonAjaxForm $cgRegistryFormButtonGallery $cgFeControlsStyle $BorderRadiusClass' data-cg-gid='$galeryIDuser'><span>Create account</span></div>";
+    echo "<div class='cgRegistryFormButton cgRegistryFormButtonAjaxForm $cgRegistryFormButtonGallery $FeControlsStyleLogin $BorderRadiusLogin' data-cg-gid='$galeryIDuser'><span>Create account</span></div>";
 }
 
 //echo "$language_MaximumAllowedWidthForJPGsIs";

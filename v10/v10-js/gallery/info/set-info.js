@@ -83,6 +83,8 @@ cgJsClass.gallery.info.setInfo = function (realId, gid, setInfoSingleView, arrIn
 
         }
 
+        cgJsClass.gallery.info.setWatermarkGalleryView(realId,gid);
+
         // set info in gallery for SEO --- END.vars.info
         if (collectInfo !== true) {
             cgJsClass.gallery.info.setInfoGalleryView(realId, gid, false, $imageObject, heightFromImageObjectSetInViewLoad, widthFromImageObjectSetInViewLoad);
@@ -116,6 +118,8 @@ cgJsClass.gallery.info.setInfo = function (realId, gid, setInfoSingleView, arrIn
     }
 
     cgJsClass.gallery.info.setDeleteImageIcon(realId, gid);
+
+    cgJsClass.gallery.info.setWatermarkGalleryView(realId,gid);
 
     if ((cgJsData[gid].options.visual['Field1IdGalleryView'] == cgJsData[gid].vars.categoriesUploadFormId && infoSetDone == false && firstLoad != true) || (cgJsData[gid].vars.showCategories == true)) {
         cgJsClass.gallery.info.setInfoGalleryView(realId, gid, false, $imageObject, heightFromImageObjectSetInViewLoad, widthFromImageObjectSetInViewLoad);

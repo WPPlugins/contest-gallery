@@ -28,6 +28,7 @@ echo "</div>";
 <?php
 
 
+echo $PermanentTextWhenLoggedIn;
 
 
 ?>

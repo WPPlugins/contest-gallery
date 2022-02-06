@@ -503,6 +503,7 @@ cgJsClass.gallery.views.singleView = {
         }
 
         var ShowNickname = cgJsData[gid].options.pro.ShowNickname;
+        var ShowProfileImage = cgJsData[gid].options.pro.ShowProfileImage;
 
         // fblike extra append back wenn fblikeoutgallery on
         var FbLike = cgJsData[gid].options.general.FbLike;
@@ -534,6 +535,14 @@ cgJsClass.gallery.views.singleView = {
 
         var cgCenterImageFullwindow = cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements);
 
+        if(isBlogView || sliderView){
+            if(cgJsClass.gallery.vars.fullwindow){
+                cgCenterImageFullwindow.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].CloseView);
+            }else{
+                cgCenterImageFullwindow.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].FullWindow);
+            }
+        }
+
         if(!isResizeBlogViewOnly){
 
             if(sliderView){
@@ -542,15 +551,12 @@ cgJsClass.gallery.views.singleView = {
                // cgCenterDiv.find('#cgCenterImageClose'+gidForCenterDivElements).removeClass('cg_hide');
             }
 
+            if(cgJsData[gid].options.visual['EnableEmojis']!=1){
+                cgCenterDiv.find('.cg-emojis-add').addClass('cg_hide');
+            }
+
             // 25.04.2020 always hide this button now!!! Modern style
             cgCenterDiv.find('#cgCenterImageClose'+gidForCenterDivElements).addClass('cg_hide');
-
-
-            if(cgJsClass.gallery.vars.fullwindow){
-                cgCenterImageFullwindow.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].CloseView);
-            }else{
-                cgCenterImageFullwindow.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].FullWindow);
-            }
 
             if(cgJsClass.gallery.vars.fullwindow && cgJsData[gid].options.visual['ImageViewFullScreen']==1){
                 cgCenterDiv.find('.cg-header-controls-show-only-full-window').removeClass('cg_hide');
@@ -617,7 +623,7 @@ cgJsClass.gallery.views.singleView = {
         var $cgCenterImageDivButtons = cgCenterDiv.find('#cgCenterImageDivButtons'+gidForCenterDivElements);
         $cgCenterImageDivButtons.removeClass('cg-center-image-div-buttons-first-break cg-center-image-div-buttons-second-break');
 
-        if(ShowNickname==1){
+        if(ShowNickname==1 || ShowProfileImage==1){
             var $cgCenterShowNicknameParent = cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements);
             $cgCenterShowNicknameParent.removeClass('cg-center-image-div-buttons-second-break');
         }
@@ -627,7 +633,7 @@ cgJsClass.gallery.views.singleView = {
             $cgCenterImageDivButtons.addClass('cg-center-image-div-buttons-first-break');
         }else if(cgCenterDivWidth<=450){
             $cgCenterImageDivButtons.addClass('cg-center-image-div-buttons-second-break');
-           if(ShowNickname==1){
+           if(ShowNickname==1 || ShowProfileImage==1){
                cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements).addClass('cg-center-image-div-buttons-second-break');
            }
         }
@@ -939,21 +945,46 @@ cgJsClass.gallery.views.singleView = {
 
         }
 
-        if(ShowNickname==1 && cgJsData[gid].vars.rawData[realId]['WpUserId']){
+        var nickname = '';
+        if(cgJsData[gid].vars.rawData[realId]['WpUserId']){
+            if(cgJsClass.gallery.vars.nicknames[cgJsData[gid].vars.rawData[realId]['WpUserId']]){
+                nickname = cgJsClass.gallery.vars.nicknames[cgJsData[gid].vars.rawData[realId]['WpUserId']];
+            }
+        }
+
+        if(ShowNickname==1 && nickname){
             cgCenterDiv.find('#cgCenterImageDivButtonsBorder'+gidForCenterDivElements).removeClass('cg_hide');
             cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements).removeClass('cg_hide').css({
                 'height':'auto',
                 'visibility':'visible'
             });
-            var nickname = '';
-            if(cgJsData[gid].vars.rawData[realId]['WpUserId']){
-                if(cgJsClass.gallery.vars.nickNames[cgJsData[gid].vars.rawData[realId]['WpUserId']]){
-                    nickname = cgJsClass.gallery.vars.nickNames[cgJsData[gid].vars.rawData[realId]['WpUserId']];
-                }
-            }
+
             cgCenterDiv.find('#cgCenterShowNicknameText'+gidForCenterDivElements).text(nickname);
         }else{
             if(ShowNickname==1){
+                cgCenterDiv.find('#cgCenterImageDivButtonsBorder'+gidForCenterDivElements).addClass('cg_hide');
+                cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements).addClass('cg_hide');
+            }
+        }
+
+        var profileImage = '';
+        if(cgJsData[gid].vars.rawData[realId]['WpUserId']){
+            if(cgJsClass.gallery.vars.profileImages[cgJsData[gid].vars.rawData[realId]['WpUserId']]){
+                profileImage = cgJsClass.gallery.vars.profileImages[cgJsData[gid].vars.rawData[realId]['WpUserId']];
+            }
+        }
+
+        if(ShowProfileImage==1 && profileImage){
+            cgCenterDiv.find('#cgCenterImageDivButtonsBorder'+gidForCenterDivElements).removeClass('cg_hide');
+            cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements).removeClass('cg_hide').css({
+                'height':'auto',
+                'visibility':'visible'
+            });
+            cgCenterDiv.find('#cgCenterShowNicknameAvatar'+gidForCenterDivElements).addClass('cg_hide');
+            cgCenterDiv.find('#cgCenterShowProfileImage'+gidForCenterDivElements).css('background-image','url('+profileImage+')').removeClass('cg_hide');
+            cgCenterDiv.find('#cgCenterShowNicknameText'+gidForCenterDivElements).css('margin-top','7px').addClass('cg-center-show-profile-image-full');
+        }else{
+            if(ShowProfileImage==1 && ShowNickname!=1){
                 cgCenterDiv.find('#cgCenterImageDivButtonsBorder'+gidForCenterDivElements).addClass('cg_hide');
                 cgCenterDiv.find('#cgCenterShowNicknameParent'+gidForCenterDivElements).addClass('cg_hide');
             }

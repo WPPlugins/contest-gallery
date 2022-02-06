@@ -184,6 +184,10 @@ cgJsClass.gallery.views.switchView = {
                 fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRatingDescAverageFullData;
             } else if (cgJsData[gid].vars.sorting == 'rating-asc-average') {
                 fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRatingAscAverageFullData;
+            } else if (cgJsData[gid].vars.sorting == 'rating-desc-sum') {
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRatingDescSumFullData;
+            } else if (cgJsData[gid].vars.sorting == 'rating-asc-sum') {
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRatingAscSumFullData;
             } else if(cgJsData[gid].vars.sorting == 'comments-desc'){
                 fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedCommentsDescFullData;
             } else if(cgJsData[gid].vars.sorting == 'comments-asc'){
@@ -210,6 +214,10 @@ cgJsClass.gallery.views.switchView = {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedRatingDescAverageFullData;
             } else if (cgJsData[gid].vars.sorting == 'rating-asc-average') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedRatingAscAverageFullData;
+            }else if (cgJsData[gid].vars.sorting == 'rating-desc-sum') {
+                cgJsData[gid].image = cgJsData[gid].vars.sortedRatingDescSumFullData;
+            } else if (cgJsData[gid].vars.sorting == 'rating-asc-sum') {
+                cgJsData[gid].image = cgJsData[gid].vars.sortedRatingAscSumFullData;
             } else if (cgJsData[gid].vars.sorting == 'comments-desc') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedCommentsDescFullData;
             } else if (cgJsData[gid].vars.sorting == 'comments-asc') {

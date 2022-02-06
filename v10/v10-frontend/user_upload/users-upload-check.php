@@ -1121,6 +1121,8 @@ if(!$isManipulated){
                 $Field1IdGalleryView = $optionsVisual->Field1IdGalleryView;
                 $Field2IdGalleryView = $optionsVisual->Field2IdGalleryView;
 
+                $watermarkPositionId = $wpdb->get_var("SELECT id FROM $tablename_f_input WHERE GalleryID = $GalleryID AND WatermarkPosition != '' AND Active = 1");
+
                 if(!empty($imageInfoEntriesData)){
                     $arrayInfoDataForImage = array();
 
@@ -1131,7 +1133,7 @@ if(!$isManipulated){
                         }
 
                         // then nothing to display in forontend!!!!
-                        if($row->f_input_id != $Field1IdGalleryView && $row->f_input_id != $Field2IdGalleryView && $inputFieldsShowSlider[$row->f_input_id] != 1){
+                        if($row->f_input_id != $Field1IdGalleryView && $row->f_input_id != $Field2IdGalleryView && $inputFieldsShowSlider[$row->f_input_id] != 1 && $row->f_input_id != $watermarkPositionId){
                             continue;
                         }
 

@@ -82,7 +82,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Version VARCHAR(30),
 		CheckSet VARCHAR(30),
 		CookieId VARCHAR (99),
-		Winner TINYINT DEFAULT 0
+		Winner TINYINT DEFAULT 0,
+		IsProfileImage TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -123,7 +124,9 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Name VARCHAR(1000),
 		Date VARCHAR(50),
 		Comment TEXT,
-		Timestamp VARCHAR(20)
+		Timestamp VARCHAR(20),
+		IP VARCHAR (200),
+		WpUserId INT (11)
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -547,7 +550,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 			VoteMessageSuccessText TEXT,
 			VoteMessageWarningText TEXT,
 			CommNoteActive TINYINT DEFAULT 0,
-			GeneralID TINYINT DEFAULT 0
+			GeneralID TINYINT DEFAULT 0,
+			ShowProfileImage TINYINT DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
@@ -623,6 +627,7 @@ HEREDOC;
                     $VoteMessageWarningText = '';
                     $CommNoteActive = 0;
                     $GeneralID = 0;
+                    $ShowProfileImage = 0;
 
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(
@@ -641,7 +646,7 @@ HEREDOC;
 								UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,
 								CustomImageName,CustomImageNamePath,FbLikeOnlyShare,DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
                                 VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
-                                CommNoteActive,GeneralID)
+                                CommNoteActive,GeneralID,ShowProfileImage)
                                 VALUES (%s,%d,%s,%s,
                                 %d,%s,
                                 %d,%s,
@@ -656,7 +661,7 @@ HEREDOC;
                                 %s,%d,%d,
                                 %d,%s,%d,%d,%d,%d,
                                 %d,%d,%s,%s,
-                                %d,%d
+                                %d,%d,%d
                                 )
                             ",
                             '',$value,'',$ForwardAfterRegText,
@@ -672,7 +677,7 @@ HEREDOC;
                             $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,
                             $CustomImageName,$CustomImageNamePath,$FbLikeOnlyShare,$DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
                             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
-                            $CommNoteActive,$GeneralID
+                            $CommNoteActive,$GeneralID,$ShowProfileImage
                         ) );
                     }
                 }
@@ -802,7 +807,8 @@ HEREDOC;
 		Active TINYINT DEFAULT 1,
 		ReCaKey VARCHAR(200) DEFAULT '',
 		ReCaLang VARCHAR(20) DEFAULT '',
-		Version VARCHAR(20) DEFAULT ''
+		Version VARCHAR(20) DEFAULT '',
+		WatermarkPosition VARCHAR(99) DEFAULT ''
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -982,7 +988,10 @@ HEREDOC;
         LostPasswordMailReply VARCHAR(200) DEFAULT '',
         LostPasswordMailSubject VARCHAR(200) DEFAULT '',
         LostPasswordMailConfirmation TEXT DEFAULT '',
-        TextBeforeLoginForm TEXT DEFAULT ''
+        TextBeforeLoginForm TEXT DEFAULT '',
+        EditProfileGroups TEXT DEFAULT '',
+        TextBeforeRegFormBeforeLoggedIn TEXT DEFAULT '',
+        PermanentTextWhenLoggedIn TEXT DEFAULT ''
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);

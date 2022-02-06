@@ -1,3 +1,58 @@
+cgJsClass.gallery.info.setWatermarkGalleryView = function (realId, gid) {
+    var infoData = cgJsData[gid].vars.info[realId];
+
+    // place watermark position
+    // go through infoData first
+    for(var uploadFieldId in infoData){
+
+        if(!infoData.hasOwnProperty(uploadFieldId)){
+            break;
+        }
+
+        if (cgJsData[gid].options.visual['WatermarkPosition']) {
+            if(cgJsData[gid].forms.upload[uploadFieldId]){
+                if(cgJsData[gid].forms.upload[uploadFieldId]['WatermarkPosition']){
+                    // if exists before, can be generally removed before for sure
+                    cgJsData[gid].imageObject[realId].find('.cg_watermark').remove();
+                    if(infoData[uploadFieldId]['field-content']){
+                        var content = infoData[uploadFieldId]['field-content'].replace(/\\/g,'');
+                        var watermarkClass = 'cg_watermark-'+cgJsData[gid].options.visual['WatermarkPosition'];
+                        cgJsData[gid].imageObject[realId].find('.cg_figure').append('<div class="cg_watermark '+watermarkClass+'">' + content + '</div>');
+                    }
+                }
+            }
+        }
+    }
+    // then go through upload form
+    for(var uploadFieldId in cgJsData[gid].forms.upload){
+
+        if(!cgJsData[gid].forms.upload.hasOwnProperty(uploadFieldId)){
+            break;
+        }
+
+        if (cgJsData[gid].options.visual['WatermarkPosition']) {
+            if(cgJsData[gid].forms.upload[uploadFieldId]){
+                if(cgJsData[gid].forms.upload[uploadFieldId]['WatermarkPosition']){
+                    // if exists before, can be generally removed before for sure
+                    if(cgJsData[gid].forms.upload[uploadFieldId]['Field_Type'] == 'selectc-f'){
+                        cgJsData[gid].imageObject[realId].find('.cg_watermark').remove();
+                        var Category = cgJsData[gid].vars.rawData[realId]['Category'];
+                        if(Category>0){
+                            var content = cgJsData[gid].vars.categories[Category].Name;
+                        }else{
+                            var content = cgJsClass.gallery.language[gid].Other;
+                        }
+                        content = content.replace(/\\/g,'');
+                        var watermarkClass = 'cg_watermark-'+cgJsData[gid].options.visual['WatermarkPosition'];
+                        cgJsData[gid].imageObject[realId].find('.cg_figure').append('<div class="cg_watermark '+watermarkClass+'">' + content + '</div>');
+                    }
+                }
+            }
+        }
+
+    }
+    // place watermark position --- END
+}
 cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeTextAfterEdit,$imageObject,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad) {
     if (typeof cgJsData[gid].infoGalleryViewAppended[realId] == 'undefined' && typeof cgJsData[gid].imageObject[realId] != 'undefined') {
 
@@ -21,7 +76,6 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeT
         if (cgJsData[gid].options.visual['TitlePositionGallery'] == 3) {
             position = 'class="cg_gallery_info_content cg_right"';
         }
-
 
         if (cgJsData[gid].options.visual['Field1IdGalleryView'] == cgJsData[gid].vars.categoriesUploadFormId) {
 
@@ -82,7 +136,8 @@ cgJsClass.gallery.info.setInfoGalleryView = function (realId, gid, isJustChangeT
                 }
                 infoTitleDiv.removeClass('cg_gallery_info_title_no_title');
 
-                var content = infoData[inputFieldId]['field-content'];
+                var content = infoData[inputFieldId]['field-content'].replace(/\\/g,'');
+
                 var position = 'class="cg_gallery_info_content"';
 
                 if (cgJsData[gid].options.visual['TitlePositionGallery'] == 2) {

@@ -133,6 +133,23 @@ echo <<<HEREDOC
 </div>
 HEREDOC;
 
+// only json option, not in database available
+if(!isset($jsonOptions[$GalleryID.'-u']['visual']['EnableEmojis'])){
+    $jsonOptions[$GalleryID.'-u']['visual']['EnableEmojis'] = 1;
+}
+
+echo <<<HEREDOC
+        <div class="cg_view_options_row">
+                <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" >
+                    <div class="cg_view_option_title">
+                        <p>Enable emojis</p>
+                    </div>
+                    <div class="cg_view_option_checkbox cg_view_option_checked">
+                        <input type="checkbox" name="multiple-pics[cg_gallery_user][visual][EnableEmojis]" class="cg_shortcode_checkbox" checked="{$jsonOptions[$GalleryID.'-u']['visual']['EnableEmojis']}" >
+                    </div>
+                </div>
+        </div>
+HEREDOC;
 
 if(!empty($jsonOptions[$GalleryID.'-u']['general']['HideCommentNameField'])){
     $HideCommentNameField = '1';
@@ -145,18 +162,35 @@ echo <<<HEREDOC
         <div class="cg_view_options_row">
                 <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" >
                     <div class="cg_view_option_title">
-                        <p>Hide enter name comments area<br><span class="cg_view_option_title_note">Only comment textarea will be visible and required to to enter<br>Comment form translations (for name, comment etc.) can be found 
-<a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TranslationsCommentFormArea">here</a></span></p>
+                        <p>Hide enter "Name" in comments area for not logged in users<br><span class="cg_font_weight_normal">and</span><br>Allow only logged in users to comment<br><span class="cg_font_weight_normal">options are not available for "cg_gallery_user" shortcode<br>because "cg_gallery_user" shortcode is designed only for logged in users already<br>"read info" in shortcodes overview above</span></p>
+                    </div>
+                </div>
+        </div>
+HEREDOC;
+
+// logic not required for cg_gallery_user shortcode, because user already logged in
+// only json option, not in database available
+/*if(!isset($jsonOptions[$GalleryID.'-u']['pro']['CheckLoginComment'])){
+    $jsonOptions[$GalleryID.'-u']['pro']['CheckLoginComment'] = 0;
+}
+
+echo <<<HEREDOC
+        <div class="cg_view_options_row">
+                <div class="cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse" >
+                    <div class="cg_view_option_title">
+                        <p>Allow only logged in users to comment</p>
                     </div>
                     <div class="cg_view_option_checkbox cg_view_option_checked">
-                        <input type="checkbox" name="multiple-pics[cg_gallery_user][general][HideCommentNameField]" class="cg_shortcode_checkbox" checked="$HideCommentNameField">
+                        <input type="checkbox" name="multiple-pics[cg_gallery_user][pro][CheckLoginComment]" class="cg_shortcode_checkbox" checked="{$jsonOptions[$GalleryID.'-u']['pro']['CheckLoginComment']}">
                     </div>
                 </div>
         </div>
         </div>
+HEREDOC;*/
+
+echo <<<HEREDOC
+</div>
 HEREDOC;
-
-
 
 if(empty($jsonOptions[$GalleryID.'-u'])){
     $GalleryStyleCenterWhiteChecked = '';
@@ -470,15 +504,15 @@ echo <<<HEREDOC
 <div class='cg_view_options_row cg_view_options_row_empty_placeholder ShowExifOption' style="padding-bottom: 15px;border-left: thin solid black;border-right: thin solid black;box-sizing: border-box;">
 
 </div>
-
-
 HEREDOC;
+
+
 
 echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent  ShowNicknameContainer $cgProFalse'>
                     <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Show Nickname who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image</span></p>
+                        <p>Show "Nickname" who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image</span></p>
                     </div>
                     <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                         <input type="checkbox" name="multiple-pics[cg_gallery_user][pro][ShowNickname]" checked="{$jsonOptions[$GalleryID.'-u']['pro']['ShowNickname']}" class="cg_shortcode_checkbox ShowNickname">
@@ -486,6 +520,34 @@ echo <<<HEREDOC
                 </div>
             </div>
 HEREDOC;
+
+$beforeSinceV14Explanation = '';
+$beforeSinceV14Disabled = '';
+
+// is ok if it works for old galleries also, only registered user has to have new since v14 role  or role configured in reg options since v14
+if(intval($galleryDbVersion)<14 AND empty($cgProFalse)){
+    //  $beforeSinceV14Disabled = 'cg_disabled';
+    //  $beforeSinceV14Explanation = '<br><span class="cg_color_red">NOTE: </span> Available only for galleries created or copied in plugin version 14 or higher';
+}
+
+if(!isset($jsonOptions[$GalleryID.'-u']['pro']['ShowProfileImage'])){
+    $jsonOptions[$GalleryID.'-u']['pro']['ShowProfileImage'] = 0;
+}
+
+echo <<<HEREDOC
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none  ShowProfileImageContainer $cgProFalse$beforeSinceV14Disabled'>
+                    <div class='cg_view_option_title cg_view_option_title_quarter'>
+                        <p>Show "Profile image" who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image<br>"Profile image" form field has to be added in "Edit registration form"$beforeSinceV14Explanation</span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_user][pro][ShowProfileImage]" checked="{$jsonOptions[$GalleryID.'-u']['pro']['ShowProfileImage']}" class="cg_shortcode_checkbox ShowProfileImage">
+                    </div>
+                </div>
+            </div>
+HEREDOC;
+
+
 
 // also will be closed here
 echo <<<HEREDOC

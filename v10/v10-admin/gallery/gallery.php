@@ -639,7 +639,8 @@ id: '.$id.'
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_three_star $star3Class' ></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_four_star $star4Class' ></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_five_star $star5Class' ></div>";
-            echo "<div class='cg_rating_value_countR_div cg_rating_value_countR'><span class='cg_rating_value_countR_content'>".$countRtotalCheck."</span> (<span class='cg_rating_value_countR_average'>$averageStarsRounded</span>)</div>";
+            echo "<div class='cg_rating_value_countR_div cg_rating_value_countR'><span class='cg_rating_value_countR_content'>".$countRtotalCheck."</span>
+ (<span title='average' class='cg_rating_value_countR_average_title'>∅</span> <span  title='average' class='cg_rating_value_countR_average'>$averageStarsRounded</span>)</div>";
 
             if($Manipulate==1){
                 if($countManipulateCummulated<1){
@@ -649,6 +650,8 @@ id: '.$id.'
 
                 echo "<div class='cg_rating_value_countR_additional_votes cg_rating_value_countR_additional_votes_total $countManipulateCummulatedHide'>".$countManipulateCummulated."</div>";
             }
+
+            echo "<div style='flex-basis: 100%; font-weight: bold;'><span>(</span><span title='sum'  class='cg_rating_value_countR_sum_title' >∑</span> <span title='sum'  class='cg_rating_value_countR_sum'>$ratingCummulated</span><span>)</span></div>";
 
             echo '</div>';
 
@@ -883,7 +886,7 @@ id: '.$id.'
             // $starOn = $iconsURL.'/star_48_reduced.png';
             // $starOff = $iconsURL.'/star_off_48_reduced.png';
 
-            echo '<div class="cg_manipulate_container_5_stars">';
+            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
@@ -894,7 +897,7 @@ id: '.$id.'
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='1' type='number' class='cg_manipulate_5_star_input cg_manipulate_1_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'   value='$addCountR1'  ></div>";
             echo "</div>";
 
-            echo '<div class="cg_manipulate_container_5_stars">';
+            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
@@ -907,7 +910,7 @@ id: '.$id.'
             echo "</div>";
 
 
-            echo '<div class="cg_manipulate_container_5_stars">';
+            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
@@ -919,7 +922,7 @@ id: '.$id.'
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='3' type='number' class='cg_manipulate_5_star_input cg_manipulate_3_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR3'  ></div>";
             echo "</div>";
 
-            echo '<div class="cg_manipulate_container_5_stars">';
+            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
@@ -931,7 +934,7 @@ id: '.$id.'
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='4' type='number' class='cg_manipulate_5_star_input cg_manipulate_4_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR4'  ></div>";
             echo "</div>";
 
-            echo '<div class="cg_manipulate_container_5_stars">';
+            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";

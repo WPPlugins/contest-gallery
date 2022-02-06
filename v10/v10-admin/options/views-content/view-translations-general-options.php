@@ -10,6 +10,8 @@ echo <<<HEREDOC
 </div>
 HEREDOC;
 
+include(__DIR__ ."/../../../../check-language-general.php");
+
 $cgShortcodeCopy = '<span class="td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip td_gallery_translation_edit"></span>';
 
 include(__DIR__.'/translations-options/translations-menu-bar-edit-profile-area.php');

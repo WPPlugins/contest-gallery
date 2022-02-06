@@ -67,11 +67,13 @@ if(intval($galleryDbVersion)>=14){
     $registry_and_login_options = $wpdb->get_row("SELECT * FROM $tablename_registry_and_login_options WHERE GeneralID='1'");//get row here to not rewrite RegistryUserRole if not exists
     $LostPasswordMailActive = $registry_and_login_options->LostPasswordMailActive;
     $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output($registry_and_login_options->TextBeforeLoginForm);
+    $PermanentTextWhenLoggedIn = contest_gal1ery_convert_for_html_output($registry_and_login_options->PermanentTextWhenLoggedIn);
     $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GeneralID='1'");
 }else{
     $registry_and_login_options = $wpdb->get_row("SELECT * FROM $tablename_registry_and_login_options WHERE GalleryID='$GalleryID'");//get row here to not rewrite RegistryUserRole if not exists
     $LostPasswordMailActive = $registry_and_login_options->LostPasswordMailActive;
     $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output($registry_and_login_options->TextBeforeLoginForm);
+    $PermanentTextWhenLoggedIn = contest_gal1ery_convert_for_html_output($registry_and_login_options->PermanentTextWhenLoggedIn);
     $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID='$GalleryID'");
 }
 
@@ -125,11 +127,7 @@ else{
 	}
 	else{
 
-	    global $isForwardAfterLoginTextAppears;
-
-	    if(empty($isForwardAfterLoginTextAppears)){
-            // nothing required in the moment
-        }
+        echo $PermanentTextWhenLoggedIn;
 
 	}
 

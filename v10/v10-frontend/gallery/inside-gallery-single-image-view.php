@@ -58,6 +58,7 @@ $heredoc = <<<HEREDOC
             
                             <div id="cgCenterShowNicknameParent$galeryIDuser" class="cg-center-show-nickname-parent cg_hide" >
                                 <div id="cgCenterShowNickname$galeryIDuser" class="cg-center-show-nickname" >
+                                        <span id="cgCenterShowProfileImage$galeryIDuser" class="cg-center-show-profile-image cg_hide" ></span>
                                         <span id="cgCenterShowNicknameAvatar$galeryIDuser" class="cg-center-show-nickname-avatar"></span>
                                         <span id="cgCenterShowNicknameText$galeryIDuser" class="cg-center-show-nickname-text"></span>
                                 </div>
@@ -161,7 +162,15 @@ $heredoc = <<<HEREDOC
                                                                                 <div class="cg-center-image-comments-div-add-comment cg_hide" data-cg-tooltip="$language_AddComment"></div>
 
                                 <div id="cgCenterImageCommentsDivEnter$galeryIDuser" class="cg-scroll-info-single-image-view cg-center-image-comments-div-enter cg_hide" >
-                                    <div id="cgCenterImageCommentsDivEnterTitleDiv$galeryIDuser" data-cg-gid="$galeryIDuser" class="cg-center-image-comments-div-enter-container cg-center-image-comments-div-enter-title-div">
+                                    <div class="cg-center-image-comments-user-data cg_hide">
+                                        <div class="cg-center-image-comments-profile-image cg-center-show-profile-image-full cg_hide">
+                                        </div>
+                                        <div class="cg-center-image-comments-nickname-avatar cg_hide">
+                                        </div>
+                                        <div class="cg-center-image-comments-nickname-text cg_hide">
+                                        </div>
+                                    </div>
+                                   <div id="cgCenterImageCommentsDivEnterTitleDiv$galeryIDuser" data-cg-gid="$galeryIDuser" class="cg-center-image-comments-div-enter-container cg-center-image-comments-div-enter-title-div cg_hide">
                                       <div class="cg-center-image-comments-div-enter-title-label-container">
                                         <label for="cgCenterImageCommentsDivEnterTitle$galeryIDuser">
                                             $language_Name

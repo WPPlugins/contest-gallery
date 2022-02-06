@@ -51,8 +51,13 @@ $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 // check which fileds are allowed for json save because allowed gallery or single view
 $uploadFormFields = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $GalleryID");
 $Field1IdGalleryView = $wpdb->get_var("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = $GalleryID");
+$watermarkPositionId = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = $GalleryID AND WatermarkPosition != '' AND Active = 1");
 
 $fieldsForFrontendArray = array();
+
+if(!empty($watermarkPositionId)){
+    $fieldsForFrontendArray[] = $watermarkPositionId;
+}
 
 foreach ($uploadFormFields as $field) {
     if ($field->id == $Field1IdGalleryView or $field->Show_Slider == 1) {

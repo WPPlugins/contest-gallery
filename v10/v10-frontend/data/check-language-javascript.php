@@ -181,6 +181,8 @@
         cgJsClass.gallery.language[index].ImageLinkCopied = <?php echo json_encode($language_ImageLinkCopied); ?>;
 
         cgJsClass.gallery.language[index].PleaseUseAvailableEmojis = <?php echo json_encode($language_PleaseUseAvailableEmojis); ?>;
+        cgJsClass.gallery.language[index].EmojisAreNotAllowed = <?php echo json_encode($language_EmojisAreNotAllowed); ?>;
+        cgJsClass.gallery.language[index].YouHaveToBeLoggedInToComment = <?php echo json_encode($language_YouHaveToBeLoggedInToComment); ?>;
 
         for(var property in cgJsClass.gallery.language[index]){
             cgJsClass.gallery.language[index][property] = jQuery('<textarea />').html(cgJsClass.gallery.language[index][property]).text();

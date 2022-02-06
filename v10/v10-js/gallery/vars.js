@@ -37,7 +37,7 @@ cgJsClass.gallery.vars.cg_position_hrs = '<span class="cg_position_hr_1"></span>
 cgJsClass.gallery.vars.ratingAndCommentsProperties = ['Rating','CountC','CountR','CountS','addCountS',
     'addCountR1','addCountR2','addCountR3','addCountR4','addCountR5',
     'CountR1','CountR2','CountR3','CountR4','CountR5','CountSreal',// CountSreal is for correcting of CountS if addCountS was added
-    'CountRtotal','RatingTotal','RatingAverage','RatingAverageForSecondarySorting'];// some values from configure rating are also taken because saving data will used for further processing right after rating, see bottom;
+    'CountRtotal','RatingTotal','RatingAverage','RatingAverageForSecondarySorting','CountRsumForSecondarySorting'];// some values from configure rating are also taken because saving data will used for further processing right after rating, see bottom;
 cgJsClass.gallery.vars.emojis = [
     'x1F600',
     'x1F603',

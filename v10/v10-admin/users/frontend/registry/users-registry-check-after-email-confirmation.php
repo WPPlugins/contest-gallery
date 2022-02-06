@@ -208,6 +208,10 @@ if (!empty($checkUserViaKey)) {
 
                 // '-confirmed' was added update 10.9.8.8.0
                 $newWpId = $wpdb->get_var("SELECT ID FROM $tablenameWpUsers WHERE user_activation_key='$cgkeyForWpUserTable-confirmed'");
+
+                // do this before updating $tablenameCreateUserEntries and deleting all fields, in cg_update_user_meta_when_register entries will be deleted also! !!!!
+                $attach_id = $wpdb->get_var("SELECT Field_Content FROM $tablenameCreateUserEntries WHERE Field_Type = 'profile-image' AND activation_key = '".$cgkey."' LIMIT 1");
+
                 if(intval($galleryDbVersion)>=14){
                     cg_update_user_meta_when_register( $newWpId, $cgkey ) ;
                 }
@@ -240,6 +244,10 @@ if (!empty($checkUserViaKey)) {
 
                 // User Rolle wird gesetzt
                 wp_update_user(array('ID' => $newWpId, 'role' => $RegistryUserRole));
+
+                if(!empty($attach_id)){
+                    cg_registry_add_profile_image('cg_input_image_upload_file',$newWpId,false,false,$attach_id);
+                }
 
                 echo "<div id='cg_activation'  class='mainCGdivUploadForm mainCGdivUploadFormStatic $FeControlsStyleRegistry $BorderRadiusRegistry'>";
 

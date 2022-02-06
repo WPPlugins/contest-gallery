@@ -980,30 +980,39 @@ jQuery(document).ready(function($){
 
         var $cgGoTopOptions = cgJsClassAdmin.options.vars.$cgGoTopOptions;
         var $cg_main_options_tab = cgJsClassAdmin.options.vars.$cg_main_options_tab;
+        var $cgMainMenuMainTable = cgJsClassAdmin.mainMenu.vars.$cgMainMenuMainTable;
         var $cg_main_options = cgJsClassAdmin.options.vars.$cg_main_options;
         var $cg_main_options_content = cgJsClassAdmin.options.vars.$cg_main_options_content;
         var $cg_view_select_objects = cgJsClassAdmin.options.vars.$cg_view_select_objects;
         var $wpadminbar = cgJsClassAdmin.options.vars.$wpadminbar;
-        var windowHeight = cgJsClassAdmin.options.vars.windowHeight;
         var lastScrollTop = cgJsClassAdmin.options.vars.lastScrollTop;
         var clickTime = cgJsClassAdmin.options.vars.clickTime;
         var cg_short_code_multiple_pics_configuration_cg_sticky_removed = false;
         var cg_short_code_single_pic_configuration_buttons_cg_sticky_removed = false;
 
-        if(!$cg_main_options_tab){
-            return;
+        if($cg_main_options_tab){
+            var windowHeight = cgJsClassAdmin.options.vars.windowHeight;
+            var height_cg_main_options_tab = $cg_main_options_tab.height();
+            var heightWpadminbar = $wpadminbar.height();
+            var windowScrollTop = $(window).scrollTop();
+            var view2_offset_top = $cg_main_options.find('#view2').offset().top;
+            var view3_offset_top = $cg_main_options.find('#view3').offset().top;
         }
 
-        var height_cg_main_options_tab = $cg_main_options_tab.height();
-        var heightWpadminbar = $wpadminbar.height();
-        var windowScrollTop = $(window).scrollTop();
-        var view2_offset_top = $cg_main_options.find('#view2').offset().top;
-        var view3_offset_top = $cg_main_options.find('#view3').offset().top;
+        if($cgMainMenuMainTable){
+            $cgGoTopOptions = cgJsClassAdmin.mainMenu.vars.$cgGoTopOptions;
+            var windowHeight = cgJsClassAdmin.mainMenu.vars.windowHeight;
+            var windowScrollTop = $(window).scrollTop();
+        }
 
         if(windowScrollTop>=windowHeight){//then Downscroll
             $cgGoTopOptions.removeClass('cg_hide');
         }else{
             $cgGoTopOptions.addClass('cg_hide');
+        }
+
+        if(!$cg_main_options_tab){
+            return;
         }
 
         if(windowScrollTop>=$cg_main_options_content.offset().top && windowScrollTop>=lastScrollTop){//then Downscroll

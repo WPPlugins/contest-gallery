@@ -4,6 +4,13 @@ echo <<<HEREDOC
 <div class='cg_view_container'>
 HEREDOC;
 
+$cgNoteLoginFormNotVisible = <<<HEREDOC
+<p class="cg_view_options_rows_container_title">
+        <strong><span class="cg_color_red">NOTE:</span> Login form is not visible If user is already logged in.</strong><br>
+Use another browser where you are not logged in to test login form.<br>
+</p>
+HEREDOC;
+
 if($cgBeforeSinceV14ExplanationRequired){
     echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
@@ -11,6 +18,7 @@ if($cgBeforeSinceV14ExplanationRequired){
                 <strong>NOTE:</strong> For galleries created or copied in plugin version 14 or higher "Login options" are general<br>and valid for all galleries  
                 created or copied in plugin version 14 or higher.<br>
         </p>
+        $cgNoteLoginFormNotVisible
     </div>
 HEREDOC;
 }else{
@@ -20,6 +28,7 @@ HEREDOC;
             <p class="cg_view_options_rows_container_title ">
                     <strong>NOTE:</strong> Login options are general and valid for all galleries.<br>
             </p>
+            $cgNoteLoginFormNotVisible
         </div>
 HEREDOC;
     }
@@ -139,10 +148,20 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse" id="wp-ForwardAfterLoginText-wrap-Container">
                 <div class="cg_view_option_title">
-                    <p>Confirmation Text after login</p>
+                    <p>Confirmation text after login</p>
                 </div>
                 <div class="cg_view_option_html">
                     <textarea class='cg-wp-editor-template' id='ForwardAfterLoginText'  name='ForwardAfterLoginText'>$ForwardAfterLoginText</textarea>
+                </div>
+            </div>
+        </div>
+        <div class='cg_view_options_row'>
+            <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse" id="wp-PermanentTextWhenLoggedIn-wrap-Container">
+                <div class="cg_view_option_title">
+                    <p>Permanent text when logged in</p>
+                </div>
+                <div class="cg_view_option_html">
+                    <textarea class='cg-wp-editor-template' id='PermanentTextWhenLoggedIn'  name='PermanentTextWhenLoggedIn'>$PermanentTextWhenLoggedIn</textarea>
                 </div>
             </div>
         </div>
@@ -166,8 +185,10 @@ echo <<<HEREDOC
                 </div>
             </div>
         </div>
-</div>
 HEREDOC;
+
+
+echo "</div>";
 
 /*
 $cgBeforeV14NotWorkNoteRequiredLostPasswordOptionsText = '';

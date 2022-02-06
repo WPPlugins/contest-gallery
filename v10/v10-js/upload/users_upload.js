@@ -87,7 +87,6 @@ jQuery(document).ready(function ($) {
         var filename = $('input[type=file]#cg_input_image_upload_id').val().split('\\').pop();
         var $cg_input_image_upload_id = $("#cg_input_image_upload_id");
 
-
         if (!filename) {
 
             var cg_no_picture_is_choosed = $("#cg_no_picture_is_choosed").val();
@@ -135,7 +134,6 @@ jQuery(document).ready(function ($) {
                 e.preventDefault();
                 result = false;
                 isFileTypeNotAllowed = true;
-
             }
 
 
@@ -166,7 +164,6 @@ jQuery(document).ready(function ($) {
             }
             //alert(upload_max_filesize);
 
-
             //alert(upload_max_filesize);
 
             var file = $cg_input_image_upload_id[0].files[0];
@@ -176,7 +173,6 @@ jQuery(document).ready(function ($) {
 
             //Umwandeln in MegaByte
             sizePic = sizePic / 1000000;
-
 
             // alert(all_files.length);
             //alert("Aktuelle Größe: "+sizePic);

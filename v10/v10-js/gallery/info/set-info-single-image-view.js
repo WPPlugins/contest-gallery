@@ -10,6 +10,62 @@ cgJsClass.gallery.info.checkInfoSingleImageView = function (realId,gid,order,isB
   //  },500);
 
 };
+cgJsClass.gallery.views.setWatermarkSingleImageView = function (realId,gid,data,$cgCenterInfoDiv) {
+    // place watermark position
+    // go through infoData first
+    for(var uploadFieldId in data){
+
+        if(!data.hasOwnProperty(uploadFieldId)){
+            break;
+        }
+
+        if (cgJsData[gid].options.visual['WatermarkPosition']) {
+            if(cgJsData[gid].forms.upload[uploadFieldId]){
+                if(cgJsData[gid].forms.upload[uploadFieldId]['WatermarkPosition']){
+                    // if exists before, can be generally removed before for sure
+                    $cgCenterInfoDiv.find('.cg_watermark').remove();
+                    if(data[uploadFieldId]['field-content']){
+                        var content = data[uploadFieldId]['field-content'].replace(/\\/g,'');
+                        var watermarkClass = 'cg_watermark-'+cgJsData[gid].options.visual['WatermarkPosition'];
+                        $cgCenterInfoDiv.find('.cg-center-image').append('<div class="cg_watermark '+watermarkClass+'">' + content + '</div>');
+                    }
+                }
+            }
+        }
+
+    }
+    // place watermark position --- END
+
+    // then go through upload form
+    for(var uploadFieldId in cgJsData[gid].forms.upload){
+
+        if(!cgJsData[gid].forms.upload.hasOwnProperty(uploadFieldId)){
+            break;
+        }
+
+        if (cgJsData[gid].options.visual['WatermarkPosition']) {
+            if(cgJsData[gid].forms.upload[uploadFieldId]){
+                if(cgJsData[gid].forms.upload[uploadFieldId]['WatermarkPosition']){
+                    // if exists before, can be generally removed before for sure
+                    if(cgJsData[gid].forms.upload[uploadFieldId]['Field_Type'] == 'selectc-f'){
+                        $cgCenterInfoDiv.find('.cg_watermark').remove();
+                        var Category = cgJsData[gid].vars.rawData[realId]['Category'];
+                        if(Category>0){
+                            var content = cgJsData[gid].vars.categories[Category].Name;
+                        }else{
+                            var content = cgJsClass.gallery.language[gid].Other;
+                        }
+                        content = content.replace(/\\/g,'');
+                        var watermarkClass = 'cg_watermark-'+cgJsData[gid].options.visual['WatermarkPosition'];
+                        $cgCenterInfoDiv.find('.cg-center-image').append('<div class="cg_watermark '+watermarkClass+'">' + content + '</div>');
+                    }
+                }
+            }
+        }
+
+    }
+
+};
 cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatched,gidForElements) {
 
     var $cgCenterInfoDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterDiv'+gidForElements);
@@ -47,6 +103,8 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
     }
 
+    cgJsClass.gallery.views.setWatermarkSingleImageView(realId,gid,data,$cgCenterInfoDiv);
+
     // data[realId] ist wie ein array aufgebaut
     for(var i in data){
 
@@ -72,8 +130,6 @@ cgJsClass.gallery.views.setInfoSingleImageView = function (realId,gid,infoCatche
 
                     var title = data[i]['field-title'].replace(/\\/g,'');
                     var content = data[i]['field-content'].replace(/\\/g,'');
-
-                    title = title.replace(/\\/g,'');
 
                     if(data[i]['field-type']=='url-f'){
                         if(content.indexOf('http')==-1){

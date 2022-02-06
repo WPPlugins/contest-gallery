@@ -68,10 +68,30 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
+                        <p>$language_YouHaveToBeLoggedInToComment$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_YouHaveToBeLoggedInToComment]" maxlength="100" value="$translations[$l_YouHaveToBeLoggedInToComment]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
                         <p>$language_PleaseUseAvailableEmojis$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_PleaseUseAvailableEmojis]" maxlength="100" value="$translations[$l_PleaseUseAvailableEmojis]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_EmojisAreNotAllowed$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_EmojisAreNotAllowed]" maxlength="100" value="$translations[$l_EmojisAreNotAllowed]">
                     </div>
                 </div>
         </div>

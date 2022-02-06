@@ -38,11 +38,20 @@ if(!function_exists('cg_json_upload_form_info_data_files')){
 
         $singleViewOrderDataJson = $wpdb->get_results("SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_form_input WHERE (GalleryID = $GalleryID AND Show_Slider = 1 AND Active = 1)$Field1IdGalleryViewToSelect$Field2IdGalleryViewToSelect ORDER BY Field_Order DESC");
 
+        $watermarkPositionRowForDataJson = $wpdb->get_row("SELECT id, WatermarkPosition FROM $tablename_form_input WHERE GalleryID = $GalleryID AND WatermarkPosition != '' AND Active = 1");
+
         $selectEntriesQuery = '';
         $fieldTitlesArray = array();
         $fieldIdsArray = array();
         $fieldInputIdsArray = array();
         $dateFieldsIdsAndFormatArray = array();
+
+        if(!empty($watermarkPositionRowForDataJson)){
+            $fieldInputIdsArray[$watermarkPositionRowForDataJson->id] = array();
+            // simple some array value is required for saving here, will be not used elsewhere
+            $fieldInputIdsArray[$watermarkPositionRowForDataJson->id]['WatermarkPosition'] = $watermarkPositionRowForDataJson->WatermarkPosition;
+            $selectEntriesQuery .= $tablename_entries.'.f_input_id = '.$watermarkPositionRowForDataJson->id.' OR ';
+        }
 
         foreach($singleViewOrderDataJson as $row){
 
@@ -110,8 +119,8 @@ if(!function_exists('cg_json_upload_form_info_data_files')){
         $count = count($allEntriesForJson);
         $i = 0;
 
-        /*
-            echo "<pre>";
+
+/*            echo "<pre>";
             print_r($fieldInputIdsArray);
             echo "</pre>";
 

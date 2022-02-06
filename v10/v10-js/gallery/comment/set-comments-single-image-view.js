@@ -47,6 +47,8 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
                         break;
                     }
 
+                    var WpUserId = data[value]['WpUserId'];
+
                     var comment = data[value]['comment'];
                     var name = data[value]['name'];
                     name = name.replace(/&amp;amp;#x/g,"&#x");
@@ -77,9 +79,57 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
                     name = cgJsClass.gallery.function.general.tools.encodeHTML(name);
                     date = cgJsClass.gallery.function.general.tools.encodeHTML(date);
 
-                    commentDiv.append('<p>'+comment+'</p>');
-                    commentDiv.prepend('<p>'+name+'</p>');
-                    commentDiv.prepend('<p>'+date+'</p>');
+                    comment = comment.replaceAll(/&lt;br\/&gt;/g, " ");
+                    comment = comment.replaceAll(/&lt;br \/&gt;/g, " ");
+                    comment = comment.replaceAll(/&lt;br\/>/g, " ");
+                    comment = comment.replaceAll(/&lt;br \/>/g, " ");
+                    comment = comment.replaceAll(/&lt;br>/g, " ");
+                    comment = comment.replaceAll(/&lt;br >/g, " ");
+
+                    commentDiv.append('<p class="cg-center-image-comments-comment-content">'+comment+'</p>');
+
+                    var profileImage = '';
+                    var nickname = '';
+
+                    if(cgJsClass.gallery.vars.profileImages[WpUserId]){
+                        profileImage = cgJsClass.gallery.vars.profileImages[WpUserId];
+                    }
+                    if(cgJsClass.gallery.vars.nicknames[WpUserId]){
+                        nickname = cgJsClass.gallery.vars.nicknames[WpUserId];
+                    }
+
+                    if(WpUserId && (profileImage || nickname)){
+                        var $cgCenterImageCommentsUserData = jQuery('<div class="cg-center-image-comments-user-data">' +
+                                '<div class="cg-center-image-comments-profile-image cg_hide cg-center-show-profile-image-full"></div>' +
+                                '<div class="cg-center-image-comments-nickname-avatar cg_hide"></div>' +
+                                '<div class="cg-center-image-comments-nickname-text cg_hide"></div>' +
+                            '</div>');
+                        if(profileImage){
+                            $cgCenterImageCommentsUserData.find('.cg-center-image-comments-nickname-avatar').addClass('cg_hide');
+                            $cgCenterImageCommentsUserData.find('.cg-center-image-comments-profile-image').css('background-image','url('+profileImage+')').removeClass('cg_hide');
+                            $cgCenterImageCommentsUserData.find('.cg-center-image-comments-nickname-text').addClass('cg-center-show-profile-image-full');
+                        }
+                        if(nickname){
+                            if(!profileImage){
+                                $cgCenterImageCommentsUserData.find('.cg-center-image-comments-nickname-avatar').removeClass('cg_hide');
+                            }
+                            $cgCenterImageCommentsUserData.find('.cg-center-image-comments-nickname-text').text(nickname).removeClass('cg_hide');
+                        }
+                        $cgCenterImageCommentsUserData.append('<div class="cg-center-image-comments-date"><p>'+date+'</p></div>')
+                        commentDiv.prepend($cgCenterImageCommentsUserData);
+                    }else{
+
+                        var cgHideClassString = '';
+                        if(!name){
+                            cgHideClassString = 'cg_hide';
+                        }
+
+                        var $nameDateContainer = jQuery('<div class="cg-center-image-comments-name-date-container">' +
+                            '<p class="cg-center-image-comments-name-content '+cgHideClassString+'">'+name+'</p>' +
+                            '<p class="cg-center-image-comments-date-content">'+date+'</p>' +
+                        '</div>');
+                        commentDiv.prepend($nameDateContainer);
+                    }
 
                     $cgCenterImageCommentsDiv.prepend(commentDiv);
 

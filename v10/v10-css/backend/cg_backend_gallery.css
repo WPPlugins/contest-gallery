@@ -379,6 +379,11 @@
     margin-bottom: 15px;
 }
 
+#cgViewControl.cg-main-menu {
+    width: 937px;
+    padding-bottom: 13px;
+}
+
 #cgViewControl .cg-info-icon{
     margin-left: 0;
     font-size: 15px;

@@ -126,6 +126,14 @@ else {
     $ContestStartTime = (!empty($options['general']['ContestStartTime'])) ? $options['general']['ContestStartTime'] : 0;
     $ContestEnd = $options['general']['ContestEnd'];
     $ContestEndTime = $options['general']['ContestEndTime'];
+
+    // ThankVote correction added 16.01.2021
+    if(!empty($options['visual']['ThankVote'])){
+        $ThankVote = $options['visual']['ThankVote'];
+    }else{
+        $ThankVote = 0;
+    }
+
     $MinusVote = $options['pro']['MinusVote'];
     $VotesInTime = $options['pro']['VotesInTime'];
     $VotesInTimeQuantity = $options['pro']['VotesInTimeQuantity'];
@@ -914,11 +922,11 @@ else {
             var gid = <?php echo json_encode($galeryID);?>;
             var ContestEnd = <?php echo json_encode($ContestEnd);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
+            var ThankVote = <?php echo json_encode($ThankVote);?>;
             var cookieVotingJustActivated = <?php echo json_encode($cookieVotingJustActivated);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
             cgJsData[gid].options.pro.VoteMessageSuccessActive = <?php echo json_encode($VoteMessageSuccessActive);?>;
             cgJsData[gid].options.pro.VoteMessageSuccessText = <?php echo json_encode($VoteMessageSuccessText);?>;
-
 
             if(!cookieVotingJustActivated){
 
@@ -936,7 +944,7 @@ else {
                 if(cgJsData[gid].options.pro.VoteMessageSuccessActive==1){
                     cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageSuccessText);
                 }else{
-                    if(cgJsData[gid].options.visual.ThankVote==1){
+                    if(ThankVote==1){
                         cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ThankYouForVoting);
                     }
                 }

@@ -28,6 +28,8 @@ if (!defined('ABSPATH')) {
         $RegistryUserRole = $wpdb->get_var("SELECT RegistryUserRole FROM $tablename_options WHERE id='$GalleryID'");
     }
 
+    include(__DIR__ . "/../../../../../check-language.php");
+
     $cg_check = $_POST['cg_Fields'];
 
     // Validierung und Erstellung von Activation Key
@@ -111,7 +113,7 @@ if (!defined('ABSPATH')) {
     if (is_email($cg_main_mail) == false) {
         ?>
         <script  data-cg-processing="true">
-            var cg_error =  "Please don't manipulate the registry Code:225";
+            var cg_error = <?php echo json_encode($language_EmailAddressHasToBeValid);?>;
             var cg_registry_manipulation_error = document.getElementById('cg_registry_manipulation_error');
             cg_registry_manipulation_error.innerHTML = cg_registry_manipulation_error.innerHTML + cg_error;
             cg_registry_manipulation_error.classList.remove("cg_hide");
@@ -145,6 +147,7 @@ if (!defined('ABSPATH')) {
     // Einf�gen von Werten mit Kennzeichnung durch Activation Key zur sp�teren Wiederfindung
 
     $Tstamp = time();
+    $attach_id = 0;
 
     foreach ($cg_check as $key => $value) {
 
@@ -159,6 +162,14 @@ if (!defined('ABSPATH')) {
         }
         if ($value["Field_Type"] == "password-confirm") {
             $Field_Content = $password;
+        }
+        if ($value["Field_Type"] == "profile-image") {
+            if(!empty($_FILES) AND !empty($_FILES['cg_input_image_upload_file']) AND !empty($_FILES['cg_input_image_upload_file']['tmp_name']) AND !empty($_FILES['cg_input_image_upload_file']['tmp_name'][0])){
+                $Field_Content = cg_registry_add_profile_image('cg_input_image_upload_file',0,true,true);
+                $attach_id = $Field_Content;
+            }else{
+                $Field_Content = '';
+            }
         }
 
         $Checked = 0;
@@ -209,7 +220,7 @@ if (!defined('ABSPATH')) {
     }
 
     $headers = array();
-    $headers[] = "From: " . strip_tags($proOptions->RegMailAddressor) . " <" . strip_tags($cgReply) . ">";
+    $headers[] = "From: " . html_entity_decode(strip_tags($proOptions->RegMailAddressor)) . " <" . strip_tags($cgReply) . ">";
     $headers[] = "Reply-To: " . strip_tags($cgReply) . "";
     $headers[] = "MIME-Version: 1.0";
     $headers[] = "Content-Type: text/html; charset=utf-8";
@@ -279,6 +290,10 @@ if (!defined('ABSPATH')) {
 
             if(intval($galleryDbVersion)>=14){
                 cg_update_user_meta_when_register( $newWpId, $activation_key ) ;
+            }
+
+            if(!empty($attach_id)){
+                cg_registry_add_profile_image('cg_input_image_upload_file',$newWpId,false,false,$attach_id);
             }
 
         }

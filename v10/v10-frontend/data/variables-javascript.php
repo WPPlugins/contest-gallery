@@ -9,27 +9,6 @@
             cgJsClass.gallery = cgJsClass.gallery || {};
             cgJsClass.gallery.vars = cgJsClass.gallery.vars || {};
 
-            cgJsClass.gallery.vars.isLoggedIn = <?php echo json_encode(is_user_logged_in()); ?>;
-            cgJsClass.gallery.vars.timezoneOffset = <?php echo date('Z'); ?>;
-            cgJsClass.gallery.vars.wp_create_nonce = <?php echo json_encode($check); ?>;
-            cgJsClass.gallery.vars.pluginsUrl = <?php echo json_encode(plugins_url()); ?>;
-            cgJsClass.gallery.vars.localeLang = <?php echo json_encode(get_locale()); ?>;
-            cgJsClass.gallery.vars.isSsl = <?php echo json_encode(is_ssl()); ?>;
-            cgJsClass.gallery.vars.php_upload_max_filesize = <?php echo json_encode(contest_gal1ery_return_mega_byte(ini_get('upload_max_filesize'))); ?>;
-            cgJsClass.gallery.vars.php_post_max_size = <?php echo json_encode(contest_gal1ery_return_mega_byte(ini_get('post_max_size'))); ?>;
-            cgJsClass.gallery.vars.adminUrl = <?php echo json_encode( admin_url('admin-ajax.php')); ?>;
-            cgJsClass.gallery.vars.wpNickname = <?php echo json_encode($wpNickname); ?>;
-            cgJsClass.gallery.vars.wpUserId = <?php echo json_encode($WpUserId); ?>;
-            cgJsClass.gallery.vars.pluginVersion = <?php echo json_encode(cg_get_version_for_scripts()); ?>;
-            cgJsClass.gallery.vars.userIP = <?php echo json_encode($userIP); ?>;
-            cgJsClass.gallery.vars.userIPtype = <?php echo json_encode($userIPtype); ?>;
-            cgJsClass.gallery.vars.userIPisPrivate = <?php echo json_encode($userIPisPrivate); ?>;
-            cgJsClass.gallery.vars.userIPtypesArray = <?php echo json_encode($userIPtypesArray); ?>;
-            cgJsClass.gallery.vars.fullWindowConfigurationAreaIsOpened = false;
-            cgJsClass.gallery.vars.loadedGalleryIDs = <?php echo json_encode(array()); ?>;
-            cgJsClass.gallery.vars.cgPageUrl = <?php echo json_encode($cgPageUrl); ?>;
-            cgJsClass.gallery.vars.nickNames = <?php echo json_encode($nickNamesArray); ?>;
-
            if(typeof cgJsData == 'undefined' ){ // required in JavaScript for first initialisation cgJsData = cgJsData || {}; would not work
                cgJsData = {};
            }

@@ -179,6 +179,7 @@ $GalleryUpload = 1;
 $GalleryUploadOnlyUser = 0;
 $GalleryUploadTextAfter = '';
 $ShowNickname = 0;
+$ShowProfileImage = 0;
 $MinusVote = 0;
 $SlideTransition = 'translateX';
 $VotesInTime = 0;
@@ -211,7 +212,7 @@ $PreselectSort = 'date_descend';
 
 $UploadRequiresCookieMessage = 'Please allow cookies to upload';
 
-$AllowSortOptions = 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random';
+$AllowSortOptions = 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,rate-sum-desc,rate-sum-asc,comment-desc,comment-asc,random';
 $GalleryStyle = 'center-white';
 
 $ShowCatsUnchecked = 1;
@@ -267,3 +268,6 @@ $SwitchStyleImageViewButtonOnlyImageView = 0;
 $ThankVote = 1;
 
 $GoogleSignInUserUploadOnlyText = 'Please sign in via Google to upload your images.';
+
+$EnableEmojis = 1;
+$CheckLoginComment = 0;// only json option, not in database

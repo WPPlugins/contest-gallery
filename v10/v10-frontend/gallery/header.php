@@ -150,6 +150,14 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                                     echo '<option value="9"  class="cg_rating_ascend_average" '.$selected.'>'.$language_RatingAverageAscend.'</option>';
                                 }
 
+                                if(in_array('rate-sum-desc',$AllowSortOptionsArray)){
+                                    echo '<option value="10" class="cg_rating_descend_sum" '.$selected.'>'.$language_RatingSumDescend.'</option>';
+                                }
+
+                                if(in_array('rate-sum-asc',$AllowSortOptionsArray)){
+                                    echo '<option value="11"  class="cg_rating_ascend_sum" '.$selected.'>'.$language_RatingSumAscend.'</option>';
+                                }
+
                             }
                         }
                     }

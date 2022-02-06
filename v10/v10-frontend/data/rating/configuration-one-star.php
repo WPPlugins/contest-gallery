@@ -21,7 +21,7 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             FROM $tablenameIP
                             WHERE GalleryID = %d and WpUserId = %s and RatingS = %d
                         ",
-                $galeryID,$wpUserId,1
+                $galeryID,$WpUserId,1
             ) );
 
             if(!empty($countSuserId)){

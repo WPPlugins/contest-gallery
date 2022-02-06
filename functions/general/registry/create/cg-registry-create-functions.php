@@ -127,8 +127,8 @@ if(!function_exists('cg_create_registry_and_login_options_v14')){
             include(__DIR__.'/../../../../v10/v10-admin/json-values.php');
             $RegMailAddressor = trim(get_option('blogname'));
             $RegMailReply = get_option('admin_email');
-            $RegMailSubject = 'Please confirm your registration';
-            $TextEmailConfirmation = 'Thank you for your registration by clicking on the link below: <br/><br/> $regurl$';
+            $RegMailSubject = 'Please complete your registration';
+            $TextEmailConfirmation = 'Complete your registration by clicking on the link below: <br/><br/> $regurl$';
             $ForwardAfterRegText = 'Thank you for your registration<br/>Check your email account to confirm your email and complete the registration. If you don\'t see any message then plz check also the spam folder.';
             $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the photo contest.';
             $ForwardAfterLoginText = 'You are now logged in. Have fun with photo contest.';
@@ -199,6 +199,8 @@ if(!function_exists('cg_create_registry_and_login_options')){
         $LostPasswordMailSubject = 'Reset your password';
         $LostPasswordMailConfirmation = 'Reset your password by using link below: <br/><br/> $resetpasswordurl$';
         $TextBeforeLoginForm = '';
+        $TextBeforeRegFormBeforeLoggedIn = '';
+        $PermanentTextWhenLoggedIn = '';
 
         $wpdb->query( $wpdb->prepare(
             "
@@ -206,18 +208,18 @@ if(!function_exists('cg_create_registry_and_login_options')){
 						( id, GalleryID, GeneralID, LogoutLink, BackToGalleryLink,RegistryUserRole,
 						 LostPasswordMailAddressor, LostPasswordMailReply,
 						 LostPasswordMailSubject, LostPasswordMailConfirmation,
-						 TextBeforeLoginForm
+						 TextBeforeLoginForm,TextBeforeRegFormBeforeLoggedIn,PermanentTextWhenLoggedIn
 						 )
 						VALUES ( %s,%d,%d,%s,%s,%s,
 						        %s,%s,
 						        %s,%s,
-						        %s
+						        %s,%s,%s
 						        )
 					",
             '',$GalleryID,$GeneralID,'', '',$RegistryUserRole,
             $LostPasswordMailAddressor,$LostPasswordMailReply,
             $LostPasswordMailSubject,$LostPasswordMailConfirmation,
-            $TextBeforeLoginForm
+            $TextBeforeLoginForm,$TextBeforeRegFormBeforeLoggedIn,$PermanentTextWhenLoggedIn
         ) );
 
     }

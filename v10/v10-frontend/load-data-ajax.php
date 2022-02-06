@@ -39,7 +39,20 @@ else{
 }
 
 $validGalleryIdLoaded = false;
-$nickNamesArray = [];
+$fromCommentsWpUserIdsArray = [];
+$nicknames = null;
+$nicknamesArray = [];
+$collectedWpUserIdsArray = [];
+$profileImages = null;
+$profileImagesArray = [];
+$userProfileImageSrcChecked = false;
+$userProfileImageSrc = '';
+$isShowProfileImageForOneOfGalleries = false;
+$isShowNicknameForOneOfGalleries = false;
+// collect nicknames
+$collectForNicknames = "";
+$collectForProfileImages = "";
+$isAllowCommentsForOneOfTheGalleries = false;
 
 foreach ($realGidsArray as $realGid) {
     $realGidArray = explode('-',$realGid);
@@ -96,6 +109,7 @@ foreach ($realGidsArray as $realGid) {
 
     $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
 
+
     $isFbLikeOnlyShareOn = false;
 
     if(isset($options['pro']['FbLikeOnlyShare'])){
@@ -103,6 +117,14 @@ foreach ($realGidsArray as $realGid) {
             $options['general']['FbLike'] = 1;
             $isFbLikeOnlyShareOn = true;
         }
+    }
+
+    if(!empty($options['pro']['ShowNickname'])){
+        $isShowNicknameForOneOfGalleries = true;
+    }
+
+    if(!empty($options['pro']['ShowProfileImage'])){
+        $isShowProfileImageForOneOfGalleries = true;
     }
 
     $jsonImagesFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json';
@@ -136,6 +158,15 @@ foreach ($realGidsArray as $realGid) {
     $userIPisPrivate = cg_check_if_ip_is_private($userIP);
     $userIPtypesArray = cg_available_ip_getter_types();
 
+    if(!empty($options['general']['AllowComments'])){
+        $isAllowCommentsForOneOfTheGalleries = true;
+        $fromCommentsWpUserIdsQueryResults = $wpdb->get_results( "SELECT DISTINCT WpUserId FROM $tablenameComments WHERE WpUserId > 0 AND GalleryID = $galeryID");
+        foreach($fromCommentsWpUserIdsQueryResults as $row){
+            if(empty($fromCommentsWpUserIdsArray[$row->WpUserId])){
+                $fromCommentsWpUserIdsArray[$row->WpUserId] = $row->WpUserId;
+            }
+        }
+    }
 
     if($options['general']['CheckLogin']==1 and ($options['general']['AllowRating']==1 or $options['general']['AllowRating']==2)){
         if($is_user_logged_in){$UserLoginCheck = 1;} // Allow only registered users to vote (Wordpress profile) wird dadurch aktiviert
@@ -156,55 +187,51 @@ foreach ($realGidsArray as $realGid) {
 
     // add WpUserId to images data if gallery before 14
     if(intval($options['general']['Version'])<14){
-        if(intval($options['general']['Version'])<14){
-            if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/wp-user-ids-added.txt')){
-                $imagesArray = json_decode(file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json'),true);
-                $imagesFromLoggedInUsers = $wpdb->get_results( "SELECT id, WpUserId FROM $tablename WHERE WpUserId > 0 AND Active = 1 AND GalleryID = $galeryID");
-                foreach($imagesFromLoggedInUsers as $image){
-                    if(!empty($imagesArray[$image->id])){
-                        $imagesArray[$image->id]['WpUserId'] = $image->WpUserId;
-                    }
-                    if(file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json')){
-                        $imageArray = json_decode(file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json'),true);
-                        $imageArray['WpUserId']=$image->WpUserId;
-                        file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json',json_encode($imageArray));
-                    }
+        if(!file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/wp-user-ids-added.txt')){
+            $imagesArray = json_decode(file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json'),true);
+            $imagesFromLoggedInUsers = $wpdb->get_results( "SELECT id, WpUserId FROM $tablename WHERE WpUserId > 0 AND Active = 1 AND GalleryID = $galeryID");
+            foreach($imagesFromLoggedInUsers as $image){
+                if(!empty($imagesArray[$image->id])){
+                    $imagesArray[$image->id]['WpUserId'] = $image->WpUserId;
                 }
-                file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json',json_encode($imagesArray));
-                file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/wp-user-ids-added.txt','true');
+                if(file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json')){
+                    $imageArray = json_decode(file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json'),true);
+                    $imageArray['WpUserId']=$image->WpUserId;
+                    file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/image-data-'.$image->id.'.json',json_encode($imageArray));
+                }
             }
+            file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-images.json',json_encode($imagesArray));
+            file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/wp-user-ids-added.txt','true');
         }
     }
 
-    // collect nicknames
-    $collectForNicknames = "";
     foreach($jsonImages as $image){
-        if(!empty($image['WpUserId'])){
+        if(!empty($image['WpUserId']) && empty($collectedWpUserIdsArray[$image['WpUserId']])){
             if($collectForNicknames==''){
                 $collectForNicknames .= "user_id = ".$image['WpUserId'];
+                $collectForProfileImages .= "WpUserId = ".$image['WpUserId'];
+                $collectedWpUserIdsArray[$image['WpUserId']] = $image['WpUserId'];
             }else{
                 $collectForNicknames .= " OR user_id = ".$image['WpUserId'];
+                $collectForProfileImages .= " OR WpUserId = ".$image['WpUserId'];
+                $collectedWpUserIdsArray[$image['WpUserId']] = $image['WpUserId'];
             }
         }
     }
 
-    if(!empty($collectForNicknames)){
-        $nicknames = $wpdb->get_results( "SELECT meta_value, user_id FROM $table_usermeta WHERE ($collectForNicknames) AND (meta_key = 'nickname')");
-    }
-
-    if(!empty($nicknames)){
-        foreach ($nicknames as $wpUser){
-            $nickNamesArray[$wpUser->user_id] = $wpUser->meta_value;
+    foreach($fromCommentsWpUserIdsArray as $wpUserId){
+        if(empty($collectedWpUserIdsArray[$wpUserId])){
+            if($collectForNicknames==''){
+                $collectForNicknames .= "user_id = ".$wpUserId;
+                $collectForProfileImages .= "WpUserId = ".$wpUserId;
+                $collectedWpUserIdsArray[$wpUserId] = $wpUserId;
+            }else{
+                $collectForNicknames .= " OR user_id = ".$wpUserId;
+                $collectForProfileImages .= " OR WpUserId = ".$wpUserId;
+                $collectedWpUserIdsArray[$wpUserId] = $wpUserId;
+            }
         }
     }
-
-    /*foreach ($realGidsArray as $galeryIDuser){
-        include(__DIR__ ."/../../check-language.php");
-        include('data/variables-javascript.php');
-        include('data/check-language-javascript.php');
-        $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
-        $isModernOptions = (!empty($options[$galeryIDuser])) ? true : false;
-    }*/
 
     $RatingVisibleForGalleryNoVoting = (!empty($options['general']['RatingVisibleForGalleryNoVoting'])) ? true : false;
 
@@ -260,6 +287,41 @@ foreach ($realGidsArray as $realGid) {
     <?php
 
 }
+
+if((!empty($collectForNicknames) AND $isShowNicknameForOneOfGalleries) OR $isAllowCommentsForOneOfTheGalleries){
+    $nicknames = $wpdb->get_results( "SELECT meta_value, user_id FROM $table_usermeta WHERE ($collectForNicknames) AND (meta_key = 'nickname')");
+}
+
+if($is_user_logged_in){
+    $current_user_id = $current_user->ID;
+    $nicknameCurrentUser = $wpdb->get_var( "SELECT meta_value FROM $table_usermeta WHERE (user_id = $current_user_id) AND (meta_key = 'nickname')");
+    if(!empty($nicknameCurrentUser)){
+        $nicknamesArray[$current_user_id] = $nicknameCurrentUser;
+    }
+}
+
+if((!empty($nicknames) AND $isShowNicknameForOneOfGalleries) OR $isAllowCommentsForOneOfTheGalleries){
+    foreach ($nicknames as $wpUser){
+        $nicknamesArray[$wpUser->user_id] = $wpUser->meta_value;
+    }
+}
+
+if($isShowProfileImageForOneOfGalleries OR $isAllowCommentsForOneOfTheGalleries){
+    // collect not required here! simply all users with profile image can be get
+    $profileImages = $wpdb->get_results( "SELECT WpUserId, WpUpload FROM $tablename WHERE IsProfileImage = '1' AND WpUserId >= '1'");
+}
+
+if((!empty($profileImages) AND $isShowProfileImageForOneOfGalleries) OR (!empty($profileImages) AND $isAllowCommentsForOneOfTheGalleries)){
+    foreach ($profileImages as $image){
+        $imgSrcLarge=wp_get_attachment_image_src($image->WpUpload, 'large');
+        if(!empty($imgSrcLarge)){
+            $imgSrcLarge=$imgSrcLarge[0];
+            $profileImagesArray[$image->WpUserId] = $imgSrcLarge;
+        }
+    }
+}
+
+include('data/variables-javascript-general.php');
 
 if(!$validGalleryIdLoaded){
     echo "no valid gallery ID could be loaded";

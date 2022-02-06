@@ -213,8 +213,8 @@ if(empty($cgPro)){
             $valueCollect,
             array(
                 '%s', '%d', '%s',
-                '%d', '%s', '%d', '%d', '%d', '%s', '%s', '%s'
-            )// last one is Version
+                '%d', '%s', '%d', '%d', '%d', '%s', '%s', '%s', '%s'
+            )// last one is WatermarkPosition
         );
 
         $lastInputInfo = $wpdb->get_var("SELECT MAX(id) FROM $tablename_form_input");
@@ -288,7 +288,7 @@ if(empty($cgPro)){
 
         $valueCollect['OriginalSourceLinkInSlider'] = 1;
         $valueCollect['FeControlsStyle'] = 'white';
-        $valueCollect['AllowSortOptions'] = 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random';
+        $valueCollect['AllowSortOptions'] = 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,rate-sum-desc,rate-sum-asc,comment-desc,comment-asc,random';
         $valueCollect['GalleryStyle'] = 'center-white';
         $valueCollect['BlogLook'] = 1;
         $valueCollect['BlogLookOrder'] = 5;
@@ -654,6 +654,7 @@ if(empty($cgPro)){
 
         $jsonOptions['pro']['CommNoteActive'] = 0;
         $jsonOptions['pro']['GeneralID'] = 0;
+        $jsonOptions['pro']['ShowProfileImage'] = 0;
 
     }
 
@@ -676,8 +677,8 @@ if(empty($cgPro)){
             '%d', '%s', '%d',
             '%d', '%d', '%d',
             '%d', '%d', '%s', '%s',
-            '%d', '%d'
-        )// GeneralID was last one
+            '%d', '%d', '%d'
+        )// ShowProfileImage was last one
     );
 
     $shortcodeSpecificToSetArray = include(__DIR__.'/../../vars/general/short-code-specific-to-set-array.php');

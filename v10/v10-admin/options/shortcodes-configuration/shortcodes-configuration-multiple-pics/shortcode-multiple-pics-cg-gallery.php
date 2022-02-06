@@ -66,7 +66,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_full_width cgAllowSortOptionsContainerMain'>
         <div class='cg_view_option_title'>
-        <p>Allow sort options<br><span class="cg_view_option_title_note">Rating average is for five star voting</span><br><span class="cgAllowSortDependsOnMessage cg_hide" >Allow sort has to be activated</span></p>
+        <p>Allow sort options<br><span class="cg_view_option_title_note">Rating average and rating sum is for five star voting</span><br><span class="cgAllowSortDependsOnMessage cg_hide" >Allow sort has to be activated</span></p>
         </div>
         <div>
 HEREDOC;
@@ -77,6 +77,8 @@ HEREDOC;
         $cgRateAscSortCheck = (in_array('rate-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
         $cgRateDescAverageSortCheck = (in_array('rate-average-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
         $cgRateAscAverageSortCheck = (in_array('rate-average-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgRateDescSumSortCheck = (in_array('rate-sum-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgRateAscSumSortCheck = (in_array('rate-sum-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
         $cgCommentDescSortCheck = (in_array('comment-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
         $cgCommentAscSortCheck = (in_array('comment-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
         $cgRandomSortCheck = (in_array('random', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
@@ -89,6 +91,8 @@ echo <<<HEREDOC
         <input type='hidden' name='AllowSortOptionsArray[]' value='rate-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='rate-average-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='rate-average-asc' class='cg-allow-sort-input' />
+        <input type='hidden' name='AllowSortOptionsArray[]' value='rate-sum-desc' class='cg-allow-sort-input' />
+        <input type='hidden' name='AllowSortOptionsArray[]' value='rate-sum-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='comment-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='comment-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='random' class='cg-allow-sort-input' />
@@ -100,6 +104,8 @@ echo <<<HEREDOC
         <label class="cg-allow-sort-option $cgRateAscSortCheck" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br>(quantity)</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateDescAverageSortCheck" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateAscAverageSortCheck" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateDescSumSortCheck" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating sum desc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateAscSumSortCheck" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating sum asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgCommentAscSortCheck" data-cg-target="comment-asc"><span class="cg-allow-sort-option-cat">Comments asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRandomSortCheck" data-cg-target="random"><span class="cg-allow-sort-option-cat">Random</span><span class="cg-allow-sort-option-icon"></span></label>
@@ -116,7 +122,7 @@ echo <<<HEREDOC
 
     <div class='cg_view_option cg_view_option_flex_flow_column cg_border_top_none PreselectSortContainer'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-        <p>Preselect order when page loads<br><span class="cg_view_option_title_note">Rating average is for five star voting</span><br><span class="cgPreselectSortMessage cg_view_option_title_note">Random sort has to be deactivated</span></p>
+        <p>Preselect order when page loads<br><span class="cg_view_option_title_note">Rating average and rating sum<br>is for five star voting</span><br><span class="cgPreselectSortMessage cg_view_option_title_note">Random sort has to be deactivated</span></p>
         </div>
 
         <div class='cg_view_option_select'>
@@ -130,6 +136,8 @@ HEREDOC;
         $PreselectSort_rating_ascend_selected = ($PreselectSort == 'rating_ascend') ? 'selected' : '';
         $PreselectSort_rating_descend_average_selected = ($PreselectSort == 'rating_descend_average') ? 'selected' : '';
         $PreselectSort_rating_ascend_average_selected = ($PreselectSort == 'rating_ascend_average') ? 'selected' : '';
+        $PreselectSort_rating_sum_descend_selected = ($PreselectSort == 'rating_sum_descend') ? 'selected' : '';
+        $PreselectSort_rating_sum_ascend_selected = ($PreselectSort == 'rating_sum_ascend') ? 'selected' : '';
         $PreselectSort_comments_descend_selected = ($PreselectSort == 'comments_descend') ? 'selected' : '';
         $PreselectSort_comments_ascend_selected = ($PreselectSort == 'comments_ascend') ? 'selected' : '';
 
@@ -142,6 +150,8 @@ echo <<<HEREDOC
         <option value='rating_ascend' $PreselectSort_rating_ascend_selected>Rating ascending (quantity)</option>
         <option value='rating_descend_average' $PreselectSort_rating_descend_average_selected>Rating average descending</option>
         <option value='rating_ascend_average' $PreselectSort_rating_ascend_average_selected>Rating average ascending</option>
+        <option value='rating_sum_descend' $PreselectSort_rating_sum_descend_selected>Rating sum descending</option>
+        <option value='rating_sum_ascend' $PreselectSort_rating_sum_ascend_selected>Rating sum ascending</option>
         <option value='comments_descend' $PreselectSort_comments_descend_selected>Comments descending</option>
         <option value='comments_ascend' $PreselectSort_comments_ascend_selected>Comments ascending</option>
         </select>
@@ -277,7 +287,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row cg_go_to_target' data-cg-go-to-target="ShowAlwaysContainer">
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none'>
                     <div class='cg_view_option_title'>
-                        <p>Show constantly (without hovering)<br>vote, comments and image title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>Image title can be configured in "Edit upload form" >>> "Show as title in gallery".</span></p>
+                        <p>Show constantly (without hovering)<br>vote, comments and image title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>Image title can be configured in "Edit upload form" >>> "Show as title in gallery view".</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                      <input type="checkbox" name="ShowAlways" $ShowAlways>

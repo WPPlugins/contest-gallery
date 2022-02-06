@@ -337,16 +337,20 @@ cgJsClass.gallery.dynamicOptions = {
 
             // ORDER IMPORTANT HERE!!!!!
             data.CountRtotal = cgJsClass.gallery.rating.getCountRtotal(gid,data);
+            data.CountRsum = cgJsClass.gallery.rating.getCountRsum(gid,data);
             data.RatingTotal  = cgJsClass.gallery.rating.getRatingTotal(gid,data);
             data.RatingAverage = cgJsClass.gallery.rating.getAverage(gid,data);
             data.RatingAverageForSecondarySorting = cgJsClass.gallery.rating.getAverageForSecondarySorting(gid,data);
+            data.CountRsumForSecondarySorting = cgJsClass.gallery.rating.getCountRsumForSecondarySorting(gid,data);
 
             var dataForRating = {};
 
             dataForRating.CountRtotal = data.CountRtotal;
+            dataForRating.CountRsum = data.CountRsum;
             dataForRating.RatingTotal = data.RatingTotal;
             dataForRating.RatingAverage = data.RatingAverage;
             dataForRating.RatingAverageForSecondarySorting = data.RatingAverageForSecondarySorting;
+            dataForRating.CountRsumForSecondarySorting = data.CountRsumForSecondarySorting;
             dataForRating.CountR = data.CountR;
             dataForRating.Rating = data.Rating;
             dataForRating.CountR1 = (isNaN(data.CountR1)) ? 0 : data.CountR1;

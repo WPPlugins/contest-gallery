@@ -4,23 +4,23 @@ echo <<<HEREDOC
 <div class='cg_view_container'>
 HEREDOC;
 
+echo <<<HEREDOC
+        <div class='cg_view_options_rows_container' >
+HEREDOC;
+
 if($cgBeforeSinceV14ExplanationRequired){
     echo <<<HEREDOC
-    <div class='cg_view_options_rows_container'> 
         <p class="cg_view_options_rows_container_title ">
                 <strong>NOTE:</strong> For galleries created or copied in plugin version 14 or higher
                  "Registration options"  are general<br>and valid for all galleries created or copied in plugin version 14 or higher.<br>
         </p>
-    </div>
 HEREDOC;
 }else{
     if(intval($galleryDbVersion)>=14){// only if higher then 14 then this explanation required!
         echo <<<HEREDOC
-        <div class='cg_view_options_rows_container' id="cgGoogleOptionsRowsContainer">
-            <p class="cg_view_options_rows_container_title ">
-                    <strong>NOTE:</strong> Registration options are valid for all galleries.<br>
-            </p>
-        </div>
+        <p class="cg_view_options_rows_container_title ">
+                <strong>NOTE:</strong> Registration options are valid for all galleries.<br>
+        </p>
 HEREDOC;
     }
 }
@@ -41,7 +41,7 @@ if(intval($galleryDbVersion)>=14){
 
 echo <<<HEREDOC
         <div class='cg_view_options_row cg_go_to_target'  data-cg-go-to-target="RegOptionsUserGroupRolesContainer" >
-            <div class="cg_view_option cg_view_option_full_width cg_margin_bottom_30" id="RegistryUserRoleContainer">
+            <div class="cg_view_option cg_view_option_full_width" id="RegistryUserRoleContainer">
                 <div class="cg_view_option_title">
                     <p>Select user role group for registered users over Contest Gallery registration form
                         <br>
@@ -116,6 +116,120 @@ echo <<<HEREDOC
 HEREDOC;
 
 
+$beforeSinceV14Explanation = '';
+$beforeSinceV14Disabled = '';
+
+if(intval($galleryDbVersion)<14){
+    $beforeSinceV14Disabled = 'cg_disabled';
+    $beforeSinceV14Explanation = '<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE: </span> Available only for galleries created or copied in plugin version 14 or higher</span>';
+}
+
+
+echo <<<HEREDOC
+    <div class="cg_view_options_row">
+            <div class="cg_view_option cg_view_option_full_width cg_border_top_bottom_none $beforeSinceV14Disabled" style="margin-bottom: -20px;">
+                <div class="cg_view_option_title ">
+                    <p>Role groups which can edit fields from "Registration form"<br>in "Edit profile" when logged in$beforeSinceV14Explanation</p>
+                </div>                    
+        </div>
+    </div>
+HEREDOC;
+
+$rolesNewArray = [];
+$rolesNewArray['contest_gallery_user_since_v14'] = $roles['contest_gallery_user_since_v14'];
+
+foreach($roles as $keyOfRole => $roleValues){
+    if($keyOfRole=='contest_gallery_user' OR $keyOfRole=='contest_gallery_user_since_v14'){// not selectable if gallery created after v14
+        continue;
+    }else{
+        $rolesNewArray[$keyOfRole]  = $roleValues;
+    }
+}
+
+if(count($rolesNewArray)  % 4 !== 0){
+    for($iLeft = 0; count($rolesNewArray)  % 4 !== 0; $iLeft++){
+        $rolesNewArray['cg-empty-'.$iLeft]  = [];
+    }
+}
+
+$i = 1;
+$iCount = count($rolesNewArray);
+
+foreach($rolesNewArray as $keyOfRole => $roleValues){
+
+    if(!empty($roleValues['name'])){
+        $roleName = $roleValues['name'];
+    }
+
+    $cg_border_right_none = 'cg_border_right_none';
+    $cg_border_left_none = 'cg_border_left_none';
+    $cg_border_top_bottom_none = 'cg_border_top_bottom_none';
+
+    if($i==1 || (($i-1) % 4 === 0)){
+        $cg_border_left_none = '';
+        echo "<div class='cg_view_options_row'>";
+    }
+
+    if($i==$iCount || ($i  % 4 === 0)){
+        $cg_border_right_none = '';
+    }
+    if($i+4>$iCount){// then must be last row
+        $cg_border_top_bottom_none = 'cg_border_top_none';
+    }
+
+    if($i==1){
+        echo <<<HEREDOC
+    <div  class='cg_view_option cg_view_option_25_percent $cg_border_top_bottom_none $cg_border_left_none $cg_border_right_none cg_pointer_events_none $beforeSinceV14Disabled'>
+        <div class='cg_view_option_title'>
+            <p>$roleName<br><span class="cg_view_option_title_note">Always possible<br>to edit for this group</span></p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="EditProfileGroups[contest_gallery_user_since_v14]" checked><br/>
+        </div>
+    </div>
+HEREDOC;
+    }else{
+
+        $checked = (array_key_exists($keyOfRole,$EditProfileGroups) !== false) ? 'checked' : '';
+
+        if(!empty($roleValues)){
+            echo <<<HEREDOC
+    <div  class='cg_view_option cg_view_option_25_percent $cg_border_top_bottom_none $cg_border_left_none $cg_border_right_none $beforeSinceV14Disabled'>
+        <div class='cg_view_option_title'>
+            <p>$roleName</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <input type="checkbox" name="EditProfileGroups[$keyOfRole]" $checked ><br/>
+        </div>
+    </div>
+HEREDOC;
+        }else{// then must be placeholder
+            echo <<<HEREDOC
+    <div  class='cg_view_option cg_view_option_25_percent $cg_border_top_bottom_none $cg_border_left_none $cg_border_right_none cg_pointer_events_none $beforeSinceV14Disabled'>
+        <div class='cg_view_option_title'>
+            <p>&nbsp;</p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+        <br/>
+        </div>
+    </div>
+HEREDOC;
+        }
+
+    }
+
+    if($i==$iCount || ($i  % 4 === 0)){
+        echo "</div>";
+    }
+
+    $i++;
+
+}
+echo <<<HEREDOC
+        </div>
+HEREDOC;
+
+
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Registry form shortcode <b>visual</b> configuration</p>
@@ -161,7 +275,17 @@ echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Registration options</p>
         <div class='cg_view_options_row'>
-            <div class="cg_view_option cg_view_option_100_percent $cgProFalse" id="RegMailOptionalContainer">
+            <div class="cg_view_option cg_view_option_full_width $cgProFalse" id="wp-TextBeforeRegFormBeforeLoggedIn-wrap-Container">
+                <div class="cg_view_option_title">
+                    <p>Text before registration form before logged in</p>
+                </div>
+                <div class="cg_view_option_html">
+                    <textarea class='cg-wp-editor-template' id='TextBeforeRegFormBeforeLoggedIn'  name='TextBeforeRegFormBeforeLoggedIn'>$TextBeforeRegFormBeforeLoggedIn</textarea>
+                </div>
+             </div>
+        </div>
+        <div class='cg_view_options_row'>
+            <div class="cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse" id="RegMailOptionalContainer">
                 <div class="cg_view_option_title">
                     <p>Login user immediately after registration<br><span class="cg_view_option_title_note">User account will be created right after registration and user will be logged in. 
 User has not to confirm e-mail to be able to login. Confirmation e-mail will be sent additionally.</span></p>

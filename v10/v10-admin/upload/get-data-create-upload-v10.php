@@ -38,6 +38,9 @@ if(!isset($_POST['deleteFieldnumber'])){
 $Use_as_URL = $wpdb->get_var("SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
 $Use_as_URL_id = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
 
+$WatermarkPosition = '';
+$WatermarkPositionForVisualOptions = '';
+
 if(!empty($_POST['upload'])){
 
     check_admin_referer( 'cg_admin');
@@ -361,6 +364,13 @@ if(!empty($_POST['upload'])){
                 $nfFieldsArray['min-char'] = sanitize_text_field(htmlentities($field['min-char'], ENT_QUOTES));
                 $nfFieldsArray['max-char'] = sanitize_text_field(htmlentities($field['max-char'], ENT_QUOTES));
 
+                if(!empty($field['watermarkChecked'])){
+                    $WatermarkPosition = $field['watermarkPosition'];
+                    $WatermarkPositionForVisualOptions = $field['watermarkPosition'];
+                }else{
+                    $WatermarkPosition = '';
+                }
+
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
                 }else{
@@ -400,9 +410,9 @@ if(!empty($_POST['upload'])){
                 if(empty($field['new'])){
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => $fieldType,'Field_Order' => $order,'Field_Content' => $nfFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider),
+                        array('GalleryID' => $GalleryID,'Field_Type' => $fieldType,'Field_Order' => $order,'Field_Content' => $nfFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition),
                         array('id' => $id),
-                        array('%d','%s','%s','%s','%s','%s'),
+                        array('%d','%s','%s','%s','%s','%s','%s'),
                         array('%d')
                     );
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
@@ -414,15 +424,14 @@ if(!empty($_POST['upload'])){
                     $wpdb->query( $wpdb->prepare(
                         "
                                 INSERT INTO $tablename_form_input
-                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active)
-                      VALUES ( %s,%d,%s,%d,%s,%d,%d )
+                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition)
+                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s )
                             ",
-                        '',$GalleryID,$fieldType,$order,$nfFieldsArray,$Show_Slider,$active
+                        '',$GalleryID,$fieldType,$order,$nfFieldsArray,$Show_Slider,$active,$WatermarkPosition
                     ) );
 
                     if(!empty($field['infoInGallery'])){$infoInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
-
 
                 }
             }
@@ -884,6 +893,13 @@ if(!empty($_POST['upload'])){
                 $seFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
                 $seFieldsArray['content'] = $sanitize_textarea_field(htmlentities($field['content'], ENT_QUOTES));
 
+                if(!empty($field['watermarkChecked'])){
+                    $WatermarkPosition = $field['watermarkPosition'];
+                    $WatermarkPositionForVisualOptions = $field['watermarkPosition'];
+                }else{
+                    $WatermarkPosition = '';
+                }
+
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
                 }else{
@@ -914,9 +930,9 @@ if(!empty($_POST['upload'])){
                 if(empty($field['new'])){
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => 'select-f','Field_Order' => $order,'Field_Content' => $seFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider),
+                        array('GalleryID' => $GalleryID,'Field_Type' => 'select-f','Field_Order' => $order,'Field_Content' => $seFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition),
                         array('id' => $id),
-                        array('%d','%s','%s','%s','%s','%s'),
+                        array('%d','%s','%s','%s','%s','%s','%s'),
                         array('%d')
                     );
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
@@ -928,10 +944,10 @@ if(!empty($_POST['upload'])){
                     $wpdb->query( $wpdb->prepare(
                         "
                                 INSERT INTO $tablename_form_input
-                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active)
-                      VALUES ( %s,%d,%s,%d,%s,%d,%d )
+                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition)
+                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s )
                             ",
-                        '',$GalleryID,'select-f',$order,$seFieldsArray,$Show_Slider,$active
+                        '',$GalleryID,'select-f',$order,$seFieldsArray,$Show_Slider,$active,$WatermarkPosition
                     ) );
 
                     if(!empty($field['infoInGallery'])){$infoInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
@@ -945,6 +961,13 @@ if(!empty($_POST['upload'])){
 
                 $secFieldsArray = array();
                 $secFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+
+                if(!empty($field['watermarkChecked'])){
+                    $WatermarkPosition = $field['watermarkPosition'];
+                    $WatermarkPositionForVisualOptions = $field['watermarkPosition'];
+                }else{
+                    $WatermarkPosition = '';
+                }
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -976,9 +999,9 @@ if(!empty($_POST['upload'])){
                 if(empty($field['new'])){
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => 'selectc-f','Field_Order' => $order,'Field_Content' => $secFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider),
+                        array('GalleryID' => $GalleryID,'Field_Type' => 'selectc-f','Field_Order' => $order,'Field_Content' => $secFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition),
                         array('id' => $id),
-                        array('%d','%s','%s','%s','%s','%s'),
+                        array('%d','%s','%s','%s','%s','%s','%s'),
                         array('%d')
                     );
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
@@ -993,10 +1016,10 @@ if(!empty($_POST['upload'])){
                     $wpdb->query( $wpdb->prepare(
                         "
                                 INSERT INTO $tablename_form_input
-                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active)
-                      VALUES ( %s,%d,%s,%d,%s,%d,%d )
+                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition)
+                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s )
                             ",
-                        '',$GalleryID,'selectc-f',$order,$secFieldsArray,$Show_Slider,$active
+                        '',$GalleryID,'selectc-f',$order,$secFieldsArray,$Show_Slider,$active,$WatermarkPosition
                     ) );
 
                     $wpdb->update(
@@ -1020,6 +1043,24 @@ if(!empty($_POST['upload'])){
 
     }
 
+    // update watermark position
+    // only a JSON option, will be not saved in table
+    if(!empty($optionsFileData[$GalleryID])){
+        $optionsFileData[$GalleryID]['visual']['WatermarkPosition'] = $WatermarkPositionForVisualOptions;
+        $optionsFileData[$GalleryID.'-u']['visual']['WatermarkPosition'] = $WatermarkPositionForVisualOptions;
+        $optionsFileData[$GalleryID.'-nv']['visual']['WatermarkPosition'] = $WatermarkPositionForVisualOptions;
+        $optionsFileData[$GalleryID.'-w']['visual']['WatermarkPosition'] = $WatermarkPositionForVisualOptions;
+    }else{
+        $optionsFileData['visual']['WatermarkPosition'] = $WatermarkPositionForVisualOptions;
+    }
+
+    // make json file
+    $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+    $fp = fopen($optionsFile, 'w');
+    fwrite($fp, json_encode($optionsFileData));
+    fclose($fp);
+    // update watermark position --- END
+
     // falls Show info in gallery gesetzt wurde dann inserten
     if(!empty($infoInGalleryId)){
 
@@ -1039,7 +1080,6 @@ if(!empty($_POST['upload'])){
         }else{
             $optionsFileData['visual']['Field1IdGalleryView'] = $infoInGalleryId;
         }
-
 
         // make json file
         $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';

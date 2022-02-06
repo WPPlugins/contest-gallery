@@ -101,6 +101,10 @@ jQuery(document).ready(function ($) {
 
     });
 
+    $(document).on('change', '#mainTable.cg-main-table #cgOrderSelect', function () {
+        $(this).closest('#cgViewControl').find('.cg_load_main_menu_'+$(this).val()).click();
+    });
+
     $(document).on('input', '#cgGalleryBackendContainer #cgSearchInput', function () {
 
         cgJsClassAdmin.gallery.functions.abortRequest();
@@ -560,6 +564,7 @@ jQuery(document).ready(function ($) {
         average = Math.round(average * 10) / 10;
         if(average<1){average=0;}
 
+        $cg_backend_info_container.find('.cg_rating_value_countR_sum').text(cgJsClassAdmin.gallery.vars.ratingRnew)
         $cg_backend_info_container.find('.cg_rating_value_countR_average').text(average)
 
         var stars = {};
@@ -620,6 +625,19 @@ jQuery(document).ready(function ($) {
             $('#cgBackendBackgroundDrop, #cgAddFieldsPressedAfterContentModificationContent').addClass('cg_active');
             cgJsClassAdmin.gallery.vars.inputsChanged = true;
         }
+
+    });
+
+    $(document).on('click', '#cgGalleryBackendContainer .cg_manipulate_adjust_five_star', function () {
+
+        if($(this).hasClass('cg_manipulate_container_5_stars_visible')){
+            $(this).removeClass('cg_manipulate_container_5_stars_visible');
+            $(this).closest('.cg_manipulate_adjust').find('.cg_manipulate_container_5_stars').addClass('cg_hide');
+        }else{
+            $(this).addClass('cg_manipulate_container_5_stars_visible');
+            $(this).closest('.cg_manipulate_adjust').find('.cg_manipulate_container_5_stars').removeClass('cg_hide');
+        }
+
 
     });
 

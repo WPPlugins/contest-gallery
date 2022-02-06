@@ -35,12 +35,14 @@ $RegistryUserRole = $optionsNormal->RegistryUserRole;
 $galleryDbVersion = $optionsNormal->Version;
 
 if(intval($galleryDbVersion)>=14){
-    $optionsNormal = $wpdb->get_row("SELECT RegistryUserRole FROM $tablename_registry_and_login_options WHERE GeneralID='1'");//get row here to not rewrite RegistryUserRole if not exists
+    $registry_and_login_options = $wpdb->get_row("SELECT RegistryUserRole, TextBeforeRegFormBeforeLoggedIn FROM $tablename_registry_and_login_options WHERE GeneralID='1'");//get row here to not rewrite RegistryUserRole if not exists
     // then use galleries v14 or higher logic
-    if(!empty($optionsNormal)){
-        $RegistryUserRole = $optionsNormal->RegistryUserRole;
+    if(!empty($registry_and_login_options)){
+        $RegistryUserRole = $registry_and_login_options->RegistryUserRole;
         $galleryDbVersion = cg_get_db_version();
     }
+}else{
+    $registry_and_login_options = $wpdb->get_row("SELECT TextBeforeRegFormBeforeLoggedIn FROM $tablename_registry_and_login_options WHERE GalleryID='$GalleryID'");
 }
 
 if(intval($galleryDbVersion)>=14){
@@ -106,12 +108,16 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
         $HideRegForm = true;
     }
 
+    if(!is_user_logged_in()){
+        echo contest_gal1ery_convert_for_html_output($registry_and_login_options->TextBeforeRegFormBeforeLoggedIn);
+    }
+
     if (!$HideRegForm) {
        include ('users-registry-form.php');
     }
 
     if ($pro_options->HideRegFormAfterLoginShowTextInstead == 1 && $HideRegFormAfterLogin == 1 && is_user_logged_in()) {
-        $HideRegFormAfterLoginTextToShow = nl2br(html_entity_decode(stripslashes(@$pro_options->HideRegFormAfterLoginTextToShow)));
+        $HideRegFormAfterLoginTextToShow = contest_gal1ery_convert_for_html_output($pro_options->HideRegFormAfterLoginTextToShow);
         echo "<div id='cg_user_registry_div_hide_after_login'>";
         echo $HideRegFormAfterLoginTextToShow;
         echo "</div>";
@@ -127,8 +133,8 @@ if (!empty($_GET["cgkey"])) {// joins here when email is trying to get confirmed
     echo $formOutput;
 
 }
-if (!$HideRegForm) {
+/*if (!$HideRegForm) {
     echo "</div>";
-}
+}*/
 
 ?>

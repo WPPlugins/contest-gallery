@@ -406,7 +406,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent $fbDeprecated' id="FbLikeContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Vote via Facebook like button<br/><span class="cg_view_option_title_note">Deprecated</span></p>
+                        <p>Vote via Facebook like button<br/><span class="cg_view_option_title_note">Deprecated (functionality removed by Facebook)</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="FbLike" id="FbLike" $selectedCheckFbLike>

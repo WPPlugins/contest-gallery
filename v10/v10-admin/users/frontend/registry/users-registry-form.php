@@ -83,6 +83,11 @@ foreach ($selectUserForm as $key => $value) {
         $cgContentField = "<textarea maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]' rows='10' ></textarea>";
     }
 
+    if ($value->Field_Type == 'profile-image') {
+        $placeholder = html_entity_decode(stripslashes($value->Field_Content));
+        $cgContentField = "<input type='file' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_input_image_upload_file[]'>";
+    }
+
     if ($value->Field_Type == 'wpfn') {
         $placeholder = html_entity_decode(stripslashes($value->Field_Content));
         $cgContentField = "<input maxlength='" . $value->Max_Char . "' type='text' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
@@ -294,10 +299,15 @@ echo "<input type='hidden' id='cg_language_PleaseFillOut' value='$language_Pleas
 echo "<input type='hidden' id='cg_language_youHaveNotSelected' value='$language_youHaveNotSelected'>";
 
 echo "<input type='hidden' id='cg_language_PasswordsDoNotMatch' value='$language_PasswordsDoNotMatch'>";
+echo "<input type='hidden' id='cg_language_ChooseYourImage' value='$language_ChooseYourImage'>";
 
 echo "<input type='hidden' id='cg_language_pleaseConfirm' value='$language_pleaseConfirm'>";
+echo "<input type='hidden' id='cg_language_ThisFileTypeIsNotAllowed' value='$language_ThisFileTypeIsNotAllowed'>";
+echo "<input type='hidden' id='cg_language_TheFileYouChoosedIsToBigMaxAllowedSize' value='$language_TheFileYouChoosedIsToBigMaxAllowedSize'>";
+
 echo "<input type='hidden' id='cg_users_registry_check_submit_language' value='$language_sendRegistry'>";
 
+echo "</div>";
 echo "</div>";
 
 ?>

@@ -333,17 +333,30 @@ $orderByAverage = '';
 $orderByRatingWithManip = '';
 $orderByAverageWithManip = '';
 
-if($AllowRating==1 && $checkTablenameIPentries>=1){
-    $orderByAverage = '<option value="rating_desc_average" id="cg_rating_desc_average">Rating average descend without manipulation (longer loading possible if many images or votes)</option>
-        <option value="rating_asc_average" id="cg_rating_asc_average">Rating average ascend without manipulation (longer loading possible if many images or votes)</option>';
-}
 if($Manipulate==1){
     $orderByRatingWithManip= '<option value="rating_desc" id="cg_rating_desc">Rating quantity descend without manipulation</option>
         <option value="rating_asc" id="cg_rating_asc">Rating quantity ascend without manipulation</option>';
 }
+
+if($AllowRating==1 && $checkTablenameIPentries>=1){
+    $orderByAverage = '<option value="rating_desc_average" id="cg_rating_desc_average">Rating average descend without manipulation (longer loading possible if many images or votes)</option>
+        <option value="rating_asc_average" id="cg_rating_asc_average">Rating average ascend without manipulation (longer loading possible if many images or votes)</option>';
+}
 if($AllowRating==1 && $Manipulate==1 && $checkTablenameIPentries>=1){
     $orderByAverageWithManip = '<option value="rating_desc_average_with_manip" id="cg_rating_desc_average_with_manip">Rating average descend with manipulation (longer loading possible if many images or votes)</option>
         <option value="rating_asc_average_with_manip" id="cg_rating_asc_average_with_manip">Rating average ascend with manipulation (longer loading possible if many images or votes)</option>';
+}
+
+$orderBySum = '';
+$orderBySumWithManip = '';
+
+if($AllowRating==1 && $checkTablenameIPentries>=1){
+    $orderBySum = '<option value="rating_desc_sum" id="cg_rating_desc_sum">Rating sum descend without manipulation (longer loading possible if many images or votes)</option>
+        <option value="rating_asc_sum" id="cg_rating_asc_sum">Rating sum ascend without manipulation (longer loading possible if many images or votes)</option>';
+}
+if($AllowRating==1 && $Manipulate==1 && $checkTablenameIPentries>=1){
+    $orderBySumWithManip = '<option value="rating_desc_sum_with_manip" id="cg_rating_desc_sum_with_manip">Rating sum descend with manipulation (longer loading possible if many images or votes)</option>
+        <option value="rating_asc_sum_with_manip" id="cg_rating_asc_sum_with_manip">Rating sum ascend with manipulation (longer loading possible if many images or votes)</option>';
 }
 
 //$selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND (Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f'  OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" );
@@ -456,6 +469,8 @@ $heredoc = <<<HEREDOC
             $orderByRatingWithManip
             $orderByAverage
             $orderByAverageWithManip
+            $orderBySum
+            $orderBySumWithManip
             <option value="comments_desc" id="cg_comments_desc">Comments descend</option>
             <option value="comments_asc" id="cg_comments_asc">Comments ascend</option>
         </optgroup>

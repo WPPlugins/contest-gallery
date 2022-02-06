@@ -4,10 +4,35 @@ cgJsClassAdmin.createUpload = {};
 
 jQuery(document).ready(function ($) {
 
+    // check watermark
+    $(document).on('change', '.cg_watermark_check', function () {
+        if($(this).prop('checked')){
+            $(this).closest('.formField').find('.cg_watermark_select').removeClass('cg_hidden');
+        }else{
+            $(this).closest('.formField').find('.cg_watermark_select').addClass('cg_hidden');
+        }
+        var id = $(this).closest('.formField').attr('id');
+        $(".cg_watermark_check").each(function () {
+            var idToCompare = $(this).closest('.formField').attr('id');
+            if(id != idToCompare){
+                $(this).prop("checked", false);
+            }
+        });
+        $(".cg_watermark_select").each(function () {
+            var idToCompare = $(this).closest('.formField').attr('id');
+            if(id != idToCompare){
+                $(this).addClass("cg_hidden");
+            }
+        });
+    });
+
+    $(document).on('change', '.cg_watermark_position', function () {
+        $(this).closest('.formField').find('.cg_watermark_check').val($(this).val());
+    });
+    // check watermark --- END
+
     $(document).on('click', '#ausgabe1.cg_create_upload .cg_recaptcha_icon', function () {
-
         $(this).closest('.formField').find('.cg_reca_key').val($('#cgRecaptchaKey').val());
-
     });
 
     // Allow only to press numbers as keys in input boxes
@@ -213,7 +238,7 @@ jQuery(document).ready(function ($) {
     $(document).on('click', "#cg_create_upload_add_field.cg_upload_dauswahl", function () {
 
         var cg_info_show_slider_title = 'Show as info in single view';
-        var cg_info_show_gallery_title = 'Show as title in gallery (only 1 allowed)';
+        var cg_info_show_gallery_title = 'Show as title in gallery view (only 1 allowed)';
         var cg_tag_show_gallery_title = 'Show as HTML title attribute in gallery (only 1 allowed)';
 
         // User Fields here
@@ -304,20 +329,29 @@ jQuery(document).ready(function ($) {
                     "<div class='formFieldInnerDiv'>" +
 
                     "<div class='cg_info_show_slider_container'>" + cg_info_show_slider_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_info_show_slider' style='margin-top:0px;' name='upload[-" + nfCount + "][infoInSlider]' $checked>" +
+                    "<input type='checkbox' class='cg_info_show_slider' style='margin-top:0;' name='upload[-" + nfCount + "][infoInSlider]' $checked>" +
                     "</div>" +
 
                     "<div class='cg_info_show_gallery_container'>" + cg_info_show_gallery_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0px;' name='upload[-" + nfCount + "][infoInGallery]'>" +
+                    "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0;' name='upload[-" + nfCount + "][infoInGallery]'>" +
                     "</div>" +
 
                     "<div class='cg_tag_show_gallery_container'>" + cg_tag_show_gallery_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0px;' name='upload[-" + nfCount + "][tagInGallery]'>" +
+                    "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0;' name='upload[-" + nfCount + "][tagInGallery]'>" +
                     "</div>" +
                     "<br>" +
                     "<hr>" +
-
-
+                    '<div class="cg_tag_show_gallery_container" style="float: none;width:unset;"><span>Use as watermark for gallery images: (only 1 allowed):  &nbsp;</span><span>' +
+                    '<input type="checkbox" class="cg_watermark_check" style="margin-top:0;" name="upload[-' + nfCount + '][watermarkChecked]"  value="center"></span>' +
+                    '<span class="cg_watermark_select cg_hidden "> &nbsp;watermark position: '+
+                        '<select class="cg_watermark_position" name="upload[-' + nfCount + '][watermarkPosition]">'+
+                            '<option value="top-left">Top Left</option>'+
+                            '<option value="top-right">Top Right</option>'+
+                            '<option value="bottom-left">Bottom Left</option>'+
+                            '<option value="bottom-right">Bottom Right</option>'+
+                            '<option value="center">Center</option>'+
+                         '</select></span><br><span class="cg_watermark_note">(<b>NOTE:</b> CSS based, original image source will be not watermarked)</span>'+
+                    '</div><hr>'+
                     "<input type='hidden' name='upload[-" + nfCount + "][type]' value='nf'>" +
                     "<input type='hidden' name='upload[-" + nfCount + "][new]' value='nf'>" +
                     "<input type='hidden' class='fieldOrder' name='upload[-" + nfCount + "][order]' value=''>" +
@@ -755,18 +789,29 @@ jQuery(document).ready(function ($) {
                     "<div class='formFieldInnerDiv'>" +
 
                     "<div class='cg_info_show_slider_container'>" + cg_info_show_slider_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_info_show_slider' style='margin-top:0px;' name='upload[-" + seCount + "][infoInSlider]' $checked>" +
+                    "<input type='checkbox' class='cg_info_show_slider' style='margin-top:0;' name='upload[-" + seCount + "][infoInSlider]' $checked>" +
                     "</div>" +
 
                     "<div class='cg_info_show_gallery_container'>" + cg_info_show_gallery_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0px;' name='upload[-" + seCount + "][infoInGallery]'>" +
+                    "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0;' name='upload[-" + seCount + "][infoInGallery]'>" +
                     "</div>" +
 
                     "<div class='cg_tag_show_gallery_container'>" + cg_tag_show_gallery_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0px;' name='upload[-" + seCount + "][tagInGallery]'>" +
+                    "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0;' name='upload[-" + seCount + "][tagInGallery]'>" +
                     "</div>" +
                     "<br>" +
                     "<hr>" +
+                    '<div class="cg_tag_show_gallery_container" style="float: none;width:unset;"><span>Use as watermark for gallery images: (only 1 allowed):  &nbsp;</span><span>' +
+                    '<input type="checkbox" class="cg_watermark_check" style="margin-top:0;" name="upload[-' + seCount + '][watermarkChecked]" value="center"></span>' +
+                    '<span class="cg_watermark_select cg_hidden "> &nbsp;watermark position: '+
+                    '<select class="cg_watermark_position" name="upload[-' + seCount + '][watermarkPosition]">'+
+                    '<option value="top-left">Top Left</option>'+
+                    '<option value="top-right">Top Right</option>'+
+                    '<option value="bottom-left">Bottom Left</option>'+
+                    '<option value="bottom-right">Bottom Right</option>'+
+                    '<option value="center">Center</option>'+
+                    '</select></span><br><span class="cg_watermark_note">(<b>NOTE:</b> CSS based, original image source will be not watermarked)</span>'+
+                    '</div><hr>'+
 
                     "<input type='hidden' name='upload[-" + seCount + "][type]' value='se'>" +
                     "<input type='hidden' name='upload[-" + seCount + "][new]' value='se'>" +
@@ -814,18 +859,29 @@ jQuery(document).ready(function ($) {
                     "<div class='formFieldInnerDiv'>" +
 
                     "<div class='cg_info_show_slider_container'>" + cg_info_show_slider_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_info_show_slider' style='margin-top:0px;' name='upload[-" + secCount + "][infoInSlider]' $checked>" +
+                    "<input type='checkbox' class='cg_info_show_slider' style='margin-top:0;' name='upload[-" + secCount + "][infoInSlider]' $checked>" +
                     "</div>" +
 
                     "<div class='cg_info_show_gallery_container'>" + cg_info_show_gallery_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0px;' name='upload[-" + secCount + "][infoInGallery]'>" +
+                    "<input type='checkbox' class='cg_info_show_gallery' style='margin-top:0;' name='upload[-" + secCount + "][infoInGallery]'>" +
                     "</div>" +
 
                     "<div class='cg_tag_show_gallery_container'>" + cg_tag_show_gallery_title + ": &nbsp;" +
-                    "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0px;' name='upload[-" + secCount + "][tagInGallery]'>" +
+                    "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0;' name='upload[-" + secCount + "][tagInGallery]'>" +
                     "</div>" +
                     "<br>" +
                     "<hr>" +
+                    '<div class="cg_tag_show_gallery_container" style="float: none;width:unset;"><span>Use as watermark for gallery images: (only 1 allowed):  &nbsp;</span><span>' +
+                    '<input type="checkbox" class="cg_watermark_check" style="margin-top:0;" name="upload[-' + secCount + '][watermarkChecked]" value="center"></span>' +
+                    '<span class="cg_watermark_select cg_hidden"> &nbsp;watermark position: '+
+                    '<select class="cg_watermark_position" name="upload[-' + secCount + '][watermarkPosition]">'+
+                    '<option value="top-left">Top Left</option>'+
+                    '<option value="top-right">Top Right</option>'+
+                    '<option value="bottom-left">Bottom Left</option>'+
+                    '<option value="bottom-right">Bottom Right</option>'+
+                    '<option value="center">Center</option>'+
+                    '</select></span><br><span class="cg_watermark_note">(<b>NOTE:</b> CSS based, original image source will be not watermarked)</span>'+
+                    '</div><hr>'+
                     '<div style="padding-top: 7px;text-align: center;padding-bottom: 6px;"><b>NOTE:</b> you can control which categories should be displayed in backend images area of this gallery</div>' +
                     "<input type='hidden' name='upload[-" + secCount + "][type]' value='sec'>" +
                     "<input type='hidden' name='upload[-" + secCount + "][new]' value='sec'>" +

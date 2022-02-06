@@ -107,7 +107,6 @@ if(!empty($isAjaxCall)){
     if(empty($_GET['option_id']) and empty($_POST['option_id'])){
 
 //require('css/style.php');
-
         //add_action( 'plugins_loaded', 'contest_gal1ery_db_check' );
         require_once('main-menu.php');
 

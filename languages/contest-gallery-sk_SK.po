@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-12-18 17:50+0100\n"
-"PO-Revision-Date: 2021-12-18 17:53+0100\n"
+"POT-Creation-Date: 2022-01-14 05:57+0100\n"
+"PO-Revision-Date: 2022-01-14 05:57+0100\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -25,7 +25,7 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-0: *.js\n"
 
 #: check-language-general.php:41
-#: functions/general/registry/cg-registry-functions.php:93
+#: functions/general/registry/cg-registry-functions.php:74
 msgid "Account"
 msgstr "Účet"
 
@@ -41,10 +41,33 @@ msgstr "Odhlásiť sa"
 msgid "Back To Gallery"
 msgstr "Späť do galérie"
 
-#: check-language-general.php:49 check-language.php:287
-#: functions/general/registry/cg-registry-functions.php:223
+#: check-language-general.php:49 check-language.php:293
 msgid "This nickname is already taken"
 msgstr "Táto prezývka už bola prijatá"
+
+#: check-language-general.php:51
+msgid "Contest Gallery profile information"
+msgstr "Informácie o profile galérie súťaže"
+
+#: check-language-general.php:53
+msgid "Remove profile image"
+msgstr "Odstráňte profilový obrázok"
+
+#: check-language-general.php:55 check-language.php:228
+msgid "This file type is not allowed"
+msgstr "Nepodporovaný typ súboru"
+
+#: check-language-general.php:57 check-language.php:230
+msgid "The selected file is too large, max allowed size"
+msgstr "Zvolený súbor je príliš veľký, max. povolená veľkosť"
+
+#: check-language-general.php:59 check-language.php:268
+msgid "Select your image"
+msgstr "Vyberte fotku"
+
+#: check-language-general.php:61
+msgid "required"
+msgstr "požadovaný"
 
 #: check-language.php:53
 msgid "Upload image"
@@ -259,351 +282,350 @@ msgid "Rating average ascend"
 msgstr "Priemer hodnotenia stúpať"
 
 #: check-language.php:160
+msgid "Rating sum descend"
+msgstr "Hodnotenie súčtu zostupne"
+
+#: check-language.php:162
+msgid "Rating sum ascend"
+msgstr "Hodnotenie súčtu vzostupne"
+
+#: check-language.php:164
 msgid "Full size"
 msgstr "Plná veľkosť"
 
-#: check-language.php:162
+#: check-language.php:166
 msgid "Picture comments"
 msgstr "Obrázkové komentáre"
 
-#: check-language.php:164
+#: check-language.php:168
 msgid "Your comment"
 msgstr "Váš komentár"
 
-#: check-language.php:166
+#: check-language.php:170
 msgid "Name"
 msgstr "Meno"
 
-#: check-language.php:168
+#: check-language.php:172
 msgid "Comment"
 msgstr "Komentár"
 
-#: check-language.php:170
+#: check-language.php:174
 msgid "I am not a robot"
 msgstr "Nie som robot"
 
-#: check-language.php:172
+#: check-language.php:176
 msgid "You can not vote in own gallery"
 msgstr "Vo vlastnej galérii nemôžete hlasovať"
 
-#: check-language.php:174
+#: check-language.php:178
 msgid "You can not comment in own gallery"
 msgstr "Nemôžete komentovať vo vlastnej galérii"
 
-#: check-language.php:176
+#: check-language.php:180
+msgid "You have to be logged in to comment"
+msgstr "Ak chcete komentovať, musíte byť prihlásený"
+
+#: check-language.php:182
 msgid "Please use available emojis"
 msgstr "Použite dostupné emotikony"
 
-#: check-language.php:178
+#: check-language.php:184
+msgid "Emojis are not allowed"
+msgstr "Emoji nie sú povolené"
+
+#: check-language.php:186
 msgid "Send"
 msgstr "Odoslať"
 
-#: check-language.php:181
+#: check-language.php:189
 msgid "Image was deleted"
 msgstr "Obrázok bol odstránený"
 
-#: check-language.php:184
+#: check-language.php:192
 msgid "Successfully logged in via Google. Page will be reloaded..."
 msgstr "Úspešné prihlásenie cez Google. Stránka sa znova načíta..."
 
-#: check-language.php:188
+#: check-language.php:196
 msgid "Delete image?"
 msgstr "Odstrániť obrázok?"
 
-#: check-language.php:190
+#: check-language.php:198
 msgid "Image successfully deleted"
 msgstr "Obrázok bol úspešne odstránený"
 
-#: check-language.php:192
+#: check-language.php:200
 msgid "Edit"
 msgstr "Upraviť"
 
-#: check-language.php:193
+#: check-language.php:201
 msgid "Save"
 msgstr "Uložiť"
 
-#: check-language.php:195
+#: check-language.php:203
 msgid "Data saved"
 msgstr "Údaje boli uložené"
 
-#: check-language.php:197
+#: check-language.php:205
 msgid "Image link copied"
 msgstr "Odkaz na obrázok bol skopírovaný"
 
-#: check-language.php:200
+#: check-language.php:208
 msgid "The name field must contain two characters or more"
 msgstr "Meno musí obsahovať aspoň 2 znaky"
 
-#: check-language.php:202
+#: check-language.php:210
 msgid "The comment field must contain three characters or more"
 msgstr "Komentár musí obsahovať aspoň 3 znaky"
 
-#: check-language.php:204
+#: check-language.php:212
 msgid "Plz check the checkbox to prove that you are not a robot"
 msgstr "Zaškrtnite políčko a dokážte, že nie ste robot"
 
-#: check-language.php:206
+#: check-language.php:214
 msgid "Thank you for your comment"
 msgstr "Ďakujeme za váš komentár"
 
-#: check-language.php:208
+#: check-language.php:216
 msgid "You have already voted for this picture"
 msgstr "Za túto fotku ste už hlasovali"
 
-#: check-language.php:210
+#: check-language.php:218
 msgid "You have already voted for this category"
 msgstr "Už ste hlasovali pre túto kategóriu"
 
-#: check-language.php:212
+#: check-language.php:220
 msgid "You have no more votes in this category"
 msgstr "V tejto kategórii nemáte viac hlasov"
 
-#: check-language.php:214
+#: check-language.php:222
 msgid "You have already used all your votes"
 msgstr "Už ste rozdali všetky svoje hlasy"
 
-#: check-language.php:216
+#: check-language.php:224
 msgid "It is not allowed to vote for your own picture"
 msgstr "Nie je dovolené hlasovať za vlastný obrázok"
 
-#: check-language.php:218
+#: check-language.php:226
 msgid "Only registered users are allowed to vote"
 msgstr "Hlasovať môžu iba zaregistrovaní používatelia"
 
-#: check-language.php:222
-msgid "This file type is not allowed"
-msgstr "Nepodporovaný typ súboru"
-
-#: check-language.php:224
-msgid "The selected file is too large, max allowed size"
-msgstr "Zvolený súbor je príliš veľký, max. povolená veľkosť"
-
-#: check-language.php:226
+#: check-language.php:232
 msgid "The resolution of this image is"
 msgstr "Rozlíšenie tejto fotky"
 
-#: check-language.php:228
+#: check-language.php:234
 msgid "Maximum number of images for one upload is"
 msgstr "Maximálny počet fotiek na jedno nahrávanie"
 
-#: check-language.php:229
+#: check-language.php:235
 msgid "Minimum number of images for one upload is"
 msgstr "Minimálny počet fotiek na jedno nahrávanie"
 
-#: check-language.php:231
+#: check-language.php:237
 msgid "Maximum allowed resolution for JPG is"
 msgstr "Maximálne povolené rozlíšenie JPG súborov"
 
-#: check-language.php:233
+#: check-language.php:239
 msgid "Maximum allowed width for JPG is"
 msgstr "Maximálna povolená šírka JPG súborov"
 
-#: check-language.php:235
+#: check-language.php:241
 msgid "Maximum allowed height for JPG is"
 msgstr "Maximálna povolená výška JPG súborov"
 
-#: check-language.php:237
+#: check-language.php:243
 msgid "Maximum allowed resolution for PNG is"
 msgstr "Maximálne povolené rozlíšenie PNG súborov"
 
-#: check-language.php:239
+#: check-language.php:245
 msgid "Maximum allowed width for PNG is"
 msgstr "Maximálna povolená šírka PNG súborov"
 
-#: check-language.php:240
+#: check-language.php:246
 msgid "Maximum allowed height for PNG is"
 msgstr "Maximálna povolená výška PNG súborov"
 
-#: check-language.php:242
+#: check-language.php:248
 msgid "Maximum allowed resolution for GIF is"
 msgstr "Maximálne povolené rozlíšenie GIF súborov"
 
-#: check-language.php:244
+#: check-language.php:250
 msgid "Maximum allowed width for GIF is"
 msgstr "Maximálna povolená šírka GIF súborov"
 
-#: check-language.php:246
+#: check-language.php:252
 msgid "Maximum allowed height for GIF is"
 msgstr "Maximálna povolená výška GIF súborov"
 
-#: check-language.php:248
+#: check-language.php:254
 msgid "You have to check this agreement"
 msgstr "Musíte súhlasiť s touto dohodou"
 
-#: check-language.php:250
+#: check-language.php:256
 msgid "This email is not valid"
 msgstr "Neplatná e-mailová adresa"
 
-#: check-language.php:252
+#: check-language.php:258
 msgid "Reset password link is not valid anymore"
 msgstr "Odkaz na obnovenie hesla už nie je platný"
 
-#: check-language.php:254
+#: check-language.php:260
 msgid "Password successfully changed"
 msgstr "Heslo bolo úspešne zmenené"
 
-#: check-language.php:256
+#: check-language.php:262
 msgid "Back to login form"
 msgstr "Späť na prihlasovací formulár"
 
-#: check-language.php:258
+#: check-language.php:264
 msgid "Min amount of characters"
 msgstr "Min. počet znakov"
 
-#: check-language.php:260
+#: check-language.php:266
 msgid "Max amount of characters"
 msgstr "Max. počet znakov"
 
-#: check-language.php:262
-msgid "Select your image"
-msgstr "Vyberte fotku"
-
-#: check-language.php:264
+#: check-language.php:270
 msgid "The photo contest has not started yet"
 msgstr "Fotografická súťaž ešte nezačala"
 
-#: check-language.php:266
+#: check-language.php:272
 msgid "The photo contest is over"
 msgstr "Fotosúťaž sa skončila"
 
-#: check-language.php:268
+#: check-language.php:274
 msgid "Hold left mouse to see user info"
 msgstr "Stlačte ľavé tlačidlo myši, aby sa zobrazili info o používateľovi"
 
-#: check-language.php:270
+#: check-language.php:276
 msgid "Maximum amount of uploads per user is"
 msgstr "Maximálny počet odovzdaní na jedného používateľa je"
 
-#: check-language.php:275
+#: check-language.php:281
 msgid "This email address is already registered"
 msgstr "Táto e-mailová adresa už je registrovaná"
 
-#: check-language.php:277
+#: check-language.php:283
 msgid "This username is already taken"
 msgstr "Toto používateľské meno sa už používa"
 
-#: check-language.php:279
+#: check-language.php:285
 msgid "Username or email"
 msgstr "Používateľské meno alebo e-mail"
 
-#: check-language.php:281
+#: check-language.php:287
 msgid "Username or email required"
 msgstr "Používateľské meno alebo e-mail sú povinné"
 
-#: check-language.php:283
+#: check-language.php:289
 msgid "Username or email does not exist"
 msgstr "Používateľské meno alebo e-mail neexistuje"
 
-#: check-language.php:285
+#: check-language.php:291
 msgid "This username already exists"
 msgstr "Toto užívateľské meno už existuje"
 
-#: check-language.php:289
+#: check-language.php:295
 msgid "Email"
 msgstr "E-mail"
 
-#: check-language.php:291
+#: check-language.php:297
 msgid "An email was sent to reset password"
 msgstr "Bol odoslaný e-mail na obnovenie hesla"
 
-#: check-language.php:293
+#: check-language.php:299
 msgid "Type in your e-mail to receive link for resetting your password"
 msgstr "Zadajte svoj e-mail a dostanete odkaz na obnovenie hesla"
 
-#: check-language.php:295
+#: check-language.php:301
 msgid "Email required"
 msgstr "Požaduje sa e-mail"
 
-#: check-language.php:298
+#: check-language.php:304
 msgid "Password"
 msgstr "Heslo"
 
-#: check-language.php:300
+#: check-language.php:306
 msgid "New Password"
 msgstr "Nové heslo"
 
-#: check-language.php:302
+#: check-language.php:308
 msgid "New Password repeat"
 msgstr "Nové heslo zopakujte"
 
-#: check-language.php:304
+#: check-language.php:310
 msgid "Password required"
 msgstr "Heslo je povinné"
 
-#: check-language.php:306
+#: check-language.php:312
 msgid "Email and password do not match"
 msgstr "E -mail a heslo sa nezhodujú"
 
-#: check-language.php:308
+#: check-language.php:314
 msgid "Login and password do not match"
 msgstr "Prihlasovacie meno a heslo sa nezhodujú"
 
-#: check-language.php:310
-msgid "You are already logged in"
-msgstr "Už ste prihlásený/á"
-
-#: check-language.php:312
+#: check-language.php:316
 msgid "Please fill out"
 msgstr "Vyplňte"
 
-#: check-language.php:314
+#: check-language.php:318
 msgid "Passwords do not match"
 msgstr "Heslá sa nezhodujú"
 
-#: check-language.php:316
+#: check-language.php:320
 msgid "Upload"
 msgstr "Nahrať"
 
-#: check-language.php:318
+#: check-language.php:322
 msgid "Register"
 msgstr "Registrovať"
 
-#: check-language.php:320
+#: check-language.php:324
 msgid "Login"
 msgstr "Prihlásiť"
 
-#: check-language.php:321
+#: check-language.php:325
 msgid "Please select"
 msgstr "Prosím vyber"
 
-#: check-language.php:323
+#: check-language.php:327
 msgid "You have not selected"
 msgstr "Nevybrali ste si"
 
-#: check-language.php:325
+#: check-language.php:329
 msgid "Please confirm"
 msgstr "Potvrďte prosím"
 
-#: check-language.php:327
+#: check-language.php:331
 msgid "Image is not activated"
 msgstr "Obrázok nie je aktivovaný"
 
-#: check-language.php:329
+#: check-language.php:333
 msgid "Your email could not be confirmed."
 msgstr "Váš e-mail sa nepodarilo potvrdiť."
 
-#: check-language.php:331
+#: check-language.php:335
 msgid "Please enter a valid URL"
 msgstr "Prosím vložte platnú URL"
 
-#: check-language.php:333
+#: check-language.php:337
 msgid "Other"
 msgstr "Ostatné"
 
-#: check-language.php:336
+#: check-language.php:340
 msgid "Yes"
 msgstr "Áno"
 
-#: check-language.php:337
+#: check-language.php:341
 msgid "No"
 msgstr "žiadny"
 
-#: functions/general/registry/cg-registry-functions.php:94
+#: functions/general/registry/cg-registry-functions.php:75
 msgid "Logout?"
 msgstr "Odhlásiť sa?"
 
 #: functions/general/registry/create/cg-registry-create-functions.php:7
-#: functions/general/registry/update/cg-registry-update-functions.php:7
 msgid "Contest Gallery User since v14"
 msgstr ""
 
@@ -622,6 +644,9 @@ msgstr ""
 #. Author URI of the plugin/theme
 msgid "http://www.contest-gallery.com/"
 msgstr "http://www.contest-gallery.com/"
+
+#~ msgid "You are already logged in"
+#~ msgstr "Už ste prihlásený/á"
 
 #~ msgid "Email does not exist"
 #~ msgstr "Mail neexistuje"

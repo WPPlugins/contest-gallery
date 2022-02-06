@@ -87,7 +87,7 @@ if(!function_exists('cg_get_user_ip')){
                         $userIP = $_SERVER['HTTP_FORWARDED_FOR'];
                     }else if (!empty($_SERVER['HTTP_FORWARDED'])) {
                         $userIP = $_SERVER['HTTP_FORWARDED'];
-                    }/*else{!IMPORTANT, NO unknown here! At the end one IP has to be given to customer if exists, and it will be a private then.
+                    }/*else{!IMPORTANT, NO unknown here! At the end, at least REMOTE_ADDR see above $userIP, has to be given to customer if exists, and it will be a private then.
                         $userIP = 'unknown';
                     }*/
 

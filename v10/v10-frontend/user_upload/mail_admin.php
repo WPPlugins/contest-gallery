@@ -14,7 +14,7 @@ if (!function_exists('contest_gal1ery_mail_admin'))   {
         $bcc = $selectSQLemailAdmin->BCC;
 
         $headers = array();
-        $headers[] = "From: $Admin <". strip_tags($Reply) . ">\r\n";
+        $headers[] = "From: $Admin <". html_entity_decode(strip_tags($Reply)) . ">\r\n";
         $headers[] = "Reply-To: ". strip_tags($Reply) . "\r\n";
 
         if(strpos($cc,';')){

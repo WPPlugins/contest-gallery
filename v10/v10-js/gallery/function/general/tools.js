@@ -938,6 +938,8 @@ cgJsClass.gallery.function.general.tools = {
             $mainCGdivUploadForm.parent().prepend($cgModalBackdrop);
         } else if (cgJsClass.gallery.vars.fullscreen) {
             cgJsData[cgJsClass.gallery.vars.fullscreen].vars.mainCGdiv.prepend($cgModalBackdrop);
+        } else if (cgJsClass.gallery.vars.fullwindow) {
+            cgJsData[cgJsClass.gallery.vars.fullwindow].vars.mainCGdiv.prepend($cgModalBackdrop);
         } else {
             cgJsClass.gallery.vars.dom.body.prepend($cgModalBackdrop);
         }
@@ -1093,6 +1095,10 @@ cgJsClass.gallery.function.general.tools = {
             }
         }
 
+        if($element.hasClass('cg_gallery_rating_div_five_stars')  || $element.closest('.cg_gallery_rating_div_five_stars').length){// NEW since 15.01.2022. Simply return always if five stars because might cause strange appearence in some cases.
+            return;
+        }
+
         if($element.hasClass('cg_gallery_rating_div_star') && cgJsData[gid].vars.isUserGallery){// no vote now showing for user gallery
             return;
         }
@@ -1214,6 +1220,13 @@ cgJsClass.gallery.function.general.tools = {
         }
 
         cgJsClass.gallery.function.general.tools.tooltip.css( { top: top, left: left } );
+        if(!cgJsClass.gallery.vars.fullscreen){
+            var newTop = cgJsClass.gallery.function.general.tools.tooltip.offset().top;
+            if(newTop>top && !cgJsClass.gallery.vars.fullscreen){
+                top = top - (newTop - top)+3;// +3 to go sure
+                cgJsClass.gallery.function.general.tools.tooltip.css( 'top', top+'px' );
+            }
+        }
         cgJsClass.gallery.function.general.tools.tooltip.removeClass('cg_visibility_hidden');
 
     },

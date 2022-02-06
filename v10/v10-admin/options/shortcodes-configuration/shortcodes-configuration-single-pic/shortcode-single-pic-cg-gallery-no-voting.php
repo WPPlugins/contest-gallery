@@ -133,6 +133,24 @@ echo <<<HEREDOC
 </div>
 HEREDOC;
 
+// only json option, not in database available
+if(!isset($jsonOptions[$GalleryID.'-nv']['visual']['EnableEmojis'])){
+    $jsonOptions[$GalleryID.'-nv']['visual']['EnableEmojis'] = 1;
+}
+
+echo <<<HEREDOC
+        <div class="cg_view_options_row">
+                <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" >
+                    <div class="cg_view_option_title">
+                        <p>Enable emojis</p>
+                    </div>
+                    <div class="cg_view_option_checkbox cg_view_option_checked">
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][EnableEmojis]" class="cg_shortcode_checkbox" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['EnableEmojis']}" >
+                    </div>
+                </div>
+        </div>
+HEREDOC;
+
 if(!empty($jsonOptions[$GalleryID.'-nv']['general']['HideCommentNameField'])){
     $HideCommentNameField = '1';
 }else{
@@ -143,11 +161,33 @@ echo <<<HEREDOC
         <div class="cg_view_options_row">
                 <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" >
                     <div class="cg_view_option_title">
-                        <p>Hide enter name comments area<br><span class="cg_view_option_title_note">Only comment textarea will be visible and required to to enter<br>Comment form translations (for name, comment etc.) can be found 
-<a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TranslationsCommentFormArea">here</a></span></p>
+                        <p>Hide enter "Name" in comments area for not logged in users<br>
+                        <span class="cg_view_option_title_note">
+                        Only comment textarea will be visible and required to enter<br>Comment form translations (for name, comment etc.)<br>can be found
+<a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TranslationsCommentFormArea">here</a>
+<br><strong><span class="cg_color_red">NOTE:</span> If logged in user comment then "Nickname" (WordPress profile field) and "Profile image" (available in "Edit registration form") will be shown</strong>
+</span></p>
                     </div>
                     <div class="cg_view_option_checkbox cg_view_option_checked">
                         <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][HideCommentNameField]" class="cg_shortcode_checkbox" checked="$HideCommentNameField">
+                    </div>
+                </div>
+        </div>
+HEREDOC;
+
+// only json option, not in database available
+if(!isset($jsonOptions[$GalleryID.'-nv']['pro']['CheckLoginComment'])){
+    $jsonOptions[$GalleryID.'-nv']['pro']['CheckLoginComment'] = 0;
+}
+
+echo <<<HEREDOC
+        <div class="cg_view_options_row">
+                <div class="cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse" >
+                    <div class="cg_view_option_title">
+                        <p>Allow only logged in users to comment</p>
+                    </div>
+                    <div class="cg_view_option_checkbox cg_view_option_checked">
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][CheckLoginComment]" class="cg_shortcode_checkbox" checked="{$jsonOptions[$GalleryID.'-nv']['pro']['CheckLoginComment']}">
                     </div>
                 </div>
         </div>
@@ -473,10 +513,37 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent  ShowNicknameContainer $cgProFalse'>
                     <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Show Nickname who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image</span></p>
+                        <p>Show "Nickname" who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image</span></p>
                     </div>
                     <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                         <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowNickname]" checked="{$jsonOptions[$GalleryID.'-nv']['pro']['ShowNickname']}" class="cg_shortcode_checkbox ShowNickname">
+                    </div>
+                </div>
+            </div>
+HEREDOC;
+
+$beforeSinceV14Explanation = '';
+$beforeSinceV14Disabled = '';
+
+// is ok if it works for old galleries also, only registered user has to have new since v14 role  or role configured in reg options since v14
+if(intval($galleryDbVersion)<14 AND empty($cgProFalse)){
+    //  $beforeSinceV14Disabled = 'cg_disabled';
+    //  $beforeSinceV14Explanation = '<br><span class="cg_color_red">NOTE: </span> Available only for galleries created or copied in plugin version 14 or higher';
+}
+
+
+if(!isset($jsonOptions[$GalleryID.'-nv']['pro']['ShowProfileImage'])){
+    $jsonOptions[$GalleryID.'-nv']['pro']['ShowProfileImage'] = 0;
+}
+
+echo <<<HEREDOC
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none  ShowProfileImageContainer $cgProFalse$beforeSinceV14Disabled'>
+                    <div class='cg_view_option_title cg_view_option_title_quarter'>
+                        <p>Show "Profile image" who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image<br>"Profile image" form field has to be added in "Edit registration form"$beforeSinceV14Explanation</span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][ShowProfileImage]" checked="{$jsonOptions[$GalleryID.'-nv']['pro']['ShowProfileImage']}" class="cg_shortcode_checkbox ShowProfileImage">
                     </div>
                 </div>
             </div>

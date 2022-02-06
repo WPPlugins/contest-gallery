@@ -221,6 +221,7 @@ $jsonOptions['pro']['GalleryUploadConfirmationText'] = $GalleryUploadConfirmatio
 $jsonOptions['pro']['GalleryUploadTextBefore'] = $GalleryUploadTextBefore;
 $jsonOptions['pro']['GalleryUploadTextAfter'] = $GalleryUploadTextAfter;
 $jsonOptions['pro']['ShowNickname'] = $ShowNickname;
+$jsonOptions['pro']['ShowProfileImage'] = $ShowProfileImage;
 $jsonOptions['pro']['MinusVote'] = $MinusVote;
 $jsonOptions['pro']['SlideTransition'] = $SlideTransition;
 $jsonOptions['pro']['VotesInTime'] = $VotesInTime;
@@ -265,9 +266,12 @@ $jsonOptions['general']['RatingVisibleForGalleryNoVoting'] = $RatingVisibleForGa
 $jsonOptions['pro']['CommNoteActive'] = $CommNoteActive;
 $jsonOptions['pro']['FbLikeOnlyShare'] = $FbLikeOnlyShare;
 
+$jsonOptions['visual']['ThankVote'] = $ThankVote;
+
 $jsonOptions['visual']['EnableSwitchStyleGalleryButton'] = $EnableSwitchStyleGalleryButton;
 $jsonOptions['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = $SwitchStyleGalleryButtonOnlyTopControls;
 
 $jsonOptions['visual']['EnableSwitchStyleImageViewButton'] = $EnableSwitchStyleImageViewButton;
 $jsonOptions['visual']['SwitchStyleImageViewButtonOnlyImageView'] = $SwitchStyleImageViewButtonOnlyImageView;
-$jsonOptions['visual']['ThankVote'] = $ThankVote;
+$jsonOptions['visual']['EnableEmojis'] = $EnableEmojis;// only json option, not in database
+$jsonOptions['pro']['CheckLoginComment'] = $CheckLoginComment;// only json option, not in database

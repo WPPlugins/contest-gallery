@@ -69,14 +69,7 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
 
         jQuery( document ).on('click','.cg_gallery_rating_div_five_star_details_close_button',function() {
 
-            if(!cgJsClass.gallery.vars.isMobile){return;}
-            jQuery(this).closest('.cg_gallery_rating_div_five_star_details').addClass('cg_hide').removeClass('cg_opened_for_mobile_voting');
-            jQuery(this).find('.cg_gallery_rating_div').remove();
-            jQuery(this).closest('.cg_gallery_rating_div_child').removeClass('cg_opacity_1');
-            cgJsClass.gallery.vars.dom.body.removeClass('cg_gallery_rating_div_five_star_details_is_opened');
-            
-            cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
-            cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll cg_visibility_hidden');
+            cgJsClass.gallery.rating.cg_gallery_rating_div_five_star_details_close_button(jQuery(this));
 
         });
 
@@ -465,6 +458,7 @@ cgJsClass.gallery.rating.set_five_star_details_opened_for_mobile_voting = functi
     cgJsClass.gallery.vars.dom.body.addClass('cg_gallery_rating_div_five_star_details_is_opened');
     cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
     cgJsClass.gallery.vars.dom.body.addClass('cg_no_scroll cg_visibility_hidden');
+    cgJsClass.gallery.vars.cg_gallery_rating_div_five_star_details_close_button = $cg_gallery_rating_div_child.find('.cg_gallery_rating_div_five_star_details_close_button');
 
 }
 cgJsClass.gallery.rating.reset_cg_gallery_rating_div_five_star_details_for_loading = function($cg_gallery_rating_div_five_star_details)
@@ -477,5 +471,21 @@ cgJsClass.gallery.rating.reset_cg_gallery_rating_div_five_star_details_for_loadi
     $cg_gallery_rating_div_five_star_details.find('.cg_gallery_rating_div_five_star_details_close_button').remove();
     $cg_gallery_rating_div_five_star_details.addClass('cg-lds-dual-ring-star-loading');
   //  $cg_gallery_rating_div_five_star_details.closest('.cg_gallery_rating_div_child').addClass('cg_opacity_1');
+
+}
+cgJsClass.gallery.rating.cg_gallery_rating_div_five_star_details_close_button = function($closeButton)
+{
+
+    if(!$closeButton){return;}
+    if(!cgJsClass.gallery.vars.isMobile){return;}
+
+    $closeButton.closest('.cg_gallery_rating_div_five_star_details').addClass('cg_hide').removeClass('cg_opened_for_mobile_voting');
+    $closeButton.find('.cg_gallery_rating_div').remove();
+    $closeButton.closest('.cg_gallery_rating_div_child').removeClass('cg_opacity_1');
+    cgJsClass.gallery.vars.dom.body.removeClass('cg_gallery_rating_div_five_star_details_is_opened');
+
+    cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+    cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll cg_visibility_hidden');
+
 
 }

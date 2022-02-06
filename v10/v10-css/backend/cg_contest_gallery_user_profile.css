@@ -53,17 +53,6 @@
     display: none;
 }
 
-#your-profile .cg_input_error{
-    background-color: #ff5555;
-    padding: 2px 7px;
-    box-sizing: border-box;
-    border-radius: 2px;
-    display: block;
-    margin-top: 4px;
-    color: white;
-    width: fit-content;
-}
-
 #profile-page > div{
     display: none;
 }
@@ -79,3 +68,7 @@
 #wpfooter{
     display: none;
 }
+
+
+
+

@@ -2,12 +2,14 @@
 
 global $wpdb;
 
+$tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
 $tablename_contest_gal1ery_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_contest_gal1ery_create_user_form = $wpdb->prefix . "contest_gal1ery_create_user_form";
 $userFormShort = $tablename_contest_gal1ery_create_user_form;
 $tablename_contest_gal1ery_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
 $tablename_contest_gal1ery_google_users = $wpdb->prefix."contest_gal1ery_google_users";
+$table_usermeta = $wpdb->base_prefix . "usermeta";
 $entriesShort = $tablename_contest_gal1ery_create_user_entries;
 $wpUsers = $wpdb->base_prefix . "users";
 
@@ -249,9 +251,6 @@ for ($i = 0; $rows > $i; $i = $i + $step) {
 echo "</div>";
 
 
-
-
-
 if(!empty($_GET['edit_registration_entries']) AND !empty($_GET['wp_user_id'])){
 
     include("management-show-user.php");
@@ -339,12 +338,42 @@ HEREDOC;
         }
         // select google users --- END
 
+        // select profileImages
+        $profileImagesArray = [];
+        $collectForProfileImages = '';
+
+        foreach ($selectWPusers as $user){
+            $userId = $user->ID;
+            if($collectForProfileImages==''){
+                $collectForProfileImages .= "WpUserId = ".$userId;
+            }else{
+                $collectForProfileImages .= " OR WpUserId = ".$userId;
+            }
+        }
+
+        $profileImages = $wpdb->get_results( "SELECT WpUserId, WpUpload FROM $tablename WHERE ($collectForProfileImages) AND (IsProfileImage = '1')");
+
+        if(!empty($profileImages)){
+            foreach ($profileImages as $image){
+                $imgSrcLarge=wp_get_attachment_image_src($image->WpUpload, 'large');
+                if(!empty($imgSrcLarge)){
+                    $imgSrcLarge=$imgSrcLarge[0];
+                    $profileImagesArray[$image->WpUserId] = $imgSrcLarge;
+                }
+            }
+        }
+
+        // select profileImages --- END
+
 
         foreach($selectWPusers as $user){
 
             $cgAddedByGoogleUser = '';
 
-            if(!empty($googleUsersArray[$user->ID])){
+            if(!empty($profileImagesArray[$user->ID])){
+                $imgSrcLarge = $profileImagesArray[$user->ID];
+                $avatarImage = '<div class="cg_profile_image_avatar" style="background-image: url('.$imgSrcLarge.');" /></div>';
+            }else if(!empty($googleUsersArray[$user->ID])){
                 $cgAddedByGoogleUser = "<div class='cg_added_by_google_user'></div>";
                 $googleUserImageUrl = contest_gal1ery_convert_for_html_output($googleUsersArray[$user->ID]['ImageUrl']);
                 $avatarImage = '<img src="'.$googleUserImageUrl.'" height="32px" width="32px" />';
@@ -374,12 +403,15 @@ HEREDOC;
 
             $contestGalleryEntriesEditLink = "";
 
-            $cgEntriesCheck = $wpdb->get_var( "SELECT COUNT(*) FROM $entriesShort WHERE (wp_user_id  = $userId) AND (Field_Type = 'user-select-field' OR Field_Type = 'user-comment-field' OR Field_Type = 'user-text-field' OR Field_Type = 'user-check-agreement-field') AND GeneralID = '0'");
+            $cgEntriesCheck = $wpdb->get_var( "SELECT COUNT(*) FROM $entriesShort WHERE GeneralID = '0' AND (wp_user_id  = $userId) AND (Field_Type = 'user-select-field' OR Field_Type = 'user-comment-field' OR Field_Type = 'user-text-field' OR Field_Type = 'user-check-agreement-field')");
 
             if(!empty($cgEntriesCheck)){
                 $contestGalleryEntriesEditLink =  "<span><a href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$userId&edit_registration_entries=true' class='cg_load_backend_link' >Edit Contest Gallery registration form entries</a></span>";
             }else{
-                if($firstRoleKey=='contest_gallery_user'){// then might be an old v14 entry user
+                $cgEntriesCheck = $wpdb->get_var( "SELECT COUNT(*) FROM $table_usermeta WHERE (user_id  = $userId) AND (meta_key LIKE '%cg_custom_field_id_%')");
+                if(!empty($cgEntriesCheck)){
+                    $contestGalleryEntriesEditLink =  "<span><a href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$userId&edit_registration_entries=true&wp_user_meta_entries=true' class='cg_load_backend_link' >Edit Contest Gallery registration form entries</a></span>";
+                }else{
                     $contestGalleryEntriesEditLink = "<span>(No Contest Gallery registration form entries to edit)</span>";
                 }
             }

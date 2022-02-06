@@ -153,7 +153,7 @@ jQuery(document).ready(function($){
 						
 				}						
 				
-				else if (cg_Real_Size>cg_Max_Char) {			 
+				else if (cg_Real_Size>cg_Max_Char) {
 			 
 				//	$( this ).parent().find('.cg_input_error p').remove();	
 
@@ -423,6 +423,47 @@ jQuery(document).ready(function($){
              }
 		 
 		   });
+
+		$form.find( ".cg-profile-image" ).each(function( i ) {
+
+			var filename = $( this ).val().split('\\').pop();
+			var checkIfNeed = $( this ).parent().find(".cg_form_required").val();
+
+			 if(checkIfNeed=='1' && filename == 0){
+
+				   $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_ChooseYourImage').val()+'');
+				   check = 1;
+					$(this).closest('.cg_form_div').addClass('cg_form_div_error');
+				   e.preventDefault();
+
+			 }else{
+
+			 	if($( this ).get(0).files.length){
+				 var fileType = $( this ).get(0).files[0].type;
+				 var fileTypeEndingString = filename.split('.')[filename.split('.').length - 1].toLowerCase();
+				 var allowedFileEndings = ['jpg', 'jpeg', 'gif', 'png'];
+
+				 if ((fileType != 'image/jpeg' && fileType != 'image/png' && fileType != 'image/gif') || allowedFileEndings.indexOf(fileTypeEndingString) == -1) {
+					 $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text(''+$('#cg_language_ThisFileTypeIsNotAllowed').val()+'');
+					 $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+					 e.preventDefault();
+				 }
+
+				 var sizePic = $( this ).get(0).files[0].size;
+				 //Umwandeln in MegaByte
+				 sizePic = sizePic / 1000000;
+
+				 if (sizePic>2) {
+					 $( this ).parent().find('.cg_input_error').removeClass('cg_hide').text($('#cg_language_TheFileYouChoosedIsToBigMaxAllowedSize').val()+': 2MB');
+					 $(this).closest('.cg_form_div').addClass('cg_form_div_error');
+					 e.preventDefault();
+				 }
+
+             }
+
+             }
+
+		});
 
 
 // Passwort Felder überprüfen	

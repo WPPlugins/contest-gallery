@@ -8,6 +8,7 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
 
         global $wpdb;
 
+        $tablename = $wpdb->prefix . "contest_gal1ery";
         $tablename_contest_gal1ery_options = $wpdb->prefix . "contest_gal1ery_options";
         $tablename_contest_gal1ery_create_user_form = $wpdb->prefix . "contest_gal1ery_create_user_form";
         $userFormShort = $tablename_contest_gal1ery_create_user_form;
@@ -104,8 +105,6 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
                 )
                 ORDER BY GalleryID ASC, Field_Order DESC");
 
-
-
         }else{
 
             $selectWPusers = $wpdb->get_results("SELECT $toSelect FROM $wpUsers ORDER BY id ASC");
@@ -193,6 +192,41 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
 
         $selectUsermetaEntries = $wpdb->get_results("SELECT DISTINCT * FROM $wpUsermeta WHERE meta_key LIKE '%cg_custom_field_id_%' ORDER BY user_id ASC");
 
+        // select profileImages
+        $profileImagesArray = [];
+
+        $selectProfileImage = $wpdb->get_row("SELECT * FROM $userFormShort WHERE GeneralID = '1' && 
+                (Field_Type = 'profile-image')");
+
+
+        if(!empty($selectProfileImage)){
+
+            $collectForProfileImages = '';
+
+            foreach ($selectWPusers as $user){
+                $userId = $user->ID;
+                if($collectForProfileImages==''){
+                    $collectForProfileImages .= "WpUserId = ".$userId;
+                }else{
+                    $collectForProfileImages .= " OR WpUserId = ".$userId;
+                }
+            }
+
+            $profileImages = $wpdb->get_results( "SELECT WpUserId, WpUpload FROM $tablename WHERE ($collectForProfileImages) AND (IsProfileImage = '1')");
+            if(!empty($profileImages)){
+                foreach ($profileImages as $image){
+                    $imgSrcLarge=wp_get_attachment_image_src($image->WpUpload, 'large');
+                    if(!empty($imgSrcLarge)){
+                        $imgSrcLarge=$imgSrcLarge[0];
+                        $profileImagesArray[$image->WpUserId] = $imgSrcLarge;
+                    }
+                }
+            }
+
+        }
+
+        // select profileImages --- END
+
         // sorted by wp user id
         $selectWPusersEntriesArraySortedByWpUserIdAndFormFieldId = array();
 
@@ -208,6 +242,15 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
                 $selectWPusersEntriesArraySortedByWpUserIdAndFormFieldId[$entry->wp_user_id] = array();
             }
             $selectWPusersEntriesArraySortedByWpUserIdAndFormFieldId[$entry->wp_user_id][$entry->f_input_id] = $entry;
+        }
+
+        foreach($profileImagesArray as $WpUserId => $imgSrcLarge){
+            if(empty($selectWPusersEntriesArraySortedByWpUserIdAndFormFieldId[$WpUserId])){
+                $selectWPusersEntriesArraySortedByWpUserIdAndFormFieldId[$WpUserId] = array();
+            }
+            $entry = new stdClass();
+            $entry->imgSrcLarge = $imgSrcLarge;
+            $selectWPusersEntriesArraySortedByWpUserIdAndFormFieldId[$WpUserId][$selectProfileImage->id] = $entry;
         }
 
         $selectWPusersFormFields =  (object) array_merge((array) $selectWPusersFormFieldsGeneralID, (array) $selectWPusersFormFields);
@@ -336,9 +379,11 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
                                 }else{
                                     $csvData[$i][$headerColumnsArray[$formFieldId]] = $entry->meta_value;
                                 }
+                            }else if(!empty($entry->imgSrcLarge)){
+                            $csvData[$i][$headerColumnsArray[$formFieldId]] = $entry->imgSrcLarge;
                             }else if(!empty($entry->Field_Content)){
                             $csvData[$i][$headerColumnsArray[$formFieldId]] = $entry->Field_Content;
-                        }
+                            }
                         }
                     };
 
