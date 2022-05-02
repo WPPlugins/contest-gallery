@@ -248,7 +248,7 @@ foreach($selectSQL as $value){
         echo "<div class='td_gallery_info_label'>Total images <strong>".$imagesTotal."</strong></div>";
         echo "<div class='td_gallery_info_label'>Activated images <strong>".$imagesActive."</strong></div>";
 
-        if($AllowRating==1 OR $AllowRating==2 OR $FbLike==1){
+        if(($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)) OR $AllowRating==2 OR $FbLike==1){
 
             $VotingConfigurationString = '';
 
@@ -256,8 +256,8 @@ foreach($selectSQL as $value){
                 $VotingConfigurationString = 'via 1 star';
             }
 
-            if($AllowRating==1){
-                $VotingConfigurationString = 'via 5 stars';
+            if($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)){
+                $VotingConfigurationString = 'via multiple stars';
             }
 
             if($FbLike==1){

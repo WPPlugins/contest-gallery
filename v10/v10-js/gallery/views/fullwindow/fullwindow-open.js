@@ -25,7 +25,7 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
         sliderView = true;
     }
 
-    cgJsClass.gallery.upload.close(gid);
+    cgJsClass.gallery.upload.functions.close(gid);
 
     if(cgJsData[gid].vars.currentLook=='blog'){
         cgJsData[gid].vars.mainCGdiv.addClass('mainCGdivFullWindowBlogView');

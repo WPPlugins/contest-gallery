@@ -21,6 +21,7 @@ $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
 $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
 $table_posts = $wpdb->prefix ."posts";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+$contest_gal1ery_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
 
 $wp_upload_dir = wp_upload_dir();
 $upload_folder_url = $wp_upload_dir['baseurl']; // Pfad zum Bilderordner angeben
@@ -74,13 +75,14 @@ foreach ($realGidsArray as $realGid) {
     $isOnlyGalleryNoVoting = false;
     $isOnlyGalleryWinner = false;
     $isOnlyGalleryUser = false;
+    $isOnlyUploadForm = false;
 
 
     if(strpos($galeryIDuser,'-')!==false){
 
         $galeryIDuserArray = explode('-',$galeryIDuser);
 
-        if($galeryIDuserArray[1]!=='w' && $galeryIDuserArray[1]!=='u' && $galeryIDuserArray[1]!=='nv'){
+        if($galeryIDuserArray[1]!=='w' && $galeryIDuserArray[1]!=='u' && $galeryIDuserArray[1]!=='nv' && $galeryIDuserArray[1]!=='uf'){
             echo "Some sort of manipulation 786543532"; break;
         }else{
             $galeryIDuser = $galeryID.'-'.$galeryIDuserArray[1];
@@ -97,6 +99,10 @@ foreach ($realGidsArray as $realGid) {
                 $isOnlyGalleryNoVoting = true;
                 $galeryIDuser = $galeryID.'-nv';
             }
+            if($galeryIDuserArray[1]==='uf'){
+                $isOnlyUploadForm = true;
+                $galeryIDuser = $galeryID.'-uf';
+            }
         }
     }else{
         $galeryIDuser = intval($galeryIDuser);
@@ -107,8 +113,13 @@ foreach ($realGidsArray as $realGid) {
     $options = json_decode(fread($fp, filesize($jsonFile)),true);
     fclose($fp);
 
-    $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
-
+    if(!empty($isOnlyUploadForm)){
+        // after options were saved, options array will be extended for other gallery ids
+        $options =  (!empty($options[$galeryID])) ? $options[$galeryID] : $options;
+    }else{
+        // after options were saved, options array will be extended for other gallery ids
+        $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
+    }
 
     $isFbLikeOnlyShareOn = false;
 
@@ -168,7 +179,12 @@ foreach ($realGidsArray as $realGid) {
         }
     }
 
-    if($options['general']['CheckLogin']==1 and ($options['general']['AllowRating']==1 or $options['general']['AllowRating']==2)){
+    // correction of old five star
+    if($options['general']['AllowRating']==1){
+        $options['general']['AllowRating']=15;
+    }
+
+    if($options['general']['CheckLogin']==1 and ($options['general']['AllowRating']==1 or $options['general']['AllowRating']==2 OR $options['general']['AllowRating']>=12)){
         if($is_user_logged_in){$UserLoginCheck = 1;} // Allow only registered users to vote (Wordpress profile) wird dadurch aktiviert
         else{$UserLoginCheck=0;}//Allow only registered users to vote (Wordpress profile): wird dadurch deaktiviert
     }
@@ -237,6 +253,37 @@ foreach ($realGidsArray as $realGid) {
 
     include(__DIR__ ."/../../check-language.php");
 
+    $UploadedUserFilesAmount = 0;
+    $CookieId = '';
+
+    if(!empty($options['pro']['RegUserUploadOnly'])){
+        if($options['pro']['RegUserUploadOnly']==1 && !empty($options['pro']['RegUserMaxUpload']) && is_user_logged_in()==true){
+            $UploadedUserFilesAmount = $wpdb->get_var("SELECT COUNT(*) FROM $tablename WHERE WpUserId = '$WpUserId' and GalleryID = '$galeryID'");
+        }else if($options['pro']['RegUserUploadOnly']==2 && !empty($options['pro']['RegUserMaxUpload'])){
+            if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-upload'])) {
+                $CookieId = $_COOKIE['contest-gal1ery-'.$galeryID.'-upload'];
+                $UploadedUserFilesAmount = $wpdb->get_var("SELECT COUNT(*) FROM $tablename WHERE CookieId = '$CookieId' and GalleryID = '$galeryID'");
+            }else{
+                $CookieId = "up".(md5(time().uniqid('cg',true)).time());
+                $UploadedUserFilesAmount = 0;
+            }
+        }else if($options['pro']['RegUserUploadOnly']==3 && !empty($options['pro']['RegUserMaxUpload'])){
+            $UploadedUserFilesAmount = $wpdb->get_var("SELECT COUNT(*) FROM $tablename WHERE IP = '$userIP' and GalleryID = '$galeryID'");
+        }
+    }
+
+    $ShowFormAfterUpload = 0;
+
+    if(!empty($isOnlyUploadForm)){
+        $ShowFormAfterUpload = $wpdb->get_var( "SELECT ShowFormAfterUpload FROM $contest_gal1ery_options_input WHERE GalleryID='$galeryID'");
+    }
+
+    $isProVersion = false;
+    $plugin_dir_path = plugin_dir_path(__FILE__);
+    if(is_dir ($plugin_dir_path.'/../../../contest-gallery-pro')){
+        $isProVersion = true;
+    }
+
     include('data/variables-javascript.php');
 
     include('data/check-language-javascript.php');
@@ -244,24 +291,36 @@ foreach ($realGidsArray as $realGid) {
     $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
     $isModernOptions = (!empty($options[$galeryIDuser])) ? true : false;
 
-    if($options['general']['AllowRating']==1) {
+    if($options['general']['AllowRating']>=12  && empty($isOnlyUploadForm)) {
         if(
-                empty($isOnlyGalleryNoVoting) ||
-                !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting){
+            empty($isOnlyGalleryNoVoting) ||
+            !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting
+        )
+        {
             include ('data/rating/configuration-five-star.php');
         }
     }
 
-    if($options['general']['AllowRating']==2) {
+    if(($options['general']['AllowRating']==1 OR $options['general']['AllowRating']>=12)  && empty($isOnlyUploadForm)) {
+        if(
+            empty($isOnlyGalleryNoVoting) ||
+            !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting
+        )
+        {
+            include ('data/rating/configuration-five-star.php');
+        }
+    }
+
+    if($options['general']['AllowRating']==2 &&  empty($isOnlyUploadForm)) {
         if(
                 empty($isOnlyGalleryNoVoting) ||
                 !empty($isOnlyGalleryNoVoting)  && $RatingVisibleForGalleryNoVoting
-    ){
+        ){
             include('data/rating/configuration-one-star.php');
         }
     }
 
-    if(!empty($isOnlyGalleryUser)) {
+    if(!empty($isOnlyGalleryUser)  && empty($isOnlyUploadForm)) {
         include('data/user-image-ids.php');
     }
 

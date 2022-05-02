@@ -532,6 +532,7 @@ cgJsClass.gallery.views.singleView = {
 
         var cgRotationThumbNumber = cgJsData[gid].image[order][firstKey].rThumb;
         var $cgCenterImage = cgCenterDiv.find('.cg-center-image');
+        $cgCenterImage.attr('data-cg-real-id',realId);
 
         var cgCenterImageFullwindow = cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements);
 
@@ -919,7 +920,7 @@ cgJsClass.gallery.views.singleView = {
                     var $cgCenterImageFbLikeDiv = cgCenterDiv.find('#cgCenterImageFbLikeDiv'+gidForCenterDivElements).empty().show().append(fbContent);
                 }
 
-                if(cgJsData[gid].options.general.AllowRating!=1 && cgJsData[gid].options.general.AllowRating!=2){
+                if(!cgJsData[gid].options.general.AllowRatingDynamic && cgJsData[gid].options.general.AllowRating!=2){
                     if($cgCenterImageFbLikeDiv){
                         cgCenterDiv.find('#cgCenterImageFbLikeDiv'+gidForCenterDivElements).addClass('cg_margin_top_10');
                     }
@@ -937,7 +938,7 @@ cgJsClass.gallery.views.singleView = {
                 var $cgCenterImageFbLikeDiv = cgCenterDiv.find('#cgCenterImageFbLikeDiv'+gidForCenterDivElements).empty().show().append(fbContent);
             }
 
-            if(cgJsData[gid].options.general.AllowRating!=1 && cgJsData[gid].options.general.AllowRating!=2){
+            if(!cgJsData[gid].options.general.AllowRatingDynamic && cgJsData[gid].options.general.AllowRating!=2){
                 if($cgCenterImageFbLikeDiv){
                     cgCenterDiv.find('#cgCenterImageFbLikeDiv'+gidForCenterDivElements).addClass('cg_margin_top_10');
                 }
@@ -1189,42 +1190,59 @@ cgJsClass.gallery.views.singleView = {
             }
         }
 
+        var isBackgroundUrlNormal = false;
+        var isBackgroundUrlRotated = false;
+
         if(typeof cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']!='undefined'){
             if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90' || cgRotationThumbNumber=='180'){
+                isBackgroundUrlRotated = true;
                 $cgCenterImage.css({
                     'background' : 'unset',
                     'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
                     'max-height' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
-                }).find('.cg-center-image-rotated').css({
-                    'background': 'url("'+backGroundUrl+'") no-repeat center center',
+                });
+                var $cgCenterImageRotated = $cgCenterImage.find('.cg-center-image-rotated');
+                $cgCenterImageRotated.css({
+                //    'background': 'url("'+backGroundUrl+'") no-repeat center center',
                     'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
                     'max-height': cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
                 });
             }else{
+                isBackgroundUrlNormal = true;
                 $cgCenterImage.css({
-                    'background':'url("'+backGroundUrl+'") no-repeat center center',
+                 //   'background':'url("'+backGroundUrl+'") no-repeat center center',
                     'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
                     'max-height' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
                 });
             }
         }else{
             if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90' || cgRotationThumbNumber=='180'){
+                isBackgroundUrlRotated = true;
                 $cgCenterImage.css({
                     'background' : 'transparent',
                     'max-width' : 'none',
                     'max-height' : 'none'
-                }).find('.cg-center-image-rotated').css({
-                    'background': 'url("'+backGroundUrl+'") no-repeat center center',
+                })
+                var $cgCenterImageRotated = $cgCenterImage.find('.cg-center-image-rotated');
+                $cgCenterImageRotated.css({
+               //     'background': 'url("'+backGroundUrl+'") no-repeat center center',
                     'max-width' : 'none',
                     'max-height' : 'none'
                 });
             }else{
+                isBackgroundUrlNormal = true;
                 $cgCenterImage.css({
-                    'background':'url("'+backGroundUrl+'") no-repeat center center',
+                  //  'background':'url("'+backGroundUrl+'") no-repeat center center',
                     'max-width' : 'none',
                     'max-height' : 'none'
                 });
             }
+        }
+
+        if(isBackgroundUrlNormal){
+            cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId);
+        }else if(isBackgroundUrlRotated){
+            cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId);
         }
 
 

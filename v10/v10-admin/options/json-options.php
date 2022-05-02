@@ -275,3 +275,5 @@ $jsonOptions['visual']['EnableSwitchStyleImageViewButton'] = $EnableSwitchStyleI
 $jsonOptions['visual']['SwitchStyleImageViewButtonOnlyImageView'] = $SwitchStyleImageViewButtonOnlyImageView;
 $jsonOptions['visual']['EnableEmojis'] = $EnableEmojis;// only json option, not in database
 $jsonOptions['pro']['CheckLoginComment'] = $CheckLoginComment;// only json option, not in database
+/*$jsonOptions['pro']['BulkUploadType'] = $BulkUploadType;
+$jsonOptions['pro']['UploadFormAppearance'] = $UploadFormAppearance;*/

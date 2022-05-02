@@ -28,7 +28,19 @@ if($order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip'){
        ELSE 0 END
       ) AS CountRtotalSumAdd,";*/
 
-    $sumCountRaddManipTotalSum = ", ($tablename.addCountR1*1+$tablename.addCountR2*2+$tablename.addCountR3*3+$tablename.addCountR4*4+$tablename.addCountR5*5) AS CountRtotalSumAdd,";
+    $sumCountRaddManipTotalSum = ", (";
+
+    for($iR=1;$iR<=$AllowRating-10;$iR++){
+        if($iR==1){
+            $sumCountRaddManipTotalSum .= "$tablename.addCountR$iR*$iR";
+        }else{
+            $sumCountRaddManipTotalSum .= "+$tablename.addCountR$iR*$iR";
+        }
+    }
+
+    $sumCountRaddManipTotalSum .= ") AS CountRtotalSumAdd,";
+
+    /*    $sumCountRaddManipTotalSum = ", ($tablename.addCountR1*1+$tablename.addCountR2*2+$tablename.addCountR3*3+$tablename.addCountR4*4+$tablename.addCountR5*5) AS CountRtotalSumAdd,";*/
 
     /* $sumCountRaddManipTotalCount = ", SUM(
        CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '1' AND $tablename.id = $tablenameIP.pid AND $tablename.addCountR1 > 0 THEN $tablename.addCountR1 ELSE 0 END +
@@ -38,7 +50,20 @@ if($order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip'){
        CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '5' AND $tablename.id = $tablenameIP.pid AND $tablename.addCountR5 > 0 THEN $tablename.addCountR5 ELSE 0 END
        ) AS CountRtotalCountAdd";*/
 
-    $sumCountRaddManipTotalCount = ", ($tablename.addCountR1+$tablename.addCountR2+$tablename.addCountR3+$tablename.addCountR4+$tablename.addCountR5) AS CountRtotalCountAdd";
+    $sumCountRaddManipTotalCount = ", (";
+
+    for($iR=1;$iR<=$AllowRating-10;$iR++){
+        if($iR==1){
+            $sumCountRaddManipTotalCount .= "$tablename.addCountR$iR";
+        }else{
+            $sumCountRaddManipTotalCount .= "+$tablename.addCountR$iR";
+        }
+    }
+
+    $sumCountRaddManipTotalCount .= ") AS CountRtotalCountAdd";
+
+
+    //$sumCountRaddManipTotalCount = ", ($tablename.addCountR1+$tablename.addCountR2+$tablename.addCountR3+$tablename.addCountR4+$tablename.addCountR5) AS CountRtotalCountAdd";
 
     $CountRtotalSumCalculated = '(CountRtotalCount+CountRtotalCountAdd) as CountRtotalCountWithManip, (CountRtotalSum+CountRtotalSumAdd) as CountRtotalSumWithManip,';
 
@@ -48,20 +73,41 @@ if($order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip'){
 
 // var_dump($sumCountRaddManipTotalSum);
 
-$sumCountR = "SUM(
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '1' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END + 
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '2' AND $tablename.id = $tablenameIP.pid THEN 2 ELSE 0 END + 
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '3' AND $tablename.id = $tablenameIP.pid THEN 3 ELSE 0 END + 
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '4' AND $tablename.id = $tablenameIP.pid THEN 4 ELSE 0 END + 
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '5' AND $tablename.id = $tablenameIP.pid THEN 5 ELSE 0 END 
-                  ) AS CountRtotalSum$sumCountRaddManipTotalSum SUM(
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '1' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END + 
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '2' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END + 
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '3' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END + 
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '4' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END + 
-                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '5' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END 
-                  ) AS CountRtotalCount$sumCountRaddManipTotalCount";
+$sumCountR = "SUM(";
 
+for($iR=1;$iR<=$AllowRating-10;$iR++){
+    if($iR==1){
+        $sumCountR .= "CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '$iR' AND $tablename.id = $tablenameIP.pid THEN $iR ELSE 0 END";
+    }else{
+        $sumCountR .= " + CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '$iR' AND $tablename.id = $tablenameIP.pid THEN $iR ELSE 0 END";
+    }
+}
+
+$sumCountR .= ") AS CountRtotalSum$sumCountRaddManipTotalSum SUM(";
+
+for($iR=1;$iR<=$AllowRating-10;$iR++){
+    if($iR==1){
+        $sumCountR .= "CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '$iR' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END";
+    }else{
+        $sumCountR .= " + CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '$iR' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END";
+    }
+}
+
+$sumCountR .= ") AS CountRtotalCount$sumCountRaddManipTotalCount";
+
+/*$sumCountR = "SUM(
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '1' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END +
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '2' AND $tablename.id = $tablenameIP.pid THEN 2 ELSE 0 END +
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '3' AND $tablename.id = $tablenameIP.pid THEN 3 ELSE 0 END +
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '4' AND $tablename.id = $tablenameIP.pid THEN 4 ELSE 0 END +
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '5' AND $tablename.id = $tablenameIP.pid THEN 5 ELSE 0 END
+                  ) AS CountRtotalSum$sumCountRaddManipTotalSum SUM(
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '1' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END +
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '2' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END +
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '3' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END +
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '4' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END +
+                  CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '5' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END
+                  ) AS CountRtotalCount$sumCountRaddManipTotalCount";*/
 
 if($order=='rating_desc_sum'){
     $orderBy = "ORDER BY CountRtotalSum DESC, CountRtotalCount DESC, rowid DESC LIMIT $start, $step";
@@ -107,6 +153,7 @@ if(empty($_POST['cg_show_only_winners']) AND empty($_POST['cg_show_only_active']
 }
 
 if($search===''){
+
     $selectSQL = $wpdb->get_results( "SELECT $countFields, $CountRtotalSumCalculated $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
                   (
                    CASE WHEN NOT EXISTS(SELECT NULL FROM $tablenameIP WHERE $tablename.id = $tablenameIP.pid)

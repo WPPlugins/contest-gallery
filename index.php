@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 14.1.8.3
+Version: 16.0.1.1
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -93,7 +93,6 @@ if(!empty($_POST['cg_export_votes'])){
         if(is_plugin_active( cg_get_version().'/index.php' )==false){
             echo "Please contact site administrator if you see this, code 855";exit();
         }
-
 
         if(!empty($_POST['cg_export_votes_all'])){
             include('v10/v10-admin/export/export-votes-all.php');

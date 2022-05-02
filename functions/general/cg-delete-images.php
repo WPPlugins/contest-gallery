@@ -105,17 +105,28 @@ if(!function_exists('cg_delete_images')){
                 @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."413.html");
             }
 
-
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$value.".json")){
-                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$value.".json");
+                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$value.".json");
             }
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$value.".json")){
-                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$value.".json");
-            }
-            if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$value.".json")){
-                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$value.".json");
+                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$value.".json");
             }
 
+            // remove possible comment files and comment folder
+            $commentsFolder = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/ids/".$value;
+            if(is_dir($commentsFolder)){
+                $commentsFiles = glob($commentsFolder.'/*');//  get all files for sure, als might not json files be there
+                if(count($commentsFiles)){
+                    foreach ($commentsFiles as $commentsFile) {
+                        unlink($commentsFile);
+                    }
+                }
+                rmdir($commentsFolder);
+            }
+
+            if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$value.".json")){
+                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$value.".json");
+            }
 
             if(!empty($imageArray[$value])){
                 unset($imageArray[$value]);

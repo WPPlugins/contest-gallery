@@ -1,7 +1,7 @@
 <?php
 
 if(!function_exists('cg_create_json_files_when_activating')){
-    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$galleryDBversion = 0){
+    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$galleryDBversion = 0, $RatingOverviewArray = []){
 
         if($imagesDataArray!=null){
             $imagesDataArray[$rowObject->id] = array();
@@ -124,11 +124,41 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imageRatingArray['addCountR3'] = intval($rowObject->addCountR3);
         $imageRatingArray['addCountR4'] = intval($rowObject->addCountR4);
         $imageRatingArray['addCountR5'] = intval($rowObject->addCountR5);
+        $imageRatingArray['addCountR6'] = intval($rowObject->addCountR6);
+        $imageRatingArray['addCountR7'] = intval($rowObject->addCountR7);
+        $imageRatingArray['addCountR8'] = intval($rowObject->addCountR8);
+        $imageRatingArray['addCountR9'] = intval($rowObject->addCountR9);
+        $imageRatingArray['addCountR10'] = intval($rowObject->addCountR10);
         $imageRatingArray['CountR1'] = intval($rowObject->CountR1);
         $imageRatingArray['CountR2'] = intval($rowObject->CountR2);
         $imageRatingArray['CountR3'] = intval($rowObject->CountR3);
         $imageRatingArray['CountR4'] = intval($rowObject->CountR4);
         $imageRatingArray['CountR5'] = intval($rowObject->CountR5);
+        $imageRatingArray['CountR6'] = intval($rowObject->CountR6);
+        $imageRatingArray['CountR7'] = intval($rowObject->CountR7);
+        $imageRatingArray['CountR8'] = intval($rowObject->CountR8);
+        $imageRatingArray['CountR9'] = intval($rowObject->CountR9);
+        $imageRatingArray['CountR10'] = intval($rowObject->CountR10);
+
+
+        if(!empty($RatingOverviewArray)){
+            if(!empty($RatingOverviewArray[$rowObject->id])){
+                $imageRatingArray['CountC'] = (!empty($RatingOverviewArray[$rowObject->id]['CountC']) ? $RatingOverviewArray[$rowObject->id]['CountC'] : 0);
+                $imageRatingArray['CountS'] = (!empty($RatingOverviewArray[$rowObject->id]['CountS']) ? $RatingOverviewArray[$rowObject->id]['CountS'] : 0);
+                $imageRatingArray['CountR'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR']) ? $RatingOverviewArray[$rowObject->id]['CountR'] : 0);
+                $imageRatingArray['Rating'] = (!empty($RatingOverviewArray[$rowObject->id]['Rating']) ? $RatingOverviewArray[$rowObject->id]['Rating'] : 0);
+                $imageRatingArray['CountR1'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR1']) ? $RatingOverviewArray[$rowObject->id]['CountR1'] : 0);
+                $imageRatingArray['CountR2'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR2']) ? $RatingOverviewArray[$rowObject->id]['CountR2'] : 0);
+                $imageRatingArray['CountR3'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR3']) ? $RatingOverviewArray[$rowObject->id]['CountR3'] : 0);
+                $imageRatingArray['CountR4'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR4']) ? $RatingOverviewArray[$rowObject->id]['CountR4'] : 0);
+                $imageRatingArray['CountR5'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR5']) ? $RatingOverviewArray[$rowObject->id]['CountR5'] : 0);
+                $imageRatingArray['CountR6'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR6']) ? $RatingOverviewArray[$rowObject->id]['CountR6'] : 0);
+                $imageRatingArray['CountR7'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR7']) ? $RatingOverviewArray[$rowObject->id]['CountR7'] : 0);
+                $imageRatingArray['CountR8'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR8']) ? $RatingOverviewArray[$rowObject->id]['CountR8'] : 0);
+                $imageRatingArray['CountR9'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR9']) ? $RatingOverviewArray[$rowObject->id]['CountR9'] : 0);
+                $imageRatingArray['CountR10'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR10']) ? $RatingOverviewArray[$rowObject->id]['CountR10'] : 0);
+            }
+        }
 
        // var_dump($imageRatingArray['addCountR5']);
 
@@ -178,80 +208,8 @@ if(!function_exists('cg_create_json_files_when_activating')){
         fwrite($fp, json_encode($imageRatingArray));
         fclose($fp);
 
+        cg_create_comments_json_file_when_activating_image($uploadFolder,$GalleryID,$rowObject->id);
 
-        // das bedeutet as bild wurde vorher aktiviert und wieder deaktiviert
-        if(!is_file($uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$rowObject->id.".json")){
-
-            global $wpdb;
-            $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
-
-            $imageCommentsArray = array();
-            $imageComments = $wpdb->get_results("SELECT * FROM $tablename_comments WHERE pid = $rowObject->id ORDER BY id ASC");
-
-            if(count($imageComments)){
-
-                $imageCommentsArray = array();
-
-                $count = 1;
-
-                foreach($imageComments as $comment){
-
-                    $imageCommentsArray[$count] = array();
-                    $imageCommentsArray[$count]['date'] = date("Y/m/d, G:i",$comment->Timestamp);
-                    $imageCommentsArray[$count]['timestamp'] = $comment->Timestamp;
-                    $imageCommentsArray[$count]['name'] = $comment->Name;
-                    $imageCommentsArray[$count]['comment'] = $comment->Comment;
-
-                    $count++;
-
-                }
-
-
-            }
-
-            $jsonFile = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$rowObject->id.".json";
-            $fp = fopen($jsonFile, 'w');
-            fwrite($fp, json_encode($imageCommentsArray));
-            fclose($fp);
-
-        }
-
-        // das bedeutet as bild wurde vorher aktiviert und wieder deaktiviert
-        if(!is_file($uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$rowObject->id.".json")){
-
-            global $wpdb;
-            $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
-
-            $imageCommentsArray = array();
-            $imageComments = $wpdb->get_results("SELECT * FROM $tablename_comments WHERE pid = $rowObject->id ORDER BY id ASC");
-
-            if(count($imageComments)){
-
-                $imageCommentsArray = array();
-
-                $count = 1;
-
-                foreach($imageComments as $comment){
-
-                    $imageCommentsArray[$count] = array();
-                    $imageCommentsArray[$count]['date'] = date("Y/m/d, G:i",$comment->Timestamp);
-                    $imageCommentsArray[$count]['timestamp'] = $comment->Timestamp;
-                    $imageCommentsArray[$count]['name'] = $comment->Name;
-                    $imageCommentsArray[$count]['comment'] = $comment->Comment;
-
-                    $count++;
-
-                }
-
-
-            }
-
-            $jsonFile = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$rowObject->id.".json";
-            $fp = fopen($jsonFile, 'w');
-            fwrite($fp, json_encode($imageCommentsArray));
-            fclose($fp);
-
-        }
         // leeres Info file wird kreiert falls noch nicht existiert
         if(!is_file($uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json")){
 
@@ -265,6 +223,62 @@ if(!function_exists('cg_create_json_files_when_activating')){
 
         return $imagesDataArray;
 
+
+    }
+}
+
+if(!function_exists('cg_create_comments_json_file_when_activating_image')){
+    function cg_create_comments_json_file_when_activating_image($uploadFolder,$GalleryID,$imageId){
+
+        $imageCommentsArray = array();
+        $dirImageComments = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/ids/'.$imageId;
+        if(is_dir($dirImageComments)){
+            // file can be used for future repair
+            $dirImageCommentsFiles = glob($dirImageComments.'/*.json');
+            if(count($dirImageCommentsFiles)){
+                // important, so top down in json
+                $dirImageCommentsFiles = array_reverse($dirImageCommentsFiles, true);
+                foreach ($dirImageCommentsFiles as $dirImageCommentsFile){
+                    $comment = json_decode(file_get_contents($dirImageCommentsFile));
+                    // is json file, this why this foreach
+                    foreach ($comment as $commentId => $commentData){
+                        $imageCommentsArray[$commentId] = array();
+                        $imageCommentsArray[$commentId]['date'] = date("Y/m/d, G:i",$commentData->timestamp);
+                        $imageCommentsArray[$commentId]['timestamp'] = $commentData->timestamp;
+                        $imageCommentsArray[$commentId]['name'] = $commentData->name;
+                        $imageCommentsArray[$commentId]['comment'] = $commentData->comment;
+                        if(!empty($commentData->WpUserId)){// better to check here for sure
+                            $imageCommentsArray[$commentId]['WpUserId'] = $commentData->WpUserId;
+                        }
+                    }
+                }
+            }
+        }
+
+        global $wpdb;
+        $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
+
+        // desc important so top down in json
+        $imageComments = $wpdb->get_results("SELECT * FROM $tablename_comments WHERE pid = $imageId ORDER BY id DESC");
+
+        if(count($imageComments)){
+
+            foreach($imageComments as $comment){
+
+                $imageCommentsArray[$comment->id] = array();
+                $imageCommentsArray[$comment->id]['date'] = date("Y/m/d, G:i",$comment->Timestamp);
+                $imageCommentsArray[$comment->id]['timestamp'] = $comment->Timestamp;
+                $imageCommentsArray[$comment->id]['name'] = $comment->Name;
+                $imageCommentsArray[$comment->id]['comment'] = $comment->Comment;
+
+            }
+
+        }
+
+        $jsonFile = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$imageId.".json";
+        $fp = fopen($jsonFile, 'w');
+        fwrite($fp, json_encode($imageCommentsArray));
+        fclose($fp);
 
     }
 }

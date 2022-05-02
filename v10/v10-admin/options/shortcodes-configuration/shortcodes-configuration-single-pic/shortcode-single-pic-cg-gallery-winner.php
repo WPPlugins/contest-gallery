@@ -11,7 +11,13 @@ $AllowGalleryScript = (!empty($jsonOptions[$GalleryID.'-w']['general']['AllowGal
 $SliderFullWindow = (!empty($jsonOptions[$GalleryID.'-w']['pro']['SliderFullWindow'])) ? 'checked' : '';
 $BlogLookFullWindow = (!empty($jsonOptions[$GalleryID.'-w']['visual']['BlogLookFullWindow'])) ? 'checked' : '';
 
-echo <<<HEREDOC
+$gallerySlideOutDeprecated = '';
+
+if(floatval($galleryDbVersion)<15.05){
+
+    $gallerySlideOutDeprecated = '<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> deprecated,<br>not available in future galleries</span>';
+
+    echo <<<HEREDOC
 
 <div class='cg_view_options_rows_container'>
 
@@ -25,7 +31,7 @@ echo <<<HEREDOC
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container AllowGalleryScriptContainer'>
                             <div class='cg_view_option_radio_multiple_title'>
-                                Gallery slide out
+                                Gallery slide out$gallerySlideOutDeprecated
                             </div>
                             <div class='cg_view_option_radio_multiple_input'>
                                 <input type="radio" name="multiple-pics[cg_gallery_winner][general][AllowGalleryScript]" class="AllowGalleryScript cg_view_option_radio_multiple_input_field"  $AllowGalleryScript  />
@@ -51,6 +57,44 @@ echo <<<HEREDOC
             </div>
         </div>
 HEREDOC;
+
+}else{
+    $gallerySlideOutDeprecated = '<br><span class="cg_view_option_title_note"><b>NOTE:</b> "Gallery slide out" is deprecated and not available since plugin version 15.0.5</span>';
+
+    echo <<<HEREDOC
+
+<div class='cg_view_options_rows_container'>
+
+        <p class='cg_view_options_rows_container_title'>Gallery slide out, slider view or blog view</p>
+        
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width'>
+                    <div class='cg_view_option_title'>
+                        <p>Open image style<br><span class="cg_view_option_title_note">Select how an image should be opened on click in a gallery</span>$gallerySlideOutDeprecated</p>
+                    </div>
+                    <div class='cg_view_option_radio_multiple'>
+                        <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Full window slider
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_winner][pro][SliderFullWindow]" class="SliderFullWindow cg_view_option_radio_multiple_input_field"  $SliderFullWindow   />
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container BlogLookFullWindowContainer'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Full window blog view
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_winner][visual][BlogLookFullWindow]" class="BlogLookFullWindow cg_view_option_radio_multiple_input_field"  $BlogLookFullWindow  />
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+HEREDOC;
+}
+
 
 if(!isset($jsonOptions[$GalleryID.'-w']['general']['AllowComments'])){
     $AllowComments1 = ($AllowComments==1) ? 'checked' : '';
@@ -230,10 +274,26 @@ if(!isset($jsonOptions[$GalleryID.'-w']['visual']['SwitchStyleImageViewButtonOnl
     $jsonOptions[$GalleryID.'-w']['visual']['SwitchStyleImageViewButtonOnlyImageView'] = 0;
 }
 
+$FullSizeSlideOutStartContainer = '';
+if(floatval($galleryDbVersion)<15.05){
+    $FullSizeSlideOutStartContainer = <<<HEREDOC
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_100_percent  cg_border_top_none FullSizeSlideOutStartContainer'>
+                    <div class='cg_view_option_title'>
+                        <p>"Gallery slide out" has to be activated above<br>Start gallery full window view<br>
+        as slide out by clicking an image<br><span class="cg_view_option_title_note">Will not start automatically full window when clicking image in slider view</span></p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][FullSizeSlideOutStart]" checked="{$jsonOptions[$GalleryID.'-w']['general']['FullSizeSlideOutStart']}" class="cg_shortcode_checkbox FullSizeSlideOutStart">
+                    </div>
+                </div>
+            </div>
+HEREDOC;
+}
 
 echo <<<HEREDOC
 
-        <div style='padding:0;margin:0;'>
+        <div style='padding:0;margin:0;' class="cg_image_view_other_options_then_comment_options">
             <div class='cg_go_to_target' data-cg-go-to-target="OpenedImageStyleContainer">
             <div class='cg_view_options_row GalleryStyleContainer'>
                         <div class='cg_view_option cg_view_option_full_width cg_border_bottom_none'>
@@ -305,18 +365,7 @@ echo <<<HEREDOC
                     </div>
                 </div>
             </div>
-
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_100_percent cg_border_right_none cg_border_top_none FullSizeSlideOutStartContainer'>
-                    <div class='cg_view_option_title'>
-                        <p>Start gallery full window view<br>
-        as slide out by clicking an image<br><span class="cg_view_option_title_note">Will not start automatically full window when clicking image in slider view</span></p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" name="multiple-pics[cg_gallery_winner][general][FullSizeSlideOutStart]" checked="{$jsonOptions[$GalleryID.'-w']['general']['FullSizeSlideOutStart']}" class="cg_shortcode_checkbox FullSizeSlideOutStart">
-                    </div>
-                </div>
-            </div>
+            $FullSizeSlideOutStartContainer
 HEREDOC;
 
 $jsonOptions[$GalleryID.'-w']['visual']['ImageViewFullWindow'] = (!isset($jsonOptions[$GalleryID.'-w']['visual']['ImageViewFullWindow'])) ? 1 : $jsonOptions[$GalleryID.'-w']['visual']['ImageViewFullWindow'];

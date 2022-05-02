@@ -6,17 +6,28 @@
         var index = <?php echo json_encode($galeryIDuser) ?>;
 
         cgJsData[index].cgJsCountRuser = {};
-        cgJsData[index].cgJsCountR1user = {};
+
+        var AllowRatingDynamic = <?php echo json_encode($options['general']['AllowRating']);?>;
+        AllowRatingDynamic = AllowRatingDynamic-10;
+
+        for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+            eval("cgJsData[index].cgJsCountR"+rCount+"user =  {};");
+        }
+/*        cgJsData[index].cgJsCountR1user = {};
         cgJsData[index].cgJsCountR2user = {};
         cgJsData[index].cgJsCountR3user = {};
         cgJsData[index].cgJsCountR4user = {};
-        cgJsData[index].cgJsCountR5user = {};
+        cgJsData[index].cgJsCountR5user = {};*/
+
         cgJsData[index].cgJsRatingUser = {};
         cgJsData[index].lastVotedUserImageId = 0;
 
     </script>
 <?php
-if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
+
+$AllowRatingMax = $options['general']['AllowRating']-10;
+
+if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
 
 // registered users check
     if(($options['general']['ShowOnlyUsersVotes']==1 or $options['general']['HideUntilVote']==1 or $options['pro']['MinusVote']==1) and $options['general']['CheckLogin']==1){
@@ -27,9 +38,9 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                 "
                                 SELECT pid, Rating
                                 FROM $tablenameIP
-                                WHERE GalleryID = %d and WpUserId = %s and Rating > %d
+                                WHERE GalleryID = %d and WpUserId = %s and Rating >= %d and Rating <= %d
                             ",
-                $galeryID, $WpUserId, 0
+                $galeryID, $WpUserId, 1, $AllowRatingMax
             ));
 
             if (!empty($countRuserId)) {
@@ -37,6 +48,9 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                                     ?>
 
                     <script  data-cg-processing="true">
+
+                        var AllowRatingDynamic = <?php echo json_encode($options['general']['AllowRating']);?>;
+                        AllowRatingDynamic = AllowRatingDynamic-10;
 
                         <?php
 
@@ -52,12 +66,22 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                         if (typeof cgJsData[index].cgJsCountRuser[pid] != 'undefined') {
                             var countR = parseInt(cgJsData[index].cgJsCountRuser[pid])+1;
                             var rating = parseInt(cgJsData[index].cgJsRatingUser[pid])+parseInt(rating);
-                            cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid] || 0;
+
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("cgJsData[index].cgJsCountR"+rCount+"user[pid] = cgJsData[index].cgJsCountR"+rCount+"user[pid] || 0;");
+                            }
+
+/*                            cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid] || 0;
                             cgJsData[index].cgJsCountR2user[pid] = cgJsData[index].cgJsCountR2user[pid] || 0;
                             cgJsData[index].cgJsCountR3user[pid] = cgJsData[index].cgJsCountR3user[pid] || 0;
                             cgJsData[index].cgJsCountR4user[pid] = cgJsData[index].cgJsCountR4user[pid] || 0;
-                            cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid] || 0;
-                            if(ratingRatingOriginal==1){
+                            cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid] || 0;*/
+
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("if(ratingRatingOriginal=="+rCount+"){cgJsData[index].cgJsCountR"+rCount+"user[pid] = cgJsData[index].cgJsCountR"+rCount+"user[pid]+1;}");
+                            }
+
+/*                            if(ratingRatingOriginal==1){
                                 cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid]+1;
                             }
                             if(ratingRatingOriginal==2){
@@ -71,7 +95,7 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             }
                             if(ratingRatingOriginal==5){
                                 cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid]+1;
-                            }
+                            }*/
                             cgJsData[index].cgJsCountRuser[pid] = countR;
                             cgJsData[index].cgJsRatingUser[pid] = rating;
 
@@ -79,7 +103,12 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                         else {
                             cgJsData[index].cgJsCountRuser[pid] = 1;
                             cgJsData[index].cgJsRatingUser[pid] = parseInt(rating);
-                            if(ratingRatingOriginal==1){
+
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("if(ratingRatingOriginal=="+rCount+"){cgJsData[index].cgJsCountR"+rCount+"user[pid] = 1;}");
+                            }
+
+                            /*if(ratingRatingOriginal==1){
                                 cgJsData[index].cgJsCountR1user[pid] = 1;
                             }
                             if(ratingRatingOriginal==2){
@@ -93,7 +122,7 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             }
                             if(ratingRatingOriginal==5){
                                 cgJsData[index].cgJsCountR5user[pid] = 1;
-                            }
+                            }*/
                         }
                         cgJsData[index].lastVotedUserImageId = pid;
                     <?php
@@ -120,17 +149,19 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                 "
                             SELECT pid, Rating
                             FROM $tablenameIP
-                            WHERE GalleryID = %d and CookieId = %s and Rating > %d
+                            WHERE GalleryID = %d and CookieId = %s and Rating >= %d and Rating <= %d
                         ",
-                $galeryID,$_COOKIE['contest-gal1ery-'.$galeryID.'-voting'],0
+                $galeryID,$_COOKIE['contest-gal1ery-'.$galeryID.'-voting'],1, $AllowRatingMax
             ) );
 
             if(!empty($countSuserCookie)){
 
-
                                     ?>
 
                     <script  data-cg-processing="true">
+
+                        var AllowRatingDynamic = <?php echo json_encode($options['general']['AllowRating']);?>;
+                        AllowRatingDynamic = AllowRatingDynamic-10;
 
                         <?php
 
@@ -151,13 +182,21 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             cgJsData[index].cgJsCountRuser[pid] = countR;
                             cgJsData[index].cgJsRatingUser[pid] = rating;
 
-                            cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid] || 0;
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("cgJsData[index].cgJsCountR"+rCount+"user[pid] = cgJsData[index].cgJsCountR"+rCount+"user[pid] || 0;");
+                            }
+
+/*                            cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid] || 0;
                             cgJsData[index].cgJsCountR2user[pid] = cgJsData[index].cgJsCountR2user[pid] || 0;
                             cgJsData[index].cgJsCountR3user[pid] = cgJsData[index].cgJsCountR3user[pid] || 0;
                             cgJsData[index].cgJsCountR4user[pid] = cgJsData[index].cgJsCountR4user[pid] || 0;
-                            cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid] || 0;
+                            cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid] || 0;*/
 
-                            if(ratingRatingOriginal==1){
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("if(ratingRatingOriginal=="+rCount+"){cgJsData[index].cgJsCountR"+rCount+"user[pid] = cgJsData[index].cgJsCountR"+rCount+"user[pid]+1;}");
+                            }
+
+/*                            if(ratingRatingOriginal==1){
                                 cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid]+1;
                             }
                             if(ratingRatingOriginal==2){
@@ -171,14 +210,18 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             }
                             if(ratingRatingOriginal==5){
                                 cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid]+1;
-                            }
+                            }*/
 
                         }
                         else {
                             cgJsData[index].cgJsCountRuser[pid] = 1;
                             cgJsData[index].cgJsRatingUser[pid] = parseInt(rating);
 
-                            if(ratingRatingOriginal==1){
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("if(ratingRatingOriginal=="+rCount+"){cgJsData[index].cgJsCountR"+rCount+"user[pid] = 1;}");
+                            }
+
+/*                            if(ratingRatingOriginal==1){
                                 cgJsData[index].cgJsCountR1user[pid] = 1;
                             }
                             if(ratingRatingOriginal==2){
@@ -192,7 +235,7 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             }
                             if(ratingRatingOriginal==5){
                                 cgJsData[index].cgJsCountR5user[pid] = 1;
-                            }
+                            }*/
 
                         }
                         cgJsData[index].lastVotedUserImageId = pid;
@@ -214,15 +257,16 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
 
     }
     else {//IP check
+
         if ($options['general']['ShowOnlyUsersVotes']==1 or $options['general']['HideUntilVote']==1 or $options['pro']['MinusVote']==1){
 
             $countRuserIp = $wpdb->get_results($wpdb->prepare(
                 "
                             SELECT pid, Rating
                             FROM $tablenameIP
-                            WHERE GalleryID = %d and IP = %s and Rating > %d
+                            WHERE GalleryID = %d and IP = %s and Rating >= %d and Rating <= %d
                         ",
-                $galeryID, $userIP, 0
+                $galeryID, $userIP, 1, $AllowRatingMax
             ));
 
             if (!empty($countRuserIp)) {
@@ -230,6 +274,9 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                 ?>
 
                 <script  data-cg-processing="true">
+
+                    var AllowRatingDynamic = <?php echo json_encode($options['general']['AllowRating']);?>;
+                    AllowRatingDynamic = AllowRatingDynamic-10;
 
                     <?php
 
@@ -249,13 +296,21 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             cgJsData[index].cgJsCountRuser[pid] = countR;
                             cgJsData[index].cgJsRatingUser[pid] = rating;
 
-                            cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid] || 0;
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("cgJsData[index].cgJsCountR"+rCount+"user[pid] = cgJsData[index].cgJsCountR"+rCount+"user[pid] || 0;");
+                            }
+
+/*                            cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid] || 0;
                             cgJsData[index].cgJsCountR2user[pid] = cgJsData[index].cgJsCountR2user[pid] || 0;
                             cgJsData[index].cgJsCountR3user[pid] = cgJsData[index].cgJsCountR3user[pid] || 0;
                             cgJsData[index].cgJsCountR4user[pid] = cgJsData[index].cgJsCountR4user[pid] || 0;
-                            cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid] || 0;
+                            cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid] || 0;*/
 
-                            if(ratingRatingOriginal==1){
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("if(ratingRatingOriginal=="+rCount+"){cgJsData[index].cgJsCountR"+rCount+"user[pid] = cgJsData[index].cgJsCountR"+rCount+"user[pid]+1;}");
+                            }
+
+/*                            if(ratingRatingOriginal==1){
                                 cgJsData[index].cgJsCountR1user[pid] = cgJsData[index].cgJsCountR1user[pid]+1;
                             }
                             if(ratingRatingOriginal==2){
@@ -269,7 +324,7 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             }
                             if(ratingRatingOriginal==5){
                                 cgJsData[index].cgJsCountR5user[pid] = cgJsData[index].cgJsCountR5user[pid]+1;
-                            }
+                            }*/
 
                         }
                         else {
@@ -277,6 +332,11 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             cgJsData[index].cgJsCountRuser[pid] = 1;
                             cgJsData[index].cgJsRatingUser[pid] = parseInt(rating);
 
+                            for(var rCount=1;rCount<=AllowRatingDynamic;rCount++){
+                                eval("if(ratingRatingOriginal=="+rCount+"){cgJsData[index].cgJsCountR"+rCount+"user[pid] = 1;}");
+                            }
+
+/*
                             if(ratingRatingOriginal==1){
                                 cgJsData[index].cgJsCountR1user[pid] = 1;
                             }
@@ -292,6 +352,7 @@ if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGa
                             if(ratingRatingOriginal==5){
                                 cgJsData[index].cgJsCountR5user[pid] = 1;
                             }
+*/
 
                         }
                         cgJsData[index].lastVotedUserImageId = pid;

@@ -3,7 +3,7 @@ if(!function_exists('cg_votes_csv_export')){
 
     function cg_votes_csv_export(){
 
-            if(!current_user_can('manage_options')){
+        if(!current_user_can('manage_options')){
             echo "Logged in user have to be able to manage_options to execute export votes.";die;
         }
 
@@ -12,6 +12,7 @@ if(!function_exists('cg_votes_csv_export')){
         $tablename = $wpdb->prefix . "contest_gal1ery";
         $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
         $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+        $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 
         $wpPosts = $wpdb->base_prefix . "posts";
         $wpUsers = $wpdb->base_prefix . "users";
@@ -20,6 +21,16 @@ if(!function_exists('cg_votes_csv_export')){
         $GalleryID = $_POST['cg_option_id'];
 
         $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
+
+        $generalOptions = $wpdb->get_row("SELECT * FROM $tablename_options WHERE id = '$GalleryID'");
+        $AllowRating = $generalOptions->AllowRating;
+        if($AllowRating==1){
+            $AllowRating = 15;
+        }
+        $AllowRatingMax = 0;// define variable simple
+        if($AllowRating>=12 AND $AllowRating<=20){
+            $AllowRatingMax = $AllowRating-10;// set some value here
+        }
 
         // for check-language.php
         $galeryID = $GalleryID;
@@ -43,7 +54,15 @@ if(!function_exists('cg_votes_csv_export')){
         }
 
         $imageObject = $wpdb->get_row( "SELECT * FROM $tablename WHERE id = '$imageId'");
-        $votingData = $wpdb->get_results( "SELECT id, VoteDate, IP, Rating, RatingS, WpUserId, OptionSet, CookieId, Category,CategoriesOn FROM $tablename_ip WHERE pid = '$imageId' ORDER BY id DESC");
+
+        $multipleRatingQueryString = '';
+
+        if($AllowRatingMax){
+            $multipleRatingQueryString = " OR (Rating>=1 && Rating<=$AllowRatingMax)";
+        }
+
+        $votingData = $wpdb->get_results("SELECT id, VoteDate, IP, Rating, RatingS, WpUserId, OptionSet, CookieId, Category,CategoriesOn FROM $tablename_ip WHERE pid = '$imageId' AND (RatingS = 1$multipleRatingQueryString)  ORDER BY id DESC");
+
         $wpPostsId = $imageObject->WpUpload;
 
         $imageWpObject = $wpdb->get_row( "SELECT * FROM $wpPosts WHERE ID = '$wpPostsId'");
@@ -95,7 +114,7 @@ if(!function_exists('cg_votes_csv_export')){
         $csvData[5][3] = 'Cookie id';
         $csvData[5][4] = 'Category of image as voting was done - id (name)';
         $csvData[5][5] = 'Rating one star';
-        $csvData[5][6] = 'Rating five stars';
+        $csvData[5][6] = 'Rating multiple stars (displayed only if activated)';
         $csvData[5][7] = 'WordPress user id';
         $csvData[5][8] = 'WordPress user name';
         $csvData[5][9] = 'WordPress user email';

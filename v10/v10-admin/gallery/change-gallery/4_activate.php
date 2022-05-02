@@ -290,10 +290,12 @@
             $blog_title = get_bloginfo('name');
             $blog_description = get_bloginfo('description');
 
+            $RatingOverviewArray = cg_get_correct_rating_overview($GalleryID);
+
             // add all json files and generate images array
             foreach($picsSQL as $object){
 
-                $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$galeryrow->Version);
+                $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$galeryrow->Version,$RatingOverviewArray);
 
                 include('4_2_fb-creation.php');
 

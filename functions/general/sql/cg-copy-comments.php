@@ -54,69 +54,52 @@ if(!function_exists('cg_copy_comments')){
 
             $wpdb->query($query);
 
+            $wp_upload_dir = wp_upload_dir();
+            $time = time();
 
-
-            $imageComments = $wpdb->get_results("SELECT $tablename_comments.* FROM $tablename, $tablename_comments WHERE 
-                                                         $tablename.id = $tablename_comments.pid AND 
-                                                         $tablename.Active = 1 AND 
-                                                         $tablename_comments.GalleryID = $nextGalleryID 
-                                                         ORDER BY pid DESC");
-
-
-            if(count($imageComments)){
-
-                $wp_upload_dir = wp_upload_dir();
-
-                $imageCommentsArray = array();
-
-                $pid = '';
-
-                foreach($imageComments as $comment){
-                //    var_dump($comment->pid);
-                    // Then save data. Data was collected for the image
-                    if($pid!='' AND $pid != $comment->pid){
-                   //     var_dump('write');
-                   //     var_dump($comment->pid);
-                    //    echo "<br>";
-                  //      var_dump($imageCommentsArray);
-
-                        $jsonFile = $wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$nextGalleryID."/json/image-comments/image-comments-".$pid.".json";
-                        $fp = fopen($jsonFile, 'w');
-                        fwrite($fp, json_encode($imageCommentsArray));
-                        fclose($fp);
-
-                        $imageCommentsArray = array();
-                    }
-
-                    $pid = $comment->pid;
-
-                    $imageCommentsArray[$comment->id] = array();
-                    $imageCommentsArray[$comment->id]['date'] = date("Y/m/d, G:i",$comment->Timestamp);
-                    $imageCommentsArray[$comment->id]['timestamp'] = $comment->Timestamp;
-                    $imageCommentsArray[$comment->id]['name'] = $comment->Name;
-                    $imageCommentsArray[$comment->id]['comment'] = $comment->Comment;
-                    $imageCommentsArray[$comment->id]['WpUserId'] = $comment->WpUserId;
-
+            // image files first, because must be newer, released in 16.0.0
+            if(is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$oldGalleryID.'/json/image-comments/ids')){
+                if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids')){
+                    mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids',0755,true);
                 }
-            //    echo "<br>";
-
-             //   var_dump($imageCommentsArray);
-            //    var_dump($nextGalleryID);
-              //  var_dump($pid);
-
-                // have to be done here again for last image
-                $jsonFile = $wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$nextGalleryID."/json/image-comments/image-comments-".$pid.".json";
-                $fp = fopen($jsonFile, 'w');
-                fwrite($fp, json_encode($imageCommentsArray));
-                fclose($fp);
-
-
+                $fileImageCommentDirs = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$oldGalleryID.'/json/image-comments/ids/*');
+                if(count($fileImageCommentDirs)){
+                    foreach ($fileImageCommentDirs as $fileImageCommentDir){
+                        if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids/'.$collectImageIdsArray[$oldImageId])){
+                            mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids/'.$collectImageIdsArray[$oldImageId],0755,true);
+                        }
+                        $fileImageCommentDirFiles = glob($fileImageCommentDir.'/*.json');
+                        if(!empty($fileImageCommentDirFiles)){
+                            foreach ($fileImageCommentDirFiles as $fileImageCommentDirFile){
+                                $fileImageCommentDirFileContent = json_decode(file_get_contents($fileImageCommentDirFile));
+                                $randomAdder = md5(uniqid('cg-comment'));
+                                $newCommentId = $time.'-'.substr($randomAdder,0,6);
+                                foreach ($fileImageCommentDirFileContent as $fileImageCommentDirFileKey => $fileImageCommentDirFileValue){
+                                    $imageCommentNewArray = array();
+                                    $imageCommentNewArray[$newCommentId] = array();
+                                    $imageCommentNewArray[$newCommentId]['date'] = date("Y/m/d, G:i",$fileImageCommentDirFileValue->timestamp);
+                                    $imageCommentNewArray[$newCommentId]['timestamp'] = $fileImageCommentDirFileValue->timestamp;
+                                    $imageCommentNewArray[$newCommentId]['name'] = $fileImageCommentDirFileValue->name;
+                                    $imageCommentNewArray[$newCommentId]['comment'] = $fileImageCommentDirFileValue->comment;
+                                    if(!empty($fileImageCommentDirFileValue->WpUserId)){// better to check here for sure
+                                        $imageCommentNewArray[$newCommentId]['WpUserId'] = $fileImageCommentDirFileValue->WpUserId;
+                                    }
+                                }
+                                file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids/'.$collectImageIdsArray[$oldImageId].'/'.$newCommentId.'.json',json_encode($imageCommentNewArray));
+                            }
+                         }
+                    }
+                }
             }
 
+            $wp_upload_dir = wp_upload_dir();
+
+            foreach ($collectImageIdsArray as $oldImageId => $newImageId){
+                // now can be done via common way, like when activating or repairing
+                cg_create_comments_json_file_when_activating_image($wp_upload_dir,$nextGalleryID,$newImageId);
+            }
 
         }
-
-
 
     }
 }

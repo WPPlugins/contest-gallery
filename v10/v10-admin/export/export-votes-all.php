@@ -2,7 +2,7 @@
 if(!function_exists('cg_votes_csv_export_all')){
     function cg_votes_csv_export_all(){
 
-            if(!current_user_can('manage_options')){
+         if(!current_user_can('manage_options')){
             echo "Logged in user have to be able to manage_options to execute export votes.";die;
          }
 
@@ -11,11 +11,22 @@ if(!function_exists('cg_votes_csv_export_all')){
         $tablename = $wpdb->prefix . "contest_gal1ery";
         $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
         $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+        $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 
         $wpPosts = $wpdb->base_prefix . "posts";
         $wpUsers = $wpdb->base_prefix . "users";
 
         $GalleryID = $_POST['cg_option_id'];
+
+        $generalOptions = $wpdb->get_row("SELECT * FROM $tablename_options WHERE id = '$GalleryID'");
+        $AllowRating = $generalOptions->AllowRating;
+        if($AllowRating==1){
+            $AllowRating = 15;
+        }
+        $AllowRatingMax = 0;// define variable simple
+        if($AllowRating>=12 AND $AllowRating<=20){
+            $AllowRatingMax = $AllowRating-10;// set some value here
+        }
 
         $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
 
@@ -78,6 +89,12 @@ if(!function_exists('cg_votes_csv_export_all')){
 
         }
 
+        $multipleRatingQueryString = '';
+
+        if($AllowRatingMax){
+            $multipleRatingQueryString = " OR ($tablename_ip.Rating>=1 && $tablename_ip.Rating<=$AllowRatingMax)";
+        }
+
         // always admin user_email and admin user_login as result in this query, this why $wpUsersDataArray will be created and used
         $queryString = "SELECT DISTINCT 
                  $wpUsers.user_login, $wpUsers.user_email,  
@@ -85,9 +102,9 @@ if(!function_exists('cg_votes_csv_export_all')){
                 $tablename.id as pid, $tablename.WpUpload, 
                 $tablename_ip.id as ipId, $tablename_ip.pid, $tablename_ip.VoteDate, $tablename_ip.IP, $tablename_ip.Rating, $tablename_ip.RatingS, $tablename_ip.WpUserId, $tablename_ip.OptionSet, $tablename_ip.CookieId, $tablename_ip.Category, $tablename_ip.CategoriesOn 
                 FROM $tablename, $tablename_ip, $wpPosts, $wpUsers WHERE 
-				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID) OR 
-				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename.WpUserId = $wpUsers.ID) OR 
-				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename_ip.WpUserId = $wpUsers.ID)  
+				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
+				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
+				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename_ip.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString))  
 				GROUP BY $tablename_ip.id 
 				ORDER BY $tablename_ip.id DESC
                  ";
@@ -106,7 +123,7 @@ if(!function_exists('cg_votes_csv_export_all')){
         $csvData[1][6] = 'Cookie id';
         $csvData[1][7] = 'Category of image as voting was done - id (name)';
         $csvData[1][8] = 'Rating one star';
-        $csvData[1][9] = 'Rating five stars';
+        $csvData[1][9] = 'Rating multiple stars';
         $csvData[1][10] = 'WordPress user id';
         $csvData[1][11] = 'WordPress user name';
         $csvData[1][12] = 'WordPress user email';

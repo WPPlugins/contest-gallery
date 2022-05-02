@@ -96,6 +96,25 @@ if(isset($_POST['cg_order'])){
 }
 
 
+// since point based system sorting by average is deprecated
+/*if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $checkTablenameIPentries>=1){
+    $orderByAverage = '<option value="rating_desc_average" id="cg_rating_desc_average">Rating average descend without manipulation (longer loading possible if many images or votes)</option>
+        <option value="rating_asc_average" id="cg_rating_asc_average">Rating average ascend without manipulation (longer loading possible if many images or votes)</option>';
+}*/
+
+// since point based system sorting by average is deprecated
+/*if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $Manipulate==1 && $checkTablenameIPentries>=1){
+    $orderByAverageWithManip = '<option value="rating_desc_average_with_manip" id="cg_rating_desc_average_with_manip">Rating average descend with manipulation (longer loading possible if many images or votes)</option>
+        <option value="rating_asc_average_with_manip" id="cg_rating_asc_average_with_manip">Rating average ascend with manipulation (longer loading possible if many images or votes)</option>';
+}*/
+
+// fallback to go sure if empty or old order options are activated
+if(empty(trim($order))){
+    $order = 'date_desc';
+}else if($order=='rating_desc_average' OR $order=='rating_asc_average' OR $order=='rating_desc_average_with_manip' OR $order=='rating_asc_average_with_manip'){
+    $order = 'date_desc';
+}
+
 $pro_options = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'" );
 $Manipulate = $pro_options->Manipulate;
 $ShowOther = $pro_options->ShowOther;
@@ -237,15 +256,17 @@ if(!empty($_POST['cg_image_rotate_save_values'])){
     // save image data file
     $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-data/image-data-'.$_POST['cg_image_rotate_id'].'.json';
 
-    $fp = fopen($jsonFile, 'r');
-    $imageArray = json_decode(fread($fp,filesize($jsonFile)),true);
-    fclose($fp);
+    if(file_exists($jsonFile)){
+        $fp = fopen($jsonFile, 'r');
+        $imageArray = json_decode(fread($fp,filesize($jsonFile)),true);
+        fclose($fp);
 
-    $imageArray['rThumb'] = $rThumbValue;
+        $imageArray['rThumb'] = $rThumbValue;
 
-    $fp = fopen($jsonFile, 'w');
-    $imageArray = fwrite($fp,json_encode($imageArray));
-    fclose($fp);
+        $fp = fopen($jsonFile, 'w');
+        $imageArray = fwrite($fp,json_encode($imageArray));
+        fclose($fp);
+    }
 
     // Tstamp has to be modified.
     $tstampFile = $wp_upload_dir["basedir"]."/contest-gallery/gallery-id-$GalleryID/json/$GalleryID-gallery-tstamp.json";
@@ -285,6 +306,9 @@ if(!empty($_GET['resetInformed'])){
 
 $optionsSQL = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$GalleryID'" );
 $AllowRating = $optionsSQL->AllowRating;
+if($AllowRating==1){// this is required for the coming for loops
+    $AllowRating = 15;
+}
 $galleryDbVersion = $optionsSQL->Version;
 
 //echo "$GalleryID";
@@ -295,15 +319,18 @@ $galleryDbVersion = $optionsSQL->Version;
 //var_dump($isAjaxCall);
 
 $fieldsToSelectString = "id, rowid, Timestamp, NamePic, ImgType, CountC, CountR, CountS, Rating, GalleryID, Active, Informed, WpUpload,
-             Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, Category, Exif,
-             IP, CountR1, CountR2, CountR3, CountR4, CountR5, Version, CheckSet, CookieId, Winner";
-
+             Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR6, addCountR7, addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, Version, CheckSet, CookieId, Winner";
 if($isAjaxCall){
     // dann wurde die seite gerade aufgerufen oder ein reload gemacht nach dem neue gallery kreiert worden ist
     if($isNewGallery){
         //   var_dump('new gallery');
         $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC LIMIT $start, $step " );
     }else{
+
+        // since point based system sorting by average is deprecated
+        if($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip'){
+            $order = 'date_desc';
+        }
 
         // dann muss es ein ajax call sein!!!
         if($search==='' && !($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip' || $order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
@@ -738,7 +765,7 @@ $DistancePicsV = $DistancePicsV.'px'; // Abstand der Thumbs H�he mit px f�r 
 // Ermitteln ob checked oder nicht
 
 $selectedCheckComments = ($AllowComments==1) ? 'checked' : '';
-$selectedCheckRating = ($AllowRating==1) ? 'checked' : '';
+$selectedCheckRating = ($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)) ? 'checked' : '';
 $selectedCheckIp = ($IpBlock==1) ? 'checked' : '';
 $selectedCheckFb = ($FbLike==1) ? 'checked' : '';
 $selectedCheckScalePics = ($ScalePics==1) ? 'checked' : '';

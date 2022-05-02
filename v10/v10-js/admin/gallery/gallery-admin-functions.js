@@ -18,16 +18,13 @@ cgJsClassAdmin.gallery.functions = {
             $('#cgStepsNavigationTop').remove();
         }
 
-
        if(!document.getElementById('cgGalleryForm')){
             return;
         }
 
-
 //    $('#cgViewControl').removeClass('cg_hide');
         $('.cg_steps_navigation').removeClass('cg_hide');
         $('#cgSortable').removeClass('cg_hide');
-
 
         cgJsClassAdmin.gallery.vars.setStarOnStarOffSrc();
 
@@ -89,6 +86,20 @@ cgJsClassAdmin.gallery.functions = {
         var cgStep_BG = localStorage.getItem('cgStep_BG_'+gid);
         if(cgStep_BG){$('#cgStepValue').val(cgStep_BG)}
         var cgOrder_BG = localStorage.getItem('cgOrder_BG_'+gid);
+
+        // fallback to go sure if empty or old order options are activated
+        if(!cgOrder_BG){
+            cgOrder_BG = 'date_desc';
+        }else if(cgOrder_BG=='rating_desc_average' || cgOrder_BG=='rating_asc_average' || cgOrder_BG=='rating_desc_average_with_manip' || cgOrder_BG=='rating_asc_average_with_manip'){
+            cgOrder_BG = 'date_desc';
+        }
+
+        // check if generally available as option. If not date desc as fallback.
+        // switching from one to multiple stars and the other way round might cause not existing order if order other kind of rating was selected
+        if(!$('#cgOrderSelect option[value='+cgOrder_BG+']').length){
+            cgOrder_BG = 'date_desc';
+        }
+
         if(cgOrder_BG){
             if(cgOrder_BG.indexOf('_average')>-1 && $('#cgAllowRating').val()!=1){
                 if(cgOrder_BG){$('#cgOrderValue').val('date_desc');}

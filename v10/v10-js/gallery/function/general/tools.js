@@ -66,7 +66,7 @@ cgJsClass.gallery.function.general.tools = {
                             }
                         }
 
-                        if(cgJsData[gid].options.general.AllowRating==1){
+                        if(cgJsData[gid].options.general.AllowRatingDynamic){
                             var $cg_gallery_rating_div = $imageObject.find('.cg_gallery_rating_div');
                             if($cg_gallery_rating_div.length){
                                 heightCheck = heightCheck + $cg_gallery_rating_div.outerHeight() + parseInt($cg_gallery_rating_div.css('marginBottom'));
@@ -89,9 +89,9 @@ cgJsClass.gallery.function.general.tools = {
 
                         if(heightCheck  > heightFromImageObjectSetInViewLoad){
 
-                            if(cgJsData[gid].options.general.AllowRating==1 && (cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1)){
+                            if(cgJsData[gid].options.general.AllowRatingDynamic && (cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1)){
                                 $infoTitleDiv.height(heightFromImageObjectSetInViewLoad - heightCheckWithoutInfoTitleDiv-15); // - 15 for right appearence
-                            }else if(cgJsData[gid].options.general.AllowRating==1){
+                            }else if(cgJsData[gid].options.general.AllowRatingDynamic){
                                 $infoTitleDiv.height(heightFromImageObjectSetInViewLoad - heightCheckWithoutInfoTitleDiv-10 ); // - 10 for right appearence
                             }else{
                                 //if((cgJsData[gid].options.general.FbLike==1 && cgJsData[gid].options.general.FbLikeGallery==1) && (heightFromImageObjectSetInViewLoad-heightCheckWithoutInfoTitleDiv) < 30){
@@ -135,38 +135,31 @@ cgJsClass.gallery.function.general.tools = {
 
     },
     checkIfSmallWidthImageObject: function (gid,$imageObject,$cg_gallery_rating_div,heightFromImageObjectSetInViewLoad,widthFromImageObjectSetInViewLoad,isFromHover){
-
+        // not executable, since 15.0.0 removed
+        return;
+/*
         if($imageObject){
-            if($imageObject.attr('data-cg-id') == '12641'){
-                //debugger
+            if($imageObject.attr('data-cg-id') == '61'){
+                debugger
             }
-            if($imageObject.attr('data-cg-id') == '12592' && !cgJsData[gid].vars.isUserGallery){
-                // debugger
+            if($imageObject.attr('data-cg-id') == '61' && !cgJsData[gid].vars.isUserGallery){
+                debugger
             }
         }
+*/
 
-        if($imageObject && widthFromImageObjectSetInViewLoad){
+        if($imageObject ){
 
             if(cgJsData[gid].vars.modernHover){
-
-                if(cgJsData[gid].options.general.AllowRating==1){
-                    if(!$cg_gallery_rating_div){
-                        $cg_gallery_rating_div = $imageObject.find('.cg_gallery_rating_div');
-                    }
-                    if(widthFromImageObjectSetInViewLoad<=150 || heightFromImageObjectSetInViewLoad<=150){
-                        $imageObject.addClass('cg_small_width_xss').removeClass('cg_small_width_xs');
-                    }else if(widthFromImageObjectSetInViewLoad<200 || heightFromImageObjectSetInViewLoad<200){
-                        $imageObject.addClass('cg_small_width_xs').removeClass('cg_small_width_xss');
-                    }else{
-                        $imageObject.removeClass('cg_small_width_xs cg_small_width_xss');
-                    }
-                }else{
-                    if(widthFromImageObjectSetInViewLoad<=150 || heightFromImageObjectSetInViewLoad<=150){
-                        $imageObject.addClass('cg_small_width_xss').removeClass('cg_small_width_xs');
-                    }else if(widthFromImageObjectSetInViewLoad<200 || heightFromImageObjectSetInViewLoad<200){
-                        $imageObject.addClass('cg_small_width_xs').removeClass('cg_small_width_xss');
-                    }else{
-                        $imageObject.removeClass('cg_small_width_xs cg_small_width_xss');
+                if(cgJsData[gid].vars.currentLook=='row'){
+                    if(cgJsData[gid].options.general.AllowRatingDynamic){
+                        if(cgJsData[gid].vars.mainCGdiv.width()<=400 && cgJsData[gid].options.general.PicsInRow == 2){
+                            $imageObject.addClass('cg_small_width_xs').removeClass('cg_small_width_xss');
+                        }else if(cgJsData[gid].vars.mainCGdiv.width()<=500 && cgJsData[gid].options.general.PicsInRow > 2){
+                            $imageObject.addClass('cg_small_width_xss').removeClass('cg_small_width_xs');
+                        }else{
+                            $imageObject.removeClass('cg_small_width_xs cg_small_width_xss');
+                        }
                     }
                 }
             }
@@ -274,7 +267,8 @@ cgJsClass.gallery.function.general.tools = {
 
     },
     modifyFullImageData: function(gid,realId,data){
-
+/*        console.trace();
+        debugger*/
         // do not forget it because of modifiying data!
         // id is not available in data!
         data['id'] = realId;
@@ -480,9 +474,10 @@ cgJsClass.gallery.function.general.tools = {
     },
     checkSetUserGalleryOptions: function (gid) {
 
+        // since 15.0.0 HideUntilVote and ShowOnlyUsersVotes works also for user gallery
         if(cgJsData[gid].vars.isUserGallery){
-            cgJsData[gid].options.general.HideUntilVote = 0;
-            cgJsData[gid].options.general.ShowOnlyUsersVotes = 0;
+            //cgJsData[gid].options.general.HideUntilVote = 0;
+            //cgJsData[gid].options.general.ShowOnlyUsersVotes = 0;
         }
 
     },
@@ -566,7 +561,7 @@ cgJsClass.gallery.function.general.tools = {
     },
     testTopControlsStyle: function($){
 
-        $(document).on('click','.cg_gallery_thumbs_control .cg_switch_colors',function () {
+        $(document).on('click','.cg_gallery_thumbs_control .cg_switch_colors',function (e) {
             var $element = $(this);
             var gid = $element.attr('data-cg-gid');
 
@@ -615,12 +610,12 @@ cgJsClass.gallery.function.general.tools = {
             }
 
             setTimeout(function (){
-                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element);
+                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element,e);
             },100);// because of clickevent on data cg tooltip will remove mouseenter process instantly, this why timeout
 
         });
 
-        $(document).on('click','.cgCenterDiv .cg_switch_colors',function () {
+        $(document).on('click','.cgCenterDiv .cg_switch_colors',function (e) {
             var $element = $(this);
             var gid = $element.attr('data-cg-gid');
 
@@ -666,7 +661,7 @@ cgJsClass.gallery.function.general.tools = {
             }
 
             setTimeout(function (){
-                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element);
+                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element,e);
             },100);// because of clickevent on data cg tooltip will remove mouseenter process instantly, this why timeout
 
         });
@@ -715,6 +710,13 @@ cgJsClass.gallery.function.general.tools = {
         }
         if(valueForPreselectSort=='rating_ascend'){
             return 'rating-asc';
+        }
+
+        if(valueForPreselectSort=='rating_sum_descend'){
+            return 'rating-desc-sum';
+        }
+        if(valueForPreselectSort=='rating_sum_ascend'){
+            return 'rating-asc-sum';
         }
 
         if(valueForPreselectSort=='rating_descend_average'){
@@ -859,8 +861,8 @@ cgJsClass.gallery.function.general.tools = {
 
             var cgCenterDivIconBackgroundColor = '';
 
-            if(!cgJsData[gid].vars.centerWhite){
-                cgCenterDivIconBackgroundColor = 'background-color: #222;';
+            if(!cgJsData[gid].vars.centerWhite){// 02.02.2022 - seems not to be required
+                //cgCenterDivIconBackgroundColor = 'background-color: #222;';
             }
 
             if(data.icons.iconVoteUndoneGalleryViewBase64){
@@ -877,11 +879,14 @@ cgJsClass.gallery.function.general.tools = {
             }
             if(data.icons.iconVoteUndoneImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_off{background: url(\"" + data.icons.iconVoteUndoneImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_off{background: url(\"" + data.icons.iconVoteUndoneImageViewBase64 + "\") no-repeat center;background-size:24px 24px;"+cgCenterDivIconBackgroundColor+"}");
+                $style.append("#cgMessagesContainerPro[data-cg-gid='" + gid + "'] .cg_gallery_rating_div .cg_gallery_rating_div_total_count .cg_gallery_rating_div_one_star_off{background: url(\"" + data.icons.iconVoteUndoneImageViewBase64 + "\") no-repeat center;background-size:24px 24px;}");
             }
             if(data.icons.iconVoteDoneImageViewBase64){
                 hasStyleToAppend = true;
                 $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg_gallery_rating_div_one_star_on{background: url(\"" + data.icons.iconVoteDoneImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
+                $style.append("#cgMessagesContainerPro[data-cg-gid='" + gid + "'] .cg_messages_container_pro_select_container .cg_messages_container_pro_select_star{background: url(\"" + data.icons.iconVoteDoneImageViewBase64 + "\") no-repeat center;background-size: 24px 24px;}");
+                $style.append("#cgMessagesContainerPro[data-cg-gid='" + gid + "'] .cg_gallery_rating_div .cg_gallery_rating_div_total_count .cg_gallery_rating_div_one_star_on{background: url(\"" + data.icons.iconVoteDoneImageViewBase64 + "\") no-repeat center;background-size:24px 24px;}");
             }
             if(data.icons.iconVoteHalfStarImageViewBase64){
                 hasStyleToAppend = true;
@@ -889,7 +894,7 @@ cgJsClass.gallery.function.general.tools = {
             }
             if(data.icons.iconVoteFiveStarsPercentageOverviewDoneImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cg_gallery_rating_div .cg_gallery_rating_div_five_star_details .cg_five_star_details_row .cg_five_star_details_row_star{background: url(\"" + data.icons.iconVoteFiveStarsPercentageOverviewDoneImageViewBase64 + "\") no-repeat center;background-size:contain;}");
+                $style.append("#mainCGallery" + gid + " .cg_gallery_rating_div .cg_gallery_rating_div_five_star_details .cg_five_star_details_row .cg_five_star_details_row_star,#cgMessagesContainerPro[data-cg-gid='" + gid + "'] .cg_gallery_rating_div .cg_gallery_rating_div_five_star_details .cg_five_star_details_row .cg_five_star_details_row_star{background: url(\"" + data.icons.iconVoteFiveStarsPercentageOverviewDoneImageViewBase64 + "\") no-repeat center;background-size:contain;}");
             }
             if(data.icons.iconVoteRemoveImageViewBase64){
                 hasStyleToAppend = true;
@@ -921,7 +926,7 @@ cgJsClass.gallery.function.general.tools = {
             }
             if(data.icons.iconInfoImageViewBase64){
                 hasStyleToAppend = true;
-                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg-center-info-div .cg-center-image-info-div-title .cg-center-image-info-icon{background: url(\"" + data.icons.iconInfoImageViewBase64 + "\") no-repeat center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
+                $style.append("#mainCGallery" + gid + " .cgCenterDiv .cg-center-info-div .cg-center-image-info-div-title .cg-center-image-info-icon{background-image: url(\"" + data.icons.iconInfoImageViewBase64 + "\");background-repeat: no-repeat;background-position: center;background-size:contain;"+cgCenterDivIconBackgroundColor+"}");
             }
             if(hasStyleToAppend){
                 $style.appendTo("head");
@@ -1057,6 +1062,14 @@ cgJsClass.gallery.function.general.tools = {
         if(cgJsClass.gallery.function.general.tools.tooltip.hasClass('cg_do_not_show_tooltip') || cgJsClass.gallery.vars.isMobile){
             return;
         }
+
+        var $eTarget = jQuery(e.target);
+        var $cg_show  = $eTarget.closest('.cg_show');
+        var $mainCGslider = $eTarget.closest('.mainCGslider');
+        if($cg_show.length && $mainCGslider.length){
+            return;
+        }
+
         //console.log('mouseenter');
         var $cgCenterDiv = $element.closest('.cgCenterDiv');
         if($cgCenterDiv.length){
@@ -1072,7 +1085,6 @@ cgJsClass.gallery.function.general.tools = {
         }
 
         if(cgJsClass.gallery.vars.fullscreen && e){
-            var $eTarget = jQuery(e.target);
 
             if($eTarget.hasClass('mainCGdivFullWindowConfigurationArea') || $eTarget.closest('.mainCGdivFullWindowConfigurationArea').length){
                 // almoust impossible to calculate right in this case
@@ -1095,8 +1107,10 @@ cgJsClass.gallery.function.general.tools = {
             }
         }
 
-        if($element.hasClass('cg_gallery_rating_div_five_stars')  || $element.closest('.cg_gallery_rating_div_five_stars').length){// NEW since 15.01.2022. Simply return always if five stars because might cause strange appearence in some cases.
-            return;
+        if($eTarget.hasClass('cg_gallery_rating_div_five_stars')  || $eTarget.closest('.cg_gallery_rating_div_five_stars').length){
+            if(!$eTarget.hasClass('cg_rate_minus')){
+               return;
+            }
         }
 
         if($element.hasClass('cg_gallery_rating_div_star') && cgJsData[gid].vars.isUserGallery){// no vote now showing for user gallery
@@ -1108,6 +1122,18 @@ cgJsClass.gallery.function.general.tools = {
                 return;
             }
          }
+
+        if(cgJsData[gid].vars.isOnlyGalleryWinner){
+            if($eTarget.hasClass('cg_gallery_rating_div') || $eTarget.closest('.cg_gallery_rating_div').length){
+                return;
+            }
+        }
+
+        if($eTarget.hasClass('cg_rate_minus_five_star')){
+            var $cg_gallery_rating_div = $eTarget.closest('.cg_gallery_rating_div');
+            $cg_gallery_rating_div.find('.cg_gallery_rating_div_five_star_details').addClass('cg_hide');
+            $cg_gallery_rating_div.find('.cg_gallery_rating_div').removeClass('cg_opacity_1');
+        }
 
         if($element.hasClass('cg_gallery_rating_div_star')){
             if(cgJsData[gid].vars.allVotesUsed==1){
@@ -1147,11 +1173,11 @@ cgJsClass.gallery.function.general.tools = {
 
         var isShowFiveStarOnTop = false;
 
-        if(cgJsData[gid].options.general.AllowRating==1){
+/*        if(cgJsData[gid].options.general.AllowRatingDynamic){
             if($element.hasClass('cg_gallery_rating_div_star')){
                 isShowFiveStarOnTop = true;
             }
-        }
+        }*/
 
         if(cgJsData[gid].vars.currentLook=='blog' && cgJsClass.gallery.vars.fullwindow && e){
             var $eTarget = jQuery(e.target);
@@ -1232,5 +1258,121 @@ cgJsClass.gallery.function.general.tools = {
     },
     encodeHTML(s){
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    },
+    appendImageOnLoadGallery($cgShow,$cgAppend,imgSrc,realId){
+/*      if(realId==104){
+          console.trace();
+         debugger
+        }*/
+        var img = new Image();
+        img.src = imgSrc;
+        if(img.complete){
+            $cgShow.removeClass('cg_skeleton_loader');
+            $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
+        }else{
+            $cgShow.css('background','');
+            $cgShow.addClass('cg_skeleton_loader');
+            var start = Date.now();
+            img.onload = function(){
+                var end = Date.now();
+                var timeout;
+                if((end-start)/1000>=1750){
+                    timeout = 0;
+                }else{
+                    timeout = 1750-(end-start)/1000;
+                }
+                // set timeout has to be done in extra function
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout);
+            };
+            img.onerror = function(){
+                $cgShow.removeClass('cg_skeleton_loader');
+                $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
+            };
+        }
+    },
+    appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout){
+        setTimeout(function (){
+            $cgShow.removeClass('cg_skeleton_loader');
+            //cg_append has to be found extra here
+            $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
+        },timeout);
+    },
+    appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId){
+/*        if(realId==104){
+
+        }*/
+        var img = new Image();
+        img.src = backGroundUrl;
+        if(img.complete){
+            $cgCenterImage.removeClass('cg_skeleton_loader');
+            $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
+        }else{
+            $cgCenterImage.css('background','');
+            $cgCenterImage.addClass('cg_skeleton_loader');
+            var start = Date.now();
+            img.onload = function(){
+                var end = Date.now();
+                var timeout;
+                if((end-start)/1000>=1750){
+                    timeout = 0;
+                }else{
+                    timeout = 1750-(end-start)/1000;
+                }
+                // set timeout has to be done in extra function
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout);
+            };
+            img.onerror = function(){
+                $cgCenterImage.removeClass('cg_skeleton_loader');
+                $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
+            };
+        }
+    },
+    appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout){
+        setTimeout(function (){
+            if($cgCenterImage.attr('data-cg-real-id')==realId){
+            $cgCenterImage.removeClass('cg_skeleton_loader');
+            // cg_append has to be found extra here
+            $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
+            }
+       },timeout);
+    },
+    appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId){
+        /*        if(realId==104){
+
+                }*/
+        var img = new Image();
+        img.src = backGroundUrl;
+        if(img.complete){
+            $cgCenterImageRotated.removeClass('cg_skeleton_loader');
+            $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
+        }else{
+            $cgCenterImageRotated.css('background','');
+            $cgCenterImageRotated.addClass('cg_skeleton_loader');
+            var start = Date.now();
+            img.onload = function(){
+                var end = Date.now();
+                var timeout;
+                if((end-start)/1000>=1750){
+                    timeout = 0;
+                }else{
+                    timeout = 1750-(end-start)/1000;
+                }
+                // set timeout has to be done in extra function
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewRotatedSetTimeout($cgCenterImageRotated,backGroundUrl,realId,timeout);
+            };
+            img.onerror = function(){
+                $cgCenterImageRotated.removeClass('cg_skeleton_loader');
+                $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
+            };
+        }
+    },
+    appendImageOnLoadSingleViewRotatedSetTimeout($cgCenterImageRotated,backGroundUrl,realId,timeout){
+        setTimeout(function (){
+            if($cgCenterImageRotated.attr('data-cg-real-id')==realId){
+            $cgCenterImageRotated.removeClass('cg_skeleton_loader');
+            // cg_append has to be found extra here
+            $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
+            }
+        },timeout);
     }
 };

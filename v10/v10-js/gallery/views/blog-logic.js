@@ -242,6 +242,9 @@ cgJsClass.gallery.blogLogic = {
                             //     }
                                 cgJsClass.gallery.blogLogic.removeVisibilityHiddenFromCgCenterDivBlogObjects(gid);
                             cgJsData[gid].vars.mainCGdivHelperParent.removeClass('cg_no_scroll');
+                            setTimeout(function (){
+                                cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_hide');// to avoid possible tooltip appearence if mouse is onload hovered over a tooltip box
+                            },50);
                         });
                 },1000);
             }else{
@@ -250,6 +253,9 @@ cgJsClass.gallery.blogLogic = {
                 cgJsClass.gallery.blogLogic.removeVisibilityHiddenFromCgCenterDivBlogObjects(gid);
                 cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.addClass('cg_hide').removeClass('cg_padding_top_75');
                 cgJsData[gid].vars.mainCGdivHelperParent.removeClass('cg_no_scroll');
+                setTimeout(function (){
+                    cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_hide');// to avoid possible tooltip appearence if mouse is onload hovered over a tooltip box
+                },50);
             }
 
             cgJsClass.gallery.views.singleView.createImageUrl(gid,$openButton.attr('data-cg-real-id'));
@@ -302,6 +308,7 @@ cgJsClass.gallery.blogLogic = {
     showLoader: function (gid){
 
         cgJsData[gid].vars.cgCenterDivLoaderContainer.addClass('cg_hidden').removeClass('cg_hide cg_visibility_visible');
+        cgJsData[gid].vars.cgCenterDivLoaderContainerBackdrop.addClass('cg_hidden').removeClass('cg_hide cg_visibility_visible');
 
         var multiplikator = 60;
         if(cgJsClass.gallery.vars.isMobile==true){
@@ -311,11 +318,13 @@ cgJsClass.gallery.blogLogic = {
         cgJsData[gid].vars.cgCenterDivLoaderContainer.find('.cg-center-image.cg-center-div-skeleton-box').height(jQuery(window).height()/100*multiplikator);
 
         cgJsData[gid].vars.cgCenterDivLoaderContainer.removeClass('cg_hidden').addClass('cg_visibility_visible');
+        cgJsData[gid].vars.cgCenterDivLoaderContainerBackdrop.removeClass('cg_hidden').addClass('cg_visibility_visible');
 
     },
     hideLoader: function (gid){
 
         cgJsData[gid].vars.cgCenterDivLoaderContainer.addClass('cg_hide cg_hidden').removeClass('cg_visibility_visible');
+        cgJsData[gid].vars.cgCenterDivLoaderContainerBackdrop.addClass('cg_hide cg_hidden').removeClass('cg_visibility_visible');
 
     },
     changeWidth: function (widthNowForBlogView,factor,$mainCGdivHelperParent,gid,isClosingFullWindow,isFromResize){

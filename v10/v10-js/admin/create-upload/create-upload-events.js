@@ -266,7 +266,7 @@ jQuery(document).ready(function ($) {
 
                 var editor_id = 'htmlFieldTemplateForAgreement'+cbCount;
 
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + cbCount + "' class='formField checkAgreementField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + cbCount + "' class='formField checkAgreementField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
                     "<div class='formFieldInnerDiv'>" +
                     "<input type='hidden' name='upload[-" + cbCount + "][type]' value='cb'>" +
@@ -301,7 +301,7 @@ jQuery(document).ready(function ($) {
                 cgJsClassAdmin.index.functions.initializeEditor(editor_id);
 
                 // location.href = "#"+cbCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
             }
 
@@ -323,7 +323,7 @@ jQuery(document).ready(function ($) {
                 alert("This field can be produced maximum 20 times");
             }
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + nfCount + "' class='formField inputField' >" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + nfCount + "' class='formField inputField' >" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
 
                     "<div class='formFieldInnerDiv'>" +
@@ -375,7 +375,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div></div>").addClass('cg_blink'));
 
                 //location.href = "#"+nfCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
 
             }
@@ -409,7 +409,7 @@ jQuery(document).ready(function ($) {
                 alert("This field can be produced maximum 10 times");
             }
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + dtCount + "' class='formField dateTimeField' >" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + dtCount + "' class='formField dateTimeField' >" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
 
                     "<div class='formFieldInnerDiv'>" +
@@ -460,7 +460,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div></div>").addClass('cg_blink'));
 
                 //location.href = "#"+dtCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
             }
 
@@ -494,7 +494,7 @@ jQuery(document).ready(function ($) {
                 alert("This field can be produced maximum 20 times");
             }
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + fbtCount + "' class='formField inputField' >" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + fbtCount + "' class='formField inputField' >" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
 
                     "<div class='formFieldInnerDiv'>" +
@@ -537,7 +537,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div></div>").addClass('cg_blink'));
 
                 //location.href = "#"+nfCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
 
             }
@@ -567,7 +567,7 @@ jQuery(document).ready(function ($) {
                 alert("This field can be produced maximum 10 times");
             }
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + urlCount + "' class='formField inputField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + urlCount + "' class='formField inputField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
 
                     "<div class='formFieldInnerDiv'>" +
@@ -618,7 +618,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div>").addClass('cg_blink'));
 
                 //     location.href = "#"+urlCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
 
             }
@@ -650,7 +650,7 @@ jQuery(document).ready(function ($) {
 
 
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + kfCount + "' class='formField textareaField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + kfCount + "' class='formField textareaField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
 
                     "<div class='formFieldInnerDiv'>" +
@@ -692,7 +692,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div>").addClass('cg_blink'));
 
                 //location.href = "#"+kfCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
             }
 
@@ -721,7 +721,7 @@ jQuery(document).ready(function ($) {
 
 
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + fbdCount + "' class='formField textareaField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + fbdCount + "' class='formField textareaField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
 
                     "<div class='formFieldInnerDiv'>" +
@@ -763,7 +763,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div>").addClass('cg_blink'));
 
                 //location.href = "#"+fbdCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
 
             }
@@ -784,7 +784,7 @@ jQuery(document).ready(function ($) {
             }
 
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + seCount + "' class='formField selectField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + seCount + "' class='formField selectField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
                     "<div class='formFieldInnerDiv'>" +
 
@@ -835,7 +835,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div>").addClass('cg_blink'));
 
                 //  location.href = "#"+seCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
             }
 
@@ -854,7 +854,7 @@ jQuery(document).ready(function ($) {
             }
 
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + secCount + "' class='formField selectCategoriesField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + secCount + "' class='formField selectCategoriesField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
                     "<div class='formFieldInnerDiv'>" +
 
@@ -912,7 +912,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div>").addClass('cg_blink'));
 
                 // location.href = "#"+secCount+"";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
             }
 
@@ -939,7 +939,7 @@ jQuery(document).ready(function ($) {
                 alert("This field can be produced only 1 time");
             }
             else {
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + efCount + "' class='formField emailField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + efCount + "' class='formField emailField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
                     "<div class='formFieldInnerDiv'>" +
                     "<input type='hidden' name='upload[-" + efCount + "][type]' value='ef'>" +
@@ -964,7 +964,7 @@ jQuery(document).ready(function ($) {
                     "<br/></div></div>").addClass('cg_blink'));
 
                 // location.href = "#" + efCount + "";
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
             }
 
@@ -998,7 +998,7 @@ jQuery(document).ready(function ($) {
 
                 var editor_id = 'htmlFieldTemplate'+htCount;
 
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + htCount + "' class='formField cg_ht_field htmlField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + htCount + "' class='formField cg_ht_field htmlField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
                     "<div class='formFieldInnerDiv'>" +
                     "<input type='hidden' name='upload[-" + htCount + "][type]' value='ht'>" +
@@ -1019,7 +1019,7 @@ jQuery(document).ready(function ($) {
 
                 cgJsClassAdmin.index.functions.initializeEditor(editor_id);
 
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
             }
 
@@ -1046,7 +1046,7 @@ jQuery(document).ready(function ($) {
             }
             else {
 
-                $("#ausgabe1.cg_create_upload").prepend($("<div id='" + caRoCount + "' class='formField captchaRoField'>" +
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend($("<div id='" + caRoCount + "' class='formField captchaRoField'>" +
                     "<div class='cg_drag_area'><img class='cg_drag_area_icon' src='" + cgJsClassAdmin.createUpload.vars.cgDragIcon + "'></div>" +
                     "<div class='formFieldInnerDiv'>" +
                     "<input type='hidden' name='upload[-" + caRoCount + "][type]' value='caRo'>" +
@@ -1058,9 +1058,8 @@ jQuery(document).ready(function ($) {
                     //"<input type='hidden' name='upload[-"+caRoCount+"][type]' class='fieldnumber' value='"+ cgJsClassAdmin.createUpload.vars.countChildren +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank
                     //"<input type='hidden' class='fieldnumber' value='"+ cgJsClassAdmin.createUpload.vars.countChildren +"'>"+
                     //"<input type='hidden' name='upload[-"+caRoCount+"][type]' value='"+ cgJsClassAdmin.createUpload.vars.countChildren +"' size='30' class='changeUploadFieldOrder'>"+// Feldreihenfolge
-                    "<strong>Simple Captcha - I am not a robot</strong><br/>" +
-                    "<input type='checkbox' disabled> " +
-                    "<div class='cg_name_field_and_delete_button_container'><input type='text' name='upload[-" + caRoCount + "][title]' value='I am not a robot' maxlength='100' size='30'>" +
+                    "<strong>Simple Captcha - I am not a robot</strong><br><b>NOTE:</b> Appears always at the bottom <b>in case bulk upload is activated</b>" +
+                    "<div class='cg_name_field_and_delete_button_container'><input type='checkbox' disabled><input type='text' name='upload[-" + caRoCount + "][title]' value='I am not a robot' maxlength='100' size='30'>" +
                     "<input type='hidden' name='actualID[]' value='placeholder' >" +// Platzhalter statt aktueller Feld ID
                     "<input class='cg_delete_form_field_new' type='button' value='-' alt='" + caRoCount + "'>" +
                     "<br/></div><br>Required <input type='checkbox' class='necessary-check' disabled checked >" +
@@ -1069,7 +1068,7 @@ jQuery(document).ready(function ($) {
 
                 // location.href = "#"+caRoCount+"";
 
-                cgJsClassAdmin.createUpload.functions.goToField($);
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
 
             }
@@ -1117,7 +1116,7 @@ jQuery(document).ready(function ($) {
                     //"<input type='hidden' name='upload[-"+caRoReCount+"][type]' class='fieldnumber' value='"+ cgJsClassAdmin.createUpload.vars.countChildren +"'>"+// Feldnummer wird vergeben zur Orientierung in der Datenbank
                     //"<input type='hidden' class='fieldnumber' value='"+ cgJsClassAdmin.createUpload.vars.countChildren +"'>"+
                     //"<input type='hidden' name='upload[-"+caRoReCount+"][type]' value='"+ cgJsClassAdmin.createUpload.vars.countChildren +"' size='30' class='changeUploadFieldOrder'>"+// Feldreihenfolge
-                    "<strong>Google reCAPTCHA - I am not a robot (can be rendered only 1 time on a page)</strong><br/>" +
+                    "<b>Google reCAPTCHA - I am not a robot (can be rendered only 1 time on a page)</b><br><b>NOTE:</b> Appears always at the bottom <b>in case bulk upload is activated</b><br/>" +
                     "<input type='hidden' name='actualID[]' value='placeholder' >" +// Platzhalter statt aktueller Feld ID
                     "<div class='cg_name_field_and_delete_button_container'><span id=\"cgReCaLangToInsert\" ></span><input class='cg_delete_form_field_new' type='button' value='-' alt='" + caRoReCount + "'><br/></div>" +
                     "<strong>Your site key</strong><br/>" +
@@ -1132,13 +1131,12 @@ jQuery(document).ready(function ($) {
                     "<span class='cg-active'>Hide <input type='checkbox' name='upload[-" + caRoReCount + "][hide]'></span>" +
                     "<br/></div></div>");
 
-                $("#ausgabe1.cg_create_upload").prepend(toAppend.addClass('cg_blink'));
+                $("#ausgabe1.cg_create_upload .cg_sortable_area").prepend(toAppend.addClass('cg_blink'));
                 $("#ausgabe1.cg_create_upload").find('#cgReCaLangToInsert').prepend(reCaptchaSelect.removeClass('cg_hide').attr('name', "upload[-" + caRoReCount + "][ReCaLang]"));
 
                 // location.href = "#"+caRoReCount+"";
 
-                cgJsClassAdmin.createUpload.functions.goToField($);
-
+                cgJsClassAdmin.createUpload.functions.goToField($,true);
 
             }
 

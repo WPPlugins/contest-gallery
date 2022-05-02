@@ -14,7 +14,9 @@ $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
 $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
 $table_posts = $wpdb->prefix ."posts";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+$contest_gal1ery_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
 
+$realGid = $galeryID;
 $galeryIDuser = $galeryID;
 $isUserGallery = false;
 if(!empty($isOnlyGalleryUser)){
@@ -22,20 +24,36 @@ if(!empty($isOnlyGalleryUser)){
     $isUserGallery = true;
     $isOnlyGalleryNoVoting = false;
     $isOnlyGalleryWinner = false;
+    $isOnlyUploadForm = false;
 } else if(!empty($isOnlyGalleryNoVoting)){
     $isOnlyGalleryNoVoting = true;
     $galeryIDuser = $galeryID.'-nv';
     $isOnlyGalleryWinner = false;
+    $isOnlyUploadForm = false;
 } else if(!empty($isOnlyGalleryWinner)){
     $isOnlyGalleryWinner = true;
     $galeryIDuser = $galeryID.'-w';
     $isOnlyGalleryNoVoting = false;
+    $isOnlyUploadForm = false;
+}else if(!empty($isOnlyUploadForm)){
+    $isOnlyUploadForm = true;
+    $galeryIDuser = $galeryID.'-uf';
+    $isUserGallery = false;
+    $isOnlyGalleryWinner = false;
+    $isOnlyGalleryNoVoting = false;
 }else{
     $isOnlyGalleryNoVoting = false;
     $isOnlyGalleryWinner = false;
+    $isOnlyUploadForm = false;
 }
 
-$options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
+if(!empty($isOnlyUploadForm)){
+    // after options were saved, options array will be extended for other gallery ids
+    $options =  (!empty($options[$galeryID])) ? $options[$galeryID] : $options;
+}else{
+    // after options were saved, options array will be extended for other gallery ids
+    $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
+}
 $isModernOptions = (!empty($options[$galeryIDuser])) ? true : false;
 
 $RatingVisibleForGalleryNoVoting = (!empty($options['general']['RatingVisibleForGalleryNoVoting'])) ? true : false;
@@ -110,7 +128,7 @@ if($isShowGallery == true){
 
     // check if sort values files exists
     if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-sort-values.json")){
-        cg_actualize_all_images_data_sort_values_file($galeryID,true);
+        cg_actualize_all_images_data_sort_values_file($galeryID,true,$IsModernFiveStar);
     }else{
 
         $jsonImagesSortValuesFile = $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-sort-values.json";
@@ -281,8 +299,12 @@ if($isShowGallery == true){
         }
     }
 
+    // correction of old five star
+    if($options['general']['AllowRating']==1){
+        $options['general']['AllowRating']=15;
+    }
 
-    if($options['general']['CheckLogin']==1 and ($options['general']['AllowRating']==1 or $options['general']['AllowRating']==2)){
+    if($options['general']['CheckLogin']==1 and ($options['general']['AllowRating']==1 or $options['general']['AllowRating']>=12 or $options['general']['AllowRating']==2)){
         if($is_user_logged_in){$UserLoginCheck = 1;$current_user = wp_get_current_user();$wpNickname = $current_user->display_name;} // Allow only registered users to vote (Wordpress profile) wird dadurch aktiviert
         else{$UserLoginCheck=0;}//Allow only registered users to vote (Wordpress profile): wird dadurch deaktiviert
     }
@@ -337,20 +359,32 @@ if($isShowGallery == true){
     $cgFeControlsStyle = 'cg_fe_controls_style_white';
     $cgFeControlsStyleHideBlackSites ='';
     $cgFeControlsStyleHideWhiteSites ='cg_hide';
+    $BorderRadiusClass = '';
+    if(!empty($isOnlyUploadForm)){
+        $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID = '$galeryID'");
+        $FeControlsStyleUpload = $optionsVisual->FeControlsStyleUpload;
+        $BorderRadiusUpload = $optionsVisual->BorderRadiusUpload;
 
-    if(!empty($options['visual']['FeControlsStyle'])){
-        if($options['visual']['FeControlsStyle']=='black'){
+        if($FeControlsStyleUpload=='black'){
             $cgFeControlsStyle='cg_fe_controls_style_black';
             $cgFeControlsStyleHideBlackSites ='cg_hide';
             $cgFeControlsStyleHideWhiteSites ='';
         }
-    }
-
-    $BorderRadiusClass = '';
-
-    if(!empty($options['visual']['BorderRadius'])){
-        if($options['visual']['BorderRadius']=='1'){
+        if($BorderRadiusUpload=='1' || empty($optionsVisual->FeControlsStyleUpload)){
             $BorderRadiusClass = 'cg_border_radius_controls_and_containers';
+        }
+    }else{
+        if(!empty($options['visual']['FeControlsStyle'])){
+            if($options['visual']['FeControlsStyle']=='black'){
+                $cgFeControlsStyle='cg_fe_controls_style_black';
+                $cgFeControlsStyleHideBlackSites ='cg_hide';
+                $cgFeControlsStyleHideWhiteSites ='';
+            }
+        }
+        if(!empty($options['visual']['BorderRadius'])){
+            if($options['visual']['BorderRadius']=='1'){
+                $BorderRadiusClass = 'cg_border_radius_controls_and_containers';
+            }
         }
     }
 
@@ -486,7 +520,7 @@ HEREDOC;
 
     include('gallery/cg-messages.php');
 
-    echo "<div id='mainCGallery$galeryIDuser' data-cg-gid='$galeryIDuser' class='mainCGallery' >";
+    echo "<div id='mainCGallery$galeryIDuser' data-cg-gid='$galeryIDuser' class='mainCGallery'   data-cg-real-gid='$realGid'>";
         echo "<div id='mainCGslider$galeryIDuser' data-cg-gid='$galeryIDuser' class='mainCGslider cg_hide cgCenterDivBackgroundColor' >";
         echo "</div>";
         include('gallery/inside-gallery-single-image-view.php');
@@ -496,8 +530,6 @@ HEREDOC;
     echo "</div>";
     echo "<div id='cgCenterDivAppearenceHelper$galeryIDuser' class='cgCenterDivAppearenceHelper'>
     </div>";
-
-
 
     echo "</div>";
 

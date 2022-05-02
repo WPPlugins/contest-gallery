@@ -90,24 +90,25 @@ if(is_user_logged_in()){
     $WpUserId = get_current_user_id();
 }
 
-$wpdb->query( $wpdb->prepare(
+/*$wpdb->query( $wpdb->prepare(
     "
 				INSERT INTO $tablenameComments
 				( id, pid, GalleryID, Name, Date, Comment, Timestamp,IP,WpUserId)
 				VALUES ( %s,%d,%d,%s,%s,%s,%d,%s,%d)
 			",
     '',$pictureID,$galeryID,$Name,$date,$Comment,$unix,$userIP,$WpUserId
-) );
+) );*/
 
-$lastCommentId = $wpdb->get_var("SELECT id FROM $tablenameComments WHERE pid = '$pictureID' ORDER BY id DESC LIMIT 0, 1");
+//$lastCommentId = $wpdb->get_var("SELECT id FROM $tablenameComments WHERE pid = '$pictureID' ORDER BY id DESC LIMIT 0, 1");
 
+$randomAdder = md5(uniqid('cg-comment'));
+$lastCommentId = $unix.'-'.substr($randomAdder,0,6);
 
 // process comments File
 $commentsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/image-comments-'.$pictureID.'.json';
 $fp = fopen($commentsFile, 'r');
 $commentsFileData =json_decode(fread($fp,filesize($commentsFile)),true);
 fclose($fp);
-
 
 if(empty($commentsFileData)){
     $commentsFileData = array();
@@ -120,6 +121,13 @@ $commentsFileData[$lastCommentId]['name'] = $Name;
 $commentsFileData[$lastCommentId]['comment'] = $Comment;
 $commentsFileData[$lastCommentId]['WpUserId'] = $WpUserId;
 
+$commentsFileDataTheOnlyOneComment = array();;
+$commentsFileDataTheOnlyOneComment[$lastCommentId] = array();
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['date'] = $date;
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['timestamp'] = $unix;
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['name'] = $Name;
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['comment'] = $Comment;
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['WpUserId'] = $WpUserId;
 
 $fp = fopen($commentsFile, 'w');
 fwrite($fp,json_encode($commentsFileData));
@@ -132,15 +140,35 @@ $dataFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'
 $fp = fopen($dataFile, 'r');
 $ratingCommentsData =json_decode(fread($fp,filesize($dataFile)),true);
 fclose($fp);
-
 $ratingCommentsData['CountC'] = count($commentsFileData);
 
 // process rating comments data file --- ENDE
 
+// check if there were some database entries of before version 16
+$countCommentsSQL = $wpdb->get_var( $wpdb->prepare(
+    "
+                SELECT COUNT(1)
+                FROM $tablenameComments 
+                WHERE pid = %d
+            ",
+    $pictureID
+) );
+
+// save comments for future repair eventually
+$dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/ids/'.$pictureID;
+if(!is_dir($dirImageComments)){
+    mkdir($dirImageComments, 0755, true);
+}
+// file can be used for future repair
+file_put_contents($dirImageComments.'/'.$lastCommentId.'.json',json_encode($commentsFileDataTheOnlyOneComment));
+$fileImageCommentsDirCount = count(glob($dirImageComments.'/*.json'));
+
+$countCommentsTotal = $countCommentsSQL + $fileImageCommentsDirCount;
+
 // update CountC in image table
 $wpdb->update(
     "$tablename",
-    array('CountC' => $ratingCommentsData['CountC']),
+    array('CountC' => $countCommentsTotal),
     array('id' => $pictureID),
     array('%d'),
     array('%d')
@@ -157,10 +185,11 @@ if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/
 }
 
 // simply create empty file for later check
-$jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
+$jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.$unix.'.txt';
 $fp = fopen($jsonFile, 'w');
 fwrite($fp, '');
 fclose($fp);
+
 
 //do_action('cg_actualize_all_images_data_sort_values_file',$galeryID);
 
@@ -240,9 +269,6 @@ if(!empty($options['pro']['CommNoteActive'])){
         echo "Failed sending user comment mail, please contact administrator";
         die;
     }
-
-
-
 
 
 }

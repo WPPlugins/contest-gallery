@@ -18,8 +18,18 @@ $Version = cg_get_version_for_scripts();
 
 $CookieId='';
 
-$_POST = cg1l_sanitize_post($_POST);
+/*
+echo "<pre>";
+print_r($_POST);
+echo "</pre>";
 
+echo "<pre>";
+print_r($_FILES);
+echo "</pre>";
+
+die;*/
+
+$_POST = cg1l_sanitize_post($_POST);
 $_FILES = cg1l_sanitize_files($_FILES);
 //$_FILES['data']['name'][0] = "fire-3792<script>95<script>1_1920.jpg";
 
@@ -83,8 +93,8 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
 
                     <script data-cg-processing="true" data-cg-upload-cookie-requires="true">
 
-                        cgJsClass.gallery.upload.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode($UploadRequiresCookieMessage);?>;
+                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode($UploadRequiresCookieMessage);?>;
 
                     </script>
 
@@ -109,8 +119,8 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
             if(empty($userIP) OR $userIP == 'unknown'){
                 ?>
                 <script data-cg-processing="true">
-                    cgJsClass.gallery.upload.doneUploadFailed = true;
-                    cgJsClass.gallery.upload.failMessage = <?php echo json_encode("IP could not be identified, code 504. Please contact administrator.");?>;
+                    cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+                    cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("IP could not be identified, code 504. Please contact administrator.");?>;
                 </script>
                 <?php
                 echo 'IP could not be identified, code 504. Please contact administrator.';
@@ -236,8 +246,8 @@ if(!$isManipulated){
         <script data-cg-processing="true">
 
 
-            cgJsClass.gallery.upload.doneUploadFailed = true;
-            cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Please don't manipulate upload quantity.");?>;
+            cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+            cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please don't manipulate upload quantity.");?>;
 
 
         </script>
@@ -253,8 +263,8 @@ if(!$isManipulated){
 
         <script data-cg-processing="true">
 
-            cgJsClass.gallery.upload.doneUploadFailed = true;
-            cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Please don't manipulate upload quantity. Bulk upload deactivated.");?>;
+            cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+            cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please don't manipulate upload quantity. Bulk upload deactivated.");?>;
 
         </script>
 
@@ -265,7 +275,10 @@ if(!$isManipulated){
     }
 
     // validate send form first
-    $form_input = @$_POST['form_input'];
+    $form_input = [];
+    if(!empty($_POST['form_input'])){
+        $form_input = $_POST['form_input'];
+    }
 
     // manipulation fields check of fields
 
@@ -279,8 +292,11 @@ if(!$isManipulated){
     $content = '';
     $fieldType = '';
 
+    foreach($form_input as $key => $value){
 
-    foreach($form_input as $value){
+        if(is_array($value)){
+            $value = $value[$key];
+        }
 
         if($i == 1){
 
@@ -306,8 +322,8 @@ if(!$isManipulated){
                     <script data-cg-processing="true">
 
 
-                        cgJsClass.gallery.upload.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Please don't manipulate the form. Field_Type: $fieldType , required manipulated");?>;
+                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please don't manipulate the form. Field_Type: $fieldType , required manipulated");?>;
 
 
                     </script>
@@ -332,8 +348,8 @@ if(!$isManipulated){
                     <script data-cg-processing="true">
 
 
-                        cgJsClass.gallery.upload.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Please do not manipulate the form. Field_Type: $fieldType , minimum characters manipulated");?>;
+                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please do not manipulate the form. Field_Type: $fieldType , minimum characters manipulated");?>;
 
 
                     </script>
@@ -353,8 +369,8 @@ if(!$isManipulated){
                     <script data-cg-processing="true">
 
 
-                        cgJsClass.gallery.upload.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Please do not manipulate the form. Field_Type: $fieldType , maximum characters manipulated");?>;
+                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please do not manipulate the form. Field_Type: $fieldType , maximum characters manipulated");?>;
 
 
                     </script>
@@ -390,7 +406,19 @@ if(!$isManipulated){
 
         foreach ($files['name'] as $key => $value) {
 
-            if ($files['name'][$key]) {
+            $keyFile = $key;
+            $isNewProcessing = false;
+
+            if (is_array($files['name'][$key])) {//new processing
+                $isNewProcessing = true;
+                $file = array(
+                    'name' => $files['name'][$key][0],
+                    'type' => $files['type'][$key][0],
+                    'tmp_name' => $files['tmp_name'][$key][0],
+                    'error' => $files['error'][$key][0],
+                    'size' => $files['size'][$key][0]
+                );
+            }else{// old processing
                 $file = array(
                     'name' => $files['name'][$key],
                     'type' => $files['type'][$key],
@@ -400,9 +428,7 @@ if(!$isManipulated){
                 );
             }
 
-
             $dateityp = GetImageSize($file["tmp_name"]);
-
 
             /*            $imageTypeArray = array
             (
@@ -439,8 +465,8 @@ if(!$isManipulated){
                 <script data-cg-processing="true">
 
 
-                    cgJsClass.gallery.upload.doneUploadFailed = true;
-                    cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Don't manipulate the upload: wrong file type");?>;
+                    cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+                    cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Don't manipulate the upload: wrong file type");?>;
 
 
                 </script>
@@ -529,8 +555,8 @@ if(!$isManipulated){
                     <script data-cg-processing="true">
 
 
-                        cgJsClass.gallery.upload.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode(esc_html( $attach_id->get_error_message() ));?>;
+                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode(esc_html( $attach_id->get_error_message() ));?>;
 
 
                     </script>
@@ -561,12 +587,15 @@ if(!$isManipulated){
 
             if ($files['size'] > 0) {
 
-
-                $tempname = $files['tmp_name'][$key];
-                $dateiname = $files['name'][$key];
-                $dateiname = strtolower($dateiname);
-                $dateigroesse = $files['size'][$key];
-
+                if(is_array($files['tmp_name'][$key])){// new processing
+                    $tempname = $files['tmp_name'][$key][0];
+                    $dateiname = strtolower($files['name'][$key][0]);
+                    $dateigroesse = $files['size'][$key][0];
+                }else{// old processing
+                    $tempname = $files['tmp_name'][$key];
+                    $dateiname = strtolower($files['name'][$key]);
+                    $dateigroesse = $files['size'][$key];
+                }
 
                 $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = '$attach_id'");
                 $image_url = $wp_image_info->guid;
@@ -579,7 +608,6 @@ if(!$isManipulated){
                 $post_title = str_replace($search,"_",$post_title);
                 // var_dump($post_title); die;
                 $dateiname = $post_title;
-
 
                 $doNotProcess=0;
 
@@ -703,12 +731,31 @@ if(!$isManipulated){
 
                 //      var_dump($_FILES);die;
                 try{
-                    if (!empty($_POST['form_input'])){
+
+                    $hasInputToProcess = false;
+
+                    if($isNewProcessing){
+                        if (!empty($_POST['form_input']) && !empty($_POST['form_input'][$keyFile])){
+                            $hasInputToProcess = true;
+                        }
+                    }else{
+                        $form_input = $_POST['form_input'];
+                        if (!empty($_POST['form_input'])){
+                            $hasInputToProcess = true;
+                        }
+                   }
+
+                    if ($hasInputToProcess){
 
                         //	print_r($form_input);
 
                         //$form_input = sanitize_text_field(@$_POST['form_input']);
-                        $form_input = @$_POST['form_input'];
+                        if($isNewProcessing){
+                            $form_input = $_POST['form_input'][$keyFile];
+                        }else{
+                            $form_input = $_POST['form_input'];
+                        }
+
 /*
                         echo "<pre>";
                         print_r($form_input);
@@ -717,7 +764,6 @@ if(!$isManipulated){
                         $i=0;
 
                         $sendUserMail = '';
-
 
                         // 1. Feldtyp <<< Zur Bestimmung der Feldart f�r weitere Verarbeitung in der Datenbank, Admin etc.
                         // 2. Feldnummer <<<  Zur Bestimmung der Feldreihenfolge in Frontend und Admin.
@@ -1264,9 +1310,40 @@ if(!$isManipulated){
     // Forward confirmation texte after upload
 
 
+    $contest_gal1ery_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
+
+    $inputOptionsSQL = $wpdb->get_row( "SELECT * FROM $contest_gal1ery_options_input WHERE GalleryID='$galeryID'"); // hier aufgeh�rt. Die Gallery ID wird nicht �bertragen, muss her geholt werden aus dem Jquery Post vorher oder aus dem Wordpress-PHP
+    $Forward = $inputOptionsSQL->Forward;
+
+    $Forward_URL = '';
+
+    if($Forward==1){
+
+        $Forward_URL = $inputOptionsSQL->Forward_URL;
+        $Forward_URL = html_entity_decode(stripslashes($Forward_URL));
+
+        $Forward_URLcheck = substr($Forward_URL, 0, 3);
+        $Forward_URLcheck = strtolower($Forward_URLcheck);
+
+        if($Forward_URLcheck=='www'){
+            if(is_ssl()){
+                $Forward_URL = "https://".$Forward_URL;
+            }else{
+                $Forward_URL = "http://".$Forward_URL;
+            }
+        }
+
+    }
+
     if(!empty($_POST['cg_from_gallery_form_upload'])){
         //$GalleryUploadConfirmationText = $wpdb->get_var( "SELECT GalleryUploadConfirmationText FROM $tablenameProOptions WHERE GalleryID='$galeryID'");
         // echo 1;
+
+        $isOnlyUploadForm = false;
+
+        if(!empty($_POST['isOnlyUploadForm'])){
+            $isOnlyUploadForm = true;
+        }
 
         if($ActivateUpload==1){
 
@@ -1275,12 +1352,31 @@ if(!$isManipulated){
             <script data-cg-processing="true">
                 //  alert(1);
                 var gid = <?php echo json_encode($galeryIDuser);?>;
+                var gidReal = <?php echo json_encode($galeryID);?>;
                 var data = <?php echo json_encode($imageArray);?>;
                 var newImageIdsArray = <?php echo json_encode($collectImageIDs);?>;
                 var processedFilesCounter = <?php echo json_encode($processedFilesCounter);?>;
+                var Forward = <?php echo json_encode($Forward);?>;
+                var Forward_URL = <?php echo json_encode($Forward_URL);?>;
+                var isOnlyUploadForm = <?php echo json_encode($isOnlyUploadForm);?>;
 
-                cgJsClass.gallery.views.close(gid,true);
-                cgJsClass.gallery.getJson.imageDataPreProcess(gid,data,false,processedFilesCounter,true,newImageIdsArray);
+                if(isOnlyUploadForm){
+                    cgJsClass.gallery.upload.vars.Forward = Forward;
+                    cgJsClass.gallery.upload.vars.Forward_URL = Forward_URL;
+                    if(cgJsClass.gallery.upload.vars.Forward!=1){
+                        cgJsClass.gallery.vars.$cgRealIds.each(function () {
+                            var oneOfGalleryIdsOnPage = jQuery(this).val();
+                            var gidAsStringForSure = ''+oneOfGalleryIdsOnPage;
+                            if(gidAsStringForSure.indexOf(''+gidReal)==0 && gid!=oneOfGalleryIdsOnPage){
+                                cgJsClass.gallery.getJson.imageDataPreProcess(oneOfGalleryIdsOnPage,data,false,processedFilesCounter,true,newImageIdsArray);
+                                return false;// do imageDataPreProcess the rest will be done in the imageDataPreProcess if more gallery ids are available
+                            }
+                        });
+                    }
+                }else{
+                    cgJsClass.gallery.views.close(gid,true);
+                    cgJsClass.gallery.getJson.imageDataPreProcess(gid,data,false,processedFilesCounter,true,newImageIdsArray);
+                }
 
             </script>
             <?php
@@ -1289,11 +1385,6 @@ if(!$isManipulated){
         exit();
 
     }
-
-    $contest_gal1ery_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
-
-    $inputOptionsSQL = $wpdb->get_row( "SELECT * FROM $contest_gal1ery_options_input WHERE GalleryID='$galeryID'"); // hier aufgeh�rt. Die Gallery ID wird nicht �bertragen, muss her geholt werden aus dem Jquery Post vorher oder aus dem Wordpress-PHP
-    $Forward = $inputOptionsSQL->Forward;
 
     if($Forward==1){
 
@@ -1385,8 +1476,8 @@ else{
 
     <script data-cg-processing="true">
 
-        cgJsClass.gallery.upload.doneUploadFailed = true;
-        cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Plz don't manipulate the upload count.");?>;
+        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
+        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Plz don't manipulate the upload count.");?>;
 
     </script>
 

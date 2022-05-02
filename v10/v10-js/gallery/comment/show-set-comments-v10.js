@@ -68,6 +68,7 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
 
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message').remove();
 
+
     //if(String(gid).indexOf('-u')==-1) {// now also possible to comment in own gallery if admin set the option
         var thankYouDiv = jQuery('<div class="cg-center-image-comments-div cg-center-image-comments-div-recently-added"></div>');
         thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language[gid].ThankYouForYourComment+'</p>');
@@ -81,7 +82,6 @@ cgJsClass.gallery.comment.appendCommentUserGalleryIfExists = function (realId,gi
     if(String(gid).indexOf('-u')>=0){// then must be user gallery, check for normal gallery then
         return; // it can't be voted in user gallery
     }
-
     if(String(gid).indexOf('-u')==-1){// then must be normal gallery, check for user gallery then
         var gidToCheck = gid+'-u';
         // then gallery must be existing
@@ -91,6 +91,7 @@ cgJsClass.gallery.comment.appendCommentUserGalleryIfExists = function (realId,gi
                     if(cgJsData[gidToCheck].vars.rawData[realId]){// check if image exists in this gallery
          //   cgJsClass.gallery.views.close(gidToCheck);
           //  cgJsClass.gallery.rating.showSetComments(realId,gidToCheck,true);
+
             // commentar count aktualisieren!
             cgJsClass.gallery.comment.setComment(realId,1,gidToCheck);
                 cgJsClass.gallery.comment.appendComment(realId,gidToCheck,name,comment);
@@ -116,7 +117,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     //}
 
     // simply get the first list of all emojis
-    var $cgEmjoisSelects = cgJsData[gid].vars.mainCGdiv.find('.cg-emojis-div').first().find('.cg-emoji-select');
+    //var $cgEmjoisSelects = cgJsData[gid].vars.mainCGdiv.find('.cg-emojis-div').first().find('.cg-emoji-select');
 
    // var comment = $cgCenterImageCommentsDivEnterTextareaClone.html().replace(/<div>/g,"\n").replace(/<\/div>/g,"").replace(/<br>/g,"\n");
     var name = '';
@@ -147,7 +148,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     var nameToAppend = (' ' + name).slice(1);
     var commentToAppend = (' ' + comment).slice(1);
 
-    $cgEmjoisSelects.each(function (){
+   /* $cgEmjoisSelects.each(function (){
         var nameSplitted = '';
         if(cgJsData[gid].options.general.HideCommentNameField!=1){
             var nameSplitted = name.split(jQuery(this).attr('data-emoji'));
@@ -184,7 +185,7 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
                 comment = commentNew;
             }
         }
-    });
+    });*/
 
     cgJsClass.gallery.comment.appendComment(realId,gid,nameToAppend, commentToAppend, gidForElements);
 

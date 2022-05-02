@@ -29,7 +29,11 @@ cgJsClass.gallery.function.search = cgJsClass.gallery.function.search ||  {};
 cgJsClass.gallery.function.general = cgJsClass.gallery.function.general ||  {};
 cgJsClass.gallery.function.general.ajax = cgJsClass.gallery.function.general.ajax ||  {};
 cgJsClass.gallery.function.message = cgJsClass.gallery.function.message ||  {};
-cgJsClass.gallery.uploadGeneral = cgJsClass.gallery.uploadGeneral ||  {};
+cgJsClass.gallery.upload = cgJsClass.gallery.upload ||  {};
+cgJsClass.gallery.upload.events = cgJsClass.gallery.upload.events ||  {};
+cgJsClass.gallery.upload.validation = cgJsClass.gallery.upload.validation ||  {};
+cgJsClass.gallery.upload.functions = cgJsClass.gallery.upload.functions ||  {};
+cgJsClass.gallery.upload.functions.events = cgJsClass.gallery.upload.functions.events ||  {};
 cgJsClass.gallery.views = cgJsClass.gallery.views ||  {};
 cgJsClass.gallery.views.fullwindow = cgJsClass.gallery.views.fullwindow ||  {};
 /*var recursive = function(){
@@ -51,6 +55,7 @@ jQuery(document).ready(function($){ //   return false;
     }
 
     cgJsClass.gallery.vars.jQuery = $;
+    cgJsClass.gallery.vars.$cgRealIds = $cgRealIds;
 
     $.fn.cgGoTo = function(){
         $('html, body').animate({
@@ -117,7 +122,7 @@ jQuery(document).ready(function($){ //   return false;
             realGidsString += $(this).val();
         }else{
             realGidsString += ','+$(this).val();
-}
+        }
     });
 
     jQuery.ajax({
@@ -156,13 +161,14 @@ jQuery(document).ready(function($){ //   return false;
             cgJsClass.gallery.views.singleViewClickEvents.init($);
 
             cgJsClass.gallery.resize.init(jQuery);
-            cgJsClass.gallery.upload.init(jQuery);
+            cgJsClass.gallery.upload.functions.init(jQuery);
+            cgJsClass.gallery.upload.events.init(jQuery);
+            cgJsClass.gallery.upload.events.initFileUpload(jQuery);
+            cgJsClass.gallery.upload.events.initFileUploadBulk(jQuery);
             cgJsClass.gallery.user.events(jQuery);
 
         }else{
-
             cgJsClass.gallery.function.message.showPro('<p style="text-align:center;"><br>Something went wrong when loading gallery.<br>Ajax content could not be laoded code 1.<br><br></p>');
-
         }
 
     }).fail(function(xhr, status, error) {

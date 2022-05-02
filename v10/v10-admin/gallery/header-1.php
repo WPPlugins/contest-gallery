@@ -496,11 +496,11 @@ else if ($_POST['contest_gal1ery_create_zip']==true or ($_POST['chooseAction1'] 
 
     $downloadZipFileLink = $baseurl.'/contest-gallery/gallery-id-'.$GalleryID.'/'.$code.'_images_download.zip';
     echo '<div class="cg_shortcode_parent" id="cgDeleteZipFileHintContainer">
-<div class="cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip"></div>
+<div class="cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip" style="margin-top: 50px;"></div>
 <input type="hidden" class="cg_shortcode_copy_text" value="'.$downloadZipFileLink.'">
 
 <p style="text-align:center;width:180px;margin-top:23px;" id="cgDeleteZipFileHint">
-<span class="cg-info-icon">READ INFO</span>
+<span class="cg-info-icon">READ INFO<br>BEFORE DOWNLOAD</span>
     <span class="cg-info-container cg-info-container-gallery-user" style="display: none;"><strong>Info Windows users!!!</strong><br>A <strong>ZIP file</strong> can not be opened by standard Windows Software.<br>You have to download for example WinRAR (which is free)<br>to be able to open a <strong>ZIP file</strong> in Windows.<br><br><strong>The generated zip file link is unique coded for your page</strong><br>
     You can use the zip file link for sharing<br>or<br>You can delete the zip file from server space</span>
 <a href="'.$downloadZipFileLink.'">
@@ -550,7 +550,7 @@ else {
     <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"top: 25px; margin-left: -125px; display: none;\">CSV file will be exported separated by semicolon ( ; )<br>For every image votes are also visible under \"Show votes\" in this area.<br>Votes can be also removed in \"Show votes\".</span>
     </div>";
 
-    echo "<form method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true'><input type='hidden' name='contest_gal1ery_post_create_data_csv' value='true' /><input class='cg_backend_button_gallery_action' type='submit' value='Export total rating and fields' style='width:100%;margin-top: 10px;' /></form></a>";
+    echo "<form method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true'><input type='hidden' name='contest_gal1ery_post_create_data_csv' value='true' /><input class='cg_backend_button_gallery_action' type='submit' value='Export all fields and total rating'' style='width:100%;margin-top: 10px;' /></form></a>";
 
     echo "<div style='padding-top:2px;position: relative;'><span class=\"cg-info-icon\" style='font-weight:bold;'>info</span>
     <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"top: 25px; margin-left: -125px; display: none;\">CSV file will be exported separated by semicolon ( ; )<br></span>

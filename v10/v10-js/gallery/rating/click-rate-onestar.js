@@ -18,9 +18,7 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
             // then clicked from slider preview
             if(jQuery(this).closest('.mainCGslider').length>=1){
-
                 return;
-
             }
 
         }
@@ -35,6 +33,15 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
         if(String(gid).indexOf('-w')>=0){
             return;
+        }
+
+        if(String(gid).indexOf('-u')>=0 || cgJsData[gid].vars.isUserGallery){
+            if(jQuery(this).closest('.cgCenterDiv').length){
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery);
+                return;
+            }else{
+                return;
+            }
         }
 
         if(jQuery(this).parent().parent().parent().hasClass('cg_gallery_info')){

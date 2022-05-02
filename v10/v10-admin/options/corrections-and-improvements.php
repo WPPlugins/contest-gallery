@@ -21,7 +21,6 @@ $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablename_email_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
 $tablenameemail = $wpdb->prefix . "contest_gal1ery_mail";
-$tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 //$tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
@@ -36,7 +35,7 @@ $uploadFolder = wp_upload_dir();
 
 //$options = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID'" );
 $proOptions = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'" );
-$options = $wpdb->get_row( "SELECT * FROM $tablename_options WHERE id = '$GalleryID'" );
+$options = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$GalleryID'" );
 
 $DataShare = ($proOptions->FbLikeNoShare==1) ? 'false' : 'true';
 $DataClass = ($proOptions->FbLikeOnlyShare==1) ? 'fb-share-button' : 'fb-like';
@@ -76,17 +75,16 @@ if(isset($_POST['action_correct_deleted_for_frontend'])){
             if(!in_array($imageId,$idsArray)){
 
                 if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageDataArray['Timestamp']."_".$imageDataArray['NamePic']."413.html")){
-                    @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageDataArray['Timestamp']."_".$imageDataArray['NamePic']."413.html");
+                    unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageDataArray['Timestamp']."_".$imageDataArray['NamePic']."413.html");
                 }
-
                 if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$imageId.".json")){
-                    @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$imageId.".json");
+                    unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$imageId.".json");
                 }
                 if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$imageId.".json")){
-                    @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$imageId.".json");
+                    unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$imageId.".json");
                 }
                 if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$imageId.".json")){
-                    @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$imageId.".json");
+                    unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$imageId.".json");
                 }
 
                 if(!empty($imageArray[$imageId])){
@@ -136,11 +134,12 @@ if(isset($_POST['action_correct_not_shown_for_frontend'])){
     $imageArray = array();
 
 
+    $RatingOverviewArray = cg_get_correct_rating_overview($GalleryID);
 
     // add all json files and generate images array
     foreach($picsSQL as $object){
 
-        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$upload_dir,$imageArray,$options->Version);
+        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$upload_dir,$imageArray,$options->Version,$RatingOverviewArray);
 
     }
 
@@ -278,8 +277,9 @@ $correctStatusText5 = 'Correct';
 $correctStatusClass5 = '';
 $correctContent5 = '';
 
-if($proOptions->IsModernFiveStar == 0 AND $options->AllowRating == 1){
+if($proOptions->IsModernFiveStar == 0 AND ($options->AllowRating == 1 OR ($options->AllowRating>=12 && $options->AllowRating<=20))){
 
+    // this is only in case five star has to be corrected, old logic, almoust irrelevant, if it has to be corrected then old FIVE star was activated, no other option was possible
     if(isset($_POST['action_correct_to_modern_five_star'])){
 
         $allRatingsPerPid = $wpdb->get_results( "SELECT pid, SUM(CASE 
@@ -477,17 +477,19 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
     // delete folders first for clean data and removed images really removed
     do_action('cg_delete_files_and_folder', $jsonUploadImageDataDir);
     do_action('cg_delete_files_and_folder', $jsonUploadImageInfoDir);
-    do_action('cg_delete_files_and_folder', $jsonUploadImageCommentsDir);
+
+    // no more comments folder delete before since version 16.0.0, because contains backup comments
+    //do_action('cg_delete_files_and_folder', $jsonUploadImageCommentsDir);
 
     // delete all files first for clean data and removed images really removed
     if(file_exists($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json')){
-    unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json');
+        unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json');
     }
     if(file_exists($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json')){
-    unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json');
+        unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json');
     }
     if(file_exists($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json')){
-    unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json');
+        unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json');
     }
 
     // recreate folders then for clean data and removed images really removed
@@ -503,10 +505,12 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
         mkdir($jsonUploadImageCommentsDir,0755,true);
     }
 
+    $RatingOverviewArray = cg_get_correct_rating_overview($GalleryID);
+
     // add all json files and generate images array
     foreach($picsSQL as $object){
 
-        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray);
+        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,0,$RatingOverviewArray);
 
         $isCorrectAndImprove = true;
 

@@ -43,7 +43,7 @@ if($generalOptions['ShowOnlyUsersVotes']==1 && $generalOptions['CheckLogin']==1 
 }
 
 // Prüfen für Rating mit fünf Sternen und nicht eingeloggtem User. countR und rating ist hier notwendig zu wissen
-if($generalOptions['ShowOnlyUsersVotes']==1 && $generalOptions['CheckLogin']!=1 && $generalOptions['AllowRating']==1){
+if($generalOptions['ShowOnlyUsersVotes']==1 && $generalOptions['CheckLogin']!=1 && ($generalOptions['AllowRating']>=12 OR $generalOptions['AllowRating']==1)){
 
     $countR = $wpdb->get_var( $wpdb->prepare(
         "
@@ -70,7 +70,7 @@ if($generalOptions['ShowOnlyUsersVotes']==1 && $generalOptions['CheckLogin']!=1 
 
 // Prüfen für Rating mit fünf Sternen und eingeloggtem User. countR und rating ist hier notwendig zu wissen
 
-if($generalOptions['ShowOnlyUsersVotes']==1 && $generalOptions['CheckLogin']==1 && $generalOptions['AllowRating']==1){
+if($generalOptions['ShowOnlyUsersVotes']==1 && $generalOptions['CheckLogin']==1 && ($generalOptions['AllowRating']>=12 OR $generalOptions['AllowRating']==1)){
 
     if(is_user_logged_in()){
 

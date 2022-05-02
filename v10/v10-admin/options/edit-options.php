@@ -177,6 +177,19 @@ foreach($selectSQL4 as $value4){
     $GalleryUploadOnlyUser = ($value4->GalleryUploadOnlyUser==1) ? 'checked' : '';
     $ShowNickname = ($value4->ShowNickname==1) ? 'checked' : '';
     $ShowProfileImage = ($value4->ShowProfileImage==1) ? 'checked' : '';
+/*    $UploadFormAppearance = ($value4->UploadFormAppearance==1 OR empty($value4->UploadFormAppearance)) ? 'checked' : '';
+    $BulkUploadType = $value4->BulkUploadType;
+    if(empty($BulkUploadType)){
+        $BulkUploadTypeIndividually = '';
+        $BulkUploadTypeAtOnce = 'checked'; // old logic was at once
+    }else if($BulkUploadType==1){
+        $BulkUploadTypeIndividually = 'checked';
+        $BulkUploadTypeAtOnce = '';
+    }else if($BulkUploadType==2){
+        $BulkUploadTypeIndividually = '';
+        $BulkUploadTypeAtOnce = 'checked';
+    }*/
+
     $ShowExif = ($value4->ShowExif==1) ? 'checked' : '';
     $GalleryUploadConfirmationText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadConfirmationText);
     $GalleryUploadTextAfter = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadTextAfter);
@@ -246,7 +259,11 @@ foreach($selectSQL1 as $value){
 
     $galleryDbVersion = $value->Version;
     $selectedCheckComments = ($value->AllowComments==1) ? 'checked' : '';
-    $selectedCheckRating = ($value->AllowRating==1) ? 'checked' : '';
+    $AllowRating = $value->AllowRating;
+    if($AllowRating==1){
+        $AllowRating = 15;
+    }
+    $selectedCheckRating = ($value->AllowRating==1 OR ($value->AllowRating>=12 && $value->AllowRating<=20)) ? 'checked' : '';
     $selectedCheckRating2 = ($value->AllowRating==2) ? 'checked' : '';
     $selectedCheckFbLike = ($value->FbLike==1) ? 'checked' : '';
     $selectedCheckFbLikeGallery = ($value->FbLikeGallery==1) ? 'checked' : '';
@@ -324,8 +341,16 @@ foreach($selectSQL1 as $value){
     $FullSizeImageOutGallery = ($value->FullSizeImageOutGallery==1) ? 'checked' : '';
     $FullSizeImageOutGalleryNewTab = ($value->FullSizeImageOutGalleryNewTab==1) ? 'checked' : '';
     $ShowAlwaysInfoSlider = ($value->ShowAlwaysInfoSlider==1) ? 'checked' : '';
+
     $HeightLook = ($value->HeightLook==1) ? 'checked' : '';
     $RowLook = ($value->RowLook==1) ? 'checked' : '';
+    if($RowLook=='checked'){ // since 07.02.2022 row look will be replaced by height look if selected
+        $RowLook = '';
+        $HeightLook = 'checked';
+    }
+    $ThumbLook = ($value->ThumbLook==1) ? 'checked' : '';
+    $SliderLook = ($value->SliderLook==1) ? 'checked' : '';
+
     $ThumbsInRow = ($value->ThumbsInRow==1) ? 'checked' : '';
     $LastRow = ($value->LastRow==1) ? 'checked' : '';
     $AllowSort = ($value->AllowSort==1) ? 'checked' : '';
@@ -355,8 +380,6 @@ foreach($selectSQL1 as $value){
 
     // Forward images to URL options --- ENDE
 
-    $ThumbLook = ($value->ThumbLook==1) ? 'checked' : '';
-    $SliderLook = ($value->SliderLook==1) ? 'checked' : '';
     $AdjustThumbLook = ($value->AdjustThumbLook==1) ? 'checked' : '';
 
     $WidthThumb = $value->WidthThumb;

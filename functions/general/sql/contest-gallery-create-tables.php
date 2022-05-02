@@ -65,12 +65,17 @@ if(!function_exists('contest_gal1ery_create_table')){
 		WpUserId INT (11) DEFAULT 0,
 		rSource INT(11),
 		rThumb INT(11),
-		addCountS INT(20) DEFAULT 0,
-		addCountR1 INT(20) DEFAULT 0,
-		addCountR2 INT(20) DEFAULT 0,
-		addCountR3 INT(20 ) DEFAULT 0,
-		addCountR4 INT(20) DEFAULT 0,
-		addCountR5 INT(20 ) DEFAULT 0,
+		addCountS INT(11) DEFAULT 0,
+		addCountR1 INT(11) DEFAULT 0,
+		addCountR2 INT(11) DEFAULT 0,
+		addCountR3 INT(11) DEFAULT 0,
+		addCountR4 INT(11) DEFAULT 0,
+		addCountR5 INT(11) DEFAULT 0,
+		addCountR6 INT(11) DEFAULT 0,
+		addCountR7 INT(11) DEFAULT 0,
+		addCountR8 INT(11) DEFAULT 0,
+		addCountR9 INT(11) DEFAULT 0,
+		addCountR10 INT(11) DEFAULT 0,
 		Category INT(20) DEFAULT 0,
 		Exif TEXT,
 		IP VARCHAR(99),
@@ -79,6 +84,11 @@ if(!function_exists('contest_gal1ery_create_table')){
 		CountR3 INT(11) DEFAULT 0,
 		CountR4 INT(11) DEFAULT 0,
 		CountR5 INT(11) DEFAULT 0,
+		CountR6 INT(11) DEFAULT 0,
+		CountR7 INT(11) DEFAULT 0,
+		CountR8 INT(11) DEFAULT 0,
+		CountR9 INT(11) DEFAULT 0,
+		CountR10 INT(11) DEFAULT 0,
 		Version VARCHAR(30),
 		CheckSet VARCHAR(30),
 		CookieId VARCHAR (99),
@@ -628,6 +638,8 @@ HEREDOC;
                     $CommNoteActive = 0;
                     $GeneralID = 0;
                     $ShowProfileImage = 0;
+/*                    $BulkUploadType = 1;
+                    $UploadFormAppearance = 0;*/
 
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(

@@ -179,6 +179,8 @@
         cgJsClass.gallery.language[index].Save = <?php echo json_encode($language_Save); ?>;
         cgJsClass.gallery.language[index].DataSaved = <?php echo json_encode($language_DataSaved); ?>;
         cgJsClass.gallery.language[index].ImageLinkCopied = <?php echo json_encode($language_ImageLinkCopied); ?>;
+        cgJsClass.gallery.language[index].Sum = <?php echo json_encode($language_Sum); ?>;
+        cgJsClass.gallery.language[index].YourVote = <?php echo json_encode($language_YourVote); ?>;
 
         cgJsClass.gallery.language[index].PleaseUseAvailableEmojis = <?php echo json_encode($language_PleaseUseAvailableEmojis); ?>;
         cgJsClass.gallery.language[index].EmojisAreNotAllowed = <?php echo json_encode($language_EmojisAreNotAllowed); ?>;

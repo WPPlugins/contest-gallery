@@ -330,31 +330,39 @@ echo "<div class='cgViewControl $cg_hide_is_new_gallery' id='cgViewControl'>";
 echo "<div class='cg_order'>";
 
 $orderByAverage = '';
-$orderByRatingWithManip = '';
+
 $orderByAverageWithManip = '';
 
+$orderByRatingOneStarWithManip = '';
+$orderByRatingMultipleStarsWithManip = '';
+
 if($Manipulate==1){
-    $orderByRatingWithManip= '<option value="rating_desc" id="cg_rating_desc">Rating quantity descend without manipulation</option>
-        <option value="rating_asc" id="cg_rating_asc">Rating quantity ascend without manipulation</option>';
+    $orderByRatingOneStarWithManip = '<option value="rating_desc_with_manip" id="cg_rating_desc_with_manip">Rating descend with manipulation</option>
+            <option value="rating_asc_with_manip" id="cg_rating_asc_with_manip">Rating ascend with manipulation</option>';
+    $orderByRatingMultipleStarsWithManip = '<option value="rating_desc_with_manip" id="cg_rating_desc_with_manip">Rating quantity (amount of votes) descend with manipulation</option>
+            <option value="rating_asc_with_manip" id="cg_rating_asc_with_manip">Rating quantity (amount of votes) ascend with manipulation</option>';
 }
 
-if($AllowRating==1 && $checkTablenameIPentries>=1){
+// since point based system sorting by average is deprecated
+/*if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $checkTablenameIPentries>=1){
     $orderByAverage = '<option value="rating_desc_average" id="cg_rating_desc_average">Rating average descend without manipulation (longer loading possible if many images or votes)</option>
         <option value="rating_asc_average" id="cg_rating_asc_average">Rating average ascend without manipulation (longer loading possible if many images or votes)</option>';
-}
-if($AllowRating==1 && $Manipulate==1 && $checkTablenameIPentries>=1){
+}*/
+
+// since point based system sorting by average is deprecated
+/*if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $Manipulate==1 && $checkTablenameIPentries>=1){
     $orderByAverageWithManip = '<option value="rating_desc_average_with_manip" id="cg_rating_desc_average_with_manip">Rating average descend with manipulation (longer loading possible if many images or votes)</option>
         <option value="rating_asc_average_with_manip" id="cg_rating_asc_average_with_manip">Rating average ascend with manipulation (longer loading possible if many images or votes)</option>';
-}
+}*/
 
 $orderBySum = '';
 $orderBySumWithManip = '';
 
-if($AllowRating==1 && $checkTablenameIPentries>=1){
+if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $checkTablenameIPentries>=1){
     $orderBySum = '<option value="rating_desc_sum" id="cg_rating_desc_sum">Rating sum descend without manipulation (longer loading possible if many images or votes)</option>
         <option value="rating_asc_sum" id="cg_rating_asc_sum">Rating sum ascend without manipulation (longer loading possible if many images or votes)</option>';
 }
-if($AllowRating==1 && $Manipulate==1 && $checkTablenameIPentries>=1){
+if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $Manipulate==1 && $checkTablenameIPentries>=1){
     $orderBySumWithManip = '<option value="rating_desc_sum_with_manip" id="cg_rating_desc_sum_with_manip">Rating sum descend with manipulation (longer loading possible if many images or votes)</option>
         <option value="rating_asc_sum_with_manip" id="cg_rating_asc_sum_with_manip">Rating sum ascend with manipulation (longer loading possible if many images or votes)</option>';
 }
@@ -459,18 +467,19 @@ $selectFurtherFieldsOptGroup .= '<option value="cg_for_id_wp_username_desc" id="
 $selectFurtherFieldsOptGroup .= '<option value="cg_for_id_wp_username_asc" id="cg_for_id_wp_username_ascend" data-cg-input-fields-class="cg_for_id_wp_username_by_search_sort">WP username ascend</option>';
 $selectFurtherFieldsOptGroup .= '</optgroup>';
 
-$heredoc = <<<HEREDOC
+
+$orderByRatingOneStarWithoutManip = '';
+$orderByRatingMultipleStarsWithoutManip = '';
+
+if($AllowRating==2){
+    echo <<<HEREDOC
 	<select id="cgOrderSelect">
 		<optgroup label="General" id="cgOrderSelectGeneral">
             <option value="date_desc" id="cg_date_desc">Date descend</option>
             <option value="date_asc" id="cg_date_asc">Date ascend</option>
-            <option value="rating_desc_with_manip" id="cg_rating_desc_with_manip">Rating quantity descend with manipulation</option>
-            <option value="rating_asc_with_manip" id="cg_rating_asc_with_manip">Rating quantity ascend with manipulation</option>
-            $orderByRatingWithManip
-            $orderByAverage
-            $orderByAverageWithManip
-            $orderBySum
-            $orderBySumWithManip
+            <option value="rating_desc" id="cg_rating_desc">Rating descend without manipulation</option>
+            <option value="rating_asc" id="cg_rating_asc">Rating ascend without manipulation</option>
+            $orderByRatingOneStarWithManip
             <option value="comments_desc" id="cg_comments_desc">Comments descend</option>
             <option value="comments_asc" id="cg_comments_asc">Comments ascend</option>
         </optgroup>
@@ -478,8 +487,25 @@ $heredoc = <<<HEREDOC
             $selectFurtherFieldsOptGroup
 	</select>
 HEREDOC;
-
-echo $heredoc;
+}else if($AllowRating>=12 && $AllowRating<=20){
+    echo <<<HEREDOC
+	<select id="cgOrderSelect">
+		<optgroup label="General" id="cgOrderSelectGeneral">
+            <option value="date_desc" id="cg_date_desc">Date descend</option>
+            <option value="date_asc" id="cg_date_asc">Date ascend</option>
+            $orderBySum
+            $orderBySumWithManip
+            <option value="rating_desc" id="cg_rating_desc">Rating quantity (amount of votes) descend without manipulation</option>
+            <option value="rating_asc" id="cg_rating_asc">Rating quantity (amount of votes) ascend without manipulation</option>
+            $orderByRatingMultipleStarsWithManip
+            <option value="comments_desc" id="cg_comments_desc">Comments descend</option>
+            <option value="comments_asc" id="cg_comments_asc">Comments ascend</option>
+        </optgroup>
+            $selectFormInputOptGroup
+            $selectFurtherFieldsOptGroup
+	</select>
+HEREDOC;
+}
 
 $heredoc = <<<HEREDOC
 	<span class="cg-info-icon"><strong>info</strong></span>
@@ -496,6 +522,10 @@ echo $heredoc;
         var cgOrder_BG = localStorage.getItem('cgOrder_BG_'+gid);
 
         if(cgOrder_BG){
+            // fallback to go sure if old order options are activated
+            if(cgOrder_BG=='rating_desc_average' || cgOrder_BG=='rating_asc_average' || cgOrder_BG=='rating_desc_average_with_manip' || cgOrder_BG=='rating_asc_average_with_manip'){
+                cgOrder_BG = 'date_desc';
+            }
             var id = 'cg_'+cgOrder_BG;
             var el = document.getElementById(id);
             if(el){

@@ -65,7 +65,7 @@ if (!empty($checkUserViaKey)) {
 
     <?php
 
-} else {// then user ist still not confirmed if exists
+} else {// then user is still not confirmed if exists
 
     $userAccountEntries = $wpdb->get_results("SELECT Field_Type, Field_Content FROM $tablenameCreateUserEntries WHERE activation_key='$cgkey'");
 
@@ -78,7 +78,16 @@ if (!empty($checkUserViaKey)) {
         // for before and since v14 users
         $unconfirmedUser = $wpdb->get_row("SELECT * FROM $tablenameWpUsers WHERE user_activation_key='$cgkeyForWpUserTable-unconfirmed'");
 
-        if (!empty($checkWpUserId) AND empty($unconfirmedUser)) {// If user is completely confirmed then show this here, make this check because it works also for users registered in lower version then 10.9.8.8.0 for sure
+        $isMailAlreadyExists = false;
+
+        foreach($userAccountEntries as $entry){
+            if($entry->Field_Type == 'main-mail'){
+                $isMailAlreadyExists = $wpdb->get_var("SELECT user_email FROM $tablenameWpUsers WHERE user_email LIKE '".$entry->Field_Content."'");
+                break;
+            }
+        }
+
+        if ((!empty($checkWpUserId) AND empty($unconfirmedUser)) OR !empty($isMailAlreadyExists)) {// If user is completely confirmed then show this here, make this check because it works also for users registered in lower version then 10.9.8.8.0 for sure
 
             echo "<div id='cg_activation' >";
             echo "<p>";
@@ -96,12 +105,10 @@ if (!empty($checkUserViaKey)) {
 
                 window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
 
-
             </script>
 
             <?php
         } else {
-
             // !!!IMPORTANT!!!, THIS HERE HAS TO WORK FOR UNCONFIRMED USERS AND NOT CREATED USERS!!!!!!
 
             $i = 0;

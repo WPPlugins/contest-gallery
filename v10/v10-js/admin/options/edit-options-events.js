@@ -328,11 +328,16 @@ jQuery(document).ready(function($){
         //cgViewOptionCheck(this,e);
 
         if($('#AllowRating2').prop( "checked" )){
-
             $("#AllowRating").prop( "checked", true);
             $("#AllowRating2").prop( "checked", false);
             $("#AllowRating2Container").find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+            $("#AllowRating3").removeClass( "cg_disabled");
+        }
 
+        if($('#AllowRating').prop( "checked" )){
+            $("#AllowRating3").removeClass( "cg_disabled");
+        }else{
+            $("#AllowRating3").addClass( "cg_disabled");
         }
 
         cgJsClassAdmin.options.functions.cg_AllowRating($);
@@ -344,11 +349,16 @@ jQuery(document).ready(function($){
         //cgViewOptionCheck(this,e);
 
         if($('#AllowRating').prop( "checked" )){
-
             $("#AllowRating2").prop( "checked", true);
             $("#AllowRating").prop( "checked", false);
             $("#AllowRatingContainer").find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+            $("#AllowRating3").addClass( "cg_disabled");
+        }
 
+        if($('#AllowRating').prop( "checked" )){
+            $("#AllowRating3").removeClass( "cg_disabled");
+        }else{
+            $("#AllowRating3").addClass( "cg_disabled");
         }
 
         cgJsClassAdmin.options.functions.cg_AllowRating($);
@@ -992,11 +1002,11 @@ jQuery(document).ready(function($){
 
         if($cg_main_options_tab){
             var windowHeight = cgJsClassAdmin.options.vars.windowHeight;
-            var height_cg_main_options_tab = $cg_main_options_tab.height();
-            var heightWpadminbar = $wpadminbar.height();
-            var windowScrollTop = $(window).scrollTop();
-            var view2_offset_top = $cg_main_options.find('#view2').offset().top;
-            var view3_offset_top = $cg_main_options.find('#view3').offset().top;
+        var height_cg_main_options_tab = $cg_main_options_tab.height();
+        var heightWpadminbar = $wpadminbar.height();
+        var windowScrollTop = $(window).scrollTop();
+        var view2_offset_top = $cg_main_options.find('#view2').offset().top;
+        var view3_offset_top = $cg_main_options.find('#view3').offset().top;
         }
 
         if($cgMainMenuMainTable){
@@ -1005,10 +1015,12 @@ jQuery(document).ready(function($){
             var windowScrollTop = $(window).scrollTop();
         }
 
-        if(windowScrollTop>=windowHeight){//then Downscroll
-            $cgGoTopOptions.removeClass('cg_hide');
-        }else{
-            $cgGoTopOptions.addClass('cg_hide');
+        if($cgGoTopOptions){
+            if(windowScrollTop>=windowHeight){//then Downscroll
+                $cgGoTopOptions.removeClass('cg_hide');
+            }else{
+                $cgGoTopOptions.addClass('cg_hide');
+            }
         }
 
         if(!$cg_main_options_tab){
@@ -1778,5 +1790,13 @@ jQuery(document).ready(function($){
     });
 
 // cgGoogleSignInTestClientIdForDomain --- END
+
+    // save last multiple options
+
+    $(document).on('change',"#AllowRating3",function (e) {
+        localStorage.setItem('cg_AllowRating3_last_used_option_gallery_id_'+$(this).attr('data-cg-gid'),$(this).val());
+    });
+
+    // save last multiple options --- END
 
 });

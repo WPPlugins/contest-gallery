@@ -38,7 +38,11 @@ if(!function_exists('cg1l_sanitize_files')){
 
         foreach($FILES[$keyFiles]['tmp_name'] as $key => $value){
 
-            $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key]);
+            if(is_array($FILES[$keyFiles]['tmp_name'][$key])){// new processing
+                $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key][0]);
+            }else{// old processing
+                $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key]);
+            }
 
             if(empty($getimagesize)){
                 ?>
@@ -73,9 +77,13 @@ if(!function_exists('cg1l_sanitize_files')){
 
         foreach($FILES[$keyFiles]['name'] as $key => $value){
 
-            $FILES[$keyFiles]['name'][$key] = sanitize_file_name($FILES[$keyFiles]['name'][$key]);
-
-            $fileInfo = wp_check_filetype(basename($FILES[$keyFiles]['name'][$key]), $allowedMimes);
+            if(is_array($FILES[$keyFiles]['tmp_name'][$key])){// new processing
+                $FILES[$keyFiles]['name'][$key][0] = sanitize_file_name($FILES[$keyFiles]['name'][$key][0]);
+                $fileInfo = wp_check_filetype(basename($FILES[$keyFiles]['name'][$key][0]), $allowedMimes);
+            }else{// old processing
+                $FILES[$keyFiles]['name'][$key] = sanitize_file_name($FILES[$keyFiles]['name'][$key]);
+                $fileInfo = wp_check_filetype(basename($FILES[$keyFiles]['name'][$key]), $allowedMimes);
+            }
 
             if(empty($fileInfo['ext']) OR empty($fileInfo['type'])){
                 ?>
@@ -93,15 +101,28 @@ if(!function_exists('cg1l_sanitize_files')){
 
             foreach($FILES[$keyFiles]['size'] as $key => $value){
 
-                if($value>$allowedImageSize){
-                    ?>
-                    <script data-cg-processing="true">
-                        cgJsClass.gallery.upload.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.failMessage = <?php echo json_encode("File size higher then allowed file size");?>;
-                    </script>
-                    <?php
-                    echo "File size higher then allowed file size";die;
+                if(is_array($value)){
+                    if($value[0]>$allowedImageSize){// new processing
+                        ?>
+                        <script data-cg-processing="true">
+                            cgJsClass.gallery.upload.doneUploadFailed = true;
+                            cgJsClass.gallery.upload.failMessage = <?php echo json_encode("File size higher then allowed file size");?>;
+                        </script>
+                        <?php
+                        echo "File size higher then allowed file size";die;
+                    }
+                }else{
+                    if($value>$allowedImageSize){// old processing
+                        ?>
+                        <script data-cg-processing="true">
+                            cgJsClass.gallery.upload.doneUploadFailed = true;
+                            cgJsClass.gallery.upload.failMessage = <?php echo json_encode("File size higher then allowed file size");?>;
+                        </script>
+                        <?php
+                        echo "File size higher then allowed file size";die;
+                    }
                 }
+
             }
 
         }

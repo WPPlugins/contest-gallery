@@ -88,7 +88,9 @@ cgJsClass.gallery.dynamicOptions = {
     },
     getCurrentRatingAndCommentsData: function(gid){//  MUST BE NOT REQUIRED ANYMORE 21.03.2020
 
-        if(cgJsData[gid].options.general.AllowRating==2 || cgJsData[gid].options.general.AllowRating==1 || cgJsData[gid].options.general.AllowComments>=1){
+        //if(AllowRating==1){
+        //if(cgJsData[gid].options.general.AllowRating==2 || cgJsData[gid].options.general.AllowRatingDynamic || cgJsData[gid].options.general.AllowComments>=1){
+        if(cgJsData[gid].options.general.AllowRating==2 || cgJsData[gid].options.general.AllowRatingDynamic || cgJsData[gid].options.general.AllowComments>=1){
             cgJsClass.gallery.dynamicOptions.getRatingAndCommentsFullImageData(gid,true);
         }
 
@@ -228,7 +230,8 @@ cgJsClass.gallery.dynamicOptions = {
                 // full image data has to be modifiyed exactly here!!!!
                 cgJsClass.gallery.function.general.tools.modifyFullImageData(gid,realId,data);
 
-                if(AllowRating==1){
+                //if(AllowRating==1){
+                if(cgJsData[gid].options.general.AllowRatingDynamic){
                     cgJsClass.gallery.rating.setRatingFiveStar(realId,0,0,true,gid);
                 }
 
@@ -258,6 +261,10 @@ cgJsClass.gallery.dynamicOptions = {
     },
     configureRatingAndCommentsNumbers:function(gid,realId,data){
 
+        if(realId==301){
+            //debugger
+        }
+
         cgJsClass.gallery.vars.ratingAndCommentsProperties.forEach(function (property){
             data[property] = (isNaN(data[property])) ? 0 : data[property];
         });
@@ -268,29 +275,27 @@ cgJsClass.gallery.dynamicOptions = {
         var ShowOnlyUsersVotes = cgJsData[gid].options.general.ShowOnlyUsersVotes;
         var CheckLogin = cgJsData[gid].options.general.CheckLogin; // allow only registred uses to vote
 
-        var onlyLoggedInUserImages = false;
-
-        if(typeof cgJsData[gid].onlyLoggedInUserImages != 'undefined'){
-            onlyLoggedInUserImages = true;
-        }
-
         if(!cgJsData[gid].rateAndCommentNumbers[realId]){
             cgJsData[gid].rateAndCommentNumbers[realId] = {};
         }
 
-        if(AllowRating==1){
+        //if(AllowRating==1){
+        if(cgJsData[gid].options.general.AllowRatingDynamic){
 
             if(Manipulate==0){
-                data.addCountR1 = 0;
+                for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+                    eval('data.addCountR' + rCount + '= 0;');
+                }
+/*                data.addCountR1 = 0;
                 data.addCountR2 = 0;
                 data.addCountR3 = 0;
                 data.addCountR4 = 0;
-                data.addCountR5 = 0;
+                data.addCountR5 = 0;*/
             }
 
             // data countR und data Rating entsprechend anpassen um später leichter sortieren und bewerten zu können.
             // Keine extra conditions später notwendig.
-            if(ShowOnlyUsersVotes==1 && !onlyLoggedInUserImages && !cgJsData[gid].vars.isOnlyGalleryNoVoting){
+            if(ShowOnlyUsersVotes==1 && !cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner){
 
                 if (typeof cgJsData[gid].cgJsCountRuser[realId] == 'undefined') {
                     cgJsData[gid].cgJsCountRuser[realId] = 0;
@@ -306,63 +311,94 @@ cgJsClass.gallery.dynamicOptions = {
             }
             else if(Manipulate==1 && ShowOnlyUsersVotes!=1){
 
-                data.addCountR1 = (isNaN(data.addCountR1)) ? 0 : parseInt(data.addCountR1);
+                for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+                    eval('data.addCountR' + rCount + ' = (isNaN(data.addCountR' + rCount + ')) ? 0 : parseInt(data.addCountR'+rCount+');');
+                }
+
+/*                data.addCountR1 = (isNaN(data.addCountR1)) ? 0 : parseInt(data.addCountR1);
                 data.addCountR2 = (isNaN(data.addCountR2)) ? 0 : parseInt(data.addCountR2);
                 data.addCountR3 = (isNaN(data.addCountR3)) ? 0 : parseInt(data.addCountR3);
                 data.addCountR4 = (isNaN(data.addCountR4)) ? 0 : parseInt(data.addCountR4);
-                data.addCountR5 = (isNaN(data.addCountR5)) ? 0 : parseInt(data.addCountR5);
+                data.addCountR5 = (isNaN(data.addCountR5)) ? 0 : parseInt(data.addCountR5);*/
 
             }
 
-            if(ShowOnlyUsersVotes==1 && !onlyLoggedInUserImages && !cgJsData[gid].vars.isOnlyGalleryNoVoting){
-                data.addCountR1 = 0;
+            if(ShowOnlyUsersVotes==1 && !cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner){
+
+                for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+                    eval('data.addCountR' + rCount + ' = 0;');
+                }
+
+/*                data.addCountR1 = 0;
                 data.addCountR2 = 0;
                 data.addCountR3 = 0;
                 data.addCountR4 = 0;
-                data.addCountR5 = 0;
+                data.addCountR5 = 0;*/
 
-                cgJsData[gid].cgJsCountR1user[realId] = (cgJsData[gid].cgJsCountR1user[realId]) ? cgJsData[gid].cgJsCountR1user[realId] : 0;
+                for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+                    eval('cgJsData[gid].cgJsCountR' + rCount + 'user[realId] = (cgJsData[gid].cgJsCountR' + rCount + 'user[realId]) ? cgJsData[gid].cgJsCountR' + rCount + 'user[realId] : 0;');
+                }
+
+                /*cgJsData[gid].cgJsCountR1user[realId] = (cgJsData[gid].cgJsCountR1user[realId]) ? cgJsData[gid].cgJsCountR1user[realId] : 0;
                 cgJsData[gid].cgJsCountR2user[realId] = (cgJsData[gid].cgJsCountR2user[realId]) ? cgJsData[gid].cgJsCountR2user[realId] : 0;
                 cgJsData[gid].cgJsCountR3user[realId] = (cgJsData[gid].cgJsCountR3user[realId]) ? cgJsData[gid].cgJsCountR3user[realId] : 0;
                 cgJsData[gid].cgJsCountR4user[realId] = (cgJsData[gid].cgJsCountR4user[realId]) ? cgJsData[gid].cgJsCountR4user[realId] : 0;
-                cgJsData[gid].cgJsCountR5user[realId] = (cgJsData[gid].cgJsCountR5user[realId]) ? cgJsData[gid].cgJsCountR5user[realId] : 0;
+                cgJsData[gid].cgJsCountR5user[realId] = (cgJsData[gid].cgJsCountR5user[realId]) ? cgJsData[gid].cgJsCountR5user[realId] : 0;*/
 
-                data.CountR1 = cgJsData[gid].cgJsCountR1user[realId];
+                for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+                    eval('data.CountR' + rCount + ' = cgJsData[gid].cgJsCountR' + rCount + 'user[realId];');
+                }
+
+                /*data.CountR1 = cgJsData[gid].cgJsCountR1user[realId];
                 data.CountR2 = cgJsData[gid].cgJsCountR2user[realId];
                 data.CountR3 = cgJsData[gid].cgJsCountR3user[realId];
                 data.CountR4 = cgJsData[gid].cgJsCountR4user[realId];
-                data.CountR5 = cgJsData[gid].cgJsCountR5user[realId];
+                data.CountR5 = cgJsData[gid].cgJsCountR5user[realId];*/
 
             }
 
             // ORDER IMPORTANT HERE!!!!!
             data.CountRtotal = cgJsClass.gallery.rating.getCountRtotal(gid,data);
-            data.CountRsum = cgJsClass.gallery.rating.getCountRsum(gid,data);
-            data.RatingTotal  = cgJsClass.gallery.rating.getRatingTotal(gid,data);
+            //data.CountRsum = cgJsClass.gallery.rating.getCountRsum(gid,data);
+            data.RatingTotal  = cgJsClass.gallery.rating.getRatingTotal(gid,data,realId);
+
+/*            if(realId==61){
+                debugger
+            }*/
+
             data.RatingAverage = cgJsClass.gallery.rating.getAverage(gid,data);
             data.RatingAverageForSecondarySorting = cgJsClass.gallery.rating.getAverageForSecondarySorting(gid,data);
-            data.CountRsumForSecondarySorting = cgJsClass.gallery.rating.getCountRsumForSecondarySorting(gid,data);
+            data.RatingTotalForSecondarySorting = cgJsClass.gallery.rating.getRatingTotalForSecondarySorting(gid,data);
+            //data.CountRsumForSecondarySorting = cgJsClass.gallery.rating.getRatingTotalForSecondarySorting(gid,data);
 
             var dataForRating = {};
 
             dataForRating.CountRtotal = data.CountRtotal;
-            dataForRating.CountRsum = data.CountRsum;
             dataForRating.RatingTotal = data.RatingTotal;
             dataForRating.RatingAverage = data.RatingAverage;
             dataForRating.RatingAverageForSecondarySorting = data.RatingAverageForSecondarySorting;
-            dataForRating.CountRsumForSecondarySorting = data.CountRsumForSecondarySorting;
+            dataForRating.RatingTotalForSecondarySorting = data.RatingTotalForSecondarySorting;
             dataForRating.CountR = data.CountR;
             dataForRating.Rating = data.Rating;
-            dataForRating.CountR1 = (isNaN(data.CountR1)) ? 0 : data.CountR1;
+
+            for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+                eval('dataForRating.CountR' + rCount + ' = (isNaN(data.CountR' + rCount + ')) ? 0 : data.CountR' + rCount + ';');
+            }
+/*            dataForRating.CountR1 = (isNaN(data.CountR1)) ? 0 : data.CountR1;
             dataForRating.CountR2 = (isNaN(data.CountR2)) ? 0 : data.CountR2;
             dataForRating.CountR3 = (isNaN(data.CountR3)) ? 0 : data.CountR3;
             dataForRating.CountR4 = (isNaN(data.CountR4)) ? 0 : data.CountR4;
-            dataForRating.CountR5 = (isNaN(data.CountR5)) ? 0 : data.CountR5;
-            dataForRating.addCountR1 = data.addCountR1;
+            dataForRating.CountR5 = (isNaN(data.CountR5)) ? 0 : data.CountR5;*/
+
+            for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+                eval('dataForRating.addCountR' + rCount + ' = data.addCountR' + rCount + ';');
+            }
+
+            /*dataForRating.addCountR1 = data.addCountR1;
             dataForRating.addCountR2 = data.addCountR2;
             dataForRating.addCountR3 = data.addCountR3;
             dataForRating.addCountR4 = data.addCountR4;
-            dataForRating.addCountR5 = data.addCountR5;
+            dataForRating.addCountR5 = data.addCountR5;*/
 
             // ab hier dann data weiter vergeben
             cgJsData[gid].rateAndCommentNumbers[realId] = dataForRating;
@@ -373,7 +409,7 @@ cgJsClass.gallery.dynamicOptions = {
 
             // data countS entsprechend anpassen um später leichter sortieren und bewerten zu können.
             // Keine extra conditions später notwendig.
-            if(ShowOnlyUsersVotes==1 && !onlyLoggedInUserImages && !cgJsData[gid].vars.isOnlyGalleryNoVoting){
+            if(ShowOnlyUsersVotes==1 && !cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner){
 
                 if (typeof cgJsData[gid].cgJsCountSuser[realId] == 'undefined') {
                     cgJsData[gid].cgJsCountSuser[realId] = 0;
@@ -415,7 +451,8 @@ cgJsClass.gallery.dynamicOptions = {
         var AllowComments = cgJsData[gid].options.general.AllowComments;
         var FbLike = cgJsData[gid].options.general.FbLike;
 
-        if(AllowRating==1){
+        //if(AllowRating==1){
+        if(cgJsData[gid].options.general.AllowRatingDynamic){
             cgJsClass.gallery.rating.setRatingFiveStar(realId,0,0,true,gid);
         }
 

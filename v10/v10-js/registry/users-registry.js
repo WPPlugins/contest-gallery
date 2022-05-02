@@ -1,13 +1,17 @@
 jQuery(document).ready(function($){
 
     // Scroll Function here
-
     var cgGoTo = function($field) {
         $('html, body').animate({
 			scrollTop: $field.offset().top - 40+'px'
         }, 'fast');
         return this; // for chaining...
     };
+
+    if( typeof cgRecaptchaCallbackRegistryFormRendered == 'undefined' || !cgRecaptchaCallbackRegistryFormRendered){
+    	// remove so empty not visible input not there and will be not validated
+		$(".cg_recaptcha_reg_form").closest('.cg_form_div').remove();
+	}
 
     // Scroll Function here --- ENDE
 
@@ -25,7 +29,7 @@ jQuery(document).ready(function($){
 
     // Prüfen der Wordpress Session id
     var check = $("#cg_user_registry_form #cg_check").val();
-    $("#cg_user_registry_form #cg_captcha_not_a_robot_registry_field").prepend("<input type='checkbox' id='cg_"+check+"_registry' >");
+    $("#cg_user_registry_form #cg_captcha_not_a_robot_registry_field > div").prepend("<input type='checkbox' id='cg_"+check+"_registry' >");
 
 
 	var cgCheckFields = function (e, $field, submit) {
@@ -113,7 +117,7 @@ jQuery(document).ready(function($){
 		if($form.find( "#cg_captcha_not_a_robot_registry_field  input[type='checkbox']" ).length >= 1 && $form.find( "#cg_captcha_not_a_robot_registry_field  input[type='checkbox']" ).is(':checked')===false){
 			e.preventDefault();
 			var cg_language_pleaseConfirm = $("#cg_user_registry_div_messages #cg_language_pleaseConfirm").val();
-			$form.find("#cg_user_registry_div_messages #cg_captcha_not_a_robot_registry_field").find('.cg_input_error').removeClass('cg_hide').text(cg_language_pleaseConfirm);
+			$form.find("#cg_captcha_not_a_robot_registry_field").find('.cg_input_error').removeClass('cg_hide').text(cg_language_pleaseConfirm);
 
 		}
 
@@ -672,7 +676,7 @@ jQuery(document).ready(function($){
 
 			if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
 				var gid = cgJsClass.gallery.vars.openedUploadFormGalleryId;
-				cgJsClass.gallery.upload.close(gid,true);
+				cgJsClass.gallery.upload.functions.close(gid,true);
 			}
 
 			cgOpenUploadForm($,$(this));

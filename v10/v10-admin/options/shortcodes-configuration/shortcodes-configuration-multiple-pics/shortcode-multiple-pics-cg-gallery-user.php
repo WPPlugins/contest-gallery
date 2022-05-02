@@ -76,7 +76,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_full_width cgAllowSortOptionsContainerMain'>
         <div class='cg_view_option_title'>
-        <p>Allow sort options<br><span class="cg_view_option_title_note">Rating average and rating sum is for five star voting</span><br><span class="cgAllowSortDependsOnMessage cg_hide" >Allow sort has to be activated</span></p>
+        <p>Allow sort options<br><span class="cgAllowSortDependsOnMessage cg_hide" >Allow sort has to be activated</span></p>
         </div>
         <div>
 HEREDOC;
@@ -111,12 +111,12 @@ echo <<<HEREDOC
         <div class="cgAllowSortOptionsContainer">
         <label class="cg-allow-sort-option $cgDateDescSortCheck" data-cg-target="date-desc"><span class="cg-allow-sort-option-cat">Date desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateDescSortCheck" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br>(quantity)</span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateAscSortCheck" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br>(quantity)</span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateDescAverageSortCheck" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc</span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateAscAverageSortCheck" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc</span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateDescSumSortCheck" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating sum desc</span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateAscSumSortCheck" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating sum asc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateDescSortCheck" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateAscSortCheck" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateDescAverageSortCheck cg_disabled" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateAscAverageSortCheck cg_disabled" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateDescSumSortCheck" data-cg-target="rate-sum-desc"><span  style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating sum desc</span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateAscSumSortCheck" data-cg-target="rate-sum-asc"><span  style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating sum asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgCommentAscSortCheck" data-cg-target="comment-asc"><span class="cg-allow-sort-option-cat">Comments asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRandomSortCheck" data-cg-target="random"><span class="cg-allow-sort-option-cat">Random</span><span class="cg-allow-sort-option-icon"></span></label>
@@ -133,7 +133,7 @@ echo <<<HEREDOC
 
     <div class='cg_view_option cg_view_option_flex_flow_column cg_border_top_none PreselectSortContainer'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Preselect order when page loads<br><span class="cg_view_option_title_note">Rating average and rating sum<br>is for five star voting</span><br><span class="cgPreselectSortMessage cg_view_option_title_note">Random sort has to be deactivated</span></p>
+            <p>Preselect order<br>on page load<br><span class="cgPreselectSortMessage cg_view_option_title_note">Random sort has to be deactivated</span></p>
         </div>
         <div class='cg_view_option_select'>
         <select name='multiple-pics[cg_gallery_user][pro][PreselectSort]' class='PreselectSort'>
@@ -156,12 +156,10 @@ echo <<<HEREDOC
 
         <option value='date_descend' $PreselectSort_date_descend_selected>Date descending</option>
         <option value='date_ascend' $PreselectSort_date_ascend_selected>Date ascending</option>
-        <option value='rating_descend' $PreselectSort_rating_descend_selected>Rating descending (quantity)</option>
-        <option value='rating_ascend' $PreselectSort_rating_ascend_selected>Rating ascending (quantity)</option>
-        <option value='rating_descend_average' $PreselectSort_rating_descend_average_selected>Rating average descending</option>
-        <option value='rating_ascend_average' $PreselectSort_rating_ascend_average_selected>Rating average ascending</option>
-        <option value='rating_sum_descend' $PreselectSort_rating_sum_descend_selected>Rating sum descending</option>
-        <option value='rating_sum_ascend' $PreselectSort_rating_sum_ascend_selected>Rating sum ascending</option>
+        <option value='rating_descend' $PreselectSort_rating_descend_selected>Rating descending (for one star voting)</option>
+        <option value='rating_ascend' $PreselectSort_rating_ascend_selected>Rating ascending (for one star voting)</option>
+        <option value='rating_sum_descend' $PreselectSort_rating_sum_descend_selected>Rating sum descending (for multiple stars voting)</option>
+        <option value='rating_sum_ascend' $PreselectSort_rating_sum_ascend_selected>Rating sum ascending (for multiple stars voting)</option>
         <option value='comments_descend' $PreselectSort_comments_descend_selected>Comments descending</option>
         <option value='comments_ascend' $PreselectSort_comments_ascend_selected>Comments ascending</option>
         </select>
@@ -421,8 +419,13 @@ echo <<<HEREDOC
 
 HEREDOC;
 
+if($jsonOptions[$GalleryID.'-u']['general']['RowLook']==1){
+    $jsonOptions[$GalleryID.'-u']['general']['RowLook'] = 0;
+    $jsonOptions[$GalleryID.'-u']['general']['HeightLook'] = 1;
+}
 
-$i = 0;
+// since version 15.0.0 $i = -1 so right order will be shown because row view is deprecated
+$i = -1;
 
 foreach ($order as $key => $value) {
 
@@ -611,6 +614,18 @@ HEREDOC;
 
     if ($value == "RowLookOrder") {
 
+        $rowViewDeprecatedText = '';
+        $rowViewDeprecatedDisabled = '';
+
+        if(intval($galleryDbVersion)<15){
+            $rowViewDeprecatedText = '<br><span class="cg_color_red">NOTE:</span> since plugin version 15.0.0<br>"Row View" is deprecated<br>can\'t fulfill mobile requirements<br>if "Row View" was activated before<br>"Height View" will be activated instead';
+            $rowViewDeprecatedDisabled = 'cg_disabled';
+        }else{
+            if(intval($galleryDbVersion)>=15){
+                continue;
+            }
+        }
+
         echo <<<HEREDOC
 
         <div class='cg_options_sortableContainer'>
@@ -619,10 +634,10 @@ HEREDOC;
                 <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
                 <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
                 <div class='cg_view_options_row'>
-                    <div class='cg_view_option cg_border_right_none cg_view_option_50_percent RowLookContainer'>
+                    <div class='cg_view_option cg_border_right_none cg_view_option_50_percent RowLookContainer $rowViewDeprecatedDisabled'>
                         <div class='cg_view_option_title'>
                                 <input type="hidden" name="multiple-pics[cg_gallery_user][general][order][]" value="r" >
-                                <p>Activate <u>Row View</u><br><span class="cg_font_weight_normal">(Same amount of images in each row)</span></p>
+                                <p>Activate <u>Row View</u><br><span class="cg_font_weight_normal">(Same amount of images in each row)$rowViewDeprecatedText</span></p>
                          </div>
                          <div  class='cg_view_option_checkbox'>
                             <input type="checkbox" name="multiple-pics[cg_gallery_user][general][RowLook]" class="cg_shortcode_checkbox RowLook" checked="{$jsonOptions[$GalleryID.'-u']['general']['RowLook']}">

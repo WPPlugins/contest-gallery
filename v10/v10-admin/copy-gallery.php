@@ -18,7 +18,7 @@ $cgVersion = $galleryToCopy->Version;
 
 // check if sort values files exists
 if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$idToCopy."/json/".$idToCopy."-images-sort-values.json") and $cgVersion>=10){
-    cg_actualize_all_images_data_sort_values_file($idToCopy,true);
+    cg_actualize_all_images_data_sort_values_file($idToCopy,true,true);
 }
 // check if sort values files exists --- ENDE
 

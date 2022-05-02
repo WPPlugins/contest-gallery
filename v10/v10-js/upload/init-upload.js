@@ -11,7 +11,8 @@ cgJsClass.gallery.vars = cgJsClass.gallery.vars  || {};
 cgJsClass.gallery.vars.messageContainerShown=false;
 cgJsClass.gallery.user = cgJsClass.gallery.user  || {};
 cgJsClass.gallery.dynamicOptions = cgJsClass.gallery.dynamicOptions  || {};
-cgJsClass.gallery.uploadGeneral = cgJsClass.gallery.uploadGeneral ||  {};
+cgJsClass.gallery.upload = cgJsClass.gallery.upload ||  {};
+cgJsClass.gallery.uploadStatic = cgJsClass.gallery.uploadStatic ||  {};
 
 jQuery(document).ready(function($){ //   return false;
 
@@ -23,7 +24,7 @@ jQuery(document).ready(function($){ //   return false;
 
     cgJsClass.gallery.function.message.clickClose();
 
-    cgJsClass.gallery.uploadGeneral.functions.events($);
+    cgJsClass.gallery.upload.functions.events($);
 
     cgJsClass.gallery.vars.dom = {};
     cgJsClass.gallery.vars.dom.body = $('body');
@@ -49,5 +50,7 @@ jQuery(document).ready(function($){ //   return false;
         }
 
     }
+
+    cgJsClass.gallery.uploadStatic.events($);
 
 });

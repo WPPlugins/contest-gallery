@@ -136,16 +136,18 @@ foreach($galleryToCopy as $key => $value){
         $tablename,
         $valueCollect,
         array(
-            '%s', '%d', '%d',
+            '%s', '%s', '%s',
             '%s', '%s',
-            '%d', '%d', '%d', '%d',
-            '%d', '%d', '%d',
-            '%d', '%d', '%d', '%d', '%d', '%d',
-            '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%s',
-            '%d', '%d', '%d', '%d', '%d', // CountR1-5 added since modern five star rating
+            '%s', '%s', '%s', '%s',
+            '%s', '%s', '%s',
+            '%s', '%s', '%s', '%s', '%s', '%s',
+            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s',
+            '%s', '%s', '%s', '%s', '%s', // CountR1-5 added since modern five star rating
             '%s', // Added version
             '%s', '%s', // Added CheckSet and CookieId
-            '%d', '%d' // Added IsProfileImage
+            '%s', '%s',// Added IsProfileImage,
+            '%s', '%s', '%s', '%s', '%s',// CountR6-10 added for multiple stars rating. Everything has to be string %s so copying work because of that!
+            '%s', '%s', '%s', '%s', '%s' // addCountR6-10 added for multiple stars rating. Everything has to be string %s so copying work because of that!
         )
     );
 
@@ -314,6 +316,8 @@ if($cgCopyType=='cg_copy_type_all'){
     // copy comments here
     cg_copy_comments($cg_copy_start,$idToCopy,$nextIDgallery,$collectImageIdsArray);
 }
+
+cg_actualize_all_images_data_sort_values_file($nextIDgallery,true,true);
 
 // forward
 

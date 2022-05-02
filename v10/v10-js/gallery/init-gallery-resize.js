@@ -33,7 +33,7 @@ cgJsClass.gallery.resize = {
 
                 jQuery(window).off('hashchange');
 
-                cgJsClass.gallery.upload.resizeAllForms();
+                cgJsClass.gallery.upload.functions.resizeAllForms();
 
                 cgJsClass.gallery.vars.keypressStartInSeconds = new Date().getTime()/1000;
 
@@ -286,7 +286,7 @@ cgJsClass.gallery.resize = {
         }
 
         // only for fivestar rating
-        if(cgJsData[gid].vars.currentLook=='row' && gWidth<=400 && cgJsData[gid].options.general.PicsInRow>=2 && cgJsData[gid].options.general.AllowRating==1){
+        if(cgJsData[gid].vars.currentLook=='row' && gWidth<=400 && cgJsData[gid].options.general.PicsInRow>=2 && cgJsData[gid].options.general.AllowRatingDynamic){
 
             $mainCGallery.addClass('cg_micro').removeClass('cg_xxs').removeClass('cg_sm').removeClass('cg_xs');
 

@@ -23,7 +23,7 @@ $(document).on('click', '.cgLoginFormButtonGallery', function(e){
 
 		if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
 			var gid = cgJsClass.gallery.vars.openedUploadFormGalleryId;
-			cgJsClass.gallery.upload.close(gid,true);
+			cgJsClass.gallery.upload.functions.close(gid,true);
 		}
 
 		cgOpenUploadForm($,$(this));

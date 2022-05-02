@@ -407,13 +407,12 @@ if ($Manipulate == 1) {
         }
     }
 
-    if ($galeryrow->AllowRating == 1) {
+    if ($galeryrow->AllowRating == 1 OR ($galeryrow->AllowRating >= 12 AND $galeryrow->AllowRating <=20)) {
 
         if (!empty($_POST['addCountR1'])) {
 
             $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR1 = CASE';
             $querySETaddRowAddCount = ' ELSE addCountR1 END WHERE (id) IN (';
-
 
             foreach ($_POST['addCountR1'] as $key => $value) {
 
@@ -488,7 +487,6 @@ if ($Manipulate == 1) {
 
         }
         if (!empty($_POST['addCountR4'])) {
-
             $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR4 = CASE';
             $querySETaddRowAddCount = ' ELSE addCountR4 END WHERE (id) IN (';
 
@@ -518,6 +516,131 @@ if ($Manipulate == 1) {
             $querySETaddRowAddCount = ' ELSE addCountR5 END WHERE (id) IN (';
 
             foreach ($_POST['addCountR5'] as $key => $value) {
+
+                $_POST['addCountChange'][$key] = $key;
+
+                $key = intval(sanitize_text_field($key));
+                $value = intval(sanitize_text_field($value));
+
+                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
+                $querySETaddRowAddCount .= "($key), ";
+
+            }
+
+            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
+            $querySETaddRowAddCount .= ")";
+
+            $querySETrowAddCount .= $querySETaddRowAddCount;
+
+            $wpdb->query($querySETrowAddCount);
+
+        }
+        if (!empty($_POST['addCountR6'])) {
+
+            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR6 = CASE';
+            $querySETaddRowAddCount = ' ELSE addCountR6 END WHERE (id) IN (';
+
+            foreach ($_POST['addCountR6'] as $key => $value) {
+
+                $_POST['addCountChange'][$key] = $key;
+
+                $key = intval(sanitize_text_field($key));
+                $value = intval(sanitize_text_field($value));
+
+                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
+                $querySETaddRowAddCount .= "($key), ";
+
+            }
+
+            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
+            $querySETaddRowAddCount .= ")";
+
+            $querySETrowAddCount .= $querySETaddRowAddCount;
+
+            $wpdb->query($querySETrowAddCount);
+
+        }
+        if (!empty($_POST['addCountR7'])) {
+
+            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR7 = CASE';
+            $querySETaddRowAddCount = ' ELSE addCountR7 END WHERE (id) IN (';
+
+            foreach ($_POST['addCountR7'] as $key => $value) {
+
+                $_POST['addCountChange'][$key] = $key;
+
+                $key = intval(sanitize_text_field($key));
+                $value = intval(sanitize_text_field($value));
+
+                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
+                $querySETaddRowAddCount .= "($key), ";
+
+            }
+
+            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
+            $querySETaddRowAddCount .= ")";
+
+            $querySETrowAddCount .= $querySETaddRowAddCount;
+
+            $wpdb->query($querySETrowAddCount);
+
+        }
+        if (!empty($_POST['addCountR8'])) {
+
+            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR8 = CASE';
+            $querySETaddRowAddCount = ' ELSE addCountR8 END WHERE (id) IN (';
+
+            foreach ($_POST['addCountR8'] as $key => $value) {
+
+                $_POST['addCountChange'][$key] = $key;
+
+                $key = intval(sanitize_text_field($key));
+                $value = intval(sanitize_text_field($value));
+
+                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
+                $querySETaddRowAddCount .= "($key), ";
+
+            }
+
+            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
+            $querySETaddRowAddCount .= ")";
+
+            $querySETrowAddCount .= $querySETaddRowAddCount;
+
+            $wpdb->query($querySETrowAddCount);
+
+        }
+        if (!empty($_POST['addCountR9'])) {
+
+            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR9 = CASE';
+            $querySETaddRowAddCount = ' ELSE addCountR9 END WHERE (id) IN (';
+
+            foreach ($_POST['addCountR9'] as $key => $value) {
+
+                $_POST['addCountChange'][$key] = $key;
+
+                $key = intval(sanitize_text_field($key));
+                $value = intval(sanitize_text_field($value));
+
+                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
+                $querySETaddRowAddCount .= "($key), ";
+
+            }
+
+            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
+            $querySETaddRowAddCount .= ")";
+
+            $querySETrowAddCount .= $querySETaddRowAddCount;
+
+            $wpdb->query($querySETrowAddCount);
+
+        }
+        if (!empty($_POST['addCountR10'])) {
+
+            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR10 = CASE';
+            $querySETaddRowAddCount = ' ELSE addCountR10 END WHERE (id) IN (';
+
+            foreach ($_POST['addCountR10'] as $key => $value) {
 
                 $_POST['addCountChange'][$key] = $key;
 

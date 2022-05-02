@@ -26,6 +26,15 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
         jQuery(document).on('click','.cg_further_images',function () {
 
+            if(cgJsClass.gallery.vars.cgFurtherImagesStepClicked){// to avoid fast clicking
+                return;
+            }else{
+                cgJsClass.gallery.vars.cgFurtherImagesStepClicked = true;
+                setTimeout(function (){
+                    cgJsClass.gallery.vars.cgFurtherImagesStepClicked = false;
+                },500);
+            }
+
             cgJsClass.gallery.vars.cgFurtherImagesClickedInfoForCloneStep = true;
 
             if(jQuery(this).hasClass('cg_further_images_selected') && !jQuery(this).hasClass('cg_view_change')){// then already active and can be returned

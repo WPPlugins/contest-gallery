@@ -54,7 +54,7 @@ echo "</div>";*/
 
 echo "<h2 style='margin-bottom: 0;'>Image rotation gallery view:</h2>";
 echo "<p style='margin-top: 5px;margin-bottom:15px;' ><b>NOTE:</b> Image rotation is CSS based. The original image source will be not rotated.</p>";
-echo "<div id='cgRotateThumb'><img src='".plugins_url()."/contest-gallery/v10/v10-admin/gallery/rotate_icon.svg'>";
+echo "<div id='cgRotateThumb'><img src='".plugins_url()."/".cg_get_version()."/v10/v10-css/rotate_icon.svg'>";
 echo "</div>";
 echo "<input type='button' id='cgResetThumb' class='cg_backend_button_gallery_action' value='Reset to original'/>";
 echo "<div id='cgImgThumbContainerMain' >";

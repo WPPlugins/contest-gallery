@@ -12,6 +12,8 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
     //rawData can be set already here
     cgJsData[gid].vars.rawData = data;
     cgJsData[gid].vars.imageDataLength = Object.keys(cgJsData[gid].vars.rawData).length;
+    var HideUntilVote = cgJsData[gid].options.general.HideUntilVote;
+
 
     if(!cgJsData[gid].vars.sorting){// important: set general here at beginning if not set! Check if not set important!
         cgJsData[gid].vars.sorting = 'date-desc';
@@ -30,7 +32,9 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
 
     var preselect = cgJsData[gid].options.pro.PreselectSort;
 
-    if((cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting) && (preselect=='rating_descend' || preselect=='rating_ascend' || preselect=='rating_descend_average' || preselect=='rating_ascend_average')){
+    cgJsData[gid].vars.sorting = 'date-desc';
+
+    if((cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.RatingVisibleForGalleryNoVoting) && (preselect=='rating_descend' || preselect=='rating_ascend' || preselect=='rating_descend_average' || preselect=='rating_ascend_average' || preselect=='rating_sum_ascend' || preselect=='rating_sum_descend')){
 
         if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_date_descend').length){
             $mainCGdiv.find('#cg_select_order'+gid).val("1");
@@ -60,32 +64,32 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
                 $mainCGdiv.find('#cg_select_order'+gid).val("4");
             }
             cgJsData[gid].vars.sorting = 'comments-asc';
-        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_descend' && cgJsData[gid].options.general.AllowRating){
+        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_descend' && cgJsData[gid].options.general.AllowRating && HideUntilVote == 0){
             if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_rating_descend').length){
                 $mainCGdiv.find('#cg_select_order'+gid).val("5");
             }
             cgJsData[gid].vars.sorting = 'rating-desc';
-        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_ascend' && cgJsData[gid].options.general.AllowRating){
+        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_ascend' && cgJsData[gid].options.general.AllowRating && HideUntilVote == 0){
             if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_rating_ascend').length){
                 $mainCGdiv.find('#cg_select_order'+gid).val("6");
             }
             cgJsData[gid].vars.sorting = 'rating-asc';
-        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_descend_average' && cgJsData[gid].options.general.AllowRating==1){
+        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_descend_average' && cgJsData[gid].options.general.AllowRatingDynamic && HideUntilVote == 0){
             if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_rating_descend_average').length){
                 $mainCGdiv.find('#cg_select_order'+gid).val("8");
             }
             cgJsData[gid].vars.sorting = 'rating-desc-average';
-        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_ascend_average' && cgJsData[gid].options.general.AllowRating==1){
+        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_ascend_average' && cgJsData[gid].options.general.AllowRatingDynamic && HideUntilVote == 0){
             if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_rating_ascend_average').length){
                 $mainCGdiv.find('#cg_select_order'+gid).val("9");
             }
             cgJsData[gid].vars.sorting = 'rating-asc-average';
-        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_sum_descend' && cgJsData[gid].options.general.AllowRating==1){
+        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_sum_descend' && cgJsData[gid].options.general.AllowRatingDynamic && HideUntilVote == 0){
             if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_rating_descend_sum').length){
                 $mainCGdiv.find('#cg_select_order'+gid).val("10");
             }
             cgJsData[gid].vars.sorting = 'rating-desc-sum';
-        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_sum_ascend' && cgJsData[gid].options.general.AllowRating==1){
+        }else if(cgJsData[gid].options.pro.PreselectSort=='rating_sum_ascend' && cgJsData[gid].options.general.AllowRatingDynamic && HideUntilVote == 0){
             if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_rating_ascend_sum').length){
                 $mainCGdiv.find('#cg_select_order'+gid).val("11");
             }
@@ -209,7 +213,7 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
     // reset here
     cgJsData[gid].vars.openedRealId = 0;
 
-    if(calledFromUpload!==true){
+    if(calledFromUpload!==true && !cgJsClass.gallery.vars.isAnotherGidVariantAvailableAndWillBeOpened && !cgJsClass.gallery.vars.someImageAlreadyOpened){
         if (location.href.indexOf('#!gallery') > -1) {
 
             var obj = cgJsClass.gallery.hashchange.getRealIdAndGid(isOpenedPage);
@@ -217,9 +221,28 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
             var gidToCompare = obj['gid'];
 
             if(gidToCompare==gid){
+                cgJsClass.gallery.vars.someImageAlreadyOpened = true;
                 cgJsData[gid].vars.openedRealId = realId;
                 if(typeof data[realId] != 'undefined'){
-                    cgJsClass.gallery.hashchange.rowIdOfRealId = data[realId]['rowid'];
+                    cgJsClass.gallery.hashchange.realId = realId;
+                }
+            }else{
+                var isAnotherGidVariantAvailableAndWillBeOpened = false;
+                if(gidToCompare+'-u'==gid){
+                    isAnotherGidVariantAvailableAndWillBeOpened = true;
+                }else if(gidToCompare+'-w'==gid){
+                    isAnotherGidVariantAvailableAndWillBeOpened = true;
+                }else if(gidToCompare+'-nv'==gid){
+                    isAnotherGidVariantAvailableAndWillBeOpened = true;
+                }
+                cgJsClass.gallery.vars.isAnotherGidVariantAvailableAndWillBeOpened = isAnotherGidVariantAvailableAndWillBeOpened;
+                
+                if(isAnotherGidVariantAvailableAndWillBeOpened){
+                    cgJsClass.gallery.vars.someImageAlreadyOpened = true;
+                    cgJsData[gid].vars.openedRealId = realId;
+                    if(typeof data[realId] != 'undefined'){// top gallery will be always opened, if realId in the gallery exists
+                        cgJsClass.gallery.hashchange.realId = realId;
+                    }
                 }
             }
 
@@ -310,16 +333,16 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
         if(lastMainCGdivContainerGid){
             if(cgJsData[lastMainCGdivContainerGid]){
                 if(
-                    cgJsData[lastMainCGdivContainerGid].vars.AllowRating==1 && !cgJsData[lastMainCGdivContainerGid].vars.isOnlyGalleryNoVoting ||
-                    cgJsData[lastMainCGdivContainerGid].vars.AllowRating==1 && (cgJsData[lastMainCGdivContainerGid].vars.isOnlyGalleryNoVoting && cgJsData[gid].vars.RatingVisibleForGalleryNoVoting)
+                    cgJsData[gid].options.general.AllowRatingDynamic && !cgJsData[lastMainCGdivContainerGid].vars.isOnlyGalleryNoVoting ||
+                    cgJsData[gid].options.general.AllowRatingDynamic && (cgJsData[lastMainCGdivContainerGid].vars.isOnlyGalleryNoVoting && cgJsData[gid].vars.RatingVisibleForGalleryNoVoting)
                 ){
-                    $lastMainCGdivContainer.addClass('cg_padding_bottom_110');
+                    //$lastMainCGdivContainer.addClass('cg_padding_bottom_110');
                 }
 
                 var heightDifference = $(document).height()-($lastMainCGdivContainer.offset().top+$lastMainCGdivContainer.height());
 
                 if(heightDifference<400){
-                    $lastMainCGdivContainer.addClass('cg_padding_bottom_200');
+                    //$lastMainCGdivContainer.addClass('cg_padding_bottom_200');
                 }
 
             }

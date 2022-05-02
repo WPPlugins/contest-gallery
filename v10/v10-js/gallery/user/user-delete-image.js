@@ -37,9 +37,8 @@ cgJsClass.gallery.user.deleteImageConfirmProcess = function($deleteImageConfirmB
         $cgMessagesContainer.find('#cgMessagesClose').removeClass('cg_hide');
         $cgMessagesContainer.removeClass('cg-lds-dual-ring-star-loading');
 
-        cgJsData[gid].vars.UploadedFilesAmountTotal = parseInt(cgJsData[gid].vars.UploadedFilesAmountTotal)-1;
-        jQuery('#cg_upload_form_container[data-cg-gid="'+cgJsData[gid].vars.gidReal+'"]').find('#cgRegUserMaxUploadCount').val(cgJsData[gid].vars.UploadedFilesAmountTotal);// for gallery form normal
-        jQuery('#cgRegUserMaxUploadCountInGallery'+gid).val(cgJsData[gid].vars.UploadedFilesAmountTotal); // for in gallery form
+        cgJsData[gid].vars.upload.UploadedUserFilesAmount = parseInt(cgJsData[gid].vars.upload.UploadedUserFilesAmount)-1;
+        cgJsClass.gallery.upload.functions.setNewUploadedUserFilesAmountToAllGalleriesWithSameGidRealOnPage(jQuery,cgJsData[gid].vars.gidReal);
 
         var parser = new DOMParser();
         var parsedHtml = parser.parseFromString(response, 'text/html');

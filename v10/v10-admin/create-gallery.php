@@ -47,14 +47,14 @@ if(!empty($_POST['cg_create'])){
 
     // input options
     $confirmation_text = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
-<br/>This text can be configurated in "Edit options" > "Upload options" > "Upload form shortcode configuration"<br>
+<br/><br/>This text can be configurated in "Edit options" > "Upload options" > "Upload form shortcode configuration"<br/><br/>
 "Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
     $confirmation_text = htmlentities($confirmation_text, ENT_QUOTES);
 
     // NICHT LÖSCHEN!!!! $GalleryUploadConfirmationText wird in create-options nicht neu kreiert
     $GalleryUploadConfirmationText = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
-<br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br>
+<br/><br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br/><br/>
 "Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
     $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES);

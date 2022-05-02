@@ -55,6 +55,15 @@ if(count($categories)){
 }
 
 $generalOptions = $wpdb->get_row("SELECT * FROM $tablename_options WHERE id = '$GalleryID'");
+$AllowRating = $generalOptions->AllowRating;
+if($AllowRating==1){
+    $AllowRating = 15;
+}
+$AllowRatingMax = 0;// define variable simple
+if($AllowRating>=12 AND $AllowRating<=20){
+    $AllowRatingMax = $AllowRating-10;// set some value here
+}
+
 $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
 
 $IsModernFiveStar = (!empty($proOptions->IsModernFiveStar)) ? true : false;
@@ -64,8 +73,14 @@ if(!empty($_POST['cg_remove_votes'])){
     $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$imageId'"); // weil sich erneuert hat hier nochmal einfügen
 }
 
-$votingData = $wpdb->get_results("SELECT * FROM $tablename_ip WHERE pid = '$imageId' ORDER BY id DESC LIMIT $start, 50");
-$votingDataLength = $wpdb->get_var("SELECT COUNT(*) FROM $tablename_ip WHERE pid = '$imageId'");
+$multipleRatingQueryString = '';
+
+if($AllowRatingMax){
+    $multipleRatingQueryString = " OR (Rating>=1 AND Rating<=$AllowRatingMax)";
+}
+$votingData = $wpdb->get_results("SELECT * FROM $tablename_ip WHERE pid = '$imageId' AND (RatingS = 1$multipleRatingQueryString)  ORDER BY id DESC LIMIT $start, 50");
+
+$votingDataLength = $wpdb->get_var("SELECT COUNT(*) FROM $tablename_ip WHERE pid = '$imageId' AND (RatingS = 1$multipleRatingQueryString)");
 
 $upload_folder = wp_upload_dir();
 $upload_folder_url = $upload_folder['baseurl']; // Pfad zum Bilderordner angeben
@@ -253,7 +268,7 @@ echo '<input type="hidden" name="cg_remove_votes" value="true">';
 
 if (!empty($_POST['cg_remove_votes'])) {
     echo "<div>";
-    echo "<p style='text-align: center;margin-bottom:25px;margin-top:20px;font-weight:bold;font-size:20px;line-height:24px;'>Votes corrected<br>Frontend actualisation might need 30 seconds</p>";
+    echo "<p style='text-align: center;margin-bottom:25px;margin-top:20px;font-weight:bold;font-size:20px;line-height:24px;'>Votes corrected<br>Frontend actualization might need 30 seconds</p>";
     echo "</div>";
 }
 
@@ -294,45 +309,108 @@ echo "<div id='cgVotesImage'>";
         echo "<div class='cg-votes-image-info-content'>$post_title</div>";
         echo "<div class='cg-votes-image-info-header'>Upload time (your server time) / (your browser time):</div>";
         echo "<div class='cg-votes-image-info-content'><span id='cgVotesUploadTimeTimestamp'>$imageData->Timestamp</span>$uploadTime / <span id='cgVotesBrowserTime'></span></div>";
-        echo "<div class='cg-votes-image-info-header'>Count one star:</div>";
+        echo "<div class='cg-votes-image-info-header'>Count one star voting:</div>";
         echo "<div class='cg-votes-image-info-content'>";
-            echo "<div class='cg-votes-image-info-content-rating-average-stars'>";
-                echo "<img src='$starCountS' />";
+
+        if($imageData->CountS>=1){
+            echo "<div class='cg-votes-image-info-content-rating-average-stars cg_backend_star_on'>";
             echo "</div>";
+        }else{
+            echo "<div class='cg-votes-image-info-content-rating-average-stars cg_backend_star_off'>";
+            echo "</div>";
+        }
+
             echo "<div class='cg-votes-image-info-content-rating-count'>";
-                echo $imageData->CountS;
+
+                $countStoShow = $wpdb->get_var( $wpdb->prepare(
+                    "
+                                                        SELECT COUNT(*) AS NumberOfRows
+                                                        FROM $tablename_ip
+                                                        WHERE GalleryID = %d AND RatingS = %d AND pid = %d
+                                                    ",
+                    $GalleryID,1,$imageId
+                ) );
+
+            echo $countStoShow;
+
             echo "</div>";
         echo "</div>";
 
         echo "<div class='cg-votes-image-info-five-star'>";
 
             echo "<div class='cg-votes-image-info-five-star-content'>";
-                echo "<div class='cg-votes-image-info-header'>Average five star:</div>";
-                echo "<div class='cg-votes-image-info-content'>";
-                    echo "<div class='cg-votes-image-info-content-rating-average-stars (rounded)'>";
-                        echo "<img src='$star1' />";
-                        echo "<img src='$star2' />";
-                        echo "<img src='$star3' />";
-                        echo "<img src='$star4' />";
-                        echo "<img src='$star5' />";
+                echo "<div class='cg-votes-image-info-header'>Cummulated multiple stars voting:</div>";
+                if($AllowRating==2 OR $AllowRating==0){
+                    echo "<div class='cg-votes-image-info-content'>Only visible if multiple stars voting is activated</div>";
+                }else{
+
+                    $RatingOverview = $wpdb->get_results( $wpdb->prepare(
+                        "
+                                        SELECT Rating, COUNT(*) AS NumberOfRows
+                                        FROM $tablename_ip
+                                        WHERE GalleryID = %d AND Rating >= %d AND Rating <= %d AND pid = %d 
+                                        GROUP By Rating
+                                    ",
+                        $GalleryID,1,$AllowRatingMax, $imageId
+                    ) );
+
+                    $RatingOverviewArray = [];
+
+                    if(count($RatingOverview)){
+                        foreach ($RatingOverview as $item) {
+                            $RatingOverviewArray[$item->Rating] = $item->NumberOfRows;
+                        }
+                    }
+
+                    $ratingCummulated = 0;
+
+                    for($iR=1;$iR<=$AllowRating-10;$iR++){
+                        if(!empty($RatingOverviewArray[$iR])){
+                            ${'countR'.$iR} = $RatingOverviewArray[$iR];
+                        }else{
+                            ${'countR'.$iR} = 0;
+                        }
+                        ${'ratingCummulated'.$iR} = ${'countR'.$iR}*$iR;
+                        $ratingCummulated = $ratingCummulated + ${'ratingCummulated'.$iR};
+                    }
+
+                    echo "<div class='cg-votes-image-info-content' style='align-items: normal;'>";
+
+                        if($ratingCummulated>=1){
+                            echo "<div class='cg-votes-image-info-content-rating-average-stars cg_backend_star_on'>";
+                            echo "</div>";
+                        }else{
+                            echo "<div class='cg-votes-image-info-content-rating-average-stars cg_backend_star_off'>";
+                            echo "</div>";
+                        }
+
+                        echo "<div class='cg-votes-image-info-content-rating-count' style='margin-right: 7px;'>$ratingCummulated => </div>";
+
+                        echo "<div>";
+
+                            for($iR=$AllowRating-10;$iR>=1;$iR--){
+
+                                // CONTINUE HERE!!!!
+                                echo '<div class="cg_stars_overview">';
+
+                                    echo "<div class='cg_backend_star_number'>".$iR."</div>";
+                                    echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+                                    echo "<div class='cg_stars_overview_countR cg_rating_value_countR".$iR."' >".${'countR'.$iR}."</div>";
+                                    echo "<div class='cg_stars_overview_equal' > = </div>";
+                                    echo "<div class='cg_stars_overview_rating_cummulated' > ".${'ratingCummulated'.$iR}." </div>";
+
+                                echo "</div>";
+
+                            }
+
+                        echo "</div>";
+
                     echo "</div>";
-                    echo "<div class='cg-votes-image-info-content-rating-count'>";
-                        echo $averageStarsRounded." <span class='cg-votes-image-info-content-rating-count-rounded'>($imageData->Rating/$imageData->CountR)</span>";
-                    echo "</div>";
-                echo "</div>";
+
+                }
             echo "</div>";
 
-            echo "<div class='cg-votes-image-info-five-star-content'>";
-                echo "<div class='cg-votes-image-info-header'>Cummulated five star:</div>";
-                echo "<div class='cg-votes-image-info-content'>$imageData->Rating</div>";
-            echo "</div>";
-
-            echo "<div class='cg-votes-image-info-five-star-content'>";
-                echo "<div class='cg-votes-image-info-header'>Count five star:</div>";
-                echo "<div class='cg-votes-image-info-content'>$imageData->CountR</div>";
-            echo "</div>";
-
-        echo "</div>";
+echo "</div>";
         if($generalOptions->FbLike==1){
             echo "<div class='cg-votes-image-info-fblike'>";
                 echo "<div class='cg-votes-image-info-header'>Facebook Like voting:</div>";
@@ -353,10 +431,9 @@ echo "<div id='cgVotesImage'>";
             echo "</div>";
         }
 
-
-        echo "<div id='cgVotesNote'>";
+/*        echo "<div id='cgVotesNote'>";
         echo "<p>NOTE: Vote date will be tracked only since plugin version 10.3.0</p>";
-        echo "</div>";
+        echo "</div>";*/
     echo "</div>";
 
 echo "</div>";
@@ -395,6 +472,12 @@ if($votingDataLength>50){
     if($votingDataLength>=1){
         echo "<div id='cgVotesContent'>";
 
+        $multipleStarsNotActivatedMessage = '';
+
+        if($AllowRating==2 OR $AllowRating==0){
+            $multipleStarsNotActivatedMessage = "<br>-<br>not<br>activated";
+        }
+
         // Header
         echo "<div id='cgVotesHeaderContainer'>";
             echo "<div class='cg-votes-header'>User recognition Method</div>";
@@ -404,7 +487,7 @@ if($votingDataLength>50){
             echo "<div class='cg-votes-header'>Google email</div>";
             echo "<div class='cg-votes-header'>Category of image as voting was done<br>id (name)</div>";
             echo "<div class='cg-votes-header'>Rating<br>one star</div>";
-            echo "<div class='cg-votes-header'>Rating<br>five star</div>";
+            echo "<div class='cg-votes-header'>Rating<br>multiple<br>stars$multipleStarsNotActivatedMessage</div>";
             echo "<div class='cg-votes-header'>WordPress<br>user id</div>";
             echo "<div class='cg-votes-header'>WordPress<br>user name</div>";
             echo "<div class='cg-votes-header'>WordPress<br>user email</div>";

@@ -94,7 +94,7 @@ HEREDOC;
     //$path = $_SERVER['REQUEST_URI'];
 
     //	echo get_page_link(NULL,false,NULL);
-    echo "<div id='cg_upload_form_container_child' >";
+    echo "<div id='cg_upload_form_container_child' class='cg_upload_form_container_child' >";
     echo '<form action="" method="post" id="cg_upload_form" enctype="multipart/form-data" data-cg-gid="'.$galeryID.'" novalidate >';
 
     $checkIamNotRobot = $check.uniqid('i_am_not_robot_static');
@@ -139,13 +139,6 @@ HEREDOC;
         echo "<input type='hidden' id='cgRegUserMaxUploadCount' value='0'>";
     }
 
-    if($RegUserUploadOnly==2){
-
-    }
-
-
-
-
         echo "<input type='hidden' name='cg_upload_action' value='true'>";
 
 
@@ -161,159 +154,206 @@ HEREDOC;
 
     //echo "<br>getUploadform:<br>";
 
-    foreach($getUploadForm as $value){
 
-        if ($value->Field_Type=='image-f'){
+    for($i = 0; $i < $maxUpload; $i++){
 
-            //@$id = $value->f_input_id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); break;}
-            }
-
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_input_image_upload_id'>$titel *</label>";
-            echo "<input type='file' id='cg_input_image_upload_id' $SingleBulkUploadConfiguration />";// Content Feld
-            //echo "<input type='submit' value='Upload' />";
-            echo "<p class='cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
-            echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
+        echo "<div class='cg_form_div_image_step'>";
+            echo "<div class='cg_form_div_image_remove cg_hide'>";
             echo "</div>";
+        echo "<div class='cg_form_div_image_container'>";
+            foreach($getUploadForm as $value){// image related foreach only
 
+                if ($value->Field_Type=='image-f'){
 
-        }
+                    //@$id = $value->f_input_id;
+                    $Field_Order = $value->Field_Order;
+                    $Field_Content = $value->Field_Content;
+                    $Field_Content = unserialize($Field_Content);
+                    foreach($Field_Content as $key => $fieldContentValue){
+                        if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); break;}
+                    }
 
-        if ($value->Field_Type=='text-f'){
+                    echo "<div class='cg_form_div cg_form_div_image_upload'>";
+                    echo "<label ondragover='cgJsClass.gallery.upload.functions.ondragover(event)'  ondrop='cgJsClass.gallery.upload.functions.ondrop(event)'  class='cg_input_image_upload_label' for='cg_input_image_upload_id$i'>$titel *</label>";
+                    echo "<input type='file' id='cg_input_image_upload_id$i' $SingleBulkUploadConfiguration class='cg_input_image_upload_class cg_input_image_upload_input' />";// Content Feld
+                    //echo "<input type='submit' value='Upload' />";
+                    echo "<p class='cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
+                    echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
+                    echo "</div>";
 
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            $necessary = '';
-
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-
-                if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
-                if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
-
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
                 }
-            }
-
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<input type='hidden' name='form_input[]' value='nf'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-            echo "<input type='text' placeholder='$content' class='cg_input_text_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' maxlength='$maxsize'>";// Content Feld, l�nge wird �berpr�ft
-            echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
-            echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+           }
             echo "</div>";
 
+        $cg_hidden_element = 'cg_hidden_element';
+
+        if($UploadFormAppearance==1){
+            $cg_hidden_element = '';
         }
 
-        if ($value->Field_Type=='date-f'){
+            echo "<div class='cg_form_div_inputs_container $cg_hidden_element'>";
+            foreach($getUploadForm as $value){
 
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            $necessary = '';
+            if ($value->Field_Type=='text-f'){
 
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='format'){ $format = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
+                $necessary = '';
 
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+
+                    if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
+                    if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
+
+                    if($key=='mandatory'){
+                        $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                        $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    }
                 }
+
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
+                echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                echo "<input type='hidden' name='form_input[]' value='nf'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+                echo "<input type='text' placeholder='$content' class='cg_input_text_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' maxlength='$maxsize'>";// Content Feld, l�nge wird �berpr�ft
+                echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
+                echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
+                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                echo "</div>";
+
             }
 
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<input type='hidden' name='form_input[]' value='dt'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-            echo "<input type='hidden' class='cg_date_format' value='$format'>";// Fieldorder will be provided
-            echo "<input type='text'  autocomplete='off' class='cg_input_date_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' >";// Content Feld, l�nge wird �berpr�ft
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-            echo "</div>";
+            if ($value->Field_Type=='date-f'){
 
-        }
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
+                $necessary = '';
 
-        if ($value->Field_Type=='fbt-f'){
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='format'){ $format = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            $necessary = '';
-
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-
-                if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
-                if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
-
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    if($key=='mandatory'){
+                        $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                        $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    }
                 }
+
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
+                echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                echo "<input type='hidden' name='form_input[]' value='dt'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+                echo "<input type='hidden' class='cg_date_format' value='$format'>";// Fieldorder will be provided
+                echo "<input type='text'  autocomplete='off' class='cg_input_date_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' >";// Content Feld, l�nge wird �berpr�ft
+                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                echo "</div>";
+
             }
 
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<input type='hidden' name='form_input[]' value='fbt'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-            echo "<input type='text' placeholder='$content' class='cg_input_text_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' maxlength='$maxsize'>";// Content Feld, l�nge wird �berpr�ft
-            echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
-            echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-            echo "</div>";
+            if ($value->Field_Type=='fbt-f'){
 
-        }
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
+                $necessary = '';
 
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
-        if ($value->Field_Type=='url-f'){
+                    if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
+                    if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "" ;}
 
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            $necessary = '';
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    if($key=='mandatory'){
+                        $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                        $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    }
                 }
+
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
+                echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                echo "<input type='hidden' name='form_input[]' value='fbt'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+                echo "<input type='text' placeholder='$content' class='cg_input_text_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]' maxlength='$maxsize'>";// Content Feld, l�nge wird �berpr�ft
+                echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
+                echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
+                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                echo "</div>";
+
             }
 
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<input type='hidden' name='form_input[]' value='url'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-            echo "<input type='text' placeholder='$content' class='cg_input_url_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-            echo "</div>";
 
-        }
+            if ($value->Field_Type=='url-f'){
 
-        if ($value->Field_Type=='email-f'){
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
+                $necessary = '';
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
-            if(is_user_logged_in()==false){
+                    if($key=='mandatory'){
+                        $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                        $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    }
+                }
+
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
+                echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                echo "<input type='hidden' name='form_input[]' value='url'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+                echo "<input type='text' placeholder='$content' class='cg_input_url_class cg_upload_form_field' id='cg_upload_form_field$id' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
+                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                echo "</div>";
+
+            }
+
+            if ($value->Field_Type=='email-f'){
+
+                if(is_user_logged_in()==false){
+
+                    $id = $value->id;
+                    $Field_Order = $value->Field_Order;
+                    $Field_Content = $value->Field_Content;
+                    $Field_Content = unserialize($Field_Content);
+
+                    $necessary = '';
+
+                    foreach($Field_Content as $key => $fieldContentValue){
+                        if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                        if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                        if($key=='mandatory'){
+                            $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                            $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                        }
+                    }
+
+                    echo "<div class='cg_form_div cg_form_div_not_image'>";
+                    echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                    echo "<input type='hidden' name='form_input[]'  value='ef'><input type='hidden' name='form_input[]' value='$id'>";//Formart und FormfeldID hidden
+                    echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+                    echo "<input type='text' placeholder='$content' value='' class='cg_input_email_class cg_upload_form_field' id='cg_upload_form_field$id' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
+                    echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                    echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                    echo "</div>";
+                }
+
+            }
+
+            if ($value->Field_Type=='comment-f'){
 
                 $id = $value->id;
                 $Field_Order = $value->Field_Order;
@@ -325,292 +365,260 @@ HEREDOC;
                 foreach($Field_Content as $key => $fieldContentValue){
                     if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
                     if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+
+                    if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
+                    if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
+
                     if($key=='mandatory'){
                         $necessary = ($fieldContentValue=='on') ? '*' : '' ;
                         $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
                     }
                 }
 
-                echo "<div class='cg_form_div'>";
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
                 echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-                echo "<input type='hidden' name='form_input[]'  value='ef'><input type='hidden' name='form_input[]' value='$id'>";//Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='kf'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
                 echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                echo "<input type='text' placeholder='$content' value='' class='cg_input_email_class cg_upload_form_field' id='cg_upload_form_field$id' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
+                echo "<textarea maxlength='$maxsize' class='cg_textarea_class cg_upload_form_field' id='cg_upload_form_field$id' placeholder='$content' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
+                echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
+                echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
                 echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
                 echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
                 echo "</div>";
-            }
-
-        }
-
-        if ($value->Field_Type=='comment-f'){
-
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-
-            $necessary = '';
-
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-
-                if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
-                if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
-
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
-                }
-            }
-
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<input type='hidden' name='form_input[]'  value='kf'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-            echo "<textarea maxlength='$maxsize' class='cg_textarea_class cg_upload_form_field' id='cg_upload_form_field$id' placeholder='$content' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
-            echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
-            echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-            echo "</div>";
-
-        }
-
-        if ($value->Field_Type=='fbd-f'){
-
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-
-            $necessary = '';
-
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-
-                if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
-                if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
-
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
-                }
-            }
-
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<input type='hidden' name='form_input[]'  value='fbd'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-            echo "<textarea maxlength='$maxsize' class='cg_textarea_class cg_upload_form_field' id='cg_upload_form_field$id' placeholder='$content' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
-            echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
-            echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-            echo "</div>";
-
-        }
-
-
-        if ($value->Field_Type=='check-f'){//agreement
-
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            $Field_Version = $value->Version;
-
-
-            $necessary = '*';
-
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='content'){ $content = contest_gal1ery_convert_for_html_output($fieldContentValue); }
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
-                }
-            }
-
-            if(empty($Field_Version)){// then must be old form and always required
-                $necessary = '*';
-                $checkIfNeed = 'on';
-            }
-
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<div class='cg-check-agreement-container'>";
-            echo "<div class='cg-check-agreement-checkbox'>";
-
-            echo "<input type='hidden' name='form_input[]'  value='cb'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-            echo "<input type='checkbox' class='cg_check_agreement_class cg_upload_form_field' id='cg_upload_form_field$id' name='form_input[]' value='checked' >";
-            echo "</div>";
-            echo "<div class='cg-check-agreement-html'>$content";
-            echo "</div>";
-            echo "</div>";
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "</div>";
-
-        }
-
-        if ($value->Field_Type=='select-f'){
-
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-
-            $necessary = '';
-
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='content'){
-                    $content = $fieldContentValue; // not sanitizing here, will be sanitized after $textAr = explode("\n", $content);
-                }
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
-                }
-            }
-
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<input type='hidden' name='form_input[]'  value='se'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-
-            $textAr = explode("\n", $content);
-
-            echo "<select name='form_input[]' class='cg_input_select_class cg_upload_form_field'>";
-
-            echo "<option value='0'>$language_pleaseSelect</option>";
-
-            foreach($textAr as $key => $fieldContentValue){
-
-                $fieldContentValue = sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($fieldContentValue));
-
-                echo "<option value='$fieldContentValue'>$fieldContentValue</option>";
 
             }
 
-            echo "</select>";
+            if ($value->Field_Type=='fbd-f'){
 
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-            echo "</div>";
-
-        }
-
-
-        if ($value->Field_Type=='selectc-f'){
-
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
-                if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
 
                 $necessary = '';
 
-                if($key=='mandatory'){
-                    $necessary = ($fieldContentValue=='on') ? '*' : '' ;
-                    $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+
+                    if($key=='min-char'){ $minsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
+                    if($key=='max-char'){ $maxsize = ($fieldContentValue) ? "$fieldContentValue" : "";}
+
+                    if($key=='mandatory'){
+                        $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                        $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    }
                 }
-            }
 
-            echo "<div class='cg_form_div'>";
-            echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
-            echo "<input type='hidden' name='form_input[]'  value='sec'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
-            echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-
-            echo "<select name='form_input[]' class='cg_input_select_class cg_upload_form_field'>";
-
-            echo "<option value='0'>$language_pleaseSelect</option>";
-
-
-            foreach($categories as $category){
-
-                echo "<option value='".$category->id."' >".$category->Name."</option>";
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
+                echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                echo "<input type='hidden' name='form_input[]'  value='fbd'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+                echo "<textarea maxlength='$maxsize' class='cg_textarea_class cg_upload_form_field' id='cg_upload_form_field$id' placeholder='$content' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
+                echo "<input type='hidden' class='minsize' value='$minsize'>"; // Pr�fen minimale Anzahl zeichen
+                echo "<input type='hidden' class='maxsize' value='$maxsize'>"; // Pr�fen maximale Anzahl zeichen
+                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                echo "</div>";
 
             }
 
 
-            echo "</select>";
+            if ($value->Field_Type=='check-f'){//agreement
 
-            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-            echo "</div>";
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
+                $Field_Version = $value->Version;
 
-        }
 
+                $necessary = '*';
 
-        if ($value->Field_Type=='html-f'){
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='content'){ $content = contest_gal1ery_convert_for_html_output($fieldContentValue); }
+                    if($key=='mandatory'){
+                        $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                        $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    }
+                }
 
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
-                if($key=='content'){ $content = contest_gal1ery_convert_for_html_output($fieldContentValue); }
+                if(empty($Field_Version)){// then must be old form and always required
+                    $necessary = '*';
+                    $checkIfNeed = 'on';
+                }
+
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
+                echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                echo "<div class='cg-check-agreement-container'>";
+                echo "<div class='cg-check-agreement-checkbox'>";
+
+                echo "<input type='hidden' name='form_input[]'  value='cb'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+                echo "<input type='checkbox' class='cg_check_agreement_class cg_upload_form_field' id='cg_upload_form_field$id' name='form_input[]' value='checked' >";
+                echo "</div>";
+                echo "<div class='cg-check-agreement-html'>$content";
+                echo "</div>";
+                echo "</div>";
+                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                echo "</div>";
+
             }
 
-            echo "<div class='cg_form_div cg_html_field_class'>";
-            echo $content;
-            echo "</div>";
+            if ($value->Field_Type=='select-f'){
 
-        }
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
 
-        if ($value->Field_Type=='caRo-f'){
+                $necessary = '';
 
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $Field_Content = unserialize($Field_Content);
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='content'){
+                        $content = $fieldContentValue; // not sanitizing here, will be sanitized after $textAr = explode("\n", $content);
+                    }
+                    if($key=='mandatory'){
+                        $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                        $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    }
+                }
+
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
+                echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                echo "<input type='hidden' name='form_input[]'  value='se'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+
+                $textAr = explode("\n", $content);
+
+                echo "<select name='form_input[]' class='cg_input_select_class cg_upload_form_field'>";
+
+                echo "<option value='0'>$language_pleaseSelect</option>";
+
+                foreach($textAr as $key => $fieldContentValue){
+
+                    $fieldContentValue = sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($fieldContentValue));
+
+                    echo "<option value='$fieldContentValue'>$fieldContentValue</option>";
+
+                }
+
+                echo "</select>";
+
+                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                echo "</div>";
+
             }
 
-            echo "<div class='cg_form_div cg_captcha_not_a_robot_field_class' id='cg_captcha_not_a_robot_field'>";
-            echo "<label for='cg_$checkIamNotRobot' >$titel</label>";
-            echo "<p class='cg_input_error cg_hide'></p>";
-            echo "</div>";
 
-        }
+            if ($value->Field_Type=='selectc-f'){
 
-        if ($value->Field_Type=='caRoRe-f'){
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    if($key=='content'){ $content = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
 
-            $id = $value->id;
-            $Field_Order = $value->Field_Order;
-            $Field_Content = $value->Field_Content;
-            $ReCaKey = $value->ReCaKey;
-            $ReCaLang = $value->ReCaLang;
-            $Field_Content = unserialize($Field_Content);
-            foreach($Field_Content as $key => $fieldContentValue){
-                if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                    $necessary = '';
+
+                    if($key=='mandatory'){
+                        $necessary = ($fieldContentValue=='on') ? '*' : '' ;
+                        $checkIfNeed = ($fieldContentValue=='on') ? 'on' : '' ;
+                    }
+                }
+
+                echo "<div class='cg_form_div cg_form_div_not_image'>";
+                echo "<label for='cg_upload_form_field$id'>$titel $necessary</label>";
+                echo "<input type='hidden' name='form_input[]'  value='sec'><input type='hidden' name='form_input[]' value='$id'>";// Formart und FormfeldID hidden
+                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
+
+                echo "<select name='form_input[]' class='cg_input_select_class cg_upload_form_field'>";
+
+                echo "<option value='0'>$language_pleaseSelect</option>";
+
+
+                foreach($categories as $category){
+
+                    echo "<option value='".$category->id."' >".$category->Name."</option>";
+
+                }
+
+
+                echo "</select>";
+
+                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                echo "</div>";
+
             }
 
 
-            echo "<div class='cg_form_div' >";
-            echo "<div class='cg_recaptcha_simple_form cg_recaptcha_form' id='cgRecaptchaForm$galeryID'>";
+            if ($value->Field_Type=='html-f'){
 
-            echo "</div>";
-            echo "<p class='cg_input_error cg_hide cg_recaptcha_not_valid_simple_form_error' id='cgRecaptchaNotValidSimpleFormError$galeryID'></p>";
-            echo "</div>";
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = html_entity_decode(stripslashes($fieldContentValue)); }
+                    if($key=='content'){ $content = contest_gal1ery_convert_for_html_output($fieldContentValue); }
+                }
+
+                echo "<div class='cg_form_div cg_html_field_class cg_form_div_not_image'>";
+                echo $content;
+                echo "</div>";
+
+            }
+
+            if ($value->Field_Type=='caRo-f'){
+
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $Field_Content = unserialize($Field_Content);
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                }
+
+                echo "<div class='cg_form_div cg_captcha_not_a_robot_field_class' id='cg_captcha_not_a_robot_field'>";
+                echo "<label for='cg_$checkIamNotRobot' >$titel</label>";
+                echo "<p class='cg_input_error cg_hide'></p>";
+                echo "</div>";
+
+            }
+
+            if ($value->Field_Type=='caRoRe-f'){
+
+                $id = $value->id;
+                $Field_Order = $value->Field_Order;
+                $Field_Content = $value->Field_Content;
+                $ReCaKey = $value->ReCaKey;
+                $ReCaLang = $value->ReCaLang;
+                $Field_Content = unserialize($Field_Content);
+                foreach($Field_Content as $key => $fieldContentValue){
+                    if($key=='titel'){ $titel = sanitize_text_field(html_entity_decode(stripslashes($fieldContentValue))); }
+                }
 
 
-            ?>
+                echo "<div class='cg_form_div cg_form_div_not_image' >";
+                echo "<div class='cg_recaptcha_simple_form cg_recaptcha_form' id='cgRecaptchaForm$galeryID'>";
 
-            <script type="text/javascript">
+                echo "</div>";
+                echo "<p class='cg_input_error cg_hide cg_recaptcha_not_valid_simple_form_error' id='cgRecaptchaNotValidSimpleFormError$galeryID'></p>";
+                echo "</div>";
 
-                if(typeof cgRecaptchaFormNormalRendered == 'undefined'){
 
-                    cgRecaptchaFormNormalRendered = true;
+                ?>
+
+                <script type="text/javascript">
+
+
 
                     var galeryID = "<?php echo $galeryID; ?>";
 
@@ -634,27 +642,37 @@ HEREDOC;
                             element.classList.add("cg_hide");
                         };
 
-                        grecaptcha.render(cgRecaptchaSimpleForm, {
-                            'sitekey' : ReCaKey,
-                            'callback' : 'cgCaRoReCallback'
-                        });
-
+                        if(typeof cgRecaptchaFormNormalRendered == 'undefined'){
+                            debugger
+                            cgRecaptchaFormNormalRendered = true;
+                            grecaptcha.render(cgRecaptchaSimpleForm, {
+                                'sitekey' : ReCaKey,
+                                'callback' : 'cgCaRoReCallback'
+                            });
+                        }
 
                     };
 
-                }
 
 
-            </script>
-            <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadCallback&render=explicit&hl=<?php echo $ReCaLang; ?>"
-                    async defer>
-            </script>
+                </script>
+                <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadCallback&render=explicit&hl=<?php echo $ReCaLang; ?>"
+                        async defer>
+                </script>
 
 
-            <?php
+                <?php
 
+
+            }
 
         }
+        echo "</div>";
+        echo "</div>";
+
+/*        if($BulkUploadType==1 && $ActivateBulkUpload==1 && $BulkUploadQuantity > 1 && $i != $maxUpload - 1){
+            echo "<hr class='cg_form_div_multiple_hr'>";
+        }*/
 
     }
 
@@ -662,9 +680,14 @@ HEREDOC;
 
     //echo '<input type="hidden" name="timestamp" value="'.$unix.'">';
 
+    $cg_hide = 'cg_hide';
+
+    if($UploadFormAppearance==1){
+        $cg_hide = '';
+    }
 
     //echo "<div style='display:inline;width:100%;float:left;text-align:left;'>";
-    echo "<div class='cg_form_div cg_form_upload_submit_div' id='cg_form_upload_submit_div'>";
+    echo "<div class='cg_form_div cg_form_upload_submit_div $cg_hide' id='cg_form_upload_submit_div'>";
     echo '<input type="submit" name="cg_form_submit" id="cg_users_upload_submit" class="cg_form_upload_submit cg_users_upload_submit" value="'.$language_sendUpload.'">';
     echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
     echo "<p class='cg_input_error cg_hide'></p>";

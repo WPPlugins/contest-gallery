@@ -309,7 +309,6 @@ jQuery(document).ready(function ($) {
             $cg_backend_info_container.find('.cg_rating_value_countR_additional_votes').addClass('cg_hide');
         }
 
-
     });
 
     $(document).on('input', '#cgGalleryBackendContainer .cg_manipulate_5_star_input', function (e) {
@@ -332,16 +331,18 @@ jQuery(document).ready(function ($) {
 
         $(this).removeClass('cg_disabled_send');
 
+        var cgSortableDiv = $(this).closest('.cgSortableDiv');
         var $cg_backend_info_container = $(this).closest('.cg_backend_info_container');
         var dataStar = $(this).attr('data-star');
 
         var container = $(this).closest('.cgSortableDiv');
         var countRbefore = container.find('.cg_value_origin_5_star_count').val();
 
+        var addedValue = 0;
+
         var ratingRnew = container.find('.cg_value_origin_5_star_rating').val();
 
         addValue = addValue.trim();
-
 
         countRbefore = countRbefore.trim();
         ratingRnew = ratingRnew.trim();
@@ -373,8 +374,7 @@ jQuery(document).ready(function ($) {
             container.find('.cg_value_origin_5_star_addCountR1').val(addValue).removeClass('cg_disabled_send');
 
             container.find('.cg_rating_value_countR1').text(valueCountR);
-
-
+            container.find('.cg_rating_value_countR1').next().next().text(valueCountR*1);
         }
 
 
@@ -399,6 +399,7 @@ jQuery(document).ready(function ($) {
             container.find('.cg_value_origin_5_star_addCountR2').val(addValue).removeClass('cg_disabled_send');
 
             container.find('.cg_rating_value_countR2').text(valueCountR);
+            container.find('.cg_rating_value_countR2').next().next().text(valueCountR*2);
 
         }
 
@@ -424,6 +425,7 @@ jQuery(document).ready(function ($) {
             container.find('.cg_value_origin_5_star_addCountR3').val(addValue).removeClass('cg_disabled_send');
 
             container.find('.cg_rating_value_countR3').text(valueCountR);
+            container.find('.cg_rating_value_countR3').next().next().text(valueCountR*3);
 
         }
 
@@ -449,6 +451,7 @@ jQuery(document).ready(function ($) {
             container.find('.cg_value_origin_5_star_addCountR4').val(addValue).removeClass('cg_disabled_send');
 
             container.find('.cg_rating_value_countR4').text(valueCountR);
+            container.find('.cg_rating_value_countR4').next().next().text(valueCountR*4);
 
         }
 
@@ -474,11 +477,143 @@ jQuery(document).ready(function ($) {
             container.find('.cg_value_origin_5_star_addCountR5').val(addValue).removeClass('cg_disabled_send');
 
             container.find('.cg_rating_value_countR5').text(valueCountR);
+            container.find('.cg_rating_value_countR5').next().next().text(valueCountR*5);
+
+        }
+
+
+        if ($(this).hasClass('cg_manipulate_6_star_number')) {
+
+            var originCountR = container.find('.cg_value_origin_5_only_value_6').val();
+            originCountR = originCountR.trim();
+            originCountR = parseInt(originCountR);
+
+            if (isNaN(originCountR)) {
+                originCountR = 0;
+            }
+
+            var valueCountR = originCountR + addValue;
+
+            if (valueCountR < 0) {
+
+                return false;
+
+            }
+
+            container.find('.cg_value_origin_5_star_addCountR6').val(addValue).removeClass('cg_disabled_send');
+
+            container.find('.cg_rating_value_countR6').text(valueCountR);
+            container.find('.cg_rating_value_countR6').next().next().text(valueCountR*6);
+
+        }
+
+
+        if ($(this).hasClass('cg_manipulate_7_star_number')) {
+
+            var originCountR = container.find('.cg_value_origin_5_only_value_7').val();
+            originCountR = originCountR.trim();
+            originCountR = parseInt(originCountR);
+
+            if (isNaN(originCountR)) {
+                originCountR = 0;
+            }
+
+            var valueCountR = originCountR + addValue;
+
+            if (valueCountR < 0) {
+
+                return false;
+
+            }
+
+            container.find('.cg_value_origin_5_star_addCountR7').val(addValue).removeClass('cg_disabled_send');
+
+            container.find('.cg_rating_value_countR7').text(valueCountR);
+            container.find('.cg_rating_value_countR7').next().next().text(valueCountR*7);
+
+        }
+
+
+        if ($(this).hasClass('cg_manipulate_8_star_number')) {
+
+            var originCountR = container.find('.cg_value_origin_5_only_value_8').val();
+            originCountR = originCountR.trim();
+            originCountR = parseInt(originCountR);
+
+            if (isNaN(originCountR)) {
+                originCountR = 0;
+            }
+
+            var valueCountR = originCountR + addValue;
+
+            if (valueCountR < 0) {
+
+                return false;
+
+            }
+
+            container.find('.cg_value_origin_5_star_addCountR8').val(addValue).removeClass('cg_disabled_send');
+
+            container.find('.cg_rating_value_countR8').text(valueCountR);
+            container.find('.cg_rating_value_countR8').next().next().text(valueCountR*8);
+
+        }
+
+
+        if ($(this).hasClass('cg_manipulate_9_star_number')) {
+
+            var originCountR = container.find('.cg_value_origin_5_only_value_9').val();
+            originCountR = originCountR.trim();
+            originCountR = parseInt(originCountR);
+
+            if (isNaN(originCountR)) {
+                originCountR = 0;
+            }
+
+            var valueCountR = originCountR + addValue;
+
+            if (valueCountR < 0) {
+
+                return false;
+
+            }
+
+            container.find('.cg_value_origin_5_star_addCountR9').val(addValue).removeClass('cg_disabled_send');
+
+            container.find('.cg_rating_value_countR9').text(valueCountR);
+            container.find('.cg_rating_value_countR9').next().next().text(valueCountR*9);
+
+        }
+
+
+        if ($(this).hasClass('cg_manipulate_10_star_number')) {
+
+            var originCountR = container.find('.cg_value_origin_5_only_value_10').val();
+            originCountR = originCountR.trim();
+            originCountR = parseInt(originCountR);
+
+            if (isNaN(originCountR)) {
+                originCountR = 0;
+            }
+
+            var valueCountR = originCountR + addValue;
+
+            if (valueCountR < 0) {
+
+                return false;
+
+            }
+
+            container.find('.cg_value_origin_5_star_addCountR10').val(addValue).removeClass('cg_disabled_send');
+
+            container.find('.cg_rating_value_countR10').text(valueCountR);
+            container.find('.cg_rating_value_countR10').next().next().text(valueCountR*10);
 
         }
 
         if (addValue >= 1) {
-            $cg_backend_info_container.find('.cg_rating_value_countR_additional_votes_' + dataStar + '').text(addValue).removeClass('cg_hide');
+            var addValueMultiplicated = addValue * dataStar;
+            $cg_backend_info_container.find('.cg_rating_value_countR_additional_votes_' + dataStar + '').text(addValueMultiplicated).removeClass('cg_hide');
         } else {
             $cg_backend_info_container.find('.cg_rating_value_countR_additional_votes_' + dataStar + '').addClass('cg_hide');
         }
@@ -499,7 +634,10 @@ jQuery(document).ready(function ($) {
             container.find('.cg_rating_value_countR_additional_votes_total').removeClass('cg_hide').text(0);
         }*/
 
-        container.find('.cg_value_origin_5_star_to_cumulate').each(function (index) {
+        var $cg_value_origin_5_star_to_cumulate = container.find('.cg_value_origin_5_star_to_cumulate');
+        var length = $cg_value_origin_5_star_to_cumulate.length;
+
+        $cg_value_origin_5_star_to_cumulate.each(function (index) {
 
             var r = index + 1;
 
@@ -519,6 +657,7 @@ jQuery(document).ready(function ($) {
                 //   console.log('ratingRnew1: '+valueToAdd);
 
                 ratingRnew = ratingRnew + valueToAdd * 1;
+                addedValue = addedValue + valueToAdd * 1;
                 //   console.log('ratingRnew1ratingRnew: '+ratingRnew);
 
 
@@ -526,20 +665,62 @@ jQuery(document).ready(function ($) {
             if ($(this).hasClass('cg_value_origin_5_star_addCountR2')) {
 
                 ratingRnew = ratingRnew + valueToAdd * 2;
+                addedValue = addedValue + valueToAdd * 2;
 
             }
             if ($(this).hasClass('cg_value_origin_5_star_addCountR3')) {
 
                 ratingRnew = ratingRnew + valueToAdd * 3;
+                addedValue = addedValue + valueToAdd * 3;
 
             }
             if ($(this).hasClass('cg_value_origin_5_star_addCountR4')) {
 
                 ratingRnew = ratingRnew + valueToAdd * 4;
+                addedValue = addedValue + valueToAdd * 4;
 
             }
+
             if ($(this).hasClass('cg_value_origin_5_star_addCountR5')) {
+
                 ratingRnew = ratingRnew + valueToAdd * 5;
+                addedValue = addedValue + valueToAdd * 5;
+
+            }
+
+            if ($(this).hasClass('cg_value_origin_5_star_addCountR6')) {
+
+                ratingRnew = ratingRnew + valueToAdd * 6;
+                addedValue = addedValue + valueToAdd * 6;
+
+            }
+
+            if ($(this).hasClass('cg_value_origin_5_star_addCountR7')) {
+
+                ratingRnew = ratingRnew + valueToAdd * 7;
+                addedValue = addedValue + valueToAdd * 7;
+
+            }
+
+            if ($(this).hasClass('cg_value_origin_5_star_addCountR8')) {
+
+                ratingRnew = ratingRnew + valueToAdd * 8;
+                addedValue = addedValue + valueToAdd * 8;
+
+            }
+
+            if ($(this).hasClass('cg_value_origin_5_star_addCountR9')) {
+
+                ratingRnew = ratingRnew + valueToAdd * 9;
+                addedValue = addedValue + valueToAdd * 9;
+
+            }
+
+            if ($(this).hasClass('cg_value_origin_5_star_addCountR10')) {
+
+                ratingRnew = ratingRnew + valueToAdd * 10;
+                addedValue = addedValue + valueToAdd * 10;
+
             }
 
 
@@ -547,8 +728,7 @@ jQuery(document).ready(function ($) {
                 addValue = addValue + valueToAdd;
             }
 
-            if (r == 5) {
-
+            if (r == length) {
 
                 cgJsClassAdmin.gallery.vars.addValue = addValue;
                 cgJsClassAdmin.gallery.vars.ratingRnew = ratingRnew;
@@ -560,59 +740,19 @@ jQuery(document).ready(function ($) {
 
         var countRnew = countRbefore + parseInt(cgJsClassAdmin.gallery.vars.addValue);
 
-        var average = cgJsClassAdmin.gallery.vars.ratingRnew / countRnew;
-        average = Math.round(average * 10) / 10;
-        if(average<1){average=0;}
-
-        $cg_backend_info_container.find('.cg_rating_value_countR_sum').text(cgJsClassAdmin.gallery.vars.ratingRnew)
-        $cg_backend_info_container.find('.cg_rating_value_countR_average').text(average)
-
-        var stars = {};
-
-        stars.star1 = 'cg_backend_star_off';
-        stars.star2 = 'cg_backend_star_off';
-        stars.star3 = 'cg_backend_star_off';
-        stars.star4 = 'cg_backend_star_off';
-        stars.star5 = 'cg_backend_star_off';
-
-        if (average >= 1) {
-            stars.star1 = 'cg_backend_star_on'
-        }
-        if (average >= 1.25 && average < 1.75) {
-            stars.star2 = 'cg_backend_star_half_off'
+        $cg_backend_info_container.find('.cg_rating_value_countR_div_cummulated').text(cgJsClassAdmin.gallery.vars.ratingRnew)
+        if(addedValue){
+            $cg_backend_info_container.find('.cg_rating_value_countR_additional_votes_total').removeClass('cg_hide').text(addedValue);
+        }else{
+            $cg_backend_info_container.find('.cg_rating_value_countR_additional_votes_total').addClass('cg_hide');
         }
 
-        if (average >= 1.75) {
-            stars.star2 = 'cg_backend_star_on'
+        if (countRnew < 1) {
+            cgSortableDiv.find('.cg_rating_5_star_img_div_container > .cg_backend_star.cg_backend_five_star').removeClass('cg_backend_star_on').addClass('cg_backend_star_off');
+            countRnew = 0;
+        } else {
+            cgSortableDiv.find('.cg_rating_5_star_img_div_container > .cg_backend_star.cg_backend_five_star').removeClass('cg_backend_star_off').addClass('cg_backend_star_on');
         }
-        if (average >= 2.25 && average < 2.75) {
-            stars.star3 = 'cg_backend_star_half_off'
-        }
-
-        if (average >= 2.75) {
-            stars.star3 = 'cg_backend_star_on'
-        }
-        if (average >= 3.25 && average < 3.75) {
-            stars.star4 = 'cg_backend_star_half_off'
-        }
-
-        if (average >= 3.75) {
-            stars.star4 = 'cg_backend_star_on'
-        }
-        if (average >= 4.25 && average < 4.75) {
-            stars.star5 = 'cg_backend_star_half_off'
-        }
-
-        if (average >= 4.75) {
-            stars.star5 = 'cg_backend_star_on'
-        }
-
-        // all classes has to be removed before the class which should affect will be added
-        $cg_backend_info_container.find('.cg_backend_five_stars_one_star').removeClass('cg_backend_star_on cg_backend_star_half_off cg_backend_star_off').addClass(stars.star1);
-        $cg_backend_info_container.find('.cg_backend_five_stars_two_star').removeClass('cg_backend_star_on cg_backend_star_half_off cg_backend_star_off').addClass(stars.star2);
-        $cg_backend_info_container.find('.cg_backend_five_stars_three_star').removeClass('cg_backend_star_on cg_backend_star_half_off cg_backend_star_off').addClass(stars.star3);
-        $cg_backend_info_container.find('.cg_backend_five_stars_four_star').removeClass('cg_backend_star_on cg_backend_star_half_off cg_backend_star_off').addClass(stars.star4);
-        $cg_backend_info_container.find('.cg_backend_five_stars_five_star').removeClass('cg_backend_star_on cg_backend_star_half_off cg_backend_star_off').addClass(stars.star5);
 
         container.find('.cg_rating_value_countR_content').text(countRnew);
 

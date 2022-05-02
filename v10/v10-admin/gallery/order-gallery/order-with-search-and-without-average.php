@@ -28,8 +28,8 @@ $orderBy = 'rowid';
 switch($order){
     case 'date_desc': $orderBy ='rowid'; break;
     case 'date_asc': $orderBy ='rowid'; break;
-    case 'rating_desc': $orderBy = ($AllowRating==1) ? 'CountR' : 'CountS'; break;
-    case 'rating_asc': $orderBy = ($AllowRating==1) ? 'CountR' : 'CountS'; break;
+    case 'rating_desc': $orderBy = ($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)) ? 'CountR' : 'CountS'; break;
+    case 'rating_asc': $orderBy = ($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)) ? 'CountR' : 'CountS'; break;
     case 'comments_desc': $orderBy ='CountC'; break;
     case 'comments_asc': $orderBy ='CountC';
 }
@@ -47,7 +47,7 @@ switch($order){
 $orderByCount = '';
 
 if($order=='rating_desc_with_manip'){
-    if($AllowRating==1){
+    if($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)){
         $orderByCount = ", $tablename.CountR + $tablename.addCountR1 + $tablename.addCountR2 + $tablename.addCountR3 + $tablename.addCountR4 + $tablename.addCountR5 as totalCountR ";
         $orderBy = 'totalCountR';
         $direction = 'DESC';
@@ -60,7 +60,7 @@ if($order=='rating_desc_with_manip'){
 }
 
 if($order=='rating_asc_with_manip'){
-    if($AllowRating==1){
+    if($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)){
         $orderByCount = ", $tablename.CountR + $tablename.addCountR1 + $tablename.addCountR2 + $tablename.addCountR3 + $tablename.addCountR4 + $tablename.addCountR5 as totalCountR ";
         $orderBy = 'totalCountR';
         $direction = 'ASC';

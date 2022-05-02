@@ -41,9 +41,6 @@ $fp = fopen($jsonFile, 'r');
 $ratingFileData =json_decode(fread($fp,filesize($jsonFile)),true);
 fclose($fp);
 
-$ratingFileData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingFileData,false);
-
-
 if (($rateValue>5 or $rateValue<1) or ($galleryHash != $galleryHashToCompare)){
     ?>
     <script data-cg-processing="true">
@@ -139,6 +136,7 @@ else {
     $VotesInTimeQuantity = $options['pro']['VotesInTimeQuantity'];
     $VotesInTimeIntervalSeconds = $options['pro']['VotesInTimeIntervalSeconds'];
     $VoteNotOwnImage = (!empty($options['pro']['VoteNotOwnImage'])) ? $options['pro']['VoteNotOwnImage'] : 0;
+    $IsModernFiveStar = intval($options['pro']['IsModernFiveStar']);
     $countVotesOfUserPerGallery = 0;
 
     // requires after updating 12.3.0
@@ -167,6 +165,12 @@ else {
 
     if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes')){
         mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes',0755,true);
+    }
+
+    $ratingFileData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingFileData,$IsModernFiveStar);
+
+    if(empty($ratingFileData['Category'])){// repair here for sure
+        $ratingFileData['Category'] = 0;
     }
 
     $cookieVotingJustActivated = false;
@@ -563,7 +567,7 @@ else {
     if($MinusVote == 1 && !empty($minusVoteNow)){
 
         /**###NORMAL###**/
-        if(is_dir ($plugin_dir_path.'/../../../../../contest-gallery')){
+       if(is_dir ($plugin_dir_path.'/../../../../../contest-gallery')){
             cg_update_to_pro_one_star($galeryIDuser,$pictureID,$ratingFileData,'Update to PRO version to use "One vote per picture" function');
             return true;
         }
@@ -632,13 +636,6 @@ else {
                 var ratingFileData = <?php echo json_encode($ratingFileData);?>;
                 var isSetUserVoteToNull = <?php echo json_encode($isSetUserVoteToNull);?>;
 
-                if(typeof cgJsData[gid].cgJsCountSuser[pictureID] != 'undefined'){
-                    if(cgJsData[gid].cgJsCountSuser[pictureID] > 0){
-                        var countS = parseInt(cgJsData[gid].cgJsCountSuser[pictureID])-1;
-                        cgJsData[gid].cgJsCountSuser[pictureID] = countS;
-                    }
-                }
-
                 cgJsClass.gallery.rating.setRatingOneStar(pictureID,-1,false,gid,false,false,ratingFileData,isSetUserVoteToNull);
 
                 cgJsData[gid].vars.allVotesUsed = 0;
@@ -667,13 +664,6 @@ else {
                 var pictureID = <?php echo json_encode($pictureID);?>;
                 var ratingFileData = <?php echo json_encode($ratingFileData);?>;
                 var isSetUserVoteToNull = <?php echo json_encode(true);?>;
-
-                if(typeof cgJsData[gid].cgJsCountSuser[pictureID] != 'undefined'){
-                    if(cgJsData[gid].cgJsCountSuser[pictureID] > 0){
-                        var countS = parseInt(cgJsData[gid].cgJsCountSuser[pictureID])-1;
-                        cgJsData[gid].cgJsCountSuser[pictureID] = countS;
-                    }
-                }
 
                 cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,false,ratingFileData,isSetUserVoteToNull);
 
@@ -898,8 +888,8 @@ else {
                 '',$userIP,$galeryID,$pictureID,0,1,$wpUserId,$VoteDate,$Tstamp,$OptionSet,$CookieId,$ratingFileData['Category'],$CategoriesOn
             ) );
 
-
-            // update main table
+            // update will still be done in case but not really used
+            // since 13.02.2022 always dynamic values from tablename_ip will be get
             $wpdb->update(
                 "$tablename",
                 array('CountS' => $countS),
@@ -931,12 +921,6 @@ else {
             if(!cookieVotingJustActivated){
 
                 var allVotesUsed = <?php echo json_encode($allVotesUsed);?>;
-
-                if(typeof cgJsData[gid].cgJsCountSuser[pictureID] == 'undefined'){
-                    cgJsData[gid].cgJsCountSuser[pictureID] = 1;
-                }else{
-                    cgJsData[gid].cgJsCountSuser[pictureID] = parseInt(cgJsData[gid].cgJsCountSuser[pictureID])+1;
-                }
 
                 cgJsData[gid].lastVotedUserImageId = pictureID;
                 cgJsClass.gallery.rating.setRatingOneStar(pictureID,1,false,gid,false,false,ratingFileData);

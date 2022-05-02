@@ -9,7 +9,6 @@ cgJsClass.gallery.sorting.findNewRowId = function(newData,newKey){
     }
 
 };
-// since 02.2022 sort by id!!!
 cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageDataFiltered) {
 
     var data = cgJsData[gid].vars.rawData;
@@ -30,9 +29,6 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
             break;
         }
 
-        // since 02.2022 sort by id!!!
-        var id = key;
-
         // check rThumb
         if(init===true){
 
@@ -44,7 +40,7 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
             }
         }
 
-        /*if(data[key]['rowid']!='0'){
+        if(data[key]['rowid']!='0'){
             var newKey = startValue + parseInt(data[key]['rowid']);
 
             // simply go sure, if saving go wrong, for example same rowids multiple times, then with this image will still appear
@@ -63,7 +59,7 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
             }
             //var newKey = key;// this is image id then!!!!
 
-        }*/
+        }
 
         // old code
 /*        if(newData[newKey]){
@@ -73,15 +69,15 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
             newData[newKey] = data[key];
         }*/
 
-        newData[id] = data[key];
+        newData[newKey] = data[key];
         // add real id to new object value, to go sure
-        newData[id]['id']  = parseInt(key);
+        newData[newKey]['id']  = parseInt(key);
 
       //  var newObject = {};
         //newObject[newData[newKey]['id']] = data[key];// für weitere verarbeitung in der art etabliert
         if(!isDoNotAddToImageDataFiltered){
             cgJsData[gid].fullImageDataFiltered[i] = {};
-            cgJsData[gid].fullImageDataFiltered[i][newData[id]['id']] = data[key];
+            cgJsData[gid].fullImageDataFiltered[i][newData[newKey]['id']] = data[key];
         }
 
         i++;
@@ -90,8 +86,8 @@ cgJsClass.gallery.sorting.sortByRowId = function (gid,init,isDoNotAddToImageData
 
     return newData;
 
+
 };
-// since 02.2022 sort by id!!!
 cgJsClass.gallery.sorting.sortByRowIdFiltered = function (gid) {
 
     var newObj = {};

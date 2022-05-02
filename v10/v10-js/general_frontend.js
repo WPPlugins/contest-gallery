@@ -11,7 +11,7 @@ cgJsClass.gallery.vars = cgJsClass.gallery.vars  || {};
 cgJsClass.gallery.vars.messageContainerShown=false;
 cgJsClass.gallery.user = cgJsClass.gallery.user  || {};
 cgJsClass.gallery.dynamicOptions = cgJsClass.gallery.dynamicOptions  || {};
-cgJsClass.gallery.uploadGeneral = cgJsClass.gallery.uploadGeneral ||  {};
+cgJsClass.gallery.upload = cgJsClass.gallery.upload ||  {};
 
 
 var contGallSubmitLoaderShow = function ($,$field) {

@@ -47,48 +47,12 @@ if (!is_dir($galleryUploadFolder)) {
     }
 }*/
 
-if (!empty($_GET['reset_users_votes'])) {
-
-    //  $wpdb->delete( $tablename_ip, array( 'GalleryID' => $id ), array( '%d' ) );
-
-    $wpdb->query(
-        $wpdb->prepare(
-            "DELETE FROM $tablename_ip WHERE GalleryID = %d AND Rating >= %d",
-            $id, 1
-        )
-    );
-
-    ?>
-    <script>
-        alert('All 5 stars users votes were deleted.\r\nFrontend needs to be reloaded.');
-    </script>
-
-    <?php
-
-}
-
-if (isset($_GET['reset_users_votes2'])) {
-
-    $wpdb->query(
-        $wpdb->prepare(
-            "DELETE FROM $tablename_ip WHERE GalleryID = %d AND RatingS = %d",
-            $id, 1
-        )
-    );
-
-    ?>
-    <script>
-        alert('All 1 star users votes were deleted.\nFrontend needs to be reloaded.');
-    </script>
-
-    <?php
-
-}
-
-$sortValuesArray = array();
+$isResetVotes = false;
+$isResetVotesViaManipulationOneStar = false;
+$isResetVotesViaManipulationMultipleStars = false;
 
 if (!empty($_GET['reset_votes'])) {
-
+    $isResetVotes = true;
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM $tablename_ip WHERE GalleryID = %d AND Rating >= %d",
@@ -98,51 +62,68 @@ if (!empty($_GET['reset_votes'])) {
 
     $wpdb->update(
         "$tablename",
-        array('CountR' => 0, 'Rating' => 0, 'CountR1' => 0, 'CountR2' => 0, 'CountR3' => 0, 'CountR4' => 0, 'CountR5' => 0),
+        array(
+                'CountR' => 0, 'Rating' => 0, 'CountR1' => 0, 'CountR2' => 0, 'CountR3' => 0, 'CountR4' => 0, 'CountR5' => 0,
+                'CountR6' => 0, 'CountR7' => 0, 'CountR8' => 0, 'CountR9' => 0, 'CountR10' => 0
+        ),
         array('GalleryID' => $id),
-        array('%d', '%d', '%d', '%d', '%d', '%d', '%d'),
+        array(
+                '%d', '%d', '%d', '%d', '%d', '%d', '%d',
+                '%d', '%d', '%d', '%d', '%d'
+        ),
         array('%d')
     );
 
-    ?>
-    <script>
-        alert('All 5 stars votes were completely deleted.\nFrontend needs to be reloaded.');
-    </script>
-
-    <?php
-
-    $imageDataJsonFiles = glob($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $id . '/json/image-data/*.json');
+    // image data has to be actualized before later bottom cg_actualize_all_images_data_sort_values_file will be executed
+    $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/*.json');
 
     foreach ($imageDataJsonFiles as $jsonFile) {
+
         $fp = fopen($jsonFile, 'r');
-        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)), true);
+        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
         fclose($fp);
 
         // get image id
-        $stringArray = explode('/image-data-', $jsonFile);
+        $stringArray= explode('/image-data-',$jsonFile);
         $subString = end($stringArray);
-        $imageId = substr($subString, 0, -5);
+        $imageId = substr($subString,0, -5);
+
+        if(empty($imageDataArray)){
+            $imageDataArray = [];
+        }
 
         $imageDataArray['CountR'] = 0;
+        $imageDataArray['Rating'] = 0;
         $imageDataArray['CountR1'] = 0;
         $imageDataArray['CountR2'] = 0;
         $imageDataArray['CountR3'] = 0;
         $imageDataArray['CountR4'] = 0;
         $imageDataArray['CountR5'] = 0;
-        $imageDataArray['Rating'] = 0;
+        $imageDataArray['CountR6'] = 0;
+        $imageDataArray['CountR7'] = 0;
+        $imageDataArray['CountR8'] = 0;
+        $imageDataArray['CountR9'] = 0;
+        $imageDataArray['CountR10'] = 0;
 
+        // set rating data
+        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/image-data-'.$imageId.'.json';
         $fp = fopen($jsonFile, 'w');
         fwrite($fp, json_encode($imageDataArray));
         fclose($fp);
 
-        $sortValuesArray[$imageId] = $imageDataArray;
-
     }
+
+    ?>
+    <script>
+        alert('All multiple stars votes were completely deleted.\nFrontend needs to be reloaded.\nFrontend changes might require 30 seconds.');
+    </script>
+
+    <?php
 
 }
 
 if (!empty($_GET['reset_votes2'])) {
-
+    $isResetVotes = true;
     $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM $tablename_ip WHERE GalleryID = %d AND RatingS = %d",
@@ -158,87 +139,104 @@ if (!empty($_GET['reset_votes2'])) {
         array('%d')
     );
 
-    ?>
-    <script>
-        alert('All 1 star votes were completely deleted.\nFrontend needs to be reloaded.');
-    </script>
-
-    <?php
-
-    $imageDataJsonFiles = glob($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $id . '/json/image-data/*.json');
+    // image data has to be actualized before later bottom cg_actualize_all_images_data_sort_values_file will be executed
+    $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/*.json');
 
     foreach ($imageDataJsonFiles as $jsonFile) {
+
         $fp = fopen($jsonFile, 'r');
-        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)), true);
+        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
         fclose($fp);
 
         // get image id
-        $stringArray = explode('/image-data-', $jsonFile);
+        $stringArray= explode('/image-data-',$jsonFile);
         $subString = end($stringArray);
-        $imageId = substr($subString, 0, -5);
+        $imageId = substr($subString,0, -5);
 
+        if(empty($imageDataArray)){
+            $imageDataArray = [];
+        }
 
         $imageDataArray['CountS'] = 0;
+
+        // set rating data
+        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/image-data-'.$imageId.'.json';
         $fp = fopen($jsonFile, 'w');
         fwrite($fp, json_encode($imageDataArray));
         fclose($fp);
 
-        $sortValuesArray[$imageId] = $imageDataArray;
-
-
     }
-
-}
-
-
-if (!empty($_GET['reset_admin_votes'])) {
-
-    $wpdb->update(
-        "$tablename",
-        array('addCountR1' => 0, 'addCountR2' => 0, 'addCountR3' => 0, 'addCountR4' => 0, 'addCountR5' => 0),
-        array('GalleryID' => $id),
-        array('%d'),
-        array('%d')
-    );
 
     ?>
     <script>
-        alert('All 5 stars administrator votes were deleted.\nFrontend needs to be reloaded.');
+        alert('All 1 star votes were completely deleted.\nFrontend needs to be reloaded.\nFrontend changes might require 30 seconds.');
     </script>
 
     <?php
 
-    $imageDataJsonFiles = glob($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $id . '/json/image-data/*.json');
+}
+
+if (!empty($_GET['reset_admin_votes'])) {
+    $isResetVotes = true;
+    $isResetVotesViaManipulationMultipleStars = true;
+    $wpdb->update(
+        "$tablename",
+        array('addCountR1' => 0, 'addCountR2' => 0, 'addCountR3' => 0, 'addCountR4' => 0, 'addCountR5' => 0, 'addCountR6' => 0, 'addCountR7' => 0, 'addCountR8' => 0, 'addCountR9' => 0, 'addCountR10' => 0),
+        array('GalleryID' => $id),
+        array('%d','%d','%d','%d','%d','%d','%d','%d','%d','%d'),
+        array('%d')
+    );
+
+    // image data has to be actualized before later bottom cg_actualize_all_images_data_sort_values_file will be executed
+    $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/*.json');
 
     foreach ($imageDataJsonFiles as $jsonFile) {
 
         $fp = fopen($jsonFile, 'r');
-        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)), true);
+        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
         fclose($fp);
 
         // get image id
-        $stringArray = explode('/image-data-', $jsonFile);
+        $stringArray= explode('/image-data-',$jsonFile);
         $subString = end($stringArray);
-        $imageId = substr($subString, 0, -5);
+        $imageId = substr($subString,0, -5);
+
+        if(empty($imageDataArray)){
+            $imageDataArray = [];
+        }
 
         $imageDataArray['addCountR1'] = 0;
         $imageDataArray['addCountR2'] = 0;
         $imageDataArray['addCountR3'] = 0;
         $imageDataArray['addCountR4'] = 0;
         $imageDataArray['addCountR5'] = 0;
+        $imageDataArray['addCountR6'] = 0;
+        $imageDataArray['addCountR7'] = 0;
+        $imageDataArray['addCountR8'] = 0;
+        $imageDataArray['addCountR9'] = 0;
+        $imageDataArray['addCountR10'] = 0;
 
+        // set rating data
+        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/image-data-'.$imageId.'.json';
         $fp = fopen($jsonFile, 'w');
         fwrite($fp, json_encode($imageDataArray));
         fclose($fp);
 
-        $sortValuesArray[$imageId] = $imageDataArray;
-
-
     }
+
+    ?>
+    <script>
+        alert('All multiple stars by administrator manually (via manipulation) added votes were deleted.\nFrontend needs to be reloaded.\nFrontend changes might require 30 seconds.');
+    </script>
+
+    <?php
 
 }
 
 if (!empty($_GET['reset_admin_votes2'])) {
+
+    $isResetVotes = true;
+    $isResetVotesViaManipulationOneStar = true;
 
     $wpdb->update(
         "$tablename",
@@ -248,49 +246,48 @@ if (!empty($_GET['reset_admin_votes2'])) {
         array('%d')
     );
 
-    ?>
-    <script>
-        alert('All 1 star administrator votes were deleted.\nFrontend needs to be reloaded.');
-    </script>
-
-    <?php
-
-    $imageDataJsonFiles = glob($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $id . '/json/image-data/*.json');
+    // image data has to be actualized before later bottom cg_actualize_all_images_data_sort_values_file will be executed
+    $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/*.json');
 
     foreach ($imageDataJsonFiles as $jsonFile) {
+
         $fp = fopen($jsonFile, 'r');
-        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)), true);
+        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
         fclose($fp);
 
         // get image id
-        $stringArray = explode('/image-data-', $jsonFile);
+        $stringArray= explode('/image-data-',$jsonFile);
         $subString = end($stringArray);
-        $imageId = substr($subString, 0, -5);
+        $imageId = substr($subString,0, -5);
+
+        if(empty($imageDataArray)){
+            $imageDataArray = [];
+        }
 
         $imageDataArray['addCountS'] = 0;
+
+        // set rating data
+        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/image-data-'.$imageId.'.json';
         $fp = fopen($jsonFile, 'w');
         fwrite($fp, json_encode($imageDataArray));
         fclose($fp);
 
-        $sortValuesArray[$imageId] = $imageDataArray;
-
     }
 
-}
+    ?>
+    <script>
+        alert('All 1 star by administrator manually (via manipulation) added votes were deleted.\nFrontend needs to be reloaded.\nFrontend changes might require 30 seconds.');
+    </script>
 
-/*echo "<pre>";
-print_r($sortValuesArray);
-echo "</pre>";*/
-
-if (!empty($sortValuesArray)) {
-
-    $jsonFile = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $id . '/json/' . $id . '-images-sort-values.json';
-    $fp = fopen($jsonFile, 'w');
-    fwrite($fp, json_encode($sortValuesArray));
-    fclose($fp);
+    <?php
 
 }
 
+if($isResetVotes){
+    $IsModernFiveStar = $wpdb->get_var("SELECT IsModernFiveStar FROM $tablename_pro_options WHERE GalleryID = '$id'");
+    $IsModernFiveStarBool = (!empty($IsModernFiveStar)) ? true : false;
+    cg_actualize_all_images_data_sort_values_file($id,true,$IsModernFiveStarBool,$isResetVotesViaManipulationOneStar,$isResetVotesViaManipulationMultipleStars);
+}
 
 // Values which should not be saved if not sended
 $unsavingValues = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$id'");
@@ -365,6 +362,7 @@ if (!empty($_POST['changeSize'])) {
         unset($_POST['CommNoteActive']);// added on 14.08.2021 // bool $tablename_pro_options $jsonOptions['pro']['CommNoteActive']
         unset($_POST['VotesPerUserAllVotesUsedHtmlMessage']);// added on 01.02.2020 // string - not reset
         unset($_POST['LostPasswordMailActive']);// added on 02.21.2021 // bool
+        //unset($_POST['ActivateBulkUpload']);// do not remove!!!! Because user has to be able to deactivate manually!!!! added on 28.04.2021 //
         $_POST['CustomImageNamePath'] = '';// string - not reset
         $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowNickname'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowNickname']
         $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowNickname'] = 0; // bool
@@ -381,6 +379,8 @@ if (!empty($_POST['changeSize'])) {
 
 // Values which should not be saved if not sended
     $unsavingValues = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$id'");
+
+    $IsModernFiveStar = $unsavingValues->IsModernFiveStar;
     $ForwardAfterLoginUrl = $unsavingValues->ForwardAfterLoginUrl;
     $ForwardAfterLoginText = $unsavingValues->ForwardAfterLoginText;
     $RegUserUploadOnlyText = $unsavingValues->RegUserUploadOnlyText;
@@ -394,7 +394,6 @@ if (!empty($_POST['changeSize'])) {
     $VotesInTimeIntervalAlertMessage = $unsavingValues->VotesInTimeIntervalAlertMessage;
     $HideRegFormAfterLoginTextToShow = $unsavingValues->HideRegFormAfterLoginTextToShow;
     $RegUserMaxUpload = $unsavingValues->RegUserMaxUpload;
-    $IsModernFiveStar = $unsavingValues->IsModernFiveStar;
     $FbLikeNoShareBefore = $unsavingValues->FbLikeNoShare;
     $FbLikeOnlyShareBefore = $unsavingValues->FbLikeOnlyShare;
     $CatWidget = $unsavingValues->CatWidget;
@@ -486,6 +485,10 @@ if (!empty($_POST['changeSize'])) {
     $ShowNickname = (!empty($_POST['ShowNickname'])) ? '1' : '0';
 
     $ShowProfileImage = (!empty($_POST['ShowProfileImage'])) ? '1' : '0';
+
+/*    $BulkUploadType = intval($_POST['BulkUploadType']);
+
+    $UploadFormAppearance = isset($_POST['UploadFormAppearance']) ? '1' : '2';*/
 
     $ShowExif = (!empty($_POST['ShowExif'])) ? '1' : '0';
 
@@ -729,8 +732,10 @@ if (!empty($_POST['changeSize'])) {
         if ($value == 'h') {
             $h = $i;
         }
-        if ($value == 'r') {
-            $r = $i;
+        if($dbVersion<15){
+            if ($value == 'r') {
+                $r = $i;
+            }
         }
         if ($value == 's') {
             $s = $i;
@@ -749,7 +754,11 @@ if (!empty($_POST['changeSize'])) {
 
     $ThumbLookOrder = $t;
     $HeightLookOrder = $h;
-    $RowLookOrder = $r;
+    if($dbVersion<15){
+        $RowLookOrder = $r;
+    }else{
+        $RowLookOrder = 0;
+    }
     $SliderLookOrder = $s;
     $BlogLookOrder = $b;
 
@@ -1019,6 +1028,9 @@ if (!empty($_POST['changeSize'])) {
 
     if (!empty($_POST['AllowRating'])) {
         $AllowRating = 1;
+        if (!empty($_POST['AllowRating3'])) {
+            $AllowRating = intval($_POST['AllowRating3']);// will be 12-20
+        }
     } else if (!empty($_POST['AllowRating2'])) {
         $AllowRating = 2;
     } else {
@@ -1959,7 +1971,9 @@ if (!empty($_POST['changeSize'])) {
 
     $_POST['multiple-pics']['cg_gallery_user']['general']['ThumbLookOrder'] = $t;
     $_POST['multiple-pics']['cg_gallery_user']['general']['HeightLookOrder'] = $h;
-    $_POST['multiple-pics']['cg_gallery_user']['general']['RowLookOrder'] = $r;
+    if($dbVersion<15){
+        $_POST['multiple-pics']['cg_gallery_user']['general']['RowLookOrder'] = $r;
+    }
     $_POST['multiple-pics']['cg_gallery_user']['general']['SliderLookOrder'] = $s;
     $_POST['multiple-pics']['cg_gallery_user']['visual']['BlogLookOrder'] = $b;
 
@@ -1977,8 +1991,10 @@ if (!empty($_POST['changeSize'])) {
         if ($value == 'h') {
             $h = $i;
         }
-        if ($value == 'r') {
-            $r = $i;
+        if($dbVersion<15){
+            if ($value == 'r') {
+                $r = $i;
+            }
         }
         if ($value == 's') {
             $s = $i;
@@ -1991,7 +2007,9 @@ if (!empty($_POST['changeSize'])) {
 
     $_POST['multiple-pics']['cg_gallery_no_voting']['general']['ThumbLookOrder'] = $t;
     $_POST['multiple-pics']['cg_gallery_no_voting']['general']['HeightLookOrder'] = $h;
-    $_POST['multiple-pics']['cg_gallery_no_voting']['general']['RowLookOrder'] = $r;
+    if($dbVersion<15){
+        $_POST['multiple-pics']['cg_gallery_no_voting']['general']['RowLookOrder'] = $r;
+    }
     $_POST['multiple-pics']['cg_gallery_no_voting']['general']['SliderLookOrder'] = $s;
     $_POST['multiple-pics']['cg_gallery_no_voting']['visual']['BlogLookOrder'] = $b;
 
@@ -2009,8 +2027,10 @@ if (!empty($_POST['changeSize'])) {
         if ($value == 'h') {
             $h = $i;
         }
-        if ($value == 'r') {
-            $r = $i;
+        if($dbVersion<15){
+            if ($value == 'r') {
+                $r = $i;
+            }
         }
         if ($value == 's') {
             $s = $i;
@@ -2023,7 +2043,10 @@ if (!empty($_POST['changeSize'])) {
 
     $_POST['multiple-pics']['cg_gallery_winner']['general']['ThumbLookOrder'] = $t;
     $_POST['multiple-pics']['cg_gallery_winner']['general']['HeightLookOrder'] = $h;
-    $_POST['multiple-pics']['cg_gallery_winner']['general']['RowLookOrder'] = $r;
+    if($dbVersion<15){
+        $_POST['multiple-pics']['cg_gallery_winner']['general']['RowLookOrder'] = $r;
+    }
+
     $_POST['multiple-pics']['cg_gallery_winner']['general']['SliderLookOrder'] = $s;
     $_POST['multiple-pics']['cg_gallery_winner']['visual']['BlogLookOrder'] = $b;
 

@@ -172,7 +172,44 @@ echo <<<HEREDOC
     </div>
 HEREDOC;
 
+$AllowRating3_disabled_class = '';
 
+if($AllowRating==2 || $AllowRating==0){
+    $AllowRating3_disabled_class = ' cg_disabled ';
+}
+
+if($AllowRating==2 || $AllowRating==0){
+    $AllowRating3_disabled_class = ' cg_disabled ';
+}
+
+$AllowRatingOptions = '';
+
+/**
+ <option value="12">2 stars</option>
+<option value="13">3 stars</option>
+<option value="14">4 stars</option>
+<option value="15">5 stars</option>
+<option value="16">6 stars</option>
+<option value="17">7 stars</option>
+<option value="18">8 stars</option>
+<option value="19">9 stars</option>
+<option value="20">10 stars</option>
+*/
+
+for($i = 12;$i<=20;$i++){
+    $iToShow = $i-10;
+    $AllowRating3_selected = '';
+    if($AllowRating==$i){
+        $AllowRating3_selected = 'selected';
+    }
+    $AllowRatingOptions .= '<option value="'.$i.'" '.$AllowRating3_selected.'>'.$iToShow.' stars</option>';
+}
+
+$AllowRating3Select = <<<HEREDOC
+    <select name='AllowRating3' id="AllowRating3" class="$AllowRating3_disabled_class" data-cg-gid="$GalleryID">
+        $AllowRatingOptions
+    </select>
+HEREDOC;
 
 echo <<<HEREDOC
 
@@ -191,68 +228,58 @@ echo <<<HEREDOC
                     <div class='cg_view_option_content'>
                       <div>
                         <a class="cg-rating-reset" href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_votes2=true" id="cg_reset_votes2" >
-                        <button type="button">Reset votes completely</button></a></div>
-                        <div>
-                        <a class="cg-rating-reset"
-                         href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_users_votes2=true" id="cg_reset_users_votes2">
-                        <button type="button">Reset users votes only</button></a></div>
+                        <button type="button">Reset votes completely (1 star)</button></a></div>
                         <div>
                         <a class="cg-rating-reset cg-rating-reset-administrator-votes"
                          href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_admin_votes2=true" id="cg_reset_admin_votes2">
-                        <button type="button">Reset administrator votes only</button></a></div>
+                        <button type="button">Reset manually added votes only (1 star)</button></a></div>
                         <span class='cg-info-container' id='cg_reset_votes2_explanation' style='display: none;'>
-                        - Images with 1 star votes counter will be deleted (starts with 0 again)<br>- All tracked users 1 star voting data for every image will be also deleted<br>- By Administrator manually added votes will be not deleted
-                        </span>
-                        <span class='cg-info-container' id='cg_reset_users_votes2_explanation' style='display: none;'>
-                        - Images with 1 star votes counter will be not deleted<br>- All tracked users 1 star voting data for every image will be deleted<br>- Users can start vote again if their used all their votes<br>- By Administrator manually added votes will be not deleted
+                        - 1 star votes counter will be deleted (starts with 0 again)<br>- All tracked users 1 star voting data for every image will be also deleted<br>- By Administrator manually (via manipulation) added votes will be not deleted
                         </span>
                         <span class='cg-info-container' id='cg_reset_admin_votes2_explanation' style='display: none;'>
-                        - Images with 1 star votes counter will be not deleted<br>- All tracked users 1 star voting data for every image will be not deleted<br>- By administrator through manipulation added votes will be deleted
+                        - 1 star votes counter will be not deleted<br>- All tracked users 1 star voting data for every image will be not deleted<br>- By administrator manually (via manipulation) added votes will be deleted
                         </span>
                     </div>
                 </div>
             </div>
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none' id="AllowRatingContainer" >
-                    <div class='cg_view_option_title'>
-                        <p>Allow vote via 5 stars</p>
+                <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none cg_border_bottom_none' id="AllowRatingContainer" >
+                    <div class='cg_view_option_title' style="flex-flow: column;justify-content: center;">
+                        <p>Allow vote via multiple stars</p>
+                        <p style="margin-top: 10px;">$AllowRating3Select</p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="AllowRating" id="AllowRating" $selectedCheckRating>
                     </div>
                 </div>
-                <div class='cg_view_option cg_view_option_50_percent cg_border_top_none' >
+                <div class='cg_view_option cg_view_option_50_percent cg_border_top_none cg_border_bottom_none' >
                     <div class='cg_view_option_content'>
                       <div>
                         <a class="cg-rating-reset"
                          href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_votes=true" id="cg_reset_votes">
-                        <button type="button">Reset votes completely</button></a></div>
-                        <div>
-                        <a class="cg-rating-reset" 
-                        href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_users_votes=true" id="cg_reset_users_votes"><button type="button">Reset users votes only</button></a></div>
+                        <button type="button">Reset votes completely (multiple stars)</button></a></div>
                         <div>
                         <a class="cg-rating-reset cg-rating-reset-administrator-votes" 
                           href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_admin_votes=true" id="cg_reset_admin_votes">
-                        <button type="button">Reset administrator votes only</button></a></div>
+                        <button type="button">Reset manually added votes only (multiple stars)</button></a></div>
                         <span class='cg-info-container' id='cg_reset_votes_explanation' style='display: none;'>
-                        - Images with 5 stars votes counter will be deleted (starts with 0 again)<br>- All tracked users 5 stars voting data for every image will be also deleted<br>- By Administrator manually added votes will be not deleted
-                        </span>
-                        <span class='cg-info-container' id='cg_reset_users_votes_explanation' style='display: none;'>
-                        - Images with 5 stars votes counter will be not deleted<br>- All tracked users 5 stars voting data for every image will be deleted<br>- Users can start vote again if their used all their votes<br>- By Administrator manually added votes will be not deleted
+                        - Multiple stars votes counter will be deleted (starts with 0 again)<br>- All tracked users multiple stars voting data for every image will be also deleted<br>- By Administrator manually (via manipulation) added votes will be not deleted
                         </span>
                         <span class='cg-info-container' id='cg_reset_admin_votes_explanation' style='display: none;'>
-                        - Images with 5 stars votes counter will be not deleted<br>- All tracked users 5 stars voting data for every image will be not deleted<br>- By administrator through manipulation added votes will be deleted
+                        - Multiple stars votes counter will be not deleted<br>- All tracked users multiple stars voting data for every image will be not deleted<br>- By administrator manually (via manipulation) added votes will be deleted
                         </span>
                     </div>
                 </div>
             </div>
 HEREDOC;
 
+
+
 echo <<<HEREDOC
             <div class='cg_view_options_row'>
-               <div class='cg_view_option cg_view_option_100_percent cg_border_top_none' id="ThankVoteContainer" >
+               <div class='cg_view_option cg_view_option_100_percent' id="ThankVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p><strong>NEW!!!</strong> Show thank you for voting message after voting<br/><span class="cg_view_option_title_note">After vote is done thank you for voting message appears.<br>Translation for the message can be found  <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="l_ThankVote">here</a></span></span></p>
+                        <p>Show thank you for voting message after voting<br/><span class="cg_view_option_title_note">After vote is done thank you for voting message appears.<br>Translation for the message can be found  <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="l_ThankVote">here</a></span></span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ThankVote" id="ThankVote" $ThankVote>
@@ -307,7 +334,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none $cgProFalse' id="ShowOnlyUsersVotesContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show only user votes<br/><span class="cg_view_option_title_note">User see only his votes not the whole rating</span></p>
+                        <p>Show only user votes<br/>(for cg_gallery and cg_gallery_user shortcodes)<br/><span class="cg_view_option_title_note">User see only his votes not the whole rating</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ShowOnlyUsersVotes" id="ShowOnlyUsersVotes" $ShowOnlyUsersVotes>
@@ -315,7 +342,7 @@ echo <<<HEREDOC
                 </div>
                <div class='cg_view_option cg_view_option_50_percent cg_border_top_none $cgProFalse' id="HideUntilVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Hide rating of a picture<br/>until user voted for this picture</p>
+                        <p>Hide rating of a picture<br/>until user voted for this picture<br/>(for cg_gallery and cg_gallery_user shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="HideUntilVote" id="HideUntilVote" $HideUntilVote>
@@ -406,7 +433,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent $fbDeprecated' id="FbLikeContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Vote via Facebook like button<br/><span class="cg_view_option_title_note">Deprecated (functionality removed by Facebook)</span></p>
+                        <p>Vote via Facebook like button<br/><span class="cg_view_option_title_note">Deprecated</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="FbLike" id="FbLike" $selectedCheckFbLike>

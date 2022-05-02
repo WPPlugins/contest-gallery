@@ -64,7 +64,7 @@ echo "<div class='td_gallery_info_shortcode' style='border-bottom: thin solid bl
     <div class='td_gallery_info_name_span'>[cg_users_upload id=\"".$galeryNR."\"]</div>
         <div>
             <span class=\"cg-info-icon\">read info</span>
-    <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Displays upload form<br><strong>Can only be added once on a page</strong></span>
+    <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;top:67px;\">Displays upload form</span>
         </div>
     </div>
     <div class='td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div>

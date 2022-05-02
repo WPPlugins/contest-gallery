@@ -11,7 +11,7 @@ cgJsClass.gallery.hover = {
 
                 cgJsClass.gallery.function.general.tools.setHeightForInfoBlockInGallery(gid,$(this).find('.cg_gallery_info_title'),$(this),$(this).height(),$(this).width());
 
-                if(cgJsData[gid].options.general.AllowRating==1){
+                if(cgJsData[gid].options.general.AllowRatingDynamic){
                     $(this).find('.cg_gallery_info').addClass('cg_fade_in_0');
                     if(!cgJsData[gid].vars.modernHover){
                         $(this).find('.cg_gallery_info_title').addClass('cg_fade_in_0_5');
@@ -32,7 +32,7 @@ cgJsClass.gallery.hover = {
 
             var gid = $(this).attr('data-cg-gid');
             if(cgJsData[gid].options.general.ShowAlways!=1){
-                if(cgJsData[gid].options.general.AllowRating==1){
+                if(cgJsData[gid].options.general.AllowRatingDynamic){
                     $(this).find('.cg_gallery_info').removeClass('cg_fade_in_0');
                     if(!cgJsData[gid].vars.modernHover){
                         $(this).find('.cg_gallery_info_title').removeClass('cg_fade_in_0_5');

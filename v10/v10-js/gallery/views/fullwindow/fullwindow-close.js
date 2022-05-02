@@ -46,7 +46,7 @@ cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$clos
 
     cgJsData[gid].vars.mainCGdiv.addClass('cg_center_pointer_event_none');
 
-    cgJsClass.gallery.upload.close(gid);
+    cgJsClass.gallery.upload.functions.close(gid);
 
     cgJsData[gid].vars.mainCGdiv.removeClass('cg_display_inline_block cg_margin_0_auto');
 

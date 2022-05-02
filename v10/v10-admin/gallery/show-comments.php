@@ -16,17 +16,20 @@ if(!empty($_GET['id'])){
     $pid=$_GET['id'];
 }
 
+$GalleryID = $galeryNR;
+
 $GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameOptions WHERE id = '$galeryNR'");
+
+$proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
+$IsModernFiveStar = (!empty($proOptions->IsModernFiveStar)) ? true : false;
 
 if(empty($GalleryName)){
     $GalleryName = 'Contest Gallery';
 }
-$GalleryID = $galeryNR;
 include(__DIR__."/../nav-menu.php");
 include(__DIR__.'/../../../vars/general/emojis.php');
 
 // SQL zum Ermitteln von allen Komments mit gesendeter picture id
-
 
 		/*echo "<br>tablenameComments: $tablenameComments<br>";
 		echo "<br>galeryID: $galeryID<br>";
@@ -37,9 +40,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 		
 // DATEN Löschen und exit	
 
-
-				
-						//		$updateCountC = "UPDATE $tablename SET CountC='0' WHERE id = '$pid'";
+				//		$updateCountC = "UPDATE $tablename SET CountC='0' WHERE id = '$pid'";
 				//$wpdb->query($updateCountC);
 
 	if (!empty($_POST['delete-comment'])) {
@@ -47,18 +48,20 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 			//$deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
             $wp_upload_dir = wp_upload_dir();
 
+            $fileImageCommentsDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid;
             $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/image-comments-'.$pid.'.json';
             $fp = fopen($jsonFile, 'r');
             $commentsArray = json_decode(fread($fp, filesize($jsonFile)),true);
             fclose($fp);
 
-			foreach($_POST['delete-comment'] as $key => $value){
+			foreach($_POST['delete-comment'] as $key => $commentId){
 
+			        // if old comment then still might be in the database, this why delete
                     $deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
                     $deleteQuery .= ' id = %d';
 
                     $deleteParameters = '';
-                    $deleteParameters .= $value;
+                    $deleteParameters .= $commentId;
 
                     $wpdb->query( $wpdb->prepare(
                         "
@@ -67,9 +70,13 @@ include(__DIR__.'/../../../vars/general/emojis.php');
                             $deleteParameters
                     ));
 
-                    unset($commentsArray[$value]);
-		
-			}
+                    unset($commentsArray[$commentId]);
+                    $fileImageComment = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid.'/'.$commentId.'.json';
+                    if(file_exists($fileImageComment)){
+                        unlink($fileImageComment);
+                    }
+
+            }
 
             // set image data, das ganze gesammelte
             $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/image-comments-'.$pid.'.json';
@@ -77,6 +84,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             fwrite($fp, json_encode($commentsArray));
             fclose($fp);
 
+            // check if there were some database entries of before version 16
             $countCommentsSQL = $wpdb->get_var( $wpdb->prepare(
             "
                 SELECT COUNT(1)
@@ -86,10 +94,17 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $pid
             ) );
 
+            $fileImageCommentsDirCount = 0;
+
+            if(is_dir($fileImageCommentsDir)){
+                $fileImageCommentsDirCount = count(glob($fileImageCommentsDir.'/*.json'));
+            }
+
+            $countCommentsTotal = $countCommentsSQL+$fileImageCommentsDirCount;
 
             $wpdb->update(
             "$tablename",
-            array('CountC' => $countCommentsSQL),
+            array('CountC' => $countCommentsTotal),
             array('id' => $pid),
             array('%d'),
             array('%d')
@@ -125,13 +140,13 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
         // process rating comments data file --- ENDE
 
+        cg_actualize_all_images_data_sort_values_file($GalleryID,true,$IsModernFiveStar);
+
         echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 
     }
 
 // DATEN Löschen und exit ENDE	
-
-        $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
 
         $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$pid'");
         $WpUserId = $imageData->WpUserId;
@@ -151,12 +166,9 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $CookieId = '';
         }
 
-
         $widthOriginalImg = $imageData->Width;
         $heightOriginalImg = $imageData->Height;
         $rThumb = $imageData->rThumb;
-
-		$select_comments = $wpdb->get_results( "SELECT * FROM $tablename_comments WHERE pid='$pid' ORDER BY Timestamp DESC" );
 
         $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = $WpUpload");
         $image_url = $wp_image_info->guid;
@@ -177,7 +189,6 @@ include(__DIR__.'/../../../vars/general/emojis.php');
         // Ermittlung der Höhe nach Skalierung. Falls unter der eingestellten Höhe, dann nächstgrößeres Bild nehmen.
         $heightScaledThumb = $WidthThumb*$heightOriginalImg/$widthOriginalImg;
 
-
         // Falls unter der eingestellten Höhe, dann größeres Bild nehmen (normales Bild oder panorama Bild, kein Vertikalbild)
         if ($heightScaledThumb <= $HeightThumb) {
 
@@ -194,7 +205,6 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $padding = "left: -$paddingLeftRight;right: -$paddingLeftRight";
 
             $WidthThumbPic = $WidthThumbPic.'px';
-
 
         }
 
@@ -247,18 +257,49 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             echo "</div>";
         echo "</div>";
 
+    $wp_upload_dir = wp_upload_dir();
+    $select_comments = [];
+    // this file should contain always all comments of pid, if not then repair has to be done
+    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/image-comments-'.$pid.'.json';
+    if(file_exists($jsonFile)){
+        $select_comments = json_decode(file_get_contents($jsonFile),true);
+    }
+//var_dump($select_comments);
+ //       if(count($select_comments)){
 
-		if($select_comments){
-            echo "<form action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
+      if(!empty($select_comments)){
+
+          $select_comments_array = [];
+
+          foreach($select_comments as $key => $value){
+              // add id in array
+              $select_comments_array[$value['timestamp']] = array();
+              $select_comments_array[$value['timestamp']] = $value;
+              $select_comments_array[$value['timestamp']]['id'] = $key;
+
+          }
+
+          function cgSortArray($a1, $a2){
+              if ($a1['timestamp'] == $a2['timestamp']) return 0;
+              return ($a1['timestamp'] > $a2['timestamp']) ? -1 : 1;
+          }
+
+          usort($select_comments_array, "cgSortArray");
+
+         echo "<form action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
 
         echo "<div id='cgShowComments' class='cg_border_top_none' >";
 		
-		foreach($select_comments as $value){
+		foreach($select_comments_array as $key => $value){
 		
-		$id = $value->id;
-		$pid = $value->pid;
+	//	$id = $value->id;
+		$id = $value['id'];
+	//	$pid = $value->pid;
+
+	//	$id = $value->id;
+	//	$pid = $value->pid;
 		//$name = htmlspecialchars($value->Name);
-        $name = contest_gal1ery_convert_for_html_output_without_nl2br($value->Name);
+        $name = contest_gal1ery_convert_for_html_output_without_nl2br($value['name']);
         //$name = 'asdfas&#x1f525&#x2744 dfasdf&#x1f355&#x1f525&#x1f30d';
         //var_dump($name);
         //$name = str_ireplace("/&amp;amp;#x/g","&#x",$name);
@@ -271,9 +312,9 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $name = preg_replace("/$emoji/i","$emoji ",$name);// do both to go sure
         }
 
-		$date = htmlspecialchars($value->Date);
-		$timestamp = $value->Timestamp;
-            $comment1 = contest_gal1ery_convert_for_html_output($value->Comment);
+		$date = htmlspecialchars($value['date']);
+		$timestamp = $value['timestamp'];
+         $comment1 = contest_gal1ery_convert_for_html_output($value['comment']);
         $comment1 = preg_replace("/&amp;amp;#x/","&#x",$comment1);// do both to go sure
         $comment1 = preg_replace("/&amp;#x/","&#x",$comment1);// do both to go sure
 
@@ -329,6 +370,7 @@ var tagID = 'cg-comment-'+id;
 //alert(tagID);
 var elem = document.getElementById(tagID);
 elem.innerHTML  = commentDate;
+
 
 //alert(id);
 //alert(commentDate);

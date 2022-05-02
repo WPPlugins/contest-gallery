@@ -120,7 +120,7 @@ cgJsClass.gallery.views.singleViewFunctions = {
                         if(cgJsData[gid].vars.centerWhite){
                             cgCenterDivClass = cgCenterDivClass+' cg_center_white';
                         }
-                        cgJsClass.gallery.uploadGeneral.functions.initInputDate($,$inputSelector,content,cgCenterDivClass);
+                        cgJsClass.gallery.upload.functions.initInputDate($,$inputSelector,content,cgCenterDivClass);
                         $cgCenterImageInfoDiv.append($('<div class="cg-center-image-info-div-content-input"></div>').append($inputSelector));
                     }
 

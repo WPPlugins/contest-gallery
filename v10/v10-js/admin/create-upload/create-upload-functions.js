@@ -17,7 +17,7 @@ cgJsClassAdmin.createUpload.functions = {
 
      //  $("#cg_changes_saved").fadeOut(4000);
 
-        $("#ausgabe1.cg_create_upload").sortable({
+        $("#ausgabe1.cg_create_upload .cg_sortable_area").sortable({
             placeholder: "ui-state-highlight",
             handle: ".cg_drag_area",
             cursor: "move",
@@ -185,7 +185,14 @@ cgJsClassAdmin.createUpload.functions = {
         $('#submitForm').click();
 
     },
-    goToField: function ($) {
-        $("html, body").animate({ scrollTop: $('#dauswahl').offset().top }, 0);
+    goToField: function ($,isAddNewField) {
+
+        var toSubstract = 0;
+
+        if(isAddNewField){
+            toSubstract = 70;
+        }
+
+        $("html, body").animate({ scrollTop: $('#dauswahl').offset().top-toSubstract }, 0);
     }
 };

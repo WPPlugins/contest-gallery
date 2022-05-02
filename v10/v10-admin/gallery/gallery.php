@@ -109,7 +109,7 @@ if($isCopyGalleryRightNow){
 }
 
 
-if($IsModernFiveStar==0 && $AllowRating==1){
+if($IsModernFiveStar==0 && (($AllowRating>=12 && $AllowRating<=20))){
 
     echo '<div style="width:935px;border: thin solid black;background-color:#ffffff;    
     padding-top: 17px;
@@ -196,6 +196,11 @@ if($isAjaxCall){
         $addCountR3 = $value->addCountR3;
         $addCountR4 = $value->addCountR4;
         $addCountR5 = $value->addCountR5;
+        $addCountR6 = $value->addCountR6;
+        $addCountR7 = $value->addCountR7;
+        $addCountR8 = $value->addCountR8;
+        $addCountR9 = $value->addCountR9;
+        $addCountR10 = $value->addCountR10;
         $imageCategory = $value->Category;
         $exifData = $value->Exif;
         $IP = $value->IP;
@@ -477,25 +482,85 @@ id: '.$id.'
             }
         }
 
-
         // Berechnung und Anzeige des durchschnittlichen Ratings
 
-
-        if($AllowRating==1){
+        if(($AllowRating>=12 && $AllowRating<=20)){
 
             echo '<div class="cg_5_star_main_rating_container">';
 
             if($IsModernFiveStar==1){
 
-                $countR1 = $value->CountR1;
-                $countR2 = $value->CountR2;
-                $countR3 = $value->CountR3;
-                $countR4 = $value->CountR4;
-                $countR5 = $value->CountR5;
+                $AllowRatingMax = $AllowRating-10;
+
+                $RatingOverview = $wpdb->get_results( $wpdb->prepare(
+                    "
+                                        SELECT Rating, COUNT(*) AS NumberOfRows
+                                        FROM $tablenameIP
+                                        WHERE GalleryID = %d AND Rating >= %d AND Rating <= %d AND pid = %d 
+                                        GROUP By Rating
+                                    ",
+                    $GalleryID,1,$AllowRatingMax, $id
+                ) );
+
+                $countR = count($RatingOverview) ;
+
+                $RatingOverviewArray = [];
+
+                if(count($RatingOverview)){
+                    foreach ($RatingOverview as $item) {
+                        $RatingOverviewArray[$item->Rating] = $item->NumberOfRows;
+                    }
+                }
+
+                for($iR=1;$iR<=$AllowRating-10;$iR++){
+                    if(!empty($RatingOverviewArray[$iR])){
+                        ${'countR'.$iR} = $RatingOverviewArray[$iR];
+                    }else{
+                        ${'countR'.$iR} = 0;
+                    }
+                }
 
             }else{
 
-                $countR1 = $wpdb->get_var( $wpdb->prepare(
+                $AllowRatingMax = $AllowRating-10;
+
+                $RatingOverview = $wpdb->get_results( $wpdb->prepare(
+                    "
+                                        SELECT Rating, COUNT(*) AS NumberOfRows
+                                        FROM $tablenameIP
+                                        WHERE GalleryID = %d AND Rating >= %d AND Rating <= %d AND pid = %d 
+                                        GROUP By Rating
+                                    ",
+                    $GalleryID,1,$AllowRatingMax, $imageId
+                ) );
+
+                $countR = count($RatingOverview) ;
+
+                $RatingOverviewArray = [];
+
+                if(count($RatingOverview)){
+                    foreach ($RatingOverview as $item) {
+                        $RatingOverviewArray[$item->Rating] = $item->NumberOfRows;
+                    }
+                }
+
+                for($iR=1;$iR<=$AllowRating-10;$iR++){
+                    if(!empty($RatingOverviewArray[$iR])){
+                        ${'countR'.$iR} = $RatingOverviewArray[$iR];
+                    }else{
+                        ${'countR'.$iR} = 0;
+                    }
+/*                    ${'countR'.$iR} = $wpdb->get_var( $wpdb->prepare(
+                        "
+								SELECT COUNT(*) AS NumberOfRows
+								FROM $tablenameIP
+								WHERE GalleryID = %d and Rating = %d and pid = %d
+							",
+                        $GalleryID,$iR,$id
+                    ) );*/
+                }
+
+                /*$countR1 = $wpdb->get_var( $wpdb->prepare(
                     "
 								SELECT COUNT(*) AS NumberOfRows
 								FROM $tablenameIP
@@ -538,11 +603,17 @@ id: '.$id.'
 								WHERE GalleryID = %d and Rating = %d and pid = %d
 							",
                     $GalleryID,5,$id
-                ) );
+                ) );*/
 
             }
 
-            if(empty($countR1)){
+            for($iR=1;$iR<=$AllowRating-10;$iR++){
+                if(empty(${'countR'.$iR} )){
+                    ${'countR'.$iR}  = 0;
+                }
+            }
+
+            /*if(empty($countR1)){
                 $countR1 = 0;
             }
             if(empty($countR2)){
@@ -556,70 +627,115 @@ id: '.$id.'
             }
             if(empty($countR5)){
                 $countR5 = 0;
+            }*/
+
+
+            for($iR=1;$iR<=$AllowRating-10;$iR++){
+                ${'countR'.$iR.'origin'}  = ${'countR'.$iR};
             }
 
-
-            $countR1origin = $countR1;
+/*            $countR1origin = $countR1;
             $countR2origin = $countR2;
             $countR3origin = $countR3;
             $countR4origin = $countR4;
-            $countR5origin = $countR5;
+            $countR5origin = $countR5;*/
+
+            $ratingCummulated = 0;
 
             if($Manipulate==1){
-                $countR1 = $countR1+$addCountR1;
+
+                for($iR=1;$iR<=$AllowRating-10;$iR++){
+                    ${'ratingCummulated'.$iR} = ${'countR'.$iR}*$iR+(${'addCountR'.$iR}*$iR);
+                    $ratingCummulated = $ratingCummulated + ${'ratingCummulated'.$iR};
+                    ${'countR'.$iR}  = ${'countR'.$iR}+${'addCountR'.$iR};
+                }
+/*                $countR1 = $countR1+$addCountR1;
                 $countR2 = $countR2+$addCountR2;
                 $countR3 = $countR3+$addCountR3;
                 $countR4 = $countR4+$addCountR4;
-                $countR5 = $countR5+$addCountR5;
+                $countR5 = $countR5+$addCountR5;*/
+            }else{
+                for($iR=1;$iR<=$AllowRating-10;$iR++){
+                    ${'ratingCummulated'.$iR} = ${'countR'.$iR}*$iR;
+                    $ratingCummulated = $ratingCummulated + ${'ratingCummulated'.$iR};
+                }
             }
 
             if($Manipulate==1){
-                $countRtotalCheck = $countR+$addCountR1+$addCountR2+$addCountR3+$addCountR4+$addCountR5;
-                $countRtotalCheckTest = $addCountR1+$addCountR2+$addCountR3+$addCountR4+$addCountR5;
+                $countRtotalCheck = $countR;
+                for($iR=1;$iR<=$AllowRating-10;$iR++){
+                    $countRtotalCheck = $countRtotalCheck+${'addCountR'.$iR};
+                }
+                //$countRtotalCheck = $countR+$addCountR1+$addCountR2+$addCountR3+$addCountR4+$addCountR5;
             }
             else{
                 $countRtotalCheck = $countR;
             }
 
             $countManipulateCummulated = 0;
+            $countManipulateMultiplicated = 0;
             $countManipulateCummulatedHide = '';
 
             if($Manipulate==1){
-                $ratingCummulated = $rating+$addCountR1*1+$addCountR2*2+$addCountR3*3+$addCountR4*4+$addCountR5*5;
-                $ratingCummulatedTest = $addCountR1*1+$addCountR2*2+$addCountR3*3+$addCountR4*4+$addCountR5*5;
-                $countManipulateCummulated = $addCountR1+$addCountR2+$addCountR3+$addCountR4+$addCountR5;
-            }
-            else{
-                $ratingCummulated = $rating;
+                $countManipulateCummulated = 0;
+                $countManipulateMultiplicated = 0;
+                for($iR=1;$iR<=$AllowRating-10;$iR++){
+                    $countManipulateCummulated = $countManipulateCummulated+${'addCountR'.$iR};
+                    $countManipulateMultiplicated = $countManipulateMultiplicated+(${'addCountR'.$iR}*$iR);
+                }
             }
 
             if ($countRtotalCheck!=0){
                 $averageStars = $ratingCummulated/$countRtotalCheck;
                 $averageStarsRounded = round($averageStars,1);
                 //echo "<br>averageStars: $averageStars<br>";
-            }
-
-            else{$countRtotalCheck=0; $averageStarsRounded = 0;}
+            }else{$countRtotalCheck=0; $averageStarsRounded = 0;}
 
            // var_dump(intval($countR));
-          //  var_dump(intval($countRtotalCheckTest));
           //  var_dump(intval($rating));
-          //  var_dump(intval($ratingCummulatedTest));
            // var_dump(intval($value->CountRtotalSumAdd));
 
-            $starTest1 = 'cg_gallery_rating_div_one_star_off';
+            for($iR=1;$iR<=$AllowRating-10;$iR++){
+                ${'starTest'.$iR} = 'cg_gallery_rating_div_one_star_off';
+            }
+
+/*            $starTest1 = 'cg_gallery_rating_div_one_star_off';
             $starTest2 = 'cg_gallery_rating_div_one_star_off';
             $starTest3 = 'cg_gallery_rating_div_one_star_off';
             $starTest4 = 'cg_gallery_rating_div_one_star_off';
-            $starTest5 = 'cg_gallery_rating_div_one_star_off';
+            $starTest5 = 'cg_gallery_rating_div_one_star_off';*/
 
-            $star1Class = 'cg_backend_star_off';
+            for($iR=1;$iR<=$AllowRating-10;$iR++){
+                ${'star'.$iR.'Class'} = 'cg_backend_star_off';
+            }
+
+/*            $star1Class = 'cg_backend_star_off';
             $star2Class = 'cg_backend_star_off';
             $star3Class = 'cg_backend_star_off';
             $star4Class = 'cg_backend_star_off';
-            $star5Class = 'cg_backend_star_off';
+            $star5Class = 'cg_backend_star_off';*/
 
-            if($averageStarsRounded>=1){$starTest1 = 'cg_gallery_rating_div_one_star_on';$star1Class = 'cg_backend_star_on';}
+            for($iR=1;$iR<=$AllowRating-10;$iR++){
+                if($iR==$AllowRating-10){// then must be last one!
+                    $iRminus1 = $iR-1;
+                    $iFloat75minus1 = floatval($iR.'.75')-1;
+                    if($averageStarsRounded>=$iFloat75minus1){${'starTest'.$iR}  = 'cg_gallery_rating_div_one_star_on';${'star'.$iR.'Class'} = 'cg_backend_star_on';}
+                }else{
+                    if($iR==1){
+                        if($averageStarsRounded>=1){$starTest1 = 'cg_gallery_rating_div_one_star_on';$star1Class = 'cg_backend_star_on';}
+                        if($averageStarsRounded>=1.25 AND $averageStarsRounded<1.75){$starTest2 = 'cg_gallery_rating_div_one_star_half_off';${'star'.$iR.'Class'} = 'cg_backend_star_half_off';}
+                    }else{
+                        $iRminus1 = $iR-1;
+                        $iFloat75minus1 = floatval($iR.'.75')-1;
+                        $iFloat25 = floatval($iR.'.25');
+                        $iFloat75 = floatval($iR.'.75');
+                        if($averageStarsRounded>=$iFloat75minus1){${'starTest'.$iRminus1} = 'cg_gallery_rating_div_one_star_on';${'star'.$iRminus1.'Class'} = 'cg_backend_star_on';}
+                        if($averageStarsRounded>=$iFloat25 AND $averageStarsRounded<$iFloat75){${'starTest'.$iR} = 'cg_gallery_rating_div_one_star_half_off';${'star'.$iR.'Class'} = 'cg_backend_star_half_off';}
+                    }
+                }
+            }
+
+            /*if($averageStarsRounded>=1){$starTest1 = 'cg_gallery_rating_div_one_star_on';$star1Class = 'cg_backend_star_on';}
             if($averageStarsRounded>=1.25 AND $averageStarsRounded<1.75){$starTest2 = 'cg_gallery_rating_div_one_star_half_off';$star2Class = 'cg_backend_star_half_off';}
 
             if($averageStarsRounded>=1.75){$starTest2 = 'cg_gallery_rating_div_one_star_on';$star2Class = 'cg_backend_star_on';}
@@ -631,35 +747,68 @@ id: '.$id.'
             if($averageStarsRounded>=3.75){$starTest4 = 'cg_gallery_rating_div_one_star_on';$star4Class = 'cg_backend_star_on';}
             if($averageStarsRounded>=4.25 AND $averageStarsRounded<4.75){$starTest5 = 'cg_gallery_rating_div_one_star_half_off';$star5Class = 'cg_backend_star_half_off';}
 
-            if($averageStarsRounded>=4.75){$starTest5 = 'cg_gallery_rating_div_one_star_on';$star5Class = 'cg_backend_star_on';}
+            if($averageStarsRounded>=4.75){$starTest5 = 'cg_gallery_rating_div_one_star_on';$star5Class = 'cg_backend_star_on';}*/
 
             echo '<div class="cg_rating_5_star_img_div_container">';
-            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_one_star $star1Class' ></div>";
+
+            if($ratingCummulated>0){
+                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_one_star cg_backend_star_on' ></div>";
+            }else{
+                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_one_star cg_backend_star_off' ></div>";
+            }
+
+/*            for($iR=1;$iR<=$AllowRating-10;$iR++){
+                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_one_star ".${'star'.$iR.'Class'}."' ></div>";
+            }*/
+
+/*            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_one_star $star1Class' ></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_two_star $star2Class' ></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_three_star $star3Class' ></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_four_star $star4Class' ></div>";
-            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_five_star $star5Class' ></div>";
-            echo "<div class='cg_rating_value_countR_div cg_rating_value_countR'><span class='cg_rating_value_countR_content'>".$countRtotalCheck."</span>
- (<span title='average' class='cg_rating_value_countR_average_title'>∅</span> <span  title='average' class='cg_rating_value_countR_average'>$averageStarsRounded</span>)</div>";
+            echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_five_star $star5Class' ></div>";*/
+/*            echo "<div class='cg_rating_value_countR_div cg_rating_value_countR'><span class='cg_rating_value_countR_content'>".$countRtotalCheck."</span>
+ (<span title='average' class='cg_rating_value_countR_average_title'>∅</span> <span  title='average' class='cg_rating_value_countR_average'>$averageStarsRounded</span>)</div>";*/
+
+            echo "<div class='cg_rating_value_countR_div_cummulated' style='font-weight: bold;' title='sum'>$ratingCummulated</div>";
 
             if($Manipulate==1){
+
+                $countManipulateMultiplicatedHide = '';
+
                 if($countManipulateCummulated<1){
-                    $countManipulateCummulatedHide = 'cg_hide';
+                    $countManipulateMultiplicatedHide = 'cg_hide';
                 }
-                $countManipulateCummulatedHide = 'cg_hide';
 
-                echo "<div class='cg_rating_value_countR_additional_votes cg_rating_value_countR_additional_votes_total $countManipulateCummulatedHide'>".$countManipulateCummulated."</div>";
+                echo "<div class='cg_rating_value_countR_additional_votes cg_rating_value_countR_additional_votes_total $countManipulateMultiplicatedHide'>".$countManipulateMultiplicated."</div>";
             }
-
-            echo "<div style='flex-basis: 100%; font-weight: bold;'><span>(</span><span title='sum'  class='cg_rating_value_countR_sum_title' >∑</span> <span title='sum'  class='cg_rating_value_countR_sum'>$ratingCummulated</span><span>)</span></div>";
 
             echo '</div>';
 
             //echo "<div style='display:inline-block;position:relative;font-size:12px;v-align: top;line-height: 12px;height: 12px;color:#fff;text-align:center;margin-top:4px;' ><b>Cumulated: (<span class='cg_rating_value_countR_cumulated'>".$ratingCummulated."</span>)</b></div>";
             //	echo "<br/>";
 
-            echo '<div class="cg_stars_overview">';
+            for($iR=$AllowRating-10;$iR>=1;$iR--){
+               // echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_one_star ".${'star'.$iR.'Class'}."' ></div>";
 
+                // CONTINUE HERE!!!!
+                echo '<div class="cg_stars_overview">';
+
+                    echo "<div class='cg_backend_star_number'>".$iR."</div>";
+                    echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+                    echo "<div class='cg_stars_overview_countR cg_rating_value_countR".$iR."' >".${'countR'.$iR}."</div>";
+                    echo "<div class='cg_stars_overview_equal' > = </div>";
+                    echo "<div class='cg_stars_overview_rating_cummulated' > ".${'ratingCummulated'.$iR}." </div>";
+
+                    if($Manipulate==1){
+                        $cg_hide = (${'addCountR'.$iR}>=1) ? '' : 'cg_hide';
+                        ${'addCountR'.$iR.'multiplicated'} = ${'addCountR'.$iR} * $iR;
+                        echo "<div class='cg_rating_value_countR_additional_votes cg_rating_value_countR_additional_votes_".$iR." $cg_hide'>".${'addCountR'.$iR.'multiplicated'}."</div>";
+                    }
+
+                echo "</div>";
+            }
+
+            /*echo '<div class="cg_stars_overview">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
@@ -738,7 +887,7 @@ id: '.$id.'
                 echo "<div class='cg_rating_value_countR_additional_votes cg_rating_value_countR_additional_votes_5 $cg_hide'>".$addCountR5."</div>";
             }
 
-            echo "</div>";
+            echo "</div>";*/
 
             echo "<div class='cg-show-votes cg-show-votes-five-stars-area'><a class='cg_image_action_href cg_load_backend_link' href='?page=".cg_get_version()."/index.php&image_id=$id&show_votes=true&option_id=$GalleryID'><span class='cg_image_action_span'>Show votes</span></a></div>";
 
@@ -748,17 +897,22 @@ id: '.$id.'
         }
         else if($AllowRating==2){
 
+            $countS = $wpdb->get_var( $wpdb->prepare(
+                "
+                                        SELECT COUNT(*) AS NumberOfRows
+                                        FROM $tablenameIP
+                                        WHERE GalleryID = %d AND RatingS = %d AND pid = %d
+                                    ",
+                $GalleryID,1,$id
+            ) );
+
             echo '<div class="cg_allow_rating_one_star">';
 
             echo "<div class='cg_rating_center' >";
 
             if($Manipulate==1){
-
                 $finalCountSvalue = $countS+$addCountS;
-
-            }
-
-            else{
+            }else{
                 $finalCountSvalue = $countS;
             }
 
@@ -854,7 +1008,7 @@ id: '.$id.'
 
         }
 
-        if($Manipulate==1 && $AllowRating==1){
+        if($Manipulate==1 && (($AllowRating>=12 && $AllowRating<=20))){
 
             //    echo "<div style='float:left;width:160px;text-align:center;left:0px;'>";
 
@@ -862,7 +1016,13 @@ id: '.$id.'
             echo "<input type='hidden' class='cg_value_origin_5_star_count' value='$countR' >";
             echo "<input type='hidden' class='cg_value_origin_5_star_rating' value='$rating' >";
             echo "<input type='hidden' class='cg_value_origin_5_star_countBeforeInput' value='$countR' >";
-            echo "<input type='hidden' class='cg_value_origin_5_star_addCountR1 cg_value_origin_5_star_to_cumulate cg_input_vars_count cg_disabled_send' value='$addCountR1' name='addCountR1[$id]' >";
+
+            for($iR=$AllowRating-10;$iR>=1;$iR--){
+                    echo "<input type='hidden' class='cg_value_origin_5_star_addCountR$iR cg_value_origin_5_star_to_cumulate cg_input_vars_count cg_disabled_send' value='".${'addCountR'.$iR}."' name='addCountR".$iR."[$id]' >";
+                echo "<input type='hidden' class='cg_value_origin_5_only_value_$iR' value='".${'countR'.$iR.'origin'}."' >";
+            }
+
+/*            echo "<input type='hidden' class='cg_value_origin_5_star_addCountR1 cg_value_origin_5_star_to_cumulate cg_input_vars_count cg_disabled_send' value='$addCountR1' name='addCountR1[$id]' >";
             echo "<input type='hidden' class='cg_value_origin_5_only_value_1' value='$countR1origin' >";
             echo "<input type='hidden' class='cg_value_origin_5_star_addCountR2 cg_value_origin_5_star_to_cumulate cg_input_vars_count cg_disabled_send' value='$addCountR2' name='addCountR2[$id]' >";
             echo "<input type='hidden' class='cg_value_origin_5_only_value_2' value='$countR2origin' >";
@@ -871,7 +1031,7 @@ id: '.$id.'
             echo "<input type='hidden' class='cg_value_origin_5_star_addCountR4 cg_value_origin_5_star_to_cumulate cg_input_vars_count cg_disabled_send' value='$addCountR4' name='addCountR4[$id]' >";
             echo "<input type='hidden' class='cg_value_origin_5_only_value_4' value='$countR4origin' >";
             echo "<input type='hidden' class='cg_value_origin_5_star_addCountR5 cg_value_origin_5_star_to_cumulate cg_input_vars_count cg_disabled_send' value='$addCountR5' name='addCountR5[$id]' >";
-            echo "<input type='hidden' class='cg_value_origin_5_only_value_5' value='$countR5origin' >";
+            echo "<input type='hidden' class='cg_value_origin_5_only_value_5' value='$countR5origin' >";*/
 
             echo "<div class='cg_manipulate'>";
             echo "<div class='cg_manipulate_adjust'>";
@@ -886,7 +1046,21 @@ id: '.$id.'
             // $starOn = $iconsURL.'/star_48_reduced.png';
             // $starOff = $iconsURL.'/star_off_48_reduced.png';
 
-            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
+            for($iR=$AllowRating-10;$iR>=1;$iR--){
+                echo '<div class="cg_manipulate_container_5_stars cg_hide">';
+
+                echo "<div class='cg_backend_star_number'>".$iR."</div>";
+                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+/*                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
+                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";*/
+
+                echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='$iR' type='number' class='cg_manipulate_5_star_input cg_manipulate_".$iR."_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'   value='".${'addCountR'.$iR}."'  ></div>";
+                echo "</div>";
+            }
+
+            /*echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
@@ -895,9 +1069,9 @@ id: '.$id.'
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_off'></div>";
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='1' type='number' class='cg_manipulate_5_star_input cg_manipulate_1_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'   value='$addCountR1'  ></div>";
-            echo "</div>";
+            echo "</div>";*/
 
-            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
+            /*echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
@@ -907,10 +1081,10 @@ id: '.$id.'
 
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='2' type='number' class='cg_manipulate_5_star_input cg_manipulate_2_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR2'  ></div>";
-            echo "</div>";
+            echo "</div>";*/
 
 
-            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
+/*            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
@@ -920,9 +1094,9 @@ id: '.$id.'
 
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='3' type='number' class='cg_manipulate_5_star_input cg_manipulate_3_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR3'  ></div>";
-            echo "</div>";
+            echo "</div>";*/
 
-            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
+/*            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
@@ -932,9 +1106,9 @@ id: '.$id.'
 
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='4' type='number' class='cg_manipulate_5_star_input cg_manipulate_4_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR4'  ></div>";
-            echo "</div>";
+            echo "</div>";*/
 
-            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
+/*            echo '<div class="cg_manipulate_container_5_stars cg_hide">';
 
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
@@ -943,7 +1117,7 @@ id: '.$id.'
             echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
 
             echo "<div class='cg_manipulate_5_star_input_div' ><input data-star='5' type='number' class='cg_manipulate_5_star_input cg_manipulate_5_star_number  cg_manipulate_plus_value' max='9999999' min='-9999999'  value='$addCountR5'  ></div>";
-            echo "</div>";
+            echo "</div>";*/
 
 
 

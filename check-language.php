@@ -204,6 +204,10 @@ __('Data saved');$l_DataSaved = "Data saved"; $language_DataSaved = (!empty($tra
 
 __('Image link copied');$l_ImageLinkCopied = "Image link copied"; $language_ImageLinkCopied = (!empty($translations[$l_ImageLinkCopied]) && $is_frontend) ? $translations[$l_ImageLinkCopied] : ((empty(trim(__($l_ImageLinkCopied,$domain)))) ? __($l_ImageLinkCopied,$domainDefault) : __($l_ImageLinkCopied,$domain)); if(empty($translations[$l_ImageLinkCopied])){$translations[$l_ImageLinkCopied]='';}
 
+__('Sum');$l_Sum = "Sum"; $language_Sum = (!empty($translations[$l_Sum]) && $is_frontend) ? $translations[$l_Sum] : ((empty(trim(__($l_Sum,$domain)))) ? __($l_Sum,$domainDefault) : __($l_Sum,$domain)); if(empty($translations[$l_Sum])){$translations[$l_Sum]='';}
+
+__('Your vote');$l_YourVote = "Your vote"; $language_YourVote = (!empty($translations[$l_YourVote]) && $is_frontend) ? $translations[$l_YourVote] : ((empty(trim(__($l_YourVote,$domain)))) ? __($l_YourVote,$domainDefault) : __($l_YourVote,$domain)); if(empty($translations[$l_YourVote])){$translations[$l_YourVote]='';}
+
 // Upload/Registry
 __('The name field must contain two characters or more');$l_TheNameFieldMustContainTwoCharactersOrMore= "The name field must contain two characters or more";$language_TheNameFieldMustContainTwoCharactersOrMore = (!empty($translations[$l_TheNameFieldMustContainTwoCharactersOrMore]) && $is_frontend) ? $translations[$l_TheNameFieldMustContainTwoCharactersOrMore] : ((empty(trim(__($l_TheNameFieldMustContainTwoCharactersOrMore,$domain)))) ? __($l_TheNameFieldMustContainTwoCharactersOrMore,$domainDefault) : __($l_TheNameFieldMustContainTwoCharactersOrMore,$domain)); if(empty($translations[$l_SortBy])){$translations[$l_TheNameFieldMustContainTwoCharactersOrMore]='';}
 

@@ -791,7 +791,8 @@ cgJsClass.gallery.thumbLogic = {
 
 
                     if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
-                        imageObject.find('.cg_append').css({
+                        var $cgAppend = imageObject.find('.cg_append');
+                        $cgAppend.css({
                             // 'width': HeightThumb+'px',
                             //  'height': WidthThumb+3+'px',
                             'width': 66.66+'%',
@@ -799,14 +800,15 @@ cgJsClass.gallery.thumbLogic = {
                         });
                         imgSrc = imgSrcLarge;
                     }else{
-                        imageObject.find('.cg_append').addClass('cg_append_hundert_percent');
+                        var $cgAppend = imageObject.find('.cg_append');
+                        $cgAppend.addClass('cg_append_hundert_percent');
                     }
 
                     // always image large to go sure when rotated!!! Otherwsise could be looking washed because low resolution.
                     if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
-                        imageObject.find('.cg_append').css('background','url("'+imgSrcLarge+'") no-repeat center center');
+                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrcLarge,realId);
                     }else{
-                        imageObject.find('.cg_append').css('background','url("'+imgSrc+'") no-repeat center center');
+                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrc,realId);
                     }
 
                     cgShowObject.css({
@@ -945,23 +947,27 @@ cgJsClass.gallery.thumbLogic = {
 
 
                     if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
-                        cgShowObject.find('.cg_append').css({
+                        var $cgAppend = cgShowObject.find('.cg_append');
+                        $cgAppend.css({
                             "border": "rgba"+rgba+" solid "+border+"px",
-                            "background":'url("'+imgSrcLarge+'") no-repeat center center',// always image large to go sure when rotated!!! Otherwsise could be looking washed because low resolution.
+                    //        "background":'url("'+imgSrcLarge+'") no-repeat center center',// always image large to go sure when rotated!!! Otherwsise could be looking washed because low resolution.
                             'width': 66.66+'%',
                             // 'width': HeightThumb+'px',
                             //  'height': WidthThumb+3+'px',
                             'height': 150+'%'
                         });
+                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrcLarge,realId);
                     }else{
-                        cgShowObject.find('.cg_append').css({
+                        var $cgAppend = cgShowObject.find('.cg_append');
+                        $cgAppend.css({
                             "border": "rgba"+rgba+" solid "+border+"px",
-                            "background":'url("'+imgSrc+'") no-repeat center center',
+                     //       "background":'url("'+imgSrc+'") no-repeat center center',
                             'width': 100+'%',
                             'height': 100+'%'
                             //'width': WidthThumb+'px',
                             //   'height': HeightThumb+'px'
                         });
+                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrc,realId);
                     }
 
 

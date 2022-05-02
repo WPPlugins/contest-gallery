@@ -62,7 +62,6 @@ $sumCountR = "SUM(
                   CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.Rating = '5' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END 
                   ) AS CountRtotalCount$sumCountRaddManipTotalCount";
 
-
 if($order=='rating_desc_average'){
     $orderBy = "ORDER BY CountRtotalAverageCalculated DESC, CountRtotalCount DESC, rowid DESC LIMIT $start, $step";
 }

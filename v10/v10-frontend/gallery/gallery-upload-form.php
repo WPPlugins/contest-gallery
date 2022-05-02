@@ -1,20 +1,93 @@
 <?php
 
-if($options['general']['ActivateBulkUpload']==1){
-    $SingleBulkUploadConfiguration = "name='data[]' multiple";
-}
-else{
-    $SingleBulkUploadConfiguration = "name='data[]' ";
+/*if(empty($options['pro']['BulkUploadType'])){
+    $BulkUploadType = 2;
+}else{
+    $BulkUploadType = $options['pro']['BulkUploadType'];
+}*/
+
+$plugin_dir_path = plugin_dir_path(__FILE__);
+$isNormalVersion = false;
+
+if(!empty($options['general']['ActivateBulkUpload'])){
+    $ActivateBulkUpload = 1;
+}else{
+    $ActivateBulkUpload = 0;
 }
 
+//if(is_dir ($plugin_dir_path.'/../../../../contest-gallery')){
+if(cg_get_version()=='contest-gallery' && $ActivateBulkUpload==1){
+    $isNormalVersion = true;
+    $ActivateBulkUpload = 0;
+    $options['general']['ActivateBulkUpload'] = 0;
+}
+
+/*if($options['general']['ActivateBulkUpload']==1){
+    $SingleBulkUploadConfiguration = "name='data[]' multiple";
+}else{
+    $SingleBulkUploadConfiguration = "name='data[]' ";
+}*/
+
+
+if(empty(($options['general']['BulkUploadQuantity']))){
+    $BulkUploadQuantity = 1;
+}else{
+    $BulkUploadQuantity = $options['general']['BulkUploadQuantity'];
+}
+
+/*$maxUpload = 1;
+if($ActivateBulkUpload==1 && $BulkUploadType == 1){
+    $maxUpload = $BulkUploadQuantity;
+} else if($ActivateBulkUpload==1 && $BulkUploadType == 2){
+    $maxUpload = 1;
+}*/
+
+$maxUpload = 1;
+
+$ActivateBulkUploadCgHide = '';
+$cg_form_div_image_step_single_image_multiple = '';
+
+$isGoogleRecaptchaAlreadyRendered = false;
+
+$isDefinitelyBulkUpload = false;
+
+if($ActivateBulkUpload==1 && $BulkUploadQuantity > 1){
+    $isDefinitelyBulkUpload = true;
+}
+
+$cg_form_submit_bulk_upload = '';
+$mainCGdivUploadFormBulk = '';
+$ondragSingleUpload = '';
+
+if($ActivateBulkUpload==1 && $maxUpload >= 1){
+    $mainCGdivUploadFormBulk = 'mainCGdivUploadFormBulk';
+    $cg_form_submit_bulk_upload = 'cg_form_submit_bulk_upload';
+    $ActivateBulkUploadCgHide = 'cg_hide';
+    $cg_form_div_image_step_single_image_multiple = 'cg_form_div_image_step_single_image_multiple cg_form_div_image_step_single_image_to_clone';
+}else{
+    $ondragSingleUpload = "ondragover='cgJsClass.gallery.upload.events.ondragover(event)' ondragleave='cgJsClass.gallery.upload.events.ondragleave(event)' ondrop='cgJsClass.gallery.upload.events.ondrop(event)'";
+}
+
+$UploadFormAppearance = 2;
+/*if(empty($options['pro']['UploadFormAppearance'])){// was added since 15.1.0
+    $UploadFormAppearance = 1;
+}else{
+    $UploadFormAppearance = $options['pro']['UploadFormAppearance'];
+}*/
 
 $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-form-upload.json';
 $fp = fopen($jsonFile, 'r');
 $jsonUploadForm = json_decode(fread($fp,filesize($jsonFile)),true);
 fclose($fp);
 
+// will be only set in case of is only upload form
+$BorderRadiusClassUploadForm = '';
 
-echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser' data-cg-real-gid='$galeryID'>";
+if(!empty($isOnlyUploadForm)){
+    $BorderRadiusClassUploadForm = $BorderRadiusClass;
+}
+
+echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm $mainCGdivUploadFormBulk mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle $BorderRadiusClassUploadForm' data-cg-gid='$galeryIDuser' data-cg-real-gid='$galeryID'>";
 
 $jsonUploadFormSortedByFieldOrder = array();
 /*echo "<pre>";
@@ -41,16 +114,28 @@ echo "<div id='cgMinimizeUploadForm$galeryIDuser' class='cg-minimize-upload-form
 echo "<div id='cgRefreshUploadForm$galeryIDuser' class='cg-refresh-upload-form cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_FurtherUpload'>";
 echo "</div>";
 
-echo "<div id='mainCGdivUploadFormLdsDualRing$galeryIDuser' class='cg-lds-dual-ring-div-gallery-hide $cgFeControlsStyle cg_hide'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle'></div></div>";
+echo "<div id='mainCGdivUploadFormLdsDualRing$galeryIDuser' class='mainCGdivUploadFormLdsDualRing cg-lds-dual-ring-div-gallery-hide $cgFeControlsStyle cg_hide'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle'></div></div>";
 
 echo "<div id='mainCGdivUploadProgress$galeryIDuser' class='cg_hide cg-div-upload-progress $cgFeControlsStyle'></div>";
 
 echo "<div id='mainCGdivUploadFormResult$galeryIDuser' class='mainCGdivUploadFormResult cg_hide' data-cg-gid='$galeryIDuser'>";
-    echo "<div id='cgGalleryUploadConfirmationText$galeryIDuser' class='cgGalleryUploadConfirmationText' data-cg-gid='$galeryIDuser'>";
 
-        echo contest_gal1ery_convert_for_html_output($options['pro']['GalleryUploadConfirmationText']);
+echo "<div id='cgGalleryUploadConfirmationText$galeryIDuser' class='cgGalleryUploadConfirmationText' data-cg-gid='$galeryIDuser'>";
 
-    echo "</div>";
+if(!empty($isOnlyUploadForm)){
+    $inputOptionsSQL = $wpdb->get_row( "SELECT * FROM $contest_gal1ery_options_input WHERE GalleryID='$galeryID'");
+
+    //$Confirmation_Text = $inputOptionsSQL->Confirmation_Text;
+   // $Confirmation_Text = html_entity_decode(stripslashes(nl2br($Confirmation_Text)));
+
+    // important! without_nl2br here!
+    echo contest_gal1ery_convert_for_html_output_without_nl2br( $inputOptionsSQL->Confirmation_Text);
+}else{
+    // important! without_nl2br here!
+    echo contest_gal1ery_convert_for_html_output_without_nl2br($options['pro']['GalleryUploadConfirmationText']);
+}
+
+echo "</div>";
 echo "</div>";
 
 echo "<div id='mainCGdivUploadFormResultFailed$galeryIDuser' class='mainCGdivUploadFormResultFailed cg_hide' data-cg-gid='$galeryIDuser'>";
@@ -74,33 +159,10 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
         echo contest_gal1ery_convert_for_html_output($options['pro']['RegUserUploadOnlyText']);
     } else{
 
-        if(!empty($options['pro']['RegUserUploadOnly'])){
-            if($options['pro']['RegUserUploadOnly']==1 && !empty($options['pro']['RegUserMaxUpload']) && is_user_logged_in()==true){
-                $WpUserId = get_current_user_id();
-                $RegUserMaxUploadCount = $wpdb->get_var("SELECT COUNT(*) FROM $tablename WHERE WpUserId = '$WpUserId' and GalleryID = '$galeryID'");
-                echo "<input type='hidden' id='cgRegUserMaxUploadCountInGallery$galeryIDuser' value='$RegUserMaxUploadCount'>";
-            }else if($options['pro']['RegUserUploadOnly']==2 && !empty($options['pro']['RegUserMaxUpload'])){
-
-                if(isset($_COOKIE['contest-gal1ery-'.$galeryID.'-upload'])) {
-                    $CookieId = $_COOKIE['contest-gal1ery-'.$galeryID.'-upload'];
-                    $RegUserMaxUploadCount = $wpdb->get_var("SELECT COUNT(*) FROM $tablename WHERE CookieId = '$CookieId' and GalleryID = '$galeryID'");
-                }else{
-                    $CookieId = "up".(md5(time().uniqid('cg',true)).time());
-                    $RegUserMaxUploadCount = 0;
-                }
-
-                echo "<input type='hidden' id='cgRegUserMaxUploadCountInGallery$galeryIDuser' value='$RegUserMaxUploadCount'>";
-                echo "<input type='hidden' id='cgUploadCookieId$galeryIDuser' value='$CookieId'>";
-
-            }else if($options['pro']['RegUserUploadOnly']==3 && !empty($options['pro']['RegUserMaxUpload'])){
-                $userIP = cg_get_user_ip();
-                $RegUserMaxUploadCount = $wpdb->get_var("SELECT COUNT(*) FROM $tablename WHERE IP = '$userIP' and GalleryID = '$galeryID'");
-                echo "<input type='hidden' id='cgRegUserMaxUploadCountInGallery$galeryIDuser' value='$RegUserMaxUploadCount'>";
-            }else{
-                echo "<input type='hidden' id='cgRegUserMaxUploadCountInGallery$galeryIDuser' value='0'>";
-            }
-        }else{
-            echo "<input type='hidden' id='cgRegUserMaxUploadCountInGallery$galeryIDuser' value='0'>";
+        if($isNormalVersion){
+            echo "<div id='cgGalleryUploadNormalVersionBulkNote$galeryIDuser' class='cgGalleryUploadNormalVersionBulkNote' data-cg-gid='$galeryIDuser'>";
+            echo "<span style='color:red;'><b>NOTE:</b></span> since plugin version 16.0.0 bulk upload is only available in PRO version";
+            echo "</div>";
         }
 
         echo "<div id='cgGalleryUploadFormTextBefore$galeryIDuser' class='cgGalleryUploadFormTextBefore' data-cg-gid='$galeryIDuser'>";
@@ -113,380 +175,424 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
         echo "<input type='hidden' name='galeryIDuser' value='$galeryIDuser'>";
 
 
-        // for unique ids when multiple shortcodes are inserted on same page
-        $uniqueIdAddition = substr(md5(uniqid(rand().$galeryIDuser, true)),0,5);
+        $isBulkUploadDivRendered = false;
+        $isBulkUploadCaptchaDivRendered = false;
+        $fieldSimpleRecaptcha = [];
+        $fieldGoogleRecaptcha = [];
+        $imageFieldFieldTitle = '';
 
-        foreach($jsonUploadFormSortedByFieldOrder as $fieldOrder => $field){
+        for($i = 0; $i < $maxUpload; $i++){
 
-            if ($field['Field_Type'] == 'image-f'){
-
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-
-                echo "<div class='cg_form_div cg_form_div_image_upload' >";
-                echo "<label for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition'>".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel'])." *</label>";
-                echo "<input type='file' class='cg_input_image_upload_id_in_gallery' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition' $SingleBulkUploadConfiguration />";// Content Feld
-                echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
-                echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
-                echo "</div>";
-
-            }
-
-            if ($field['Field_Type']=='fbt-f' && $field['Active'] == '1'){
-
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $checkIfNeed = $Field_Content['mandatory'];
-
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-                $minLength = $Field_Content['min-char'];
-                $maxLength = $Field_Content['max-char'];
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]' value='fbt'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."'  maxlength='$maxLength' class='cg_input_text_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
-                echo "<input type='hidden' class='minsize' value='$minLength'>"; // Pr�fen minimale Anzahl zeichen
-                echo "<input type='hidden' class='maxsize' value='$maxLength'>"; // Pr�fen maximale Anzahl zeichen
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-            }
-
-            if ($field['Field_Type']=='text-f' && $field['Active'] == '1'){
-
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $checkIfNeed = $Field_Content['mandatory'];
-
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-                $minLength = $Field_Content['min-char'];
-                $maxLength = $Field_Content['max-char'];
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]' value='nf'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."'  maxlength='$maxLength' class='cg_input_text_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
-                echo "<input type='hidden' class='minsize' value='$minLength'>"; // Pr�fen minimale Anzahl zeichen
-                echo "<input type='hidden' class='maxsize' value='$maxLength'>"; // Pr�fen maximale Anzahl zeichen
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed' >";// Pr�fen ob Pflichteingabe
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-            }
-
-            if ($field['Field_Type']=='date-f' && $field['Active'] == '1'){
-
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $format = $field['Field_Content']['format'];
-                $checkIfNeed = $Field_Content['mandatory'];
-
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]' value='dt'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                echo "<input type='text' autocomplete='off' class='cg_upload_form_field_in_gallery cg_input_date_class' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
-                echo "<input type='hidden' class='cg_date_format' value='$format'>";// Fieldorder will be provided
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed' >";// Pr�fen ob Pflichteingabe
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-            }
-
-            if ($field['Field_Type']=='url-f' && $field['Active'] == '1'){
-
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $checkIfNeed = $Field_Content['mandatory'];
-
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]' value='url'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' class='cg_input_url_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser'  id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-
-            }
-
-            if ($field['Field_Type']=='email-f' && $field['Active'] == '1'){
-
-                if(is_user_logged_in()==false){
-                    $fieldId = $field['id'];
-                    $Field_Order = $field['Field_Order'];
+            // just to get $imageFieldFieldTitle
+            foreach($jsonUploadFormSortedByFieldOrder as $fieldOrder => $field){
+                if ($field['Field_Type'] == 'image-f'){
                     $Field_Content = $field['Field_Content'];
-                    $checkIfNeed = $Field_Content['mandatory'];
+                    $imageFieldFieldTitle = $Field_Content['titel'];
+                    break;
+                }
+            }
 
-                    $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                    $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+            // for unique ids when multiple shortcodes are inserted on same page
+            $uniqueIdAddition = substr(md5(uniqid(rand().$galeryIDuser, true)),0,5).$i;
 
-                    echo "<div class='cg_form_div'>";
-                    echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                    echo "<input type='hidden' name='form_input[]'  value='ef'><input type='hidden' name='form_input[]' value='$fieldId'>";//Formart und FormfeldID hidden
-                    echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                    echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' value='' class='cg_input_email_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser'  id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' name='form_input[]'>";// Content Feld, l�nge wird �berpr�ft
-                    echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-                    echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+            if($ActivateBulkUpload==1 && $maxUpload >= 1 && !$isBulkUploadDivRendered){
+                $uniqueIdAdditionBulk = substr(md5(uniqid(rand().$galeryIDuser, true)),0,5).$i;
+                echo "<div class='cg_form_div_image_step cg_form_div_image_step_upload_bulk'>";
+                    echo "<div class='cg_form_div_image_container'>";
+                        echo "<div class='cg_form_div cg_form_div_image_upload cg_form_div_image_upload_bulk'
+                            ondragover='cgJsClass.gallery.upload.events.ondragover(event)' ondragleave='cgJsClass.gallery.upload.events.ondragleave(event)' ondrop='cgJsClass.gallery.upload.events.ondrop(event)'
+                        >";
+                        echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
+                        echo "<label class='cg_input_image_upload_label' for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk'>$imageFieldFieldTitle</label>";
+                        echo "<input type='file' name='databulk[]' class='cg_input_image_upload_id_in_gallery_upload_bulk cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk' name='data[]' multiple />";// Content Feld
+                        echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
+                        echo "</div>";
                     echo "</div>";
-                }
-
+                echo "</div>";
+                $isBulkUploadDivRendered = true;
             }
 
-            if ($field['Field_Type']=='fbd-f' && $field['Active'] == '1'){
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $checkIfNeed = $Field_Content['mandatory'];
+            echo "<div class='cg_form_div_image_step cg_form_div_image_step_single_image $cg_form_div_image_step_single_image_multiple $ActivateBulkUploadCgHide'  data-cg-index='$i'>";
 
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]'  value='fbd'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                echo "<textarea maxlength='".$Field_Content['max-char']."' class='cg_textarea_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
-                echo "<input type='hidden' class='minsize' value='".$Field_Content['min-char']."'>"; // Pr�fen minimale Anzahl zeichen
-                echo "<input type='hidden' class='maxsize' value='".$Field_Content['max-char']."'>"; // Pr�fen maximale Anzahl zeichen
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-
-            }
-
-            if ($field['Field_Type']=='comment-f' && $field['Active'] == '1'){
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $checkIfNeed = $Field_Content['mandatory'];
-
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]'  value='kf'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                echo "<textarea maxlength='".$Field_Content['max-char']."' class='cg_textarea_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' name='form_input[]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
-                echo "<input type='hidden' class='minsize' value='".$Field_Content['min-char']."'>"; // Pr�fen minimale Anzahl zeichen
-                echo "<input type='hidden' class='maxsize' value='".$Field_Content['max-char']."'>"; // Pr�fen maximale Anzahl zeichen
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-            }
-
-            if ($field['Field_Type']=='check-f' && $field['Active'] == '1'){
-
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $Field_Version = (!empty($field['Version'])) ? $field['Version'] : '';
-                $checkIfNeed = $Field_Content['mandatory'];
-
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-             //   $checkIfNeed = $Field_Content['mandatory'];
-
-           //     $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-                if(empty($Field_Version)){// then must be old form and always required
-                    $necessary = '*';
-                    $checkIfNeed = 'on';
-                }
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]'  value='cb'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-                echo "<div class='cg-check-agreement-container'>";
-                echo "<div class='cg-check-agreement-checkbox'>";
-                echo "<input type='checkbox' class='cg_check_agreement_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' name='form_input[]' value='checked' >";
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-                echo "</div>";
-                echo "<div class='cg-check-agreement-html'>".contest_gal1ery_convert_for_html_output($Field_Content['content']);
-                echo "</div>";
-                echo "</div>";
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-
-            }
-
-            if ($field['Field_Type']=='select-f' && $field['Active'] == '1'){
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $checkIfNeed = $Field_Content['mandatory'];
-
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]'  value='se'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-
-                $textAr = explode("\n", $Field_Content['content']);
-
-                echo "<select name='form_input[]' class='cg_input_select_class cg_upload_form_field_in_gallery'  id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' data-cg-gid='$galeryIDuser' >";
-
-                echo "<option value='0'>$language_pleaseSelect</option>";
-
-                foreach($textAr as $key => $value){
-
-                    $value = sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($value));
-                    echo "<option value='$value'>$value</option>";
-
-                }
-
-                echo "</select>";
-
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-
-            }
-
-            if ($field['Field_Type']=='selectc-f' && $field['Active'] == '1'){
-                $fieldId = $field['id'];
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-                $checkIfNeed = $Field_Content['mandatory'];
-
-                $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
-                $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
-
-                echo "<div class='cg_form_div'>";
-                echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
-                echo "<input type='hidden' name='form_input[]'  value='sec'><input type='hidden' name='form_input[]' value='$fieldId'>";// Formart und FormfeldID hidden
-                echo "<input type='hidden' name='form_input[]'  value='$Field_Order'>";// Fieldorder will be provided
-
-
-                echo "<select name='form_input[]' class='cg_input_select_class cg_upload_form_field_in_gallery' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' data-cg-gid='$galeryIDuser' >";
-
-                echo "<option value='0'>$language_pleaseSelect</option>";
-
-                foreach($jsonCategories as $categoryKey => $category){
-
-                    echo "<option value='".$categoryKey."' >".sanitize_text_field($category['Name'])."</option>";
-
-                }
-
-                echo "</select>";
-
-                echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
-                echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
-                echo "</div>";
-
-            }
-
-            if ($field['Field_Type']=='html-f' && $field['Active'] == '1'){
-                $Field_Order = $field['Field_Order'];
-                $Field_Content = $field['Field_Content'];
-
-                echo "<div class='cg_form_div cg_html_field_class'>";
-                echo contest_gal1ery_convert_for_html_output($Field_Content['content']);
-                echo "</div>";
-
-            }
-
-            if ($field['Field_Type']=='caRo-f' && $field['Active'] == '1'){
-
-                $Field_Content = $field['Field_Content'];
-
-                echo "<div class='cg_form_div cg_captcha_not_a_robot_field_in_gallery' data-cg-gid='$galeryIDuser' >";
-                echo "<label for='cg_$wp_create_nonce' >".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))."</label>";
-                echo "<p class='cg_input_error cg_hide'></p>";
-                echo "</div>";
-
-            }
-
-            if ($field['Field_Type']=='caRoRe-f' && $field['Active'] == '1'){
-
-
-                echo "<div class='cg_form_div cg_recaptcha_not_a_robot_field' >";
-                echo "<div class='cg_recaptcha_in_gallery_form cg_recaptcha_form' id='cgRecaptchaForm$galeryIDuser'>";
+                echo "<div class='cg_form_div_image_remove cg_hide' data-cg-gid='$galeryIDuser' >";
 
                 echo "</div>";
-                echo "<p class='cg_input_error cg_hide cg_recaptcha_not_valid_in_gallery_form_error' id='cgRecaptchaNotValidInGalleryFormError$galeryIDuser'></p>";
-                echo "</div>";
-                ?>
 
-                <script type="text/javascript">
-
-                    if(typeof cgRecaptchaFormInGalleryRendered == 'undefined'){
-
-                        cgRecaptchaFormInGalleryRendered = true;
-
-                        var galeryID = "<?php echo $galeryIDuser; ?>";
-
-                        cgOnloadCallbackInGallery = function() {
-
-                            var ReCaKey = "<?php echo (!empty($field['ReCaKey'])) ? $field['ReCaKey'] : '1' ; ?>";
-                            var cgRecaptchaNotValidInGalleryFormError = "<?php echo 'cgRecaptchaNotValidInGalleryFormError'.$galeryIDuser.''; ?>";
-                            var cgRecaptchaInGalleryForm = "<?php echo 'cgRecaptchaForm'.$galeryIDuser.''; ?>";
-
-                            // callback when clicking recaptcha
-                            cgCaRoReCallbackInGallery = function() {
-
-                                cgRecaptchaFormInGalleryCalled = true;
-
-                                if(typeof cgRecaptchaFormNormalCalled != 'undefined'){
-                                       return;
-                                }
-
-                                var element = document.getElementById(cgRecaptchaNotValidInGalleryFormError);
-                                //element.parentNode.removeChild(element);
-                                element.classList.remove("cg_recaptcha_not_valid_in_gallery_form_error");
-                                element.classList.add("cg_hide");
-                            };
-
-                            grecaptcha.render(cgRecaptchaInGalleryForm, {
-                                'sitekey' : ReCaKey,
-                                'callback' : 'cgCaRoReCallbackInGallery'
-                            });
-
-                        };
+                echo "<div class='cg_form_div_image_container' data-cg-index='$i'>";
 
 
+                foreach($jsonUploadFormSortedByFieldOrder as $fieldOrder => $field){
+
+                    if ($field['Field_Type'] == 'image-f'){
+
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+
+
+                        echo "<div class='cg_form_div cg_form_div_image_upload' 
+                            $ondragSingleUpload
+                        >";
+                        echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
+                        echo "<label class='cg_input_image_upload_label' for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition'>".$imageFieldFieldTitle."</label>";
+                        echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition' name='data[]' />";// Content Feld
+                        echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
+                        echo "</div>";
+
+                        break;
 
                     }
 
-                </script>
-                <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadCallbackInGallery&render=explicit&hl=<?php echo (!empty($field['ReCaLang'])) ? $field['ReCaLang'] : 'en'; ?>"
-                        async defer>
-                </script>
+                }
 
+                echo "</div>";
 
-                <?php
+            $cg_hidden_element = 'cg_hidden_element';
 
-
+            if($UploadFormAppearance==1){
+                $cg_hidden_element = '';
             }
 
+                echo "<div class='cg_form_div_inputs_container $cg_hidden_element'  data-cg-index='$i'>";
+
+                    foreach($jsonUploadFormSortedByFieldOrder as $fieldOrder => $field){
+
+                    if ($field['Field_Type']=='fbt-f' && $field['Active'] == '1'){
+
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                        $minLength = $Field_Content['min-char'];
+                        $maxLength = $Field_Content['max-char'];
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]' value='fbt'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+                        echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."'  maxlength='$maxLength' class='cg_input_text_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[$Field_Order][]'>";// Content Feld, l�nge wird �berpr�ft
+                        echo "<input type='hidden' class='minsize' value='$minLength'>"; // Pr�fen minimale Anzahl zeichen
+                        echo "<input type='hidden' class='maxsize' value='$maxLength'>"; // Pr�fen maximale Anzahl zeichen
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+                    }
+
+                    if ($field['Field_Type']=='text-f' && $field['Active'] == '1'){
+
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                        $minLength = $Field_Content['min-char'];
+                        $maxLength = $Field_Content['max-char'];
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]' value='nf'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+                        echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."'  maxlength='$maxLength' class='cg_input_text_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[$Field_Order][]'>";// Content Feld, l�nge wird �berpr�ft
+                        echo "<input type='hidden' class='minsize' value='$minLength'>"; // Pr�fen minimale Anzahl zeichen
+                        echo "<input type='hidden' class='maxsize' value='$maxLength'>"; // Pr�fen maximale Anzahl zeichen
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed' >";// Pr�fen ob Pflichteingabe
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+                    }
+
+                    if ($field['Field_Type']=='date-f' && $field['Active'] == '1'){
+
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $format = $field['Field_Content']['format'];
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]' value='dt'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+                        echo "<input type='text' autocomplete='off' class='cg_upload_form_field_in_gallery cg_input_date_class' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[$Field_Order][]'>";// Content Feld, l�nge wird �berpr�ft
+                        echo "<input type='hidden' class='cg_date_format' value='$format'>";// Fieldorder will be provided
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed' >";// Pr�fen ob Pflichteingabe
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+                    }
+
+                    if ($field['Field_Type']=='url-f' && $field['Active'] == '1'){
+
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]' value='url'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+                        echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' class='cg_input_url_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser'  id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' value='' name='form_input[$Field_Order][]'>";// Content Feld, l�nge wird �berpr�ft
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+
+                    }
+
+                    if ($field['Field_Type']=='email-f' && $field['Active'] == '1'){
+
+                        if(is_user_logged_in()==false){
+                            $fieldId = $field['id'];
+                            $Field_Order = $field['Field_Order'];
+                            $Field_Content = $field['Field_Content'];
+                            $checkIfNeed = $Field_Content['mandatory'];
+
+                            $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                            $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                            echo "<div class='cg_form_div'>";
+                            echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                            echo "<input type='hidden' name='form_input[$Field_Order][]'  value='ef'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";//Formart und FormfeldID hidden
+                            echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+                            echo "<input type='text' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' value='' class='cg_input_email_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser'  id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' name='form_input[$Field_Order][]'>";// Content Feld, l�nge wird �berpr�ft
+                            echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                            echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                            echo "</div>";
+                        }
+
+                    }
+
+                    if ($field['Field_Type']=='fbd-f' && $field['Active'] == '1'){
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='fbd'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+                        echo "<textarea maxlength='".$Field_Content['max-char']."' class='cg_textarea_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' name='form_input[$Field_Order][]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
+                        echo "<input type='hidden' class='minsize' value='".$Field_Content['min-char']."'>"; // Pr�fen minimale Anzahl zeichen
+                        echo "<input type='hidden' class='maxsize' value='".$Field_Content['max-char']."'>"; // Pr�fen maximale Anzahl zeichen
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+
+                    }
+
+                    if ($field['Field_Type']=='comment-f' && $field['Active'] == '1'){
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='kf'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+                        echo "<textarea maxlength='".$Field_Content['max-char']."' class='cg_textarea_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' placeholder='".contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['content'])."' name='form_input[$Field_Order][]'  rows='10' ></textarea>";// Content Feld, l�nge wird �berpr�ft
+                        echo "<input type='hidden' class='minsize' value='".$Field_Content['min-char']."'>"; // Pr�fen minimale Anzahl zeichen
+                        echo "<input type='hidden' class='maxsize' value='".$Field_Content['max-char']."'>"; // Pr�fen maximale Anzahl zeichen
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+                    }
+
+                    if ($field['Field_Type']=='check-f' && $field['Active'] == '1'){
+
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $Field_Version = (!empty($field['Version'])) ? $field['Version'] : '';
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+                     //   $checkIfNeed = $Field_Content['mandatory'];
+
+                   //     $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                        if(empty($Field_Version)){// then must be old form and always required
+                            $necessary = '*';
+                            $checkIfNeed = 'on';
+                        }
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='cb'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+                        echo "<div class='cg-check-agreement-container'>";
+                        echo "<div class='cg-check-agreement-checkbox'>";
+                        echo "<input type='checkbox' class='cg_check_agreement_class cg_upload_form_field_in_gallery' data-cg-gid='$galeryIDuser' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' name='form_input[$Field_Order][]' value='checked' >";
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                        echo "</div>";
+                        echo "<div class='cg-check-agreement-html'>".contest_gal1ery_convert_for_html_output($Field_Content['content']);
+                        echo "</div>";
+                        echo "</div>";
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+
+                    }
+
+                    if ($field['Field_Type']=='select-f' && $field['Active'] == '1'){
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='se'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+
+                        $textAr = explode("\n", $Field_Content['content']);
+
+                        echo "<select name='form_input[$Field_Order][]' class='cg_input_select_class cg_upload_form_field_in_gallery'  id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' data-cg-gid='$galeryIDuser' >";
+
+                        echo "<option value='0'>$language_pleaseSelect</option>";
+
+                        foreach($textAr as $key => $value){
+
+                            $value = sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($value));
+                            echo "<option value='$value'>$value</option>";
+
+                        }
+
+                        echo "</select>";
+
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+
+                    }
+
+                    if ($field['Field_Type']=='selectc-f' && $field['Active'] == '1'){
+                        $fieldId = $field['id'];
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+                        $checkIfNeed = $Field_Content['mandatory'];
+
+                        $necessary = ($Field_Content['mandatory']=='on') ? '*' : '' ;
+                        $checkIfNeed = ($Field_Content['mandatory']=='on') ? 'on' : '' ;
+
+                        echo "<div class='cg_form_div'>";
+                        echo "<label for='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition'>".sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']))." $necessary</label>";
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='sec'><input type='hidden' name='form_input[$Field_Order][]' value='$fieldId'>";// Formart und FormfeldID hidden
+                        echo "<input type='hidden' name='form_input[$Field_Order][]'  value='$Field_Order'>";// Fieldorder will be provided
+
+
+                        echo "<select name='form_input[$Field_Order][]' class='cg_input_select_class cg_upload_form_field_in_gallery' id='cg_upload_form_field_in_gallery$fieldId$uniqueIdAddition' data-cg-gid='$galeryIDuser' >";
+
+                        echo "<option value='0'>$language_pleaseSelect</option>";
+
+                        foreach($jsonCategories as $categoryKey => $category){
+
+                            echo "<option value='".$categoryKey."' >".sanitize_text_field($category['Name'])."</option>";
+
+                        }
+
+                        echo "</select>";
+
+                        echo "<input type='hidden' class='cg_form_required' value='$checkIfNeed'>";// Pr�fen ob Pflichteingabe
+                        echo "<p class='cg_input_error cg_hide'></p>";// Fehlermeldung erscheint hier
+                        echo "</div>";
+
+                    }
+
+                    if ($field['Field_Type']=='html-f' && $field['Active'] == '1'){
+                        $Field_Order = $field['Field_Order'];
+                        $Field_Content = $field['Field_Content'];
+
+                        echo "<div class='cg_form_div cg_html_field_class'>";
+                        echo contest_gal1ery_convert_for_html_output($Field_Content['content']);
+                        echo "</div>";
+
+                    }
+
+                    if ($field['Field_Type']=='caRo-f' && $field['Active'] == '1'){
+
+                        $fieldSimpleRecaptcha = $field;
+
+                        if(!$isDefinitelyBulkUpload){
+                            include ('gallery-upload-form-simple-recaptcha.php');
+                        }
+
+                    }
+
+                    if ($field['Field_Type']=='caRoRe-f' && $field['Active'] == '1'){
+
+                        $fieldGoogleRecaptcha = $field;
+
+                        if(!$isDefinitelyBulkUpload && !$isGoogleRecaptchaAlreadyRendered){
+                            include ('gallery-upload-form-google-recaptcha.php');
+                            $isGoogleRecaptchaAlreadyRendered = true;
+                        }
+
+                    }
+
+                }
+
+                echo "</div>";
+
+            echo "</div>";
+
+            if($ActivateBulkUpload==1 && $BulkUploadQuantity > 1 && $i != $maxUpload - 1){
+                echo "<hr class='cg_form_div_multiple_hr $ActivateBulkUploadCgHide'>";
+            }
+
+            if($isDefinitelyBulkUpload && !$isBulkUploadCaptchaDivRendered){
+                if(!empty($fieldSimpleRecaptcha) || !empty($fieldGoogleRecaptcha)){
+                    $uniqueIdAdditionBulk = substr(md5(uniqid(rand().$galeryIDuser, true)),0,5).$i;
+                    echo "<div class='cg_form_div_image_step cg_form_div_image_step_upload_bulk_captcha cg_hide'>";
+
+                        if(!empty($fieldSimpleRecaptcha)){
+                            include ('gallery-upload-form-simple-recaptcha.php');
+                        }
+
+                        if(!empty($fieldGoogleRecaptcha)){
+                            include ('gallery-upload-form-google-recaptcha.php');
+                        }
+
+                    echo "</div>";
+                    $isBulkUploadCaptchaDivRendered = true;
+                }
+            }
 
         }
 
-        echo "<div class='cg_form_div cg_form_upload_submit_div' >";
-        echo "<input type='submit' name='cg_form_submit' class='cg_users_upload_submit' data-cg-gid='$galeryIDuser' value='$language_sendUpload'>";
-        echo "<p class='cg_input_error cg_hide'></p>";
+        $cg_hide = 'cg_hide';
 
+        if($UploadFormAppearance==1){
+            $cg_hide = '';
+        }
+
+        echo "<div class='cg_form_div cg_form_upload_submit_div $cg_hide' >";
+        if($ActivateBulkUpload==1 && $BulkUploadQuantity){
+            echo "<hr class='cg_form_div_multiple_hr cg_hide'>";
+        }
+            echo "<input type='submit' name='cg_form_submit' class='cg_users_upload_submit $cg_form_submit_bulk_upload' data-cg-gid='$galeryIDuser' value='$language_sendUpload'>";
+            echo "<p class='cg_input_error cg_hide'></p>";
         echo "</div>";
 
         echo "</form>";

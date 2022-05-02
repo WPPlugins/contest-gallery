@@ -161,6 +161,251 @@ echo <<<HEREDOC
 HEREDOC;
 
 echo <<<HEREDOC
+HEREDOC;
+/*    <div class='cg_view_options_rows_container'>
+        <p class='cg_view_options_rows_container_title'>Upload form appearance</span></p>
+        <div class="cg_view_options_row">
+            <div class="cg_view_option cg_view_option_100_percent" id="UploadFormAppearanceContainer">
+                <div class="cg_view_option_title">
+                    <p style="margin-right: -30px;">Show upload form opened at the beginning</p>
+                </div>
+                <div class="cg_view_option_checkbox cg_view_option_checked">
+                    <input type="checkbox" name="UploadFormAppearance" id="UploadFormAppearance" $UploadFormAppearance value="1">
+                </div>
+            </div>
+       </div>
+    </div>*/
+echo <<<HEREDOC
+HEREDOC;
+
+$cgProFalseActivateBulkUpload = '';
+
+// if $ActivateBulkUpload == 1, user has to be able to uncheck on own
+if(cg_get_version()=='contest-gallery' && $ActivateBulkUpload !='checked'){
+    $cgProFalseActivateBulkUpload = 'cg-pro-false';
+}
+
+echo <<<HEREDOC
+    <div class='cg_view_options_rows_container'>
+HEREDOC;
+echo <<<HEREDOC
+        <p class='cg_view_options_rows_container_title'>Image size and bulk upload options</span></p>
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_border_right_none cg_view_option_33_percent' id="ActivatePostMaxMBContainer">
+                    <div class='cg_view_option_title'>
+                        <p>Restrict frontend upload size</p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" id="ActivatePostMaxMB" name="ActivatePostMaxMB" $ActivatePostMaxMB>
+                    </div>
+                </div>
+                <div class='cg_view_option cg_view_option_67_percent cg_border_left_none' id="PostMaxMBContainer">
+                    <div class='cg_view_option_title' >
+                        <p>Maximum upload size in MB per image<br><span class="cg_view_option_title_note">If empty then no restrictions<br><br>
+                        <span class="cg-info-position-relative">Maximum <b>upload_max_filesize</b> in your PHP configuration: <b>$upload_max_filesize MB</b><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px;left: 148px;display: none;">Maximum upload size per image<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
+ <br>To increase in php.ini file use:<br><b>upload_max_filesize = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
+ </span>
+ <span class="cg-info-position-relative">Maximum <b>post_max_size</b> in your PHP configuration: <b>$post_max_size MB</b><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px;left: 130px;display: none;">Describes the maximum size of a post which can be done when a form submits.<br>
+ Example: you try to upload 3 images with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
+ <br>To increase in php.ini file use:<br><b>post_max_size = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
+ </span>
+ </span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input id="PostMaxMB" type="text" name="PostMaxMB" value="$PostMaxMB" maxlength="20" style="width:width:300px;" >
+                    </div>
+                </div>
+            </div>
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_border_top_none cg_border_right_none cg_border_bottom_none $cgProFalseActivateBulkUpload' id="ActivateBulkUploadContainer">
+                    <div class='cg_view_option_title'>
+                        <p>Activate bulk (multiple images) upload in frontend</p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" id="ActivateBulkUpload" name="ActivateBulkUpload" $ActivateBulkUpload>
+                    </div>
+                </div>
+                <div class='cg_view_option cg_border_top_right_none cg_border_left_none cg_border_bottom_none cg-pro-false-no-label $cgProFalse' id="BulkUploadQuantityContainer">
+                    <div class='cg_view_option_title'>
+                        <p>Maximum number of images<br>for bulk upload<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input id="BulkUploadQuantity" type="text" name="BulkUploadQuantity" value="$BulkUploadQuantity" maxlength="20" >
+                    </div>
+                </div>
+                <div class='cg_view_option cg_border_top_none cg_border_left_none cg_border_bottom_none $cgProFalse' id="BulkUploadMinQuantityContainer">
+                    <div class='cg_view_option_title'>
+                        <p>Minimum number of images<br>for bulk upload<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input id="BulkUploadMinQuantity" type="text" name="BulkUploadMinQuantity" value="$BulkUploadMinQuantity" maxlength="20" >
+                    </div>
+                </div>
+            </div>
+HEREDOC;
+/*
+<div class='cg_view_options_row'>
+                    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' id="BulkUploadTypeContainer">
+                        <div class='cg_view_option_title'>
+                            <p>Bulk uplod type</p>
+                        </div>
+                        <div class='cg_view_option_radio_multiple'>
+                            <div class='cg_view_option_radio_multiple_container'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    Upload and edit<br>every image individually
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                    <input type="radio" name="BulkUploadType" class="cg_view_option_radio_multiple_input_field"  $BulkUploadTypeIndividually  value="1"/>
+                                </div>
+                            </div>
+                            <div class='cg_view_option_radio_multiple_container BlogLookFullWindowContainer'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    Upload and edit<br>all images at once
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                    <input type="radio" name="BulkUploadType" class="cg_view_option_radio_multiple_input_field"  $BulkUploadTypeAtOnce  value="2"  />
+                                </div>
+                            </div>
+                    </div>
+                </div>
+            </div>*/
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+        <div class='cg_view_option cg_border_right_none cg-allow-res' id="MaxResJPGonContainer">
+            <div class='cg_view_option_title'>
+                <p>Restrict resolution for uploading<br>of JPG pics<span class="cg_view_option_title_note">
+                <span class="cg-info-position-relative"><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px; left: 10px; display: none;">This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics. If your webhosting service is not so powerfull then you should use this restriction.
+ </span>
+ </span>
+ </span>
+  <span class="cg_allow_res_note cg_hide">
+  <span class="cg_allow_res_note_title">Pay attention:</span>If resolution of an image is to high some servers have not enough power to convert that to lower
+resoultions. Official WordPress Api which is used by plugin converts every uploaded image
+to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
+You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.
+</span>
+ </p>
+             </div>
+            <div class='cg_view_option_checkbox'>
+                <input id='MaxResJPGon' type='checkbox' class="cg-allow-res-checkbox" name='MaxResJPGon' $MaxResJPGon >
+            </div>
+        </div>
+        <div class='cg_view_option cg_border_right_none cg_border_left_none' id="MaxResJPGwidthContainer">
+            <div class='cg_view_option_title'>
+                <p>Maximum resolution width<br>for JPGs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+            </div>
+            <div class='cg_view_option_input'>
+                <input id="MaxResJPGwidth" class="cg_font_size_14" type="text" name="MaxResJPGwidth" value="$MaxResJPGwidth" maxlength="20"  >
+            </div>
+        </div>
+        <div class='cg_view_option cg_border_left_none' id="MaxResJPGheightContainer">
+            <div class='cg_view_option_title'>
+                <p>Maximum resolution height<br>for JPGs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+            </div>
+            <div class='cg_view_option_input'>
+                <input id="MaxResJPGheight" class="cg_font_size_14" type="text" name="MaxResJPGheight" value="$MaxResJPGheight" maxlength="20" >
+            </div>
+        </div>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+        <div class='cg_view_option cg_border_top_right_none cg-allow-res' id="MaxResPNGonContainer">
+            <div class='cg_view_option_title'>
+                <p>Restrict resolution for uploading<br>of PNG pics<span class="cg_view_option_title_note">
+                <span class="cg-info-position-relative"><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px; left: 10px; display: none;">This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics. If your webhosting service is not so powerfull then you should use this restriction.
+ </span>
+ </span>
+ </span>
+  <span class="cg_allow_res_note cg_hide">
+  <span class="cg_allow_res_note_title">Pay attention:</span>If resolution of an image is to high some servers have not enough power to convert that to lower
+resoultions. Official WordPress Api which is used by plugin converts every uploaded image
+to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
+You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.
+</span>
+ </p>
+            </div>
+            <div class='cg_view_option_checkbox'>
+                <input id='MaxResPNGon' type='checkbox' class="cg-allow-res-checkbox" name='MaxResPNGon' $MaxResPNGon >
+            </div>
+        </div>
+        <div class='cg_view_option cg_border_top_right_none cg_border_left_none' id="MaxResPNGwidthContainer">
+            <div class='cg_view_option_title'>
+                <p>Maximum resolution width<br>for PNGs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+            </div>
+            <div class='cg_view_option_input'>
+                <input id="MaxResPNGwidth" class="cg_font_size_14" type="text" name="MaxResPNGwidth" value="$MaxResPNGwidth" maxlength="20"  >
+            </div>
+        </div>
+        <div class='cg_view_option cg_border_top_none cg_border_left_none' id="MaxResPNGheightContainer">
+            <div class='cg_view_option_title'>
+                <p>Maximum resolution height<br>for PNGs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+            </div>
+            <div class='cg_view_option_input'>
+                <input id="MaxResPNGheight" class="cg_font_size_14" type="text" name="MaxResPNGheight" value="$MaxResPNGheight" maxlength="20" >
+            </div>
+        </div>
+</div>
+HEREDOC;
+
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+        <div class='cg_view_option cg_border_top_right_none cg-allow-res' id="MaxResGIFonContainer">
+            <div class='cg_view_option_title'>
+                <p>Restrict resolution for uploading<br>of GIF pics<span class="cg_view_option_title_note">
+                <span class="cg-info-position-relative"><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px; left: 10px; display: none;">This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics. If your webhosting service is not so powerfull then you should use this restriction.
+ </span>
+ </span>
+ </span>
+  <span class="cg_allow_res_note cg_hide">
+  <span class="cg_allow_res_note_title">Pay attention:</span>If resolution of an image is to high some servers have not enough power to convert that to lower
+resoultions. Official WordPress Api which is used by plugin converts every uploaded image
+to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
+You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.
+</span>
+ </p>
+            </div>
+            <div class='cg_view_option_checkbox'>
+                <input id='MaxResGIFon' type='checkbox'  class="cg-allow-res-checkbox" name='MaxResGIFon' $MaxResGIFon >
+            </div>
+        </div>
+        <div class='cg_view_option cg_border_top_right_none cg_border_left_none' id="MaxResGIFwidthContainer">
+            <div class='cg_view_option_title'>
+                <p>Maximum resolution width<br>for GIFs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+            </div>
+            <div class='cg_view_option_input'>
+                <input id="MaxResGIFwidth" class="cg_font_size_14" type="text" name="MaxResGIFwidth" value="$MaxResGIFwidth" maxlength="20"  >
+            </div>
+        </div>
+        <div class='cg_view_option cg_border_top_none cg_border_left_none' id="MaxResGIFheightContainer">
+            <div class='cg_view_option_title'>
+                <p>Maximum resolution height<br>for GIFs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+            </div>
+            <div class='cg_view_option_input'>
+                <input id="MaxResGIFheight" class="cg_font_size_14" type="text" name="MaxResGIFheight" value="$MaxResGIFheight" maxlength="20" >
+            </div>
+        </div>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Limit uploads and user recognition methods</span></p>
             <div class='cg_view_options_row'>
@@ -230,199 +475,6 @@ echo <<<HEREDOC
 HEREDOC;
 
 
-echo <<<HEREDOC
-    <div class='cg_view_options_rows_container'>
-HEREDOC;
-echo <<<HEREDOC
-        <p class='cg_view_options_rows_container_title'>Image size upload options</span></p>
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_border_right_none cg_view_option_33_percent' id="ActivatePostMaxMBContainer">
-                    <div class='cg_view_option_title'>
-                        <p>Restrict frontend upload size</p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" id="ActivatePostMaxMB" name="ActivatePostMaxMB" $ActivatePostMaxMB>
-                    </div>
-                </div>
-                <div class='cg_view_option cg_view_option_67_percent' id="PostMaxMBContainer">
-                    <div class='cg_view_option_title' >
-                        <p>Maximum upload size in MB per image<br><span class="cg_view_option_title_note">If empty then no restrictions<br><br>
-                        <span class="cg-info-position-relative">Maximum <b>upload_max_filesize</b> in your PHP configuration: <b>$upload_max_filesize MB</b><br>
-<span class="cg-info-icon">more info</span>
- <span class="cg-info-container" style="top: 52px;left: 148px;display: none;">Maximum upload size per image<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
- <br>To increase in php.ini file use:<br><b>upload_max_filesize = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
- </span>
- <span class="cg-info-position-relative">Maximum <b>post_max_size</b> in your PHP configuration: <b>$post_max_size MB</b><br>
-<span class="cg-info-icon">more info</span>
- <span class="cg-info-container" style="top: 52px;left: 130px;display: none;">Describes the maximum size of a post which can be done when a form submits.<br>
- Example: you try to upload 3 images with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
- <br>To increase in php.ini file use:<br><b>post_max_size = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
- </span>
- </span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input id="PostMaxMB" type="text" name="PostMaxMB" value="$PostMaxMB" maxlength="20" style="width:width:300px;" >
-                    </div>
-                </div>
-            </div>
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_border_top_right_none' id="ActivateBulkUploadContainer">
-                    <div class='cg_view_option_title'>
-                        <p>Activate bulk (multiple images) upload in frontend</p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" id="ActivateBulkUpload" name="ActivateBulkUpload" $ActivateBulkUpload>
-                    </div>
-                </div>
-                <div class='cg_view_option cg_border_top_right_none' id="BulkUploadQuantityContainer">
-                    <div class='cg_view_option_title'>
-                        <p>Maximum number of images<br>for bulk upload<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input id="BulkUploadQuantity" type="text" name="BulkUploadQuantity" value="$BulkUploadQuantity" maxlength="20" >
-                    </div>
-                </div>
-                <div class='cg_view_option cg_border_top_none' id="BulkUploadMinQuantityContainer">
-                    <div class='cg_view_option_title'>
-                        <p>Minimum number of images<br>for bulk upload<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input id="BulkUploadMinQuantity" type="text" name="BulkUploadMinQuantity" value="$BulkUploadMinQuantity" maxlength="20" >
-                    </div>
-                </div>
-            </div>
-HEREDOC;
-
-echo <<<HEREDOC
-<div class='cg_view_options_row'>
-        <div class='cg_view_option cg_border_top_right_none cg-allow-res' id="MaxResJPGonContainer">
-            <div class='cg_view_option_title'>
-                <p>Restrict resolution for uploading<br>of JPG pics<span class="cg_view_option_title_note">
-                <span class="cg-info-position-relative"><br>
-<span class="cg-info-icon">more info</span>
- <span class="cg-info-container" style="top: 52px; left: 10px; display: none;">This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics. If your webhosting service is not so powerfull then you should use this restriction.
- </span>
- </span>
- </span>
-  <span class="cg_allow_res_note cg_hide">
-  <span class="cg_allow_res_note_title">Pay attention:</span>If resolution of an image is to high some servers have not enough power to convert that to lower
-resoultions. Official WordPress Api which is used by plugin converts every uploaded image
-to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
-You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.
-</span>
- </p>
-             </div>
-            <div class='cg_view_option_checkbox'>
-                <input id='MaxResJPGon' type='checkbox' class="cg-allow-res-checkbox" name='MaxResJPGon' $MaxResJPGon >
-            </div>
-        </div>
-        <div class='cg_view_option cg_border_top_right_none' id="MaxResJPGwidthContainer">
-            <div class='cg_view_option_title'>
-                <p>Maximum resolution width<br>for JPGs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-            </div>
-            <div class='cg_view_option_input'>
-                <input id="MaxResJPGwidth" class="cg_font_size_14" type="text" name="MaxResJPGwidth" value="$MaxResJPGwidth" maxlength="20"  >
-            </div>
-        </div>
-        <div class='cg_view_option cg_border_top_none' id="MaxResJPGheightContainer">
-            <div class='cg_view_option_title'>
-                <p>Maximum resolution height<br>for JPGs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-            </div>
-            <div class='cg_view_option_input'>
-                <input id="MaxResJPGheight" class="cg_font_size_14" type="text" name="MaxResJPGheight" value="$MaxResJPGheight" maxlength="20" >
-            </div>
-        </div>
-</div>
-HEREDOC;
-
-echo <<<HEREDOC
-<div class='cg_view_options_row'>
-        <div class='cg_view_option cg_border_top_right_none cg-allow-res' id="MaxResPNGonContainer">
-            <div class='cg_view_option_title'>
-                <p>Restrict resolution for uploading<br>of PNG pics<span class="cg_view_option_title_note">
-                <span class="cg-info-position-relative"><br>
-<span class="cg-info-icon">more info</span>
- <span class="cg-info-container" style="top: 52px; left: 10px; display: none;">This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics. If your webhosting service is not so powerfull then you should use this restriction.
- </span>
- </span>
- </span>
-  <span class="cg_allow_res_note cg_hide">
-  <span class="cg_allow_res_note_title">Pay attention:</span>If resolution of an image is to high some servers have not enough power to convert that to lower
-resoultions. Official WordPress Api which is used by plugin converts every uploaded image
-to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
-You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.
-</span>
- </p>
-            </div>
-            <div class='cg_view_option_checkbox'>
-                <input id='MaxResPNGon' type='checkbox' class="cg-allow-res-checkbox" name='MaxResPNGon' $MaxResPNGon >
-            </div>
-        </div>
-        <div class='cg_view_option cg_border_top_right_none' id="MaxResPNGwidthContainer">
-            <div class='cg_view_option_title'>
-                <p>Maximum resolution width<br>for PNGs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-            </div>
-            <div class='cg_view_option_input'>
-                <input id="MaxResPNGwidth" class="cg_font_size_14" type="text" name="MaxResPNGwidth" value="$MaxResPNGwidth" maxlength="20"  >
-            </div>
-        </div>
-        <div class='cg_view_option cg_border_top_none' id="MaxResPNGheightContainer">
-            <div class='cg_view_option_title'>
-                <p>Maximum resolution height<br>for PNGs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-            </div>
-            <div class='cg_view_option_input'>
-                <input id="MaxResPNGheight" class="cg_font_size_14" type="text" name="MaxResPNGheight" value="$MaxResPNGheight" maxlength="20" >
-            </div>
-        </div>
-</div>
-HEREDOC;
-
-
-echo <<<HEREDOC
-<div class='cg_view_options_row'>
-        <div class='cg_view_option cg_border_top_right_none cg-allow-res' id="MaxResGIFonContainer">
-            <div class='cg_view_option_title'>
-                <p>Restrict resolution for uploading<br>of GIF pics<span class="cg_view_option_title_note">
-                <span class="cg-info-position-relative"><br>
-<span class="cg-info-icon">more info</span>
- <span class="cg-info-container" style="top: 52px; left: 10px; display: none;">This allows you to restrict the resolution of the pictures which will be uploaded in frontend. It depends on your web hosting provider how big resolution ca be be for uploaded pics. If your webhosting service is not so powerfull then you should use this restriction.
- </span>
- </span>
- </span>
-  <span class="cg_allow_res_note cg_hide">
-  <span class="cg_allow_res_note_title">Pay attention:</span>If resolution of an image is to high some servers have not enough power to convert that to lower
-resoultions. Official WordPress Api which is used by plugin converts every uploaded image
-to lower resolution. Then image with required resolution can be taken to reduce traffic and image load in frontend.
-You have to find out by testing on yourself what resolution your server can handle. If your server can not handle the resolution it will lead in some timeout or overload error when uploading.
-</span>
- </p>
-            </div>
-            <div class='cg_view_option_checkbox'>
-                <input id='MaxResGIFon' type='checkbox'  class="cg-allow-res-checkbox" name='MaxResGIFon' $MaxResGIFon >
-            </div>
-        </div>
-        <div class='cg_view_option cg_border_top_right_none' id="MaxResGIFwidthContainer">
-            <div class='cg_view_option_title'>
-                <p>Maximum resolution width<br>for GIFs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-            </div>
-            <div class='cg_view_option_input'>
-                <input id="MaxResGIFwidth" class="cg_font_size_14" type="text" name="MaxResGIFwidth" value="$MaxResGIFwidth" maxlength="20"  >
-            </div>
-        </div>
-        <div class='cg_view_option cg_border_top_none' id="MaxResGIFheightContainer">
-            <div class='cg_view_option_title'>
-                <p>Maximum resolution height<br>for GIFs in pixel<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-            </div>
-            <div class='cg_view_option_input'>
-                <input id="MaxResGIFheight" class="cg_font_size_14" type="text" name="MaxResGIFheight" value="$MaxResGIFheight" maxlength="20" >
-            </div>
-        </div>
-</div>
-HEREDOC;
-
-echo <<<HEREDOC
-</div>
-HEREDOC;
 
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>

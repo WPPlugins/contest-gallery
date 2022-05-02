@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2022-01-14 05:54+0100\n"
-"PO-Revision-Date: 2022-01-14 05:57+0100\n"
+"POT-Creation-Date: 2022-03-03 07:31+0100\n"
+"PO-Revision-Date: 2022-03-03 07:32+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ru\n"
@@ -39,7 +39,7 @@ msgstr "Выйти"
 msgid "Back To Gallery"
 msgstr "Вернуться в галерею"
 
-#: check-language-general.php:49 check-language.php:293
+#: check-language-general.php:49 check-language.php:297
 msgid "This nickname is already taken"
 msgstr "Этот ник уже занят"
 
@@ -51,15 +51,15 @@ msgstr "Информация о профиле галереи конкурса"
 msgid "Remove profile image"
 msgstr "Удалить изображение профиля"
 
-#: check-language-general.php:55 check-language.php:228
+#: check-language-general.php:55 check-language.php:232
 msgid "This file type is not allowed"
 msgstr "Этот тип файла не допускается"
 
-#: check-language-general.php:57 check-language.php:230
+#: check-language-general.php:57 check-language.php:234
 msgid "The selected file is too large, max allowed size"
 msgstr "Файл, который вы выбрали слишком большой. Макс допустимый размер"
 
-#: check-language-general.php:59 check-language.php:268
+#: check-language-general.php:59 check-language.php:272
 msgid "Select your image"
 msgstr "Не выбраны изображения"
 
@@ -367,257 +367,265 @@ msgstr "Данные сохранены"
 msgid "Image link copied"
 msgstr "Ссылка на изображение скопирована"
 
-#: check-language.php:208
+#: check-language.php:207
+msgid "Sum"
+msgstr "Сумма"
+
+#: check-language.php:209
+msgid "Your vote"
+msgstr "Ваш голос"
+
+#: check-language.php:212
 msgid "The name field must contain two characters or more"
 msgstr "Имя должно быть больше, чем две буквы"
 
-#: check-language.php:210
+#: check-language.php:214
 msgid "The comment field must contain three characters or more"
 msgstr "Комментарий должен быть больше, чем три буквы"
 
-#: check-language.php:212
+#: check-language.php:216
 msgid "Plz check the checkbox to prove that you are not a robot"
 msgstr "Пожалуйста, проверьте отметку - чтобы показать, что Вы не робот"
 
-#: check-language.php:214
+#: check-language.php:218
 msgid "Thank you for your comment"
 msgstr "Спасибо за ваш комментарий"
 
-#: check-language.php:216
+#: check-language.php:220
 msgid "You have already voted for this picture"
 msgstr "Вы уже оценили этo фото"
 
-#: check-language.php:218
+#: check-language.php:222
 msgid "You have already voted for this category"
 msgstr "Вы уже голосовали за эту категорию"
 
-#: check-language.php:220
+#: check-language.php:224
 msgid "You have no more votes in this category"
 msgstr "У вас больше нет голосов в этой категории"
 
-#: check-language.php:222
+#: check-language.php:226
 msgid "You have already used all your votes"
 msgstr "Вы уже использовали все свои голоса"
 
-#: check-language.php:224
+#: check-language.php:228
 msgid "It is not allowed to vote for your own picture"
 msgstr "Не разрешается голосовать за свою фотографию"
 
-#: check-language.php:226
+#: check-language.php:230
 msgid "Only registered users are allowed to vote"
 msgstr "Только зарегистрированные пользователи могут голосовать"
 
-#: check-language.php:232
+#: check-language.php:236
 msgid "The resolution of this image is"
 msgstr "Разрешение этого фото"
 
-#: check-language.php:234
+#: check-language.php:238
 msgid "Maximum number of images for one upload is"
 msgstr "Максимальное количество фотографий для загрузки является"
 
-#: check-language.php:235
+#: check-language.php:239
 msgid "Minimum number of images for one upload is"
 msgstr "Минимальное количество фотографий для загрузки является"
 
-#: check-language.php:237
+#: check-language.php:241
 msgid "Maximum allowed resolution for JPG is"
 msgstr "Максимально допустимое разрешение для формата JPEG является"
 
-#: check-language.php:239
+#: check-language.php:243
 msgid "Maximum allowed width for JPG is"
 msgstr "Максимально допустимое разрешение для ширини JPEG является"
 
-#: check-language.php:241
+#: check-language.php:245
 msgid "Maximum allowed height for JPG is"
 msgstr "Максимально допустимое разрешение для высоти JPEG является"
 
-#: check-language.php:243
+#: check-language.php:247
 msgid "Maximum allowed resolution for PNG is"
 msgstr "Максимально допустимое разрешение для PNG является"
 
-#: check-language.php:245
+#: check-language.php:249
 msgid "Maximum allowed width for PNG is"
 msgstr "Максимально допустимое разрешение для ширини PNG является"
 
-#: check-language.php:246
+#: check-language.php:250
 msgid "Maximum allowed height for PNG is"
 msgstr "Максимально допустимое разрешение для высоти PNG является"
 
-#: check-language.php:248
+#: check-language.php:252
 msgid "Maximum allowed resolution for GIF is"
 msgstr "Максимально допустимое разрешение для GIF является"
 
-#: check-language.php:250
+#: check-language.php:254
 msgid "Maximum allowed width for GIF is"
 msgstr "Максимально допустимое разрешение для ширини GIF является"
 
-#: check-language.php:252
+#: check-language.php:256
 msgid "Maximum allowed height for GIF is"
 msgstr "Максимально допустимое разрешение для высоти GIF является"
 
-#: check-language.php:254
+#: check-language.php:258
 msgid "You have to check this agreement"
 msgstr "Вы должны принять это соглашение"
 
-#: check-language.php:256
+#: check-language.php:260
 msgid "This email is not valid"
 msgstr "Адрес электронной почты должен быть действительным"
 
-#: check-language.php:258
+#: check-language.php:262
 msgid "Reset password link is not valid anymore"
 msgstr "Ссылка для сброса пароля больше не действительна"
 
-#: check-language.php:260
+#: check-language.php:264
 msgid "Password successfully changed"
 msgstr "Пароль успешно изменен"
 
-#: check-language.php:262
+#: check-language.php:266
 msgid "Back to login form"
 msgstr "Вернуться к форме входа"
 
-#: check-language.php:264
+#: check-language.php:268
 msgid "Min amount of characters"
 msgstr "Минимальное количество символов"
 
-#: check-language.php:266
+#: check-language.php:270
 msgid "Max amount of characters"
 msgstr "Максимально количество символов"
 
-#: check-language.php:270
+#: check-language.php:274
 msgid "The photo contest has not started yet"
 msgstr "Фотоконкурс еще не начался"
 
-#: check-language.php:272
+#: check-language.php:276
 msgid "The photo contest is over"
 msgstr "Фотоконкурс закончился"
 
-#: check-language.php:274
+#: check-language.php:278
 msgid "Hold left mouse to see user info"
 msgstr "Держать левую кнопку мыши чтобы увидеть информации от пользователя"
 
-#: check-language.php:276
+#: check-language.php:280
 msgid "Maximum amount of uploads per user is"
 msgstr "Максимальное количество загрузок на пользователя"
 
-#: check-language.php:281
+#: check-language.php:285
 msgid "This email address is already registered"
 msgstr "Этот адрес электронной почты уже зарегистрированn"
 
-#: check-language.php:283
+#: check-language.php:287
 msgid "This username is already taken"
 msgstr "Это имя пользователя уже занято"
 
-#: check-language.php:285
+#: check-language.php:289
 msgid "Username or email"
 msgstr "Имя пользователя или эл. адрес"
 
-#: check-language.php:287
+#: check-language.php:291
 msgid "Username or email required"
 msgstr "Имя пользователя или эл. адрес необходимо"
 
-#: check-language.php:289
+#: check-language.php:293
 msgid "Username or email does not exist"
 msgstr "Имя пользователя или эл. адрес не существует"
 
-#: check-language.php:291
+#: check-language.php:295
 msgid "This username already exists"
 msgstr "Такое имя пользователя уже существует"
 
-#: check-language.php:295
+#: check-language.php:299
 msgid "Email"
 msgstr "Эл. адрес"
 
-#: check-language.php:297
+#: check-language.php:301
 msgid "An email was sent to reset password"
 msgstr "Письмо было отправлено для сброса пароля"
 
-#: check-language.php:299
+#: check-language.php:303
 msgid "Type in your e-mail to receive link for resetting your password"
 msgstr ""
 "Введите свой адрес электронной почты, чтобы получить ссылку для сброса "
 "пароля."
 
-#: check-language.php:301
+#: check-language.php:305
 msgid "Email required"
 msgstr "Эл. адреснеобходим"
 
-#: check-language.php:304
+#: check-language.php:308
 msgid "Password"
 msgstr "Пароль"
 
-#: check-language.php:306
+#: check-language.php:310
 msgid "New Password"
 msgstr "Новый пароль"
 
-#: check-language.php:308
+#: check-language.php:312
 msgid "New Password repeat"
 msgstr "Новый пароль повторяется"
 
-#: check-language.php:310
+#: check-language.php:314
 msgid "Password required"
 msgstr "Пароль необходим"
 
-#: check-language.php:312
+#: check-language.php:316
 msgid "Email and password do not match"
 msgstr "Электронная почта и пароль не совпадают"
 
-#: check-language.php:314
+#: check-language.php:318
 msgid "Login and password do not match"
 msgstr "Логин и пароль не совпадают"
 
-#: check-language.php:316
+#: check-language.php:320
 msgid "Please fill out"
 msgstr "Пожалуйста заполните"
 
-#: check-language.php:318
+#: check-language.php:322
 msgid "Passwords do not match"
 msgstr "Пароли не совпадают"
 
-#: check-language.php:320
+#: check-language.php:324
 msgid "Upload"
 msgstr "Загрузить"
 
-#: check-language.php:322
+#: check-language.php:326
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: check-language.php:324
+#: check-language.php:328
 msgid "Login"
 msgstr "Авторизоваться"
 
-#: check-language.php:325
+#: check-language.php:329
 msgid "Please select"
 msgstr "Пожалуйста выберите"
 
-#: check-language.php:327
+#: check-language.php:331
 msgid "You have not selected"
 msgstr "Вы не выбрали"
 
-#: check-language.php:329
+#: check-language.php:333
 msgid "Please confirm"
 msgstr "Пожалуйста, подтвердите"
 
-#: check-language.php:331
+#: check-language.php:335
 msgid "Image is not activated"
 msgstr "Изображение не активировано"
 
-#: check-language.php:333
+#: check-language.php:337
 msgid "Your email could not be confirmed."
 msgstr "Ваш адрес электронной почты не может быть подтвержден."
 
-#: check-language.php:335
+#: check-language.php:339
 msgid "Please enter a valid URL"
 msgstr "Пожалуйста, введите корректный адрес"
 
-#: check-language.php:337
+#: check-language.php:341
 msgid "Other"
 msgstr "Другие"
 
-#: check-language.php:340
+#: check-language.php:344
 msgid "Yes"
 msgstr "да"
 
-#: check-language.php:341
+#: check-language.php:345
 msgid "No"
 msgstr "нет"
 

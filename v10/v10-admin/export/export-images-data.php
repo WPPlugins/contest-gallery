@@ -10,6 +10,7 @@ if(!function_exists('cg_images_data_csv_export')){
         global $wpdb;
 
         $tablename = $wpdb->prefix . "contest_gal1ery";
+        $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
         $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
         $tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
         $table_posts = $wpdb->prefix."posts";
@@ -29,14 +30,60 @@ if(!function_exists('cg_images_data_csv_export')){
         $categoryTitle = '';
 
         $categories = $wpdb->get_results( "SELECT * FROM $contest_gal1ery_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
-        $IsModernFiveStar = $wpdb->get_var( "SELECT IsModernFiveStar FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
-        $selectSQLall = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC");
+        $proOptions = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
+        $IsModernFiveStar = $proOptions->IsModernFiveStar;
+        $Manipulate = $proOptions->Manipulate;
+        $selectSQLall = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY id DESC");
         $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND (Field_Type = 'fbt-f' OR Field_Type = 'fbd-f' OR Field_Type = 'url-f' OR Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" );
+        $selectAllGalleryVotes = $wpdb->get_results("
+                SELECT pid, Rating, RatingS
+                 FROM  $tablename_ip
+                 WHERE GalleryID = $GalleryID
+				ORDER BY pid DESC
+        ");
+
+/*        $selectAllGalleryVotesSqlArray = [];
+
+        foreach ($selectAllGalleryVotes as $row){
+            $selectAllGalleryVotesSqlArray[$row->id] = [];
+            $selectAllGalleryVotesSqlArray[$row->id]['pid'] = $row->id;
+            $selectAllGalleryVotesSqlArray[$row->id]['Rating'] = $row->Rating;
+            $selectAllGalleryVotesSqlArray[$row->id]['RatingS'] = $row->RatingS;
+        }*/
+/*
+        $addVotesArray = [];
+
+        foreach ($selectSQLall as $row){
+            $addVotesArray[$row->id] = [];
+            $addVotesArray[$row->id]['addCountS'] = $row->addCountS;
+            $addVotesArray[$row->id]['addCountR1'] = $row->addCountR1;
+            $addVotesArray[$row->id]['addCountR2'] = $row->addCountR2;
+            $addVotesArray[$row->id]['addCountR3'] = $row->addCountR3;
+            $addVotesArray[$row->id]['addCountR4'] = $row->addCountR4;
+            $addVotesArray[$row->id]['addCountR5'] = $row->addCountR5;
+            $addVotesArray[$row->id]['addCountR6'] = $row->addCountR6;
+            $addVotesArray[$row->id]['addCountR7'] = $row->addCountR7;
+            $addVotesArray[$row->id]['addCountR8'] = $row->addCountR8;
+            $addVotesArray[$row->id]['addCountR9'] = $row->addCountR9;
+            $addVotesArray[$row->id]['addCountR10'] = $row->addCountR10;
+        }*/
+
+        include('export-images-data-voting-calculation.php');
+
+        include(__DIR__ ."/../../../check-language.php");
+
+        if(count($categories)){
+            $categoriesUidsNames = array();
+            $categoriesUidsNames[0] = $language_Other;
+            foreach ($categories as $category) {
+                $categoriesUidsNames[$category->id] = $category->Name;
+            }
+        }
 
         if(count($categories)){
 
             $categoriesUidsNames = array();
-            $categoriesUidsNames[0] = '';
+            $categoriesUidsNames[0] = $language_Other;
             foreach ($categories as $category) {
 
                 $categoriesUidsNames[$category->id] = $category->Name;
@@ -83,7 +130,6 @@ if(!function_exists('cg_images_data_csv_export')){
                 $categoryTitle = $selectContentField["titel"];
             }
 
-
         }
 
 /*        echo "<pre>";
@@ -99,9 +145,8 @@ if(!function_exists('cg_images_data_csv_export')){
         $r=0;
         $n=0;
 
-        $GalleryID1="GalleryID";
-        $id1="id";//ACHTUNG! Darf nicht Anfangen mit ID(Großgeschrieben I oder D am Anfang) in einer csv Datei, ansonsten ungültige SYLK Datei!
-        $rowid1="rowid";
+        $GalleryID1="gallery id";
+        $id1="picture id";//ACHTUNG! Darf nicht Anfangen mit ID(Großgeschrieben I oder D am Anfang) in einer csv Datei, ansonsten ungültige SYLK Datei!
         $UploadDate1="UploadDate";
         $NamePic1="NamePic";
         $DownloadURL1="DownloadURL";
@@ -111,22 +156,29 @@ if(!function_exists('cg_images_data_csv_export')){
         $WordPressUserId="WpUserId";
         $WordPressUserName="WpUserName";
         $WordPressUserEmail="WpUserEmail";
-        $CountComments1="CountComments";
+        /*$CountComments1="CountComments";
         $CountRatingOneStar ="CountRatingOneStar";
         $OneStarAddedByAdmin ="OneStarAddedByAdmin ";
-        $CountRatingFiveStars="CountRatingFiveStars";
-        $CumulatedRatingFiveStars="CumulatedRatingFiveStars";
-        $FiveStarRatingCountOneStars = "FiveStarRatingCountOneStars";
-        $FiveStarRatingCountTwoStars = "FiveStarRatingCountTwoStars";
-        $FiveStarRatingCountThreeStars = "FiveStarRatingCountThreeStars";
-        $FiveStarRatingCountFourStars = "FiveStarRatingCountFourStars";
-        $FiveStarRatingCountFiveStars = "FiveStarRatingCountFiveStars";
-        $FiveStarRatingCountOneStarsAddedByAdmin = "FiveStarRatingCountOneStarsAddedByAdmin";
-        $FiveStarRatingCountTwoStarsAddedByAdmin = "FiveStarRatingCountTwoStarsAddedByAdmin";
-        $FiveStarRatingCountThreeStarsAddedByAdmin = "FiveStarRatingCountThreeStarsAddedByAdmin";
-        $FiveStarRatingCountFourStarsAddedByAdmin = "FiveStarRatingCountFourStarsAddedByAdmin";
-        $FiveStarRatingCountFiveStarsAddedByAdmin = "FiveStarRatingCountFiveStarsAddedByAdmin";
-        $AvarageRating1="AverageRatingFiveStars";
+        $MultipleStarsRatingCountOneStars = "MultipleStarsRatingCountOneStars";
+        $MultipleStarsRatingCountTwoStars = "MultipleStarsRatingCountTwoStars";
+        $MultipleStarsRatingCountThreeStars = "MultipleStarsRatingCountThreeStars";
+        $MultipleStarsRatingCountFourStars = "MultipleStarsRatingCountFourStars";
+        $MultipleStarsRatingCountFiveStars = "MultipleStarsRatingCountFiveStars";
+        $MultipleStarsRatingCountSixStars = "MultipleStarsRatingCountSixStars";
+        $MultipleStarsRatingCountSevenStars = "MultipleStarsRatingCountSevenStars";
+        $MultipleStarsRatingCountEightStars = "MultipleStarsRatingCountEightStars";
+        $MultipleStarsRatingCountNineStars = "MultipleStarsRatingCountNineStars";
+        $MultipleStarsRatingCountTenStars = "MultipleStarsRatingCountTenStars";
+        $MultipleStarsRatingCountOneStarsAddedByAdmin = "MultipleStarsRatingCountOneStarsAddedByAdmin";
+        $MultipleStarsRatingCountTwoStarsAddedByAdmin = "MultipleStarsRatingCountTwoStarsAddedByAdmin";
+        $MultipleStarsRatingCountThreeStarsAddedByAdmin = "MultipleStarsRatingCountThreeStarsAddedByAdmin";
+        $MultipleStarsRatingCountFourStarsAddedByAdmin = "MultipleStarsRatingCountFourStarsAddedByAdmin";
+        $MultipleStarsRatingCountFiveStarsAddedByAdmin = "MultipleStarsRatingCountFiveStarsAddedByAdmin";
+        $MultipleStarsRatingCountSixStarsAddedByAdmin = "MultipleStarsRatingCountSixStarsAddedByAdmin";
+        $MultipleStarsRatingCountSevenStarsAddedByAdmin = "MultipleStarsRatingCountSevenStarsAddedByAdmin";
+        $MultipleStarsRatingCountEightStarsAddedByAdmin = "MultipleStarsRatingCountEightStarsAddedByAdmin";
+        $MultipleStarsRatingCountNineStarsAddedByAdmin = "MultipleStarsRatingCountNineStarsAddedByAdmin";
+        $MultipleStarsRatingCountTenStarsAddedByAdmin = "MultipleStarsRatingCountTenStarsAddedByAdmin";*/
         $Active1="Active";
         $Informed1="Informed";
 
@@ -136,8 +188,6 @@ if(!function_exists('cg_images_data_csv_export')){
         $csvData[$i][$r]=$GalleryID1;
         $r++;
         $csvData[$i][$r]=$id1;
-        $r++;
-        $csvData[$i][$r]=$rowid1;
         $r++;
         $csvData[$i][$r]=$UploadDate1;
         $r++;
@@ -157,48 +207,59 @@ if(!function_exists('cg_images_data_csv_export')){
         $r++;
         $csvData[$i][$r]=$WordPressUserEmail;
         $r++;
-        $csvData[$i][$r]=$CountComments1;
+        /*$csvData[$i][$r]=$CountComments1;
         $r++;
         $csvData[$i][$r]=$CountRatingOneStar;
         $r++;
         $csvData[$i][$r]=$OneStarAddedByAdmin;
         $r++;
-        $csvData[$i][$r]=$CountRatingFiveStars;
+        $csvData[$i][$r]=$MultipleStarsRatingCountOneStars;
         $r++;
-        $csvData[$i][$r]=$CumulatedRatingFiveStars;
+        $csvData[$i][$r]=$MultipleStarsRatingCountTwoStars;
         $r++;
-        $csvData[$i][$r]=$AvarageRating1;
+        $csvData[$i][$r]=$MultipleStarsRatingCountThreeStars;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountOneStars;
+        $csvData[$i][$r]=$MultipleStarsRatingCountFourStars;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountTwoStars;
+        $csvData[$i][$r]=$MultipleStarsRatingCountFiveStars;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountThreeStars;
+        $csvData[$i][$r]=$MultipleStarsRatingCountSixStars;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountFourStars;
+        $csvData[$i][$r]=$MultipleStarsRatingCountSevenStars;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountFiveStars;
+        $csvData[$i][$r]=$MultipleStarsRatingCountEightStars;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountOneStarsAddedByAdmin;
+        $csvData[$i][$r]=$MultipleStarsRatingCountNineStars;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountTwoStarsAddedByAdmin;
+        $csvData[$i][$r]=$MultipleStarsRatingCountTenStars;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountThreeStarsAddedByAdmin;
+        $csvData[$i][$r]=$MultipleStarsRatingCountOneStarsAddedByAdmin;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountFourStarsAddedByAdmin;
+        $csvData[$i][$r]=$MultipleStarsRatingCountTwoStarsAddedByAdmin;
         $r++;
-        $csvData[$i][$r]=$FiveStarRatingCountFiveStarsAddedByAdmin;
+        $csvData[$i][$r]=$MultipleStarsRatingCountThreeStarsAddedByAdmin;
         $r++;
+        $csvData[$i][$r]=$MultipleStarsRatingCountFourStarsAddedByAdmin;
+        $r++;
+        $csvData[$i][$r]=$MultipleStarsRatingCountFiveStarsAddedByAdmin;
+        $r++;
+        $csvData[$i][$r]=$MultipleStarsRatingCountSixStarsAddedByAdmin;
+        $r++;
+        $csvData[$i][$r]=$MultipleStarsRatingCountSevenStarsAddedByAdmin;
+        $r++;
+        $csvData[$i][$r]=$MultipleStarsRatingCountEightStarsAddedByAdmin;
+        $r++;
+        $csvData[$i][$r]=$MultipleStarsRatingCountNineStarsAddedByAdmin;
+        $r++;
+        $csvData[$i][$r]=$MultipleStarsRatingCountTenStarsAddedByAdmin;
+        $r++;*/
         $csvData[$i][$r]=$Active1;
         $r++;
         $csvData[$i][$r]=$Informed1;
         $r++;
 
 
-
         //Bestimmung der Spalten Namen
-
-
         if($n==0){
 
             foreach($selectContentFieldArray as $key => $formvalue){
@@ -317,8 +378,8 @@ if(!function_exists('cg_images_data_csv_export')){
                     $csvData[$i][$r]="$formvalue";
                     $selectFormIdArrayAndRow[$formFieldId] = $r;
                     $r++;
-
                     $n=0;
+
                 }
 
 
@@ -338,17 +399,109 @@ if(!function_exists('cg_images_data_csv_export')){
         }
 
         // Category Select always as last!!!!!!
-
         if(count($categories)){
-
             $csvData[$i][$r] = $categoryTitle;
             $categoryFieldCsvNumber = $r;// Keine Ahnung warum -1 :)
         }
-
+        $r++;
+        $csvData[$i][$r]="OneStarCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsOneStarCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsTwoStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsThreeStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsFourStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsFiveStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSixStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSevenStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsEightStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsNineStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsTenStarsCount";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsOneStarSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsTwoStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsThreeStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsFourStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsFiveStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSixStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSevenStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsEightStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsNineStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsTenStarsSum";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseTwoStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseThreeStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseFourStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseFiveStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseSixStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseSevenStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseEightStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseNineStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsCountInCaseTenStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseTwoStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseThreeStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseFourStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseFiveStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseSixStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseSevenStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseEightStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseNineStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsSumInCaseTenStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseTwoStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseThreeStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseFourStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseFiveStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseSixStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseSevenStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseEightStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseNineStarsVotingIsActivated";
+        $r++;
+        $csvData[$i][$r]="MultipleStarsAverageInCaseTenStarsVotingIsActivated";
+        $r++;
 
         // Setting titles ended now starting setting values
-
-
         $getFormFieldNames++;
         // Bestimmung der Feld-Inhalte
         $r = 0;
@@ -359,8 +512,6 @@ if(!function_exists('cg_images_data_csv_export')){
             $r++;
             $csvData[$i][$r]=$value->id;
             $pidCSV=$value->id;
-            $r++;
-            $csvData[$i][$r]=$value->rowid;
             $r++;
             $uploadTime = date('m.d.Y H:i', $value->Timestamp);
             $csvData[$i][$r]=$uploadTime;
@@ -404,42 +555,32 @@ if(!function_exists('cg_images_data_csv_export')){
                 $csvData[$i][$r]='';
             }
             $r++;
-            $csvData[$i][$r]=$value->CountC;
+            /*$csvData[$i][$r]=$value->CountC;
             $r++;
             $csvData[$i][$r]=$value->CountS;
             $r++;
             $csvData[$i][$r]=$value->addCountS;
             $r++;
-            $csvData[$i][$r]=$value->CountR;
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR1 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
             $r++;
-            $csvData[$i][$r]=$value->Rating;
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR2 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count' ;
             $r++;
-
-            if($value->Rating=='0' && $value->CountR=='0'){
-                $averageStarsRounded = '0';
-            }else{
-                $averageStars = $value->Rating/$value->CountR;
-                $averageStarsRounded = round($averageStars,2);
-                //$averageStarsRounded = number_format($averageStarsRounded,2,',');
-                $averageStarsRounded = (str_replace('.',',',strval($averageStarsRounded)));
-                //$averageStarsRounded = sprintf("%.2f", $averageStarsRounded);
-            }
-
-
-            $csvData[$i][$r]=$averageStarsRounded;
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR3 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
             $r++;
-
-            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR1 : 'Convert to modern five star rating in "Edit options" >>> "Corrections and Improvements" to see this count';
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR4 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
             $r++;
-            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR2 : 'Convert to modern five star rating in "Edit options" >>> "Corrections and Improvements" to see this count' ;
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR5 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
             $r++;
-            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR3 : 'Convert to modern five star rating in "Edit options" >>> "Corrections and Improvements" to see this count';
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR6 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
             $r++;
-            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR4 : 'Convert to modern five star rating in "Edit options" >>> "Corrections and Improvements" to see this count';
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR7 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
             $r++;
-            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR5 : 'Convert to modern five star rating in "Edit options" >>> "Corrections and Improvements" to see this count';
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR8 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
             $r++;
-
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR9 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
+            $r++;
+            $csvData[$i][$r]=($IsModernFiveStar==1) ? $value->CountR10 : 'Convert to modern multiple stars rating in "Edit options" >>> "Corrections and Improvements" to see this count';
+            $r++;
             $csvData[$i][$r]=$value->addCountR1;
             $r++;
             $csvData[$i][$r]=$value->addCountR2;
@@ -450,7 +591,16 @@ if(!function_exists('cg_images_data_csv_export')){
             $r++;
             $csvData[$i][$r]=$value->addCountR5;
             $r++;
-
+            $csvData[$i][$r]=$value->addCountR6;
+            $r++;
+            $csvData[$i][$r]=$value->addCountR7;
+            $r++;
+            $csvData[$i][$r]=$value->addCountR8;
+            $r++;
+            $csvData[$i][$r]=$value->addCountR9;
+            $r++;
+            $csvData[$i][$r]=$value->addCountR10;
+            $r++;*/
             $csvData[$i][$r]=$value->Active;
             $r++;
             $csvData[$i][$r]=$value->Informed;
@@ -546,11 +696,106 @@ if(!function_exists('cg_images_data_csv_export')){
 
 
             if(count($categories)){
-
                // $r++;
                $csvData[$i][$categoryFieldCsvNumber] = $categoriesUidsNames[$value->Category];
-
             }
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['OneStarCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsOneStarCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsTwoStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsThreeStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsFourStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsFiveStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSixStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSevenStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsEightStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsNineStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsTenStarsCount'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsOneStarSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsTwoStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsThreeStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsFourStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsFiveStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSixStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSevenStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsEightStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsNineStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsTenStarsSum'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseTwoStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseThreeStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseFourStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseFiveStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseSixStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseSevenStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseEightStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseNineStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsCountInCaseTenStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseTwoStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseThreeStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseFourStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseFiveStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseSixStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseSevenStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseEightStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseNineStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsSumInCaseTenStarsVotingIsActivated'] : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseTwoStarsVotingIsActivated']) : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseThreeStarsVotingIsActivated']): 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseFourStarsVotingIsActivated']) : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseFiveStarsVotingIsActivated']) : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseSixStarsVotingIsActivated']) : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseSevenStarsVotingIsActivated']) : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseEightStarsVotingIsActivated']) : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseNineStarsVotingIsActivated']) : 0;
+            $r++;
+            $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseTenStarsVotingIsActivated']) : 0;
+
             ksort($csvData[$i]);
          //   var_dump($csvData);
       //      die;

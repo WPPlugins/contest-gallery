@@ -244,7 +244,7 @@ if(!empty($jsonOptions['icons']['iconVoteFiveStarsPercentageOverviewDoneImageVie
 
 echo "<div class='cg_icon_upload_input_container cg_margin-top-10'>";
 echo "<div>";
-echo 'Five star percentage overview<br/>';
+echo 'Multiple stars sum overview<br/>';
 echo '<input type="file" name="iconVoteFiveStarsPercentageOverviewDoneImageView"  class="cg_icon_upload_input_button">';
 echo '<input type="hidden" name="iconVoteFiveStarsPercentageOverviewDoneImageViewBase64" class="cg_icon_upload_input_button_base_64" value="'.$base64Value.'" >';
 

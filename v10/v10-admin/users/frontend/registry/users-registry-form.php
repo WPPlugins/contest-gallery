@@ -111,6 +111,7 @@ foreach ($selectUserForm as $key => $value) {
 
     if ($value->Field_Type == 'user-robot-field') {
         echo "<div class='cg_form_div cg_captcha_not_a_robot_field_class' id='cg_captcha_not_a_robot_registry_field'>";
+        echo "<div>";
     } else {
         echo "<div id='cg-registry-" . $value->Field_Order . "' class='cg_form_div'>";
     }
@@ -192,19 +193,33 @@ foreach ($selectUserForm as $key => $value) {
                 var cgRecaptchaNotValidRegFormError = "<?php echo 'cgRecaptchaNotValidRegFormError' . $GalleryIDrecaptcha . ''; ?>";
                 var cgRecaptchaRegForm = "<?php echo 'cgRecaptchaRegForm' . $GalleryIDrecaptcha . ''; ?>";
 
-                var cgCaRoReRegCallback = function () {
-                    var element = document.getElementById(cgRecaptchaNotValidRegFormError);
-                    //element.parentNode.removeChild(element);
-                    element.classList.remove("cg_recaptcha_not_valid_reg_form_error");
-                    element.classList.add("cg_hide");
-                };
+                var cgRecaptchaCallbackRegistryFormRendered = false;
 
-                var cgOnloadRegCallback = function () {
-                    grecaptcha.render(cgRecaptchaRegForm, {
-                        'sitekey': ReCaKey,
-                        'callback': 'cgCaRoReRegCallback'
-                    });
-                };
+                if(typeof cgRecaptchaCallbackRendered == 'undefined'){
+
+                    cgRecaptchaCallbackRendered = true;
+                    cgRecaptchaCallbackRegistryFormRendered = true;
+
+                    var cgCaRoReRegCallback = function () {
+                        var element = document.getElementById(cgRecaptchaNotValidRegFormError);
+                        //element.parentNode.removeChild(element);
+                        element.classList.remove("cg_recaptcha_not_valid_reg_form_error");
+                        element.classList.add("cg_hide");
+                    };
+
+                    if(typeof cgRecaptchaFormNormalRendered == 'undefined'){
+                        cgRecaptchaFormNormalRendered = true;
+                        var cgOnloadRegCallback = function () {
+                            grecaptcha.render(cgRecaptchaRegForm, {
+                                'sitekey': ReCaKey,
+                                'callback': 'cgCaRoReRegCallback'
+                            });
+                        };
+                    }
+
+                }
+
+
             </script>
             <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadRegCallback&render=explicit&hl=<?php echo $value->ReCaLang; ?>"
                     async defer>
@@ -225,7 +240,12 @@ foreach ($selectUserForm as $key => $value) {
 
     }
 
-    if ($value->Field_Type != 'user-robot-recaptcha-field') {
+    if ($value->Field_Type != 'user-robot-recaptcha-field' && $value->Field_Type != 'user-robot-field') {
+        echo "<p class='cg_input_error cg_hide' $cgCheckUsernameNicknameMail></p>";// Fehlermeldung erscheint hier
+    }
+
+    if ($value->Field_Type == 'user-robot-field') {
+        echo "</div>";
         echo "<p class='cg_input_error cg_hide' $cgCheckUsernameNicknameMail></p>";// Fehlermeldung erscheint hier
     }
 

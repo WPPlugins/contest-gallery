@@ -6,7 +6,7 @@ if (!empty($_POST['ipId'])) {
 
     $collectCountS = 0;
     $collectCountR = 0;
-    $collectRating = 0; // sum of five stars ratingsecho
+    $collectRating = 0; // sum of multiple stars ratingsecho
 
     $isRemoveFiveStar = false;
     $isRemoveOneStar = false;

@@ -16,7 +16,7 @@ cgJsClass.gallery.hashchange = {
             // upload form close logic before full window close logic
             if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
                 var gid = cgJsClass.gallery.vars.openedUploadFormGalleryId;
-                cgJsClass.gallery.upload.close(gid,true);
+                cgJsClass.gallery.upload.functions.close(gid,true);
                 return;
             }
 
@@ -87,7 +87,7 @@ cgJsClass.gallery.hashchange = {
 
 
             if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
-                cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
+                cgJsClass.gallery.upload.functions.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
             }
 
             var gid = 0;
@@ -266,9 +266,12 @@ cgJsClass.gallery.hashchange = {
 
                 jQuery(cgJsData[gid].fullImageData).each(function (index,value) {
 
+                    var firstKey = Object.keys(cgJsData[gid].fullImageData[index])[0];
+                    var realId = cgJsData[gid].fullImageData[index][firstKey]['id'];
+
                     // cgJsClass.gallery.hashchange.rowIdOfRealId weil nach rowId immer sortiert
                     // cgJsClass.gallery.hashchange.rowIdOfRealId kommt aus init-gallery-v10
-                    if(Object.keys(value)[0]==cgJsClass.gallery.hashchange.rowIdOfRealId){
+                    if(realId==cgJsClass.gallery.hashchange.realId){
 
                         var step = Math.floor(i/PicsPerSite)+1;
 
@@ -395,10 +398,11 @@ cgJsClass.gallery.hashchange = {
         var realId = hashArr[3];
 
         // wenn url manuel vom user abgeändert wurde
-        if(typeof realId == 'undefined' || realId == '' || typeof gid == 'undefined' || gid == ''){
+        if(typeof realId == 'undefined' || realId == '' || isNaN(realId) || typeof gid == 'undefined' || gid == ''){
             if(!isJustGetGidAndRealId){
                 location.hash = '';
                 location.reload();
+                return;
             }
         }
 

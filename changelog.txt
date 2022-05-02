@@ -1,7 +1,46 @@
 Contest Gallery
 
+= V16.0.1.1 =
+* FIXED: cg_users_upload shortcode upload form not visible if certain options combination is activated.
+
+= V16.0.1 =
+* FIXED: cg_users_upload shortcode upload form not visible for not logged in users.
+
+= V16.0.0 =
+* NEW: Modern upload form. Image upload area always at the top of the upload form. Drag and drop can be done.
+* NEW: Bulk upload only available in PRO version.
+* NEW: cg_users_upload shortcode can be now added multiple times on same page using different gallery ids.
+* NEW: Information for each image can be edited in bulk upload.
+* NEW: All kind of emojis can be added to comments form now. No not allowed emojis message anymore when using own mobile device emojis.
+* FIXED: Japanese and Korean chars could not be typed in comments and upload form.
+
+= V15.0.5 =
+* NEW: Modern skeleton loader will be shown for images on loading in frontend gallery.
+* NEW: "Open image style" "Gallery slide out" is deprecated and not available in new galleries.
+
+= V15.0.4 =
+* NEW: "Export all fields and total rating" in backend images area available.
+* FIXED: Registering twice if user registered same mail twice and then used the activation links.
+
+= V15.0.3 =
+* FIXED: Votes overview not visible on mobile in user, no voting and winner gallery clicking on vote for "Multiple stars voting".
+* FIXED: "Select vote" is not translatable for "Multiple stars voting". Now "Your vote" instead of "Select vote" appears and is translatable.
+
+= V15.0.2 =
+* NEW: Sum character is described when clicking on voting in frontend and multiple stars voting is activated. Translation of "Sum" can be found in "Edit options" >>> "Translations Gallery" or in language files translations.
+* FIXED: Opened "Select vote" modal for multiple stars voting did not adopted "Opened image color style".
+
+= V15.0.1 =
+* FIXED: Opening URL from "Image activation e-mail" did not work if another variant of cg_gallery shortcode (like cg_gallery_no_voting for example) was inserted. If different variants of same gallery shortcodes are inserted on same page the one at the top will be prioritized now.
+
+= V15.0.0 =
+* NEW: Multiple stars voting. Activate multiple stars voting and select two to ten stars with new details overview in frontend. Rating is points sum based.
+* NEW: Existing "Five star voting" is now part of the new multiple stars voting system.
+* NEW: Sorting by average and quantity is not possible anymore for multiple stars voting system in frontend. Only sorting by points sum is available.
+* NEW: "Row view" is deprecated because can't fulfill mobile requirements. If "Row view" was activated before "Height view" will be activated instead.
+
 = V14.1.8.3 =
-* FIXED: Comments of not logged in users in frontend couldn't be set if cg_gallery and cg_gallery_user shortcodes with same id are added to a page.
+* FIXED: Comments in frontend couldn't be set if cg_gallery and cg_gallery_user shortcodes with same id are added to a page.
 
 = V14.1.8.2 =
 * NEW: "Rating sum descending" and "Rating sum ascending" (five stars voting) can be now configured for "Preselect order when page loads" option in "Gallery view options".

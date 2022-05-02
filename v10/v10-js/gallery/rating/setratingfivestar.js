@@ -5,30 +5,51 @@ cgJsClass.gallery.rating.setStars = function(average,gid){
 
     var stars = {};
 
-    stars.star1 = 'cg_gallery_rating_div_one_star_off';
-    stars.star2 = 'cg_gallery_rating_div_one_star_off';
-    stars.star3 = 'cg_gallery_rating_div_one_star_off';
-    stars.star4 = 'cg_gallery_rating_div_one_star_off';
-    stars.star5 = 'cg_gallery_rating_div_one_star_off';
+    for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+        eval("stars.star"+rCount+" = 'cg_gallery_rating_div_one_star_off';");
+    }
 
-    if(average>=1){stars.star1 = 'cg_gallery_rating_div_one_star_on'}
-    if(average>=1.25 && average<1.75){stars.star2 = 'cg_gallery_rating_div_one_star_half_off'}
+    /*    stars.star1 = 'cg_gallery_rating_div_one_star_off';
+        stars.star2 = 'cg_gallery_rating_div_one_star_off';
+        stars.star3 = 'cg_gallery_rating_div_one_star_off';
+        stars.star4 = 'cg_gallery_rating_div_one_star_off';
+        stars.star5 = 'cg_gallery_rating_div_one_star_off';*/
 
-    if(average>=1.75){stars.star2 = 'cg_gallery_rating_div_one_star_on'}
-    if(average>=2.25 && average<2.75){stars.star3 = 'cg_gallery_rating_div_one_star_half_off'}
+    for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+        var rCountPlusOne = rCount+1;
+        var rCountMinusOne = rCount-1;
+        if(rCount==1){
+            eval("if(average>="+rCount+"){stars.star"+rCount+" = 'cg_gallery_rating_div_one_star_on'}");
+            eval("if(average>="+rCount+".25 && average<"+rCount+".75){stars.star"+rCountPlusOne+" = 'cg_gallery_rating_div_one_star_half_off'}");
+        }else{
+            if(rCount+1!=cgJsData[gid].options.general.AllowRatingDynamic){
+                eval("if(average>="+rCountMinusOne+".75){stars.star"+rCount+" = 'cg_gallery_rating_div_one_star_on'}");
+                eval("if(average>="+rCount+".25 && average<"+rCount+".75){stars.star"+rCountPlusOne+" = 'cg_gallery_rating_div_one_star_half_off'}");
+            }else{// then must be last one!
+                eval("if(average>="+rCountMinusOne+".75){stars.star"+rCount+" = 'cg_gallery_rating_div_one_star_on'}");
+            }
+        }
+    }
 
-    if(average>=2.75){stars.star3 = 'cg_gallery_rating_div_one_star_on'}
-    if(average>=3.25 && average<3.75){stars.star4 = 'cg_gallery_rating_div_one_star_half_off'}
+    /*    if(average>=1){stars.star1 = 'cg_gallery_rating_div_one_star_on'}
+        if(average>=1.25 && average<1.75){stars.star2 = 'cg_gallery_rating_div_one_star_half_off'}
 
-    if(average>=3.75){stars.star4 = 'cg_gallery_rating_div_one_star_on'}
-    if(average>=4.25 && average<4.75){stars.star5 = 'cg_gallery_rating_div_one_star_half_off'}
+        if(average>=1.75){stars.star2 = 'cg_gallery_rating_div_one_star_on'}
+        if(average>=2.25 && average<2.75){stars.star3 = 'cg_gallery_rating_div_one_star_half_off'}
 
-    if(average>=4.75){stars.star5 = 'cg_gallery_rating_div_one_star_on'}
+        if(average>=2.75){stars.star3 = 'cg_gallery_rating_div_one_star_on'}
+        if(average>=3.25 && average<3.75){stars.star4 = 'cg_gallery_rating_div_one_star_half_off'}
+
+        if(average>=3.75){stars.star4 = 'cg_gallery_rating_div_one_star_on'}
+        if(average>=4.25 && average<4.75){stars.star5 = 'cg_gallery_rating_div_one_star_half_off'}
+
+        if(average>=4.75){stars.star5 = 'cg_gallery_rating_div_one_star_on'}*/
 
     return stars;
 
 };
 cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,firstLoad,gid,stars,average,isFromSingleView,isSomeMessageWillBeShown){
+
     //console.trace();
     var userVoted = false;
 
@@ -41,6 +62,7 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
     if(firstLoad == false){
         cgJsClass.gallery.dynamicOptions.setNewCountToMainImageArray(realId,'CountR',countR,gid);
     }
+
 
     var position = '';
 
@@ -58,13 +80,79 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         position = 'cg_right';
     }
 
+    var HideUntilVote = cgJsData[gid].options.general.HideUntilVote;
+
+    /*    if(realId==215){
+            debugger
+        }*/
+
+    var test = 0;
     if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
-        var cg_rate_minus = '<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus cg_rate_minus_five_star" data-cg-gid="'+gid+'"></div>';
+
+        /*        if(realId==215){
+                    debugger
+                    test = 1;
+                }*/
+
+        var cg_rate_minus = '<div data-cg-real-id="' + realId + '" class="cg_rate_minus cg_rate_minus_five_star" data-cg-gid="'+gid+'" data-cg-tooltip="'+cgJsClass.gallery.language[gid].UndoYourLastVote+'"></div>';
     }else{
         var cg_rate_minus = '';
     }
 
-    var ratingDivChild = jQuery(
+    if(realId == 216){
+        //debugger
+    }
+
+    var ratingData = cgJsData[gid].rateAndCommentNumbers[realId];
+    /*    '<div class="cg_five_star_details_average">'+ratingData['RatingAverage']+' / '+cgJsData[gid].options.general.AllowRatingDynamic+' &nbsp;(<div class="cg_five_star_details_sum_char">∑</div> '+ratingData['RatingTotal']+')</div>' +*/
+
+    var cg_gallery_rating_div_count_hide_until_vote = '';
+
+    if(HideUntilVote==1 && ratingData['RatingTotal']==0 && !cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner ){
+        cg_gallery_rating_div_count_hide_until_vote = 'cg_gallery_rating_div_count_hide_until_vote';
+    }
+
+    var cg_rate_star_five_star_hide_until_vote = '';
+
+    if(HideUntilVote==1 && ratingData['RatingTotal']==0 && !cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner ){
+        cg_rate_star_five_star_hide_until_vote = 'cg_rate_star_five_star_hide_until_vote';
+    }
+
+    var $ratingDivChild = jQuery(
+        '<div class="cg_gallery_rating_div_star_container">'+
+        '<div class="cg_gallery_rating_div_star" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'" data-cg-gid="' + gid + '" >' +
+        '</div>' +
+        // '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count"> x' + countR + '  ('+ratingData['RatingAverage']+' / '+cgJsData[gid].options.general.AllowRatingDynamic+') </div>' +
+        '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count '+cg_gallery_rating_div_count_hide_until_vote+'"> '+ratingData['RatingTotal']+' </div>' +
+        cg_rate_minus+
+        '</div>'
+    );
+
+    /*    if(test){
+            debugger
+        }*/
+
+    var divStringStars = '';
+    for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+        var starsObjectString = eval('stars.star'+rCount);
+        eval("var string = 'data-cg_rate_star=\"' + rCount + '\" data-cg-gid=\"' + gid + '\"  class=\"cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ starsObjectString +' '+cg_rate_out_gallery_disallowed+'\" data-cg-real-id=\"' + realId + '\"'");
+        divStringStars = divStringStars + '<div '+string+' ></div>';
+        //$ratingDivChild.append($div);
+    }
+
+    if(ratingData['RatingTotal']>0){
+        var $div = jQuery('<div data-cg_rate_star="1" data-cg-gid="' + gid + '"  class="cg_rate_star cg_rate_star_five_star '+cg_rate_star_five_star_hide_until_vote+' cg_gallery_rating_div_star_one_star cg_gallery_rating_div_one_star_on '+cg_rate_out_gallery_disallowed+'" data-cg-real-id="' + realId + '"></div>');
+    }else{
+        var $div = jQuery('<div data-cg_rate_star="0" data-cg-gid="' + gid + '"  class="cg_rate_star cg_rate_star_five_star '+cg_rate_star_five_star_hide_until_vote+' cg_gallery_rating_div_star_one_star cg_gallery_rating_div_one_star_off '+cg_rate_out_gallery_disallowed+'" data-cg-real-id="' + realId + '"></div>');
+    }
+
+    /*    if(test){
+            debugger
+        }*/
+
+    $div.insertAfter($ratingDivChild.find('.cg_gallery_rating_div_star'));
+
+    /*    var $ratingDivChild = jQuery(
         '<div class="cg_gallery_rating_div_star" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'" data-cg-gid="' + gid + '" >' +
         '<div data-cg_rate_star="1" data-cg-gid="' + gid + '"  class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star1 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
         '<div data-cg_rate_star="2" data-cg-gid="' + gid + '" class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star2 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
@@ -73,17 +161,19 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         '<div data-cg_rate_star="5" data-cg-gid="' + gid + '" class="cg_rate_star cg_rate_star_five_star cg_gallery_rating_div_star_one_star '+ stars.star5 +' '+cg_rate_out_gallery_disallowed+'" data-cg_rate_star_id="' + realId + '"></div>' +
         '</div>' +
         '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count">' + countR + '</div>' +
-        cg_rate_minus);
+            cg_rate_minus);*/
 
     if(cgJsData[gid].options.pro.IsModernFiveStar==1){
 
-        var ratingData = cgJsData[gid].rateAndCommentNumbers[realId];
+        for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+            eval("var percentageR"+rCount+" = (ratingData['CountR"+rCount+"']==0 && ratingData['addCountR"+rCount+"']==0) ? 0 : Math.round((parseInt(ratingData['CountR"+rCount+"'])+parseInt(ratingData['addCountR"+rCount+"']))*100/parseInt(ratingData['CountRtotal']));");
+        }
 
-        var percentageR1 = (ratingData['CountR1']==0 && ratingData['addCountR1']==0) ? 0 : Math.round((parseInt(ratingData['CountR1'])+parseInt(ratingData['addCountR1']))*100/parseInt(ratingData['CountRtotal']));
-        var percentageR2 = (ratingData['CountR2']==0 && ratingData['addCountR2']==0) ? 0 : Math.round((parseInt(ratingData['CountR2'])+parseInt(ratingData['addCountR2']))*100/parseInt(ratingData['CountRtotal']));
-        var percentageR3 = (ratingData['CountR3']==0 && ratingData['addCountR3']==0) ? 0 : Math.round((parseInt(ratingData['CountR3'])+parseInt(ratingData['addCountR3']))*100/parseInt(ratingData['CountRtotal']));
-        var percentageR4 = (ratingData['CountR4']==0 && ratingData['addCountR4']==0) ? 0 : Math.round((parseInt(ratingData['CountR4'])+parseInt(ratingData['addCountR4']))*100/parseInt(ratingData['CountRtotal']));
-        var percentageR5 = (ratingData['CountR5']==0 && ratingData['addCountR5']==0) ? 0 : Math.round((parseInt(ratingData['CountR5'])+parseInt(ratingData['addCountR5']))*100/parseInt(ratingData['CountRtotal']));
+        /*        var percentageR1 = (ratingData['CountR1']==0 && ratingData['addCountR1']==0) ? 0 : Math.round((parseInt(ratingData['CountR1'])+parseInt(ratingData['addCountR1']))*100/parseInt(ratingData['CountRtotal']));
+                var percentageR2 = (ratingData['CountR2']==0 && ratingData['addCountR2']==0) ? 0 : Math.round((parseInt(ratingData['CountR2'])+parseInt(ratingData['addCountR2']))*100/parseInt(ratingData['CountRtotal']));
+                var percentageR3 = (ratingData['CountR3']==0 && ratingData['addCountR3']==0) ? 0 : Math.round((parseInt(ratingData['CountR3'])+parseInt(ratingData['addCountR3']))*100/parseInt(ratingData['CountRtotal']));
+                var percentageR4 = (ratingData['CountR4']==0 && ratingData['addCountR4']==0) ? 0 : Math.round((parseInt(ratingData['CountR4'])+parseInt(ratingData['addCountR4']))*100/parseInt(ratingData['CountRtotal']));
+                var percentageR5 = (ratingData['CountR5']==0 && ratingData['addCountR5']==0) ? 0 : Math.round((parseInt(ratingData['CountR5'])+parseInt(ratingData['addCountR5']))*100/parseInt(ratingData['CountRtotal']));*/
         //  var percentageTotal = percentageR1+percentageR2+percentageR3+percentageR4+percentageR5;
         /*        if(percentageTotal > 100){
 
@@ -98,6 +188,32 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         var cg_hide = 'cg_hide';
 
         var $ratingDivChildShowOnHover = jQuery('<div class="cg_gallery_rating_div_star_hover">^</div>' +
+            '<div class="cg_gallery_rating_div_five_star_details '+cg_hide+'" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'" id="cgDetails'+realId+'">' +
+            '<div class="cg_gallery_rating_div_five_star_details_close_button"></div>' +
+            '<span class="cg_five_star_details_to_insert_orientation"></span>' +
+            /*            '<div class="cg_five_star_details_average"> '+countR+'  '+ratingData['RatingAverage']+' / '+cgJsData[gid].options.general.AllowRatingDynamic+' &nbsp;(<div class="cg_five_star_details_sum_char">∑</div> '+ratingData['RatingTotal']+')</div>' +*/
+            '<div class="cg_five_star_details_arrow_up">' +
+            '</div>' +
+            '</div>'
+        );
+
+        var divString = '';
+        for(var rCount=cgJsData[gid].options.general.AllowRatingDynamic;rCount>=1;rCount--){
+            var percentageString = eval('percentageR'+rCount);
+            divString = divString + '<div class="cg_five_star_details_row">' +
+                '<div class="cg_five_star_details_row_number">'+rCount+'</div><div class="cg_five_star_details_row_star"></div>' +
+                '<div class="cg_five_star_details_row_number_count">'+cgJsClass.gallery.rating.getCountRpart(gid,ratingData,rCount)+'</div>' +
+                '<div class="cg_five_star_details_row_number_equal">=</div>' +
+                '<div class="cg_five_star_details_row_number_rating">'+cgJsClass.gallery.rating.getRatingTotalPart(gid,ratingData,rCount)+'</div>' +
+                '<div class="cg_five_star_details_row_number_rating_plus cg_hide" data-cg-r-count="'+rCount+'"></div>' +
+                //'<div class="cg_five_star_details_row_progress"><progress value="'+percentageString+'" max="100"></progress></div>' +
+                //'<div class="cg_five_star_details_row_percentage">'+percentageString+'%</div>' +
+                '</div>';
+        }
+
+        jQuery(divString).insertBefore($ratingDivChildShowOnHover.find('.cg_five_star_details_to_insert_orientation').first());
+
+        /*var $ratingDivChildShowOnHover = jQuery('<div class="cg_gallery_rating_div_star_hover">^</div>' +
             '<div class="cg_gallery_rating_div_five_star_details '+cg_hide+'" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'" id="cgDetails'+realId+'">' +
             '<div class="cg_gallery_rating_div_five_star_details_close_button"></div>' +
             '<div class="cg_five_star_details_average">'+ratingData['RatingAverage']+' / 5 &nbsp;(<div class="cg_five_star_details_sum_char">∑</div> '+ratingData['RatingTotal']+')</div>' +
@@ -129,22 +245,10 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
             '<div class="cg_five_star_details_arrow_up">' +
             '</div>' +
             '</div>'
-        );
+        );*/
 
     }
 
-    if(cgJsData[gid].vars.currentLook=='blog'){
-        var cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[realId];
-
-        var ratingDivContainer = cgCenterDiv.find('.cg-center-image-rating-div');
-        // have to be done if blog view otherwise still rating might be left from slider view
-        if(!isFromSingleView){
-            ratingDivContainer.empty();
-        }
-    }else{
-        var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
-        var ratingDivContainer = imageObject.find('.cg_gallery_info');
-    }
 
     if(!imageObject && !cgJsData[gid].vars.currentLook=='blog'){ // then must be not loaded on same gallery with same id like user gallery for example. It has to be found in dom then.
         imageObject = cgJsData[gid].vars.mainCGallery.find('#cg_show'+realId);
@@ -153,130 +257,42 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         }
     }
 
-    if(firstLoad == true){
+    var $cg_pointer_events_none = '';
 
-        var $cg_pointer_events_none = '';
+    // since 15.0.3 should be clickable and voting overview visible
+/*    if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
+        $cg_pointer_events_none = 'cg_pointer_events_none';
+    }*/
 
-        if(cgJsData[gid].vars.isOnlyGalleryNoVoting){
-            $cg_pointer_events_none = 'cg_pointer_events_none';
-        }
+    var ratingDivString = '<div class="cg_gallery_rating_div cg_gallery_rating_div_five_stars '+$cg_pointer_events_none+'" id="cg_gallery_rating_div' + realId + '">' +
+        '<div class="cg_gallery_rating_div_child cg_gallery_rating_div_child_five_star '+position+'" id="cg_gallery_rating_div_child' + realId + '" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'">' +
+        '</div>'+
+        '</div>';
 
-        var ratingDiv = '<div class="cg_gallery_rating_div cg_gallery_rating_div_five_stars '+$cg_pointer_events_none+'" id="cg_gallery_rating_div' + realId + '">' +
-            '<div class="cg_gallery_rating_div_child cg_gallery_rating_div_child_five_star '+position+'" id="cg_gallery_rating_div_child' + realId + '" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'">' +
-            '</div>'+
-            '</div>';
 
-      //  var ratingDivForSingleView = ratingDiv;
+    if(imageObject){
 
-       // cgJsData[gid].rateAndCommentNumbersObject[realId] = jQuery(ratingDivForSingleView);
+        var ratingDivContainerGallery = imageObject.find('.cg_gallery_info');
 
-       /* if(cgJsData[gid].vars.modernHover){
-            ratingDivContainer.prepend(ratingDiv);
-        }else{
-            ratingDivContainer.append(ratingDiv);
-        }*/
+        ratingDivContainerGallery.find('.cg_gallery_rating_div').remove();
+        ratingDivContainerGallery.append(ratingDivString);
 
-        ratingDivContainer.append(ratingDiv);
+        ratingDivContainerGallery.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append($ratingDivChild.clone().html()).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover.clone());
 
-        ratingDivContainer.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
-
+        ratingDivContainerGallery.find('.cg_gallery_rating_div_five_star_details').prepend(jQuery('<div class="cg_gallery_rating_overview">'+divStringStars+'</div>'));
     }
-    else{
 
-        ratingDivContainer.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
-
-        if(!isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsClass.gallery.vars.isMobile && !firstLoad && (cgJsData[gid].options.general.FullSizeImageOutGallery!=1 && cgJsData[gid].options.general.OnlyGalleryView!=1)){
-            ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
-            jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
-            cgJsClass.gallery.vars['cg_gallery_rating_div_child'] = ratingDivContainer.find('.cg_gallery_rating_div_five_star_details');
-        }else if((cgJsData[gid].options.general.FullSizeImageOutGallery==1 || cgJsData[gid].options.general.OnlyGalleryView==1) && (cgJsData[gid].vars.currentLook!='blog' && cgJsData[gid].vars.currentLook!='slider') && cgJsClass.gallery.vars.isMobile){
-
-            jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
-
-            var $cg_gallery_rating_div_five_star_details = ratingDivContainer.find('.cg_gallery_rating_div_five_star_details');
-
-            var $cg_gallery_rating_div = imageObject.find('.cg_gallery_rating_div').clone();
-            $cg_gallery_rating_div.find('.cg_gallery_rating_div_star_hover').remove();
-            $cg_gallery_rating_div.find('.cg_gallery_rating_div_five_star_details').remove();
-
-            $cg_gallery_rating_div_five_star_details.prepend($cg_gallery_rating_div.clone());
-            $cg_gallery_rating_div_five_star_details.removeClass('cg_hide cg_voting_in_process').attr('id','cg_gallery_rating_div_five_star_details_is_opened').addClass('cg_opened_for_mobile_voting');
-
-        }else if(!isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && !cgJsClass.gallery.vars.isMobile && !firstLoad){
-            if(countR!=''){
-                // since 12.1.0 modernHover implementation note done anymore
-/*                ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide');
-                setTimeout(function () {
-                    ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').addClass('cg_fade_out');
-                },10);*/
-            }
+    if(cgJsData[gid].vars.currentLook=='blog' || cgJsData[gid].vars.currentLook=='slider' || cgJsData[gid].vars.openedRealId){
+        if(cgJsData[gid].vars.currentLook=='blog'){
+            var cgCenterDiv = cgJsData[gid].cgCenterDivBlogObject[realId];
+        }else{
+            var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
         }
-
-        if(cgCenterDiv.is(':visible')){// then changed in center div! single view
-
-            if(cgJsData[gid].vars.openedRealId==realId || cgJsData[gid].vars.currentLook=='blog'){
-                cgCenterDiv.find('#cgCenterImageRatingDiv'+gid).empty();
-                ratingDivContainer.find('.cg_gallery_rating_div').clone().appendTo(cgCenterDiv.find('#cgCenterImageRatingDiv'+gid));
-
-                // important!!! otherwise does not actualize in gallery if blog view is active, clone has to  append!
-                if(cgJsData[gid].vars.currentLook=='blog' && imageObject){
-                    imageObject.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild.clone());
-                }
-
-                cgCenterDiv.find('.cg_rate_star').removeClass('cg_rate_out_gallery_disallowed cg-lds-dual-ring-star-loading');
-                if(isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsClass.gallery.vars.isMobile && !firstLoad){
-
-                    if(cgJsClass.gallery.vars.isMobile && isFromSingleView){
-                        var $cg_gallery_rating_div = cgCenterDiv.find('.cg_gallery_rating_div').clone();
-                        $cg_gallery_rating_div.find('.cg_gallery_rating_div_star_hover').remove();
-                        $cg_gallery_rating_div.find('.cg_gallery_rating_div_five_star_details').remove();
-                        cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').prepend($cg_gallery_rating_div);
-
-                        // since 16.01.2021 thank you for coting and close of details will be executed
-                        if(cgJsData[gid].options.visual.ThankVote==1){
-                            cgJsClass.gallery.rating.cg_gallery_rating_div_five_star_details_close_button(cgJsClass.gallery.vars.cg_gallery_rating_div_five_star_details_close_button);
-                        }else{
-                            if(isSomeMessageWillBeShown){
-                                cgJsClass.gallery.rating.cg_gallery_rating_div_five_star_details_close_button(cgJsClass.gallery.vars.cg_gallery_rating_div_five_star_details_close_button);
-                            }else{
-                                cgJsClass.gallery.rating.set_five_star_details_opened_for_mobile_voting($cg_gallery_rating_div.closest('.cg_gallery_rating_div_child'));
-                            }
-                        }
-                        //cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide cg_voting_in_process').attr('id','cg_gallery_rating_div_five_star_details_is_opened').addClass('cg_opened_for_mobile_voting');
-
-                    }else{
-                        cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').removeClass('cg_hide').attr('id','cg_gallery_rating_div_five_star_details_is_opened');
-                        jQuery('body').addClass('cg_gallery_rating_div_five_star_details_is_opened');
-                    }
-                    cgJsClass.gallery.vars['cg_gallery_rating_div_child'] = cgCenterDiv.find('.cg_gallery_rating_div_five_star_details');
-
-                }else if(isFromSingleView && cgJsData[gid].options.pro.IsModernFiveStar==1 && !cgJsClass.gallery.vars.isMobile && !firstLoad){
-
-                    if(countR!=''){
-
-                        var $cg_gallery_rating_div_five_star_details =  cgCenterDiv.find('.cg_gallery_rating_div_five_star_details');
-
-                        if(cgJsData[gid].vars.mainCGallery.hasClass('cg_slider') && (cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen) &&  cgJsData[gid].vars.currentLook!='blog'){
-                            $cg_gallery_rating_div_five_star_details.addClass('cg_hidden').removeClass('cg_hide');// this way real outerHeight can be get
-                            var topToSet = $cg_gallery_rating_div_five_star_details.outerHeight()+4;
-                            $cg_gallery_rating_div_five_star_details.css('top','-'+topToSet+'px');
-                        }else{
-                            $cg_gallery_rating_div_five_star_details.removeAttr('style');
-                        }
-
-                        $cg_gallery_rating_div_five_star_details.closest('.cg_gallery_rating_div_child').addClass('cg_opacity_1');
-                        $cg_gallery_rating_div_five_star_details.removeClass('cg_hidden cg_hide');
-                        setTimeout(function () {
-                            cgCenterDiv.find('.cg_gallery_rating_div_five_star_details').addClass('cg_fade_out');
-                        },10);
-
-                    }
-
-                }
-
-            }
-
-        }
+        var ratingDivContainer = cgCenterDiv.find('.cg-center-image-rating-div');
+        ratingDivContainer.find('.cg_gallery_rating_div').remove();
+        ratingDivContainer.append(ratingDivString);
+        ratingDivContainer.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append($ratingDivChild.html()).find('.cg_gallery_rating_div_count').prepend($ratingDivChildShowOnHover);
+        ratingDivContainer.find('.cg_gallery_rating_div_five_star_details').prepend(jQuery('<div class="cg_gallery_rating_overview">'+divStringStars+'</div>'));
     }
 
 };
@@ -335,120 +351,65 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
     var MinusVote = cgJsData[gid].options.pro.MinusVote;
     var data;
 
-    if(!ratingFileData){
-        data = cgJsData[gid].rateAndCommentNumbers[realId];
-    }else{
-        data = ratingFileData;
-    }
+    //if(!ratingFileData){
+    data = cgJsData[gid].rateAndCommentNumbers[realId];
+    /*    }else{
+            data = ratingFileData;
+            cgJsData[gid].rateAndCommentNumbers[realId] = data;
+        }*/
 
-    if(Manipulate==0){
-        data.addCountR1 = 0;
-        data.addCountR2 = 0;
-        data.addCountR3 = 0;
-        data.addCountR4 = 0;
-        data.addCountR5 = 0;
-    }
-
-    if(ShowOnlyUsersVotes==1 && addVoteR!==0 && ratingAdd!==0){// then take the votes if votes were added, old logic
-
-        if (typeof cgJsData[gid].cgJsCountRuser[realId] == 'undefined') {
-            cgJsData[gid].cgJsCountRuser[realId] = 0;
-            cgJsData[gid].cgJsRatingUser[realId] = 0;
-        }
-
-        cgJsData[gid].cgJsCountRuser[realId] = parseInt(cgJsData[gid].cgJsCountRuser[realId]) + addVoteR;
-        cgJsData[gid].cgJsRatingUser[realId] = parseInt(cgJsData[gid].cgJsRatingUser[realId]) + ratingAdd;
-        data.CountR = cgJsData[gid].cgJsCountRuser[realId];
-        data.Rating = cgJsData[gid].cgJsRatingUser[realId];
-
-        if(ratingAdd==-1){cgJsData[gid].cgJsCountR1user[realId] = cgJsData[gid].cgJsCountR1user[realId] - 1;}
-        if(ratingAdd==-2){cgJsData[gid].cgJsCountR2user[realId] = cgJsData[gid].cgJsCountR2user[realId] - 1;}
-        if(ratingAdd==-3){cgJsData[gid].cgJsCountR3user[realId] = cgJsData[gid].cgJsCountR3user[realId] - 1;}
-        if(ratingAdd==-4){cgJsData[gid].cgJsCountR4user[realId] = cgJsData[gid].cgJsCountR4user[realId] - 1;}
-        if(ratingAdd==-5){cgJsData[gid].cgJsCountR5user[realId] = cgJsData[gid].cgJsCountR5user[realId] - 1;}
-
-        if(ratingAdd==1){cgJsData[gid].cgJsCountR1user[realId] = cgJsData[gid].cgJsCountR1user[realId] + 1;}
-        if(ratingAdd==2){cgJsData[gid].cgJsCountR2user[realId] = cgJsData[gid].cgJsCountR2user[realId] + 1;}
-        if(ratingAdd==3){cgJsData[gid].cgJsCountR3user[realId] = cgJsData[gid].cgJsCountR3user[realId] + 1;}
-        if(ratingAdd==4){cgJsData[gid].cgJsCountR4user[realId] = cgJsData[gid].cgJsCountR4user[realId] + 1;}
-        if(ratingAdd==5){cgJsData[gid].cgJsCountR5user[realId] = cgJsData[gid].cgJsCountR5user[realId] + 1;}
-
-    }else if(HideUntilVote==1 && ShowOnlyUsersVotes==0 && addVoteR!==0 && ratingAdd!==0){
-
-        if (typeof cgJsData[gid].cgJsCountRuser[realId] == 'undefined') {
-            cgJsData[gid].cgJsCountRuser[realId] = 0;
-            cgJsData[gid].cgJsRatingUser[realId] = 0;
-        }
-
-        cgJsData[gid].cgJsCountRuser[realId] = parseInt(cgJsData[gid].cgJsCountRuser[realId]) + addVoteR;
-        cgJsData[gid].cgJsRatingUser[realId] = parseInt(cgJsData[gid].cgJsRatingUser[realId]) + ratingAdd;
-
-    }else if(MinusVote==1 && (ShowOnlyUsersVotes==0 && HideUntilVote==0) && addVoteR!==0 && ratingAdd!==0){
-
-        if (typeof cgJsData[gid].cgJsCountRuser[realId] == 'undefined') {
-            cgJsData[gid].cgJsCountRuser[realId] = 0;
-            cgJsData[gid].cgJsRatingUser[realId] = 0;
-        }
-
-        cgJsData[gid].cgJsCountRuser[realId] = parseInt(cgJsData[gid].cgJsCountRuser[realId]) + addVoteR;
-        cgJsData[gid].cgJsRatingUser[realId] = parseInt(cgJsData[gid].cgJsRatingUser[realId]) + ratingAdd;
-
-    }
-
-    // !IMPORTANT TO DO IT HERE
-    if(ShowOnlyUsersVotes==1){
-
-        if (typeof cgJsData[gid].cgJsCountRuser[realId] == 'undefined') {
-            cgJsData[gid].cgJsCountRuser[realId] = 0;
-            cgJsData[gid].cgJsRatingUser[realId] = 0;
-        }
-
-
-        data.CountR = cgJsData[gid].cgJsCountRuser[realId];
-        data.Rating = cgJsData[gid].cgJsRatingUser[realId];
-
-        data.addCountR1 = 0;
-        data.addCountR2 = 0;
-        data.addCountR3 = 0;
-        data.addCountR4 = 0;
-        data.addCountR5 = 0;
-
-        data.CountR1 = cgJsData[gid].cgJsCountR1user[realId];
-        data.CountR2 = cgJsData[gid].cgJsCountR2user[realId];
-        data.CountR3 = cgJsData[gid].cgJsCountR3user[realId];
-        data.CountR4 = cgJsData[gid].cgJsCountR4user[realId];
-        data.CountR5 = cgJsData[gid].cgJsCountR5user[realId];
-
-    }else{
-        //console.log(data);
-        //console.log(realId);
+    if(realId == 216){
         //console.trace();
-        data.CountR1 = (isNaN(data.CountR1)) ? 0 : data.CountR1;
-        data.CountR2 = (isNaN(data.CountR2)) ? 0 : data.CountR2;
-        data.CountR3 = (isNaN(data.CountR3)) ? 0 : data.CountR3;
-        data.CountR4 = (isNaN(data.CountR4)) ? 0 : data.CountR4;
-        data.CountR5 = (isNaN(data.CountR5)) ? 0 : data.CountR5;
-
+        //debugger
     }
 
+    if(parseInt(ratingAdd)){
+        ratingAdd = parseInt(ratingAdd);
+        data.CountR = data.CountR+addVoteR;// might also be minus!
+        data.CountRtotal = data.CountRtotal+addVoteR;// might also be minus!
+        if(ratingAdd==1){data.CountR1 = data.CountR1+1;}
+        if(ratingAdd==2){data.CountR2 = data.CountR2+1;}
+        if(ratingAdd==3){data.CountR3 = data.CountR3+1;}
+        if(ratingAdd==4){data.CountR4 = data.CountR4+1;}
+        if(ratingAdd==5){data.CountR5 = data.CountR5+1;}
+        if(ratingAdd==6){data.CountR6 = data.CountR6+1;}
+        if(ratingAdd==7){data.CountR7 = data.CountR7+1}
+        if(ratingAdd==8){data.CountR8= data.CountR8+1;}
+        if(ratingAdd==9){data.CountR9 = data.CountR9+1;}
+        if(ratingAdd==10){data.CountR10 = data.CountR10+1;}
+        if(ratingAdd==-1){data.CountR1 = data.CountR1-1;}
+        if(ratingAdd==-2){data.CountR2 = data.CountR2-1;}
+        if(ratingAdd==-3){data.CountR3 = data.CountR3-1;}
+        if(ratingAdd==-4){data.CountR4 = data.CountR4-1;}
+        if(ratingAdd==-5){data.CountR5 = data.CountR5-1;}
+        if(ratingAdd==-6){data.CountR6 = data.CountR6-1;}
+        if(ratingAdd==-7){data.CountR7 = data.CountR7-1}
+        if(ratingAdd==-8){data.CountR8= data.CountR8-1;}
+        if(ratingAdd==-9){data.CountR9 = data.CountR9-1;}
+        if(ratingAdd==-10){data.CountR10 = data.CountR10-1;}
+        // will be modified there
+        //data = cgJsClass.gallery.dynamicOptions.configureRatingAndCommentsNumbers(gid,realId,data);
+        //cgJsData[gid].rateAndCommentNumbers[realId] = data;
 
-    data.addCountR1 = (isNaN(data.addCountR1)) ? 0 : data.addCountR1;
-    data.addCountR2 = (isNaN(data.addCountR2)) ? 0 : data.addCountR2;
-    data.addCountR3 = (isNaN(data.addCountR3)) ? 0 : data.addCountR3;
-    data.addCountR4 = (isNaN(data.addCountR4)) ? 0 : data.addCountR4;
-    data.addCountR5 = (isNaN(data.addCountR5)) ? 0 : data.addCountR5;
+        //data.CountRsum  = data.CountRtotal + ratingAdd;
+        data.Rating  = data.Rating+ratingAdd;
+        data.RatingTotal  = data.RatingTotal+ratingAdd;
+        //data.RatingAverage = cgJsClass.gallery.rating.getAverage(gid,data);
+        //data.RatingAverageForSecondarySorting = cgJsClass.gallery.rating.getAverageForSecondarySorting(gid,data);
+        data.RatingTotalForSecondarySorting = cgJsClass.gallery.rating.getRatingTotalForSecondarySorting(gid,data);
 
+        cgJsData[gid].rateAndCommentNumbers[realId] = data;
 
-    // ORDER IMPORTANT HERE!!!!!
-    data.CountRtotal  = cgJsClass.gallery.rating.getCountRtotal(gid,data);
-    data.CountRsum  = cgJsClass.gallery.rating.getCountRsum(gid,data);
-    data.RatingTotal  = cgJsClass.gallery.rating.getRatingTotal(gid,data);
-    data.RatingAverage = cgJsClass.gallery.rating.getAverage(gid,data);
-    data.RatingAverageForSecondarySorting = cgJsClass.gallery.rating.getAverageForSecondarySorting(gid,data);
-    data.CountRsumForSecondarySorting = cgJsClass.gallery.rating.getCountRsumForSecondarySorting(gid,data);
-    var average = data.RatingAverage;
+        if (typeof cgJsData[gid].cgJsCountRuser[realId] == 'undefined') {
+            cgJsData[gid].cgJsCountRuser[realId] = 0;
+            cgJsData[gid].cgJsRatingUser[realId] = 0;
+        }
 
-    if(addVoteR){
+        cgJsData[gid].cgJsCountRuser[realId] = parseInt(cgJsData[gid].cgJsCountRuser[realId]) + addVoteR;
+        cgJsData[gid].cgJsRatingUser[realId] = parseInt(cgJsData[gid].cgJsRatingUser[realId]) + ratingAdd;
+
+        // simply set some average that it runs. average will be not used, but possible errors will be avoid this way
+        var average = data.RatingAverage;
 
         // !!!IMPORTANT SORTING WILL WORK AFTER VOTING WITH THIS
         for(var key in cgJsData[gid].fullImageDataFiltered){
@@ -465,18 +426,20 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['Rating'] = data.Rating;
                 // !IMPORTANT, SET THIS HERE!!!!
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountRtotal'] = data.CountRtotal;
-                cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountRsum'] = data.CountRsum;
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['RatingAverage'] = data.RatingAverage;
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['RatingTotal'] = data.RatingTotal;
                 cgJsData[gid].fullImageDataFiltered[key][firstKey]['RatingAverageForSecondarySorting'] = data.RatingAverageForSecondarySorting;
-                cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountRsumForSecondarySorting'] = data.CountRsumForSecondarySorting;
+                cgJsData[gid].fullImageDataFiltered[key][firstKey]['RatingTotalForSecondarySorting'] = data.RatingTotalForSecondarySorting;
 
                 if(!ratingFileData){
-                    cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR1'] = data.CountR1;
+                    for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+                        eval("cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR" + rCount + "'] = data.CountR" + rCount + ";");
+                    }
+                    /*            cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR1'] = data.CountR1;
                     cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR2'] = data.CountR2;
                     cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR3'] = data.CountR3;
                     cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR4'] = data.CountR4;
-                    cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR5'] = data.CountR5;
+                                cgJsData[gid].fullImageDataFiltered[key][firstKey]['CountR5'] = data.CountR5;*/
                 }
 
                 break;
@@ -484,10 +447,9 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
 
         }
 
-
         var tstamp = parseInt(new Date().getTime())/1000;
-        cgJsData[gid].rateAndCommentNumbers[realId] = data;// take cate contains also other image data at this moment
         cgJsClass.gallery.indexeddb.saveJsonSortValues(gid,cgJsData[gid].rateAndCommentNumbers,tstamp,true);
+
     }
 
     if(HideUntilVote == 1 && allVotesUsed==true && !onlyLoggedInUserImages){
@@ -495,7 +457,7 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
         if(average>0){
             var countRtoSet = data.CountR;
         }else{
-            var countRtoSet = '';
+            var countRtoSet = 0;
         }
         jQuery(cgJsClass.gallery.rating.generateRatingDiv(realId,countRtoSet,imageObject,false,gid,stars,average,isFromSingleView,isSomeMessageWillBeShown));
 
@@ -534,7 +496,7 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
 
     // Order important! Has to be done at the bottom!
     if(!isSetFromSameGalleryId && addVoteR){// then it is already done
-        cgJsClass.gallery.rating.setRatingFiveStarSameGalleryId(realId, addVoteR,ratingAdd,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,ratingFileData,isFromSingleView,isSetUserVoteToNull);
+        cgJsClass.gallery.rating.setRatingFiveStarSameGalleryId(realId, addVoteR,ratingAdd,firstLoad,gid,allVotesUsed,VotesInTimeExceeded,cgJsData[gid].rateAndCommentNumbers[realId],isFromSingleView,isSetUserVoteToNull);
     }
 
     if(ratingFileData){
@@ -546,17 +508,70 @@ cgJsClass.gallery.rating.setRatingFiveStar = function (realId, addVoteR,ratingAd
 
 };
 
-cgJsClass.gallery.rating.getRatingTotal = function (gid,data) {
+cgJsClass.gallery.rating.getRatingTotal = function (gid,data,realId) {
 
-    var countR1total = parseInt(data['addCountR1'])*1;
+    var countRtotalMulti = 0;
+    for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+        eval("countRtotalMulti = countRtotalMulti + parseInt(data['CountR" + rCount + "'])*" + rCount + ";");
+    }
+    var addCountRtotalMulti = 0;
+    if(cgJsData[gid].options.pro.Manipulate==1){
+        for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+            eval("addCountRtotalMulti = addCountRtotalMulti + parseInt(data['addCountR" + rCount + "'])*" + rCount + ";");
+        }
+    }
+
+    var ratingTotal = countRtotalMulti + addCountRtotalMulti;
+
+    /*var countR1total = parseInt(data['addCountR1'])*1;
     var countR2total = parseInt(data['addCountR2'])*2;
     var countR3total = parseInt(data['addCountR3'])*3;
     var countR4total = parseInt(data['addCountR4'])*4;
     var countR5total = parseInt(data['addCountR5'])*5;
-    var ratingTotal = data['Rating'] + countR1total+countR2total+countR3total+countR4total+countR5total;
+    var ratingTotal = data['Rating'] + countR1total+countR2total+countR3total+countR4total+countR5total;*/
 
     return ratingTotal;
+
 };
+
+cgJsClass.gallery.rating.getRatingTotalPart = function (gid,data,rCount) {
+
+    var countRtotalMulti = 0;
+    eval("countRtotalMulti = countRtotalMulti + parseInt(data['CountR" + rCount + "'])*" + rCount + ";");
+    var addCountRtotalMulti = 0;
+    if(cgJsData[gid].options.pro.Manipulate==1){
+        eval("addCountRtotalMulti = addCountRtotalMulti + parseInt(data['addCountR" + rCount + "'])*" + rCount + ";");
+    }
+
+    var ratingTotal = countRtotalMulti + addCountRtotalMulti;
+
+    /*var countR1total = parseInt(data['addCountR1'])*1;
+    var countR2total = parseInt(data['addCountR2'])*2;
+    var countR3total = parseInt(data['addCountR3'])*3;
+    var countR4total = parseInt(data['addCountR4'])*4;
+    var countR5total = parseInt(data['addCountR5'])*5;
+    var ratingTotal = data['Rating'] + countR1total+countR2total+countR3total+countR4total+countR5total;*/
+
+    return ratingTotal;
+
+};
+
+cgJsClass.gallery.rating.getCountRpart = function (gid,data,rCount) {
+
+    var countRtotalMulti = 0;
+    eval("countRtotalMulti = countRtotalMulti + parseInt(data['CountR" + rCount + "']);");
+
+    var addCountRtotalMulti = 0;
+    if(cgJsData[gid].options.pro.Manipulate==1){
+        eval("addCountRtotalMulti = addCountRtotalMulti + parseInt(data['addCountR" + rCount + "']);");
+    }
+
+    var countRpart = countRtotalMulti + addCountRtotalMulti;
+
+    return countRpart;
+
+};
+
 cgJsClass.gallery.rating.getAverage = function (gid,data) {
 
     var average = (data.RatingTotal)/data.CountRtotal;
@@ -583,21 +598,53 @@ cgJsClass.gallery.rating.getAverageForSecondarySorting = function (gid,data) {
 };
 cgJsClass.gallery.rating.getCountRtotal = function (gid,data) {
 
-    var addCountRtotal = parseInt(data['addCountR1'])+parseInt(data['addCountR2'])+parseInt(data['addCountR3'])+parseInt(data['addCountR4'])+parseInt(data['addCountR5']);
-    var countRtotal = parseInt(data['CountR']) + addCountRtotal;
+    var countRtotal = 0;
+    for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+        eval("countRtotal = countRtotal + parseInt(data['CountR" + rCount + "']);");
+    }
+    var addCountRtotal = 0;
+    if(cgJsData[gid].options.pro.Manipulate==1){
+        for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+            eval("addCountRtotal = addCountRtotal + parseInt(data['addCountR" + rCount + "']);");
+        }
+    }
+
+//var addCountRtotal = parseInt(data['addCountR1'])+parseInt(data['addCountR2'])+parseInt(data['addCountR3'])+parseInt(data['addCountR4'])+parseInt(data['addCountR5']);
+    var countRtotal = countRtotal + addCountRtotal;
 
     return countRtotal;
+
 };
+/*
 cgJsClass.gallery.rating.getCountRsum = function (gid,data) {
 
-    var addCountRsum = parseInt(data['addCountR1'])*1+parseInt(data['addCountR2'])*2+parseInt(data['addCountR3'])*3+parseInt(data['addCountR4'])*4+parseInt(data['addCountR5'])*5;
-    var countRsum = parseInt(data['CountR1'])*1+parseInt(data['CountR2'])*2+parseInt(data['CountR3'])*3+parseInt(data['CountR4'])*4+parseInt(data['CountR5'])*5;
+var addCountRstring = '';
+for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+    if(!addCountRstring){
+        addCountRstring += "parseInt(data['addCountR"+rCount+"']) * "+rCount+"";
+    }else{
+        addCountRstring += " + parseInt(data['addCountR"+rCount+"']) * "+rCount+"";
+    }
+}
 
+    var addCountRsum = eval(addCountRstring+';');
+
+//var addCountRsum = parseInt(data['addCountR1'])*1+parseInt(data['addCountR2'])*2+parseInt(data['addCountR3'])*3+parseInt(data['addCountR4'])*4+parseInt(data['addCountR5'])*5;
+var countRstring = '';
+for(var rCount=1;rCount<=cgJsData[gid].options.general.AllowRatingDynamic;rCount++){
+    if(!countRstring){
+        countRstring += "parseInt(data['CountR"+rCount+"']) * "+rCount+"";
+    }else{
+        countRstring += " + parseInt(data['CountR"+rCount+"']) * "+rCount+"";
+    }
+}
+var countRsum = eval(countRstring+';');
+//var countRsum = parseInt(data['CountR1'])*1+parseInt(data['CountR2'])*2+parseInt(data['CountR3'])*3+parseInt(data['CountR4'])*4+parseInt(data['CountR5'])*5;
     return addCountRsum+countRsum;
-};
-cgJsClass.gallery.rating.getCountRsumForSecondarySorting = function (gid,data) {
+};*/
+cgJsClass.gallery.rating.getRatingTotalForSecondarySorting = function (gid,data) {
 
-    var sumForSecondarySorting = data['CountRsum'].toString()+'0'+data['CountRtotal'].toString()+'00000';// int number has to be max 16 chars!, see bottom
+    var sumForSecondarySorting = data['RatingTotal'].toString()+'0'+data['CountRtotal'].toString()+'00000';// int number has to be max 16 chars!, see bottom
     //4801300000000000+1
     //4801300000000001 <<< works
     //48013000000000000+1

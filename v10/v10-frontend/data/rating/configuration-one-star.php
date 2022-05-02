@@ -10,7 +10,7 @@
     </script>
 <?php
 
-if(empty($isOnlyGalleryUser) && empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
+if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
     // registered users check
     if(($options['general']['ShowOnlyUsersVotes']==1 or $options['general']['HideUntilVote']==1 or $options['pro']['MinusVote']==1) and $options['general']['CheckLogin']==1){
         if(is_user_logged_in()){

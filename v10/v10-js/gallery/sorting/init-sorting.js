@@ -175,7 +175,7 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
             var newData = cgJsClass.gallery.sorting.countS(gid);
         }
 
-        if(cgJsData[gid].options.general.AllowRating==1){
+        if(cgJsData[gid].options.general.AllowRatingDynamic){
             var newData = cgJsClass.gallery.sorting.countR(gid);
         }
 
@@ -189,7 +189,7 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
         if(cgJsData[gid].options.general.AllowRating==2){
             var newData = cgJsClass.gallery.sorting.countS(gid);
         }
-        if(cgJsData[gid].options.general.AllowRating==1){
+        if(cgJsData[gid].options.general.AllowRatingDynamic){
             var newData = cgJsClass.gallery.sorting.countR(gid);
         }
 
@@ -200,7 +200,7 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
 
     if(cgJsData[gid].vars.sorting=='rating-desc-average'){
 
-        if(cgJsData[gid].options.general.AllowRating==1){
+        if(cgJsData[gid].options.general.AllowRatingDynamic){
             var newData = cgJsClass.gallery.sorting.countRaverage(gid);
         }
 
@@ -211,7 +211,7 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
 
     if(cgJsData[gid].vars.sorting=='rating-asc-average'){
 
-        if(cgJsData[gid].options.general.AllowRating==1){
+        if(cgJsData[gid].options.general.AllowRatingDynamic){
             var newData = cgJsClass.gallery.sorting.countRaverage(gid);
         }
 
@@ -222,7 +222,7 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
 
     if(cgJsData[gid].vars.sorting=='rating-desc-sum'){
 
-        if(cgJsData[gid].options.general.AllowRating==1){
+        if(cgJsData[gid].options.general.AllowRatingDynamic){
             var newData = cgJsClass.gallery.sorting.countSum(gid);
         }
 
@@ -233,7 +233,7 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered){
 
     if(cgJsData[gid].vars.sorting=='rating-asc-sum'){
 
-        if(cgJsData[gid].options.general.AllowRating==1){
+        if(cgJsData[gid].options.general.AllowRatingDynamic){
             var newData = cgJsClass.gallery.sorting.countSum(gid);
         }
 

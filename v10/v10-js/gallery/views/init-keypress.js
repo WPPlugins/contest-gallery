@@ -117,7 +117,7 @@ cgJsClass.gallery.views.keypress = {
                                                         }
 
                                                         if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
-                                                            cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
+                                                            cgJsClass.gallery.upload.functions.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
                                                         }
 
                                                     }*/
@@ -125,7 +125,7 @@ cgJsClass.gallery.views.keypress = {
                         // escape
                         if(e.which == 27) {
                             if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
-                                cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
+                                cgJsClass.gallery.upload.functions.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
                             }else{
                                 if(cgJsClass.gallery.vars.fullscreen){
                                     cgJsClass.gallery.views.fullscreen.close(gid);
@@ -149,7 +149,7 @@ cgJsClass.gallery.views.keypress = {
                 // escape
                 if(e.which == 27) {
                     if(cgJsClass.gallery.vars.openedUploadFormGalleryId){
-                        cgJsClass.gallery.upload.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
+                        cgJsClass.gallery.upload.functions.close(cgJsClass.gallery.vars.openedUploadFormGalleryId);
                     }else{
                         if(cgJsClass.gallery.vars.fullscreen){
                             cgJsClass.gallery.views.fullscreen.close(gid);

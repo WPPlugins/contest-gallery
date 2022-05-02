@@ -12,6 +12,8 @@
     $jsonOptions['input'] = array();
     $jsonOptions['pro'] = array();
 
+    $isAllowGalleryScriptWasActivated = false;
+
     foreach ($galleryToCopy as $key => $value) {
 
         if ($key == 'id') {
@@ -33,10 +35,14 @@
     $valueCollect['Version'] = $galleryDBversion;
     $jsonOptions['general']['Version'] = $valueCollect['Version'];
 
+    if(!empty($valueCollect['AllowGalleryScript'])){
+        $isAllowGalleryScriptWasActivated = true;
+    }
+
     // V10 adaption
     if ($cgVersion < 10) {
 
-        $valueCollect['AllowGalleryScript'] = 1;
+        $valueCollect['AllowGalleryScript'] = 0;// since 15.05 version always 0. Slideout will be not used anymore
         $valueCollect['FullSize'] = 0;
         $valueCollect['FullSizeGallery'] = 1;
         $valueCollect['FullSizeImageOutGallery'] = 0;
@@ -278,9 +284,11 @@ if(empty($cgPro)){
         if ($key == 'RowViewBorderOpacity') {
             $value = 1;
         }
+        if (!empty($isAllowGalleryScriptWasActivated) && $key == 'BlogLookFullWindow') {// since 15.05 version always 0. Slideout will be not used anymore.
+            $value = 1;
+        }
         $valueCollect[$key] = $value;
         $jsonOptions['visual'][$key] = $value;
-
     }
 
     // v10 adaption
@@ -292,7 +300,7 @@ if(empty($cgPro)){
         $valueCollect['GalleryStyle'] = 'center-white';
         $valueCollect['BlogLook'] = 1;
         $valueCollect['BlogLookOrder'] = 5;
-        $valueCollect['BlogLookFullWindow'] = 0;
+        $valueCollect['BlogLookFullWindow'] = 0;// since 15.05 version always 0. Slideout will be not used anymore.
         $valueCollect['ImageViewFullWindow'] = 1;
         $valueCollect['ImageViewFullScreen'] = 1;
         $valueCollect['SliderThumbNav'] = 1;
@@ -329,6 +337,11 @@ if(empty($cgPro)){
         $jsonOptions['visual']['ThankVote'] = $valueCollect['ThankVote'];
         $jsonOptions['visual']['GeneralID'] = $valueCollect['GeneralID'];
 
+    }
+
+    if(!empty($isAllowGalleryScriptWasActivated)){// since 15.05 version always 0. Slideout will be not used anymore.
+        $valueCollect['BlogLookFullWindow'] = 1;
+        $jsonOptions['visual']['BlogLookFullWindow'] = 1;
     }
 
     // copy all as %s string here
@@ -589,7 +602,7 @@ if(empty($cgPro)){
         $valueCollect['GalleryUploadTextAfter'] = '';
 
         $confirmationText = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
-<br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br>
+<br/><br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br/><br/>
 "Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
         $confirmationText = htmlentities($confirmationText, ENT_QUOTES);
@@ -655,6 +668,8 @@ if(empty($cgPro)){
         $jsonOptions['pro']['CommNoteActive'] = 0;
         $jsonOptions['pro']['GeneralID'] = 0;
         $jsonOptions['pro']['ShowProfileImage'] = 0;
+/*        $jsonOptions['pro']['BulkUploadType'] = 1;
+        $jsonOptions['pro']['UploadFormAppearance'] = 1;*/
 
     }
 
@@ -684,6 +699,7 @@ if(empty($cgPro)){
     $shortcodeSpecificToSetArray = include(__DIR__.'/../../vars/general/short-code-specific-to-set-array.php');
 
     $jsonOptionsGalleryPrev = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$idToCopy.'/json/'.$idToCopy.'-options.json';
+
     if(file_exists($jsonOptionsGalleryPrev)){
 
         $fp = fopen($jsonOptionsGalleryPrev, 'r');
@@ -739,6 +755,29 @@ if(empty($cgPro)){
                 $jsonOptions[$nextIDgallery.'-nv']['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
                 $jsonOptions[$nextIDgallery.'-w']['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
             }
+
+            // since 15.05 version always 0. Slideout will be not used anymore.
+            if(!empty($jsonOptions[$nextIDgallery]['general']['AllowGalleryScript'])){
+                $jsonOptions[$nextIDgallery]['pro']['SliderFullWindow'] = 0;
+                $jsonOptions[$nextIDgallery]['visual']['BlogLookFullWindow'] = 1;
+            }
+            if(!empty($jsonOptions[$nextIDgallery.'-u']['general']['AllowGalleryScript'])){
+                $jsonOptions[$nextIDgallery.'-u']['pro']['SliderFullWindow'] = 0;
+                $jsonOptions[$nextIDgallery.'-u']['visual']['BlogLookFullWindow'] = 1;
+            }
+            if(!empty($jsonOptions[$nextIDgallery.'-nv']['general']['AllowGalleryScript'])){
+                $jsonOptions[$nextIDgallery.'-nv']['pro']['SliderFullWindow'] = 0;
+                $jsonOptions[$nextIDgallery.'-nv']['visual']['BlogLookFullWindow'] = 1;
+            }
+            if(!empty($jsonOptions[$nextIDgallery.'-w']['general']['AllowGalleryScript'])){
+                $jsonOptions[$nextIDgallery.'-w']['pro']['SliderFullWindow'] = 0;
+                $jsonOptions[$nextIDgallery.'-w']['visual']['BlogLookFullWindow'] = 1;
+            }
+
+            $jsonOptions[$nextIDgallery]['general']['FullSizeSlideOutStart'] = 0;
+            $jsonOptions[$nextIDgallery.'-u']['general']['FullSizeSlideOutStart'] = 0;
+            $jsonOptions[$nextIDgallery.'-nv']['general']['FullSizeSlideOutStart'] = 0;
+            $jsonOptions[$nextIDgallery.'-w']['general']['FullSizeSlideOutStart'] = 0;
 
         }
 

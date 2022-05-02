@@ -117,19 +117,6 @@ cgJsClass.gallery.views.singleViewClickEvents = {
         $(document).on("keydown",'.cgCenterDiv .cg-center-image-comments-div-enter-textarea,.cgCenterDiv .cg-center-image-comments-div-enter-title', function (event){
             var $element = $(this);
             var elementVal = $element.val();
-
-            if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
-                if(cgJsClass.gallery.vars.regexJapanese.test(elementVal)){
-                    // do nothing then
-                }else{
-                    var $cgCenterDiv = $element.closest('.cgCenterDiv');
-                    var gid = $cgCenterDiv.attr('data-cg-gid');
-                    if(cgJsData[gid].options.visual['EnableEmojis']!=1){
-                        cgJsClass.gallery.vars.enteredTextBefore = cgJsClass.gallery.vars.enteredTextBefore;// simply keep text before
-                        return;
-                    }
-                }
-            }
             cgJsClass.gallery.vars.enteredTextBefore = elementVal;
         });
 
@@ -141,68 +128,12 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             var elementVal = $element.val();
          //   console.log(elementVal);
 
-            if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
+            //if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
 
-                if(cgJsClass.gallery.vars.regexJapanese.test(elementVal)){
-                    // do nothing then
-                }else{
-                    if(cgJsData[gid].options.visual['EnableEmojis']!=1){
-                        $element.val(cgJsClass.gallery.vars.enteredTextBefore);
-                        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].EmojisAreNotAllowed);
-                        return;
-                    }
-                }
-
-                var $cgEmjoisSelects = $element.closest('.cgCenterDiv').find('.cg-emojis-div').first().find('.cg-emoji-select');
-                var addEmoticonsArray = elementVal.match(cgJsClass.gallery.vars.regexEmoticons);
-                // console.log(addEmoticonsArray);
-
-                var isUnallowedEmoticonsUsage = false;
-
-                for(var index in addEmoticonsArray){
-                    var isInList = false;
-                    $cgEmjoisSelects.each(function (){
-                        if(addEmoticonsArray[index]==$(this).attr('data-emoji')){
-                            isInList = true;
-                            return false;
-                        }
-                    });
-                    if(!isInList){
-                        isUnallowedEmoticonsUsage = true;
-                        break;
-                    }
-                }
-
-                if(isUnallowedEmoticonsUsage){
-                    if($element.hasClass('cg-center-image-comments-div-enter-textarea')){
-                        $element.val(cgJsClass.gallery.vars.enteredTextBefore);
-                        if($cgCenterDiv.find('.cg-center-image-comments-div-enter-textarea-div .cg-emojis-div').hasClass('cg_hide')){
-                            $cgCenterDiv.find('.cg-emojis-add-textarea').click();
-                        }
-                    } else if($element.hasClass('cg-center-image-comments-div-enter-title')){
-                        $element.val(cgJsClass.gallery.vars.enteredTextBefore);
-                        if($cgCenterDiv.find('.cg-center-image-comments-div-enter-title-div .cg-emojis-div').hasClass('cg_hide')){
-                            $cgCenterDiv.find('.cg-emojis-add-title').click();
-                        }
-                    }
-                    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].PleaseUseAvailableEmojis);
-                    event.preventDefault();
-                }else{
-                    if($element.hasClass('cg-center-image-comments-div-enter-textarea')){
-                        cgJsClass.gallery.views.singleViewClickEvents.commentTextBefore =  cgJsClass.gallery.vars.enteredTextBefore;
-                    } else if($element.hasClass('cg-center-image-comments-div-enter-title')){
-                        cgJsClass.gallery.views.singleViewClickEvents.commentTitleBefore =  cgJsClass.gallery.vars.enteredTextBefore;
-                    }
-                }
-
-            }else{
-
-                if($element.hasClass('cg-center-image-comments-div-enter-textarea')){
-                    cgJsClass.gallery.views.singleViewClickEvents.commentTextBefore =  cgJsClass.gallery.vars.enteredTextBefore;
-                } else if($element.hasClass('cg-center-image-comments-div-enter-title')){
-                    cgJsClass.gallery.views.singleViewClickEvents.commentTitleBefore =  cgJsClass.gallery.vars.enteredTextBefore;
-                }
-
+            if($element.hasClass('cg-center-image-comments-div-enter-textarea')){
+                cgJsClass.gallery.views.singleViewClickEvents.commentTextBefore =  cgJsClass.gallery.vars.enteredTextBefore;
+            } else if($element.hasClass('cg-center-image-comments-div-enter-title')){
+                cgJsClass.gallery.views.singleViewClickEvents.commentTitleBefore =  cgJsClass.gallery.vars.enteredTextBefore;
             }
 
         });
@@ -254,7 +185,8 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             var $field = $(this);
             var elementVal = $field.val();
 
-            if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
+            //if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
+            if(false){
                 $field.val(elementVal.replace(cgJsClass.gallery.vars.regexEmoticons, ''));
                 return;
             }
@@ -338,10 +270,20 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                 return;
             }
 
-            var $mainCGallery = $(this).closest('.mainCGallery');
-            var $mainCGslider = $mainCGallery.find('.mainCGslider');
+            var $element = $(this);
+            var $mainCGallery = $element.closest('.mainCGallery');
+            var $mainCGslider = $element.closest('.mainCGslider');
+            var $cg_show = $element.closest('.cg_show');
 
             var gid = $mainCGallery.attr('data-cg-gid');
+
+            if(!cgJsData[gid].vars.isUserGallery && !cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner){
+                if($cg_show.length && !$mainCGslider.length){
+                    if(($(e.target).hasClass('cg_gallery_rating_div') || $(e.target).closest('.cg_gallery_rating_div').length) && cgJsData[gid].options.general.RatingOutGallery==1 && !$element.hasClass('cg_open_gallery') && !$element.hasClass('cg_open_gallery_slider_look') && !cgJsClass.gallery.vars.isMobile){
+                        return;
+                    }
+                }
+            }
 
             if(cgJsData[gid].vars.isUserGallery){
                 //  because click might in delete div which is placed in center div image parent
@@ -362,7 +304,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             }
 
-            if(cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsData[gid].options.general.AllowRating==1){
+            if(cgJsData[gid].options.pro.IsModernFiveStar==1 && cgJsData[gid].options.general.AllowRatingDynamic){
                 if($mainCGslider.length>=1){
                     var $cg_show = $(this).closest('.cg_show');
                     if($cg_show.length>=1){
@@ -397,7 +339,6 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             e.preventDefault();
 
-            var $element = $(this);
             var order = $element.closest('.cg_show').attr('data-cg-order');
             cgJsClass.gallery.views.functions.appendAndRemoveImagesInSlider(gid,order,cgJsData[gid].vars.maximumVisibleImagesInSlider,cgJsData[gid].vars.mainCGslider);
             var firstKey = Object.keys(cgJsData[gid].image[order])[0];
@@ -417,7 +358,6 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                 && !cgJsData[gid].vars.galleryAlreadyFullWindow)
                 ||(!cgJsClass.gallery.vars.fullwindow && initFullWindow==true)
             ){
-
                 // cgJsData[gid].vars.galleryAlreadyFullWindow ganz wichtig!
                 // check if is not slider view or blog view already,
                 // has only to be done for thumb, row or height view

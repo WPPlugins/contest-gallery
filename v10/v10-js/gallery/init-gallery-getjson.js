@@ -4,6 +4,7 @@ cgJsClass.gallery.getJson = {
         var $gallery = $($mainCGallery[i]);
 
         var gid = $gallery.attr('data-cg-gid');
+        var realGid = $gallery.attr('data-cg-real-gid');
 
         cgJsClass.gallery.vars.loadedGalleryIDs.push(gid);
 
@@ -15,14 +16,17 @@ cgJsClass.gallery.getJson = {
             return;
         }
 
+        cgJsClass.gallery.upload.vars.init(gid);
+
         cgJsData[gid].vars.mainCGallery = $gallery;
 
-        if(parseFloat(cgJsData[gid].vars.versionDatabaseGallery)>=12.10){
+       // if(parseFloat(cgJsData[gid].vars.versionDatabaseGallery)>=12.10){
+        // set modern hover always since 14.2.0 !!!
             cgJsData[gid].vars.modernHover = true;
             cgJsData[gid].vars.mainCGallery.addClass('cg_modern_hover');
-        }else{
+/*        }else{
             cgJsData[gid].vars.modernHover = false;
-        }
+        }*/
 
         cgJsData[gid].vars.imageDataLengthAfterPreProcess = 0;
 
@@ -39,8 +43,9 @@ cgJsClass.gallery.getJson = {
         cgJsData[gid].vars.cgLdsDualRingMainCGdivHide = cgJsData[gid].vars.mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid);
         cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide = cgJsData[gid].vars.mainCGallery.find('#cgLdsDualRingCGcenterDivHide'+gid);
         cgJsData[gid].vars.mainCGdivContainer = $gallery.closest('#mainCGdivContainer'+gid);
+        cgJsData[gid].vars.mainCGdivUploadForm = cgJsData[gid].vars.mainCGdivContainer.find('#mainCGdivUploadForm'+gid);
 
-        if(String(gid).indexOf('-u')>=0 && !cgJsClass.gallery.vars.isLoggedIn){// so no load need to be done if user gallery shortcode and user is not logged in
+        if(String(gid).indexOf('-u')>=0 && String(gid).indexOf('-uf')==-1 && !cgJsClass.gallery.vars.isLoggedIn){// so no load need to be done if user gallery shortcode and user is not logged in
             cgJsData[gid].vars.mainCGdivContainer.addClass('cg_hide');
             i = i+1;
             if(typeof $mainCGallery[i] != 'undefined'){
@@ -55,6 +60,7 @@ cgJsClass.gallery.getJson = {
 
         cgJsData[gid].vars.cgCenterDiv = $gallery.find('#cgCenterDiv'+gid);
         cgJsData[gid].vars.cgCenterDivLoaderContainer = $gallery.find('.cgCenterDivLoaderContainer');
+        cgJsData[gid].vars.cgCenterDivLoaderContainerBackdrop = $gallery.find('.cgCenterDivLoaderContainerBackdrop');
 
         cgJsData[gid].singleViewOrder = {};
         cgJsData[gid].categories = {};
@@ -132,7 +138,13 @@ cgJsClass.gallery.getJson = {
 
             cgJsClass.gallery.function.general.tools.checkAndSetCustomIconsStyle($,data,gid);
 
-            cgJsData[gid].options = (data[gid]) ? data[gid] : data;
+            if(gid.indexOf('-uf')>-1){
+                // after options were saved, options array will be extended for other gallery ids
+                cgJsData[gid].options = (data[realGid]) ? data[realGid] : data;
+            }else{
+                // after options were saved, options array will be extended for other gallery ids
+                cgJsData[gid].options = (data[gid]) ? data[gid] : data;
+            }
 
             cgJsClass.gallery.function.general.tools.correctNewAddedOptionsIfRequired(cgJsData[gid].options);
 
@@ -233,9 +245,31 @@ cgJsClass.gallery.getJson = {
                 cgJsData[gid].options.general.FbLike = 1;
             }
 
+            // correct not PRO version
+            if(!cgJsData[gid].vars.isProVersion){
+                cgJsData[gid].options.general.ActivateBulkUpload = 0;
+            }
+
             // Execution update adaptation here: modify available emoji option if still not isset after update and options were not resaved
             if(cgJsData[gid].options.visual['EnableEmojis'] === undefined){
                 cgJsData[gid].options.visual['EnableEmojis'] = 1;
+            }
+
+/*            if(!cgJsData[gid].options.pro.BulkUploadType){
+                cgJsData[gid].options.pro.BulkUploadType = 2;
+            }
+
+            if(!cgJsData[gid].options.pro.UploadFormAppearance){
+                cgJsData[gid].options.pro.UploadFormAppearance = 1;
+            }*/
+
+            // for testing
+            //cgJsData[gid].options.general.AllowRating = 15;
+            cgJsData[gid].options.general.AllowRatingDynamic = 0;
+            if(cgJsData[gid].options.general.AllowRating>=12 && cgJsData[gid].options.general.AllowRating <=20){
+                cgJsData[gid].options.general.AllowRatingDynamic = cgJsData[gid].options.general.AllowRating-10;
+            }else if(cgJsData[gid].options.general.AllowRating==1){// earlier five stars were AllowRating = 1
+                cgJsData[gid].options.general.AllowRatingDynamic = 5;
             }
 
             $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-single-view-order.json", {_: new Date().getTime()}).done(function( data ) {
@@ -248,6 +282,7 @@ cgJsClass.gallery.getJson = {
                 cgJsData[gid].forms.upload = data;
                 cgJsData[gid].vars.isUserGalleryAndHasFieldsToEdit = false;
                 cgJsData[gid].forms.uploadUserEditFieldsSortedByFieldOrder = {};
+
                 if(cgJsData[gid].vars.isUserGallery){
                     for(var fieldId in cgJsData[gid].forms.upload){
                         if(!cgJsData[gid].forms.upload.hasOwnProperty(fieldId)){
@@ -268,6 +303,18 @@ cgJsClass.gallery.getJson = {
                             cgJsData[gid].vars.isUserGalleryAndHasFieldsToEdit = true;
                         }
                     }
+                }
+
+                if(cgJsData[gid].vars.isOnlyUploadForm){
+                    cgJsData[gid].vars.mainCGdivUploadForm.insertBefore(cgJsData[gid].vars.mainCGdivContainer);
+                    cgJsData[gid].vars.mainCGdivContainer.remove();
+                    cgJsData[gid].vars.mainCGdivUploadForm.addClass('mainCGdivUploadFormOnly');
+                    cgJsData[gid].vars.mainCGdivUploadForm.removeClass('cg_hide');
+                    i++;
+                    if(length>i){
+                        cgJsClass.gallery.getJson.init($,$mainCGallery,i,length);
+                    }
+                    return;
                 }
 
                 $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-categories.json", {_: new Date().getTime()}).done(function( data ) {
@@ -868,8 +915,8 @@ cgJsClass.gallery.getJson = {
 
     },
     setSortingData: function(gid,data,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,isFailedProcessingIdsCorrected,newImageIdsArrayFromUpload){
-     //   console.trace();
-      //  debugger
+/*        console.trace();
+        debugger*/
         if(!isFailedProcessingIdsCorrected){
 
             // check if some data is NaN because of processing error and the get it from image-data-... then
@@ -946,7 +993,6 @@ cgJsClass.gallery.getJson = {
             }
 
         }
-
 
         for(var index in cgJsData[gid].fullImageDataFiltered){
 

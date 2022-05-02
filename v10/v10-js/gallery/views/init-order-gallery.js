@@ -68,7 +68,7 @@ cgJsClass.gallery.views.checkOrderGallery = function (gid) {
             }
 
             if(cgJsData[gid].vars.orderGalleries[property]=='RowLookOrder' && cgJsData[gid].options.general.RowLook=='1'){
-                cgJsData[gid].vars.currentLook='row';
+                cgJsData[gid].vars.currentLook='height';// since 07.02.2022 row view deprecated, height view will be selected in stead if row view activated
                 break;
             }
 

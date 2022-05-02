@@ -128,7 +128,7 @@ cgJsClass.gallery.function.message.containerDisplay = function ($cgMessagesConta
     },1);
 
 }
-cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass,isShowGoogleSignIn){
+cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,functionToProcess,processArguments,$clickedButton,isJustAddLoadingClass,isShowGoogleSignIn,isWidthFitContent,gid){
 
     if(isShowGoogleSignIn){
         // because first id will be taken from google
@@ -146,8 +146,21 @@ cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,fun
     cgJsClass.gallery.vars.cgMessagesContainerProIsVisible = true;
    // }
 
+    if(gid){
+        $cgMessagesContainer.attr('data-cg-gid',gid);
+    }else{
+        $cgMessagesContainer.removeAttr('data-cg-gid');
+    }
+
+    if(isWidthFitContent){
+        $cgMessagesContainer.addClass('cg_width_fit_content_important');
+    }else{
+        $cgMessagesContainer.removeClass('cg_width_fit_content_important');
+    }
+
     var $cgMessagesContent = $cgMessagesContainer.find('#cgMessagesContent');
     $cgMessagesContainer.css('height','unset');
+
 
     if(isJustAddLoadingClass){
         cgJsClass.gallery.function.message.resize(true);
@@ -256,7 +269,6 @@ cgJsClass.gallery.function.message.clickConfirm = function(){
 cgJsClass.gallery.function.message.addCloseMessageFrameOnBodyClick = function(){
 
     jQuery('body.cg_message_opened').on('click',function (e) {
-
         if(cgJsClass.gallery.user.isEventinProcess){
             return;
         }
@@ -318,7 +330,18 @@ jQuery(document).on('click','#cgMessagesClose',function(e){// can be initiated a
     cgJsClass.gallery.function.message.close();
 });
 
-cgJsClass.gallery.function.message.close = function (){
+cgJsClass.gallery.function.message.close = function (isOnBlurIrrelevant){
+
+    if(!isOnBlurIrrelevant){
+        if(cgJsClass.gallery.vars.onBlurCg_messages_container_pro_select_label){
+            setTimeout(function (){
+                cgJsClass.gallery.vars.onBlurCg_messages_container_pro_select_label = false;
+            },500);
+            return;
+        }
+    }else{
+        cgJsClass.gallery.vars.onBlurCg_messages_container_pro_select_label = false;// to go sure reset here
+    }
 
     var $cgMessagesContainer = jQuery('.cg_messages_container');
     var $cg_messages_confirm_answer_yes = $cgMessagesContainer.find('.cg_messages_confirm_answer_yes');

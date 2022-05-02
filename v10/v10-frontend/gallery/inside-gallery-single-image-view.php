@@ -223,6 +223,11 @@ HEREDOC;
 
 echo $heredoc;
 
+$heredoc = <<<HEREDOC
+<div id="cgCenterDivLoaderContainerBackdrop$galeryIDuser" class="cgCenterDivLoaderContainerBackdrop cg_hide" data-cg-gid="$galeryIDuser">
+</div>
+HEREDOC;
+echo $heredoc;
 
 $heredoc = <<<HEREDOC
 <div id="cgCenterDivLoaderContainer$galeryIDuser" class="cgCenterDivLoaderContainer cg_hide" data-cg-gid="$galeryIDuser">

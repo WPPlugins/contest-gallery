@@ -400,7 +400,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>Five star percentage overview</p>
+                        <p>Multiple stars sum overview</p>
                     </div>
                     <div class='cg_view_option_upload'>
                         <div class='cg_icon_upload_input_container'>                        

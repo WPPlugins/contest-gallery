@@ -109,24 +109,31 @@ else{
 
         $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID='$galeryID'");
 
+        $BulkUploadType = $proOptions->BulkUploadType;
+        if(empty($BulkUploadType)){
+            $BulkUploadType = 2;
+        }
+
+        $UploadFormAppearance = $proOptions->UploadFormAppearance;
+        if(empty($UploadFormAppearance)){
+            $UploadFormAppearance = 1;
+        }
+
+
         //print_r($getUploadForm);
 
         //$MemoryLimit = intval($picsSQL1->MemoryLimit);
 
-        if(!function_exists('cg_formatBytes2')){function cg_formatBytes2($bytes, $precision = 2) {
+        if(!function_exists('cg_formatBytes2')){
+            function cg_formatBytes2($bytes, $precision = 2) {
             $units = array('B', 'KB', 'MB', 'GB', 'TB');
-
             $bytes = max($bytes, 0);
             $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
             $pow = min($pow, count($units) - 1);
-
             $bytes /= pow(1024, $pow);
-
             return round($bytes, $precision) . ' ' . $units[$pow];
+            }
         }
-
-        }
-
 
         $memoryPeak = intval(cg_formatBytes2(memory_get_peak_usage(),2));
 
@@ -194,16 +201,22 @@ else{
 
         $ActivateBulkUpload = $wpdb->get_var("SELECT ActivateBulkUpload FROM $tablenameOptions WHERE id = '$galeryID'");
 
-        if($ActivateBulkUpload==1){
+        if($ActivateBulkUpload==1 && $BulkUploadType == 2){
             $SingleBulkUploadConfiguration = "name='data[]' multiple";
-        }
-        else{
+        } else {
             $SingleBulkUploadConfiguration = "name='data[]' ";
         }
 
-
         $BulkUploadQuantity = $wpdb->get_var("SELECT BulkUploadQuantity FROM $tablenameOptions WHERE id = '$galeryID'");
         $BulkUploadMinQuantity = $wpdb->get_var("SELECT BulkUploadMinQuantity FROM $tablenameOptions WHERE id = '$galeryID'");
+
+        $maxUpload = 1;
+
+        if($ActivateBulkUpload==1 && $BulkUploadType == 1){
+            $maxUpload = $BulkUploadQuantity;
+        } else if($ActivateBulkUpload==1 && $BulkUploadType == 2){
+            $maxUpload = 1;
+        }
 
         echo "<input type='hidden' value='$MaxResJPGon' id='restrictJpg' />";
         echo "<input type='hidden' value='$MaxResJPGwidth' id='MaxResJPGwidth' />";
@@ -219,7 +232,9 @@ else{
 
 
         echo "<input type='hidden' value='$ActivateBulkUpload' id='ActivateBulkUpload' />";
+        echo "<input type='hidden' value='$UploadFormAppearance' id='UploadFormAppearance' />";
 
+        echo "<input type='hidden' value='$BulkUploadType' id='cgBulkUploadType' />";
 
         echo "<input type='hidden' id='cg_ContestEndTime' value='".@$ContestEndTime."'>";
         echo "<input type='hidden' id='cg_ContestEnd' value='".@$ContestEnd."'>";

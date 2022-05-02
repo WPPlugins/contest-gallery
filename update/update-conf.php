@@ -29,13 +29,18 @@ return array(
         'WpUserId' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update ab 02.03.2017
         'rSource' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 29.2.11.2018
         'rThumb' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),
-        'addCountS' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),// Update 17.06.2018
-        'addCountR1' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),// Update 02.07.2018
-        'addCountR2' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
-        'addCountR3' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
-        'addCountR4' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
-        'addCountR5' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
-        'Category' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),// Update 22.07.2018
+        'addCountS' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 17.06.2018
+        'addCountR1' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 02.07.2018
+        'addCountR2' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),
+        'addCountR3' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),
+        'addCountR4' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),
+        'addCountR5' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),
+        'addCountR6' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'addCountR7' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'addCountR8' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'addCountR9' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'addCountR10' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'Category' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 22.07.2018
         'Exif' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 15.07.2019
         'IP' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""'),// Update 08.01.2020
         'CountR1' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 24.02.2020
@@ -43,6 +48,11 @@ return array(
         'CountR3' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 24.02.2020
         'CountR4' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 24.02.2020
         'CountR5' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 24.02.2020
+        'CountR6' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'CountR7' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'CountR8' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'CountR9' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
+        'CountR10' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 05.02.2022
         'Version' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update 14.05.2020
         'CheckSet' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update ab 19.05.2020
         'CookieId' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""'),// Update ab 19.05.2020

@@ -31,7 +31,7 @@ cgJsClass.gallery.views.fullwindow.openEvent = function(){
 
             var gid = $element.attr('data-cg-gid');
 
-            cgJsClass.gallery.upload.close(gid,true);
+            cgJsClass.gallery.upload.functions.close(gid,true);
 
             var $mainCGdivHelperParent = $element.closest('.mainCGdivHelperParent');
 
@@ -53,7 +53,7 @@ cgJsClass.gallery.views.fullwindow.openEvent = function(){
 
             var gid = $element.attr('data-cg-gid');
 
-            cgJsClass.gallery.upload.close(gid);
+            cgJsClass.gallery.upload.functions.close(gid);
 
             var $mainCGdivHelperParent = $element.closest('.mainCGdivHelperParent');
 

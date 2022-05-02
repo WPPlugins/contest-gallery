@@ -1,0 +1,23 @@
+cgJsClass.gallery.upload.vars = {
+    activeGalleryId: 0,
+    cg_upload_form_e_prevent_default: 0,
+    doneUploadFailed: false,
+    failMessage: 0,
+    slowPercentageUpInterval: null,
+    slowPercentageUpStartInitiated: false,
+    slowPercentageUpStart: 90,
+    validationResult:true,
+    files:{},
+    filesIndex:0,
+    all_files_length:0,
+    previewContainerWithLoader:'<div class="cg_form_div_image_upload_preview_div_container cg_form_div_skeleton_box"></div>',
+    init: function (gid){
+        cgJsData[gid].vars.upload.activeGalleryId = 0;
+        cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default = 0;
+        cgJsData[gid].vars.upload.doneUploadFailed = false;
+        cgJsData[gid].vars.upload.validationResult = true;
+        cgJsData[gid].vars.upload.files = {};
+        cgJsData[gid].vars.upload.filesIndex = 0;
+        cgJsData[gid].vars.upload.all_files_length = 0;
+    }
+};

@@ -85,6 +85,5 @@ if(!function_exists('contest_gal1ery_key_check')){
         }
 
     }
-
 }
 /**###NORMAL---END###**/

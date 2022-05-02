@@ -38,6 +38,24 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
         position = 'cg_right';
     }
 
+    countS = cgJsData[gid].rateAndCommentNumbers[realId].CountS;
+
+    if(cgJsData[gid].options.general.HideUntilVote==1 && !cgJsData[gid].cgJsCountSuser[realId]  && !(cgJsData[gid].vars.isOnlyGalleryWinner || cgJsData[gid].vars.isOnlyGalleryNoVoting)){
+        countS = '';
+    } else if(cgJsData[gid].options.general.HideUntilVote==1 &&  !(countS >= 1) && (cgJsData[gid].vars.isOnlyGalleryWinner || cgJsData[gid].vars.isOnlyGalleryNoVoting)
+    ){
+        countS = 0;
+    }
+
+    var HideUntilVote = cgJsData[gid].options.general.HideUntilVote;
+
+    var cg_gallery_rating_div_count_hide_until_vote = '';
+
+    if(HideUntilVote==1 && (countS==0 || countS=='') &&  !(cgJsData[gid].vars.isOnlyGalleryWinner || cgJsData[gid].vars.isOnlyGalleryNoVoting) ){
+        cg_gallery_rating_div_count_hide_until_vote = 'cg_gallery_rating_div_count_hide_until_vote';
+    }
+
+
     if (typeof firstLoad === 'undefined' || firstLoad == false) {
 
         if(countS>=1){
@@ -49,7 +67,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
         var ratingDivChild =
             '<div data-cg_rate_star_id="' + realId + '" data-cg-gid="' + gid + '" class="cg_rate_star cg_gallery_rating_div_star cg_gallery_rating_div_star_one_star '+starLook+' '+cg_rate_out_gallery_disallowed+'" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'">' +
             /*                '<img src="' + star + '" style="cursor:pointer;" class="cg_rate_star" id="cg_rate_star' + realId + '" data-cg_rate_star_id="' + realId + '">' +*/
-            '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count">' + countS + '</div>'
+            '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count '+cg_gallery_rating_div_count_hide_until_vote+'">' + countS + '</div>'
         ;
 
         // if blog view then image object might be not available and not required to process
@@ -72,7 +90,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
 
             var ratingDivContainer = cgCenterDiv.find('.cg-center-image-rating-div');
             // have to be done if blog view otherwise still rating might be left from slider view
-             ratingDivContainer.find('.cg_gallery_rating_div_child').removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
+             ratingDivContainer.find('.cg_gallery_rating_div_child').empty().removeClass('cg-lds-dual-ring-star-loading').append(ratingDivChild);
             if(cgJsData[gid].options.pro.MinusVote==1 && userVoted && !cgJsData[gid].vars.isUserGallery){
                 ratingDivContainer.find('.cg_gallery_rating_div_child').find('.cg_rate_minus').remove();
                 ratingDivContainer.find('.cg_gallery_rating_div_child').append('<div data-cg_rate_star_id="' + realId + '" class="cg_rate_minus" data-cg-gid="' + gid + '"  data-cg-tooltip="'+cgJsClass.gallery.language[gid].UndoYourLastVote+'"></div>');
@@ -89,11 +107,8 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
                     imageObject.find('.cg_gallery_rating_div').clone().appendTo(cgCenterDiv.find('#cgCenterImageRatingDiv'+gid));
                     cgCenterDiv.find('.cg_gallery_rating_div_star').removeClass('cg_rate_out_gallery_disallowed cg-lds-dual-ring-star-loading');
                 }
-
             }
         }
-
-
     }
     else{
 
@@ -120,7 +135,7 @@ cgJsClass.gallery.rating.generateRatingDivOneStar = function (realId,countS,firs
             '<div class="cg_gallery_rating_div_child '+position+'" id="cg_gallery_rating_div_child' + realId + '">' +
             '<div data-cg_rate_star_id="' + realId + '" data-cg-gid="' + gid + '" class="cg_rate_star cg_gallery_rating_div_star cg_gallery_rating_div_star_one_star '+starLook+' '+cg_rate_out_gallery_disallowed+'" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'">' +
             /*            '<img src="' + star + '" style="cursor:pointer;" class="cg_rate_star" id="cg_rate_star' + realId + '" data-cg_rate_star_id="' + realId + '">' +*/
-            '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count">' + countS + '</div>' +
+            '</div><div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count '+cg_gallery_rating_div_count_hide_until_vote+'">' + countS + '</div>' +
             cg_rate_minus+
             '</div>' +
             '</div>';
@@ -177,19 +192,18 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
         return;
     }
 
-    var onlyLoggedInUserImages = false;
-    if(typeof cgJsData[gid].onlyLoggedInUserImages != 'undefined'){
-        onlyLoggedInUserImages = true;
-    }
+/*
+    if(realId==188){
+        debugger
+    }*/
+
 
     if(isSetUserVoteToNull){
         cgJsData[gid].cgJsCountSuser[realId] = 0;
     }
 
-    if(typeof cgJsData[gid].cgJsCountSuser[realId]  == 'undefined' && addVoteS>0) {
-        cgJsData[gid].cgJsCountSuser[realId]=1;
-    }else if(cgJsData[gid].cgJsCountSuser[realId] == 0 && addVoteS>0){
-        cgJsData[gid].cgJsCountSuser[realId]=1;
+    if(typeof cgJsData[gid].cgJsCountSuser[realId]  == 'undefined') {
+        cgJsData[gid].cgJsCountSuser[realId]=0;
     }
 
     var data = cgJsData[gid].rateAndCommentNumbers[realId];
@@ -197,18 +211,24 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
     var ShowOnlyUsersVotes = cgJsData[gid].options.general.ShowOnlyUsersVotes;
     var Manipulate = cgJsData[gid].options.pro.Manipulate;
 
-    if(!ratingFileData){
+    //if(!ratingFileData){
         data.CountS = parseInt(data.CountS) + addVoteS;
+
+        if(addVoteS){
+            cgJsData[gid].cgJsCountSuser[realId] = parseInt(cgJsData[gid].cgJsCountSuser[realId]) + addVoteS;
+        }
+
         // for indexDB save
         data.CountSreal = data.CountS;
-    }else{
 
-        if(ShowOnlyUsersVotes==1){
+        // winner and voting shortcode always full voting is visible
+        if(ShowOnlyUsersVotes==1  && !(cgJsData[gid].vars.isOnlyGalleryWinner || cgJsData[gid].vars.isOnlyGalleryNoVoting)){
             data.CountS = cgJsData[gid].cgJsCountSuser[realId];
-        }else{
-            data.CountS  = parseInt(ratingFileData.CountS);
-            data.addCountS  = parseInt(ratingFileData.addCountS);
         }
+
+/*    }else{
+
+
 
         // for indexDB save
         data.CountSreal = data.CountS;
@@ -219,7 +239,7 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
             data.CountS = data.CountS + addCountS;
         }
 
-    }
+    }*/
 
     // prüfen wozu das hier überhaupt da ist
 /*    if(addVoteS>0){
@@ -228,7 +248,6 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
 
 
     if(addVoteS){
-
         // !!!IMPORTANT SORTING WILL WORK AFTER VOTING WITH THIS
         for(var key in cgJsData[gid].fullImageDataFiltered){
 
@@ -253,9 +272,8 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
     }
 
 
-    if(cgJsData[gid].options.general.HideUntilVote==1 && allVotesUsed==true && !onlyLoggedInUserImages){
+    if(cgJsData[gid].options.general.HideUntilVote==1 && allVotesUsed==true  && !(cgJsData[gid].vars.isOnlyGalleryWinner || cgJsData[gid].vars.isOnlyGalleryNoVoting)){
         if(data.CountS>0){
-
             if(cgJsClass.gallery.rating.countSuserVotedAnImage(gid,realId)){
                 if(ShowOnlyUsersVotes){
                     countStoSet = cgJsData[gid].cgJsCountSuser[realId];
@@ -265,7 +283,6 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
             }else{
                 var countStoSet = '';
             }
-
         }else{
             var countStoSet = '';
         }
@@ -277,7 +294,7 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
         return;
     }
 
-    if (cgJsData[gid].options.general.HideUntilVote == 1 && !onlyLoggedInUserImages){
+    if (cgJsData[gid].options.general.HideUntilVote == 1  && !(cgJsData[gid].vars.isOnlyGalleryWinner || cgJsData[gid].vars.isOnlyGalleryNoVoting )){
 
         if (typeof cgJsData[gid].cgJsCountSuser[realId] == 'undefined') {
             jQuery(cgJsClass.gallery.rating.generateRatingDivOneStar(realId,'',firstLoad,gid));

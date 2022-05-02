@@ -1440,6 +1440,12 @@
     background-size: 13px 13px;
 }
 
+.cg_rating_5_star_img_div_container .cg_backend_star.cg_backend_five_star {
+    height: 17px;
+    width: 17px;
+    background-size: 17px 17px;
+}
+
 .cg_stars_overview .cg_backend_star.cg_backend_five_star {
     height: 12px;
     width: 12px;
@@ -1450,6 +1456,17 @@
     height: 12px;
     width: 12px;
     background-size: 12px 12px;
+}
+
+#cgSortable .cg_manipulate_container_5_stars .cg_backend_star_number,
+#cgSortable .cg_stars_overview .cg_backend_star_number,
+#cgVotesImage .cg_stars_overview .cg_backend_star_number {
+    min-width: 20px;
+    color: black;
+    font-weight: bold;
+    margin-right: 2px;
+    font-size: 13px;
+    text-align: right;
 }
 
 .cg_backend_star_on {

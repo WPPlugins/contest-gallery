@@ -35,9 +35,9 @@ cgJsClass.gallery.vars.maxImageWidth = 1800;
 cgJsClass.gallery.vars.cgCloseFullWindowButton = '<div class="cg-center-image-close-fullwindow cg-close-full-window-if-no-content" ></div>';
 cgJsClass.gallery.vars.cg_position_hrs = '<span class="cg_position_hr_1"></span><span class="cg_position_hr_2" /></span><span class="cg_position_hr_3" /></span>';
 cgJsClass.gallery.vars.ratingAndCommentsProperties = ['Rating','CountC','CountR','CountS','addCountS',
-    'addCountR1','addCountR2','addCountR3','addCountR4','addCountR5',
-    'CountR1','CountR2','CountR3','CountR4','CountR5','CountSreal',// CountSreal is for correcting of CountS if addCountS was added
-    'CountRtotal','RatingTotal','RatingAverage','RatingAverageForSecondarySorting','CountRsumForSecondarySorting'];// some values from configure rating are also taken because saving data will used for further processing right after rating, see bottom;
+    'addCountR1','addCountR2','addCountR3','addCountR4','addCountR5','addCountR6','addCountR7','addCountR8','addCountR9','addCountR10',
+    'CountR1','CountR2','CountR3','CountR4','CountR5','CountR6','CountR7','CountR8','CountR9','CountR10','CountSreal',// CountSreal is for correcting of CountS if addCountS was added
+    'CountRtotal','RatingTotal','RatingAverage','RatingAverageForSecondarySorting','RatingTotalForSecondarySorting'];// some values from configure rating are also taken because saving data will used for further processing right after rating, see bottom;
 cgJsClass.gallery.vars.emojis = [
     'x1F600',
     'x1F603',
