@@ -246,7 +246,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 		SliderLookOrder TINYINT DEFAULT 0,
 		RegistryUserRole VARCHAR(1000) DEFAULT '',
 		ContestStart TINYINT DEFAULT 0,
-		ContestStartTime VARCHAR(100) DEFAULT ''
+		ContestStartTime VARCHAR(100) DEFAULT '',
+		MaxResICOon INT(1) DEFAULT 0,
+		MaxResICOwidth INT(20) DEFAULT 0,
+		MaxResICOheight INT(20) DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -561,7 +564,11 @@ if(!function_exists('contest_gal1ery_create_table')){
 			VoteMessageWarningText TEXT,
 			CommNoteActive TINYINT DEFAULT 0,
 			GeneralID TINYINT DEFAULT 0,
-			ShowProfileImage TINYINT DEFAULT 0
+			ShowProfileImage TINYINT DEFAULT 0,
+			AllowUploadJPG TINYINT DEFAULT 0,
+			AllowUploadPNG TINYINT DEFAULT 0,
+			AllowUploadGIF TINYINT DEFAULT 0,
+			AllowUploadICO TINYINT DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
@@ -641,6 +648,12 @@ HEREDOC;
 /*                    $BulkUploadType = 1;
                     $UploadFormAppearance = 0;*/
 
+                    // can be generally set to 1. PNG and GIF are simply deactivated in PRO
+                    $AllowUploadJPG = 1;
+                    $AllowUploadPNG = 1;
+                    $AllowUploadGIF = 1;
+                    $AllowUploadICO = 1;
+
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(
                             "
@@ -658,7 +671,8 @@ HEREDOC;
 								UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,
 								CustomImageName,CustomImageNamePath,FbLikeOnlyShare,DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
                                 VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
-                                CommNoteActive,GeneralID,ShowProfileImage)
+                                CommNoteActive,GeneralID,ShowProfileImage,
+                                AllowUploadJPG,AllowUploadPNG,AllowUploadGIF,AllowUploadICO)
                                 VALUES (%s,%d,%s,%s,
                                 %d,%s,
                                 %d,%s,
@@ -673,7 +687,8 @@ HEREDOC;
                                 %s,%d,%d,
                                 %d,%s,%d,%d,%d,%d,
                                 %d,%d,%s,%s,
-                                %d,%d,%d
+                                %d,%d,%d,
+                                %d,%d,%d,%d
                                 )
                             ",
                             '',$value,'',$ForwardAfterRegText,
@@ -689,7 +704,8 @@ HEREDOC;
                             $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,
                             $CustomImageName,$CustomImageNamePath,$FbLikeOnlyShare,$DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
                             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
-                            $CommNoteActive,$GeneralID,$ShowProfileImage
+                            $CommNoteActive,$GeneralID,$ShowProfileImage,
+                            $AllowUploadJPG,$AllowUploadPNG,$AllowUploadGIF,$AllowUploadICO
                         ) );
                     }
                 }

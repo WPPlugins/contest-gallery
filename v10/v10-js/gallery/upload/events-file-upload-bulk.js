@@ -79,7 +79,8 @@ cgJsClass.gallery.upload.events.initFileUploadBulk = function ($) {
 
                     $cg_form_div_image_step_cloned.insertAfter($cg_form_div_image_step_upload_bulk);
                     $cg_form_div_image_step_cloned.removeClass('cg_hide');
-
+                    cgJsData[gid].vars.upload.clonesIndex++;
+                    $cg_form_div_image_step_cloned.attr('data-cg-clone-index',cgJsData[gid].vars.upload.clonesIndex);
                     cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload($,e,gid,$(this),true,$cg_form_div_image_step_cloned,undefined,undefined,undefined,$mainCGdivUploadForm,all_files[i]);
                 }
             }

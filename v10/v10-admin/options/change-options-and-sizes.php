@@ -363,6 +363,8 @@ if (!empty($_POST['changeSize'])) {
         unset($_POST['VotesPerUserAllVotesUsedHtmlMessage']);// added on 01.02.2020 // string - not reset
         unset($_POST['LostPasswordMailActive']);// added on 02.21.2021 // bool
         //unset($_POST['ActivateBulkUpload']);// do not remove!!!! Because user has to be able to deactivate manually!!!! added on 28.04.2021 //
+        unset($_POST['AllowUploadPNG']);// added on 03.05.2022 // bool
+        unset($_POST['AllowUploadGIF']);// added on 03.05.2022 // bool
         $_POST['CustomImageNamePath'] = '';// string - not reset
         $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowNickname'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowNickname']
         $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowNickname'] = 0; // bool
@@ -1165,6 +1167,11 @@ if (!empty($_POST['changeSize'])) {
     $MaxResGIFwidth = (isset($_POST['MaxResGIFwidth'])) ? $_POST['MaxResGIFwidth'] : 0;
     $MaxResGIFheight = (isset($_POST['MaxResGIFheight'])) ? $_POST['MaxResGIFheight'] : 0;
 
+    $MaxResICOon = (isset($_POST['MaxResICOon'])) ? 1 : 0;
+
+    $MaxResICOwidth = (isset($_POST['MaxResICOwidth'])) ? $_POST['MaxResICOwidth'] : 0;
+    $MaxResICOheight = (isset($_POST['MaxResICOheight'])) ? $_POST['MaxResICOheight'] : 0;
+
 
     // Ermitteln der m�glichen Aufl�sung beim Hochalden --- ENDE
 
@@ -1199,7 +1206,9 @@ if (!empty($_POST['changeSize'])) {
             'HeightLookHeight' => $HeightLookHeight, 'ThumbsInRow' => $ThumbsInRow, 'PicsInRow' => $PicsInRow, 'LastRow' => $LastRow, 'HideUntilVote' => $HideUntilVote, 'ShowOnlyUsersVotes' => $ShowOnlyUsersVotes, 'HideInfo' => $HideInfo, 'ActivateUpload' => $ActivateUpload, 'ContestEnd' => $ContestEnd,
             'ForwardToURL' => $ForwardToURL, 'ForwardFrom' => $ForwardFrom, 'ForwardType' => $ForwardType,
             'ActivatePostMaxMB' => $ActivatePostMaxMB, 'PostMaxMB' => $PostMaxMB, 'ActivateBulkUpload' => $ActivateBulkUpload,
-            'BulkUploadQuantity' => $BulkUploadQuantity, 'BulkUploadMinQuantity' => $BulkUploadMinQuantity, 'CheckIp' => $CheckIp, 'CheckCookie' => $CheckCookie),
+            'BulkUploadQuantity' => $BulkUploadQuantity, 'BulkUploadMinQuantity' => $BulkUploadMinQuantity, 'CheckIp' => $CheckIp, 'CheckCookie' => $CheckCookie,
+            'MaxResICOon' => $MaxResICOon, 'MaxResICOwidth' => $MaxResICOwidth, 'MaxResICOheight' => $MaxResICOheight
+            ),
         array('id' => $id),
         array('%d', '%s', '%d', '%d', '%d',
             '%d', '%d', '%d', '%d', '%d', '%d',
@@ -1210,7 +1219,9 @@ if (!empty($_POST['changeSize'])) {
             '%d', '%d', '%d', '%d', '%d', '%d', '%d',
             '%d', '%d', '%d', '%d', '%d', '%d', '%d',
             '%d', '%d', '%d',
-            '%d', '%d', '%d', '%d', '%d', '%d', '%d'),
+            '%d', '%d', '%d', '%d', '%d', '%d', '%d',
+            '%d', '%d', '%d'
+            ),
         array('%d')//HINZUFÜGEN WEITERER STRINGS NICHT MÖGLICH, FÜR STRINGS UPDATE GLEICH UNTEN VERWENDEN
     );
 
@@ -1406,6 +1417,11 @@ if (!empty($_POST['changeSize'])) {
     $RegUserGalleryOnly = (!empty($_POST['RegUserGalleryOnly'])) ? '1' : '0';
     $VoteNotOwnImage = (!empty($_POST['VoteNotOwnImage'])) ? '1' : '0';
 
+    $AllowUploadJPG = (!empty($_POST['AllowUploadJPG'])) ? 1 : 0;
+    $AllowUploadPNG = (!empty($_POST['AllowUploadPNG'])) ? 1 : 0;
+    $AllowUploadGIF = (!empty($_POST['AllowUploadGIF'])) ? 1 : 0;
+    $AllowUploadICO = (!empty($_POST['AllowUploadICO'])) ? 1 : 0;
+
     // var_dump($_POST['RegUserUploadOnlyText']);die;
 
     $ForwardAfterLoginUrl = (isset($_POST['ForwardAfterLoginUrl'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['ForwardAfterLoginUrl']) : $ForwardAfterLoginUrl;
@@ -1467,10 +1483,14 @@ if (!empty($_POST['changeSize'])) {
             'FbLikeOnlyShare' => $FbLikeOnlyShare,'DeleteFromStorageIfDeletedInFrontend' => $DeleteFromStorageIfDeletedInFrontend,
             'VotePerCategory' => $VotePerCategory,'VotesPerCategory' => $VotesPerCategory,
             'VoteMessageSuccessActive' => $VoteMessageSuccessActive,'VoteMessageWarningActive' => $VoteMessageWarningActive,
-            'CommNoteActive' => $CommNoteActive,'ShowProfileImage' => $ShowProfileImage
+            'CommNoteActive' => $CommNoteActive,'ShowProfileImage' => $ShowProfileImage,
+            'AllowUploadJPG' => $AllowUploadJPG,'AllowUploadPNG' => $AllowUploadPNG,
+            'AllowUploadGIF' => $AllowUploadGIF,'AllowUploadICO' => $AllowUploadICO
         ),
         array('GalleryID' => $id),
         array(
+            '%d','%d',
+            '%d','%d',
             '%d','%d',
             '%d','%d',
             '%d','%d',

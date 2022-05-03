@@ -269,6 +269,8 @@ cgJsClass.gallery.upload.events.init = function ($) {
         }
 
         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default = 0;
+        cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution= 0;
+        cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_not_loaded=0;
 
         $cg_form_div_image_steps.each(function (index){
             cgJsClass.gallery.upload.validation.cgCheckFieldsInGalleryForm($,e,$submitButton,true,$(this),index+1,$cg_form_div_image_steps.length);

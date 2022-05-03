@@ -88,7 +88,10 @@ $wpdb->query($wpdb->prepare(
 				SliderLookOrder,
 				RegistryUserRole,
 				ContestStart,
-				ContestStartTime
+				ContestStartTime,
+				MaxResICOon,
+				MaxResICOwidth,
+				MaxResICOheight
 				)
 				VALUES ( 
 				%s,
@@ -175,7 +178,10 @@ $wpdb->query($wpdb->prepare(
 				%d,
 				%s,
 				%d,
-				%s
+				%s,
+				%d,
+				%d,
+				%d
 				 )
 			",
     '',
@@ -262,5 +268,8 @@ $wpdb->query($wpdb->prepare(
     $SliderLookOrder,
     $RegistryUserRole,
     $ContestStart,
-    $ContestStartTime
+    $ContestStartTime,
+    $MaxResICOon,
+    $MaxResICOwidth,
+    $MaxResICOheight
 ));

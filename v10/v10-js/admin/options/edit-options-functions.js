@@ -283,11 +283,21 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.cg_ActivateBulkUpload($);
 
+        cgJsClassAdmin.options.functions.cg_allowUploadJPG($);
+
         cgJsClassAdmin.options.functions.cg_allowResJPG($);
 
         cgJsClassAdmin.options.functions.cg_allowResPNG($);
 
         cgJsClassAdmin.options.functions.cg_allowResGIF($);
+
+        cgJsClassAdmin.options.functions.cg_allowResICO($);
+
+        // simply check after res, then disabled will be definitely forced, easy way
+        cgJsClassAdmin.options.functions.cg_allowUploadJPG($);
+        cgJsClassAdmin.options.functions.cg_allowUploadPNG($);
+        cgJsClassAdmin.options.functions.cg_allowUploadGIF($);
+        cgJsClassAdmin.options.functions.cg_allowUploadICO($);
 
         cgJsClassAdmin.options.functions.cg_HeightLookOnLoad($);
 
@@ -1063,6 +1073,24 @@ cgJsClassAdmin.options.functions = {
         }
 
     },
+    cg_allowUploadJPG: function ($) {
+
+        if($("#AllowUploadJPG").prop( "checked" )){
+
+            $("#MaxResJPGonContainer").removeClass("cg_disabled");
+            $("#MaxResJPGwidthContainer").removeClass("cg_disabled");
+            $("#MaxResJPGheightContainer").removeClass("cg_disabled");
+
+        }
+        else{
+
+            $("#MaxResJPGonContainer").addClass("cg_disabled");
+            $("#MaxResJPGwidthContainer").addClass("cg_disabled");
+            $("#MaxResJPGheightContainer").addClass("cg_disabled");
+
+        }
+
+    },
     cg_allowResJPG: function ($) {
 
         if($("#MaxResJPGon").prop( "checked" )){
@@ -1075,6 +1103,24 @@ cgJsClassAdmin.options.functions = {
 
             $("#MaxResJPGwidthContainer").addClass("cg_disabled");
             $("#MaxResJPGheightContainer").addClass("cg_disabled");
+
+        }
+
+    },
+    cg_allowUploadPNG: function ($) {
+
+        if($("#AllowUploadPNG").prop( "checked" )){
+
+            $("#MaxResPNGonContainer").removeClass("cg_disabled");
+            $("#MaxResPNGwidthContainer").removeClass("cg_disabled");
+            $("#MaxResPNGheightContainer").removeClass("cg_disabled");
+
+        }
+        else{
+
+            $("#MaxResPNGonContainer").addClass("cg_disabled");
+            $("#MaxResPNGwidthContainer").addClass("cg_disabled");
+            $("#MaxResPNGheightContainer").addClass("cg_disabled");
 
         }
 
@@ -1095,6 +1141,24 @@ cgJsClassAdmin.options.functions = {
         }
 
     },
+    cg_allowUploadGIF: function ($) {
+
+        if($("#AllowUploadGIF").prop( "checked" )){
+
+            $("#MaxResGIFonContainer").removeClass("cg_disabled");
+            $("#MaxResGIFwidthContainer").removeClass("cg_disabled");
+            $("#MaxResGIFheightContainer").removeClass("cg_disabled");
+
+        }
+        else{
+
+            $("#MaxResGIFonContainer").addClass("cg_disabled");
+            $("#MaxResGIFwidthContainer").addClass("cg_disabled");
+            $("#MaxResGIFheightContainer").addClass("cg_disabled");
+
+        }
+
+    },
     cg_allowResGIF: function ($) {
 
         if($("#MaxResGIFon").prop( "checked" )){
@@ -1107,6 +1171,40 @@ cgJsClassAdmin.options.functions = {
 
             $("#MaxResGIFwidthContainer").addClass("cg_disabled");
             $("#MaxResGIFheightContainer").addClass("cg_disabled");
+
+        }
+
+    },
+    cg_allowUploadICO: function ($) {
+
+        if($("#AllowUploadICO").prop( "checked" )){
+
+            $("#MaxResICOonContainer").removeClass("cg_disabled");
+            $("#MaxResICOwidthContainer").removeClass("cg_disabled");
+            $("#MaxResICOheightContainer").removeClass("cg_disabled");
+
+        }
+        else{
+
+            $("#MaxResICOonContainer").addClass("cg_disabled");
+            $("#MaxResICOwidthContainer").addClass("cg_disabled");
+            $("#MaxResICOheightContainer").addClass("cg_disabled");
+
+        }
+
+    },
+    cg_allowResICO: function ($) {
+
+        if($("#MaxResICOon").prop( "checked" )){
+
+            $("#MaxResICOwidthContainer").removeClass("cg_disabled");
+            $("#MaxResICOheightContainer").removeClass("cg_disabled");
+
+        }
+        else{
+
+            $("#MaxResICOwidthContainer").addClass("cg_disabled");
+            $("#MaxResICOheightContainer").addClass("cg_disabled");
 
         }
 

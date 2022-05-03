@@ -130,11 +130,11 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             //if(cgJsClass.gallery.vars.regexEmoticons.test(elementVal)){
 
-            if($element.hasClass('cg-center-image-comments-div-enter-textarea')){
-                cgJsClass.gallery.views.singleViewClickEvents.commentTextBefore =  cgJsClass.gallery.vars.enteredTextBefore;
-            } else if($element.hasClass('cg-center-image-comments-div-enter-title')){
-                cgJsClass.gallery.views.singleViewClickEvents.commentTitleBefore =  cgJsClass.gallery.vars.enteredTextBefore;
-            }
+                if($element.hasClass('cg-center-image-comments-div-enter-textarea')){
+                    cgJsClass.gallery.views.singleViewClickEvents.commentTextBefore =  cgJsClass.gallery.vars.enteredTextBefore;
+                } else if($element.hasClass('cg-center-image-comments-div-enter-title')){
+                    cgJsClass.gallery.views.singleViewClickEvents.commentTitleBefore =  cgJsClass.gallery.vars.enteredTextBefore;
+                }
 
         });
 

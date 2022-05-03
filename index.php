@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 16.0.1.1
+Version: 16.1.0
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery

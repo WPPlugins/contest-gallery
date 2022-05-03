@@ -149,9 +149,10 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
                 }
 
                 if(cgJsData[gid].vars.upload.doneUploadFailed){
-                    cgJsClass.gallery.upload.functions.failFunction($,gid,uploadFormHeight,cgJsClass.gallery.upload.vars.failMessage);
+                    cgJsClass.gallery.upload.functions.failFunction($,gid,uploadFormHeight,cgJsData[gid].vars.upload.failMessage);
                     cgJsData[gid].vars.upload.doneUploadFailed = false;
                     $mainCGdivUploadForm.removeClass('cg_overflow_hidden');
+                    $mainCGdivUploadForm.removeClass('cg_upload_in_progress');
                 }else{
 
                     if(cgJsData[gid].vars.isOnlyUploadForm){

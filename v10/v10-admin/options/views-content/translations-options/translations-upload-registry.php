@@ -181,6 +181,26 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
+                        <p>$language_MaximumAllowedWidthForICOsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedWidthForICOsIs: 800px</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_MaximumAllowedWidthForICOsIs]" maxlength="100" value="$translations[$l_MaximumAllowedWidthForICOsIs]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_MaximumAllowedHeightForICOsIs$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MaximumAllowedHeightForICOsIs: 600px</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_MaximumAllowedHeightForICOsIs]" maxlength="100" value="$translations[$l_MaximumAllowedHeightForICOsIs]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
                         <p>$language_MinAmountOfCharacters$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Frontend result example:<br>$language_MinAmountOfCharacters: 3</span></p>
                     </div>
                     <div class='cg_view_option_input'>

@@ -40,7 +40,16 @@ if(!function_exists('cg_create_exif_data')){
 
             try {
 
-                $wpImageExifData = exif_read_data(get_attached_file($wpImageId),0,1);
+                // simply the fastest processing way, to check the string end, instead do some database request again
+                $fullFilePath = get_attached_file($wpImageId);
+                $fullFilePathExploded = explode('.',$fullFilePath);
+                $fullFilePathEnd = end($fullFilePathExploded);
+
+                if(trim(strtolower($fullFilePathEnd))=='ico' OR trim(strtolower($fullFilePathEnd))=='png' OR trim(strtolower($fullFilePathEnd))=='gif'){
+                    return $exifDataForImage;
+                }
+
+                $wpImageExifData = exif_read_data($fullFilePath,0,1);
 
                 if(!empty($wpImageExifData['IFD0'])){
 

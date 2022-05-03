@@ -114,6 +114,9 @@
         cgJsClass.gallery.language[index].MaximumAllowedWidthForGIFsIs = <?php echo json_encode($language_MaximumAllowedWidthForGIFsIs); ?>;
         cgJsClass.gallery.language[index].MaximumAllowedHeightForGIFsIs = <?php echo json_encode($language_MaximumAllowedHeightForGIFsIs); ?>;
 
+        cgJsClass.gallery.language[index].MaximumAllowedWidthForICOsIs = <?php echo json_encode($language_MaximumAllowedWidthForICOsIs); ?>;
+        cgJsClass.gallery.language[index].MaximumAllowedHeightForICOsIs = <?php echo json_encode($language_MaximumAllowedHeightForICOsIs); ?>;
+
         cgJsClass.gallery.language[index].YouHaveToCheckThisAgreement = <?php echo json_encode($language_YouHaveToCheckThisAgreement); ?>;
         cgJsClass.gallery.language[index].EmailAdressHasToBeValid = <?php echo json_encode($language_EmailAddressHasToBeValid); ?>;
         cgJsClass.gallery.language[index].MinAmountOfCharacters = <?php echo json_encode($language_MinAmountOfCharacters); ?>;

@@ -107,6 +107,7 @@ $jsonOptions['general']['GalleryName'] = $GalleryName;
 $jsonOptions['general']['MaxResJPGon'] = $MaxResJPGon;
 $jsonOptions['general']['MaxResPNGon'] = $MaxResPNGon;
 $jsonOptions['general']['MaxResGIFon'] = $MaxResGIFon;
+$jsonOptions['general']['MaxResICOon'] = $MaxResICOon;
 
 $jsonOptions['general']['MaxResJPGwidth'] = $MaxResJPGwidth;
 $jsonOptions['general']['MaxResJPGheight'] = $MaxResJPGheight;
@@ -114,6 +115,8 @@ $jsonOptions['general']['MaxResPNGwidth'] = $MaxResPNGwidth;
 $jsonOptions['general']['MaxResPNGheight'] = $MaxResPNGheight;
 $jsonOptions['general']['MaxResGIFwidth'] = $MaxResGIFwidth;
 $jsonOptions['general']['MaxResGIFheight'] = $MaxResGIFheight;
+$jsonOptions['general']['MaxResICOwidth'] = $MaxResICOwidth;
+$jsonOptions['general']['MaxResICOheight'] = $MaxResICOheight;
 
 $jsonOptions['general']['OnlyGalleryView'] = $OnlyGalleryView;
 $jsonOptions['general']['SinglePicView'] = $SinglePicView;
@@ -265,6 +268,11 @@ $jsonOptions['general']['RatingVisibleForGalleryNoVoting'] = $RatingVisibleForGa
 
 $jsonOptions['pro']['CommNoteActive'] = $CommNoteActive;
 $jsonOptions['pro']['FbLikeOnlyShare'] = $FbLikeOnlyShare;
+
+$jsonOptions['pro']['AllowUploadJPG'] = $AllowUploadJPG;
+$jsonOptions['pro']['AllowUploadPNG'] = $AllowUploadPNG;
+$jsonOptions['pro']['AllowUploadGIF'] = $AllowUploadGIF;
+$jsonOptions['pro']['AllowUploadICO'] = $AllowUploadICO;
 
 $jsonOptions['visual']['ThankVote'] = $ThankVote;
 

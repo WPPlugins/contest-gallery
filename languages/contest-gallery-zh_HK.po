@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2022-03-03 07:33+0100\n"
-"PO-Revision-Date: 2022-03-03 07:34+0100\n"
+"POT-Creation-Date: 2022-05-03 17:07+0200\n"
+"PO-Revision-Date: 2022-05-03 17:08+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_HK\n"
@@ -38,7 +38,7 @@ msgstr "登出"
 msgid "Back To Gallery"
 msgstr "返回圖庫"
 
-#: check-language-general.php:49 check-language.php:297
+#: check-language-general.php:49 check-language.php:302
 msgid "This nickname is already taken"
 msgstr "這個暱稱已經被採用"
 
@@ -58,7 +58,7 @@ msgstr "不能接受此文件類型"
 msgid "The selected file is too large, max allowed size"
 msgstr "你選擇的文件過大、超越上限"
 
-#: check-language-general.php:59 check-language.php:272
+#: check-language-general.php:59 check-language.php:277
 msgid "Select your image"
 msgstr "選擇你的圖像"
 
@@ -446,183 +446,191 @@ msgstr "PNGs 最大容許解像度是"
 msgid "Maximum allowed width for PNG is"
 msgstr "PNGs 可容許最寬是"
 
-#: check-language.php:250
+#: check-language.php:251
 msgid "Maximum allowed height for PNG is"
 msgstr "PNGs 可容許最高是"
 
-#: check-language.php:252
+#: check-language.php:253
 msgid "Maximum allowed resolution for GIF is"
 msgstr "GIFs 最大容許解像度是"
 
-#: check-language.php:254
+#: check-language.php:255
 msgid "Maximum allowed width for GIF is"
 msgstr "GIFs 可容許最寬是"
 
-#: check-language.php:256
+#: check-language.php:257
 msgid "Maximum allowed height for GIF is"
 msgstr "GIFs 可容許最高是"
 
-#: check-language.php:258
+#: check-language.php:259
+msgid "Maximum allowed width for ICO is"
+msgstr "ICOs 可容許最寬是"
+
+#: check-language.php:261
+msgid "Maximum allowed height for ICO is"
+msgstr "ICOs 可容許最高是"
+
+#: check-language.php:263
 msgid "You have to check this agreement"
 msgstr "你須先查閱這同意書"
 
-#: check-language.php:260
+#: check-language.php:265
 msgid "This email is not valid"
 msgstr "這電郵地址不合規格"
 
-#: check-language.php:262
+#: check-language.php:267
 msgid "Reset password link is not valid anymore"
 msgstr "重置密碼鏈接不再有效"
 
-#: check-language.php:264
+#: check-language.php:269
 msgid "Password successfully changed"
 msgstr "密碼修改成功"
 
-#: check-language.php:266
+#: check-language.php:271
 msgid "Back to login form"
 msgstr "返回登錄表單"
 
-#: check-language.php:268
+#: check-language.php:273
 msgid "Min amount of characters"
 msgstr "最少字符數量"
 
-#: check-language.php:270
+#: check-language.php:275
 msgid "Max amount of characters"
 msgstr "最多字符數量"
 
-#: check-language.php:274
+#: check-language.php:279
 msgid "The photo contest has not started yet"
 msgstr "攝影比賽尚未開始"
 
-#: check-language.php:276
+#: check-language.php:281
 msgid "The photo contest is over"
 msgstr "照片比賽已結束"
 
-#: check-language.php:278
+#: check-language.php:283
 msgid "Hold left mouse to see user info"
 msgstr "按住鼠標左鍵查看用戶信息"
 
-#: check-language.php:280
+#: check-language.php:285
 msgid "Maximum amount of uploads per user is"
 msgstr "每個用戶的最大上傳量為"
 
-#: check-language.php:285
+#: check-language.php:290
 msgid "This email address is already registered"
 msgstr "此電郵地址已被使用"
 
-#: check-language.php:287
+#: check-language.php:292
 msgid "This username is already taken"
 msgstr "此用戶名已被使用"
 
-#: check-language.php:289
+#: check-language.php:294
 msgid "Username or email"
 msgstr "用戶名或電郵地址"
 
-#: check-language.php:291
+#: check-language.php:296
 msgid "Username or email required"
 msgstr "需要用戶名或電郵地址"
 
-#: check-language.php:293
+#: check-language.php:298
 msgid "Username or email does not exist"
 msgstr "用戶名或電郵地址不存在"
 
-#: check-language.php:295
+#: check-language.php:300
 msgid "This username already exists"
 msgstr "這個用戶名已經存在"
 
-#: check-language.php:299
+#: check-language.php:304
 msgid "Email"
 msgstr "電子郵件"
 
-#: check-language.php:301
+#: check-language.php:306
 msgid "An email was sent to reset password"
 msgstr "已發送電子郵件以重置密碼"
 
-#: check-language.php:303
+#: check-language.php:308
 msgid "Type in your e-mail to receive link for resetting your password"
 msgstr "輸入您的電子郵件以接收重置密碼的鏈接"
 
-#: check-language.php:305
+#: check-language.php:310
 msgid "Email required"
 msgstr "需要電子郵件"
 
-#: check-language.php:308
+#: check-language.php:313
 msgid "Password"
 msgstr "密碼"
 
-#: check-language.php:310
+#: check-language.php:315
 msgid "New Password"
 msgstr "新密碼"
 
-#: check-language.php:312
+#: check-language.php:317
 msgid "New Password repeat"
 msgstr "新密碼重複"
 
-#: check-language.php:314
+#: check-language.php:319
 msgid "Password required"
 msgstr "需要密碼"
 
-#: check-language.php:316
+#: check-language.php:321
 msgid "Email and password do not match"
 msgstr "電子郵件地址和密碼不匹配"
 
-#: check-language.php:318
+#: check-language.php:323
 msgid "Login and password do not match"
 msgstr "登錄名和密碼不匹配"
 
-#: check-language.php:320
+#: check-language.php:325
 msgid "Please fill out"
 msgstr "請填寫"
 
-#: check-language.php:322
+#: check-language.php:327
 msgid "Passwords do not match"
 msgstr "密碼不匹配"
 
-#: check-language.php:324
+#: check-language.php:329
 msgid "Upload"
 msgstr "上傳"
 
-#: check-language.php:326
+#: check-language.php:331
 msgid "Register"
 msgstr "註冊"
 
-#: check-language.php:328
+#: check-language.php:333
 msgid "Login"
 msgstr "登錄"
 
-#: check-language.php:329
+#: check-language.php:334
 msgid "Please select"
 msgstr "請選擇"
 
-#: check-language.php:331
+#: check-language.php:336
 msgid "You have not selected"
 msgstr "你還沒有選擇"
 
-#: check-language.php:333
+#: check-language.php:338
 msgid "Please confirm"
 msgstr "請確認"
 
-#: check-language.php:335
+#: check-language.php:340
 msgid "Image is not activated"
 msgstr "圖像未被激活"
 
-#: check-language.php:337
+#: check-language.php:342
 msgid "Your email could not be confirmed."
 msgstr "無法確認您的電子郵件。"
 
-#: check-language.php:339
+#: check-language.php:344
 msgid "Please enter a valid URL"
 msgstr "請輸入有效網址"
 
-#: check-language.php:341
+#: check-language.php:346
 msgid "Other"
 msgstr "其他"
 
-#: check-language.php:344
+#: check-language.php:349
 msgid "Yes"
 msgstr "是"
 
-#: check-language.php:345
+#: check-language.php:350
 msgid "No"
 msgstr "沒有"
 

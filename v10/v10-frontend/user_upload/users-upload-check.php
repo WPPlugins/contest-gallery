@@ -29,8 +29,15 @@ echo "</pre>";
 
 die;*/
 
+$galeryID = intval($_POST['GalleryID']);
+$galeryIDuser = $galeryID;
+
+if(isset($_POST['galeryIDuser'])){
+    $galeryIDuser = $_POST['galeryIDuser'];
+}
+
 $_POST = cg1l_sanitize_post($_POST);
-$_FILES = cg1l_sanitize_files($_FILES);
+$_FILES = cg1l_sanitize_files($_FILES, 'data',0,$galeryIDuser);
 //$_FILES['data']['name'][0] = "fire-3792<script>95<script>1_1920.jpg";
 
 if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
@@ -41,12 +48,7 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
     $tablenameProOptions = $wpdb->prefix . "contest_gal1ery_pro_options";
     $tablename1 = $wpdb->prefix . "contest_gal1ery";
-    $galeryID = intval($_POST['GalleryID']);
-    $galeryIDuser = $galeryID;
 
-    if(isset($_POST['galeryIDuser'])){
-        $galeryIDuser = $_POST['galeryIDuser'];
-    }
 
     $proOptions = $wpdb->get_row( "SELECT * FROM $tablenameProOptions WHERE GalleryID = '$galeryID'" );
 
@@ -93,8 +95,9 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
 
                     <script data-cg-processing="true" data-cg-upload-cookie-requires="true">
 
-                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode($UploadRequiresCookieMessage);?>;
+                        var gid = <?php echo json_encode($galeryIDuser);?>;
+                        cgJsData[gid].vars.upload.doneUploadFailed = true;
+                        cgJsData[gid].vars.upload.failMessage = <?php echo json_encode($UploadRequiresCookieMessage);?>;
 
                     </script>
 
@@ -119,8 +122,9 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
             if(empty($userIP) OR $userIP == 'unknown'){
                 ?>
                 <script data-cg-processing="true">
-                    cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-                    cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("IP could not be identified, code 504. Please contact administrator.");?>;
+                    var gid = <?php echo json_encode($galeryIDuser);?>;
+                    cgJsData[gid].vars.upload.doneUploadFailed = true;
+                    cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("IP could not be identified, code 504. Please contact administrator.");?>;
                 </script>
                 <?php
                 echo 'IP could not be identified, code 504. Please contact administrator.';
@@ -246,8 +250,9 @@ if(!$isManipulated){
         <script data-cg-processing="true">
 
 
-            cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-            cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please don't manipulate upload quantity.");?>;
+            var gid = <?php echo json_encode($galeryIDuser);?>;
+            cgJsData[gid].vars.upload.doneUploadFailed = true;
+            cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Please don't manipulate upload quantity.");?>;
 
 
         </script>
@@ -263,8 +268,9 @@ if(!$isManipulated){
 
         <script data-cg-processing="true">
 
-            cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-            cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please don't manipulate upload quantity. Bulk upload deactivated.");?>;
+            var gid = <?php echo json_encode($galeryIDuser);?>;
+            cgJsData[gid].vars.upload.doneUploadFailed = true;
+            cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Please don't manipulate upload quantity. Bulk upload deactivated.");?>;
 
         </script>
 
@@ -322,8 +328,9 @@ if(!$isManipulated){
                     <script data-cg-processing="true">
 
 
-                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please don't manipulate the form. Field_Type: $fieldType , required manipulated");?>;
+                        var gid = <?php echo json_encode($galeryIDuser);?>;
+                        cgJsData[gid].vars.upload.doneUploadFailed = true;
+                        cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Please don't manipulate the form. Field_Type: $fieldType , required manipulated");?>;
 
 
                     </script>
@@ -348,8 +355,9 @@ if(!$isManipulated){
                     <script data-cg-processing="true">
 
 
-                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please do not manipulate the form. Field_Type: $fieldType , minimum characters manipulated");?>;
+                        var gid = <?php echo json_encode($galeryIDuser);?>;
+                        cgJsData[gid].vars.upload.doneUploadFailed = true;
+                        cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Please do not manipulate the form. Field_Type: $fieldType , minimum characters manipulated");?>;
 
 
                     </script>
@@ -368,10 +376,9 @@ if(!$isManipulated){
 
                     <script data-cg-processing="true">
 
-
-                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Please do not manipulate the form. Field_Type: $fieldType , maximum characters manipulated");?>;
-
+                        var gid = <?php echo json_encode($galeryIDuser);?>;
+                        cgJsData[gid].vars.upload.doneUploadFailed = true;
+                        cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Please do not manipulate the form. Field_Type: $fieldType , maximum characters manipulated");?>;
 
                     </script>
 
@@ -453,9 +460,7 @@ if(!$isManipulated){
                 18=>'COUNT'
             );*/
 
-
-
-            if ($dateityp[2] != 1 && $dateityp[2] != 2 && $dateityp[2] != 3) {
+            if ($dateityp[2] != 1 && $dateityp[2] != 2 && $dateityp[2] != 3 && $dateityp[2] != 17) {
 
                 // File size wird als 0 ausgegeben wenn die hoch zu ladende Datei gr��er ist als Server erlaubt. File type und andere Infos dann auch nicht vorhanden.
                 //   echo "Don't manipulate the upload: wrong file type or file size"; die;
@@ -463,10 +468,11 @@ if(!$isManipulated){
                 ?>
 
                 <script data-cg-processing="true">
+                    debugger
 
-
-                    cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-                    cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Don't manipulate the upload: wrong file type");?>;
+                    var gid = <?php echo json_encode($galeryIDuser);?>;
+                    cgJsData[gid].vars.upload.doneUploadFailed = true;
+                    cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Don't manipulate the upload: wrong file type");?>;
 
 
                 </script>
@@ -554,10 +560,9 @@ if(!$isManipulated){
 
                     <script data-cg-processing="true">
 
-
-                        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-                        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode(esc_html( $attach_id->get_error_message() ));?>;
-
+                        var gid = <?php echo json_encode($galeryIDuser);?>;
+                        cgJsData[gid].vars.upload.doneUploadFailed = true;
+                        cgJsData[gid].vars.upload.failMessage = <?php echo json_encode(esc_html( $attach_id->get_error_message() ));?>;
 
                     </script>
 
@@ -647,15 +652,21 @@ if(!$isManipulated){
                 //list($current_width, $current_height) = getimagesize($filename);
 
                 $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'full');
+
                 $current_width = $imageInfoArray[1];
                 $current_height = $imageInfoArray[2];
+
+                // in case of buggy image, can happen for some ico files, then get thumbnail sizes for width
+                if($current_width=='0' || $current_width=='1' || $current_height=='0' || $current_height=='1'){
+                    $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'thumbnail');
+                    $current_width = $imageInfoArray[1];
+                    $current_height = $imageInfoArray[2];
+                }
 
                 // }
                 //  else{
                 //    include(dirname(__FILE__) . "/../../../convert-several-pics.php");
                 // }
-
-
 
                 //----------------------------Create Thumbs and Galery pics END ----------------//
 
@@ -1476,8 +1487,9 @@ else{
 
     <script data-cg-processing="true">
 
-        cgJsClass.gallery.upload.vars.doneUploadFailed = true;
-        cgJsClass.gallery.upload.vars.failMessage = <?php echo json_encode("Plz don't manipulate the upload count.");?>;
+        var gid = <?php echo json_encode($galeryIDuser);?>;
+        cgJsData[gid].vars.upload.doneUploadFailed = true;
+        cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Plz don't manipulate the upload count.");?>;
 
     </script>
 

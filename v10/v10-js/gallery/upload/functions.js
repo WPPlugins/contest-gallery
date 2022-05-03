@@ -225,7 +225,7 @@ cgJsClass.gallery.upload.functions.failFunction =  function ($,gid,uploadFormHei
 
         $mainCGdivUploadFormResultFailed.removeClass('cg_hide');
 
-        cgJsClass.gallery.upload.functions.resizeVertical(mainCGdivUploadForm);
+        cgJsClass.gallery.upload.functions.resizeVertical($mainCGdivUploadForm);
 
     };
 cgJsClass.gallery.upload.functions.slowPercentageUpFunction =  function (gid) {
@@ -243,6 +243,7 @@ cgJsClass.gallery.upload.functions.preventDefault =  function(e,gid,$cg_form_div
         e.preventDefault();
         cgJsData[gid].vars.upload.validationResult = false;
         if($cg_form_div_image_step){// then must be pic validation error
+            cgJsData[gid].vars.upload.file_upload_failed_clonesIndexArray.push($cg_form_div_image_step.attr('data-cg-clone-index'));
             $cg_form_div_image_step.find('.cg_form_div_image_remove').removeClass('cg_hide');
             if($cg_form_div_image_step.find('.cg_form_div_image_upload').hasClass('cg_form_div_image_upload_added')){
                 $cg_form_div_image_step.find('.cg_form_div_image_upload').removeClass('cg_form_div_image_upload_added');// will be used for orientation when submit
@@ -270,7 +271,18 @@ cgJsClass.gallery.upload.functions.previewOnload = function (fileReaderBase64,in
             var base64url = this.result;
 
             setTimeout(function () {
-                if(!cgJsData[gid].vars.upload.file_upload_failed){
+                // then fail!!!!
+                if(
+                    ( $cg_form_div_image_step.hasClass('cg_form_div_image_step_single_image_cloned') && cgJsData[gid].vars.upload.file_upload_failed_clonesIndexArray.indexOf($cg_form_div_image_step.attr('data-cg-clone-index'))>-1 )// bulk variant first check
+                    ||
+                    (!$cg_form_div_image_step.hasClass('cg_form_div_image_step_single_image_cloned') && cgJsData[gid].vars.upload.file_upload_failed )
+                 )
+                {
+
+                    $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').addClass('cg_hide');
+                    $cg_form_div_image_step.find('.cg_input_image_upload_label').removeClass('cg_opacity_0');
+
+                }else{
 
                     $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').removeClass('cg_hide');
                     $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').find('#cg_form_div_image_upload_preview_div_container' + index).removeClass('cg_form_div_skeleton_box');
@@ -317,9 +329,6 @@ cgJsClass.gallery.upload.functions.previewOnload = function (fileReaderBase64,in
                         cgJsClass.gallery.upload.functions.initInputDate(jQuery,$cg_input_date_class,undefined,undefined,true);
                     }
 
-                }else{
-                    $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').addClass('cg_hide');
-                    $cg_form_div_image_step.find('.cg_input_image_upload_label').removeClass('cg_opacity_0');
                 }
             }, 1000);
             // this.result.split('data:application/pdf;base64,')[1];

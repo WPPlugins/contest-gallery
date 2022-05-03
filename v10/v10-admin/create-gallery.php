@@ -508,7 +508,8 @@ if(!empty($_POST['cg_create'])){
 					UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,FbLikeOnlyShare,
 					DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
 					VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
-					CommNoteActive,ShowProfileImage
+					CommNoteActive,ShowProfileImage,
+					AllowUploadJPG,AllowUploadPNG,AllowUploadGIF,AllowUploadICO
 					)
 					VALUES (%s,%d,%s,%s,
 					%d,%s,
@@ -524,7 +525,8 @@ if(!empty($_POST['cg_create'])){
                     %s,%d,%d,%d,
                     %d,%d,%d,
                     %d,%d,%s,%s,
-                    %d,%d
+                    %d,%d,
+                    %d,%d,%d,%d
 					)
 				",
             '',$nextIDgallery,$ForwardAfterRegUrl,$ForwardAfterRegText,
@@ -541,7 +543,8 @@ if(!empty($_POST['cg_create'])){
             $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,$FbLikeOnlyShare,
             $DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
-            $CommNoteActive,$ShowProfileImage
+            $CommNoteActive,$ShowProfileImage,
+            $AllowUploadJPG,$AllowUploadPNG,$AllowUploadGIF,$AllowUploadICO
         ) );
 
         // Create a registry form and options for all galleries since 14.0.0

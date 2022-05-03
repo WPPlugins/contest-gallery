@@ -177,6 +177,16 @@ foreach($selectSQL4 as $value4){
     $GalleryUploadOnlyUser = ($value4->GalleryUploadOnlyUser==1) ? 'checked' : '';
     $ShowNickname = ($value4->ShowNickname==1) ? 'checked' : '';
     $ShowProfileImage = ($value4->ShowProfileImage==1) ? 'checked' : '';
+
+    $AllowUploadJPG = ($value4->AllowUploadJPG==1) ? 'checked' : '';
+    $AllowUploadPNG = ($value4->AllowUploadPNG==1) ? 'checked' : '';
+    $AllowUploadGIF = ($value4->AllowUploadGIF==1) ? 'checked' : '';
+    $AllowUploadICO = ($value4->AllowUploadICO==1) ? 'checked' : '';
+    if(!empty($cgProFalse)){// PNG and GIF as file types only available in PRO version
+        $AllowUploadPNG = ($value4->AllowUploadPNG==1) ? '' : '';
+        $AllowUploadGIF = ($value4->AllowUploadGIF==1) ? '' : '';
+    }
+
 /*    $UploadFormAppearance = ($value4->UploadFormAppearance==1 OR empty($value4->UploadFormAppearance)) ? 'checked' : '';
     $BulkUploadType = $value4->BulkUploadType;
     if(empty($BulkUploadType)){
@@ -408,6 +418,11 @@ foreach($selectSQL1 as $value){
     $MaxResJPGon = ($value->MaxResJPGon==1) ? 'checked' : '';
     $MaxResPNGon = ($value->MaxResPNGon==1) ? 'checked' : '';
     $MaxResGIFon = ($value->MaxResGIFon==1) ? 'checked' : '';
+    $MaxResICOwidth = $value ->MaxResICOwidth;
+    $MaxResICOheight = $value ->MaxResICOheight;
+    if($MaxResICOwidth==0){$MaxResICOwidth='';}
+    if($MaxResICOheight==0){$MaxResICOheight='';}
+    $MaxResICOon = ($value->MaxResICOon==1) ? 'checked' : '';
     $FbLikeGoToGalleryLink = (empty($value->FbLikeGoToGalleryLink)) ? '' : $value->FbLikeGoToGalleryLink;
     $FbLikeGoToGalleryLink = contest_gal1ery_no_convert($FbLikeGoToGalleryLink);
 

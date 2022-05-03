@@ -299,7 +299,6 @@ echo "<input type='hidden' id='cg_max_allowed_resolution_gif' value='$language_M
 echo "<input type='hidden' id='cg_max_allowed_width_gif' value='$language_MaximumAllowedWidthForGIFsIs'>";
 echo "<input type='hidden' id='cg_max_allowed_height_gif' value='$language_MaximumAllowedHeightForGIFsIs'>";
 
-
 echo "<input type='hidden' id='cg_check_agreement' value='$language_YouHaveToCheckThisAgreement '>";
 echo "<input type='hidden' id='cg_check_email_upload' value='$language_EmailAddressHasToBeValid'>";
 echo "<input type='hidden' id='cg_min_characters_text' value='$language_MinAmountOfCharacters'>";

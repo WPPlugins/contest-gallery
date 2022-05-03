@@ -70,6 +70,10 @@
         $jsonOptions['general']['ContestStart'] = 0;
         $jsonOptions['general']['ContestStartTime'] = '';
 
+        $jsonOptions['general']['MaxResICOon'] = 1;
+        $jsonOptions['general']['MaxResICOwidth'] = 2000;
+        $jsonOptions['general']['MaxResICOheight'] = 2000;
+
     }
 
     // falls was schief gelaufen ist
@@ -122,7 +126,8 @@ if(empty($cgPro)){
             '%d', '%d', '%d',
             '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d',
             '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d',
-            '%d', '%d', '%s', '%d', '%d', '%s', '%d', '%s'
+            '%d', '%d', '%s', '%d', '%d', '%s', '%d', '%s',
+            '%d', '%d', '%d'
         )
     );
 
@@ -671,6 +676,11 @@ if(empty($cgPro)){
 /*        $jsonOptions['pro']['BulkUploadType'] = 1;
         $jsonOptions['pro']['UploadFormAppearance'] = 1;*/
 
+        $jsonOptions['pro']['AllowUploadJPG'] = 1;
+        $jsonOptions['pro']['AllowUploadPNG'] = 1;
+        $jsonOptions['pro']['AllowUploadGIF'] = 1;
+        $jsonOptions['pro']['AllowUploadICO'] = 1;
+
     }
 
     $wpdb->insert(
@@ -692,8 +702,9 @@ if(empty($cgPro)){
             '%d', '%s', '%d',
             '%d', '%d', '%d',
             '%d', '%d', '%s', '%s',
-            '%d', '%d', '%d'
-        )// ShowProfileImage was last one
+            '%d', '%d', '%d',
+            '%d', '%d', '%d', '%d'
+        )// AllowUploadICO was last one
     );
 
     $shortcodeSpecificToSetArray = include(__DIR__.'/../../vars/general/short-code-specific-to-set-array.php');

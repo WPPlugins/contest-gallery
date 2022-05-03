@@ -14,6 +14,7 @@ $DistancePicsV = 3;
 $MaxResJPGon = 1;
 $MaxResPNGon = 1;
 $MaxResGIFon = 1;
+$MaxResICOon = 1;
 
 $MaxResJPG = 25000000;
 $MaxResJPGwidth = 2000;
@@ -24,6 +25,9 @@ $MaxResPNGheight = 2000;
 $MaxResGIF = 25000000;
 $MaxResGIFwidth = 2000;
 $MaxResGIFheight = 2000;
+
+$MaxResICOwidth = 2000;
+$MaxResICOheight = 2000;
 
 $OnlyGalleryView = 0;
 $SinglePicView = 0;
@@ -273,3 +277,8 @@ $GoogleSignInUserUploadOnlyText = 'Please sign in via Google to upload your imag
 
 $EnableEmojis = 1;
 $CheckLoginComment = 0;// only json option, not in database
+
+$AllowUploadJPG = 1;
+$AllowUploadPNG = 1;
+$AllowUploadGIF = 1;
+$AllowUploadICO = 1;

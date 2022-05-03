@@ -88,19 +88,21 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
         //var fileType = $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').prop('files')[0].type;
         var fileType = file.type;
         var fileTypeEndingString= filename.split('.')[filename.split('.').length-1].toLowerCase();
-        var allowedFileEndings = ['jpg','jpeg','gif','png'];
+        var allowedFileEndings = ['jpg','jpeg','gif','png','ico'];
 
         var restrictJpg = cgJsData[gid].options.general.MaxResJPGon;
         var restrictPng = cgJsData[gid].options.general.MaxResPNGon;
         var restrictGif = cgJsData[gid].options.general.MaxResGIFon;
+        var restrictIco = cgJsData[gid].options.general.MaxResICOon;
 
         if (restrictJpg==1) {var MaxResJPGwidth = cgJsData[gid].options.general.MaxResJPGwidth;var MaxResJPGheight = cgJsData[gid].options.general.MaxResJPGheight;}
         if (restrictPng==1) {var MaxResPNGwidth = cgJsData[gid].options.general.MaxResPNGwidth;var MaxResPNGheight = cgJsData[gid].options.general.MaxResPNGheight;}
         if (restrictGif==1) {var MaxResGIFwidth = cgJsData[gid].options.general.MaxResGIFwidth;var MaxResGIFheight = cgJsData[gid].options.general.MaxResGIFheight;}
+        if (restrictIco==1) {var MaxResICOwidth = cgJsData[gid].options.general.MaxResICOwidth;var MaxResICOheight = cgJsData[gid].options.general.MaxResICOheight;}
 
         var isFileTypeNotAllowed = false;
 
-        if ((fileType != 'image/jpeg' && fileType != 'image/png' && fileType != 'image/gif') || allowedFileEndings.indexOf(fileTypeEndingString)==-1)
+        if ((fileType != 'image/jpeg' && fileType != 'image/png' && fileType != 'image/gif'  && fileType != 'image/x-icon') || allowedFileEndings.indexOf(fileTypeEndingString)==-1)
         {
             var cg_file_not_allowed = cgJsClass.gallery.language[gid].ThisFileTypeIsNotAllowed;
             $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
@@ -108,6 +110,20 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
             $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
             cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
             isFileTypeNotAllowed = true;
+        }else{
+            if(
+                (fileType == 'image/jpeg' && cgJsData[gid].options.pro.AllowUploadJPG != 1) ||
+                (fileType == 'image/png' && cgJsData[gid].options.pro.AllowUploadPNG != 1) ||
+                (fileType == 'image/gif' && cgJsData[gid].options.pro.AllowUploadGIF != 1) ||
+                (fileType == 'image/x-icon' && cgJsData[gid].options.pro.AllowUploadICO != 1)
+            ){
+                var cg_file_not_allowed = cgJsClass.gallery.language[gid].ThisFileTypeIsNotAllowed;
+                $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
+                cgJsData[gid].vars.upload.file_upload_failed = 1;
+                $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
+                cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                isFileTypeNotAllowed = true;
+            }
         }
 
         //- Prüfen ob das berechtigte Bildformat übergeben wurde   --- ENDE
@@ -368,6 +384,54 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                     }
 
 
+                };
+
+                img.src = _URL.createObjectURL(file);
+
+            }
+
+        }
+
+        // überprüfen auflösung für image/x-icon
+        if (fileType == 'image/x-icon' && restrictIco == 1 && !isSelectedFileToLarge) {
+
+            var _URL = window.URL || window.webkitURL;
+
+            var img;
+            if (file) {
+                img = new Image();
+                // Aufgrund onload findet diese Prüfung als aller letztens staat!
+                img.onload = function () {
+                    //alert("testRES"+this.width + " " + this.height);
+                    var isResolutionFail = false;
+
+                    if (this.width > MaxResICOwidth && MaxResICOwidth!=0) {
+                        var cg_max_allowed_width_ico = cgJsClass.gallery.language[gid].MaximumAllowedWidthForICOsIs;
+                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_ico+': '+MaxResICOwidth+'px');
+                        cgJsData[gid].vars.upload.file_upload_failed = 1;
+                        cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
+                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        isResolutionFail = true;
+                    }
+
+                    if (this.height > MaxResICOheight && MaxResICOheight!=0) {
+                        var cg_max_allowed_height_ico = cgJsClass.gallery.language[gid].MaximumAllowedHeightForICOsIs;
+                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_ico+': '+MaxResICOheight+'px');
+                        cgJsData[gid].vars.upload.file_upload_failed = 1;
+                        cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
+                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        isResolutionFail = true;
+                    }
+
+                    cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_not_loaded = 0;
+
+                    if (!isResolutionFail){
+                        cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
+                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
+                    }
                 };
 
                 img.src = _URL.createObjectURL(file);

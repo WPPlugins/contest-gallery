@@ -1,5 +1,10 @@
 Contest Gallery
 
+= V16.1.0 =
+* NEW: Allow/Disallow file types as upload option for frontend upload form.
+* NEW: ICO images can be added now as file type.
+* NEW: PNGs and GIFs can be uploaded only in PRO version now.
+
 = V16.0.1.1 =
 * FIXED: cg_users_upload shortcode upload form not visible if certain options combination is activated.
 

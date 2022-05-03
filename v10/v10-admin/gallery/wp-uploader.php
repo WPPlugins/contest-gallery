@@ -41,7 +41,8 @@ if($post_type=="image/jpeg"){$post_type="jpg";}
 else if($post_type=="image/jpg"){$post_type="jpg";}
 else if($post_type=="image/png"){$post_type="png";}
 else if($post_type=="image/gif"){$post_type="gif";}
-else{	
+else if($post_type=="image/vnd.microsoft.icon"){$post_type="ico";}
+else{
 	$doNotProcess=1;
 }
 //echo "post_type $post_type<br>";
@@ -71,8 +72,16 @@ if($doNotProcess!=1){
 
   //  list($current_width, $current_height) = getimagesize($filename);
     $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'full');
+
     $current_width = $imageInfoArray[1];
     $current_height = $imageInfoArray[2];
+
+    // in case of buggy image, can happen for some ico files, then get thumbnail sizes for width
+    if($current_width=='0' || $current_width=='1' || $current_height=='0' || $current_height=='1'){
+        $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'thumbnail');
+        $current_width = $imageInfoArray[1];
+        $current_height = $imageInfoArray[2];
+    }
 
 	$WpUserId = get_current_user_id();
 

@@ -120,7 +120,10 @@ return array(
         'RegistryUserRole' => array('COLUMN_TYPE' => 'VARCHAR(1000)','DEFAULT' => '"contest_gallery_user"'),//Update 01.09.2019
         'ContestStart' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 04.12.2019
         'ContestStartTime' => array('COLUMN_TYPE' => 'VARCHAR(100)','DEFAULT' => '""'),//Update 04.12.2019
-        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 18.11.2021
+        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 18.11.2021
+        'MaxResICOon' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'MaxResICOwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2000),// Update ab 01.05.2022, DEFAULT is 2000, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'MaxResICOheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2000)// Update ab 01.05.2022, DEFAULT is 2000, because when updating always has to be activated at beginning, but when create table is 0 !!!
     ),
     $tablename_options_visual => array(
         'ThumbViewBorderOpacity' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => 1), // first update
@@ -228,7 +231,11 @@ return array(
         'VoteMessageWarningText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 21.05.2021
         'CommNoteActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 14.08.2021
         'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 18.11.2021
-        'ShowProfileImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 29.12.2021
+        'ShowProfileImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 29.12.2021
+        'AllowUploadJPG' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'AllowUploadPNG' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'AllowUploadGIF' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'AllowUploadICO' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1)// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
     ),
     $tablename_create_user_entries => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019

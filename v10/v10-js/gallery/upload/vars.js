@@ -18,6 +18,8 @@ cgJsClass.gallery.upload.vars = {
         cgJsData[gid].vars.upload.validationResult = true;
         cgJsData[gid].vars.upload.files = {};
         cgJsData[gid].vars.upload.filesIndex = 0;
+        cgJsData[gid].vars.upload.file_upload_failed_clonesIndexArray = [];
+        cgJsData[gid].vars.upload.clonesIndex = 0;
         cgJsData[gid].vars.upload.all_files_length = 0;
     }
 };

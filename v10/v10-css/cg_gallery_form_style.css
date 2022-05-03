@@ -326,6 +326,13 @@ textarea{
 	border: thin solid red !important;
 }
 
+#cg_user_registry_div.mainCGdivUploadForm input[type=file]{
+	position: initial;
+	z-index: 99999999;
+	opacity: 1;
+	border: unset !important;
+}
+
 .mainCGdivUploadForm.cg_fe_controls_style_white input[type=file]{
 	border: unset;
 	border-radius: unset;

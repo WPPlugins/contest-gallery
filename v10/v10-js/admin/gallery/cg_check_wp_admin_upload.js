@@ -99,6 +99,7 @@ return false;
 		 
 		 $("#cg_uploading_gif").css("display","block");
 		 $("#cg_uploading_div").css("display","block");
+		 $("#cgAddImagesWpUploader").css("display","none");
 
 		 var i = 0;
 		 var attachmentIds = [];
@@ -118,6 +119,7 @@ return false;
             },
         }).done(function(response) {
 
+            $("#cgAddImagesWpUploader").css("display","block");
             var gid = $('#cgBackendGalleryId').val();
             $('#cgOrderSelect #cg_date_desc').prop('selected',true);
             localStorage.setItem('cgOrder_BG_'+gid, $('#cgOrderSelect').val());

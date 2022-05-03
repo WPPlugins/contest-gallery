@@ -6,7 +6,8 @@ echo "<div id='cgGalleryBackendContainer'>";
 echo "<table style='border: thin solid black;background-color:#ffffff;margin-bottom:12px;' width='937px;' id='cgGalleryBackendDataManagement'>";
 echo "<tr>";
 echo "<td style='padding-left:20px;width:353px;position:relative;' colspan='2'>";
-echo "<br/>Allowed file types: <b>Jpg, Png, Gif</b><br/>";
+echo "<br/>Allowed file types backend: <b>JPG, PNG, GIF, ICO</b><br/>";
+echo "Allowed file types frontend: <b>See \"Upload options\"</b><br/>";
 
 echo "<span style='position: relative;'>Maximum <b>upload_max_filesize</b> in your PHP configuration: <b>$upload_max_filesize MB</b> 
 <span class=\"cg-info-icon\"><b><u>info</b></u></span>
@@ -64,13 +65,18 @@ echo "<div style='margin-top: 7px; height:35px;'>";
 ?>
 
     <!--<input type="number" value="" class="regular-text process_custom_images" id="process_custom_images" name="" max="10" min="1" step="10">-->
-    <div style="display:inline;float:left;width:100px;"><button class="cg_upload_wp_images_button button cg_backend_button_gallery_action">Add Images</button><br/><br/></div>
+    <div style="display:inline;float:left;width:300px;" id="cgAddImagesWpUploader">
+        <button class="cg_upload_wp_images_button button cg_backend_button_gallery_action">Add Images</button>
+        <br/>
+<!--        <div style="margin-top: 5px;"><b>Allowed file types backend:</b> JPG, PNG, GIF and ICO</div>
+        <div style="margin-top: 5px;"><b>Allowed file types frontend:</b> JPG, PNG, GIF and ICO</div>-->
+    </div>
 
 <?php
 
 $plugins_url = plugins_url();
-echo "&nbsp;&nbsp;&nbsp;&nbsp;<img src='".$plugins_url."/".cg_get_version()."/v10/v10-css/loading.gif' width='25px' style='display:none;margin-left: 261px !important;margin-top: -17px;' id='cg_uploading_gif'/>
-      <div style='position:absolute;display:none;vertical-align:middle;height:28px !important;line-height:28px !important;margin-left: 190px !important;margin-bottom: 5px;' id='cg_uploading_div'>
+echo "&nbsp;&nbsp;&nbsp;&nbsp;<img src='".$plugins_url."/".cg_get_version()."/v10/v10-css/loading.gif' width='25px' style='display:none;margin-left: 70px !important;margin-top: -17px;' id='cg_uploading_gif'/>
+      <div style='position:absolute;display:none;vertical-align:middle;height:28px !important;line-height:28px !important;margin-left: 0 !important;margin-bottom: 5px;' id='cg_uploading_div'>
       &nbsp;&nbsp;(adding images please wait)</div>";
 
 

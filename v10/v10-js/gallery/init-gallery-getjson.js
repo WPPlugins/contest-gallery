@@ -246,7 +246,7 @@ cgJsClass.gallery.getJson = {
             }
 
             // correct not PRO version
-            if(!cgJsData[gid].vars.isProVersion){
+            if(!cgJsClass.gallery.vars.isProVersion){
                 cgJsData[gid].options.general.ActivateBulkUpload = 0;
             }
 
@@ -262,6 +262,20 @@ cgJsClass.gallery.getJson = {
             if(!cgJsData[gid].options.pro.UploadFormAppearance){
                 cgJsData[gid].options.pro.UploadFormAppearance = 1;
             }*/
+
+            // if not set then gallery version before 16.1.0 will be used, where options were not resaved
+            // in newer PRO versions are all allowed when created
+            if(typeof cgJsData[gid].options.pro.AllowUploadICO == 'undefined'){
+                cgJsData[gid].options.pro.AllowUploadICO = 1;
+                cgJsData[gid].options.pro.AllowUploadJPG = 1;
+                cgJsData[gid].options.pro.AllowUploadPNG = 1;
+                cgJsData[gid].options.pro.AllowUploadGIF = 1;
+            }
+
+            if(!cgJsClass.gallery.vars.isProVersion){
+                cgJsData[gid].options.pro.AllowUploadPNG = 0;
+                cgJsData[gid].options.pro.AllowUploadGIF = 0;
+            }
 
             // for testing
             //cgJsData[gid].options.general.AllowRating = 15;

@@ -3,7 +3,7 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, contest, upload photos, vote photos, gallery
 Requires at least: 3.9
-Stable tag: 16.0.1.1
+Stable tag: 16.1.0
 Tested up to: 5.9.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -229,6 +229,11 @@ EVEN MORE! An enormous amount of options to configure the look of you gallery an
 lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V16.1.0 =
+* NEW: Allow/Disallow file types as upload option for frontend upload form.
+* NEW: ICO images can be added now as file type.
+* NEW: PNGs and GIFs can be uploaded only in PRO version now.
 
 = V16.0.1.1 =
 * FIXED: cg_users_upload shortcode upload form not visible if certain options combination is activated.
