@@ -852,12 +852,84 @@ jQuery(document).ready(function ($) {
                 $element.find('a').remove();
 
                 var $divContainer = $('<div class="cg_backend_image_full_size_target_container"></div>');
-                $element.css('background','url("'+backgroundUrl+'") center center no-repeat');
+                var isVideo = false;
 
-                $divContainer.append($element);
+                if($(this).find('.cg_backend_image_full_size_target_zip').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_zip cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_zip_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_zip_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_pdf').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_pdf cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_pdf_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_pdf_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_txt').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_txt cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_txt_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_txt_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_doc').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_doc cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_doc_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_doc_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_docx').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_docx cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_docx_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_docx_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_xls').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_xls cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_xls_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_xls_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_xlsx').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_xlsx cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_xlsx_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_xlsx_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_csv').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_csv cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_csv_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_csv_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_mp3').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_mp3 cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_mp3_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_mp3_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_m4a').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_m4a cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_m4a_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_m4a_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_ogg').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_ogg cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_ogg_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_ogg_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_wav').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_wav cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_wav_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_wav_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_ppt').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_ppt cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_ppt_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_ppt_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('.cg_backend_image_full_size_target_pptx').length){
+                    $element.addClass('cg_backend_image_full_size_target_container_pptx cg_backend_image_full_size_target_container_alternative_file_type');
+                    $divContainer.append($('<div class="cg_backend_image_full_size_target_pptx_name"></div>'));
+                    $divContainer.find('.cg_backend_image_full_size_target_pptx_name').text($(this).attr('data-name-pic'));
+                }else if($(this).find('video').length){
+                    $divContainer.addClass('cg_backend_image_full_size_target_container_video cg_backend_image_full_size_target_container_video_'+$(this).attr('data-file-type'));
+                    $element.addClass('cg_backend_image_full_size_target_video');
+                    $divContainer.append($('<video width="160" >' +
+                        '<source src="'+$(this).attr('data-original-src')+'" type="video/mp4"/>' +
+                        '<source src="'+$(this).attr('data-original-src')+'" type="video/'+$(this).attr('data-file-type')+'"/>' +
+                        '</video>'));
+                    isVideo = true;
+                }else{
+                $element.css('background','url("'+backgroundUrl+'") center center no-repeat');
+                }
+
+                $divContainer.prepend($element);
                 $divContainer.find('.cg_backend_image_full_size_target');
 
                 $cgPreviewImagesToDeleteContainerOverview.append($divContainer);
+
+                if(isVideo){
+                    $divContainer.wrap('<a href="'+$(this).attr('data-original-src')+'" target="_blank" class="cg_backend_image_full_size_target_container_href"></a>');
+                }
 
             });
 
@@ -1535,7 +1607,7 @@ jQuery(document).ready(function ($) {
     $(document).on('change', '.email', function () {
 
         var email = $(this).val();
-        $(this).parent().find(".email-clone").val(email);
+        $(this).closest('.cg_sortable_div').find(".email-clone").val(email);
 
     });
 
@@ -1632,7 +1704,7 @@ jQuery(document).ready(function ($) {
 
                 var totalVisibleActivatedImagesCount = cgJsClassAdmin.gallery.functions.countTotalVisibleActivatedImagesCountForCategories();
 
-                if(totalVisibleActivatedImagesCount==0 && $('#cgSortable .cgSortableDiv').length){
+                if(totalVisibleActivatedImagesCount==0 && $('#cgSortable .cg_status_activated').length){
                     $('#cgUncheckedCategoriesMessageAboveGallery').removeClass('cg_hide');
                 }else{
                     $('#cgUncheckedCategoriesMessageAboveGallery').addClass('cg_hide');

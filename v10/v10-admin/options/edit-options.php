@@ -439,8 +439,10 @@ foreach($selectSQL1 as $value){
 
     $GalleryName = $value->GalleryName;
 
-}
+    $ActivatePostMaxMBfile = ($value->ActivatePostMaxMBfile==1) ? 'checked' : '';
+    $PostMaxMBfile = $value ->PostMaxMBfile;
 
+}
 
 //print_r($selectSQL2);
 
@@ -827,11 +829,11 @@ echo <<<HEREDOC
             <div class="tabs" data-persist="true">
                   <div id="cg_main_options_tab_first_row" class="cg_main_options_tab_row" style="margin-bottom: 7px;border-bottom: thin solid black;padding-bottom: 10px;">
                         <div class='cg_view_select cg_selected' data-view="#view1" data-count="1" ><a data-view="#view1" data-href="cgViewHelper1">Gallery view</a></div>
-                        <div class='cg_view_select' data-view="#view2" data-count="2"><a data-view="#view2" data-href="cgViewHelper2">Image view</a></div>
+                        <div class='cg_view_select' data-view="#view2" data-count="2"><a data-view="#view2" data-href="cgViewHelper2">File view</a></div>
                         <div class='cg_view_select' data-view="#view3" data-count="3"><a data-view="#view3" data-href="cgViewHelper3">Gallery</a></div>
                         <div class='cg_view_select' data-view="#view4" data-count="4"><a data-view="#view4" data-href="cgViewHelper4">Voting</a></div>
                         <div class='cg_view_select' data-view="#view5" data-count="5"><a data-view="#view5" data-href="cgViewHelper5">Upload</a></div>
-                         <div class='cg_view_select' data-view="#view6" data-count="6"><a data-view="#view6" data-href="cgViewHelper6">Image activation e-mail</a></div>
+                         <div class='cg_view_select' data-view="#view6" data-count="6"><a data-view="#view6" data-href="cgViewHelper6">File activation e-mail</a></div>
                         <div class='cg_view_select' data-view="#view7" data-count="7"><a data-view="#view7" data-href="cgViewHelper7">Translations</a></div>
                           <div class='cg_view_select' data-view="#view8" data-count="8"><a data-view="#view8" data-href="cgViewHelper8">Icons</a></div>
                 </div>
@@ -915,7 +917,7 @@ include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-multiple-pic
 
 echo <<<HEREDOC
 
-                       <h4 id="view2" class="cg_view_header">Image view options</h4>
+                       <h4 id="view2" class="cg_view_header">File view options</h4>
                        
 <div class="cg_short_code_single_pic_configuration_buttons">
     <div class="cg_short_code_single_pic_configuration_buttons_container">
@@ -931,7 +933,7 @@ echo <<<HEREDOC
     margin-top: 20px;
     font-size: 14px;
     line-height: 20px;
-"><b>NOTE:</b> "Image view options" can be configured for every gallery shortcode</div>               
+"><b>NOTE:</b> "File view options" can be configured for every gallery shortcode</div>               
 
 HEREDOC;
 
@@ -951,6 +953,7 @@ echo <<<HEREDOC
 HEREDOC;
 
 $dateCurrent = date('Y-m-d H:i');
+$dateCurrentWpConf = cg_get_time_based_on_wp_timezone_conf(time(),'Y-m-d H:i');
 
 include(__DIR__.'/views-content/view-gallery-options.php');
 
@@ -997,7 +1000,7 @@ include(__DIR__.'/views-content/view-upload-options.php');
 echo "</div>";
 
 echo <<<HEREDOC
-            <h4 id="view6" class="cg_view_header">Image activation e-mail</h4>
+            <h4 id="view6" class="cg_view_header">File activation e-mail</h4>
 	<div class="cg_view  cgViewHelper6">
 HEREDOC;
 

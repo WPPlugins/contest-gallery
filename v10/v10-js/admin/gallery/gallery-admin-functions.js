@@ -9,7 +9,7 @@ cgJsClassAdmin.gallery.functions = {
         }
 
     },
-    load: function($,isAddImages,$formLinkObject){
+    load: function($,isAddImages,$formLinkObject,isImagesAdded){
 
         if(isAddImages){
             $('#cg_uploading_gif').hide();
@@ -179,16 +179,23 @@ cgJsClassAdmin.gallery.functions = {
             }
 
             if(isAddImages){
-                var $changesSaved = $('#cgSortable').find('#cg_changes_saved');
-                if($changesSaved.length){
-                    $changesSaved.remove();
+                if(isImagesAdded){// have to be done here, isAddImages condition has to be valid, so bottom condition not executed!
+                    var $changesSaved = $('#cgSortable').find('#cg_changes_saved');
+                    if($changesSaved.length){
+                        $changesSaved.remove();
+                    }
+                    $("<p id='cg_changes_saved' style='font-size:18px;'><strong>Files added</strong></p>").prependTo('#cgSortable');
+                    $("#cg_changes_saved").fadeOut(4000);
+                    jQuery('html, body').animate({
+                        scrollTop: jQuery('#cg_changes_saved').offset().top - 150+'px'
+                    }, 0, function () {
+                    });
+                }else{
+                    var $changesSaved = $('#cgSortable').find('#cg_changes_saved');
+                    if($changesSaved.length){
+                        $changesSaved.remove();
+                    }
                 }
-                $("<p id='cg_changes_saved' style='font-size:18px;'><strong>Images added</strong></p>").prependTo('#cgSortable');
-                $("#cg_changes_saved").fadeOut(4000);
-                jQuery('html, body').animate({
-                    scrollTop: jQuery('#cg_changes_saved').offset().top - 150+'px'
-                }, 0, function () {
-                });
             }else{
                 if($formLinkObject){
 

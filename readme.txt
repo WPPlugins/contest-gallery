@@ -1,19 +1,20 @@
-=== Contest Gallery - Photo Contest Plugin for WordPress  ===
+=== Contest Gallery - Files Upload and Contest Plugin for WordPress  ===
 Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
-Tags: photo contest, contest, upload photos, vote photos, gallery
+Tags: upload files, photo contest, contest, upload photos, vote photos, gallery, images, videos, add images, upload images, upload videos, add videos, vote videos
 Requires at least: 3.9
-Stable tag: 16.1.0
-Tested up to: 5.9.3
+Stable tag: 17.0.9
+Tested up to: 6.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Highly configurable photo contest gallery plugin for WordPress.
-Create responsive galleries and allow to vote images.
-Create image upload frontend forms.
+Highly configurable files, images and videos upload contest gallery plugin for WordPress.
+Allowed file types: **JPG, PNG, GIF, PDF, ZIP, WEBM, MP4, MOV, TXT, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, MP3, WAV, OGG, M4A**
+Create responsive galleries and allow to vote files.
+Create files upload frontend forms.
 Create user registration frontend forms.
 Add login form.
-**Add Google sign in button to login via Google account (PRO Version)**
+Add Google sign in button to login via Google account.
 
 == Plugin limitations ==
 * **Since 2019: No uploads limitation anymore**
@@ -25,24 +26,25 @@ https://www.youtube.com/watch?v=vWaZbh8jh84
 
 https://www.youtube.com/watch?v=TFl11Qz3q2k
 
-= Multiple photo contests example =
-* [Different galleries with different options](https://www.contest-gallery.com/multiple-photo-contests/)
+= Upload form and gallery examples =
+* [Different file types upload form and gallery](https://www.contest-gallery.com/different-file-types-upload-form-and-gallery/)
+* [Different galleries with different options on same page](https://www.contest-gallery.com/multiple-photo-contests/)
 
-== Amazing photo contest for your WordPress page ==
+== Amazing contest for your WordPress page ==
 
 = Normal and registered users gallery =
-* Display gallery images of all users
-* User see only his images which were uploaded by the user after registration and login
+* Display gallery files of all users
+* User see only his files which were uploaded by the user after registration and login
 
 = Three voting types =
 * IP recognition
 * Cookie recognition
 * Login session based (**create account via registration form or Google sign in button** and login)
 
-= Drag & Drop image upload form creator =
+= Drag & Drop upload form creator =
 * Add field types and arrange them
 * Add e-mail field and allow to send confirmation e-mail
-* Available field types: (Input, Textarea, Select, Select Categories, Email, URL, Check agreement, HTML, Simple Captcha, Google reCAPTCHA)
+* Available field types: (Files Type, Input, Textarea, Select, Select Categories, Email, URL, Check agreement, HTML, Simple Captcha, Google reCAPTCHA)
 * Configure subscription e-mail
 
 = Drag & Drop user account registration form creator =
@@ -54,22 +56,21 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 * Add login area to your website
 * Allow voting only for registered users
 
-= Four e-mail types =
-* Admin information e-mail when new image is uploaded
-* Activation e-mail to user when his image is activated
-* Confirmation e-mail to a user who uploaded an image to confirm that his e-mail exists
+= Three e-mail types =
+* Admin information e-mail when new file is uploaded
+* Activation e-mail to user when his file is activated
 * Registration confirmation e-mail when user create a new account
 
 == Available options ==
 
 = Upload options =
-* Automatically activate users images after front-end upload
+* Automatically activate users files after front-end upload
 * Allow only registered users to upload
 * Restrict front end upload size
 * Maximum upload size in MB
 * Activate bulk upload in front end
-* Maximum number of images for bulk upload
-* Minimum number of images for bulk upload
+* Maximum number of files for bulk upload
+* Minimum number of files for bulk upload
 * Restrict resolution uploaded images
 * Activate in gallery upload form
 * Forward to another page after upload
@@ -96,14 +97,14 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 * Allow vote out of gallery
 * Hide voting until user voted
 * Configure votes amount per user
-* Show only users votes (user see only his votes not the whole rating)
+* Show only user votes (user see only his votes not the whole rating)
 * Votes in time interval per user
-* Delete votes (Frontend users can delete their votes and give them to another picture.)
+* Delete votes (frontend users can delete their votes and give them to another picture)
 
-= Photo contest end options =
-* End photo contest immediately
-* Activate photo contest end time
-* Select last day and time of photo contest
+= Contest end options =
+* End contest immediately
+* Activate contest end time
+* Select last day and time of contest
 
 = Commenting options =
 * Allow comments
@@ -111,11 +112,11 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 * Remove written comments
 
 = Gallery view options =
-* Show EXIF data
+* Show images EXIF data
 * Add categories widget when categories field in upload form is added
 * Allow full window gallery
-* Number of images per screen (pagination)
-* Allow search for images (Search by fields content, categories or picture name)
+* Number of files per screen (pagination)
+* Allow search for files (search by fields content, categories or file name)
 * Allow sort
 * Random sort
 * Random sort button
@@ -123,28 +124,31 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 * Four different views
 * Real justified Flickr look, customize height
 * Thumb look, define size and margin between thumbs
-* Same amount of pictures in a row look
 * Slider look
 * Blog look
 
-= Single image view options =
-* View images in a slider
+= Single file view options =
+* View files in a slider
 * View preview in slider
-* Link to original image source
-* Show image on a single page
+* Link to original file source
 * Only gallery view
 
-= Supported languages in frontend =
+= Backend language =
+* English
+
+= Frontend languages =
 * English
 * German
 * Dutch
-* Spain
+* Spanish
+* Portuguese
 * French
-* Norwegian
-* Swedish
+* Norwegian (not complete)
+* Swedish (not complete)
 * Russian
 * Chinese
 * Slovakian
+* **Own translations can be added in backend**
 
 == Screenshots ==
 1. Gallery example
@@ -167,68 +171,87 @@ Documentation to configure different options: [Click here..](https://www.contest
 
 == Frequently Asked Questions ==
 
-= Can i approve images before their appear in gallery? =
-Yes. Right after creating a gallery it's a standard behavior.
-But you can also let appear images right after upload in frontend,
-without approving.
+= Can i approve files before their appear in gallery? =
+Yes.
 
-= I would like to be informed when an image is uploaded. =
+= I would like to be informed when an file is uploaded. =
 That's possible! You can activate to be informed after every frontend upload
 and add an email where you like to be informed.
 
 = Is it possible to inform a user automatically when his image is activated for contest? =
-Yes. If the user added his e-mail during uploading his image he will be informed when the image
-is activated. He can also receive a link in his mail which leads directly to his image.
-Use option "Edit options" >>> "User mail text" >>> "Inform users when activate pictures".
+Yes. If the user added his e-mail during uploading his file he will be informed when the file
+is activated. He can also receive a link in his mail which leads directly to his file.
+Use option "Edit options" >>> "File activation e-mail" >>> "Send this activation e-mail when activating users files".
 
-= Can i configure e-mal Body text which user receives? =
+= Can i configure e-mail Body text which user receives? =
 Yes. You can configure Addressor, Reply mail, Cc mail, Bcc mail, Subject and Body text.
 You can also insert a link in the mail Body text which will lead directly to his image.
 
-= Am i able to use Wordpress repository for adding images to gallery? =
-Yes. You can use wordpress repository in for uploading images and adding them to gallery.
-In frontend uploaded images appears also in Wordpress repository and in gallery.
+= Am i able to use WordPress Media Library for adding files to gallery? =
+Yes. You can use WordPress Media Library for uploading files and adding them to gallery.
+In frontend uploaded files appears also in Wordpress repository and in gallery.
 
-= Can i upload more then one image? =
-Yes. As default you can upload as many images as you want in backend.
-Default in frontend is one image per upload. But you can can configure
-an amount you like. So you are also able to upload multiple images during one upload in frontend.
+= Can i upload more then one file? =
+Yes. As default you can upload as many files as you want in backend.
+Default in frontend is one file per upload. But you can can configure
+an amount you like. So you are also able to upload multiple files during one upload in frontend.
 
-= Can i sort to gallery added images? =
-Yes. You can sort images by moving with mouse over image block,
-holding left mouse button and moving the block to direction you like.
+= Can i add information to files? =
+Yes. You decide via "Edit upload form" which information can be added for every file.
+It's also possible to configure which information should appear frontend.
 
-= How can enable forwarding to extern URL by clicking on image? =
-First of all you have to define an URL field in "Edit upload form" options.
-Then a link to extern URL appears at a single image view.
-Additionally you are able to forward directly to extern url by clicking on image.
-This configuration is available in "Edit options" >>> "Gallery Options" >>> "Image forwarding options".
-
-= Can i add information to images? =
-Yes. You decide via upload form which information can be added for every image.
-It's possible to configure which fields should appear single pic view or in slider view.
-You can also decide one field which will appear in gallery (multiple pics) view.
-
-= What kind of input fields can i add to upload form? =
-You can add and name a text field, a textarea field for comments, an input field for validating an email
-and an "Check agreement" with an url or text you like. Of course an image upload is always on, it's a
-photo contest plugin :)
-
-= Can I add Facebook Share button? =
-Yes. You can activate Facebook Share button for every image.
-
-= How many photo contests can i run? =
+= How many gallery contests can i run? =
 As many you like :)
 
-= How many photos can i add to gallery? =
+= How many files can i add to gallery? =
 As many you like :)
-
-= Can I use this plugin as common gallery plugin? =
-Yes. You can deactivate voting and comments and have same experience as with a common gallery plugin...
-EVEN MORE! An enormous amount of options to configure the look of you gallery and awesome fast slider
-lift Contest Gallery off all another gallery plugins that are available today!
 
 == Changelog ==
+
+= V17.0.9 =
+* NEW: "Show text if user is not logged in" for cg_gallery_user shortcode as available option.
+* NEW: "Username or email", "Password successfully changed" and "Lost password?" translations are available now.
+* FIXED: Delete file in frontend using cg_gallery_user shortcode was not possible on mobiles.
+
+= V17.0.8 =
+* NEW: "You have already voted for this file" icon will be displayed near a voting count in frontend if already voted for a file.
+
+= V17.0.7 =
+* NEW: Unix time shown in backend now converted and displayed based on configuration of WordPress timezone settings.
+* NEW: ICO file type upload and adding to gallery not possible anymore since WordPress 6.0 restriction.
+
+= V17.0.6 =
+* NEW: Check if required tables created and show query and error message if not.
+* NEW: Check if upload folder is writable and show error message if not.
+* NEW: WordPress Media Library file ID, title and description are added to "Export all fields and total rating".
+* FIXED: Frontend in gallery upload form backdrop did not always appear.
+* FIXED: Frontend bulk upload issues in some cases.
+* FIXED: Exit full screen via Escape button in frontend.
+
+= V17.0.5 =
+* NEW: Some upload validation and frontend handling improvements.
+* FIXED: Security issue - possible SQL injection.
+
+= V17.0.4 =
+* NEW: Improved multiple stars voting frontend process and visually.
+* NEW: "Activated" and "Winner" column is displayed in "Export all fields and total rating" CSV file.
+
+= V17.0.3 =
+* NEW: Powerpoint file types can be added: PPT, PPTX
+
+= V17.0.2 =
+* NEW: Video file types can be added, uploaded and played in gallery: WEBM, MP4, MOV
+* FIXED: Forwarding to file from "File activation e-mail" did not work if cg_users_upload form shortcode was used.
+
+= V17.0.1 =
+* NEW: New file types can be added and uploaded in gallery: MP3, WAV, OGG, M4A
+* FIXED: "Show votes" and "Show comments" in backend for new file types did not work.
+
+= V17.0.0 =
+* NEW: New file types can be added and uploaded in gallery: PDF, ZIP, TXT, DOC, DOCX, XLS, XLSX, CSV
+* NEW: Select in "Edit upload form" which file types can be uploaded.
+* NEW: Configure "Max upload size" for new file types.
+* NEW: Facebook share button deprecated. Not available for new galleries anymore.
 
 = V16.1.0 =
 * NEW: Allow/Disallow file types as upload option for frontend upload form.
@@ -576,164 +599,5 @@ lift Contest Gallery off all another gallery plugins that are available today!
 
 = V12.0.0 =
 * NEW: Backend "Edit options" area redesign.
-
-= V11.1.5.2 =
-* FIXED: Scrolling from bottom to top in full window of "Blog view" might not work in some cases.
-* FIXED: Last image might not always in appear in "Blog view".
-
-= V11.1.5.1 =
-* FIXED: Broken linebreak of a note in "Edit options".
-
-= V11.1.5 =
-* NEW: "Votes per category" option in "Voting options".
-
-= V11.1.4.3 =
-* NEW: Improved wording for e-mail options in "Edit options" for better understanding of mail exceptions if there were some.
-
-= V11.1.4.2 =
-* NEW: Mail exceptions hint will be shown in "Edit options" if there were an exception for appropriate mail type.
-* FIXED: Changing categories order in "Edit upload form" does not affect frontend order.
-
-= V11.1.4.1 =
-* FIXED: Voting in "Blog view" was note possible if "Allow vote out of gallery" was deactivated.
-
-= V11.1.4 =
-* NEW: "Show HTML content instead of translation message when user used all votes" available in "Voting options".
-* NEW: Open gallery controls button (for search, random button, categories and sort) in full window is on left side now. Area which comes from left has close button now.
-* FIXED: Rating images in "Blog view" does not transfer rating visually in gallery view.
-* FIXED: Open gallery controls button (for search, random button, categories and sort) in full window appears only if one of controls is activated.
-
-= V11.1.3.1 =
-* NEW: "View images as full window blog view" frontend opening animation and duration improved.
-* NEW: Image URLs will be generated if "View images as full window blog view" after click on a gallery picture or scroll in full window.
-* NEW: Image URLs will be generated if "Slider view" is active and by clicking through slider view.
-* FIXED: Opened full window without message after uploading in frontend when "View images as full window blog view" or "View images as full window slider".
-* FIXED: Last images in a row of "Thumb view" are sometimes full width size scaled.
-* FIXED: Opening blog view in full window did not show up as expected if 11th image of gallery was clicked.
-* FIXED: Checking database status on a multisite from a subsite did not work correctly.
-
-= V11.1.3 =
-* NEW: "One vote per category" option in "Voting options".
-
-= V11.1.2 =
-* NEW: Delete original source from storage option when deleting images in backend.
-* NEW: "Delete by frontend user deleted images from storage when cg_gallery_user shortcode is used" option is available in "Update options".
-
-= V11.1.1.4 =
-* NEW: Sort by comments quantity is available in backend images area.
-
-= V11.1.1.3 =
-* FIXED: Update script did not work on a subsite of a multisite if directly executed first time on a subsite of a multisite.
-* FIXED: Switching from slider view to other gallery views does not show all images if slider view is first view.
-
-= V11.1.1.2 =
-* FIXED: Wrong IP in frontend getter might show wrong votes calculation in frontend if "Show only user votes" or "Hide until user voted" is activated.
-* FIXED: Uninstalling plugin did not remove complete contest-gallery folder in "uploads-folder".
-
-= V11.1.1.1 =
-* NEW: "Show Facebook share button only" option.
-* FIXED: Frontend messages did not appear in case certain viewport CSS settings were set.
-
-= V11.1.1.0 =
-* FIXED: get_magic_quotes_gpc() did not work for some servers. Options could not be saved because of this.
-* FIXED: Some undefined variables removed.
-
-= V11.1.0.9 =
-* FIXED: "Show EXIF data" not possible to uncheck for cg_gallery_no_voting shortcode.
-
-= V11.1.0.8 =
-* FIXED: "...Page needs to be reloaded..." message might not disappear in backend in some cases.
-
-= V11.1.0.7 =
-* FIXED: Some not compatible code which might cause errors with new PHP versions removed.
-
-= V11.1.0.6 =
-* FIXED: Unevenly scrolling on mobiles in frontend galleries in some cases.
-* FIXED: Five stars voting not possible if "Original source link only" or "Only gallery view" were activated.
-
-= V11.1.0.5 =
-* FIXED: Changing "Votes in time interval per user amount" did not work.
-* FIXED: Last image was not shown for "Blog view" if exactly 10 images in the gallery.
-* FIXED: First five images in "Blog view" view were not shown in if "View images as full window blog view" was activated and one of first five images were clicked in the gallery.
-
-= V11.1.0.4 =
-* FIXED: Saving certain options did not work in some cases.
-
-= V11.1.0.3 =
-* NEW: Improved uninstall plugin processing.
-* FIXED: Sorting new added categories in "Edit upload form" did not work properly.
-
-= V11.1.0.2 =
-* FIXED: From Facebook caused cutting of share button visibility corrected.
-
-= V11.1.0.1 =
-* FIXED: Two views switch in frontend is not visible if only two views are activated and one if this is blog view.
-
-= V11.1.0 =
-* NEW: Editing available image information fields in frontend when using cg_gallery_user shortcode.
-
-= V11.0.4.2 =
-* FIXED: Commenting opportunity append in "Blog view" even if commenting is deactivated.
-* FIXED: Not all images might be displayed in backend when using search input for some sorting options.
-
-= V11.0.4.1 =
-* FIXED: Behaviour of five star voting on mobiles might be not precise enough.
-
-= V11.0.4.0 =
-* NEW: Add own icons.
-* NEW: Count of how many images in each category will be shown in frontend.
-* NEW: Five star voting is optimized for mobile devices. Opens a five star overview when clicking on a vote.
-
-= V11.0.3.0 =
-* NEW: Enable/Disable thumbnail navigation option for Slider view.
-* FIXED: isNaN might be shown in voting counter in frontend if switching from five star to one star voting in some cases.
-
-= V11.0.2.0 =
-* NEW: Open "Enable full window button" and "Enable full screen button" for "Image view options".
-
-= V11.0.1.0 =
-* NEW: Open "Blog view" in full window option when using "Height", "Thumb" or "Row" view.
-* FIXED: Comments count will be duplicated in gallery view after adding a comment.
-* FIXED: Wrong voting count might be shown after voting uploading an image and reloading a page then.
-* FIXED: Buggy behaviour adding or deleting images in user gallery and then reloading the page.
-* FIXED: Not required close button for each blog might appear when opening blog view in full window.
-
-= V11.0.0 =
-* NEW: Blog view.
-* NEW: Go up button for all views.
-* NEW: Improved single image scaling.
-* NEW: Improved resizing behaviour all views.
-* NEW: Improved voting processing, voting caching and gallery actualizing behaviour.
-* FIXED: Thumb view sometimes broken when resizing.
-* FIXED: Categories are not shown if all header controls, like search or random sort button are deactivated.
-
-= V10.9.9.1.5.2  =
-* FIXED: Sorting by "Custom fields" in not working.
-* FIXED: Upload button is visible in single view when cg_winner_shortcode was used, what shouldn't be for cg_winner_shortcode.
-
-= V10.9.9.1.5.1 =
-* FIXED: If "Manipulation" is activated and rating is changed, numbers which are entered in the panel are added with each page refresh for "One star voting".
-
-= V10.9.9.1.5.0 =
-* NEW: "Image view background bright style" can be found in "Image view options".
-
-= V10.9.9.1.4 =
-* NEW: If user is deleted his gallery images and entries will be also deleted or reassigned.
-* NEW: Appearance of gallery improved when changing steps.
-* NEW: Pagination buttons also at the bottom of a gallery now.
-
-= V10.9.9.1.3 =
-* NEW: Sort by custom fields in backend.
-* FIXED: ui-slider-handle not exactly positioned in slider view.
-
-= V10.9.9.1.1 =
-* NEW: Sanitisation and validation of $_POST and $_FILES data when image uploading extended.
-* FIXED: Image activation email not properly HTML formatted if activated via backend manually.
-
-= V10.9.9.1.0 =
-* NEW: "Modify image name frontend upload" in "Edit options" >>> "Upload options".
-
-= V10.9.9.0.9 =
-* FIXED: Searching for a value in backend did not show all available images in some cases.
 
 Full updates history can be found in changelog.txt in plugins directory.

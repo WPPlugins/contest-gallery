@@ -245,8 +245,8 @@ foreach($selectSQL as $value){
 
         echo "<div class='td_gallery_info'>";
 
-        echo "<div class='td_gallery_info_label'>Total images <strong>".$imagesTotal."</strong></div>";
-        echo "<div class='td_gallery_info_label'>Activated images <strong>".$imagesActive."</strong></div>";
+        echo "<div class='td_gallery_info_label'>Total files <strong>".$imagesTotal."</strong></div>";
+        echo "<div class='td_gallery_info_label'>Activated files <strong>".$imagesActive."</strong></div>";
 
         if(($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)) OR $AllowRating==2 OR $FbLike==1){
 
@@ -362,11 +362,11 @@ echo "<label for='cg_copy_type_options'>Copy options and forms only</label>";
 echo "</p>";
 echo "<p class='cg_copy_type_options_and_images_container'>";
 echo "<input type='radio' class='cg_copy_type' id='cg_copy_type_options_and_images' name='cg_copy_type' value='cg_copy_type_options_and_images' />";
-echo "<label for='cg_copy_type_options_and_images'>Copy images, options and forms</label>";
+echo "<label for='cg_copy_type_options_and_images'>Copy files, options and forms</label>";
 echo "</p>";
 echo "<p class='cg_copy_type_all_container'>";
 echo "<input type='radio' class='cg_copy_type' id='cg_copy_type_all' name='cg_copy_type' value='cg_copy_type_all' />";
-echo "<label for='cg_copy_type_all' class='cg_copy_type_all_label'>Copy everything (options, forms, images, votes and comments)
+echo "<label for='cg_copy_type_all' class='cg_copy_type_all_label'>Copy everything (options, forms, files, votes and comments)
 <span id='cg_copy_for_v14_explanation' class='cg_hide'><br><br><strong><span class='cg_color_red'>NOTE:</span> \"Registration options\", \"Login options\" and \"Registration form\"  will be not copied. For new galleries created or copied since plugin version 14 \"Registration options\", \"Login options\" and \"Registration form\" are general for all galleries.</strong><br></span>
 <span id='cg_copy_type_all_fb_hint' class='cg_hide'><br><strong> Facebook likes and shares will be not copied</strong></span>
 </label>";

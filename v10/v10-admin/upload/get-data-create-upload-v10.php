@@ -7,7 +7,7 @@
 
 // Empfangen von Galerie OptiOns ID
 
-$GalleryID = intval(@$_GET['option_id']);
+$GalleryID = intval($_GET['option_id']);
 
 global $wpdb;
 
@@ -22,9 +22,10 @@ $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 
-$optionsSql = $wpdb->get_row("SELECT GalleryName, FbLike FROM $tablenameoptions WHERE id = '$GalleryID'");
+$optionsSql = $wpdb->get_row("SELECT GalleryName, FbLike, Version FROM $tablenameoptions WHERE id = '$GalleryID'");
 $GalleryName = $optionsSql->GalleryName;
 $FbLike = $optionsSql->FbLike;
+$dbGalleryVersion = $optionsSql->Version;
 
 $Version = cg_get_version_for_scripts();
 
@@ -62,6 +63,7 @@ if(!empty($_POST['upload'])){
 
     $infoInSliderId = null;
     $infoInGalleryId = null;
+    $alternativeFileTypeNameId = null;
     $tagInGalleryId = null;
     $tagInGalleryIdIsForCategories = false;
 
@@ -72,7 +74,7 @@ if(!empty($_POST['upload'])){
     // L�schen Ddaten in Tablename f_output
 
 
-    if(@$_POST['deleteFieldnumber']){
+    if(!empty($_POST['deleteFieldnumber'])){
 
         if(is_array($_POST['deleteFieldnumber'])){
 
@@ -101,8 +103,6 @@ if(!empty($_POST['upload'])){
         else{
             $deleteFieldnumber = intval(@$_POST['deleteFieldnumber']);
         }
-
-
 
         $wpdb->query( $wpdb->prepare(
             "
@@ -246,11 +246,7 @@ if(!empty($_POST['upload'])){
 
     }
 
-
-
-
     // insert delete Categories end
-
 
     if(!empty($_POST['upload'])){
 
@@ -260,6 +256,52 @@ if(!empty($_POST['upload'])){
 
                 $bhFieldsArray = array();
                 $bhFieldsArray['titel']= sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $bhFieldsArray['file-type-img']= sanitize_text_field(htmlentities(!empty($field['file-type-img']) ? $field['file-type-img'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-title']= sanitize_text_field(htmlentities(!empty($field['alternative-file-title']) ? $field['alternative-file-title'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-pdf'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-pdf']) ? $field['alternative-file-type-pdf'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-zip'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-zip']) ? $field['alternative-file-type-zip'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-txt'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-txt']) ? $field['alternative-file-type-txt'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-doc'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-doc']) ? $field['alternative-file-type-doc'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-docx'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-docx']) ? $field['alternative-file-type-docx'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-xls'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-xls']) ? $field['alternative-file-type-xls'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-xlsx'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-xlsx']) ? $field['alternative-file-type-xlsx'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-csv'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-csv']) ? $field['alternative-file-type-csv'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-mp3'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-mp3']) ? $field['alternative-file-type-mp3'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-m4a'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-m4a']) ? $field['alternative-file-type-m4a'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-ogg'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-ogg']) ? $field['alternative-file-type-ogg'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-wav'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-wav']) ? $field['alternative-file-type-wav'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-mp4'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-mp4']) ? $field['alternative-file-type-mp4'] : '' , ENT_QUOTES));
+               // $bhFieldsArray['alternative-file-type-avi'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-avi']) ? $field['alternative-file-type-avi'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-mov'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-mov']) ? $field['alternative-file-type-mov'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-webm'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-webm']) ? $field['alternative-file-type-webm'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-ppt'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-ppt']) ? $field['alternative-file-type-ppt'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-type-pptx'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-pptx']) ? $field['alternative-file-type-pptx'] : '' , ENT_QUOTES));
+                //$bhFieldsArray['alternative-file-type-wmv'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-wmv']) ? $field['alternative-file-type-wmv'] : '' , ENT_QUOTES));
+
+                if(!empty($cgProFalse)){
+                    $bhFieldsArray['alternative-file-type-pdf'] = '';
+                    $bhFieldsArray['alternative-file-type-zip'] = '';
+                   // $bhFieldsArray['alternative-file-type-txt'] = '';
+                    //$bhFieldsArray['alternative-file-type-doc'] = '';
+                    $bhFieldsArray['alternative-file-type-docx'] = '';
+                    //$bhFieldsArray['alternative-file-type-xls'] = '';
+                    $bhFieldsArray['alternative-file-type-xlsx'] = '';
+                    //$bhFieldsArray['alternative-file-type-csv'] = '';
+                    $bhFieldsArray['alternative-file-type-mp3'] = '';
+                    $bhFieldsArray['alternative-file-type-m4a'] = '';
+                    $bhFieldsArray['alternative-file-type-ogg'] = '';
+                    $bhFieldsArray['alternative-file-type-wav'] = '';
+                    $bhFieldsArray['alternative-file-type-mp4'] = '';
+                    $bhFieldsArray['alternative-file-type-mov'] = '';
+                    //$bhFieldsArray['alternative-file-type-avi'] = '';
+                    $bhFieldsArray['alternative-file-type-webm'] = '';
+                    //$bhFieldsArray['alternative-file-type-wmv'] = '';
+                    //$bhFieldsArray['alternative-file-type-ppt'] = '';
+                    $bhFieldsArray['alternative-file-type-pptx'] = '';
+                }
+
+                $bhFieldsArray['alternative-file-preview-required']= sanitize_text_field(htmlentities(!empty($field['alternative-file-preview-required']) ? $field['alternative-file-preview-required'] : '' , ENT_QUOTES));
+                $bhFieldsArray['alternative-file-preview-hide']= sanitize_text_field(htmlentities(!empty($field['alternative-file-preview-hide']) ? $field['alternative-file-preview-hide'] : '' , ENT_QUOTES));
 
                 $bhFieldsArray = serialize($bhFieldsArray);
                 $order = $field['order'];
@@ -415,6 +457,7 @@ if(!empty($_POST['upload'])){
                         array('%d','%s','%s','%s','%s','%s','%s'),
                         array('%d')
                     );
+                    if(!empty($field['alternativeFileTypeName'])){$alternativeFileTypeNameId=$id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId=$id;}
 
@@ -430,6 +473,7 @@ if(!empty($_POST['upload'])){
                         '',$GalleryID,$fieldType,$order,$nfFieldsArray,$Show_Slider,$active,$WatermarkPosition
                     ) );
 
+                    if(!empty($field['alternativeFileTypeName'])){$alternativeFileTypeNameId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
 
@@ -1167,6 +1211,59 @@ if(!empty($_POST['upload'])){
 
     }
 
+    // falls Use as file name in single view gesetzt wurde dann inserten
+    if(!empty($alternativeFileTypeNameId)){
+
+        $wpdb->update(
+            "$tablename_options_visual",
+            array('Field3IdGalleryView' => $alternativeFileTypeNameId),
+            array('GalleryID' => $GalleryID),
+            array('%d'),
+            array('%d')
+        );
+
+        if(!empty($optionsFileData[$GalleryID])){
+            $optionsFileData[$GalleryID]['visual']['Field3IdGalleryView'] = $alternativeFileTypeNameId;
+            $optionsFileData[$GalleryID.'-u']['visual']['Field3IdGalleryView'] = $alternativeFileTypeNameId;
+            $optionsFileData[$GalleryID.'-nv']['visual']['Field3IdGalleryView'] = $alternativeFileTypeNameId;
+            $optionsFileData[$GalleryID.'-w']['visual']['Field3IdGalleryView'] = $alternativeFileTypeNameId;
+        }else{
+            $optionsFileData['visual']['Field3IdGalleryView'] = $alternativeFileTypeNameId;
+        }
+
+        // make json file
+        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+        $fp = fopen($optionsFile, 'w');
+        fwrite($fp, json_encode($optionsFileData));
+        fclose($fp);
+
+    }else{
+
+        $wpdb->update(
+            "$tablename_options_visual",
+            array('Field3IdGalleryView' => 0),
+            array('GalleryID' => $GalleryID),
+            array('%d'),
+            array('%d')
+        );
+
+        if(!empty($optionsFileData[$GalleryID])){
+            $optionsFileData[$GalleryID]['visual']['Field3IdGalleryView'] = 0;
+            $optionsFileData[$GalleryID.'-u']['visual']['Field3IdGalleryView'] = 0;
+            $optionsFileData[$GalleryID.'-nv']['visual']['Field3IdGalleryView'] = 0;
+            $optionsFileData[$GalleryID.'-w']['visual']['Field3IdGalleryView'] = 0;
+        }else{
+            $optionsFileData['visual']['Field3IdGalleryView'] = 0;
+        }
+
+        // make json filetagInGallery
+        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+        $fp = fopen($optionsFile, 'w');
+        fwrite($fp, json_encode($optionsFileData));
+        fclose($fp);
+
+    }
+
     if(!empty($_POST['cg_category'])) {
 
         // make json file
@@ -1219,5 +1316,6 @@ $selectFormInput = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE
 $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE GalleryID = '$GalleryID'");
 $Field1IdGalleryView = $rowVisualOptions->Field1IdGalleryView;
 $Field2IdGalleryView = $rowVisualOptions->Field2IdGalleryView;
+$Field3IdGalleryView = $rowVisualOptions->Field3IdGalleryView;
 
 ?>

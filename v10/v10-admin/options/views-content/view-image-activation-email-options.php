@@ -4,7 +4,7 @@ echo <<<HEREDOC
 <div class='cg_view_container'>
 HEREDOC;
 
-if(strpos($mailExceptions,'Image activation e-mail frontend') !== false){
+if(strpos($mailExceptions,'Image activation e-mail frontend') !== false OR strpos($mailExceptions,'File activation e-mail frontend') !== false){
     echo "<div style=\"width:330px;margin: 0 auto 18px;\"><a href=\"?page=".cg_get_version()."/index.php&amp;corrections_and_improvements=true&amp;option_id=$galeryNR\" class='cg_load_backend_link'><input class=\"cg_backend_button cg_backend_button_back cg_backend_button_warning\" type=\"button\" value=\"There were mail exceptions for this mailing type\" style=\"width:330px;\"></a>
 </div>";
 }else{
@@ -24,11 +24,11 @@ $InformUsersContent = contest_gal1ery_convert_for_html_output_without_nl2br($sel
 
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
-                <p class='cg_view_options_rows_container_title'>Create e-mail field in "Edit upload form" to inform users when activating their image.</p>
+                <p class='cg_view_options_rows_container_title'>Create e-mail field in "Edit upload form" to inform users when activating their file.</p>
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_view_option_100_percent $cgProFalse" id="InformUsersContainer">
                 <div class="cg_view_option_title">
-                    <p>Send this activation e-mail when activating users images<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span></span></p>
+                    <p>Send this activation e-mail when activating users files<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span></span></p>
                 </div>
                 <div class="cg_view_option_checkbox">
                     <input type="checkbox" name="InformUsers" id="InformUsers" value="1" $checkInform >
@@ -100,7 +100,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse'  id="wp-InformUsersContent-wrap-Container" >
                     <div class='cg_view_option_title cg_copyable'>
-                        <p>Mail content<br><span class="cg_view_option_title_note">Put this variable in the mail content editor: <span style="font-weight:bold;">\$url$</span><br>Link to users image in confirmation mail will appear when the image is activated<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a></span></p>
+                        <p>Mail content<br><span class="cg_view_option_title_note">Put this variable in the mail content editor: <span style="font-weight:bold;">\$url$</span><br>Link to users file in confirmation mail will appear when the file is activated<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a></span></p>
                     </div>
                     <div class='cg_view_option_html'>
                         <textarea class='cg-wp-editor-template' id='InformUsersContent'  name='cgEmailImageActivating'>$InformUsersContent</textarea>

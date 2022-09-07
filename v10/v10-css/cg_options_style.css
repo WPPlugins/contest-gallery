@@ -1,3 +1,11 @@
+html.cg_no_scroll {
+	overflow: hidden !important;
+}
+
+body.cg_no_scroll {
+	overflow: hidden !important;
+}
+
 input[type=checkbox]:active, input[type=checkbox]:focus{
 	outline: unset !important;
 	box-shadow: unset !important;
@@ -466,9 +474,44 @@ input[type="submit"]:focus,input[type="button"]:focus,button:focus{
 	color: black;
 }
 
+#cgSelectFileTypeContainer{
+	position: relative;
+}
 
+#cgSelectFileTypeContainer:before{
+	display: none;
+	content: "Type";
+	border: thin solid black;
+	padding: 1px 4px;
+	position: absolute;
+	top: -17px;
+	left: -25px;
+	background-color: white;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.5);
+}
 
-#cgViewControl select, #cgUploadForm select, #cgRegForm select{
+#cgSelectFileTitleContainer{
+	position: relative;
+}
+
+#cgSelectFileTitleContainer:before{
+	display: none;
+	content: "Title";
+	border: thin solid black;
+	padding: 1px 4px;
+	position: absolute;
+	top: -17px;
+	right: -25px;
+	background-color: white;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.5);
+}
+
+#cgSelectFileTitleContainer input{
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+#cgViewControl select, #cgUploadForm select, #cgRegForm select, #ausgabe1 select{
 	border-radius: unset;
 	color: #000;
 	line-height: 22px !important;
@@ -481,7 +524,95 @@ input[type="submit"]:focus,input[type="button"]:focus,button:focus{
 	margin-right: 5px;
 }
 
-#cgViewControl select:focus, #cgUploadForm select:focus, #cgRegForm select:focus{
+#cgSelectFileTypeContainerContainer{
+	margin-top: 7px;
+	display:flex;
+	flex-flow:row;
+	align-items: baseline;
+	justify-content: center;
+}
+
+#cgAlternativeFileTypeContainer{
+	margin-top: 7px;
+	display:flex;
+	flex-flow:row;
+	align-items: center;
+	justify-content: center;
+}
+
+.cg-file-label{
+	margin:0;
+	padding:0;
+	font-weight: bold;
+	padding-bottom: 3px;
+}
+
+.cg-file-label-hidden{
+	height:0;
+	visibility: hidden;
+}
+
+.cg-config{
+	font-size: 16px;
+	font-weight: bold;
+	height: 30px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.cg-file-type{
+	margin:0;
+	padding:0;'
+}
+
+.cg-file-title{
+	margin:0;
+	padding:0;
+	margin-right: 10px;
+}
+
+.cg-file-size{
+	margin:0;
+	padding:0;
+	margin-right: 12px;
+}
+
+.cg-file-required{
+	margin:0;
+	padding:0;
+	margin-right: 12px;
+}
+
+.cg-file-hide{
+	margin:0;
+	padding:0;
+}
+
+#ausgabe1 select#cgSelectFileType{
+	width: 170px;
+	height: auto !important;
+}
+
+#ausgabe1 select#cgSelectFileType option{
+	padding-right: 130px;
+}
+
+#ausgabe1 select#cgSelectPreview{
+	appearance: none !important;
+	pointer-events: none;
+	background: unset;
+	display: flex;
+	flex-flow: row;
+	width: 170px;
+	padding: 0;
+	padding-right: initial;
+	text-align: center;
+	padding-left: initial !important;
+	border: unset;
+}
+
+#cgViewControl select:focus, #cgUploadForm select:focus, #cgRegForm select:focus, #ausgabe1 select:focus{
 	border: thin solid #b4b9be;
 	box-shadow: unset;
 	outline: unset;
@@ -1534,6 +1665,12 @@ div.tabcontents
 	opacity: 1 !important;
 }
 
+#ausgabe1 .cg_disabled_background_color_e0e0e0{
+	pointer-events: none;
+	opacity: 1 !important;
+	background-color: #e0e0e0 !important;
+}
+
 #cg_main_options .cg_disabled{
 	pointer-events: none;
 	opacity: 1 !important;
@@ -2199,6 +2336,12 @@ td input, td input:focus, td input:hover{
 	display: inline-block;
 	width: 300px;
 	float: left;
+}
+
+#cgVotesImageVisual a:focus{
+	box-shadow: none;
+	outline: none;
+	border: none;
 }
 
 #cgVotesImageInfo{

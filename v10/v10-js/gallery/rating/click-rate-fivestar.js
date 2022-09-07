@@ -142,6 +142,10 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
             return;
         }
 
+        if($eTarget.hasClass('cg_voted_confirm')){
+            return;
+        }
+
         if(cgJsData[gid].vars.currentLook=='slider'){
             sliderView = true;
         }
@@ -251,16 +255,17 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
     });
 
     jQuery( document ).on( 'click', '.cg_gallery_rating_div_child_five_star', function(e) {
-        e.preventDefault();
 
         var $eTarget = jQuery(e.target);
         if($eTarget.hasClass('cg_rate_minus_five_star')){
+            e.preventDefault();
             return false;
         }
 
         var gid = jQuery(this).attr('data-cg-gid');
 
         if((cgJsData[gid].vars.isUserGallery || cgJsData[gid].vars.isOnlyGalleryNoVoting || cgJsData[gid].vars.isOnlyGalleryWinner) && !cgJsClass.gallery.vars.isMobile){
+            e.preventDefault();
             return;
         }
 
@@ -276,6 +281,7 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
         if(cgJsData[gid].vars.currentLook=='slider'){
             // then clicked from slider preview
             if(jQuery(this).closest('.mainCGslider').length>=1){
+                e.preventDefault();
                 return;
             }
         }
@@ -294,31 +300,40 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
         var minusVoteNow = 0;
 
         if(jQuery(this).hasClass('cg_rate_out_gallery_disallowed') && cgJsData[gid].options.general.RatingOutGallery!='1' && cgJsData[gid].vars.currentLook!='blog'){
+            e.preventDefault();
             return;
         }
 
         if(!cgJsData[gid].options.general.AllowRatingDynamic){
+            e.preventDefault();
             return;
         }
 
         if(!$cgCenterDiv.length && cgJsData[gid].options.general.RatingOutGallery!='1'){
+            if(!jQuery(this).closest('.cg_show_href_target_blank').length && cgJsData[gid].options.general.FullSizeImageOutGallery==1){
+                e.preventDefault();
+            }
             return;
         }
 
         if((String(gid).indexOf('-u')>=0 || cgJsData[gid].vars.isUserGallery) && !cgJsClass.gallery.vars.isMobile){
             if(jQuery(this).closest('.cgCenterDiv').length){
                 cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery);
+                e.preventDefault();
                 return;
             }else{
+                e.preventDefault();
                 return;
             }
         }
 
         if(cgJsData[gid].vars.cg_check_login==1 && cgJsData[gid].vars.cg_user_login_check==0){
             cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].OnlyRegisteredUsersCanVote);
+            e.preventDefault();
             return false;
         }
 
+        e.preventDefault();
 
         if(cgJsData[gid].options.pro.MinusVote==1 && jQuery(this).hasClass('cg_rate_minus')){
             minusVoteNow = 1;
@@ -338,7 +353,7 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
 
     });
 
-    jQuery( document ).on( 'change', '.cg_messages_container_pro_select', function(e) {
+/*    jQuery( document ).on( 'change', '.cg_messages_container_pro_select', function(e) {
         jQuery(this).removeClass('cg_messages_container_pro_select_error');
         if(jQuery(this).val()==''){
             var $cgMessagesContainerPro = jQuery(this).closest('.cg_messages_container_pro');
@@ -351,9 +366,42 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
             $cgMessagesContainerPro.find('.cg_five_star_details_row_number_rating_plus').text('').addClass('cg_hide');
             $cgMessagesContainerPro.find('.cg_five_star_details_row_number_rating_plus[data-cg-r-count="'+jQuery(this).val()+'"]').text('+'+jQuery(this).val()).removeClass('cg_hide');
         }
+    });*/
+
+    jQuery(document).on("mouseenter", ".cg_messages_container_pro .cg_gallery_rating_div_total_count_to_vote .cg_gallery_rating_div_star_one_star", function() {
+        if(cgJsClass.gallery.vars.isMobile){
+            return;
+        }
+        var gid = jQuery(this).attr('data-cg-gid');
+        jQuery(this).addClass('cg_gallery_rating_div_one_star_on').removeClass('cg_gallery_rating_div_one_star_off');
+        var $prev = undefined;
+        var vote = jQuery(this).attr('data-cg-vote');
+        for(var rCount=cgJsData[gid].options.general.AllowRatingDynamic;rCount>=1;rCount--){
+            if(!$prev){
+                $prev = jQuery(this).prev();
+            }else{
+                $prev = $prev.prev();
+            }
+            $prev.addClass('cg_gallery_rating_div_one_star_on').removeClass('cg_gallery_rating_div_one_star_off');
+        }
+        var $cgMessagesContainerPro = jQuery(this).closest('.cg_messages_container_pro');
+        $cgMessagesContainerPro.find('.cg_gallery_rating_div_count_plus').text('+'+vote).removeClass('cg_hide').attr('data-cg-vote',vote);
+        //$cgMessagesContainerPro.find('.cg_five_star_details_row_number_rating_plus').text('').addClass('cg_hide');
+        //$cgMessagesContainerPro.find('.cg_five_star_details_row_number_rating_plus[data-cg-r-count="'+vote+'"]').text('+'+vote).removeClass('cg_hide');
     });
 
-    jQuery( document ).on( 'click', '.cg_messages_container_pro_select_button,.cg_rate_minus.cg_rate_minus_five_star', function(e) {
+    jQuery(document).on("mouseleave", ".cg_messages_container_pro .cg_gallery_rating_div_total_count_to_vote .cg_gallery_rating_div_star_one_star", function() {
+        if(cgJsClass.gallery.vars.isMobile){
+            return;
+        }
+            jQuery(this).closest('.cg_gallery_rating_div_total_count').find('.cg_gallery_rating_div_star_one_star').addClass('cg_gallery_rating_div_one_star_off').removeClass('cg_gallery_rating_div_one_star_on');
+        var $cgMessagesContainerPro = jQuery(this).closest('.cg_messages_container_pro');
+        $cgMessagesContainerPro.find('.cg_gallery_rating_div_count_plus').addClass('cg_hide');
+        //$cgMessagesContainerPro.find('.cg_five_star_details_row_number_rating_plus').addClass('cg_hide');
+    });
+
+    jQuery( document ).on( 'click', '.cg_messages_container_pro .cg_gallery_rating_div_total_count_to_vote .cg_gallery_rating_div_star_one_star,' +
+        '.cg_messages_container_pro .cg_messages_container_pro_select_button,.cg_rate_minus.cg_rate_minus_five_star', function(e) {
 
         var gid = jQuery(this).attr('data-cg-gid');
 
@@ -383,10 +431,35 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
         var cg_rate_value = 1;
 
         if(!minusVoteNow){
-            var $cg_gallery_rating_div_five_star_details_select =  jQuery(this).closest('.cg_gallery_rating_div_five_star_details_select');
-            cg_rate_value =  $cg_gallery_rating_div_five_star_details_select.find('.cg_messages_container_pro_select').val();
-            if(!cg_rate_value){
+            //var $cg_gallery_rating_div_five_star_details_select =  jQuery(this).closest('.cg_gallery_rating_div_five_star_details_select');
+            cg_rate_value =  jQuery(this).attr('data-cg-vote');
+            //cg_rate_value =  $cg_gallery_rating_div_five_star_details_select.find('.cg_messages_container_pro_select').val();
+/*            if(!cg_rate_value){
                 $cg_gallery_rating_div_five_star_details_select.find('.cg_messages_container_pro_select').addClass('cg_messages_container_pro_select_error');
+                return;
+            }*/
+        }
+        var $cgMessagesContainerPro = jQuery(this).closest('.cg_messages_container_pro');
+
+        if(cgJsClass.gallery.vars.isMobile && !minusVoteNow && !jQuery(this).hasClass('cg_messages_container_pro_select_button')){
+            // reset before
+            jQuery(this).closest('.cg_gallery_rating_div_total_count').find('.cg_gallery_rating_div_star_one_star').addClass('cg_gallery_rating_div_one_star_off').removeClass('cg_gallery_rating_div_one_star_on');
+            jQuery(this).addClass('cg_gallery_rating_div_one_star_on').removeClass('cg_gallery_rating_div_one_star_off');
+            var $prev = undefined;
+            for(var rCount=cgJsData[gid].options.general.AllowRatingDynamic;rCount>=1;rCount--){
+                if(!$prev){
+                    $prev = jQuery(this).prev();
+                }else{
+                    $prev = $prev.prev();
+                }
+                $prev.addClass('cg_gallery_rating_div_one_star_on').removeClass('cg_gallery_rating_div_one_star_off');
+            }
+            $cgMessagesContainerPro.find('.cg_gallery_rating_div_count_plus').text('+'+cg_rate_value).removeClass('cg_hide').attr('data-cg-vote',cg_rate_value);
+            $cgMessagesContainerPro.find('.cg_messages_container_pro_select_button_container .cg_messages_container_pro_select_button').attr('data-cg-vote',cg_rate_value);
+            if($cgMessagesContainerPro.find('.cg_messages_container_pro_select_button_container').hasClass('cg_hide')){
+                $cgMessagesContainerPro.find('.cg_messages_container_pro_select_button_container').removeClass('cg_hide');
+                return;
+            }else{
                 return;
             }
         }
@@ -518,6 +591,10 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
 
 cgJsClass.gallery.rating.showSelectVote = function($cg_gallery_rating_div_child,gid,cg_picture_id)
 {
+    cgJsClass.gallery.vars.dom.html.addClass('cg_no_scroll');
+    cgJsClass.gallery.vars.dom.body.addClass('cg_no_scroll cg_show_select_vote_multiple_stars_opened');
+
+    var realId = cg_picture_id;
     var isUserGalleryMessageForMobile = false;
     var isShowOnlyOverviewForMobile = false;
 
@@ -542,32 +619,70 @@ cgJsClass.gallery.rating.showSelectVote = function($cg_gallery_rating_div_child,
     var $container = jQuery('<div><div class="cg_gallery_rating_div"></div></div>');
     $container.find('.cg_gallery_rating_div').append($cg_gallery_rating_div_five_star_details);
 
-    var selectString = '';
     if(!cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner){
         if(isUserGalleryMessageForMobile){
-            selectString += '<div class="cg_messages_container_pro_select_title" >'+cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery+'</div>';
+            $container.find('.cg_gallery_rating_div').append('<div class="cg_messages_container_pro_select_title" >'+cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery+'</div>');
         }else{
-            selectString += '<div class="cg_messages_container_pro_select_title">'+cgJsClass.gallery.language[gid].YourVote+'</div>';
+            $container.find('.cg_gallery_rating_div').append('<div class="cg_messages_container_pro_select_title">'+cgJsClass.gallery.language[gid].YourVote+'</div>');
         }
     }
+
+    if(!cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner && !cgJsData[gid].vars.isUserGallery){
+        var totalCountContainerToVoteString = '<div class="cg_gallery_rating_div_total_count cg_gallery_rating_div_total_count_to_vote">';
+        var voteCount = 1;
+        for(var rCount=cgJsData[gid].options.general.AllowRatingDynamic;rCount>=1;rCount--){
+            totalCountContainerToVoteString += '<div class="cg_gallery_rating_div_star_one_star cg_gallery_rating_div_one_star_off" ' +
+                'data-cg-vote="'+voteCount+'" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'"></div>';
+            voteCount++;
+        }
+        totalCountContainerToVoteString +='</div>';
+        $container.find('.cg_gallery_rating_div').append(totalCountContainerToVoteString);
+    }
+
+    var selectString = '';
 
     if(!isShowOnlyOverviewForMobile){
         selectString += '<div class="cg_messages_container_pro_select_container">';
         selectString += '<label for="cg_messages_container_pro_select_label" class="cg_messages_container_pro_select_label">';
-        selectString += '<div class="cg_messages_container_pro_select_image" style="background-image: url('+cgJsData[gid].vars.rawData[cg_picture_id]['large']+');"></div>';
-        selectString += '<select class="cg_messages_container_pro_select" id="cg_messages_container_pro_select_label">';
-        selectString += '<option value="" class="cg_messages_container_pro_select_placeholder">&middot;&nbsp;&middot;&nbsp;&middot;</option>';
 
-        for(var rCount=cgJsData[gid].options.general.AllowRatingDynamic;rCount>=1;rCount--){
-            selectString += '<option value="' + rCount + '">'+rCount+'</option>';
+        var fileType = cgJsData[gid].vars.rawData[realId].ImgType;
+
+        var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+        if(isAlternativeFileType && isAlternativeFileType=='video'){
+            var imgSrcOriginal = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId].full);
+            selectString += '<div class="cg_messages_container_pro_select_alternative_file_type" >' +
+                    '<video width="100%" height="100%" >' +
+                        '<source src="'+imgSrcOriginal+'" type="video/mp4">' +
+                        '<source src="'+imgSrcOriginal+'" type="video/'+fileType+'">' +
+                    '</video>' +
+                '</div>';
+        }else if(isAlternativeFileType){
+            selectString += '<div class="cg_messages_container_pro_select_alternative_file_type cg_messages_container_pro_select_'+fileType+'" ></div>';
+            selectString += '<div class="cg_messages_container_pro_select_alternative_file_type_name" >'+cgJsData[gid].vars.rawData[realId]['NamePic']+'</div>';
+        }else{
+        selectString += '<div class="cg_messages_container_pro_select_image" style="background-image: url('+cgJsData[gid].vars.rawData[cg_picture_id]['large']+');"></div>';
         }
 
-        selectString += '</select>';
-        selectString += '</label><div class="cg_messages_container_pro_select_star"></div></div>';
-        selectString += '<div class="cg_messages_container_pro_select_button_container">' +
+        //selectString += '<select class="cg_messages_container_pro_select" id="cg_messages_container_pro_select_label">';
+        //selectString += '<option value="" class="cg_messages_container_pro_select_placeholder">&middot;&nbsp;&middot;&nbsp;&middot;</option>';
+
+/*        for(var rCount=cgJsData[gid].options.general.AllowRatingDynamic;rCount>=1;rCount--){
+            selectString += '<option value="' + rCount + '">'+rCount+'</option>';
+        }*/
+
+        //selectString += '</select>';
+        selectString += '</label>';
+        //selectString += '<div class="cg_messages_container_pro_select_star"></div>';
+        selectString += '</div>';
+/*        selectString += '<div class="cg_messages_container_pro_select_button_container">' +
             '<div class="cg_messages_container_pro_select_button" data-cg-gid="' + gid + '" data-cg-real-id="' + cg_picture_id + '">'+cgJsClass.gallery.language[gid].VoteNow+'</div>' +
-            '</div>';
+            '</div>';*/
     }
+
+    $container.append('<div class="cg_messages_container_pro_select_button_container cg_hide">' +
+        '<div class="cg_messages_container_pro_select_button" data-cg-gid="' + gid + '" data-cg-real-id="' + cg_picture_id + '">'+cgJsClass.gallery.language[gid].VoteNow+'</div>' +
+    '</div>');
 
     var $selectDiv = jQuery('<div class="cg_gallery_rating_div_five_star_details_select">'+selectString+'</div>');
     $container.prepend($selectDiv);
@@ -585,7 +700,7 @@ cgJsClass.gallery.rating.showSelectVote = function($cg_gallery_rating_div_child,
 
     var $totalCountContainer = jQuery('<div class="cg_gallery_rating_div_total_count">' +
         '<div class="cg_gallery_rating_div_star_one_star '+cg_gallery_rating_div_one_star_off_or_on+'"></div>'+
-        '<div class="cg_gallery_rating_div_count">'+countToSet+'</div><div class="cg_gallery_rating_div_count_plus cg_hide"></div>'+
+        '<div class="cg_gallery_rating_div_count">'+countToSet+'<div class="cg_gallery_rating_div_count_plus cg_hide"></div></div>'+
         '</div>');
 
     $totalCountContainer.insertBefore($container.find('.cg_gallery_rating_div_five_star_details'));

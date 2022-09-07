@@ -10,7 +10,9 @@ cgJsClass.gallery.fbLike.setFbLike = function (realId,arrIndex,objectKey,gid,cal
         sliderView = true;
     }
 
-    if(cgJsData[gid].options.general.FbLike>=1 && cgJsData[gid].options.general.FbLikeGallery>=1 && cgJsData[gid].vars.currentLook!='blog'){
+    var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+    if(cgJsData[gid].options.general.FbLike>=1 && cgJsData[gid].options.general.FbLikeGallery>=1 && cgJsData[gid].vars.currentLook!='blog' &&  !isAlternativeFileType){
 
         var $cgFacebookDiv = cgJsClass.gallery.fbLike.createFbLike(realId,gid);
 

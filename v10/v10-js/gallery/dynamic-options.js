@@ -662,9 +662,9 @@ cgJsClass.gallery.dynamicOptions = {
                 }
 
                 // is last
-                // i+1 When total activated images amount is divisible by "Number of images per screen" (Gallery view option), then frontend pagination will be not shown.
+                // i+1 When total activated files amount is divisible by "Number of images per screen" (Gallery view option), then frontend pagination will be not shown.
                 // i>start to be proved already in this if condition
-                // if total images is seven and start is 6, then second condition be valid and is because of this required
+                // if total files is seven and start is 6, then second condition be valid and is because of this required
                 if(
                     i+1>=lengthData && lastShortStepInserted==false && i>start && lastShortStepInserted==false
                     ||

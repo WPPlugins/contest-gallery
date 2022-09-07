@@ -95,8 +95,10 @@ $ContestEndTime = '';
 $ForwardToURL = 1;
 $ForwardFrom = 1;
 $ForwardType = 0;
-$ActivatePostMaxMB = 0;
+$ActivatePostMaxMB = 1; // since 07.05.2022 activated when creating a gallery
 $PostMaxMB = 2;
+$ActivatePostMaxMBfile = 1; // since 07.05.2022 activated when creating a gallery
+$PostMaxMBfile = 2;
 $ActivateBulkUpload = 0;
 $BulkUploadQuantity = 3;
 $BulkUploadMinQuantity = 2;
@@ -255,8 +257,8 @@ $VoteMessageSuccessText = '';
 $VoteMessageWarningText = '';
 
 // JSON only, no database option
-$ShowTextUntilAnImageAdded = '<p><b>This text is visible until first image appears in the gallery.</b>
-<br/>This text can be configurated in "Edit options" >>> "Gallery view options" >>> "This text is visible until first image appears in the gallery"
+$ShowTextUntilAnImageAdded = '<p><b>This text is visible until first file appears in the gallery.</b>
+<br/>This text can be configurated in "Edit options" >>> "Gallery view options" >>> "This text is visible until first file appears in the gallery"
 </p>';
 $ShowTextUntilAnImageAdded = htmlentities($ShowTextUntilAnImageAdded, ENT_QUOTES);
 // JSON only, no database option --- END
@@ -273,7 +275,7 @@ $SwitchStyleImageViewButtonOnlyImageView = 0;
 
 $ThankVote = 1;
 
-$GoogleSignInUserUploadOnlyText = 'Please sign in via Google to upload your images.';
+$GoogleSignInUserUploadOnlyText = 'Please sign in via Google to upload your files.';
 
 $EnableEmojis = 1;
 $CheckLoginComment = 0;// only json option, not in database

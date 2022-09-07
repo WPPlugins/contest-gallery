@@ -10,7 +10,7 @@ cgJsClass.gallery.upload.vars = {
     files:{},
     filesIndex:0,
     all_files_length:0,
-    previewContainerWithLoader:'<div class="cg_form_div_image_upload_preview_div_container cg_form_div_skeleton_box"></div>',
+    previewContainerWithLoader:'<div class="cg_form_div_image_upload_preview_div_container cg_form_div_skeleton_box"><div class="cg_form_div_image_upload_preview_div_container_file_name"></div></div>',
     init: function (gid){
         cgJsData[gid].vars.upload.activeGalleryId = 0;
         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default = 0;
@@ -21,5 +21,11 @@ cgJsClass.gallery.upload.vars = {
         cgJsData[gid].vars.upload.file_upload_failed_clonesIndexArray = [];
         cgJsData[gid].vars.upload.clonesIndex = 0;
         cgJsData[gid].vars.upload.all_files_length = 0;
+        cgJsData[gid].vars.upload.isAlternativeFileUpload = false;
+        cgJsData[gid].vars.upload.alternative_file_preview_hide = '';
+        cgJsData[gid].vars.upload.alternative_file_preview_required = '';
+        cgJsData[gid].vars.upload.alternative_file_preview_title = '';
+        cgJsData[gid].vars.upload.alternative_file_preview_type = '';
+
     }
 };

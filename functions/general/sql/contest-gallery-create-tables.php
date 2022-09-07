@@ -1,9 +1,10 @@
 <?php
 
 if(!function_exists('contest_gal1ery_create_table')){
-    function contest_gal1ery_create_table($i){
+    function contest_gal1ery_create_table($i,$isShowError = false){
 
         global $wpdb;
+        $lastError = '';
 
         $tablename = $wpdb->base_prefix . "$i"."contest_gal1ery";
         $tablename_ip = $wpdb->base_prefix . "$i"."contest_gal1ery_ip";
@@ -41,6 +42,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         // WpUpload DEFAULT 0 was added 13.09.2020
@@ -97,6 +99,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         else{
@@ -104,6 +107,7 @@ if(!function_exists('contest_gal1ery_create_table')){
             $sql = "ALTER TABLE $tablename MODIFY COLUMN NamePic VARCHAR(1000) NOT NULL";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_ip'") != $tablename_ip){
@@ -140,6 +144,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         //URL VARCHAR(2000) erst ab Version 3.06 vorhanden
@@ -157,6 +162,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         $tableOptionsHasToBeCreated = false;
@@ -249,10 +255,13 @@ if(!function_exists('contest_gal1ery_create_table')){
 		ContestStartTime VARCHAR(100) DEFAULT '',
 		MaxResICOon INT(1) DEFAULT 0,
 		MaxResICOwidth INT(20) DEFAULT 0,
-		MaxResICOheight INT(20) DEFAULT 0
+		MaxResICOheight INT(20) DEFAULT 0,
+		ActivatePostMaxMBfile TINYINT DEFAULT 0,
+		PostMaxMBfile INT(20) DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
             $tableOptionsHasToBeCreated=true;
         }
 
@@ -289,6 +298,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
 
             if($tableOptionsHasToBeCreated==false){
 
@@ -339,6 +349,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
 
             if($tableOptionsHasToBeCreated==false){
                 // will be created in edit option options if required
@@ -414,6 +425,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
 
             if($tableOptionsHasToBeCreated==false){
 
@@ -480,6 +492,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
 
@@ -499,6 +512,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         cg_create_contest_gallery_user_role();
@@ -572,6 +586,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
+                cg_echo_last_sql_error($isShowError,$lastError);
 
 
                 if($tableOptionsHasToBeCreated==false){
@@ -583,7 +598,7 @@ HEREDOC;
                     $ForwardAfterLoginText = 'You are now logged in. Have fun with photo contest.';
                     $TextEmailConfirmation = 'Thank you for your registration by clicking on the link below: <br/><br/> $regurl$';
                     $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the photo contest.';
-                    $RegUserUploadOnlyText = 'You have to be registered and logged in to upload your images.';
+                    $RegUserUploadOnlyText = 'You have to be registered and logged in to upload your files.';
                     $RegUserGalleryOnly = 0;
                     $RegUserGalleryOnlyText = 'You have to be registered and logged in to see the gallery.';
 
@@ -600,11 +615,11 @@ HEREDOC;
                     $IsModernFiveStar = 0;
 
                     // input options
-                    $GalleryUploadTextBefore = "<h2>Welcome to the photo contest</h2><p>Upload your image to be a part of the photo contest</p>";
+                    $GalleryUploadTextBefore = "<h2>Welcome to the contest</h2><p>Upload your file to be a part of the contest</p>";
                     $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES);
                     $GalleryUploadTextAfter = '';
 
-                    $GalleryUploadConfirmationText = "<p>Your picture upload was successful.<br/>We will activate your picture soon.<br/>Your picture has to be approved.</p>";
+                    $GalleryUploadConfirmationText = "<p>Your file upload was successful.<br/>We will activate your file soon.<br/>Your file has to be approved.</p>";
                     $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES);
 
                     $ShowNickname = 0;
@@ -727,6 +742,7 @@ HEREDOC;
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
+                cg_echo_last_sql_error($isShowError,$lastError);
             }
 
             if($wpdb->get_var("SHOW TABLES LIKE '$tablename_create_user_form'") != $tablename_create_user_form){
@@ -747,6 +763,7 @@ HEREDOC;
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
+                cg_echo_last_sql_error($isShowError,$lastError);
 
                 if($tableOptionsHasToBeCreated==false){
 
@@ -840,6 +857,7 @@ HEREDOC;
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
 
@@ -854,6 +872,7 @@ HEREDOC;
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
 
@@ -873,6 +892,7 @@ HEREDOC;
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
 
             if($tableOptionsHasToBeCreated==false){
 
@@ -1001,6 +1021,7 @@ HEREDOC;
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_registry_and_login_options'") != $tablename_registry_and_login_options){
@@ -1023,6 +1044,7 @@ HEREDOC;
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_google_options'") != $tablename_google_options){
@@ -1038,6 +1060,7 @@ HEREDOC;
             ) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         // best way to do it right here, when first time a gallery will be created or db version will be checked
@@ -1056,6 +1079,7 @@ HEREDOC;
             ) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         //ADD first first Gallery
@@ -1075,6 +1099,7 @@ HEREDOC;
 
 // Update Tables if already created --- END
 
+        return $lastError;
 
     }
 }

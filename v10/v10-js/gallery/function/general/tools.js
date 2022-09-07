@@ -609,9 +609,10 @@ cgJsClass.gallery.function.general.tools = {
 
             }
 
-            setTimeout(function (){
-                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element,e);
-            },100);// because of clickevent on data cg tooltip will remove mouseenter process instantly, this why timeout
+            // not really required to execute! Hang if user move mouse fast!!!
+            //    setTimeout(function (){
+                //cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element,e);
+        //    },100);// because of clickevent on data cg tooltip will remove mouseenter process instantly, this why timeout
 
         });
 
@@ -660,9 +661,10 @@ cgJsClass.gallery.function.general.tools = {
                 }
             }
 
-            setTimeout(function (){
-                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element,e);
-            },100);// because of clickevent on data cg tooltip will remove mouseenter process instantly, this why timeout
+            // not really required to execute! Hang if user move mouse fast!!!
+        //    setTimeout(function (){
+//                cgJsClass.gallery.function.general.tools.tooltipMouseenterFunction($element,e);
+        //    },100);// because of clickevent on data cg tooltip will remove mouseenter process instantly, this why timeout
 
         });
 
@@ -939,9 +941,7 @@ cgJsClass.gallery.function.general.tools = {
 
         cgJsClass.gallery.function.general.tools.backdropHide();
 
-        if ($mainCGdivUploadForm && isFullWindowOrFullScreenAndForUploadFormBackdrop) {
-            $mainCGdivUploadForm.parent().prepend($cgModalBackdrop);
-        } else if (cgJsClass.gallery.vars.fullscreen) {
+        if (cgJsClass.gallery.vars.fullscreen) {
             cgJsData[cgJsClass.gallery.vars.fullscreen].vars.mainCGdiv.prepend($cgModalBackdrop);
         } else if (cgJsClass.gallery.vars.fullwindow) {
             cgJsData[cgJsClass.gallery.vars.fullwindow].vars.mainCGdiv.prepend($cgModalBackdrop);
@@ -1064,6 +1064,11 @@ cgJsClass.gallery.function.general.tools = {
         }
 
         var $eTarget = jQuery(e.target);
+
+/*        if(!$eTarget.attr('data-cg-tooltip') && !$eTarget.closest('[data-cg-tooltip]').length){
+            return;
+        }*/
+
         var $cg_show  = $eTarget.closest('.cg_show');
         var $mainCGslider = $eTarget.closest('.mainCGslider');
         if($cg_show.length && $mainCGslider.length){
@@ -1108,7 +1113,7 @@ cgJsClass.gallery.function.general.tools = {
         }
 
         if($eTarget.hasClass('cg_gallery_rating_div_five_stars')  || $eTarget.closest('.cg_gallery_rating_div_five_stars').length){
-            if(!$eTarget.hasClass('cg_rate_minus')){
+            if(!$eTarget.hasClass('cg_rate_minus') && !$eTarget.hasClass('cg_voted_confirm')){
                return;
             }
         }
@@ -1259,11 +1264,14 @@ cgJsClass.gallery.function.general.tools = {
     encodeHTML(s){
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     },
-    appendImageOnLoadGallery($cgShow,$cgAppend,imgSrc,realId){
-/*      if(realId==104){
-          console.trace();
-         debugger
-        }*/
+    appendImageOnLoadGallery($cgShow,$cgAppend,imgSrc,realId,gid){
+
+        var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+        if(isAlternativeFileType){
+            return;
+        }
+
         var img = new Image();
         img.src = imgSrc;
         if(img.complete){
@@ -1282,7 +1290,7 @@ cgJsClass.gallery.function.general.tools = {
                     timeout = 1750-(end-start)/1000;
                 }
                 // set timeout has to be done in extra function
-                cgJsClass.gallery.function.general.tools.appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout);
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout,gid);
             };
             img.onerror = function(){
                 $cgShow.removeClass('cg_skeleton_loader');
@@ -1290,17 +1298,24 @@ cgJsClass.gallery.function.general.tools = {
             };
         }
     },
-    appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout){
+    appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout,gid){
         setTimeout(function (){
             $cgShow.removeClass('cg_skeleton_loader');
             //cg_append has to be found extra here
             $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
         },timeout);
     },
-    appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId){
+    appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId,gid){
 /*        if(realId==104){
 
         }*/
+
+        var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+        if(isAlternativeFileType){
+            return;
+        }
+
         var img = new Image();
         img.src = backGroundUrl;
         if(img.complete){
@@ -1319,7 +1334,7 @@ cgJsClass.gallery.function.general.tools = {
                     timeout = 1750-(end-start)/1000;
                 }
                 // set timeout has to be done in extra function
-                cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout);
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout,gid);
             };
             img.onerror = function(){
                 $cgCenterImage.removeClass('cg_skeleton_loader');
@@ -1327,7 +1342,7 @@ cgJsClass.gallery.function.general.tools = {
             };
         }
     },
-    appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout){
+    appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout,gid){
         setTimeout(function (){
             if($cgCenterImage.attr('data-cg-real-id')==realId){
             $cgCenterImage.removeClass('cg_skeleton_loader');
@@ -1336,10 +1351,17 @@ cgJsClass.gallery.function.general.tools = {
             }
        },timeout);
     },
-    appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId){
+    appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId,gid){
         /*        if(realId==104){
 
                 }*/
+
+        var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+        if(isAlternativeFileType){
+            return;
+        }
+
         var img = new Image();
         img.src = backGroundUrl;
         if(img.complete){
@@ -1358,7 +1380,7 @@ cgJsClass.gallery.function.general.tools = {
                     timeout = 1750-(end-start)/1000;
                 }
                 // set timeout has to be done in extra function
-                cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewRotatedSetTimeout($cgCenterImageRotated,backGroundUrl,realId,timeout);
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewRotatedSetTimeout($cgCenterImageRotated,backGroundUrl,realId,timeout,gid);
             };
             img.onerror = function(){
                 $cgCenterImageRotated.removeClass('cg_skeleton_loader');
@@ -1366,7 +1388,7 @@ cgJsClass.gallery.function.general.tools = {
             };
         }
     },
-    appendImageOnLoadSingleViewRotatedSetTimeout($cgCenterImageRotated,backGroundUrl,realId,timeout){
+    appendImageOnLoadSingleViewRotatedSetTimeout($cgCenterImageRotated,backGroundUrl,realId,timeout,gid){
         setTimeout(function (){
             if($cgCenterImageRotated.attr('data-cg-real-id')==realId){
             $cgCenterImageRotated.removeClass('cg_skeleton_loader');
@@ -1374,5 +1396,21 @@ cgJsClass.gallery.function.general.tools = {
             $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
             }
         },timeout);
+    },
+    isAlternativeFileType(gid,realId){
+
+        var isAlternativeFileType = false;
+
+        var imgType = cgJsData[gid].vars.rawData[realId].ImgType;
+
+        if(imgType == 'pdf' || imgType == 'zip' || imgType == 'txt'  || imgType == 'doc'  || imgType == 'docx'  || imgType == 'xls'  || imgType == 'xlsx'  || imgType == 'csv'
+            || imgType == 'mp3' || imgType == 'm4a' || imgType == 'ogg' || imgType == 'wav' || imgType == 'ppt' || imgType == 'pptx'){
+            isAlternativeFileType = 'file-or-audio';
+        }else if(imgType == 'mp4' || imgType == 'mov' || imgType == 'avi' || imgType == 'webm' || imgType == 'wmv'){
+            isAlternativeFileType = 'video';
+        }
+
+        return isAlternativeFileType;
+
     }
 };

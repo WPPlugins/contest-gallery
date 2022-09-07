@@ -82,7 +82,7 @@ if(!empty($isAjaxCall)){
     $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 
     if(!empty($_GET['option_id'])){
-        $gid = $_GET['option_id'];
+        $gid = intval($_GET['option_id']);
         $dbVersion = intval($wpdb->get_var( "SELECT Version FROM $tablenameOptions WHERE id=$gid"));
     }
 

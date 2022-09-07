@@ -114,11 +114,11 @@ if($cgCopyType=='cg_copy_type_options'){
     $galleryCopiedText = 'Only options and forms were copied.';
 }
 if($cgCopyType=='cg_copy_type_options_and_images'){
-    $galleryCopiedText = 'Options, forms and images were copied.';
+    $galleryCopiedText = 'Options, forms and files were copied.';
 }
 
 if($cgCopyType=='cg_copy_type_all'){
-    $galleryCopiedText = 'Options, forms, images, votes and comments were copied.';
+    $galleryCopiedText = 'Options, forms, files, votes and comments were copied.';
 }
 
 echo "<input type='hidden' id='cgNextIdGallery' value='$nextIDgallery' />";

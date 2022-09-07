@@ -81,6 +81,15 @@ cgJsClassAdmin.options.functions = {
             cgJsClassAdmin.index.functions.cgGoTo($cgTranslationOther);
 
         }
+        if(location.hash.indexOf('cgActivatePostMaxMBfileContainerRow') >= 0 || location.search.indexOf('cgActivatePostMaxMBfileContainerRow') >= 0){
+            cgJsClassAdmin.index.functions.correctBrowserHistoryState();
+            var $cgConfigureFileSizesUploadContainer = $('#cgConfigureFileSizesUploadContainer');
+            jQuery('body,html').addClass('cg_no_scroll');
+            setTimeout(function (){// has to be 1500 because tiny mce has to be rendered before
+                jQuery('body,html').removeClass('cg_no_scroll');
+                cgJsClassAdmin.index.functions.cgGoTo($cgConfigureFileSizesUploadContainer);
+            },1500);
+        }
         if(location.hash.indexOf('cgEditGalleryNameLink') >= 0 || location.search.indexOf('cgEditGalleryNameLink') >= 0){
 
             cgJsClassAdmin.index.functions.correctBrowserHistoryState();
@@ -91,7 +100,6 @@ cgJsClassAdmin.options.functions = {
 
         }
         //},200);
-
         // Only numbers allowed --- END
 
         // $('#cgScrollSpyContainer').scrollspy({ target: '#navbar-example2' }); <<< without bootstrap.js integrated it breaks the functionallaty!
@@ -102,6 +110,7 @@ cgJsClassAdmin.options.functions = {
         $("#cg_main_options").removeClass('cg_hidden');
         $("#cg_save_all_options").removeClass('cg_hidden');
         // },500);
+
 
         if($formLinkObject.attr('data-cg-go-to')){
 
@@ -280,6 +289,8 @@ cgJsClassAdmin.options.functions = {
 
 
         cgJsClassAdmin.options.functions.cg_ActivatePostMaxMB($);
+
+        cgJsClassAdmin.options.functions.cg_ActivatePostMaxMBfile($);
 
         cgJsClassAdmin.options.functions.cg_ActivateBulkUpload($);
 
@@ -1054,8 +1065,17 @@ cgJsClassAdmin.options.functions = {
         }
 
     },
-    cg_ActivateBulkUpload: function ($) {
+    cg_ActivatePostMaxMBfile: function ($) {
 
+        if($("#ActivatePostMaxMBfile").prop( "checked" )){
+            $("#PostMaxMBfileContainer").removeClass("cg_disabled");
+        }
+        else{
+            $("#PostMaxMBfileContainer").addClass("cg_disabled");
+        }
+
+    },
+    cg_ActivateBulkUpload: function ($) {
 
         if($("#ActivateBulkUpload").prop( "checked" )){
 

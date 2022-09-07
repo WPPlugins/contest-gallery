@@ -145,12 +145,12 @@ if(!function_exists('cg_images_data_csv_export')){
         $r=0;
         $n=0;
 
-        $GalleryID1="gallery id";
-        $id1="picture id";//ACHTUNG! Darf nicht Anfangen mit ID(Großgeschrieben I oder D am Anfang) in einer csv Datei, ansonsten ungültige SYLK Datei!
-        $UploadDate1="UploadDate";
-        $NamePic1="NamePic";
+        $GalleryID1="CG gallery id";
+        $id1="CG file id";//ACHTUNG! Darf nicht Anfangen mit ID(Großgeschrieben I oder D am Anfang) in einer csv Datei, ansonsten ungültige SYLK Datei!
+        $UploadDate1="CG upload date (UTC+0)";
+        $NamePic1="CG name";
         $DownloadURL1="DownloadURL";
-        $RecognitionMethod="RecognitionMethod";
+        $RecognitionMethod="RecognitionMethod if frontend upload";
         $UserIp="UserIp";
         $CookieId="CookieId";
         $WordPressUserId="WpUserId";
@@ -179,8 +179,6 @@ if(!function_exists('cg_images_data_csv_export')){
         $MultipleStarsRatingCountEightStarsAddedByAdmin = "MultipleStarsRatingCountEightStarsAddedByAdmin";
         $MultipleStarsRatingCountNineStarsAddedByAdmin = "MultipleStarsRatingCountNineStarsAddedByAdmin";
         $MultipleStarsRatingCountTenStarsAddedByAdmin = "MultipleStarsRatingCountTenStarsAddedByAdmin";*/
-        $Active1="Active";
-        $Informed1="Informed";
 
         $csvData[$i][$r]='note: manually added rating by administrator will be exported now';
         $i++;
@@ -206,6 +204,12 @@ if(!function_exists('cg_images_data_csv_export')){
         $csvData[$i][$r]=$WordPressUserName;
         $r++;
         $csvData[$i][$r]=$WordPressUserEmail;
+        $r++;
+        $csvData[$i][$r]='WpFileTitle';
+        $r++;
+        $csvData[$i][$r]='WpFileDescription';
+        $r++;
+        $csvData[$i][$r]='wp_posts_table_ID (Media Library ID)';
         $r++;
         /*$csvData[$i][$r]=$CountComments1;
         $r++;
@@ -253,11 +257,12 @@ if(!function_exists('cg_images_data_csv_export')){
         $r++;
         $csvData[$i][$r]=$MultipleStarsRatingCountTenStarsAddedByAdmin;
         $r++;*/
-        $csvData[$i][$r]=$Active1;
+        $csvData[$i][$r]='Activated';
         $r++;
-        $csvData[$i][$r]=$Informed1;
+        $csvData[$i][$r]='Winner';
         $r++;
-
+        $csvData[$i][$r]='Informed';
+        $r++;
 
         //Bestimmung der Spalten Namen
         if($n==0){
@@ -519,8 +524,17 @@ if(!function_exists('cg_images_data_csv_export')){
             $csvData[$i][$r]=$value->NamePic;
             $r++;
             $WpUserId = $value->WpUserId;
+            $WpPostsID = '';
+            $guid = '';
+            $post_title = '';
+            $post_content = '';
             if($value->WpUpload!=NULL && $value->WpUpload>0){
-                $csvData[$i][$r]=$wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '".$value->WpUpload."'");
+                $WpPostsData = $wpdb->get_row("SELECT ID, post_title, post_content, guid FROM $table_posts WHERE ID = '".$value->WpUpload."'");
+                $WpPostsID = $WpPostsData->ID;
+                $guid = $WpPostsData->guid;
+                $post_title = $WpPostsData->post_title;
+                $post_content = $WpPostsData->post_content;
+                $csvData[$i][$r]=$guid;
             }
             else{
                 $csvData[$i][$r]='';
@@ -536,24 +550,27 @@ if(!function_exists('cg_images_data_csv_export')){
             if($value->WpUserId!=NULL && $value->WpUserId>0){
                 $wpUserData=$wpdb->get_row("SELECT * FROM $wpUsers WHERE ID = '".$value->WpUserId."'");
                 $csvData[$i][$r]=$wpUserData->ID;
-            }
-            else{
+            }else{
                 $csvData[$i][$r]='';
             }
             $r++;
             if($value->WpUserId!=NULL && $value->WpUserId>0){
                 $csvData[$i][$r]=$wpUserData->user_nicename;
-            }
-            else{
+            }else{
                 $csvData[$i][$r]='';
             }
             $r++;
             if($value->WpUserId!=NULL && $value->WpUserId>0){
                 $csvData[$i][$r]=$wpUserData->user_email;
-            }
-            else{
+            }else{
                 $csvData[$i][$r]='';
             }
+            $r++;
+            $csvData[$i][$r]=$post_title;
+            $r++;
+            $csvData[$i][$r]=$post_content;
+            $r++;
+            $csvData[$i][$r]=$WpPostsID;
             $r++;
             /*$csvData[$i][$r]=$value->CountC;
             $r++;
@@ -602,6 +619,8 @@ if(!function_exists('cg_images_data_csv_export')){
             $csvData[$i][$r]=$value->addCountR10;
             $r++;*/
             $csvData[$i][$r]=$value->Active;
+            $r++;
+            $csvData[$i][$r]=(!empty($value->Winner)) ? '1' : '0';
             $r++;
             $csvData[$i][$r]=$value->Informed;
             $r++;

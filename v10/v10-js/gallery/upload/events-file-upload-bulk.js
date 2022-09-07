@@ -14,6 +14,15 @@ cgJsClass.gallery.upload.events.initFileUploadBulk = function ($) {
         var $mainCGdivUploadForm = $(this).closest('.mainCGdivUploadForm');
 
         var BulkUploadQuantity = cgJsData[gid].options.general.BulkUploadQuantity;
+        // Wenn Null dann sozusagen unlimited
+        if(BulkUploadQuantity==0){BulkUploadQuantity=1000;}
+
+        var filesCountUser = parseInt(cgJsData[gid].vars.upload.UploadedUserFilesAmount);
+        var filesCountUserLeft = cgJsData[gid].options.pro.RegUserMaxUpload-filesCountUser;
+        if(filesCountUserLeft<0){
+            filesCountUserLeft = 0;
+        }
+
         var isShowBulkUploadMessage = false;
         var isShowTotalAmountOfUserImagesMessage = false;
         //cgJsData[gid].options.pro.RegUserMaxUpload = 4;
@@ -23,8 +32,6 @@ cgJsClass.gallery.upload.events.initFileUploadBulk = function ($) {
                 isShowBulkUploadMessage = true;
             }
             if(cgJsData[gid].options.pro.RegUserUploadOnly>=1 && cgJsData[gid].options.pro.RegUserMaxUpload>=1){
-                var filesCountUser = parseInt(cgJsData[gid].vars.upload.UploadedUserFilesAmount);
-                // var filesCountUser = 3;
                 if (filesCountUser+cgJsData[gid].vars.upload.all_files_length+all_files.length > cgJsData[gid].options.pro.RegUserMaxUpload) {
                     isShowTotalAmountOfUserImagesMessage = true;
                 }
@@ -35,8 +42,6 @@ cgJsClass.gallery.upload.events.initFileUploadBulk = function ($) {
                 isShowBulkUploadMessage = true;
             }
             if(cgJsData[gid].options.pro.RegUserUploadOnly>=1 && cgJsData[gid].options.pro.RegUserMaxUpload>=1){
-                var filesCountUser = parseInt(cgJsData[gid].vars.upload.UploadedUserFilesAmount);
-                // var filesCountUser = 3;
                 if (filesCountUser+cgJsData[gid].vars.upload.all_files_length >= cgJsData[gid].options.pro.RegUserMaxUpload) {
                     isShowTotalAmountOfUserImagesMessage = true;
                 }
@@ -45,7 +50,11 @@ cgJsClass.gallery.upload.events.initFileUploadBulk = function ($) {
 
         if(isShowTotalAmountOfUserImagesMessage){
             $(this).val('');
-            $mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div .cg_input_error').removeClass('cg_hide').text(''+cgJsClass.gallery.language[gid].MaximumAmountOfUploadsIs+': '+cgJsData[gid].options.pro.RegUserMaxUpload+'');
+            $mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div .cg_input_error').removeClass('cg_hide').html(
+                ''+cgJsClass.gallery.language[gid].MaximumAmountOfUploadsIs+': '+cgJsData[gid].options.pro.RegUserMaxUpload+'<br>'+
+                ''+cgJsClass.gallery.language[gid].YouHaveAlreadyUploaded+': '+filesCountUser+'<br>'+
+                ''+cgJsClass.gallery.language[gid].MaximumAmountOfUploadsLeftForYou+': '+filesCountUserLeft+'<br>'
+            );
             cgJsData[gid].vars.upload.file_upload_failed = 1;
             //$mainCGdivUploadForm.find('.cg_form_div.cg_form_upload_submit_div').addClass('cg_form_div_error');
             $mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div').addClass('cg_form_div_error');
@@ -84,6 +93,7 @@ cgJsClass.gallery.upload.events.initFileUploadBulk = function ($) {
                     cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload($,e,gid,$(this),true,$cg_form_div_image_step_cloned,undefined,undefined,undefined,$mainCGdivUploadForm,all_files[i]);
                 }
             }
+            $mainCGdivUploadForm.find('.cg_form_div_image_step_single_image_cloned').first().get(0).scrollIntoView();
             $(this).val('');
         }else{// then cancel must be clicked
             $cg_form_div_image_step.find('.cg_form_div_image_remove').click();

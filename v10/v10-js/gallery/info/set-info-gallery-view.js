@@ -1,4 +1,11 @@
 cgJsClass.gallery.info.setWatermarkGalleryView = function (realId, gid) {
+
+    var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+    if(isAlternativeFileType){
+        return;
+    }
+
     var infoData = cgJsData[gid].vars.info[realId];
 
     // place watermark position

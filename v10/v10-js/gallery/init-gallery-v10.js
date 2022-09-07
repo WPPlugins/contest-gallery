@@ -91,7 +91,6 @@ jQuery(document).ready(function($){ //   return false;
     cgJsClass.gallery.views.keypress.init();
     cgJsClass.gallery.views.fullscreen.init();
     cgJsClass.gallery.views.fullwindow.init();
-    cgJsClass.gallery.views.fullscreen.init();
     cgJsClass.gallery.hashchange.initCheckHashChangeEvent();
     cgJsClass.gallery.categories.initClick();
 
@@ -123,6 +122,14 @@ jQuery(document).ready(function($){ //   return false;
         }else{
             realGidsString += ','+$(this).val();
         }
+    });
+
+    var $cgCookiesToSet = $('.cg-cookies-to-set');
+
+    $cgCookiesToSet.each(function (){
+        var gid = $(this).attr('data-cg-gid');
+        var cookieName = 'contest-gal1ery-'+gid+'-voting';
+        cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName,$(this).attr('data-cg-cookie-voting-id'));
     });
 
     jQuery.ajax({

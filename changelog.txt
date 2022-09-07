@@ -1,5 +1,54 @@
 Contest Gallery
 
+= V17.0.9 =
+* NEW: "Show text if user is not logged in" for cg_gallery_user shortcode as available option.
+* NEW: "Username or email", "Password successfully changed" and "Lost password?" translations are available now.
+* FIXED: Delete file in frontend using cg_gallery_user shortcode was not possible on mobiles.
+
+= V17.0.8 =
+* NEW: "You have already voted for this file" icon will be displayed near a voting count in frontend if already voted for a file.
+
+= V17.0.7 =
+* NEW: Unix time shown in backend now converted and displayed based on configuration of WordPress timezone settings.
+* NEW: ICO file type upload and adding to gallery not possible anymore since WordPress 6.0 restriction.
+
+= V17.0.6 =
+* NEW: Check if required tables created and show query and error message if not.
+* NEW: Check if upload folder is writable and show error message if not.
+* NEW: WordPress Media Library file ID, title and description are added to "Export all fields and total rating".
+* FIXED: Frontend in gallery upload form backdrop did not always appear.
+* FIXED: Frontend bulk upload issues in some cases.
+* FIXED: Exit full screen via Escape button in frontend.
+
+= V17.0.5 =
+* NEW: Some upload validation and frontend handling improvements.
+* FIXED: Security issue - possible SQL injection.
+
+= V17.0.4 =
+* NEW: Improved multiple stars voting frontend process and visually.
+* NEW: "Activated" and "Winner" column is displayed in "Export all fields and total rating" CSV file.
+
+= V17.0.3 =
+* NEW: Powerpoint file types can be added: PPT, PPTX
+
+= V17.0.2 =
+* NEW: Video file types can be added, uploaded and played in gallery: WEBM, MP4, MOV
+* FIXED: Forwarding to file from "File activation e-mail" did not work if cg_users_upload form shortcode was used.
+
+= V17.0.1 =
+* NEW: New file types can be added and uploaded in gallery: MP3, WAV, OGG, M4A
+* FIXED: "Show votes" and "Show comments" in backend for new file types did not work.
+
+= V17.0.0.1 =
+* NEW: "You have already uploaded" and "Maximum amount of uploads left for you" as translations are available, in case "Uploads per user" option is used, for frontend upload form.
+* FIXED: "Maximum number of files" and "Minimum number of files" "If empty then no restrictions" did not work for bulk upload.
+
+= V17.0.0 =
+* NEW: New file types can be added and uploaded in gallery: PDF, ZIP, TXT, DOC, DOCX, XLS, XLSX, CSV
+* NEW: Select in "Edit upload form" which file types can be uploaded.
+* NEW: Configure "Max upload size" for new file types.
+* NEW: Facebook share button deprecated. Not available for new galleries anymore.
+
 = V16.1.0 =
 * NEW: Allow/Disallow file types as upload option for frontend upload form.
 * NEW: ICO images can be added now as file type.

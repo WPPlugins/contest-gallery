@@ -29,6 +29,7 @@ $tablename_google_users = $wpdb->base_prefix."contest_gal1ery_google_users";
 
 $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$imageId'");
 $WpUserId = $imageData->WpUserId;
+$ImgType = $imageData->ImgType;
 $user_login = $wpdb->get_var("SELECT user_login  FROM $table_wp_users WHERE ID = $WpUserId ORDER BY ID ASC");
 
 $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
@@ -155,11 +156,13 @@ $post_description = $wp_image_info->post_content;
 $post_excerpt = $wp_image_info->post_excerpt;
 $post_type = $wp_image_info->post_mime_type;
 $wp_image_id = $wp_image_info->ID;
+$sourceOriginalImgShow = $image_url;
+
+if(cg_is_is_image($ImgType)){
 
 $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
 $imageThumb = $imageThumb[0];
 
-$sourceOriginalImgShow = $image_url;
 
 $WidthThumb = 300;
 $HeightThumb = 200;
@@ -206,6 +209,8 @@ if ($heightScaledThumb > $HeightThumb) {
     $padding = "top: -$paddingTopBottom;bottom: -$paddingTopBottom";
 
 }
+}
+
 
 // Bild wird mittig und passend zum Div angezeigt	--------  ENDE
 
@@ -217,7 +222,8 @@ $starOff = $iconsURL.'/star_off_48_reduced.png';
 
 $starCountS = ($imageData->CountS>0) ? $starOn : $starOff;
 
-$uploadTime = date('d-M-Y H:i', $imageData->Timestamp);
+//$uploadTime = date('d-M-Y H:i', $imageData->Timestamp);
+$uploadTime = cg_get_time_based_on_wp_timezone_conf($imageData->Timestamp,'d-M-Y H:i:s');
 
 if ($imageData->CountR!=0){
     $averageStars = $imageData->Rating/$imageData->CountR;
@@ -268,7 +274,7 @@ echo '<input type="hidden" name="cg_remove_votes" value="true">';
 
 if (!empty($_POST['cg_remove_votes'])) {
     echo "<div>";
-    echo "<p style='text-align: center;margin-bottom:25px;margin-top:20px;font-weight:bold;font-size:20px;line-height:24px;'>Votes corrected<br>Frontend actualization might need 30 seconds</p>";
+    echo "<p style='text-align: center;margin-bottom:25px;margin-top:20px;font-weight:bold;font-size:20px;line-height:24px;'>Votes corrected</p>";
     echo "</div>";
 }
 
@@ -276,14 +282,31 @@ if (!empty($_POST['cg_remove_votes'])) {
 echo "<div id='cgVotesImage'>";
 
     echo "<div id='cgVotesImageVisual'>";
-        echo '<div id="cgVotesImageVisualContent">';
 
+        if(cg_is_alternative_file_type_file($ImgType)){
+                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size">';
+                    echo '<div id="cgVotesImageVisualContent">';
+                        echo '<div class="cg-votes-image-visual-content-file-type-'.$ImgType.'">';
+                        echo "</div>";
+                    echo "</div>";
+                echo '</a>';
+        }else if(cg_is_alternative_file_type_video($ImgType)){
+            echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
+                echo '<video width="300" height="200"  >';
+                    echo '<source src="'.$sourceOriginalImgShow.'" type="video/mp4">';
+                    echo '<source src="'.$sourceOriginalImgShow.'" type="video/'.$ImgType.'">';
+                echo '</video>';
+            echo '</a>';
+        }else{
+        echo '<div id="cgVotesImageVisualContent">';
         echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
         //echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img src="'.$WPdestination.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
         echo "</div>";
+        }
+
         echo '<div id="cgVotesImageVisualId">';
 
-        echo "<strong>picture id:</strong> $imageData->id";
+        echo "<strong>file id:</strong> $imageData->id";
         echo "<strong>status:</strong> $status";
         echo "<br>";
         echo "<strong>IP:</strong><span style='font-size:12px;'>$userIP</span>";
@@ -305,10 +328,10 @@ echo "<div id='cgVotesImage'>";
     echo "</div>";
 
     echo "<div id='cgVotesImageInfo'>";
-        echo "<div class='cg-votes-image-info-header'>Image name (original WordPress title):</div>";
+        echo "<div class='cg-votes-image-info-header'>File name (original WordPress title):</div>";
         echo "<div class='cg-votes-image-info-content'>$post_title</div>";
-        echo "<div class='cg-votes-image-info-header'>Upload time (your server time) / (your browser time):</div>";
-        echo "<div class='cg-votes-image-info-content'><span id='cgVotesUploadTimeTimestamp'>$imageData->Timestamp</span>$uploadTime / <span id='cgVotesBrowserTime'></span></div>";
+        echo "<div class='cg-votes-image-info-header'>Upload time:</div>";
+        echo "<div class='cg-votes-image-info-content'><span id='cgVotesUploadTimeTimestamp'>$imageData->Timestamp</span>$uploadTime</div>";
         echo "<div class='cg-votes-image-info-header'>Count one star voting:</div>";
         echo "<div class='cg-votes-image-info-content'>";
 
@@ -485,13 +508,13 @@ if($votingDataLength>50){
             echo "<div class='cg-votes-header'>IP</div>";
             echo "<div class='cg-votes-header'>Cookie id</div>";
             echo "<div class='cg-votes-header'>Google email</div>";
-            echo "<div class='cg-votes-header'>Category of image as voting was done<br>id (name)</div>";
+            echo "<div class='cg-votes-header'>Category of file as voting was done<br>id (name)</div>";
             echo "<div class='cg-votes-header'>Rating<br>one star</div>";
             echo "<div class='cg-votes-header'>Rating<br>multiple<br>stars$multipleStarsNotActivatedMessage</div>";
             echo "<div class='cg-votes-header'>WordPress<br>user id</div>";
             echo "<div class='cg-votes-header'>WordPress<br>user name</div>";
             echo "<div class='cg-votes-header'>WordPress<br>user email</div>";
-            echo "<div class='cg-votes-header'>Vote date <br>(server time)</div>";
+            echo "<div class='cg-votes-header'>Vote date</div>";
             echo "<div class='cg-votes-header'>Select all <br/><input type='checkbox' id='cgVotesSelectAll'><br/><br/>Remove vote</div>";
         echo "</div>";
 
@@ -529,7 +552,7 @@ if($votingDataLength>50){
                 echo "<div class='cg-votes-row'>$username</div>";
                 echo "<div class='cg-votes-row'>$useremail</div>";
                 if(empty($row->VoteDate)){$row->VoteDate="&nbsp";};
-                echo "<div class='cg-votes-row'>$row->VoteDate</div>";
+            echo "<div class='cg-votes-row'>".cg_get_time_based_on_wp_timezone_conf($row->Tstamp,'d-M-Y H:i:s')."</div>";
                 $ratingVariant = ($row->RatingS>0) ? 'RatingS' : 'Rating';
                 $ratingHeight = ($row->RatingS>0) ? $row->RatingS : $row->Rating;
                 echo "<div class='cg-votes-row'><input type='checkbox' class='cg-votes-remove-vote-checkbox' name='ipId[$row->id][$ratingVariant]' value='$ratingHeight'></div>";
@@ -540,7 +563,7 @@ if($votingDataLength>50){
 
         echo "<div id='cgVotesContent'>";
             echo "<br>";
-            echo "<p>This image has no votes</p>";
+            echo "<p>This file has no votes</p>";
         echo "</div>";
 
     }

@@ -20,6 +20,16 @@ echo <<<HEREDOC
                     </div>
                 </div>
          </div>
+         <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_UsernameOrEmail$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[$l_UsernameOrEmail]" maxlength="100" value="$translations[$l_UsernameOrEmail]">
+                    </div>
+                </div>
+         </div>
          <div class='cg_view_options_row' id="cgTranslationLanguageEmail">
             <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                 <div class='cg_view_option_title'>
@@ -87,6 +97,16 @@ echo <<<HEREDOC
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_sendLogin]" maxlength="100" value="$translations[$l_sendLogin]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_ResetPasswordSuccessfully$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_ResetPasswordSuccessfully]" maxlength="100" value="$translations[$l_ResetPasswordSuccessfully]">
                     </div>
                 </div>
         </div>

@@ -41,8 +41,7 @@ $heredoc = <<<HEREDOC
                    <div class="cg-center-image-div-buttons-second-controls">
                    $switchStyleGalleryButton
                           <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_CopyImageLink"></div>
-                          
-                         <div class="cg-center-image-download" data-cg-tooltip="$language_ImageDownload"></div>
+                         <div class="cg-center-image-download" data-cg-tooltip="$language_Download"></div>
                          <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_ImageUpload"></div>
                         <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_FullScreen"></div>
                     <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>

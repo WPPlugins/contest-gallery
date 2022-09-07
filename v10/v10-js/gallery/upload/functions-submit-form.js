@@ -18,9 +18,6 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
     }else{
         if(submit===true && stepNumber == stepsLength){
 
-            cgJsData[gid].vars.upload.UploadedUserFilesAmount = cgJsData[gid].vars.upload.UploadedUserFilesAmount + cgJsData[gid].vars.upload.all_files_length;
-            cgJsClass.gallery.upload.functions.setNewUploadedUserFilesAmountToAllGalleriesWithSameGidRealOnPage($,gid,cgJsData[gid].vars.gidReal);
-
             e.preventDefault();
 
             // have to be done first before! Before cg_hide is added.
@@ -69,6 +66,10 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
                 indexLength++;
             }
 
+            // important parseInt here, especially because UploadedUserFilesAmount might be string
+            cgJsData[gid].vars.upload.UploadedUserFilesAmount = parseInt(cgJsData[gid].vars.upload.UploadedUserFilesAmount) + parseInt(indexLength);
+            cgJsClass.gallery.upload.functions.setNewUploadedUserFilesAmountToAllGalleriesWithSameGidRealOnPage($,gid,cgJsData[gid].vars.gidReal);
+
             formPostData.append('action', 'post_cg_gallery_form_upload');
             formPostData.append('cg_form_submit', 'Upload');
             formPostData.append('GalleryID', cgJsData[gid].vars.gidReal);
@@ -89,6 +90,10 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
 
             // if(cgJsData[gid].vars.isOnlyUploadForm){
             $mainCGdivUploadForm.addClass('cg_overflow_hidden');
+
+            // can be removed then, so have not to be unchecked and used again in form if new upload without reload
+            $mainCGdivUploadForm.find(".cg_recaptcha_not_a_robot_field").remove();
+
             //     }
 
             // AJAX Call - Submit Form
@@ -153,6 +158,11 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
                     cgJsData[gid].vars.upload.doneUploadFailed = false;
                     $mainCGdivUploadForm.removeClass('cg_overflow_hidden');
                     $mainCGdivUploadForm.removeClass('cg_upload_in_progress');
+                    $mainCGdivUploadForm.find('.cg-refresh-upload-form').removeClass('cg_hide');
+                    if(!$mainCGdivUploadForm.hasClass('mainCGdivUploadFormOnly')){
+                        $mainCGdivUploadForm.find('.cg-close-upload-form').removeClass('cg_hide');
+                    }
+                    $mainCGdivUploadForm.find('.cg-minimize-upload-form').addClass('cg_hide');
                 }else{
 
                     if(cgJsData[gid].vars.isOnlyUploadForm){
@@ -215,8 +225,9 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
                         cgJsClass.gallery.vars.dom.body.removeClass('cg_upload_in_progress');
 
                         $mainCGdivUploadForm.find('.cg-refresh-upload-form').removeClass('cg_hide');
-
-                        $mainCGdivUploadForm.find('.cg-close-upload-form').removeClass('cg_hide');
+                        if(!$mainCGdivUploadForm.hasClass('mainCGdivUploadFormOnly')){
+                            $mainCGdivUploadForm.find('.cg-close-upload-form').removeClass('cg_hide');
+                        }
                         $mainCGdivUploadForm.find('.cg-minimize-upload-form').addClass('cg_hide');
 
                         setTimeout(function () {
@@ -244,7 +255,9 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
                 cgJsClass.gallery.vars.dom.body.removeClass('cg_upload_in_progress');
 
                 $mainCGdivUploadForm.find('.cg-refresh-upload-form').removeClass('cg_hide');
-                $mainCGdivUploadForm.find('.cg-close-upload-form').removeClass('cg_hide');
+                if(!$mainCGdivUploadForm.hasClass('mainCGdivUploadFormOnly')){
+                    $mainCGdivUploadForm.find('.cg-close-upload-form').removeClass('cg_hide');
+                }
                 $mainCGdivUploadForm.find('.cg-minimize-upload-form').addClass('cg_hide');
 
                 setTimeout(function () {

@@ -32,7 +32,7 @@ $editCategoriesLink = '<a class="cg_load_backend_link" href="?page='.cg_get_vers
 <span>here...</span></a>';
     echo "<div style='float:left;display:inline;width:50%;height:30px;padding-bottom: 24px;line-height: 24px;'>
 <strong>Show categories in gallery frontend</strong>. Categories can be edited $editCategoriesLink
-<br><strong>NOTE:</strong> images of unchecked categories will be not displayed in frontend</div>";
+<br><strong>NOTE:</strong> files of unchecked categories will be not displayed in frontend</div>";
     echo "<div style='float:right;display:inline;width:50%;height:30px;text-align:right;line-height: 24px;'>
 <strong style='margin-right:10px;'>Show categories widget in frontend</strong><input type='checkbox' name='CatWidget' id='CatWidget' value='on' $CatWidgetChecked /><br>
 Show categories unchecked on page load<span style='margin-right:10px;'></span><input type='checkbox' name='ShowCatsUnchecked' id='ShowCatsUnchecked' value='on' $ShowCatsUnchecked />
@@ -145,7 +145,7 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
 
     echo '<div class="cg_category_checkbox_images_area" style="width: 100%;padding-top:5px;display:flex;margin-right: 0;">
 <div style="width: 50%;display:flex;">
-<div style="margin-right:5px;font-weight:bold;">Total activated images shown in frontend:</div>
+<div style="margin-right:5px;font-weight:bold;">Total activated files shown in frontend:</div>
 <div id="cgCategoryTotalActiveImagesValue" style="font-weight:bold;padding-right: 10px;font-size: 16px;color:'.$totalCountActiveImagesStyleColor.';">'.$totalCountActiveImages.'</div>
 </div>
 <div style="width: 50%;display:flex;justify-content: flex-end;">
@@ -155,8 +155,8 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
     echo "</div>";
 
     echo "<div id='cgTotalActivatedImagesShownInFrontendZero' class='cg_hide cg_notification_message cg_background_drop_content'><span class='cg_message_close'></span>
-<p><strong>There are no checked categories with activated images.</strong><br><br>
-There will be no images displayed in frontend<br>unless images for checked categories will be added and activated.<br>
+<p><strong>There are no checked categories with activated files.</strong><br><br>
+There will be no files displayed in frontend<br>unless files for checked categories will be added and activated.<br>
 </p>";
  //echo "<div style='display:flex;margin-bottom:30px;justify-content: center;'><span style='margin-right:5px;font-weight:bold;font-size:14px;'>Currently total activated images shown in frontend:</span><span style='font-weight:bold;color:red;font-size:18px;'>0</span></div>";
 echo "<span class='cg_image_action_href cg_save_categories_form cg_save_categories_form_continue_saving'><span class='cg_image_action_span' style='font-weight:bold;'>Save changes anyway</span></span></div>";
@@ -181,8 +181,8 @@ echo "<div id='cgPreviewImagesToDeleteContainer' class='cg_hide'>
 </div>
 
 <div id='cgPreviewImagesToDeleteContainerExplanation'>
-You are about to delete the images shown above from Contest Gallery database.<br>You can delete the original file source from storage also if you like.<br>Take care of doing this. When deleted from storage it can not be restored.<br>If  from storage deleted images are in another Contest Gallery galleries<br>their database entries will be deleted there also.
-<br><div id='cgPreviewImagesToDeleteContainerExplanationFrontendOptionNote'><b>note:</b> \"Delete by frontend user deleted images from storage also\" option<br>
+You are about to delete the files shown above from Contest Gallery database.<br>You can delete the original file source from storage also if you like.<br>Take care of doing this. When deleted from storage it can not be restored.<br>If  from storage deleted files are in another Contest Gallery galleries<br>their database entries will be deleted there also.
+<br><div id='cgPreviewImagesToDeleteContainerExplanationFrontendOptionNote'><b>note:</b> \"Delete by frontend user deleted files from storage also\" option<br>
 for [cg_gallery_user id=\"".$GalleryID."'\"] shortcode can be configured in \"Upload options\"</div>
 </div>
 
@@ -557,7 +557,7 @@ $checkCookieIdOrIP = '';
 
 echo '<span class="cg-info-icon"><strong>info</strong></span>
     <span class="cg-info-container cg-info-container-gallery-user" style="display: none;">Search by fields content, categories,
-picture name, picture id, EXIF data (if available), user email, user nickname'.$checkCookieIdOrIP.'<br><br><strong>Pay attention!<br>Database queries with searched value takes longer then without searched value</strong></span>';
+file name, file id, EXIF data (if available), user email, user nickname'.$checkCookieIdOrIP.'<br><br><strong>Pay attention!<br>Database queries with searched value takes longer then without searched value</strong></span>';
 
 ?>
 

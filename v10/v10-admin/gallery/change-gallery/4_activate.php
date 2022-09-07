@@ -297,7 +297,28 @@
 
                 $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$galeryrow->Version,$RatingOverviewArray);
 
+                $isAlternativeFile=false;
+
+                if($object->post_mime_type=="application/pdf"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="application/zip"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="text/plain"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="application/msword"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="application/vnd.ms-excel"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="text/csv"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="audio/mpeg"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="audio/wav"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="audio/ogg"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="video/mp4"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="video/avi"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="video/x-ms-wmv"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="video/quicktime"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="video/webm"){$isAlternativeFile=true;}
+
+                if(!$isAlternativeFile && intval($galeryrow->Version)<17){
                 include('4_2_fb-creation.php');
+                }
 
             }
 

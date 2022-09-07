@@ -840,8 +840,8 @@ $content_url = $content_url['baseurl']; // Pfad zum Bilderordner angeben
 
 $pathPlugin = plugins_url();
 $pageURL = 'http';
-if (@$_SERVER["HTTPS"] == "on") {@$pageURL .= "s";}
-@$pageURL .= "://";
+if ( !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] == "on") {$pageURL .= "s";}
+$pageURL .= "://";
 
 $path = $_SERVER['REQUEST_URI'];
 

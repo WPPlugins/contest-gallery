@@ -187,6 +187,9 @@ cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$clos
 
     cgJsData[gid].vars.mainCGdiv.removeClass('cg_fade_in cg_fade_in_2');
 
+    cgJsClass.gallery.views.functions.resetHeader(gid);// reset header
+    cgJsClass.gallery.views.functions.checkHeader(gid);// check if header should be displayed again, like in image-data.js, because image might be uploaded in full window or fullscreen
+
     // first timeout here
     // second might be required at if close button of some image was used and it have to be scrolled to the image
     setTimeout(function () {
@@ -442,7 +445,11 @@ cgJsClass.gallery.views.fullwindow.closeFunction = function (gid,openImage,$clos
                     }, 0, function () {
                         setClasses();
                     });*/
+                    cgJsClass.gallery.vars.dom.html.animate({
+                        scrollTop: $divToScroll.offset().top-50+'px'
+                    }, 0, function () {
                     setRemoveClassClasses();
+                    });
                 }else{//
                     if((cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1)
                         ||

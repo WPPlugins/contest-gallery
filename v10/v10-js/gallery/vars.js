@@ -92,3 +92,4 @@ cgJsClass.gallery.vars.emojis = [
 //cgJsClass.gallery.vars.regexEmoticons = /\p{Extended_Pictographic}/ug;
 cgJsClass.gallery.vars.regexJapanese = /[\u3000-\u303F]|[\u3040-\u309F]|[\u30A0-\u30FF]|[\uFF00-\uFFEF]|[\u4E00-\u9FAF]|[\u2605-\u2606]|[\u2190-\u2195]|\u203B/g;
 cgJsClass.gallery.vars.regexEmoticons = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g;// this regex works better!!!
+cgJsClass.gallery.vars.videosMetadataLoaded = {};

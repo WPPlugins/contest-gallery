@@ -74,7 +74,18 @@
         $jsonOptions['general']['MaxResICOwidth'] = 2000;
         $jsonOptions['general']['MaxResICOheight'] = 2000;
 
+        $jsonOptions['general']['ActivatePostMaxMBfile'] = 1;
+        $jsonOptions['general']['PostMaxMBfile'] = 2000;
+
     }
+
+    // since version 17.0.0, fb like complete reset
+    $valueCollect['FbLike'] = 0;
+    $valueCollect['FbLikeGallery'] = 0;
+    $valueCollect['FbLikeGoToGalleryLink'] = '';
+    $jsonOptions['general']['FbLike'] = 0;
+    $jsonOptions['general']['FbLikeGallery'] = 0;
+    $jsonOptions['general']['FbLikeGoToGalleryLink'] = '';
 
     // falls was schief gelaufen ist
     if((empty($valueCollect['HeightLook']) && empty($valueCollect['ThumbLook']) && empty($valueCollect['RowLook']) && empty($valueCollect['SliderLook']))
@@ -127,8 +138,9 @@ if(empty($cgPro)){
             '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d',
             '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d',
             '%d', '%d', '%s', '%d', '%d', '%s', '%d', '%s',
-            '%d', '%d', '%d'
-        )
+            '%d', '%d', '%d',
+            '%d', '%d'
+        )// PostMaxMBfile was last one
     );
 
     // get the latest id of copied gallery
@@ -246,6 +258,7 @@ if(empty($cgPro)){
 
     $Field1IdGalleryView = 0;
     $Field2IdGalleryView = 0;
+    $Field3IdGalleryView = 0;
 
     foreach ($galleryToCopy as $key => $value) {
 
@@ -267,6 +280,14 @@ if(empty($cgPro)){
             if(!empty($collectInputIdsArray[$value])){
                 $value = $collectInputIdsArray[$value];
                 $Field2IdGalleryView = $value;
+            }else{
+                $value = 0;
+            }
+        }
+        if ($key == 'Field3IdGalleryView') {
+            if(!empty($collectInputIdsArray[$value])){
+                $value = $collectInputIdsArray[$value];
+                $Field3IdGalleryView = $value;
             }else{
                 $value = 0;
             }
@@ -601,14 +622,14 @@ if(empty($cgPro)){
         $valueCollect['HideRegFormAfterLoginTextToShow'] = '';
 
 
-        $GalleryUploadTextBefore = "<h2>Welcome to the photo contest</h2><p>Upload your image to be a part of the photo contest</p>";
+        $GalleryUploadTextBefore = "<h2>Welcome to the contest</h2><p>Upload your file to be a part of the contest</p>";
         $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES);
         $valueCollect['GalleryUploadTextBefore'] = $GalleryUploadTextBefore;
         $valueCollect['GalleryUploadTextAfter'] = '';
 
-        $confirmationText = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
+        $confirmationText = '<p>Your file upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
 <br/><br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br/><br/>
-"Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
+"Automatically activate users files after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
         $confirmationText = htmlentities($confirmationText, ENT_QUOTES);
         $valueCollect['GalleryUploadConfirmationText'] = $confirmationText;
@@ -683,6 +704,12 @@ if(empty($cgPro)){
 
     }
 
+    // since version 17.0.0, fb like complete reset
+    $valueCollect['FbLikeNoShare'] = 0;
+    $valueCollect['FbLikeOnlyShare'] = 0;
+    $jsonOptions['pro']['FbLikeNoShare'] = 0;
+    $jsonOptions['pro']['FbLikeOnlyShare'] = 0;
+
     $wpdb->insert(
         $tablename_pro_options,
         $valueCollect,
@@ -732,21 +759,41 @@ if(empty($cgPro)){
             if(!empty($jsonOptionsPrev[$idToCopy])){
                 if(!empty($jsonOptionsPrev[$idToCopy]['general'])){
                     $jsonOptionsPrev[$idToCopy]['general']['Version'] = $galleryDBversion;// update db version here additionally requires
+                    $jsonOptionsPrev[$idToCopy]['pro']['FbLikeNoShare'] = 0;
+                    $jsonOptionsPrev[$idToCopy]['pro']['FbLikeOnlyShare'] = 0;
+                    $jsonOptionsPrev[$idToCopy]['general']['FbLike'] = 0;
+                    $jsonOptionsPrev[$idToCopy]['general']['FbLikeGallery'] = 0;
+                    $jsonOptionsPrev[$idToCopy]['general']['FbLikeGoToGalleryLink'] = '';
                 }
             }
             if(!empty($jsonOptionsPrev[$idToCopy.'-u'])){
                 if(!empty($jsonOptionsPrev[$idToCopy.'-u']['general'])){
                     $jsonOptionsPrev[$idToCopy.'-u']['general']['Version'] = $galleryDBversion;// update db version here additionally requires
+                    $jsonOptionsPrev[$idToCopy.'-u']['pro']['FbLikeNoShare'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-u']['pro']['FbLikeOnlyShare'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-u']['general']['FbLike'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-u']['general']['FbLikeGallery'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-u']['general']['FbLikeGoToGalleryLink'] = '';
                 }
             }
             if(!empty($jsonOptionsPrev[$idToCopy.'-nv'])){
                 if(!empty($jsonOptionsPrev[$idToCopy.'-nv']['general'])){
                     $jsonOptionsPrev[$idToCopy.'-nv']['general']['Version'] = $galleryDBversion;// update db version here additionally requires
+                    $jsonOptionsPrev[$idToCopy.'-nv']['pro']['FbLikeNoShare'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-nv']['pro']['FbLikeOnlyShare'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-nv']['general']['FbLike'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-nv']['general']['FbLikeGallery'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-nv']['general']['FbLikeGoToGalleryLink'] = '';
                 }
             }
             if(!empty($jsonOptionsPrev[$idToCopy.'-w'])){
                 if(!empty($jsonOptionsPrev[$idToCopy.'-w']['general'])){
                     $jsonOptionsPrev[$idToCopy.'-w']['general']['Version'] = $galleryDBversion;// update db version here additionally requires
+                    $jsonOptionsPrev[$idToCopy.'-w']['pro']['FbLikeNoShare'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-w']['pro']['FbLikeOnlyShare'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-w']['general']['FbLike'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-w']['general']['FbLikeGallery'] = 0;
+                    $jsonOptionsPrev[$idToCopy.'-w']['general']['FbLikeGoToGalleryLink'] = '';
                 }
             }
 
@@ -765,6 +812,12 @@ if(empty($cgPro)){
                 $jsonOptions[$nextIDgallery.'-u']['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
                 $jsonOptions[$nextIDgallery.'-nv']['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
                 $jsonOptions[$nextIDgallery.'-w']['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
+            }
+            if(!empty($Field3IdGalleryView)){
+                $jsonOptions[$nextIDgallery]['visual']['Field3IdGalleryView'] = $Field3IdGalleryView;
+                $jsonOptions[$nextIDgallery.'-u']['visual']['Field3IdGalleryView'] = $Field3IdGalleryView;
+                $jsonOptions[$nextIDgallery.'-nv']['visual']['Field3IdGalleryView'] = $Field3IdGalleryView;
+                $jsonOptions[$nextIDgallery.'-w']['visual']['Field3IdGalleryView'] = $Field3IdGalleryView;
             }
 
             // since 15.05 version always 0. Slideout will be not used anymore.

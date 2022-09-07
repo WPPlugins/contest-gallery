@@ -2,7 +2,6 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
     jQuery( document ).on( 'click', '.cg_rate_star,.cg_rate_minus', function(e) {
 
-        e.preventDefault();
 
         var gid = jQuery(this).attr('data-cg-gid');
 
@@ -18,22 +17,29 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
             // then clicked from slider preview
             if(jQuery(this).closest('.mainCGslider').length>=1){
+                e.preventDefault();
                 return;
             }
 
         }
 
         if(jQuery(this).hasClass('cg_rate_out_gallery_disallowed') && cgJsData[gid].options.general.RatingOutGallery!='1' && cgJsData[gid].vars.currentLook!='blog'){
+            if(!jQuery(this).closest('.cg_show_href_target_blank').length && cgJsData[gid].options.general.FullSizeImageOutGallery==1){
+                e.preventDefault();
+            }
             return;
         }
 
         if(cgJsData[gid].options.general.AllowRating!='2'){
+            e.preventDefault();
             return;
         }
 
         if(String(gid).indexOf('-w')>=0){
+            e.preventDefault();
             return;
         }
+        e.preventDefault();
 
         if(String(gid).indexOf('-u')>=0 || cgJsData[gid].vars.isUserGallery){
             if(jQuery(this).closest('.cgCenterDiv').length){

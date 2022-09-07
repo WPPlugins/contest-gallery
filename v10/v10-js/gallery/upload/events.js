@@ -117,7 +117,7 @@ cgJsClass.gallery.upload.events.init = function ($) {
 
         cgJsClass.gallery.upload.functions.resize($mainCGdivUploadForm);
 
-        cgJsClass.gallery.function.general.tools.backdropShow($mainCGdivUploadForm,true);
+        cgJsClass.gallery.function.general.tools.backdropShow();
 
         // cg_invisible invisible für height berechnung
         if(cgJsClass.gallery.vars.fullwindow || cgJsClass.gallery.vars.fullscreen){
@@ -167,6 +167,19 @@ cgJsClass.gallery.upload.events.init = function ($) {
 
     $(document).on('click','.mainCGdivUploadFormAjax .cg-refresh-upload-form',function () {
         $('#mainCGdivHelperParent'+cgJsClass.gallery.vars.openedUploadFormGalleryId).find('.cg-gallery-upload').click();
+    });
+
+    $(document).on('click','.mainCGdivUploadFormOnly .cg-refresh-upload-form',function () {
+        var $mainCGdivUploadForm = $(this).closest('.mainCGdivUploadForm');
+        $mainCGdivUploadForm.find('.cgGalleryUploadFormTextBefore').addClass('cg_hide');
+        $mainCGdivUploadForm.find('.mainCGdivUploadFormResultFailed').addClass('cg_hide');
+        $mainCGdivUploadForm.find('.cg-refresh-upload-form').addClass('cg_hide');
+        $mainCGdivUploadForm.find('.mainCGdivUploadFormContainer').removeClass('cg_hide');
+        var $mainCGdivUploadFormContainer = $mainCGdivUploadForm.find('.mainCGdivUploadFormContainer');
+        // clean fields
+        $mainCGdivUploadFormContainer.find('.cg_input_image_upload_id_in_gallery, .cg_input_text_class, .cg_textarea_class, .cg_input_url_class').val('');
+        $mainCGdivUploadFormContainer.find('input[type="checkbox"]').prop('checked',false);
+        $mainCGdivUploadFormContainer.find('option:selected').prop('selected',false);
     });
 
     $(document).on('click','.mainCGdivUploadFormAjax.mainCGdivUploadForm.cg_upload_in_progress',function (e) {

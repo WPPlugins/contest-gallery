@@ -39,7 +39,7 @@
         cgJsClass.gallery.language[index].PreviousImage = <?php echo json_encode($language_PreviousImage); ?>;
         cgJsClass.gallery.language[index].NextImage = <?php echo json_encode($language_NextImage); ?>;
 
-        cgJsClass.gallery.language[index].ImageDownload = <?php echo json_encode($language_ImageDownload); ?>;
+        cgJsClass.gallery.language[index].Download = <?php echo json_encode($language_Download); ?>;
         cgJsClass.gallery.language[index].DeleteImage = <?php echo json_encode($language_DeleteImage); ?>;
 
         cgJsClass.gallery.language[index].GoToTopOfTheGallery = <?php echo json_encode($language_GoToTopOfTheGallery); ?>;
@@ -169,6 +169,8 @@
         cgJsClass.gallery.language[index].YouCanNotCommentInOwnGallery = <?php echo json_encode($language_YouCanNotCommentInOwnGallery); ?>;
 
         cgJsClass.gallery.language[index].MaximumAmountOfUploadsIs = <?php echo json_encode($language_MaximumAmountOfUploadsIs); ?>;
+        cgJsClass.gallery.language[index].YouHaveAlreadyUploaded = <?php echo json_encode($language_YouHaveAlreadyUploaded); ?>;
+        cgJsClass.gallery.language[index].MaximumAmountOfUploadsLeftForYou = <?php echo json_encode($language_MaximumAmountOfUploadsLeftForYou); ?>;
 
         cgJsClass.gallery.language[index].DeleteImageQuestion = <?php echo json_encode($language_DeleteImageQuestion); ?>;
 

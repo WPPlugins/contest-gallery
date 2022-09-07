@@ -1,8 +1,8 @@
 <?php
 /*
 Plugin Name: Contest Gallery
-Description: Highly configurable photo contest gallery plugin for WordPress. Create image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to vote images.
-Version: 16.1.0
+Description: Highly configurable files and images upload contest gallery plugin for WordPress. Create file/image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to rate files/images.
+Version: 17.0.9
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -16,6 +16,7 @@ define('WP_DEBUG',true);*/
 /*define('WP_DEBUG', true);
 define('WP_DEBUG_LOG', true);
 define('WP_DEBUG_DISPLAY', false);*/
+// $wpdb->show_errors(true);
 //exit( var_dump( $wpdb->last_query ) ); auch eine möglichkeit
 
 // Query debug example
@@ -80,6 +81,7 @@ include('functions/general/registry/create/cg-registry-create-functions.php');
 include('functions/general/registry/update/cg-registry-update-functions.php');
 include('ajax/ajax-functions-frontend.php');
 include('ajax/ajax-functions-backend.php');
+include('functions/general/cg-check-file-types.php');
 /**###NORMAL###**/
 include('functions/general/normal/cg-update-to-pro.php');
 /**###NORMAL-END###**/
@@ -93,6 +95,7 @@ if(!empty($_POST['cg_export_votes'])){
         if(is_plugin_active( cg_get_version().'/index.php' )==false){
             echo "Please contact site administrator if you see this, code 855";exit();
         }
+
 
         if(!empty($_POST['cg_export_votes_all'])){
             include('v10/v10-admin/export/export-votes-all.php');

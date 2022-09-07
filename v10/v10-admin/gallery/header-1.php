@@ -5,20 +5,29 @@
 echo "<div id='cgGalleryBackendContainer'>";
 echo "<table style='border: thin solid black;background-color:#ffffff;margin-bottom:12px;' width='937px;' id='cgGalleryBackendDataManagement'>";
 echo "<tr>";
-echo "<td style='padding-left:20px;width:353px;position:relative;' colspan='2'>";
-echo "<br/>Allowed file types backend: <b>JPG, PNG, GIF, ICO</b><br/>";
-echo "Allowed file types frontend: <b>See \"Upload options\"</b><br/>";
+echo "<td style='padding-left:20px;width:353px;position:relative;padding-bottom: 20px;padding-right: 15px;' colspan='2' id='cgGalleryBackendAllowedFileTypes'>";
+echo "<br/><b>Allowed file types to add via backend:</b>";
+echo "<div style='display: flex;'><div>Images:</div><div><b>&nbsp;JPG, PNG, GIF</b></div></div>";
+echo "<div style='display: flex;'><div>Files:</div><div><b>&nbsp;TXT, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV,&nbsp;<span class='$cgProFalse'>PDF, ZIP</span></b></div></div>";
+echo "<div style='display: flex;'><div>Audio:</div><div><b>&nbsp;M4A, OGG,&nbsp;<span class='$cgProFalse'>WAV, MP3</span></b></div></div>";
+echo "<div style='display: flex;'><div>Video:</div><div><b>&nbsp;WEBM,&nbsp;<span class='$cgProFalse'>MP4, MOV</span></b></div></div>";
+if(is_multisite()){
+    echo "<div style='width: fit-content;border: thin solid black; padding: 5px;'><span style='font-weight: bold;color:red;'>Multisite note:</span> Some of the file types above which are allowed<br>
+ by default for a WordPress Single Site installation<br>might not be allowed by default for a Multisite.<br><b>Allowed Multisite file types can be configured in:</b><br>
+ Network Admin >>> Settings >>> Upload file types</div>";
+}
+echo "<b>Allowed file types frontend:</b> configurable in <b>\"Edit upload form\"</b><br/>";
 
 echo "<span style='position: relative;'>Maximum <b>upload_max_filesize</b> in your PHP configuration: <b>$upload_max_filesize MB</b> 
 <span class=\"cg-info-icon\"><b><u>info</b></u></span>
- <span class=\"cg-info-container\" style=\"top: 22px;left: 365px;display: none;\">Maximum upload size per image<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
+ <span class=\"cg-info-container\" style=\"top: 22px;left: 365px;display: none;\">Maximum upload size per file<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
  <br>To increase in php.ini file use:<br><b>upload_max_filesize = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
  </span>";
 
 echo "<span style='position: relative;'>Maximum <b>post_max_size</b> in your PHP configuration: <b>$post_max_size MB</b> 
 <span class=\"cg-info-icon\"><b><u>info</b></u></span>
  <span class=\"cg-info-container\" style=\"top: 22px;left: 350px;display: none;\"><br>Describes the maximum size of a post which can be done when form submits.<br>
- Example: you try to upload 3 images with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
+ Example: you try to upload 3 files with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
  <br>To increase in php.ini file use:<br><b>post_max_size = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
  </span>";
 
@@ -35,7 +44,7 @@ if($max_input_vars>=3000){echo "<span style='color:green;font-weight:bold;'>$max
 if($max_input_vars<3000 && $max_input_vars>=1000){echo "<span style='color:orange;font-weight:bold;'>$max_input_vars</span>";}
 if($max_input_vars<1000){echo "<span style='color:red;font-weight:bold;'>$max_input_vars</span>";}
 echo " <span class=\"cg-info-icon\"><b><u>info</b></u></span>
- <span class=\"cg-info-container\" style=\"top: 22px;left: 350px;display: none;\">Important for how many information can be processed in backend<br><b>If 2000 and higher 50 pics per site can be shown in backend</b><br><br>To increase in htaccess file use:<br><b>php_value max_input_vars 2000</b> (example, no equal to sign!)
+ <span class=\"cg-info-container\" style=\"top: 22px;left: 350px;display: none;\">Important for how many information can be processed in backend<br><b>If 2000 and higher 50 files per site can be shown in backend</b><br><br>To increase in htaccess file use:<br><b>php_value max_input_vars 2000</b> (example, no equal to sign!)
  <br>To increase in php.ini file use:<br><b>max_input_vars = 2000</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
  </span>";
 
@@ -66,7 +75,7 @@ echo "<div style='margin-top: 7px; height:35px;'>";
 
     <!--<input type="number" value="" class="regular-text process_custom_images" id="process_custom_images" name="" max="10" min="1" step="10">-->
     <div style="display:inline;float:left;width:300px;" id="cgAddImagesWpUploader">
-        <button class="cg_upload_wp_images_button button cg_backend_button_gallery_action">Add Images</button>
+        <button class="cg_upload_wp_images_button button cg_backend_button_gallery_action">Add Files</button>
         <br/>
 <!--        <div style="margin-top: 5px;"><b>Allowed file types backend:</b> JPG, PNG, GIF and ICO</div>
         <div style="margin-top: 5px;"><b>Allowed file types frontend:</b> JPG, PNG, GIF and ICO</div>-->
@@ -77,7 +86,7 @@ echo "<div style='margin-top: 7px; height:35px;'>";
 $plugins_url = plugins_url();
 echo "&nbsp;&nbsp;&nbsp;&nbsp;<img src='".$plugins_url."/".cg_get_version()."/v10/v10-css/loading.gif' width='25px' style='display:none;margin-left: 70px !important;margin-top: -17px;' id='cg_uploading_gif'/>
       <div style='position:absolute;display:none;vertical-align:middle;height:28px !important;line-height:28px !important;margin-left: 0 !important;margin-bottom: 5px;' id='cg_uploading_div'>
-      &nbsp;&nbsp;(adding images please wait)</div>";
+      &nbsp;&nbsp;(adding files please wait)</div>";
 
 
 echo "</div>";
@@ -548,7 +557,7 @@ else {
         }
     }
 
-    echo "<div style='margin-left:-10px;'><form method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true' class='cg_load_backend_submit'><input type='hidden' name='contest_gal1ery_create_zip' value='true' /><input class='cg_backend_button_gallery_action' type='submit' value='Zip all images' style='width:100%;margin-top: 10px;' /></form></a>";
+    echo "<div style='margin-left:-10px;'><form method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true' class='cg_load_backend_submit'><input type='hidden' name='contest_gal1ery_create_zip' value='true' /><input class='cg_backend_button_gallery_action' type='submit' value='Zip all files' style='width:100%;margin-top: 10px;' /></form></a>";
 
     echo "<form method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&cg_export_votes=true'><input type='hidden' name='cg_export_votes' value='true' /><input type='hidden' name='cg_export_votes_all' value='true' /><input type='hidden' name='cg_option_id' value='$GalleryID' /><input class='cg_backend_button_gallery_action' type='submit' value='Export all votes' style='width:100%; margin-top: 22px;' /></form></a>";
 
@@ -575,7 +584,7 @@ echo "<form method='POST' action='?page=".cg_get_version()."/index.php&option_id
 echo "<input type='hidden'  name='reset_all' value='true'>";
 echo "</form></a>";
 echo "<div style='padding-top:2px;'><span class=\"cg-info-icon\">info</span>
-    <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"top: 60px; margin-left: -125px; display: none;\">If \"Send this activation e-mail when activating users images\" is activated<br>Then users will be informed<br>All informed users can be reseted here<br>They will be informed again if image will be activated again<br>Image has to be deactivated before</span>
+    <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"top: 60px; margin-left: -125px; display: none;\">If \"Send this activation e-mail when activating users files\" is activated<br>Then users will be informed<br>All informed users can be reseted here<br>They will be informed again if file will be activated again<br>File has to be deactivated before</span>
     </div>";
 echo "</div></td>";
 

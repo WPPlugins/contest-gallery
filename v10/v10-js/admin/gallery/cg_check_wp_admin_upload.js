@@ -104,7 +104,6 @@ return false;
 		 var i = 0;
 		 var attachmentIds = [];
 		 while (i < attachment.length){
-
 			attachmentIds.push(attachment[i].id);
 			i++;
 		 }
@@ -141,8 +140,13 @@ return false;
             // to go simply sure that nothing will be deleted!!!
             $('#cgGalleryForm').find('.cg_delete').remove();
 
-            cgJsClassAdmin.gallery.functions.load($,true,null);
+            var isImagesAdded = false;
 
+            if(response.indexOf('cg-images-added')!=-1){
+                isImagesAdded = true;
+            }
+
+            cgJsClassAdmin.gallery.functions.load($,true,null, isImagesAdded);
 
             /*            jQuery("#cg_wp_upload_div").html( response );
 

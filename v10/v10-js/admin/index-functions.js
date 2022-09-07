@@ -362,18 +362,43 @@ cgJsClassAdmin.index.functions = {
         );
 
     },
-    cgGoTo: function ($cgTranslationOther) {
+    cgGoTo: function ($cgTranslationOther,timeout,isDoNotScrollTo,isRemoveScroll) {
 
-        jQuery('html, body').animate({
-            scrollTop: $cgTranslationOther.offset().top - 300+'px'
-            }, 0, function () {
-        });
-
-        $cgTranslationOther.addClass('cg_blink');
+        if(!timeout){
+            timeout = 0;
+        }
 
         setTimeout(function (){
-            $cgTranslationOther.removeClass('cg_blink');
-        },2000);
+              //  console.log('1');
+            //    console.trace();
+            if(!isDoNotScrollTo){
+                jQuery('html, body').animate({
+                    scrollTop: $cgTranslationOther.offset().top - 300+'px'
+                }, 0, function () {
+                    //   jQuery('body,html').addClass('cg_no_scroll');
+                    //    alert(3);
+/*                    if(isRemoveScroll){
+                        jQuery('body,html').addClass('cg_no_scroll');
+                    }*/
+                });
+            }
+            $cgTranslationOther.addClass('cg_blink');
+            setTimeout(function (){
+                   // jQuery('body,html').removeClass('cg_no_scroll');
+                $cgTranslationOther.removeClass('cg_blink');
+/*                if(isRemoveScroll){
+                    setTimeout(function (){
+                        jQuery('html, body').animate({
+                            scrollTop: $cgTranslationOther.offset().top - 300+'px'
+                        }, 0, function () {
+                            //   jQuery('body,html').addClass('cg_no_scroll');
+                            //    alert(3);
+                            jQuery('body,html').removeClass('cg_no_scroll');
+                        });
+                    },1000);
+                }*/
+            },2000);
+        },timeout);
 
     }
 };

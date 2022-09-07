@@ -19,7 +19,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width'>
                     <div class='cg_view_option_title'>
-                        <p>Open image style<br><span class="cg_view_option_title_note">Select how an image should be opened on click in a gallery</span></p>
+                        <p>Open file image style<br><span class="cg_view_option_title_note">Select how a file image should be opened on click in a gallery</span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container AllowGalleryScriptContainer'>
@@ -58,7 +58,7 @@ HEREDOC;
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width'>
                     <div class='cg_view_option_title'>
-                        <p>Open image style<br><span class="cg_view_option_title_note">Select how an image should be opened on click in a gallery</span>$gallerySlideOutDeprecated</p>
+                        <p>Open file image style<br><span class="cg_view_option_title_note">Select how a file image should be opened on click in a gallery</span>$gallerySlideOutDeprecated</p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
@@ -252,7 +252,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row GalleryStyleContainer'>
                         <div class='cg_view_option cg_view_option_full_width cg_border_bottom_none'>
                         <div class='cg_view_option_title'>
-                                <p>Opened image color style<br><span class="cg_view_option_title_note">Top controls color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TopControlsStyleContainer">here</a></span></p>                            
+                                <p>Opened file image color style<br><span class="cg_view_option_title_note">Top controls color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TopControlsStyleContainer">here</a></span></p>                            
                         </div>
                         <div class='cg_view_option_radio_multiple'>
                             <div class='cg_view_option_radio_multiple_container GalleryStyleCenterWhiteContainer'>
@@ -285,7 +285,7 @@ echo <<<HEREDOC
                         </div>
                         <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none cg_border_left_none SwitchStyleImageViewButtonOnlyImageViewContainer'>
                             <div class='cg_view_option_title cg_view_option_title_quarter'>
-                                <p>Switch style only of opened image (or images in blog view)<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Top controls style will not be switched if activated.</span></p>
+                                <p>Switch style only of opened file image (or file images in blog view)<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Top controls style will not be switched if activated.</span></p>
                             </div>
                             <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                                 <input type="checkbox" name="multiple-pics[cg_gallery][visual][SwitchStyleImageViewButtonOnlyImageView]" checked="{$jsonOptions[$GalleryID]['visual']['SwitchStyleImageViewButtonOnlyImageView']}" class="cg_shortcode_checkbox SwitchStyleImageViewButtonOnlyImageView">
@@ -345,7 +345,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_right_none  cg_border_top_none  OriginalSourceLinkInSliderContainer'>
                     <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Download button original image source</p>
+                        <p>Download button original file source</p>
                     </div>
                     <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                         <input type="checkbox" name="OriginalSourceLinkInSlider" class="OriginalSourceLinkInSlider"  $OriginalSourceLinkInSlider   />
@@ -353,7 +353,7 @@ echo <<<HEREDOC
                 </div>
                 <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none  CopyImageLinkContainer'>
                     <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Copy image link button<br>
+                        <p>Copy file link button<br>
                         <span class="cg_view_option_title_note">
                         Will not appear if blog view<br>is first view in order.<br>
                         Image link copied translation<br>can be found 
@@ -386,7 +386,7 @@ if(function_exists('exif_read_data')){
             
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none  ShowExifContainer'>
                     <div class='cg_view_option_title'>
-                        <p>Show EXIF data</p>
+                        <p>Show EXIF data an image file type<br><span class="cg_view_option_title_note">If an image has a EXIF data</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ShowExif" class="ShowExif"  $ShowExif   />
@@ -401,7 +401,7 @@ HEREDOC;
     echo <<<HEREDOC
             <div class='cg_view_option cg_view_option cg_border_top_none  cg_view_option_50_percent'>
                     <div class='cg_view_option_title'>
-                        <p>Show EXIF data can not be activated.<br>Please contact your provider<br>to enable exif_read_data function.</p>
+                        <p>Show EXIF data an image file type can not be activated.<br>Please contact your provider<br>to enable exif_read_data function.</p>
                     </div>
                 </div>
             </div>
@@ -522,7 +522,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent  ShowNicknameContainer $cgProFalse'>
                     <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Show "Nickname" who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image</span></p>
+                        <p>Show "Nickname" who uploaded file<br><span class="cg_view_option_title_note">If a registered user uploaded a file</span></p>
                     </div>
                     <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                         <input type="checkbox" name="ShowNickname" class="ShowNickname"  $ShowNickname  >
@@ -544,7 +544,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none  ShowProfileImageContainer $cgProFalse$beforeSinceV14Disabled'>
                     <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Show "Profile image" who uploaded image<br><span class="cg_view_option_title_note">If a registered user uploaded an image<br>"Profile image" form field has to be added in "Edit registration form"$beforeSinceV14Explanation</span></p>
+                        <p>Show "Profile image" who uploaded file<br><span class="cg_view_option_title_note">If a registered user uploaded a file<br>"Profile image" form field has to be added in "Edit registration form"$beforeSinceV14Explanation</span></p>
                     </div>
                     <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                         <input type="checkbox" name="ShowProfileImage" class="ShowProfileImage"  $ShowProfileImage  >
@@ -570,7 +570,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
             <div class='cg_view_option cg_view_option_100_percent FullSizeImageOutGalleryContainer'>
                 <div class='cg_view_option_title'>
-                    <p>Forward directly to original source after clicking an image<br><span class="cg_view_option_title_note">Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>
+                    <p>Forward directly to original source after clicking a file image<br><span class="cg_view_option_title_note">Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>
                 </div>
                 <div class='cg_view_option_radio cg_margin_top_5'>
                     <input type="radio" name="FullSizeImageOutGallery" class="FullSizeImageOutGallery"  $FullSizeImageOutGallery  />
@@ -588,7 +588,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
             <div class='cg_view_option cg_view_option_100_percent OnlyGalleryViewContainer'>
                 <div class='cg_view_option_title'>
-                    <p>Make images unclickable<br><span class="cg_view_option_title_note">Images can not be clicked. Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>
+                    <p>Make files unclickable<br>Good for displaying images only<br><span class="cg_view_option_title_note">Files images can not be clicked. Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>
                 </div>
                 <div class='cg_view_option_radio cg_margin_top_5'>
                     <input type="radio" name="OnlyGalleryView" class="OnlyGalleryView"  $OnlyGalleryView  />

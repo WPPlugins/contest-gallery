@@ -84,6 +84,14 @@ cgJsClass.gallery.views.functions = {
         }
 
     },
+    resetHeader: function(gid){
+        var $cgHeader = cgJsData[gid].vars.mainCGdiv.find('.cg_header');
+        $cgHeader.addClass('cg_hide');// cg_hide will be removed later in .checkHeader() and height will set to 0
+        $cgHeader.find('#cgCatSelectAreaContainer'+gid).removeClass('cg_hide');
+        $cgHeader.find('#cgGalleryViewSortControl'+gid).removeClass('cg_hide');
+        $cgHeader.find('.cg_gallery_thumbs_control').removeClass('cg_hide');
+        $cgHeader.find('.cg-fullsize-div').removeClass('cg_hide');
+    },
     checkHeader: function(gid){
 
         var isVisibleCGheader = true;

@@ -11,6 +11,13 @@ cgJsClass.gallery.info.checkInfoSingleImageView = function (realId,gid,order,isB
 
 };
 cgJsClass.gallery.views.setWatermarkSingleImageView = function (realId,gid,data,$cgCenterInfoDiv) {
+
+    var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+    if(isAlternativeFileType){
+        return;
+    }
+
     // place watermark position
     // go through infoData first
     for(var uploadFieldId in data){
@@ -18,6 +25,8 @@ cgJsClass.gallery.views.setWatermarkSingleImageView = function (realId,gid,data,
         if(!data.hasOwnProperty(uploadFieldId)){
             break;
         }
+
+
 
         if (cgJsData[gid].options.visual['WatermarkPosition']) {
             if(cgJsData[gid].forms.upload[uploadFieldId]){

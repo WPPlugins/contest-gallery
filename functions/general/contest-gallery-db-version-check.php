@@ -17,13 +17,13 @@ if(!function_exists('contest_gal1ery_db_check')){
                 // Important! If multisite, then updating might happen from network/admin or from a subsite!
                 if (is_multisite()) {
 
-                    global $wpdb;
+                    if(!empty($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'],"wp-admin/network")){
 
-                    $wpBlogs = $wpdb->base_prefix . "blogs";
+                        global $wpdb;
 
-                    $getBlogIDs = $wpdb->get_results( "SELECT blog_id FROM $wpBlogs ORDER BY blog_id ASC" );
+                        $wpBlogs = $wpdb->base_prefix . "blogs";
 
-                    if(strpos(@$_SERVER['REQUEST_URI'],"wp-admin/network")){
+                        $getBlogIDs = $wpdb->get_results( "SELECT blog_id FROM $wpBlogs ORDER BY blog_id ASC" );
 
                         foreach($getBlogIDs as $key => $value){
                             foreach($value as $key1 => $value1){

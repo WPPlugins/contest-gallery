@@ -20,7 +20,7 @@
     $content_url = wp_upload_dir();
     $content_url = $content_url['baseurl']; // Pfad zum Bilderordner angeben
 
-    $thumbUrl = wp_get_attachment_image_src($wpImageId, 'medium');
+    $thumbUrl = wp_get_attachment_image_src($wpImageId, 'large');
     $thumbUrl = $thumbUrl[0];
 
 
@@ -60,7 +60,7 @@ echo "<input type='button' id='cgResetThumb' class='cg_backend_button_gallery_ac
 echo "<div id='cgImgThumbContainerMain' >";
 echo "<div id='cgImgThumbContainer'>";
 echo "<input type='hidden' id='rThumb' name='rThumb' value='".$cgImage->rThumb."' >";
-echo "<img id='cgImgThumb' src='$thumbUrl' class='cg".$cgImage->rThumb."degree' />";
+echo "<img id='cgImgThumb' src='$thumbUrl' class='cg".$cgImage->rThumb."degree' style='max-width:300px;'/>";
 echo "</div>";
 echo "</div>";
 

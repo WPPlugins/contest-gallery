@@ -45,7 +45,7 @@ if(!function_exists('cg_create_exif_data')){
                 $fullFilePathExploded = explode('.',$fullFilePath);
                 $fullFilePathEnd = end($fullFilePathExploded);
 
-                if(trim(strtolower($fullFilePathEnd))=='ico' OR trim(strtolower($fullFilePathEnd))=='png' OR trim(strtolower($fullFilePathEnd))=='gif'){
+                if(cg_is_alternative_file_type(trim(strtolower($fullFilePathEnd)))){
                     return $exifDataForImage;
                 }
 

@@ -10,7 +10,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row cg_margin_bottom_30'>
             <div class='cg_view_option cg_view_option_100_percent' id="ActivateUploadContainer">
                 <div class='cg_view_option_title' >
-                    <p>Automatically activate users images after frontend upload</p>
+                    <p>Automatically activate users files after frontend upload</p>
                 </div>
                 <div class='cg_view_option_checkbox'>
                     <input type="checkbox" name="ActivateUpload" id="ActivateUpload" $ActivateUpload>
@@ -189,28 +189,85 @@ echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
 HEREDOC;
 echo <<<HEREDOC
-        <p class='cg_view_options_rows_container_title'>Image file types, size and bulk upload options</span></p>
+        <p class='cg_view_options_rows_container_title'>File types, size and bulk upload options</span></p>
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_border_right_none cg_view_option_33_percent' id="ActivatePostMaxMBContainer">
+                <div class='cg_view_option  cg_border_right_none cg_border_bottom_none $cgProFalseActivateBulkUpload' id="ActivateBulkUploadContainer">
                     <div class='cg_view_option_title'>
-                        <p>Restrict frontend upload size</p>
+                        <p>Activate bulk (multiple files) upload in frontend</p>
                     </div>
                     <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" id="ActivatePostMaxMB" name="ActivatePostMaxMB" $ActivatePostMaxMB>
+                        <input type="checkbox" id="ActivateBulkUpload" name="ActivateBulkUpload" $ActivateBulkUpload>
                     </div>
                 </div>
-                <div class='cg_view_option cg_view_option_67_percent cg_border_left_none' id="PostMaxMBContainer">
+                <div class='cg_view_option  cg_border_left_none cg_border_right_none cg_border_bottom_none cg-pro-false-no-label $cgProFalse' id="BulkUploadMinQuantityContainer">
+                    <div class='cg_view_option_title'>
+                        <p>Minimum number of files<br>for bulk upload<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input id="BulkUploadMinQuantity" type="text" name="BulkUploadMinQuantity" value="$BulkUploadMinQuantity" maxlength="20" >
+                    </div>
+                </div>
+                <div class='cg_view_option  cg_border_left_none cg_border_bottom_none $cgProFalse' id="BulkUploadQuantityContainer">
+                    <div class='cg_view_option_title'>
+                        <p>Maximum number of files<br>for bulk upload<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input id="BulkUploadQuantity" type="text" name="BulkUploadQuantity" value="$BulkUploadQuantity" maxlength="20" >
+                    </div>
+                </div>
+            </div>
+            <div id="cgConfigureFileSizesUploadContainer">
+            <div class='cg_view_options_row' id="cgActivatePostMaxMBfileContainerRow">
+                <div class='cg_view_option cg_border_bottom_none cg_border_right_none cg_view_option_33_percent $cgProFalse' id="ActivatePostMaxMBfileContainer">
+                    <div class='cg_view_option_title'>
+                        <p>Restrict frontend upload size file<br>(pdf, zip, txt, doc,<br>docx, xls, xlsx, ppt, pptx, csv,<br>mp3, wav, ogg, m4a, mp4,<br>webm, mp4, mov)</p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" id="ActivatePostMaxMBfile" name="ActivatePostMaxMBfile" $ActivatePostMaxMBfile>
+                    </div>
+                </div>
+                <div class='cg_view_option cg_border_bottom_none cg_view_option_67_percent cg_border_left_none $cgProFalse' id="PostMaxMBfileContainer">
                     <div class='cg_view_option_title' >
-                        <p>Maximum upload size in MB per image<br><span class="cg_view_option_title_note">If empty then no restrictions<br><br>
+                        <p>Maximum upload size in MB per file<br><span class="cg_view_option_title_note">If empty then no restrictions<br><br>
                         <span class="cg-info-position-relative">Maximum <b>upload_max_filesize</b> in your PHP configuration: <b>$upload_max_filesize MB</b><br>
 <span class="cg-info-icon">more info</span>
- <span class="cg-info-container" style="top: 52px;left: 148px;display: none;">Maximum upload size per image<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
+ <span class="cg-info-container" style="top: 52px;left: 148px;display: none;">Maximum upload size per file<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
  <br>To increase in php.ini file use:<br><b>upload_max_filesize = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
  </span>
  <span class="cg-info-position-relative">Maximum <b>post_max_size</b> in your PHP configuration: <b>$post_max_size MB</b><br>
 <span class="cg-info-icon">more info</span>
  <span class="cg-info-container" style="top: 52px;left: 130px;display: none;">Describes the maximum size of a post which can be done when a form submits.<br>
- Example: you try to upload 3 images with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
+ Example: you try to upload 3 files with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
+ <br>To increase in php.ini file use:<br><b>post_max_size = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
+ </span>
+ </span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input id="PostMaxMBfile" type="text" name="PostMaxMBfile" value="$PostMaxMBfile" maxlength="20" style="width:width:300px;" >
+                    </div>
+                </div>
+            </div>
+            <div class='cg_view_options_row' id="cgActivatePostMaxMBContainerRow">
+                <div class='cg_view_option cg_border_bottom_none cg_border_right_none cg_view_option_33_percent' id="ActivatePostMaxMBContainer">
+                    <div class='cg_view_option_title'>
+                        <p>Restrict frontend upload size image<br>(jpg, png, gif, ico)</p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" id="ActivatePostMaxMB" name="ActivatePostMaxMB" $ActivatePostMaxMB>
+                    </div>
+                </div>
+                <div class='cg_view_option cg_border_bottom_none cg_view_option_67_percent cg_border_left_none' id="PostMaxMBContainer">
+                    <div class='cg_view_option_title' >
+                        <p>Maximum upload size in MB per image<br><span class="cg_view_option_title_note">If empty then no restrictions<br><br>
+                        <span class="cg-info-position-relative">Maximum <b>upload_max_filesize</b> in your PHP configuration: <b>$upload_max_filesize MB</b><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px;left: 148px;display: none;">Maximum upload size per file<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
+ <br>To increase in php.ini file use:<br><b>upload_max_filesize = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
+ </span>
+ <span class="cg-info-position-relative">Maximum <b>post_max_size</b> in your PHP configuration: <b>$post_max_size MB</b><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px;left: 130px;display: none;">Describes the maximum size of a post which can be done when a form submits.<br>
+ Example: you try to upload 3 files with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
  <br>To increase in php.ini file use:<br><b>post_max_size = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
  </span>
  </span></p>
@@ -220,31 +277,6 @@ echo <<<HEREDOC
                     </div>
                 </div>
             </div>
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_border_top_none cg_border_right_none cg_border_bottom_none $cgProFalseActivateBulkUpload' id="ActivateBulkUploadContainer">
-                    <div class='cg_view_option_title'>
-                        <p>Activate bulk (multiple images) upload in frontend</p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" id="ActivateBulkUpload" name="ActivateBulkUpload" $ActivateBulkUpload>
-                    </div>
-                </div>
-                <div class='cg_view_option cg_border_top_right_none cg_border_left_none cg_border_bottom_none cg-pro-false-no-label $cgProFalse' id="BulkUploadQuantityContainer">
-                    <div class='cg_view_option_title'>
-                        <p>Maximum number of images<br>for bulk upload<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input id="BulkUploadQuantity" type="text" name="BulkUploadQuantity" value="$BulkUploadQuantity" maxlength="20" >
-                    </div>
-                </div>
-                <div class='cg_view_option cg_border_top_none cg_border_left_none cg_border_bottom_none $cgProFalse' id="BulkUploadMinQuantityContainer">
-                    <div class='cg_view_option_title'>
-                        <p>Minimum number of images<br>for bulk upload<br><span class="cg_view_option_title_note">If empty then no restrictions</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input id="BulkUploadMinQuantity" type="text" name="BulkUploadMinQuantity" value="$BulkUploadMinQuantity" maxlength="20" >
-                    </div>
-                </div>
             </div>
 HEREDOC;
 /*
@@ -277,7 +309,7 @@ HEREDOC;
 
 
 echo <<<HEREDOC
-<div class="cg_view_options_row">
+<div class="cg_view_options_row" id="AllowUploadJPGContainerRow">
         <div class="cg_view_option cg_view_option_100_percent cg_border_bottom_none" id="AllowUploadJPGContainer">
             <div class="cg_view_option_title" >
                 <p style="margin-right: -30px;">Allow upload JPG</p>
@@ -334,7 +366,7 @@ if(!empty($cgProFalse)){
 }
 
 echo <<<HEREDOC
-<div class="cg_view_options_row">
+<div class="cg_view_options_row" id="AllowUploadPNGContainerRow">
         <div class="cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_border_top_none $cgProFalse" id="AllowUploadPNGContainer">
             <div class="cg_view_option_title" >
                 <p style="margin-right: -30px;">Allow upload PNG$AllowUploadPNGproVersionRequiredMessage</p>
@@ -391,7 +423,7 @@ if(!empty($cgProFalse)){
 }
 
 echo <<<HEREDOC
-<div class="cg_view_options_row">
+<div class="cg_view_options_row" id="AllowUploadGIFContainerRow">
         <div class="cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_border_top_none $cgProFalse" id="AllowUploadGIFContainer">
             <div class="cg_view_option_title" >
                 <p style="margin-right: -30px;">Allow upload GIF$AllowUploadGIFproVersionRequiredMessage</p>
@@ -442,8 +474,7 @@ You have to find out by testing on yourself what resolution your server can hand
 </div>
 HEREDOC;
 
-
-echo <<<HEREDOC
+/*echo <<<HEREDOC
 <div class="cg_view_options_row">
         <div class="cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_border_top_none" id="AllowUploadICOContainer">
             <div class="cg_view_option_title" >
@@ -493,7 +524,7 @@ You have to find out by testing on yourself what resolution your server can hand
             </div>
         </div>
 </div>
-HEREDOC;
+HEREDOC;*/
 
 echo <<<HEREDOC
 </div>
@@ -525,7 +556,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent CheckMethodUploadContainer cg_border_top_none $cgProFalse'  id="CheckCookieUploadContainer"  >
                     <div class='cg_view_option_title'>
-                        <p>Check by Cookie<br/><span class="cg_view_option_title_note">Cookie will be only set and tracked if this option is activated. Will be not set if administrator uploads images in WordPress backend area.</span></p>
+                        <p>Check by Cookie<br/><span class="cg_view_option_title_note">Cookie will be only set and tracked if this option is activated. Will be not set if administrator uploads files in WordPress backend area.</span></p>
                     </div>
                     <div class='cg_view_option_radio'>
                         <input type="radio" name="RegUserUploadOnly" class="CheckMethodUpload" id="CheckCookieUpload" value="2" $CheckCookieUpload>
@@ -572,11 +603,11 @@ HEREDOC;
 
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
-        <p class='cg_view_options_rows_container_title'>Modify image name frontend upload</p>
+        <p class='cg_view_options_rows_container_title'>Modify file name frontend upload</p>
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_view_option_50_percent cg_border_right_none $cgProFalse" id="CustomImageNameContainer">
                 <div class="cg_view_option_title">
-                    <p>Modify image name frontend upload</p>
+                    <p>Modify file name frontend upload</p>
                 </div>
                 <div class="cg_view_option_checkbox">
                     <input id='CustomImageName' type='checkbox' name='CustomImageName' $CustomImageName >
@@ -584,7 +615,7 @@ echo <<<HEREDOC
             </div>
             <div class="cg_view_option cg_view_option_50_percent cg_view_option_flex_flow_column $cgProFalse" id="CustomImageNamePathContainer">
                 <div class="cg_view_option_title cg_view_option_title_full_width">
-                    <p>Add parameters to image name<br><span class="cgPreselectSortMessage cg_view_option_title_note cg_hide">(Random sort has to be deactivated)</span>
+                    <p>Add parameters to file name<br><span class="cgPreselectSortMessage cg_view_option_title_note cg_hide">(Random sort has to be deactivated)</span>
                     </p>
                 </div>
                 <div class="cg_view_option_select">
@@ -618,11 +649,11 @@ HEREDOC;
 
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
-        <p class='cg_view_options_rows_container_title'>Delete by frontend user deleted images from storage also</span></p>
+        <p class='cg_view_options_rows_container_title'>Delete by frontend user deleted files from storage also</span></p>
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_view_option_100_percent cg_border" id="DeleteFromStorageIfDeletedInFrontendContainer">
                 <div class="cg_view_option_title">
-                    <p>When [cg_gallery_user id="$GalleryID"] shortcode is used<br>and user delete images in frontend<br>images should be deleted from storage also.<br><span class="cg_view_option_title_note">From storage deleted images can not be restored<br>they are permanently deleted.</span></p>
+                    <p>When [cg_gallery_user id="$GalleryID"] shortcode is used<br>and user delete files in frontend<br>files should be deleted from storage also.<br><span class="cg_view_option_title_note">From storage deleted files can not be restored<br>they are permanently deleted.</span></p>
                 </div>
                 <div class="cg_view_option_checkbox">
                     <input id='DeleteFromStorageIfDeletedInFrontend' type='checkbox' name='DeleteFromStorageIfDeletedInFrontend' $DeleteFromStorageIfDeletedInFrontend >

@@ -1,8 +1,6 @@
 cgJsClass.gallery.views.fullscreen = {
     init:function () {
 
-            this.initExitEventListener();
-
             jQuery(document).on('click', '.cg-fullscreen-button', function () {
 
                 var gid = jQuery(this).attr('data-cg-gid');
@@ -11,6 +9,8 @@ cgJsClass.gallery.views.fullscreen = {
                 cgJsClass.gallery.views.fullscreen.openFullScreen(gid);
 
             });
+
+        cgJsClass.gallery.views.fullscreen.initExitEventListener()
 
     },
     openFullScreen: function (gid) {
@@ -44,29 +44,18 @@ cgJsClass.gallery.views.fullscreen = {
             alert("Your browser do not support full screen");
         }
 
-
-
     },
     initExitEventListener: function () {
-
         document.addEventListener("fullscreenchange", function () {
-
-            var state = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-
-            if(state == true || (window.fullScreen) ||
-                (window.innerWidth == screen.width && window.innerHeight == screen.height)) {
+            if(cgJsClass.gallery.views.fullscreen.isFullscreen()) {
 
             } else {
                 cgJsClass.gallery.views.fullscreen.close(cgJsClass.gallery.vars.fullscreen,true);
             }
-
         });
 
         document.addEventListener("mozfullscreenchange", function () {
-            var state = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-
-            if(state == true || (window.fullScreen) ||
-                (window.innerWidth == screen.width && window.innerHeight == screen.height)) {
+            if(cgJsClass.gallery.views.fullscreen.isFullscreen()) {
 
             } else {
                 cgJsClass.gallery.views.fullscreen.close(cgJsClass.gallery.vars.fullscreen,true);
@@ -74,11 +63,7 @@ cgJsClass.gallery.views.fullscreen = {
         });
 
         document.addEventListener("webkitfullscreenchange", function () {
-            var state = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-
-
-            if(state == true || (window.fullScreen) ||
-                (window.innerWidth == screen.width && window.innerHeight == screen.height)) {
+            if(cgJsClass.gallery.views.fullscreen.isFullscreen()) {
 
             } else {
                 cgJsClass.gallery.views.fullscreen.close(cgJsClass.gallery.vars.fullscreen,true);
@@ -86,15 +71,21 @@ cgJsClass.gallery.views.fullscreen = {
         });
 
         document.addEventListener("msfullscreenchange", function () {
-            var state = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
+            if(cgJsClass.gallery.views.fullscreen.isFullscreen()) {
 
-            if(state == true || (window.fullScreen) ||
-                (window.innerWidth == screen.width && window.innerHeight == screen.height)) {
             } else {
                 cgJsClass.gallery.views.fullscreen.close(cgJsClass.gallery.vars.fullscreen,true);
             }
         });
 
+    },
+    isFullscreen: function (){
+            var state = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
+            if(state == true || (window.fullScreen) ||
+                (window.innerWidth == screen.width && window.innerHeight == screen.height)) {
+            return true;
+            }
+        return false;
     },
     close: function (gid,isDoNotExitFullScreenAlreadyExited) {
 
@@ -113,7 +104,8 @@ cgJsClass.gallery.views.fullscreen = {
                 }
             }
         }
-
+        //console.log('close fullscreen');
+        //console.trace();
         if(isDoNotExitFullScreenAlreadyExited){
             return;
         }

@@ -1,9 +1,175 @@
-cgJsClass.gallery.upload.functions.init =  function ($){
-
+cgJsClass.gallery.upload.functions.init =  function ($,gid){
     if( typeof cgRecaptchaCallbackUploadFormRendered == 'undefined' || !cgRecaptchaCallbackUploadFormRendered){
         // remove so empty not visible input not there and will be not validated
         $(".cg_recaptcha_not_a_robot_field").remove();
     }
+}
+cgJsClass.gallery.upload.functions.initForGallery =  function (gid){
+
+    cgJsData[gid].options.pro.AllowUploadIMG = true;
+    cgJsData[gid].options.pro.AllowUploadPDF = false;
+    cgJsData[gid].options.pro.AllowUploadZIP = false;
+    cgJsData[gid].options.pro.AllowUploadTXT = false;
+    cgJsData[gid].options.pro.AllowUploadDOC = false;
+    cgJsData[gid].options.pro.AllowUploadDOCX = false;
+    cgJsData[gid].options.pro.AllowUploadXLS = false;
+    cgJsData[gid].options.pro.AllowUploadXLSX = false;
+    cgJsData[gid].options.pro.AllowUploadCSV = false;
+    cgJsData[gid].options.pro.AllowUploadMP3 = false;
+    cgJsData[gid].options.pro.AllowUploadM4A = false;
+    cgJsData[gid].options.pro.AllowUploadOGG = false;
+    cgJsData[gid].options.pro.AllowUploadWAV = false;
+    cgJsData[gid].options.pro.AllowUploadMP4 = false;
+    cgJsData[gid].options.pro.AllowUploadMOV = false;
+    cgJsData[gid].options.pro.AllowUploadWEBM = false;
+    cgJsData[gid].options.pro.AllowUploadPPT = false;
+    cgJsData[gid].options.pro.AllowUploadPPTX = false;
+
+    if(cgJsData[gid].forms.upload){
+        for(var fieldId in cgJsData[gid].forms.upload){
+            if(!cgJsData[gid].forms.upload.hasOwnProperty(fieldId)){
+                break;
+            }
+            var Field_Type = cgJsData[gid].forms.upload[fieldId]['Field_Type'];
+
+            if(Field_Type=='image-f' && cgJsData[gid].forms.upload[fieldId]['Field_Content']){
+
+                var Field_Content = cgJsData[gid].forms.upload[fieldId]['Field_Content'];
+
+                if(typeof Field_Content['file-type-img'] != 'undefined' && Field_Content['file-type-img']!='img'){
+                    cgJsData[gid].options.pro.AllowUploadIMG = false;
+                }
+
+                if(typeof Field_Content['alternative-file-type-pdf'] != 'undefined' && Field_Content['alternative-file-type-pdf']=='pdf'){
+                    cgJsData[gid].options.pro.AllowUploadPDF = true;
+                }else if(typeof Field_Content['alternative-file-type-pdf'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadPDF = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-zip'] != 'undefined' && Field_Content['alternative-file-type-zip']=='zip'){
+                    cgJsData[gid].options.pro.AllowUploadZIP = true;
+                }else if(typeof Field_Content['alternative-file-type-zip'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadZIP = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-txt'] != 'undefined' && Field_Content['alternative-file-type-txt']=='txt'){
+                    cgJsData[gid].options.pro.AllowUploadTXT = true;
+                }else if(typeof Field_Content['alternative-file-type-txt'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadTXT = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-doc'] != 'undefined' && Field_Content['alternative-file-type-doc']=='doc'){
+                    cgJsData[gid].options.pro.AllowUploadDOC = true;
+                }else if(typeof Field_Content['alternative-file-type-doc'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadDOC = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-docx'] != 'undefined' && Field_Content['alternative-file-type-docx']=='docx'){
+                    cgJsData[gid].options.pro.AllowUploadDOCX = true;
+                }else if(typeof Field_Content['alternative-file-type-docx'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadDOCX = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-xls'] != 'undefined' && Field_Content['alternative-file-type-xls']=='xls'){
+                    cgJsData[gid].options.pro.AllowUploadXLS = true;
+                }else if(typeof Field_Content['alternative-file-type-xls'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadXLS = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-xlsx'] != 'undefined' && Field_Content['alternative-file-type-xlsx']=='xlsx'){
+                    cgJsData[gid].options.pro.AllowUploadXLSX = true;
+                }else if(typeof Field_Content['alternative-file-type-xlsx'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadXLSX = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-csv'] != 'undefined' && Field_Content['alternative-file-type-csv']=='csv'){
+                    cgJsData[gid].options.pro.AllowUploadCSV = true;
+                }else if(typeof Field_Content['alternative-file-type-csv'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadCSV = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-mp3'] != 'undefined' && Field_Content['alternative-file-type-mp3']=='mp3'){
+                    cgJsData[gid].options.pro.AllowUploadMP3 = true;
+                }else if(typeof Field_Content['alternative-file-type-mp3'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadMP3 = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-m4a'] != 'undefined' && Field_Content['alternative-file-type-m4a']=='m4a'){
+                    cgJsData[gid].options.pro.AllowUploadM4A = true;
+                }else if(typeof Field_Content['alternative-file-type-m4a'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadM4A = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-ogg'] != 'undefined' && Field_Content['alternative-file-type-ogg']=='ogg'){
+                    cgJsData[gid].options.pro.AllowUploadOGG = true;
+                }else if(typeof Field_Content['alternative-file-type-ogg'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadOGG = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-wav'] != 'undefined' && Field_Content['alternative-file-type-wav']=='wav'){
+                    cgJsData[gid].options.pro.AllowUploadWAV = true;
+                }else if(typeof Field_Content['alternative-file-type-wav'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadWAV = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-mp4'] != 'undefined' && Field_Content['alternative-file-type-mp4']=='mp4'){
+                    cgJsData[gid].options.pro.AllowUploadMP4 = true;
+                }else if(typeof Field_Content['alternative-file-type-mp4'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadMP4 = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-mov'] != 'undefined' && Field_Content['alternative-file-type-mov']=='mov'){
+                    cgJsData[gid].options.pro.AllowUploadMOV = true;
+                }else if(typeof Field_Content['alternative-file-type-mov'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadMOV = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-webm'] != 'undefined' && Field_Content['alternative-file-type-webm']=='webm'){
+                    cgJsData[gid].options.pro.AllowUploadWEBM = true;
+                }else if(typeof Field_Content['alternative-file-type-webm'] == 'undefined' && cgJsData[gid].options.general.Version>=17){// by default allowed in PRO version
+                    cgJsData[gid].options.pro.AllowUploadWEBM = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-ppt'] != 'undefined' && Field_Content['alternative-file-type-ppt']=='ppt'){
+                    cgJsData[gid].options.pro.AllowUploadPPT = true;
+                }else if(typeof Field_Content['alternative-file-type-ppt'] == 'undefined' && cgJsData[gid].options.general.Version>=17){
+                    // since version 17.0.3 no auto set for PRO version of new file types, will be set when creating gallery
+                    //cgJsData[gid].options.pro.AllowUploadPPT = true;
+                }
+
+                if(typeof Field_Content['alternative-file-type-pptx'] != 'undefined' && Field_Content['alternative-file-type-pptx']=='pptx'){
+                    cgJsData[gid].options.pro.AllowUploadPPTX = true;
+                }else if(typeof Field_Content['alternative-file-type-pptx'] == 'undefined' && cgJsData[gid].options.general.Version>=17){
+                    // since version 17.0.3 no auto set for PRO version of new file types, will be set when creating gallery
+                    //cgJsData[gid].options.pro.AllowUploadPPTX = true;
+                }
+
+            }
+
+        }
+    }
+
+    if(!cgJsClass.gallery.vars.isProVersion){
+        cgJsData[gid].options.pro.AllowUploadIMG = true; // in normal version always true for sure
+        cgJsData[gid].options.pro.AllowUploadPDF = false;
+        cgJsData[gid].options.pro.AllowUploadZIP = false;
+        //cgJsData[gid].options.pro.AllowUploadTXT = false;
+        //cgJsData[gid].options.pro.AllowUploadDOC = false;
+        cgJsData[gid].options.pro.AllowUploadDOCX = false;
+        //cgJsData[gid].options.pro.AllowUploadXLS = false;
+        cgJsData[gid].options.pro.AllowUploadXLSX = false;
+        //cgJsData[gid].options.pro.AllowUploadCSV = false;
+        cgJsData[gid].options.pro.AllowUploadMP3 = false;
+        cgJsData[gid].options.pro.AllowUploadM4A = false;
+        cgJsData[gid].options.pro.AllowUploadOGG = false;
+        cgJsData[gid].options.pro.AllowUploadWAV = false;
+        cgJsData[gid].options.pro.AllowUploadMP4 = false;
+        cgJsData[gid].options.pro.AllowUploadMOV = false;
+        cgJsData[gid].options.pro.AllowUploadWEBM = false;
+        //cgJsData[gid].options.pro.AllowUploadPPT = false;
+        cgJsData[gid].options.pro.AllowUploadPPTX = false;
+    }
+
 }
 cgJsClass.gallery.upload.functions.initInputDate = function ($,inputSelector,valueToSet,cgCenterDivClasses,isFromBulkUploadNewImageAdded){// if inputSelector then must be from user gallery edit
         var inputSelectorToCheck = '.cg_input_date_class';
@@ -256,7 +422,7 @@ cgJsClass.gallery.upload.functions.preventDefault =  function(e,gid,$cg_form_div
             cgJsData[gid].vars.mainCGdivUploadForm.find('.cg_input_error:not(.cg_hide)').first().parent().get(0).scrollIntoView();
         }
     };
-cgJsClass.gallery.upload.functions.previewOnload = function (fileReaderBase64,index,$mainCGdivUploadForm,$cg_form_div_image_step,gid,file) {
+cgJsClass.gallery.upload.functions.previewOnload = function (fileReaderBase64,index,$mainCGdivUploadForm,$cg_form_div_image_step,gid,file,fileType) {
 
         var BulkUploadQuantity = cgJsData[gid].options.general.BulkUploadQuantity;
         var BulkUploadMinQuantity = cgJsData[gid].options.general.BulkUploadMinQuantity;
@@ -293,12 +459,65 @@ cgJsClass.gallery.upload.functions.previewOnload = function (fileReaderBase64,in
 
                     $cg_form_div_image_step.find('.cg_form_div_image_upload').addClass('cg_form_div_image_upload_added');
 
+                    if(fileType=='application/pdf'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_pdf');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='application/x-zip-compressed'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_zip');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='text/plain'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_txt');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='application/msword'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_doc');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='application/vnd.openxmlformats-officedocument.wordprocessingml.document'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_docx');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='application/vnd.ms-excel'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_xls');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_xlsx');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='text/csv'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_csv');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='audio/mpeg'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_mp3');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='audio/x-m4a'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_m4a');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='audio/ogg'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_ogg');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='audio/wav'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_wav');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='video/mp4'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_mp4');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='video/quicktime'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_mov');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='video/webm'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_webm');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='application/vnd.ms-powerpoint'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_ppt');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else if(fileType=='application/vnd.openxmlformats-officedocument.presentationml.presentation'){
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).addClass('cg_form_div_alternative_file_upload_preview_div_container_pptx');
+                        $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).find('.cg_form_div_image_upload_preview_div_container_file_name').text(file.name);
+                    }else{
                     $cg_form_div_image_step.find('.cg_form_div_image_upload_preview #cg_form_div_image_upload_preview_div_container' + index).append(
                         jQuery('<div class="cg_form_div_image_upload_preview_img" />').css({
                             'background': 'url("' + base64url + '") no-repeat center center',
                             'display': 'none'
                         })
                     );
+                    }
 
                     var $cg_input_image_upload_label = $cg_form_div_image_step.find('.cg_input_image_upload_label').clone();
                     $cg_input_image_upload_label.removeClass('cg_hide cg_input_image_upload_label').addClass('cg_input_image_upload_label_preview').text('');

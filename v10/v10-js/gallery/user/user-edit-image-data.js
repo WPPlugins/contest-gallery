@@ -68,6 +68,17 @@ cgJsClass.gallery.user.editImageDataProcess = function($saveImageDataButton){
             // has to be done this way, do not use cgCenterDiv.find('.cg-center-image-info-edit-icon').click();
             cgJsClass.gallery.views.singleViewFunctions.editCloseInfoUserGallery($cgCenterDiv);
 
+            if(
+                cgJsData[gid].options.visual['Field3IdGalleryView'] &&
+                cgJsData[gid].vars.info[realId] &&
+                cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']] &&
+                cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']
+            ){
+                $cgCenterDiv.find('.cg-center-image-name').text(cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']);
+            }else{
+                $cgCenterDiv.find('.cg-center-image-name').text(cgJsData[gid].vars.rawData[realId]['NamePic']);
+            }
+
         },1500);
 
     }).fail(function(xhr, status, error) {

@@ -370,6 +370,11 @@ cgJsClass.gallery.function.message.close = function (isOnBlurIrrelevant){
 
     cgJsClass.gallery.function.general.tools.backdropHide();
 
+    if(cgJsClass.gallery.vars.dom.body.hasClass('cg_show_select_vote_multiple_stars_opened')){
+        cgJsClass.gallery.vars.dom.html.removeClass('cg_no_scroll');
+        cgJsClass.gallery.vars.dom.body.removeClass('cg_no_scroll');
+    }
+
 };
 cgJsClass.gallery.function.message.removeCloseMessageFrameOnBodyClick = function(){
 

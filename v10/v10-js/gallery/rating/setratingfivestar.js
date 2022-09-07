@@ -123,7 +123,7 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         '<div class="cg_gallery_rating_div_star" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'" data-cg-gid="' + gid + '" >' +
         '</div>' +
         // '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count"> x' + countR + '  ('+ratingData['RatingAverage']+' / '+cgJsData[gid].options.general.AllowRatingDynamic+') </div>' +
-        '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count '+cg_gallery_rating_div_count_hide_until_vote+'"> '+ratingData['RatingTotal']+' </div>' +
+        '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count '+cg_gallery_rating_div_count_hide_until_vote+'"> '+ratingData['RatingTotal']+' </div><div class="cg_voted_confirm" data-cg-tooltip="'+cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPicture+'"></div>' +
         cg_rate_minus+
         '</div>'
     );
@@ -264,8 +264,14 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         $cg_pointer_events_none = 'cg_pointer_events_none';
     }*/
 
+    var cg_already_voted = '';
+
+    if(cgJsData[gid].cgJsCountRuser && cgJsData[gid].cgJsCountRuser[realId]){
+        cg_already_voted = 'cg_already_voted';
+    }
+
     var ratingDivString = '<div class="cg_gallery_rating_div cg_gallery_rating_div_five_stars '+$cg_pointer_events_none+'" id="cg_gallery_rating_div' + realId + '">' +
-        '<div class="cg_gallery_rating_div_child cg_gallery_rating_div_child_five_star '+position+'" id="cg_gallery_rating_div_child' + realId + '" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'">' +
+        '<div class="cg_gallery_rating_div_child '+cg_already_voted+' cg_gallery_rating_div_child_five_star '+position+'" id="cg_gallery_rating_div_child' + realId + '" data-cg-gid="'+gid+'" data-cg-real-id="'+realId+'">' +
         '</div>'+
         '</div>';
 

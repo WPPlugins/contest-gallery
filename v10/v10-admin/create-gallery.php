@@ -20,6 +20,9 @@ $tablename_entries = $wpdb->prefix . "contest_gal1ery_entries";
 $tablenameGoogleOptions = $wpdb->prefix . "contest_gal1ery_google_options";
 $table_posts = $wpdb->prefix . "posts";
 
+cg_check_if_database_tables_ok();
+cg_check_if_upload_folder_permissions_ok();
+
 $thumbSizesWp = array();
 $thumbSizesWp['thumbnail_size_w'] = get_option("thumbnail_size_w");
 $thumbSizesWp['medium_size_w'] = get_option("medium_size_w");
@@ -42,20 +45,20 @@ if(!empty($_POST['cg_create'])){
     $dbVersion = get_option( "p_cgal1ery_db_version" );
 
     // input options
-    $GalleryUploadTextBefore = "<h2>Welcome to the photo contest</h2><p>Upload your image to be a part of the photo contest</p>";
+    $GalleryUploadTextBefore = "<h2>Welcome to the contest</h2><p>Upload your file to be a part of the contest</p>";
     $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES);
 
     // input options
-    $confirmation_text = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
+    $confirmation_text = '<p>Your file upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
 <br/><br/>This text can be configurated in "Edit options" > "Upload options" > "Upload form shortcode configuration"<br/><br/>
-"Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
+"Automatically activate users files after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
     $confirmation_text = htmlentities($confirmation_text, ENT_QUOTES);
 
     // NICHT LÖSCHEN!!!! $GalleryUploadConfirmationText wird in create-options nicht neu kreiert
-    $GalleryUploadConfirmationText = '<p>Your picture upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
+    $GalleryUploadConfirmationText = '<p>Your file upload was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
 <br/><br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br/><br/>
-"Automatically activate users images after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
+"Automatically activate users files after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
 </p>';
     $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES);
 
@@ -65,7 +68,7 @@ if(!empty($_POST['cg_create'])){
     $ForwardAfterLoginText = 'You are now logged in. Have fun with photo contest.';
     $TextEmailConfirmation = 'Complete your registration by clicking on the link below: <br/><br/> $regurl$';
     $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the photo contest.';
-    $RegUserUploadOnlyText = 'You have to be registered and logged in to upload your images.';
+    $RegUserUploadOnlyText = 'You have to be registered and logged in to upload your files.';
     // Determine email of blog admin and variables for email table
     $RegMailAddressor = trim(get_option('blogname'));
     $RegMailReply = get_option('admin_email');
@@ -191,10 +194,10 @@ if(!empty($_POST['cg_create'])){
     $from = get_option('blogname');
     $reply = get_option('admin_email');
     $AdminMail = get_option('admin_email');
-    $Header = 'Your picture was published';
-    $HeaderActivationMail = 'Your picture was published';
+    $Header = 'Your file was published';
+    $HeaderActivationMail = 'Your file was published';
     $HeaderAdminMail = 'A picture was published';
-    $Content = 'Dear Sir or Madam<br/>Your picture was published<br/><br/><b>$url$</b>';
+    $Content = 'Dear Sir or Madam<br/>Your file was published<br/><br/><b>$url$</b>';
     $ContentAdminMail = 'Dear Admin<br/><br/>A new picture was published<br/><br/><br/>$info$';
 
 
@@ -335,13 +338,37 @@ if(!empty($_POST['cg_create'])){
 
     // Erschaffen von Form Input Image und Text-F und einstellen show in gallery und slider, Form_Output will be also created later bottom
 
-    $fieldContent['titel']="Picture upload";
-
-    $fieldContent = serialize($fieldContent);
+    $fieldContent['titel']="File upload";
 
     $imageF = 'image-f';
 
     //$wpdb->insert( $tablename_form_input, array( 'id' => '', 'GalleryID' => $nextIDgallery, 'Field_Type' => 'image-f', "Field_Order" => 2, "Field_Content" => $fieldContent ) );
+
+    $fieldContent['file-type-img'] = 'img';
+
+    /**###NORMAL###**/
+    $fieldContent['alternative-file-type-pdf'] = '';
+    $fieldContent['alternative-file-type-zip'] = '';
+    $fieldContent['alternative-file-type-txt'] = 'txt';
+    $fieldContent['alternative-file-type-doc'] = 'doc';
+    $fieldContent['alternative-file-type-docx'] = '';
+    $fieldContent['alternative-file-type-xls'] = 'xls';
+    $fieldContent['alternative-file-type-xlsx'] = '';
+    $fieldContent['alternative-file-type-csv'] = 'csv';
+    $fieldContent['alternative-file-type-mp3'] = '';
+    $fieldContent['alternative-file-type-m4a'] = '';
+    $fieldContent['alternative-file-type-ogg'] = '';
+    $fieldContent['alternative-file-type-wav'] = '';
+    $fieldContent['alternative-file-type-mp4'] = '';
+    $fieldContent['alternative-file-type-mov'] = '';
+    //$fieldContent['alternative-file-type-avi'] = '';
+    $fieldContent['alternative-file-type-webm'] = '';
+    //$fieldContent['alternative-file-type-wmv'] = '';
+    $fieldContent['alternative-file-type-ppt'] = 'ppt';
+    $fieldContent['alternative-file-type-pptx'] = '';
+    /**###NORMAL-END###**/
+
+    $fieldContent = serialize($fieldContent);
 
     $wpdb->query($wpdb->prepare(
         "
@@ -434,6 +461,15 @@ if(!empty($_POST['cg_create'])){
         array('%d')
     );
 
+    // Dann next ID hier einfügen zum anezgein des alternative file type names in single view!!!!
+    $wpdb->update(
+        "$tablename_options_visual",
+        array('Field3IdGalleryView' => $textIdFormInput),
+        array('GalleryID' => $nextIDgallery),
+        array('%d'),
+        array('%d')
+    );
+
     include('create-gallery-create-categories.php');
 
     do_action('cg_json_upload_form',$nextIDgallery);
@@ -477,7 +513,7 @@ if(!empty($_POST['cg_create'])){
 						%s,%d,%s)
 					",
         '',$imageIdFormInput,$nextIDgallery,
-        'image-f',3,'Picture upload'
+        'image-f',3,'File upload'
     ));
 
     // Erschaffen von Form_Output single pic --- ENDE
@@ -554,10 +590,13 @@ if(!empty($_POST['cg_create'])){
 
         // Create a registry form and options  for all galleries since 14.0.0 --- END
 
+        $isNewGallery = true;
+
         include('options/json-options.php');
 
         $jsonOptions['visual']['Field1IdGalleryView'] = $textIdFormInput;
         $jsonOptions['visual']['Field2IdGalleryView'] = $textIdFormInput;
+        $jsonOptions['visual']['Field3IdGalleryView'] = $textIdFormInput;
 
         $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-options.json', 'w');
         fwrite($fp, json_encode($jsonOptions));

@@ -220,6 +220,10 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 
                 echo "<div class='cg_form_div_image_container' data-cg-index='$i'>";
 
+/*                echo "<pre>";
+                var_dump('$jsonUploadFormSortedByFieldOrder');
+                print_r($jsonUploadFormSortedByFieldOrder);
+            echo "</pre>";*/
 
                 foreach($jsonUploadFormSortedByFieldOrder as $fieldOrder => $field){
 
@@ -228,8 +232,12 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                         $Field_Order = $field['Field_Order'];
                         $Field_Content = $field['Field_Content'];
 
+                $cgFormDivAlternativeFileUpload = '';
+                if(!empty($Field_Content['alternative-file-type']) && $Field_Content['alternative-file-type']!='img'){
+                    $cgFormDivAlternativeFileUpload = 'cg_form_div_alternative_file_upload';
+                }
 
-                        echo "<div class='cg_form_div cg_form_div_image_upload' 
+                 echo "<div class='cg_form_div cg_form_div_image_upload $cgFormDivAlternativeFileUpload' 
                             $ondragSingleUpload
                         >";
                         echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
@@ -237,6 +245,18 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                         echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition' name='data[]' />";// Content Feld
                         echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
                         echo "</div>";
+
+                if(!empty($Field_Content['alternative-file-type']) && $Field_Content['alternative-file-type']!='img' && empty($Field_Content['alternative-file-preview-hide'])){
+                    // not used in the moment 04.05.2022
+/*                    echo "<div class='cg_form_div cg_form_div_image_upload cg_form_div_image_alternative_file_preview_upload cg_hide'
+                            $ondragSingleUpload
+                        >";
+                        echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
+                        echo "<label class='cg_input_image_upload_label' for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition'>".$Field_Content['alternative-file-title']."</label>";
+                        echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition' name='data[]' />";// Content Feld
+                        echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
+                    echo "</div>";*/
+                }
 
                         break;
 

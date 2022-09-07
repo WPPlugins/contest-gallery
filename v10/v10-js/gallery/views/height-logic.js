@@ -331,8 +331,17 @@ cgJsClass.gallery.heightLogic = {
             realWidthArray.push(width);
 
 
+            var imgType = cgJsData[gid].vars.rawData[realId].ImgType;
 
+            var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+            if(isAlternativeFileType){
+                var width = HeightLookHeight*1.5;// if 200 height, then 300 width and so on
+                var height = HeightLookHeight;
+                var newWidth = width*HeightLookHeight/height;
+            }else{
             var newWidth = width*HeightLookHeight/height;
+            }
 
             // die einzelnen neu ermittelten Breiten die durch die vorgegebene Höhe entstehen werden gesammelt
             widthArray.push(newWidth);
@@ -687,6 +696,7 @@ cgJsClass.gallery.heightLogic = {
             // thumbnail_size_w, medium_size_w and large_size_w calculation will be done in init-gallery-getjson imageDataPreProcess with calculateSizeImageDataPreProcess function
             var imgSrcMediumWidth = parseInt(cgJsData[gid].vars.rawData[realId].medium_size_w);
             var imgSrcLarge = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId].large);
+            var imgType = cgJsData[gid].vars.rawData[realId].ImgType;
             // thumbnail_size_w, medium_size_w and large_size_w calculation will be done in init-gallery-getjson imageDataPreProcess with calculateSizeImageDataPreProcess function
             var imgSrcLargeWidth = parseInt(cgJsData[gid].vars.rawData[realId].large_size_w);
             var imgSrcOriginal = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId].full);
@@ -700,6 +710,8 @@ cgJsClass.gallery.heightLogic = {
             var cg_ForwardFrom = cgJsData[gid].options.general.ForwardFrom;
             var cg_FullSizeImageOutGalleryNewTab = cgJsData[gid].options.general.FullSizeImageOutGalleryNewTab;
             var cg_FullSizeImageOutGallery = cgJsData[gid].options.general.FullSizeImageOutGallery;
+
+            var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
 
 
                 var realId = cgJsData[gid].image[index][firstKey]['id'];
@@ -745,7 +757,9 @@ cgJsClass.gallery.heightLogic = {
 
                 if(cgJsClass.gallery.vars.switchViewsClicked==true){
                     cgShowObject.removeAttr('style width height');
+                    if(isAlternativeFileType!='video'){
                     cgShowObject.find('.cg_append').removeAttr('style width height');
+                    }
                     // cgShowObject.find('.cg_append_image').removeAttr('style width height');
                 }
 
@@ -1116,7 +1130,11 @@ cgJsClass.gallery.heightLogic = {
                     });*/
                 }
 
-                if(cgJsData[gid].options.general.FbLikeGallery>=1){
+                var imgType = cgJsData[gid].vars.rawData[realId].ImgType;
+
+            var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
+
+                if(cgJsData[gid].options.general.FbLikeGallery>=1 && !isAlternativeFileType){
                     cgShowObject.find('#cgFacebookGalleryDiv'+realId).removeClass('cg_hide');
                 }
 
@@ -1146,10 +1164,25 @@ cgJsClass.gallery.heightLogic = {
                         }
                     }*/
 
-                    var imageObject = $('<figure class="cg_figure"><div id="cg_append'+realId+'" class="cg_append '+cgImageThumbRotation+'" '+postTitle+' '+postAlt+'></div><figcaption class="cg_figcaption"></figcaption></figure>');
+                    var cg_append_file_type = '';
 
+                    var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
 
-                    if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                    if(isAlternativeFileType){
+                        cg_append_file_type = 'cg_append_alternative_file_type cg_append_'+imgType;
+                    }
+
+                    if(isAlternativeFileType && isAlternativeFileType=='video'){
+                        // cg_append class is important to set for sliderView
+                        var imageObject = $('<video width="100%" height="100%"  class="cg_append cg_append_alternative_file_type_video" id="cg_append'+realId+'" >' +
+                                '<source src="'+imgSrcOriginal+'" type="video/mp4">' +
+                                '<source src="'+imgSrcOriginal+'" type="video/'+imgType+'">' +
+                            '</video>');
+                    }else{
+                    var imageObject = $('<figure class="cg_figure"><div id="cg_append'+realId+'" class="cg_append '+cg_append_file_type+' '+cgImageThumbRotation+'" '+postTitle+' '+postAlt+'></div><figcaption class="cg_figcaption"></figcaption></figure>');
+                    }
+
+                    if((cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90') && isAlternativeFileType!='video'){
                         imageObject.find('.cg_append').css({
                             'width': ''+height+'px',// !IMPORTANT here when rotating 100% should not be used which is set in CSS files
                             'height': ''+widthDiv+'px'// !IMPORTANT here when rotating 100% should not be used which is set in CSS files
@@ -1171,7 +1204,7 @@ cgJsClass.gallery.heightLogic = {
 
                         // thumb wird nicht verwendet, da thumb quadratisches abgeschnittenes bild ist und somot nicht passen könnte
                         if(width<=imgSrcMediumWidth && imgSrcMediumWidth >= 500){// take not smaller then 500, otherwise might not look good on mobiles
-                            imgSrc = imgSrcMedium;
+                            imgSrc = imgSrcLarge;
                         }
                         else if(width<=imgSrcLargeWidth && imgSrcLargeWidth >= 500){// take not smaller then 500, otherwise might not look good on mobiles
                             imgSrc = imgSrcLarge;
@@ -1184,11 +1217,11 @@ cgJsClass.gallery.heightLogic = {
                     if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
                         //imageObject.find('.cg_append').css('background','url("'+imgSrcLarge+'") no-repeat center center');
                         var $cgAppend = imageObject.find('.cg_append');
-                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrcLarge,realId);
+                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrcLarge,realId,gid);
                     }else{
                         //imageObject.find('.cg_append').css('background','url("'+imgSrc+'") no-repeat center center');
                         var $cgAppend = imageObject.find('.cg_append');
-                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrc,realId);
+                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrc,realId,gid);
                     }
 
                     if(cgJsData[gid].options.general.FullSizeImageOutGallery==1){
@@ -1276,7 +1309,7 @@ cgJsClass.gallery.heightLogic = {
 
                     // thumb wird nicht verwendet, da thumb quadratisches abgeschnittenes bild ist und somot nicht passen könnte
                     if(width<=imgSrcMediumWidth){
-                        imgSrc = imgSrcMedium;
+                        imgSrc = imgSrcLarge;
                     }
                     else if(width<=imgSrcLargeWidth){
                         imgSrc = imgSrcLarge;
@@ -1291,6 +1324,7 @@ cgJsClass.gallery.heightLogic = {
                     }
 
                     if(cgJsData[gid].image[index][objectKey].rThumb=='270' || cgJsData[gid].image[index][objectKey].rThumb=='90'){
+                        if(isAlternativeFileType!='video'){
                         var $cgAppend = cgShowObject.find('.cg_append');
                         $cgAppend.css({
                             //'background': 'url("'+imgSrcLarge+'") no-repeat center center',// always image large to go sure when rotated!!! Otherwsise could be looking washed because low resolution.
@@ -1298,8 +1332,10 @@ cgJsClass.gallery.heightLogic = {
                             'height': ''+widthDiv+'px',// !IMPORTANT here when rotating 100% should not be used which is set in CSS files
                             'border': 'none'
                         });
-                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrcLarge,realId);
+                        }
+                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrcLarge,realId,gid);
                     }else{
+                        if(isAlternativeFileType!='video'){
                         var $cgAppend = cgShowObject.find('.cg_append');
                         $cgAppend.css({
                            // 'background': 'url("'+imgSrc+'") no-repeat center center',
@@ -1307,7 +1343,8 @@ cgJsClass.gallery.heightLogic = {
                             'height': ''+height+'px',
                             'border': 'none'
                         });
-                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrc,realId);
+                        }
+                        cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery(cgShowObject,$cgAppend,imgSrc,realId,gid);
                     }
 
                     if(cgJsData[gid].vars.info[realId] && cgJsData[gid].vars.modernHover){

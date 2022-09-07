@@ -32,7 +32,7 @@ echo "</div>";
 echo '</form>';
 
 if($LostPasswordMailActive==1){
-    echo "<div><a href='' id='cgLostPasswordLinkButton'>Lost password?</a></div>";
+    echo "<div><a href='' id='cgLostPasswordLinkButton'>$language_LostPassword</a></div>";
 }
 
 echo "</div>";// mainCGdivUploadFormContainer close

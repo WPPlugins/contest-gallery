@@ -277,6 +277,14 @@ cgJsClass.gallery.getJson = {
                 cgJsData[gid].options.pro.AllowUploadGIF = 0;
             }
 
+            if(typeof cgJsData[gid].options.general.ActivatePostMaxMBfile == 'undefined'){
+                cgJsData[gid].options.general.ActivatePostMaxMBfile = 1;
+            }
+
+            if(typeof cgJsData[gid].options.general.PostMaxMBfile == 'undefined'){
+                cgJsData[gid].options.general.PostMaxMBfile = 2;
+            }
+
             // for testing
             //cgJsData[gid].options.general.AllowRating = 15;
             cgJsData[gid].options.general.AllowRatingDynamic = 0;
@@ -319,6 +327,8 @@ cgJsClass.gallery.getJson = {
                     }
                 }
 
+                cgJsClass.gallery.upload.functions.initForGallery(gid);
+
                 if(cgJsData[gid].vars.isOnlyUploadForm){
                     cgJsData[gid].vars.mainCGdivUploadForm.insertBefore(cgJsData[gid].vars.mainCGdivContainer);
                     cgJsData[gid].vars.mainCGdivContainer.remove();
@@ -342,7 +352,7 @@ cgJsClass.gallery.getJson = {
                     $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-gallery-tstamp.json", {_: new Date().getTime()}).done(function( data ) {
                     }).done(function(tstamp) {
 
-                        cgJsClass.gallery.getJson.lastTstamp = tstamp;
+                        cgJsData[gid].vars.lastTstamp = tstamp;
 
                         try{
                             cgJsClass.gallery.indexeddb.init(uploadFolderUrl,gid,tstamp);
@@ -386,7 +396,7 @@ cgJsClass.gallery.getJson = {
         }).done(function(tstamp) {
 
           //  if(tstamp != cgJsClass.gallery.getJson.lastTstamp){
-                cgJsClass.gallery.getJson.lastTstamp = tstamp;
+                cgJsData[gid].vars.lastTstamp = tstamp;
                 cgJsClass.gallery.getJson.getImages(uploadFolderUrl,gid,tstamp);
          //   }
 

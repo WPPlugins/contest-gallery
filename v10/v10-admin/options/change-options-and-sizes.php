@@ -1138,6 +1138,9 @@ if (!empty($_POST['changeSize'])) {
     $ActivatePostMaxMB = (isset($_POST['ActivatePostMaxMB'])) ? '1' : '0';
     $PostMaxMB = (isset($_POST['PostMaxMB'])) ? $_POST['PostMaxMB'] : 0;
 
+    $ActivatePostMaxMBfile = (isset($_POST['ActivatePostMaxMBfile'])) ? '1' : '0';
+    $PostMaxMBfile = (isset($_POST['PostMaxMBfile'])) ? $_POST['PostMaxMBfile'] : 0;
+
     // Ermitteln des maximalen Uploads beim Hochladen in MB --- ENDE
 
     // Ermitteln ob und der Anzahl des Bulk Uploads
@@ -1207,7 +1210,8 @@ if (!empty($_POST['changeSize'])) {
             'ForwardToURL' => $ForwardToURL, 'ForwardFrom' => $ForwardFrom, 'ForwardType' => $ForwardType,
             'ActivatePostMaxMB' => $ActivatePostMaxMB, 'PostMaxMB' => $PostMaxMB, 'ActivateBulkUpload' => $ActivateBulkUpload,
             'BulkUploadQuantity' => $BulkUploadQuantity, 'BulkUploadMinQuantity' => $BulkUploadMinQuantity, 'CheckIp' => $CheckIp, 'CheckCookie' => $CheckCookie,
-            'MaxResICOon' => $MaxResICOon, 'MaxResICOwidth' => $MaxResICOwidth, 'MaxResICOheight' => $MaxResICOheight
+            'MaxResICOon' => $MaxResICOon, 'MaxResICOwidth' => $MaxResICOwidth, 'MaxResICOheight' => $MaxResICOheight,
+            'ActivatePostMaxMBfile' => $ActivatePostMaxMBfile, 'PostMaxMBfile' => $PostMaxMBfile
             ),
         array('id' => $id),
         array('%d', '%s', '%d', '%d', '%d',
@@ -1220,7 +1224,8 @@ if (!empty($_POST['changeSize'])) {
             '%d', '%d', '%d', '%d', '%d', '%d', '%d',
             '%d', '%d', '%d',
             '%d', '%d', '%d', '%d', '%d', '%d', '%d',
-            '%d', '%d', '%d'
+            '%d', '%d', '%d',
+            '%d', '%d'
             ),
         array('%d')//HINZUFÜGEN WEITERER STRINGS NICHT MÖGLICH, FÜR STRINGS UPDATE GLEICH UNTEN VERWENDEN
     );
@@ -1831,9 +1836,9 @@ if (!empty($_POST['changeSize'])) {
     $_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnly'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnly'])) ? 1 : 0;
 
     $_POST['multiple-pics']['cg_gallery']['pro']['RegUserGalleryOnlyText'] = $RegUserGalleryOnlyText;
-    $_POST['multiple-pics']['cg_gallery_user']['pro']['RegUserGalleryOnlyText'] =$RegUserGalleryOnlyText;// this setting is irrelevant for user gallery
     $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['RegUserGalleryOnlyText'] = (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['pro']['RegUserGalleryOnlyText'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_no_voting']['pro']['RegUserGalleryOnlyText']) : '';
     $_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText'] = (!empty($_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_winner']['pro']['RegUserGalleryOnlyText']) : '';
+    $_POST['multiple-pics']['cg_gallery_user']['pro']['RegUserGalleryOnlyText'] = (!empty($_POST['multiple-pics']['cg_gallery_user']['pro']['RegUserGalleryOnlyText'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_user']['pro']['RegUserGalleryOnlyText']) : '';
 
     $GalleryID = $id;
 

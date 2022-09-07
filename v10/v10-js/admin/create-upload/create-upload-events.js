@@ -31,6 +31,70 @@ jQuery(document).ready(function ($) {
     });
     // check watermark --- END
 
+    // #cgSelectFileType
+    $(document).on('change', '#cgSelectFileType', function () {
+
+        $('#cgFileTypeIMG').val('');
+        $('#cgAlternativeFileTypePDF').val('');
+        $('#cgAlternativeFileTypeZIP').val('');
+        $('#cgAlternativeFileTypeTXT').val('');
+        $('#cgAlternativeFileTypeDOC').val('');
+        $('#cgAlternativeFileTypeDOCX').val('');
+        $('#cgAlternativeFileTypeXLS').val('');
+        $('#cgAlternativeFileTypeXLSX').val('');
+        $('#cgAlternativeFileTypeCSV').val('');
+        $('#cgAlternativeFileTypeMP3').val('');
+        $('#cgAlternativeFileTypeM4A').val('');
+        $('#cgAlternativeFileTypeOGG').val('');
+        $('#cgAlternativeFileTypeWAV').val('');
+        $('#cgAlternativeFileTypeMP4').val('');
+        //$('#cgAlternativeFileTypeAVI').val('');
+        $('#cgAlternativeFileTypeMOV').val('');
+        $('#cgAlternativeFileTypeWEBM').val('');
+        $('#cgAlternativeFileTypePPT').val('');
+        $('#cgAlternativeFileTypePPTX').val('');
+        //$('#cgAlternativeFileTypeWMV').val('');
+
+        if($(this).val().length==0){
+            alert('At least one upload file type has to be selected');
+            $('#cgSelectFileType').val('img');// select img in select
+            $('#cgFileTypeIMG').val('img');
+        }else{
+         //   if($fileTypeKey == 'txt' OR $fileTypeKey == 'doc' OR $fileTypeKey == 'xls' OR $fileTypeKey == 'csv' OR $fileTypeKey == 'ppt'){
+
+            // For normal version!
+            if($(this).val().length >= 18 && $('#cgProFalseCheck').val()){ // if strg+a was clicked
+                $('#cgSelectFileType').val(['img','txt','doc','xls','csv','ppt']);// select img in select
+                $('#cgFileTypeIMG').val('img');
+                $('#cgAlternativeFileTypeTXT').val('txt');
+                $('#cgAlternativeFileTypeDOC').val('doc');
+                $('#cgAlternativeFileTypeXLS').val('xls');
+                $('#cgAlternativeFileTypeCSV').val('csv');
+                $('#cgAlternativeFileTypePPT').val('ppt');
+            }else{
+                $(this).val().forEach(function (value){
+                    if(value=='img'){
+                        $('#cgFileType'+value.toUpperCase()).val(value);
+                    }else{
+                        $('#cgAlternativeFileType'+value.toUpperCase()).val(value);
+                    }
+                });
+            }
+        }
+
+    });
+    // #cgSelectFileType --- END
+
+    // #cgAlternativeFilePreviewHide
+    $(document).on('change', '#cgAlternativeFilePreviewHide', function () {
+        if($(this).prop('checked')){
+            $('#cgAlternativeFileTitle').addClass('cg_disabled_background_color_e0e0e0');
+        }else{
+            $('#cgAlternativeFileTitle').removeClass('cg_disabled_background_color_e0e0e0');
+        }
+    });
+    // #cgAlternativeFilePreviewHide --- END
+
     $(document).on('click', '#ausgabe1.cg_create_upload .cg_recaptcha_icon', function () {
         $(this).closest('.formField').find('.cg_reca_key').val($('#cgRecaptchaKey').val());
     });
@@ -85,6 +149,22 @@ jQuery(document).ready(function ($) {
         var id = $(this).closest('.formField').attr('id');
 
         $(".cg_info_show_gallery").each(function () {
+
+            var idToCompare = $(this).closest('.formField').attr('id');
+
+            if(id != idToCompare){
+                $(this).prop("checked", false);
+            }
+
+        });
+
+    });
+
+    $(document).on('click', '#ausgabe1.cg_create_upload .cg_alternative_file_type_name_check', function (e) {
+
+        var id = $(this).closest('.formField').attr('id');
+
+        $(".cg_alternative_file_type_name_check").each(function () {
 
             var idToCompare = $(this).closest('.formField').attr('id');
 
@@ -340,6 +420,11 @@ jQuery(document).ready(function ($) {
                     "<input type='checkbox' class='cg_tag_show_gallery' style='margin-top:0;' name='upload[-" + nfCount + "][tagInGallery]'>" +
                     "</div>" +
                     "<br>" +
+                    "<hr>" +
+                    "<div class='cg_tag_show_gallery_container' style='float: none;width:unset;'>" +
+                    "<span>Use as file name (not images) for single view: (only 1 allowed):  &nbsp;</span>" +
+                    "<span><input type='checkbox' class='cg_alternative_file_type_name_check' style='margin-top:0;' name='upload[-"+nfCount+"][alternativeFileTypeName]' ></span>" +
+                    "</div>" +
                     "<hr>" +
                     '<div class="cg_tag_show_gallery_container" style="float: none;width:unset;"><span>Use as watermark for gallery images: (only 1 allowed):  &nbsp;</span><span>' +
                     '<input type="checkbox" class="cg_watermark_check" style="margin-top:0;" name="upload[-' + nfCount + '][watermarkChecked]"  value="center"></span>' +

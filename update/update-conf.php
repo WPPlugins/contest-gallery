@@ -123,7 +123,9 @@ return array(
         'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 18.11.2021
         'MaxResICOon' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
         'MaxResICOwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2000),// Update ab 01.05.2022, DEFAULT is 2000, because when updating always has to be activated at beginning, but when create table is 0 !!!
-        'MaxResICOheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2000)// Update ab 01.05.2022, DEFAULT is 2000, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'MaxResICOheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2000),// Update ab 01.05.2022, DEFAULT is 2000, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'ActivatePostMaxMBfile' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 06.05.2022
+        'PostMaxMBfile' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2),
     ),
     $tablename_options_visual => array(
         'ThumbViewBorderOpacity' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => 1), // first update

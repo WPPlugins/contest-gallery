@@ -139,7 +139,13 @@ $jsonOptions['general']['IpBlock'] = $IpBlock;
 
 $jsonOptions['general']['ThumbLookOrder'] = $ThumbLookOrder;
 $jsonOptions['general']['HeightLookOrder'] = $HeightLookOrder;
-$jsonOptions['general']['RowLookOrder'] = $RowLookOrder;
+
+if(!empty($isNewGallery)){
+    $jsonOptions['general']['RowLookOrder'] = 0;
+}else{
+    // so for old galleries still saved
+    $jsonOptions['general']['RowLookOrder'] = $RowLookOrder;
+}
 
 $jsonOptions['general']['CheckLogin'] = $CheckLogin;
 $jsonOptions['general']['CheckIp'] = $CheckIp;
@@ -158,7 +164,13 @@ $jsonOptions['general']['ShowAlwaysInfoSlider'] = $ShowAlwaysInfoSlider;
 $jsonOptions['general']['ThumbLook'] = $ThumbLook;
 $jsonOptions['general']['AdjustThumbLook'] = $AdjustThumbLook;
 $jsonOptions['general']['HeightLook'] = $HeightLook;
-$jsonOptions['general']['RowLook'] = $RowLook;
+
+if(!empty($isNewGallery)){
+    $jsonOptions['general']['RowLook'] = 0;
+}else{
+    // so for old galleries still saved
+    $jsonOptions['general']['RowLook'] = $RowLook;
+}
 
 $jsonOptions['general']['HeightLookHeight'] = $HeightLookHeight;
 $jsonOptions['general']['ThumbsInRow'] = $ThumbsInRow;
@@ -176,6 +188,9 @@ $jsonOptions['general']['ForwardType'] = $ForwardType;
 
 $jsonOptions['general']['ActivatePostMaxMB'] = $ActivatePostMaxMB;
 $jsonOptions['general']['PostMaxMB'] = $PostMaxMB;
+
+$jsonOptions['general']['ActivatePostMaxMBfile'] = $ActivatePostMaxMBfile;
+$jsonOptions['general']['PostMaxMBfile'] = $PostMaxMBfile;
 
 $jsonOptions['general']['BulkUploadQuantity'] = $BulkUploadQuantity;
 $jsonOptions['general']['BulkUploadMinQuantity'] = $BulkUploadMinQuantity;

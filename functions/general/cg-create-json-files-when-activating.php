@@ -21,6 +21,15 @@ if(!function_exists('cg_create_json_files_when_activating')){
 
         }
 
+        if(cg_is_alternative_file_type($rowObject->ImgType)){
+            $guid = $rowObject->guid;
+            $imageWidth = 0;
+            $imageHeight = 0;
+            $imgSrcThumb = '';
+            $imgSrcMedium = '';
+            $imgSrcLarge = '';
+            $imgSrcFull = $guid;
+        }else{
         // posts fields
         $imgSrcThumb=wp_get_attachment_image_src($rowObject->WpUpload, 'thumbnail');
         $imgSrcThumb=$imgSrcThumb[0];
@@ -30,13 +39,14 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imgSrcLarge=$imgSrcLarge[0];
         $imgSrcFull=wp_get_attachment_image_src($rowObject->WpUpload, 'full');
         $imgSrcFull=$imgSrcFull[0];
-
         if(!empty($rowObject->Width)){
             $imageWidth = $rowObject->Width;
             $imageHeight = $rowObject->Height;
         }else{
             $imageWidth = $imgSrcFull[1];
             $imageHeight = $imgSrcFull[2];
+        }
+            $guid = $imgSrcFull;
         }
 
         $imagesDataArray[$rowObject->id]['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
@@ -54,7 +64,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imagesDataArray[$rowObject->id]['post_name'] = $rowObject->post_name;
         $imagesDataArray[$rowObject->id]['post_caption'] = $rowObject->post_excerpt;
         $imagesDataArray[$rowObject->id]['post_alt'] = get_post_meta($rowObject->WpUpload,'_wp_attachment_image_alt',true);
-        $imagesDataArray[$rowObject->id]['guid'] = $imgSrcFull;
+        $imagesDataArray[$rowObject->id]['guid'] = $guid;
 
         // hier pauschal setzen
         $imagesDataArray[$rowObject->id]['display_name'] = '';
@@ -76,7 +86,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imageRatingArray['post_name'] = $rowObject->post_name;
         $imageRatingArray['post_caption'] = $rowObject->post_excerpt;
         $imageRatingArray['post_alt'] = get_post_meta($rowObject->WpUpload,'_wp_attachment_image_alt',true);
-        $imageRatingArray['guid'] = $imgSrcFull;
+        $imageRatingArray['guid'] = $guid;
 
         // tablename fields
         $imagesDataArray[$rowObject->id]['rowid'] = intval($rowObject->rowid);

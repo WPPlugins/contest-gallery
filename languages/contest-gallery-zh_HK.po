@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2022-05-03 17:07+0200\n"
-"PO-Revision-Date: 2022-05-03 17:08+0200\n"
+"POT-Creation-Date: 2022-08-27 22:25+0200\n"
+"PO-Revision-Date: 2022-08-27 22:25+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_HK\n"
@@ -38,7 +38,7 @@ msgstr "登出"
 msgid "Back To Gallery"
 msgstr "返回圖庫"
 
-#: check-language-general.php:49 check-language.php:302
+#: check-language-general.php:49 check-language.php:314
 msgid "This nickname is already taken"
 msgstr "這個暱稱已經被採用"
 
@@ -50,15 +50,15 @@ msgstr "比賽畫廊簡介信息"
 msgid "Remove profile image"
 msgstr "刪除個人資料圖片"
 
-#: check-language-general.php:55 check-language.php:232
+#: check-language-general.php:55 check-language.php:238
 msgid "This file type is not allowed"
 msgstr "不能接受此文件類型"
 
-#: check-language-general.php:57 check-language.php:234
+#: check-language-general.php:57 check-language.php:240
 msgid "The selected file is too large, max allowed size"
 msgstr "你選擇的文件過大、超越上限"
 
-#: check-language-general.php:59 check-language.php:277
+#: check-language-general.php:59
 msgid "Select your image"
 msgstr "選擇你的圖像"
 
@@ -66,571 +66,592 @@ msgstr "選擇你的圖像"
 msgid "required"
 msgstr "必需的"
 
-#: check-language.php:53
-msgid "Upload image"
-msgstr "上傳圖片"
+#: check-language.php:54
+msgid "Upload file"
+msgstr "上傳文件"
 
-#: check-language.php:55
+#: check-language.php:56
 msgid "Minimize upload form"
 msgstr "最小化上傳表單"
 
-#: check-language.php:57
+#: check-language.php:58
 msgid "Further upload"
 msgstr "進一步上傳"
 
-#: check-language.php:59
+#: check-language.php:60
 msgid "Search"
 msgstr "搜索"
 
-#: check-language.php:61
+#: check-language.php:62
 msgid "Sort by"
 msgstr "每個用戶的最大上傳量為"
 
-#: check-language.php:63
+#: check-language.php:64
 msgid "Random sort"
 msgstr "隨機排序"
 
-#: check-language.php:65
+#: check-language.php:66
 msgid "Show all categories"
 msgstr "顯示所有類別"
 
-#: check-language.php:67
+#: check-language.php:68
 msgid "Show less categories"
 msgstr "顯示更少的類別"
 
-#: check-language.php:69
+#: check-language.php:70
 msgid "Height view"
 msgstr "直行顯示"
 
-#: check-language.php:71
+#: check-language.php:72
 msgid "Thumb view"
 msgstr "縮略顯示"
 
-#: check-language.php:73
+#: check-language.php:74
 msgid "Row view"
 msgstr "橫行顯示"
 
-#: check-language.php:75
+#: check-language.php:76
 msgid "Slider view"
 msgstr "滑塊視圖"
 
-#: check-language.php:77
+#: check-language.php:78
 msgid "Blog view"
 msgstr "博客視圖"
 
-#: check-language.php:79
+#: check-language.php:80
 msgid "Dark style"
 msgstr "深色系"
 
-#: check-language.php:81
+#: check-language.php:82
 msgid "Bright style"
 msgstr "風格鮮明"
 
-#: check-language.php:83
+#: check-language.php:84
 msgid "Select page"
 msgstr "選擇頁面"
 
-#: check-language.php:85
+#: check-language.php:86
 msgid "Previous page"
 msgstr "上一頁"
 
-#: check-language.php:87
+#: check-language.php:88
 msgid "Next page"
 msgstr "下一頁"
 
-#: check-language.php:89
-msgid "Previous image"
-msgstr "上一張圖片"
+#: check-language.php:90
+msgid "Previous file"
+msgstr "上一個文件"
 
-#: check-language.php:91
-msgid "Next image"
-msgstr "下一張圖片"
+#: check-language.php:92
+msgid "Next file"
+msgstr "下一個文件"
 
-#: check-language.php:93
+#: check-language.php:94
 msgid "Go to top of the gallery"
 msgstr "轉到畫廊的頂部"
 
-#: check-language.php:95
+#: check-language.php:96
 msgid "Search or sort"
 msgstr "搜索或排序"
 
-#: check-language.php:97
+#: check-language.php:98
 msgid "Close"
 msgstr "關閉"
 
-#: check-language.php:99
+#: check-language.php:100
 msgid "Open gallery in full window"
 msgstr "全窗口打開圖庫"
 
-#: check-language.php:101
+#: check-language.php:102
 msgid "Close view"
 msgstr "關閉視圖"
 
-#: check-language.php:103
+#: check-language.php:104
 msgid "Full screen mode"
 msgstr "全屏模式"
 
-#: check-language.php:105
+#: check-language.php:106
 msgid "Close full screen mode"
 msgstr "關閉全屏模式"
 
-#: check-language.php:107
-msgid "Copy image link"
-msgstr "複製圖片鏈接"
+#: check-language.php:108
+msgid "Copy file link"
+msgstr "複製文件鏈接"
 
-#: check-language.php:109
-msgid "Download image"
-msgstr "下載圖片"
+#: check-language.php:110
+msgid "Download"
+msgstr "下載"
 
-#: check-language.php:111
-msgid "Delete image"
-msgstr "刪除圖片"
+#: check-language.php:112
+msgid "Delete file"
+msgstr "刪除文件"
 
-#: check-language.php:113
+#: check-language.php:114
 msgid "Show more info"
 msgstr "顯示更多信息"
 
-#: check-language.php:115
+#: check-language.php:116
 msgid "Show less info"
 msgstr "顯示較少信息"
 
-#: check-language.php:117
+#: check-language.php:118
 msgid "Add comment"
 msgstr "添加評論"
 
-#: check-language.php:119
+#: check-language.php:120
 msgid "Show more comments"
 msgstr "顯示更多評論"
 
-#: check-language.php:121
+#: check-language.php:122
 msgid "Show less comments"
 msgstr "顯示較少評論"
 
-#: check-language.php:123
+#: check-language.php:124
 msgid "Add an emoji"
 msgstr "添加表情符號"
 
-#: check-language.php:125
+#: check-language.php:126
 msgid "Hide emojis"
 msgstr "隱藏表情符號"
 
-#: check-language.php:127
+#: check-language.php:128
 msgid "Vote"
 msgstr "投票"
 
-#: check-language.php:129
+#: check-language.php:130
 msgid "Thank you for voting"
 msgstr "感謝您的投票"
 
-#: check-language.php:131
+#: check-language.php:132
 msgid "Undo your last vote"
 msgstr "撤消上次投票"
 
-#: check-language.php:134
+#: check-language.php:135
 msgid "of"
 msgstr "的"
 
-#: check-language.php:136
-msgid "No images found"
-msgstr "沒有找到圖片"
+#: check-language.php:137
+msgid "No files found"
+msgstr "未找到文件"
 
-#: check-language.php:138
+#: check-language.php:139
 msgid "Random"
 msgstr "隨機的"
 
-#: check-language.php:140
+#: check-language.php:141
 msgid "Date descend"
 msgstr "日期下降"
 
-#: check-language.php:142
+#: check-language.php:143
 msgid "Date ascend"
 msgstr "日期上升"
 
-#: check-language.php:144
+#: check-language.php:145
 msgid "Comments descend"
 msgstr "評論下行"
 
-#: check-language.php:146
+#: check-language.php:147
 msgid "Comments ascend"
 msgstr "評論上行"
 
-#: check-language.php:148
+#: check-language.php:149
 msgid "Rating descend"
 msgstr "評級下行"
 
-#: check-language.php:150
+#: check-language.php:151
 msgid "Rating ascend"
 msgstr "評級上行"
 
-#: check-language.php:152
+#: check-language.php:153
 msgid "Rating quantity descend"
 msgstr "額定數量下降"
 
-#: check-language.php:154
+#: check-language.php:155
 msgid "Rating quantity ascend"
 msgstr "額定數量上升"
 
-#: check-language.php:156
+#: check-language.php:157
 msgid "Rating average descend"
 msgstr "評分平均值下降"
 
-#: check-language.php:158
+#: check-language.php:159
 msgid "Rating average ascend"
 msgstr "評分平均上升"
 
-#: check-language.php:160
+#: check-language.php:161
 msgid "Rating sum descend"
 msgstr "評分和下降"
 
-#: check-language.php:162
+#: check-language.php:163
 msgid "Rating sum ascend"
 msgstr "評級總和上升"
 
-#: check-language.php:164
+#: check-language.php:165
 msgid "Full size"
 msgstr "全碼"
 
-#: check-language.php:166
+#: check-language.php:167
 msgid "Picture comments"
 msgstr "圖像評論"
 
-#: check-language.php:168
+#: check-language.php:169
+msgid "Comments"
+msgstr "評論"
+
+#: check-language.php:171
 msgid "Your comment"
 msgstr "你的評論"
 
-#: check-language.php:170
+#: check-language.php:173
 msgid "Name"
 msgstr "名稱"
 
-#: check-language.php:172
+#: check-language.php:175
 msgid "Comment"
 msgstr "評論"
 
-#: check-language.php:174
+#: check-language.php:177
 msgid "I am not a robot"
 msgstr "我不是機械人"
 
-#: check-language.php:176
+#: check-language.php:179
 msgid "You can not vote in own gallery"
 msgstr "您不能在自己的畫廊中投票"
 
-#: check-language.php:178
+#: check-language.php:181
 msgid "You can not comment in own gallery"
 msgstr "您不能在自己的畫廊中發表評論"
 
-#: check-language.php:180
+#: check-language.php:183
 msgid "You have to be logged in to comment"
 msgstr "您需要登錄後進行評論"
 
-#: check-language.php:182
+#: check-language.php:185
 msgid "Please use available emojis"
 msgstr "請使用可用的表情符號"
 
-#: check-language.php:184
+#: check-language.php:187
 msgid "Emojis are not allowed"
 msgstr "不允許使用表情符號"
 
-#: check-language.php:186
+#: check-language.php:189
 msgid "Send"
 msgstr "發送"
 
-#: check-language.php:189
-msgid "Image was deleted"
-msgstr "圖片已刪除"
-
 #: check-language.php:192
+msgid "File was deleted"
+msgstr "文件已被刪除"
+
+#: check-language.php:195
 msgid "Successfully logged in via Google. Page will be reloaded..."
 msgstr "通過谷歌成功登錄。頁面將重新加載..."
 
-#: check-language.php:196
-msgid "Delete image?"
-msgstr "刪除圖片？"
-
-#: check-language.php:198
-msgid "Image successfully deleted"
-msgstr "圖片已成功刪除"
-
 #: check-language.php:200
+msgid "Delete file?"
+msgstr "刪除文件？"
+
+#: check-language.php:202
+msgid "File successfully deleted"
+msgstr "文件已成功刪除"
+
+#: check-language.php:204
 msgid "Edit"
 msgstr "編輯"
 
-#: check-language.php:201
+#: check-language.php:205
 msgid "Save"
 msgstr "救"
 
-#: check-language.php:203
+#: check-language.php:207
 msgid "Data saved"
 msgstr "數據保存"
 
-#: check-language.php:205
-msgid "Image link copied"
-msgstr "圖片鏈接已復制"
+#: check-language.php:209
+msgid "File link copied"
+msgstr "文件鏈接已復制"
 
-#: check-language.php:207
+#: check-language.php:211
 msgid "Sum"
 msgstr "和"
 
-#: check-language.php:209
+#: check-language.php:213
 msgid "Your vote"
 msgstr "你的投票"
 
-#: check-language.php:212
+#: check-language.php:216
 msgid "The name field must contain two characters or more"
 msgstr "名稱字段必須包含兩個或以上字符"
 
-#: check-language.php:214
+#: check-language.php:218
 msgid "The comment field must contain three characters or more"
 msgstr "評論字段必須包含三個或以上字符"
 
-#: check-language.php:216
+#: check-language.php:220
 msgid "Plz check the checkbox to prove that you are not a robot"
 msgstr "請在選框上填寫、證明你不是機"
 
-#: check-language.php:218
+#: check-language.php:222
 msgid "Thank you for your comment"
 msgstr "謝謝你的評論"
 
-#: check-language.php:220
-msgid "You have already voted for this picture"
-msgstr "這張照片你已經評級了"
+#: check-language.php:224
+msgid "You have already voted for this file"
+msgstr "您已經為此文件投票"
 
-#: check-language.php:222
+#: check-language.php:226
 msgid "You have already voted for this category"
 msgstr "您已經為此類別投票"
 
-#: check-language.php:224
+#: check-language.php:228
 msgid "You have no more votes in this category"
 msgstr "您沒有這個類別的投票"
 
-#: check-language.php:226
+#: check-language.php:230
 msgid "You have already used all your votes"
 msgstr "已用盡你能投的票"
 
-#: check-language.php:228
-msgid "It is not allowed to vote for your own picture"
-msgstr "不允許為自己的照片投票"
+#: check-language.php:234
+msgid "It is not allowed to vote for your own file"
+msgstr "不允許為自己的文件投票"
 
-#: check-language.php:230
+#: check-language.php:236
 msgid "Only registered users are allowed to vote"
 msgstr "只有註冊用戶才能投票"
 
-#: check-language.php:236
+#: check-language.php:242
 msgid "The resolution of this image is"
 msgstr "這個照片的解像度是"
 
-#: check-language.php:238
-msgid "Maximum number of images for one upload is"
-msgstr "一次上載照片最多的數量是"
+#: check-language.php:244
+msgid "Maximum number of files for one upload is"
+msgstr "一次上傳的最大文件數為"
 
-#: check-language.php:239
-msgid "Minimum number of images for one upload is"
-msgstr "一次上載照片最少的數量是"
+#: check-language.php:245
+msgid "Minimum number of files for one upload is"
+msgstr "一次上傳的最小文件數是"
 
-#: check-language.php:241
+#: check-language.php:247
 msgid "Maximum allowed resolution for JPG is"
 msgstr "JPGs 最大容許解像度是"
 
-#: check-language.php:243
+#: check-language.php:249
 msgid "Maximum allowed width for JPG is"
 msgstr "JPGs 可容許最寬是"
 
-#: check-language.php:245
+#: check-language.php:251
 msgid "Maximum allowed height for JPG is"
 msgstr "JPGs 可容許最高是"
 
-#: check-language.php:247
+#: check-language.php:253
 msgid "Maximum allowed resolution for PNG is"
 msgstr "PNGs 最大容許解像度是"
 
-#: check-language.php:249
+#: check-language.php:255
 msgid "Maximum allowed width for PNG is"
 msgstr "PNGs 可容許最寬是"
 
-#: check-language.php:251
+#: check-language.php:257
 msgid "Maximum allowed height for PNG is"
 msgstr "PNGs 可容許最高是"
 
-#: check-language.php:253
+#: check-language.php:259
 msgid "Maximum allowed resolution for GIF is"
 msgstr "GIFs 最大容許解像度是"
 
-#: check-language.php:255
+#: check-language.php:261
 msgid "Maximum allowed width for GIF is"
 msgstr "GIFs 可容許最寬是"
 
-#: check-language.php:257
+#: check-language.php:263
 msgid "Maximum allowed height for GIF is"
 msgstr "GIFs 可容許最高是"
 
-#: check-language.php:259
+#: check-language.php:265
 msgid "Maximum allowed width for ICO is"
 msgstr "ICOs 可容許最寬是"
 
-#: check-language.php:261
+#: check-language.php:267
 msgid "Maximum allowed height for ICO is"
 msgstr "ICOs 可容許最高是"
 
-#: check-language.php:263
+#: check-language.php:269
 msgid "You have to check this agreement"
 msgstr "你須先查閱這同意書"
 
-#: check-language.php:265
+#: check-language.php:271
 msgid "This email is not valid"
 msgstr "這電郵地址不合規格"
 
-#: check-language.php:267
+#: check-language.php:273
 msgid "Reset password link is not valid anymore"
 msgstr "重置密碼鏈接不再有效"
 
-#: check-language.php:269
+#: check-language.php:275
 msgid "Password successfully changed"
 msgstr "密碼修改成功"
 
-#: check-language.php:271
+#: check-language.php:277
 msgid "Back to login form"
 msgstr "返回登錄表單"
 
-#: check-language.php:273
+#: check-language.php:279
 msgid "Min amount of characters"
 msgstr "最少字符數量"
 
-#: check-language.php:275
+#: check-language.php:281
 msgid "Max amount of characters"
 msgstr "最多字符數量"
 
-#: check-language.php:279
+#: check-language.php:283
+msgid "Select your file"
+msgstr "選擇您的文件"
+
+#: check-language.php:285
 msgid "The photo contest has not started yet"
 msgstr "攝影比賽尚未開始"
 
-#: check-language.php:281
+#: check-language.php:287
 msgid "The photo contest is over"
 msgstr "照片比賽已結束"
 
-#: check-language.php:283
+#: check-language.php:289
 msgid "Hold left mouse to see user info"
 msgstr "按住鼠標左鍵查看用戶信息"
 
-#: check-language.php:285
+#: check-language.php:291
 msgid "Maximum amount of uploads per user is"
 msgstr "每個用戶的最大上傳量為"
 
-#: check-language.php:290
+#: check-language.php:293
+msgid "You have already uploaded"
+msgstr "您已經上傳"
+
+#: check-language.php:295
+msgid "Maximum amount of uploads left for you"
+msgstr "留給您的最大上傳量"
+
+#: check-language.php:300
+#| msgid "Password"
+msgid "Lost password?"
+msgstr "忘記密碼？"
+
+#: check-language.php:302
 msgid "This email address is already registered"
 msgstr "此電郵地址已被使用"
 
-#: check-language.php:292
+#: check-language.php:304
 msgid "This username is already taken"
 msgstr "此用戶名已被使用"
 
-#: check-language.php:294
+#: check-language.php:306
 msgid "Username or email"
 msgstr "用戶名或電郵地址"
 
-#: check-language.php:296
+#: check-language.php:308
 msgid "Username or email required"
 msgstr "需要用戶名或電郵地址"
 
-#: check-language.php:298
+#: check-language.php:310
 msgid "Username or email does not exist"
 msgstr "用戶名或電郵地址不存在"
 
-#: check-language.php:300
+#: check-language.php:312
 msgid "This username already exists"
 msgstr "這個用戶名已經存在"
 
-#: check-language.php:304
+#: check-language.php:316
 msgid "Email"
 msgstr "電子郵件"
 
-#: check-language.php:306
+#: check-language.php:318
 msgid "An email was sent to reset password"
 msgstr "已發送電子郵件以重置密碼"
 
-#: check-language.php:308
+#: check-language.php:320
 msgid "Type in your e-mail to receive link for resetting your password"
 msgstr "輸入您的電子郵件以接收重置密碼的鏈接"
 
-#: check-language.php:310
+#: check-language.php:322
 msgid "Email required"
 msgstr "需要電子郵件"
 
-#: check-language.php:313
+#: check-language.php:324
 msgid "Password"
 msgstr "密碼"
 
-#: check-language.php:315
+#: check-language.php:326
 msgid "New Password"
 msgstr "新密碼"
 
-#: check-language.php:317
+#: check-language.php:328
 msgid "New Password repeat"
 msgstr "新密碼重複"
 
-#: check-language.php:319
+#: check-language.php:330
 msgid "Password required"
 msgstr "需要密碼"
 
-#: check-language.php:321
+#: check-language.php:332
 msgid "Email and password do not match"
 msgstr "電子郵件地址和密碼不匹配"
 
-#: check-language.php:323
+#: check-language.php:334
 msgid "Login and password do not match"
 msgstr "登錄名和密碼不匹配"
 
-#: check-language.php:325
+#: check-language.php:336
 msgid "Please fill out"
 msgstr "請填寫"
 
-#: check-language.php:327
+#: check-language.php:338
 msgid "Passwords do not match"
 msgstr "密碼不匹配"
 
-#: check-language.php:329
+#: check-language.php:340
 msgid "Upload"
 msgstr "上傳"
 
-#: check-language.php:331
+#: check-language.php:342
 msgid "Register"
 msgstr "註冊"
 
-#: check-language.php:333
+#: check-language.php:344
 msgid "Login"
 msgstr "登錄"
 
-#: check-language.php:334
+#: check-language.php:346
 msgid "Please select"
 msgstr "請選擇"
 
-#: check-language.php:336
+#: check-language.php:348
 msgid "You have not selected"
 msgstr "你還沒有選擇"
 
-#: check-language.php:338
+#: check-language.php:350
 msgid "Please confirm"
 msgstr "請確認"
 
-#: check-language.php:340
-msgid "Image is not activated"
-msgstr "圖像未被激活"
+#: check-language.php:352
+msgid "File is not activated"
+msgstr "文件未激活"
 
-#: check-language.php:342
+#: check-language.php:354
 msgid "Your email could not be confirmed."
 msgstr "無法確認您的電子郵件。"
 
-#: check-language.php:344
+#: check-language.php:356
 msgid "Please enter a valid URL"
 msgstr "請輸入有效網址"
 
-#: check-language.php:346
+#: check-language.php:358
 msgid "Other"
 msgstr "其他"
 
-#: check-language.php:349
+#: check-language.php:361
 msgid "Yes"
 msgstr "是"
 
-#: check-language.php:350
+#: check-language.php:362
 msgid "No"
 msgstr "沒有"
 
@@ -649,17 +670,56 @@ msgstr ""
 
 #. Description of the plugin/theme
 msgid ""
-"Highly configurable photo contest gallery plugin for WordPress. Create image "
-"upload frontend forms. Create user registration frontend forms. Create "
-"responsive galleries and allow to vote images."
+"Highly configurable files and images upload contest gallery plugin for "
+"WordPress. Create file/image upload frontend forms. Create user registration "
+"frontend forms. Create responsive galleries and allow to rate files/images."
 msgstr ""
 
 #. Author URI of the plugin/theme
 msgid "http://www.contest-gallery.com/"
 msgstr ""
 
-#~ msgid "You are already logged in"
-#~ msgstr "您已經登入"
+#~ msgid "Upload image"
+#~ msgstr "上傳圖片"
+
+#~ msgid "Previous image"
+#~ msgstr "上一張圖片"
+
+#~ msgid "Next image"
+#~ msgstr "下一張圖片"
+
+#~ msgid "Copy image link"
+#~ msgstr "複製圖片鏈接"
+
+#~ msgid "Delete image"
+#~ msgstr "刪除圖片"
+
+#~ msgid "File comments"
+#~ msgstr "文件評論"
+
+#~ msgid "Image was deleted"
+#~ msgstr "圖片已刪除"
+
+#~ msgid "Delete image?"
+#~ msgstr "刪除圖片？"
+
+#~ msgid "Image successfully deleted"
+#~ msgstr "圖片已成功刪除"
+
+#~ msgid "Image link copied"
+#~ msgstr "圖片鏈接已復制"
+
+#~ msgid "You have already voted for this picture"
+#~ msgstr "這張照片你已經評級了"
+
+#~ msgid "It is not allowed to vote for your own picture"
+#~ msgstr "不允許為自己的照片投票"
+
+#~ msgid "Image is not activated"
+#~ msgstr "圖像未被激活"
+
+#~ msgid "Download image"
+#~ msgstr "下載圖片"
 
 #~ msgid "Email does not exist"
 #~ msgstr "電子郵件不存在"
@@ -672,9 +732,6 @@ msgstr ""
 
 #~ msgid "Image download"
 #~ msgstr "圖片下載"
-
-#~ msgid "Comments"
-#~ msgstr "評論"
 
 #~ msgid "Vote first"
 #~ msgstr "先投票"

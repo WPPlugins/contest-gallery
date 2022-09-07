@@ -174,7 +174,8 @@ foreach($galleryToCopy as $key => $value){
 
 cg_set_data_in_images_files_with_all_data($nextIDgallery,$imagesDataArray);
 
-cg_create_fb_sites($idToCopy,$nextIDgallery);// IMAGE ID Will be considered in this case. Thats why it is done so!
+// since 17.0.0 not used anymore, no share button anymore
+//cg_create_fb_sites($idToCopy,$nextIDgallery);// IMAGE ID Will be considered in this case. Thats why it is done so!
 
 if($cgVersion<10){
 

@@ -279,10 +279,12 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
             if(!cgJsData[gid].vars.isUserGallery && !cgJsData[gid].vars.isOnlyGalleryNoVoting && !cgJsData[gid].vars.isOnlyGalleryWinner){
                 if($cg_show.length && !$mainCGslider.length){
+                    if(!$(e.target).hasClass('cg_voted_confirm')){
                     if(($(e.target).hasClass('cg_gallery_rating_div') || $(e.target).closest('.cg_gallery_rating_div').length) && cgJsData[gid].options.general.RatingOutGallery==1 && !$element.hasClass('cg_open_gallery') && !$element.hasClass('cg_open_gallery_slider_look') && !cgJsClass.gallery.vars.isMobile){
                         return;
                     }
                 }
+            }
             }
 
             if(cgJsData[gid].vars.isUserGallery){
@@ -464,9 +466,14 @@ cgJsClass.gallery.views.singleViewClickEvents = {
         });
 
 
-        jQuery(document).on('click','.cg-center-image',function () {
+        jQuery(document).on('click','.cg-center-image',function (e) {
 
             var $element = jQuery(this);
+            var $eTarget = jQuery(e.target);
+
+            if($eTarget.hasClass('cg_delete_user_image_container') || $eTarget.closest('.cg_delete_user_image_container').length){
+                return;
+            }
 
             //if($cgCenterDiv.width()<=750){
             // in the way it works makes only sence on mobiles

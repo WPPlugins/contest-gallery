@@ -31,6 +31,7 @@
            cgJsClass.gallery.vars.nicknames = <?php echo json_encode($nicknamesArray); ?>;
            cgJsClass.gallery.vars.profileImages = <?php echo json_encode($profileImagesArray); ?>;
            cgJsClass.gallery.vars.isProVersion = <?php echo json_encode($isProVersion); ?>;
+            cgJsClass.gallery.vars.allowed_mime_types = <?php echo json_encode(get_allowed_mime_types()); ?>;
        }
 
 </script>

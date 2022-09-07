@@ -20,13 +20,11 @@ echo <<<HEREDOC
             </div>
         </div>
     <div class='cg_view_options_rows_container'>
-        <p class='cg_view_options_rows_container_title'>Photo contest start options for voting and uploading<br>
-                    <span class='cg_view_options_rows_container_title_note'>cg_gallery_no_voting shortcode can be also used to display gallery without voting</span>
-            </p>
+        <p class='cg_view_options_rows_container_title'>Contest start options for voting and uploading</p>
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_border_right_none $cgProFalse' id="ContestStartContainer">
                     <div class='cg_view_option_title'>
-                        <p>Activate photo contest start time<br/><span class="cg_view_option_title_note">To rate images will be not possible.<br/>If not activated then photo contest is started.</span></p>
+                        <p>Activate contest start time<br/><span class="cg_view_option_title_note">To rate and upload files will be not possible before contest starts.</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ContestStart" id="ContestStart"  $ContestStart  >
@@ -34,7 +32,13 @@ echo <<<HEREDOC
                 </div>
                 <div class='cg_view_option cg_view_option_two_third_width $cgProFalse' id="cg_datepicker_start_container">
                     <div class='cg_view_option_title'>
-                        <p>Select start day and time of photo contest (server time)<br/><span class="cg_view_option_title_note">You select server time here. <br> Your current server time is: $dateCurrent<br>To refresh current server time reload this window.</span></p>
+                        <p>
+                                Select start day and time of contest (Unix time)<br/><span class="cg_view_option_title_note"><b>Unix time</b> is most reliable way that contest ends as configured.
+                                <br>You select Unix time (UTC+0) here. <br> 
+                                Current Unix time is: $dateCurrent<br>
+                                Current time based on your WordPress Timezone settings: $dateCurrentWpConf<br>
+                                To refresh current times above reload this window.</span>
+                                </p>
                     </div>
                     <div class='cg_view_option_select'>
                         <div id='cg_datepicker_table'>
@@ -46,18 +50,22 @@ echo <<<HEREDOC
                                min="-1" max="60" value="$ContestStartTimeMins" >
                         </div>
                     </div>
+                   <div class='cg_view_option_title'>
+                        <p>
+                            <span class="cg_view_option_title_note"><b>Manually start recommendation:</b><br><b>cg_gallery_no_voting</b> shortcode can simply be used to display gallery without voting and then replaced with <b>cg_gallery</b> when contest should start.
+                            </span>
+                        </p>
+                    </div>
                 </div>
             </div>
     </div>
 
     <div class='cg_view_options_rows_container'>
-        <p class='cg_view_options_rows_container_title'>Photo contest end options for voting and uploading<br>
-                    <span class='cg_view_options_rows_container_title_note'>cg_gallery_no_voting shortcode can be also used to display gallery without voting</span>
-            </p>
+        <p class='cg_view_options_rows_container_title'>Contest end options for voting and uploading</p>
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent $cgProFalse' id="ContestEndInstantContainer">
                     <div class='cg_view_option_title'>
-                        <p>End photo contest immediately</p>
+                        <p>End contest immediately</p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ContestEndInstant" id="ContestEndInstant"   $ContestEndInstant  > 
@@ -67,7 +75,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_border_top_right_none $cgProFalse' id="ContestEndContainer">
                     <div class='cg_view_option_title'>
-                        <p>Activate photo contest end time<br/><span class="cg_view_option_title_note">To rate images will be not possible anymore.</span></p>
+                        <p>Activate contest end time<br/><span class="cg_view_option_title_note">To rate and upload files will be not possible when contest ends.</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ContestEnd" id="ContestEnd"   $ContestEnd  >
@@ -75,7 +83,9 @@ echo <<<HEREDOC
                 </div>
                 <div class='cg_view_option cg_view_option_two_third_width cg_border_top_none $cgProFalse' id="cg_datepicker_container">
                     <div class='cg_view_option_title'>
-                        <p>Select last day and time of photo contest (server time)<br/><span class="cg_view_option_title_note">You select server time here. <br> Your current server time is: $dateCurrent<br>To refresh current server time reload this window.</span></p>
+                        <p>Select last day and time of contest (Unix time)<br/><span class="cg_view_option_title_note">You select Unix time (UTC+0) here. <br><b>Unix time</b> is most reliable way that contest ends as configured.<br>Current Unix time is: $dateCurrent<br>
+                                Current time based on your WordPress Timezone settings: $dateCurrentWpConf<br>
+                                To refresh current times above reload this window.</span></p>
                     </div>
                     <div class='cg_view_option_select'>
 <input type="text" autocomplete="off" id="cg_datepicker"  name="ContestEndTime" value="$ContestEndTime" >
@@ -85,6 +95,13 @@ echo <<<HEREDOC
 <input type="number" id="cg_date_mins_contest_end" class="cg_date_mins" name="ContestEndTimeMins" placeholder="00" 
                                min="-1" max="60" value="$ContestEndTimeMins" >
                         </div>
+                    <div class='cg_view_option_title'>
+                        <p>
+                            <span class="cg_view_option_title_note"><b>Manually end  recommendation:</b><br>
+                                <b>cg_gallery</b> shortcode can simply be used and then replaced with <b>cg_gallery_no_voting</b> when you decide that contest ends. In gallery upload form can be activated deactivated when required or cg_users_upload shortcode can be added and then removed.
+                            </span>
+                        </p>
+                    </div>
                     </div>
                 </div>
      </div>
@@ -100,7 +117,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent'>
                     <div class='cg_view_option_title'>
-                        <p>Show constantly (without hovering)<br>vote, comments and image title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>Image title can be configured in "Edit upload form" >>> "Show as title in gallery view".<br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="ShowAlwaysContainer">here</a> now for each cg_gallery type of shortcode</span>
+                        <p>Show constantly (without hovering)<br>vote, comments and file title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>File title can be configured in "Edit upload form" >>> "Show as title in gallery view".<br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="ShowAlwaysContainer">here</a> now for each cg_gallery type of shortcode</span>
                         </p>
                     </div>
                 </div>
@@ -108,7 +125,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $deprecatedGalleryHoverDisabledForever'>
                     <div class='cg_view_option_title'>
-                        <p>Title position on gallery image<br><span class="cg_view_option_title_note">If "Show as title in gallery view" in "Edit upload form" is activated </span></p>
+                        <p>Title position on gallery file image<br><span class="cg_view_option_title_note">If "Show as title in gallery view" in "Edit upload form" is activated </span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>
@@ -278,7 +295,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $deprecatedGalleryHoverDisabledForever' id="CommentPositionGalleryContainer">
                     <div class='cg_view_option_title'>
-                        <p>Comments icon position on gallery image</p>
+                        <p>Comments icon position on gallery file image</p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>

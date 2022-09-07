@@ -24,7 +24,7 @@ echo <<<HEREDOC
 <div class="cg_view_options_row RatingVisibleForGalleryNoVoting">
         <div class="cg_view_option cg_view_option_100_percent" >
             <div class="cg_view_option_title">
-                <p>Make current voting status visible<br><span class="cg_view_option_title_note">Shows current image rating (but still not possible to vote)</span></p>
+                <p>Make current voting status visible<br><span class="cg_view_option_title_note">Shows current file rating (but still not possible to vote)</span></p>
             </div>
             <div class="cg_view_option_checkbox cg_view_option_checked">
                 <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][RatingVisibleForGalleryNoVoting]" class="cg_shortcode_checkbox RatingVisibleForGalleryNoVotingCheckbox" checked="$RatingVisibleForGalleryNoVoting">
@@ -34,7 +34,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_border_top_none'>
         <div class='cg_view_option_title'>
-        <p>Number of images per screen<br><span class="cg_view_option_title_note">Pagination</span></p>
+        <p>Number of files per screen<br><span class="cg_view_option_title_note">Pagination</span></p>
         </div>
         <div class='cg_view_option_input'>
         <input type="text" name="multiple-pics[cg_gallery_no_voting][general][PicsPerSite]" class="PicsPerSite" maxlength="3" value="{$jsonOptions["$GalleryID-nv"]["general"]["PicsPerSite"]}">
@@ -68,7 +68,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
     <div  class='cg_view_option cg_view_option_50_percent cg_border_top_right_bottom_none'>
         <div class='cg_view_option_title'>
-        <p>Allow search for images<br/><span class="cg_view_option_title_note">Search by fields content, categories, picture name or EXIF data - if available</span></p>
+        <p>Allow search for files<br/><span class="cg_view_option_title_note">Search by fields content, categories, file name or EXIF data - if available</span></p>
         </div>
         <div  class='cg_view_option_checkbox'>
         <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][pro][Search]" class="cg_shortcode_checkbox Search" checked="{$jsonOptions["$GalleryID-nv"]["pro"]["Search"]}">
@@ -254,7 +254,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
                     <div class='cg_view_option_title'>
-                    <p>Top controls color style<br><span class="cg_view_option_title_note"><span class="cg_font_weight_bold">"In gallery upload form"</span> also included<br>Spinning loader color is also included<br>Opened image view color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="OpenedImageStyleContainer">here</a></span></p>
+                    <p>Top controls color style<br><span class="cg_view_option_title_note"><span class="cg_font_weight_bold">"In gallery upload form"</span> also included<br>Spinning loader color is also included<br>Opened file view color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="OpenedImageStyleContainer">here</a></span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>
@@ -280,7 +280,7 @@ echo <<<HEREDOC
  <div class='cg_view_options_row'>
             <div class='cg_view_option  cg_view_option_50_percent cg_border_top_right_none  cg_border_top_none EnableSwitchStyleGalleryButtonContainer'>
                 <div class='cg_view_option_title'>
-                    <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of opened image view</span></p>
+                    <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of opened file view</span></p>
                 </div>
                 <div class='cg_view_option_checkbox'>
                     <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][EnableSwitchStyleGalleryButton]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['EnableSwitchStyleGalleryButton']}" class="cg_shortcode_checkbox EnableSwitchStyleGalleryButton">
@@ -288,7 +288,7 @@ echo <<<HEREDOC
             </div>
             <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none cg_border_left_none SwitchStyleGalleryButtonOnlyTopControlsContainer'>
                 <div class='cg_view_option_title cg_view_option_title_quarter'>
-                    <p>Switch style only of top controls<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Opened image view style will not be switched if activated.</span></p>
+                    <p>Switch style only of top controls<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Opened file view style will not be switched if activated.</span></p>
                 </div>
                 <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                     <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][SwitchStyleGalleryButtonOnlyTopControls]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['SwitchStyleGalleryButtonOnlyTopControls']}" class="cg_shortcode_checkbox SwitchStyleGalleryButtonOnlyTopControls">
@@ -355,7 +355,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row cg_go_to_target' data-cg-go-to-target="ShowAlwaysContainer">
         <div class='cg_view_option cg_view_option_100_percent cg_border_top_none'>
             <div class='cg_view_option_title'>
-                <p>Show constantly (without hovering)<br>vote, comments and image title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>Image title can be configured in "Edit upload form" >>> "Show as title in gallery view".</span></p>
+                <p>Show constantly (without hovering)<br>vote, comments and file title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>File title can be configured in "Edit upload form" >>> "Show as title in gallery view".</span></p>
             </div>
             <div class='cg_view_option_checkbox'>
              <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][ShowAlways]" checked="{$jsonOptions[$GalleryID.'-nv']['general']['ShowAlways']}" class="cg_shortcode_checkbox">
@@ -367,7 +367,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_full_width cg_border_top_none' id="wp-ShowTextUntilAnImageAddedGalleryNoVoting-wrap-Container">
         <div class='cg_view_option_title'>
-            <p>This text is visible until first image appears in the gallery<br><span class="cg_view_option_title_note">This text is visible until first image is added, activated and so is visible in frontend.</span></p>
+            <p>This text is visible until first file appears in the gallery<br><span class="cg_view_option_title_note">This text is visible until first file is added, activated and so is visible in frontend.</span></p>
         </div>
         <div class='cg_view_option_html'>
             <textarea class='cg-wp-editor-template' id='ShowTextUntilAnImageAddedGalleryNoVoting'  name='multiple-pics[cg_gallery_no_voting][general][ShowTextUntilAnImageAdded]'>$ShowTextUntilAnImageAdded</textarea>
@@ -625,7 +625,7 @@ HEREDOC;
                 <div class='cg_view_options_row'>
                     <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none HeightViewSpaceWidthContainer'>
                         <div class='cg_view_option_title'>
-                                <p>Horizontal distance between images (px)</p>
+                                <p>Horizontal distance between files (px)</p>
                          </div>
                          <div  class='cg_view_option_input'>
                             <input type="text" maxlength="2" name="multiple-pics[cg_gallery_no_voting][visual][HeightViewSpaceWidth]" class="HeightViewSpaceWidth" value="{$jsonOptions[$GalleryID.'-nv']['visual']['HeightViewSpaceWidth']}">
@@ -633,7 +633,7 @@ HEREDOC;
                     </div>
                     <div class='cg_view_option cg_view_option_50_percent cg_border_top_none HeightViewSpaceHeightContainer'>
                         <div class='cg_view_option_title'>
-                                <p>Vertical distance between images (px)</p>
+                                <p>Vertical distance between files (px)</p>
                          </div>
                          <div  class='cg_view_option_input'>
                             <input type="text" maxlength="2" name="multiple-pics[cg_gallery_no_voting][visual][HeightViewSpaceHeight]" class="HeightViewSpaceHeight" value="{$jsonOptions[$GalleryID.'-nv']['visual']['HeightViewSpaceHeight']}">
@@ -672,7 +672,7 @@ HEREDOC;
                     <div class='cg_view_option cg_border_right_none cg_view_option_50_percent RowLookContainer $rowViewDeprecatedDisabled'>
                         <div class='cg_view_option_title'>
                                 <input type="hidden" name="multiple-pics[cg_gallery_no_voting][general][order][]" value="r" >
-                                <p>Activate <u>Row View</u><br><span class="cg_font_weight_normal">(Same amount of images in each row)$rowViewDeprecatedText</span></p>
+                                <p>Activate <u>Row View</u><br><span class="cg_font_weight_normal">(Same amount of files in each row)$rowViewDeprecatedText</span></p>
                          </div>
                          <div  class='cg_view_option_checkbox'>
                             <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][general][RowLook]" class="cg_shortcode_checkbox RowLook" checked="{$jsonOptions[$GalleryID.'-nv']['general']['RowLook']}">
@@ -690,7 +690,7 @@ HEREDOC;
                 <div class='cg_view_options_row'>
                     <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none RowViewSpaceWidthContainer'>
                         <div class='cg_view_option_title'>
-                                <p>Horizontal distance between images (px)</p>
+                                <p>Horizontal distance between files (px)</p>
                          </div>
                          <div  class='cg_view_option_input'>
                             <input type="text" maxlength="2" name="multiple-pics[cg_gallery_no_voting][visual][RowViewSpaceWidth]" class="RowViewSpaceWidth" value="{$jsonOptions[$GalleryID.'-nv']['visual']['RowViewSpaceWidth']}">
@@ -698,7 +698,7 @@ HEREDOC;
                     </div>
                     <div class='cg_view_option cg_view_option_50_percent cg_border_top_none RowViewSpaceHeightContainer'>
                         <div class='cg_view_option_title'>
-                                <p>Vertical distance between images (px)</p>
+                                <p>Vertical distance between files (px)</p>
                          </div>
                          <div  class='cg_view_option_input'>
                             <input type="text" maxlength="2" name="multiple-pics[cg_gallery_no_voting][visual][RowViewSpaceHeight]" class="RowViewSpaceHeight" value="{$jsonOptions[$GalleryID.'-nv']['visual']['RowViewSpaceHeight']}">

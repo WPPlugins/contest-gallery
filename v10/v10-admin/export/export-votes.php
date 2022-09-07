@@ -61,7 +61,7 @@ if(!function_exists('cg_votes_csv_export')){
             $multipleRatingQueryString = " OR (Rating>=1 && Rating<=$AllowRatingMax)";
         }
 
-        $votingData = $wpdb->get_results("SELECT id, VoteDate, IP, Rating, RatingS, WpUserId, OptionSet, CookieId, Category,CategoriesOn FROM $tablename_ip WHERE pid = '$imageId' AND (RatingS = 1$multipleRatingQueryString)  ORDER BY id DESC");
+        $votingData = $wpdb->get_results("SELECT id, Tstamp, VoteDate, IP, Rating, RatingS, WpUserId, OptionSet, CookieId, Category,CategoriesOn FROM $tablename_ip WHERE pid = '$imageId' AND (RatingS = 1$multipleRatingQueryString)  ORDER BY id DESC");
 
         $wpPostsId = $imageObject->WpUpload;
 
@@ -104,9 +104,9 @@ if(!function_exists('cg_votes_csv_export')){
         $csvData = array();
 
         $csvData[0][0] = 'gallery id: '.$GalleryID;
-        $csvData[1][0] = 'image id: '.$imageId;
-        $csvData[2][0] = 'image name: '.$imageWpObject->post_title;
-        $csvData[4][0] = 'image url: '.$imageWpObject->guid;
+        $csvData[1][0] = 'file id: '.$imageId;
+        $csvData[2][0] = 'file name: '.$imageWpObject->post_title;
+        $csvData[4][0] = 'file url: '.$imageWpObject->guid;
 
         $csvData[5][0] = 'User recognition method';
         $csvData[5][1] = 'vote id';
@@ -118,7 +118,7 @@ if(!function_exists('cg_votes_csv_export')){
         $csvData[5][7] = 'WordPress user id';
         $csvData[5][8] = 'WordPress user name';
         $csvData[5][9] = 'WordPress user email';
-        $csvData[5][10] = 'Vote date (server time)';
+        $csvData[5][10] = 'Vote date';
 
         $i=6;
         $r=0;
@@ -162,7 +162,7 @@ if(!function_exists('cg_votes_csv_export')){
             $csvData[$i][$r] = $useremail;
             $r++;
 
-            $csvData[$i][$r] = $value->VoteDate;
+            $csvData[$i][$r] = cg_get_time_based_on_wp_timezone_conf($value->Tstamp,'d-M-Y H:i:s');
             $r++;
             $i++;
 

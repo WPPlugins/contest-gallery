@@ -19,32 +19,38 @@ $contest_gal1ery_options_input = $wpdb->prefix . "contest_gal1ery_options_input"
 $realGid = $galeryID;
 $galeryIDuser = $galeryID;
 $isUserGallery = false;
+$isVotingGallery = true;
 if(!empty($isOnlyGalleryUser)){
     $galeryIDuser = $galeryID.'-u';
     $isUserGallery = true;
     $isOnlyGalleryNoVoting = false;
     $isOnlyGalleryWinner = false;
     $isOnlyUploadForm = false;
+    $isVotingGallery = false;
 } else if(!empty($isOnlyGalleryNoVoting)){
     $isOnlyGalleryNoVoting = true;
     $galeryIDuser = $galeryID.'-nv';
     $isOnlyGalleryWinner = false;
     $isOnlyUploadForm = false;
+    $isVotingGallery = false;
 } else if(!empty($isOnlyGalleryWinner)){
     $isOnlyGalleryWinner = true;
     $galeryIDuser = $galeryID.'-w';
     $isOnlyGalleryNoVoting = false;
     $isOnlyUploadForm = false;
+    $isVotingGallery = false;
 }else if(!empty($isOnlyUploadForm)){
     $isOnlyUploadForm = true;
     $galeryIDuser = $galeryID.'-uf';
     $isUserGallery = false;
     $isOnlyGalleryWinner = false;
     $isOnlyGalleryNoVoting = false;
+    $isVotingGallery = false;
 }else{
     $isOnlyGalleryNoVoting = false;
     $isOnlyGalleryWinner = false;
     $isOnlyUploadForm = false;
+    $isVotingGallery = true;
 }
 
 if(!empty($isOnlyUploadForm)){
@@ -120,7 +126,7 @@ $isShowGallery = true;
 
 $IsModernFiveStar = (!empty($options['pro']['IsModernFiveStar'])) ? true : false;
 
-if($options['pro']['RegUserGalleryOnly']==1 && $is_user_logged_in == false){
+if(($options['pro']['RegUserGalleryOnly']==1 && $is_user_logged_in == false) || ($isUserGallery == true && $is_user_logged_in == false)){
     $isShowGallery = false;
 }
 
@@ -342,6 +348,10 @@ if($isShowGallery == true){
 
     if(empty($options['general']['CheckIp']) && empty($options['general']['CheckLogin']) && empty($options['general']['CheckCookie'])){
         $options['general']['CheckIp']=1;
+    }
+
+    if($isVotingGallery && !empty($options['general']['CheckCookie']) && !isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])){
+        echo "<input type='hidden' class='cg-cookies-to-set' data-cg-gid='$galeryIDuser' data-cg-cookie-voting-id='".md5(uniqid('cg',true)).time()."'>";
     }
 
    /* if($options['general']['AllowRating']==1) {

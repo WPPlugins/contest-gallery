@@ -14,22 +14,22 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
         //$url = (strpos(@$url,'?')) ? $url.'&' : $url.'?';
 
         //$contentMail = nl2br($selectSQLemail->Content);
-        $contentMail = contest_gal1ery_convert_for_html_output(@$selectSQLemail->Content);
+        $contentMail = contest_gal1ery_convert_for_html_output($selectSQLemail->Content);
         $Msg = $contentMail;
 
         $posUrl = "\$url\$";
 
         $userMail = sanitize_text_field($userMail);
 
-        if(stripos($contentMail,$posUrl)!==false and @$url==true){
+        if(stripos($contentMail,$posUrl)!==false and $url==true){
 
            // $codedPictureId = ($nextId+8)*2+100000; // Verschl�sselte ID ermitteln. Gecachte Sites sind mit verschl�sselter ID gespeichert.
 
-            if(empty($galeryIDuser)){
+            if(empty($galeryIDuser) OR strpos($galeryIDuser,'-uf')!==false){
                 $galeryIDuser = $galeryID;// because might have be send from cg_gallery_user or cg_gallery_no_voting shortcode
             }
 
-            $url1 = $url."#!gallery/$galeryIDuser/image/$nextId/$post_title";
+            $url1 = $url."#!gallery/$galeryIDuser/file/$nextId/$post_title";
 
             $replacePosUrl = '$url$';
 
@@ -69,7 +69,7 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
 
         global $cgMailAction;
         global $cgMailGalleryId;
-        $cgMailAction = "Image activation e-mail frontend";
+        $cgMailAction = "File activation e-mail frontend";
         $cgMailGalleryId = $galeryID;
         add_action( 'wp_mail_failed', 'cg_on_wp_mail_error', 10, 1 );
 

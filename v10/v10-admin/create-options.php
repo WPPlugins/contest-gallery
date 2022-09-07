@@ -91,7 +91,9 @@ $wpdb->query($wpdb->prepare(
 				ContestStartTime,
 				MaxResICOon,
 				MaxResICOwidth,
-				MaxResICOheight
+				MaxResICOheight,
+				ActivatePostMaxMBfile,
+				PostMaxMBfile
 				)
 				VALUES ( 
 				%s,
@@ -179,6 +181,8 @@ $wpdb->query($wpdb->prepare(
 				%s,
 				%d,
 				%s,
+				%d,
+				%d,
 				%d,
 				%d,
 				%d
@@ -271,5 +275,7 @@ $wpdb->query($wpdb->prepare(
     $ContestStartTime,
     $MaxResICOon,
     $MaxResICOwidth,
-    $MaxResICOheight
+    $MaxResICOheight,
+    $ActivatePostMaxMBfile,
+    $PostMaxMBfile
 ));

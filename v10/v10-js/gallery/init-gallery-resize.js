@@ -3,6 +3,10 @@ cgJsClass.gallery.resize = {
 
         $( window ).resize(function(e){
 
+            if(cgJsClass.gallery.views.fullscreen.isFullscreen()) {
+                return;
+            }
+
             cgJsClass.gallery.vars.isMobileStatusBefore = cgJsClass.gallery.vars.isMobile;
             var event = e;
 

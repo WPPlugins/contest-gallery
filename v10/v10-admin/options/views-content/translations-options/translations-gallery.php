@@ -17,7 +17,7 @@ echo <<<HEREDOC
                 </div>
         </div>
          <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width' >
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
                         <p>$language_NoImagesFound$cgShortcodeCopy</p>
                     </div>
@@ -258,7 +258,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row' >
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_YourVote</p>
+                        <p>$language_YourVote$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_YourVote]" maxlength="100" value="$translations[$l_YourVote]">
@@ -268,7 +268,7 @@ echo <<<HEREDOC
          <div class='cg_view_options_row' >
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Sum</p>
+                        <p>$language_Sum$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_Sum]" maxlength="100" value="$translations[$l_Sum]">

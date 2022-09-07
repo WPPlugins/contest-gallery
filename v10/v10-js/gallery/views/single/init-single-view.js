@@ -505,10 +505,52 @@ cgJsClass.gallery.views.singleView = {
         var ShowNickname = cgJsData[gid].options.pro.ShowNickname;
         var ShowProfileImage = cgJsData[gid].options.pro.ShowProfileImage;
 
+        // remove here class so can be added new if required
+        cgCenterDiv.removeClass('cg-center-div-alternative-file-type cg-center-div-alternative-file-type-audio cg-center-div-alternative-file-type-video');
+
+        var isVideo = false;
+        var isAlternativeFileType = false;
+
+        if(
+            cgJsData[gid].vars.rawData[realId].ImgType=='pdf' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='zip' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='txt' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='doc' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='docx' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='xls' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='xlsx' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='csv' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='mp3' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='m4a' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='ogg' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='wav' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='mp4' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='mov' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='webm' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='avi' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='wmv' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='ppt' ||
+            cgJsData[gid].vars.rawData[realId].ImgType=='pptx'
+        ){
+            isAlternativeFileType = true;
+            cgCenterDiv.addClass('cg-center-div-alternative-file-type');
+            if(
+                cgJsData[gid].vars.rawData[realId].ImgType=='mp3' ||
+                cgJsData[gid].vars.rawData[realId].ImgType=='m4a' ||
+                cgJsData[gid].vars.rawData[realId].ImgType=='ogg' ||
+                cgJsData[gid].vars.rawData[realId].ImgType=='wav'
+            ) {
+                cgCenterDiv.addClass('cg-center-div-alternative-file-type-audio');
+            } else if(cgJsData[gid].vars.rawData[realId].ImgType=='mp4' || cgJsData[gid].vars.rawData[realId].ImgType=='avi' || cgJsData[gid].vars.rawData[realId].ImgType=='webm' || cgJsData[gid].vars.rawData[realId].ImgType=='wmv' || cgJsData[gid].vars.rawData[realId].ImgType=='mov'){
+                cgCenterDiv.removeClass('cg-center-div-alternative-file-type');
+                isVideo = true;
+            }
+        }
+
         // fblike extra append back wenn fblikeoutgallery on
         var FbLike = cgJsData[gid].options.general.FbLike;
         var FbLikeGallery = cgJsData[gid].options.general.FbLikeGallery;
-        if(FbLike >=1 && FbLikeGallery>=1 && cgJsData[gid].vars.openedRealId>=1 && !isBlogView){
+        if(FbLike >=1 && FbLikeGallery>=1 && cgJsData[gid].vars.openedRealId>=1 && !isBlogView && !isAlternativeFileType){
 
             if(!cgJsData[gid].vars.isOnlyGalleryNoVoting ||
                 (cgJsData[gid].vars.isOnlyGalleryNoVoting && cgJsData[gid].vars.RatingVisibleForGalleryNoVoting)){
@@ -532,6 +574,95 @@ cgJsClass.gallery.views.singleView = {
 
         var cgRotationThumbNumber = cgJsData[gid].image[order][firstKey].rThumb;
         var $cgCenterImage = cgCenterDiv.find('.cg-center-image');
+        $cgCenterImage.removeClass('cg-center-image-alternative-file-type cg-center-image-alternative-file-type-audio cg_skeleton_loader');
+        if($cgCenterImage.closest('.cg-center-image-download-link').length){
+            $cgCenterImage.unwrap();
+        }
+
+         // because cgCenterDiv might be reused in sliderView
+        if(sliderView){
+            $cgCenterImage.removeClass('cg-center-image-pdf');
+            $cgCenterImage.removeClass('cg-center-image-zip');
+            $cgCenterImage.removeClass('cg-center-image-txt');
+            $cgCenterImage.removeClass('cg-center-image-doc');
+            $cgCenterImage.removeClass('cg-center-image-docx');
+            $cgCenterImage.removeClass('cg-center-image-xls');
+            $cgCenterImage.removeClass('cg-center-image-xlsx');
+            $cgCenterImage.removeClass('cg-center-image-csv');
+            $cgCenterImage.removeClass('cg-center-image-mp3');
+            $cgCenterImage.removeClass('cg-center-image-m4a');
+            $cgCenterImage.removeClass('cg-center-image-ogg');
+            $cgCenterImage.removeClass('cg-center-image-wav');
+            $cgCenterImage.removeClass('cg-center-image-mp4');
+            $cgCenterImage.removeClass('cg-center-image-mov');
+            $cgCenterImage.removeClass('cg-center-image-avi');
+            $cgCenterImage.removeClass('cg-center-image-wmv');
+            $cgCenterImage.removeClass('cg-center-image-webm');
+            $cgCenterImage.removeClass('cg-center-image-ppt');
+            $cgCenterImage.removeClass('cg-center-image-pptx');
+            $cgCenterImage.find('.cg-center-image-name').remove();
+            $cgCenterImage.find('.cg-center-image-audio').remove();
+            $cgCenterImage.find('.cg-center-image-video').remove();
+        }
+
+        if(isAlternativeFileType || isVideo){
+            // might already have background before, not use unset, use empty to remove!
+            $cgCenterImage.css('background','');
+            if(!isVideo){
+            $cgCenterImage.addClass('cg-center-image-alternative-file-type cg-center-image-'+cgJsData[gid].vars.rawData[realId].ImgType);
+            }
+            var originalSource = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId]['full']);
+            if($cgCenterImage.parent().is('a')){
+                $cgCenterImage.unwrap();
+            }
+
+            if(
+                cgJsData[gid].vars.rawData[realId].ImgType=='mp3' ||
+                cgJsData[gid].vars.rawData[realId].ImgType=='m4a' ||
+                cgJsData[gid].vars.rawData[realId].ImgType=='ogg' ||
+                cgJsData[gid].vars.rawData[realId].ImgType=='wav'
+            ){
+                $cgCenterImage.addClass('cg-center-image-alternative-file-type-audio');
+                $cgCenterImage.append('<div class="cg-center-image-audio"><audio onplay="cgJsClass.gallery.views.singleViewFunctions.audioOnplay(event)" controls>\n' +
+                    '  <source src="'+originalSource+'" type="audio/mpeg">\n' + // mpeg simply works for all
+                    'Your browser does not support the audio element.\n' +
+                    '</audio></div>');
+                if(
+                    cgJsData[gid].options.visual['Field3IdGalleryView'] &&
+                    cgJsData[gid].vars.info[realId] &&
+                    cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']] &&
+                    cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']
+                ){
+                    $cgCenterImage.append("<div class='cg-center-image-name'>"+cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']+"</div>");
+                }else{
+                    $cgCenterImage.append("<div class='cg-center-image-name'>"+cgJsData[gid].vars.rawData[realId]['NamePic']+"</div>");
+                }
+            }else if(cgJsData[gid].vars.rawData[realId].ImgType=='mp4' || cgJsData[gid].vars.rawData[realId].ImgType=='mov'
+                || cgJsData[gid].vars.rawData[realId].ImgType=='avi' || cgJsData[gid].vars.rawData[realId].ImgType=='webm' || cgJsData[gid].vars.rawData[realId].ImgType=='wmv'){
+                $cgCenterImage.append('<div class="cg-center-image-video"><video onplay="cgJsClass.gallery.views.singleViewFunctions.videoOnplay(event)"  controls src="'+originalSource+'" >' +
+                    '<source src="'+originalSource+'" type="video/mp4"></video>' +
+                    '<source src="'+originalSource+'" type="video/'+cgJsData[gid].vars.rawData[realId].ImgType+'"></video>' +
+                    '</div>');
+            }else{
+            if(cgJsClass.gallery.vars.isInternetExplorer){
+                $cgCenterImage.wrap( "<a href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
+            }else{
+                $cgCenterImage.wrap( "<a download='"+cgJsData[gid].vars.rawData[realId]['NamePic']+'.'+cgJsData[gid].vars.rawData[realId].ImgType+"'  href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
+            }
+            if(
+                cgJsData[gid].options.visual['Field3IdGalleryView'] &&
+                cgJsData[gid].vars.info[realId] &&
+                cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']] &&
+                cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']
+            ){
+                $cgCenterImage.append("<div class='cg-center-image-name'>"+cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']+"</div>");
+            }else{
+                $cgCenterImage.append("<div class='cg-center-image-name'>"+cgJsData[gid].vars.rawData[realId]['NamePic']+"</div>");
+            }
+            }
+
+        }
+
         $cgCenterImage.attr('data-cg-real-id',realId);
 
         var cgCenterImageFullwindow = cgCenterDiv.find('#cgCenterImageFullwindow'+gidForCenterDivElements);
@@ -902,7 +1033,7 @@ cgJsClass.gallery.views.singleView = {
             }
         }
 
-        if(FbLike>=1 && !isBlogView && !isResizeBlogViewOnly){
+        if(FbLike>=1 && !isBlogView && !isResizeBlogViewOnly  && !isAlternativeFileType){
 
             if(
                 !cgJsData[gid].vars.isOnlyGalleryNoVoting ||
@@ -928,7 +1059,7 @@ cgJsClass.gallery.views.singleView = {
 
             }
 
-        }else if(FbLike>=1 && isBlogView && !isResizeBlogViewOnly){
+        }else if(FbLike>=1 && isBlogView && !isResizeBlogViewOnly  && !isAlternativeFileType){
 
             if(
                 !cgJsData[gid].vars.isOnlyGalleryNoVoting ||
@@ -1165,7 +1296,7 @@ cgJsClass.gallery.views.singleView = {
             if(cgJsClass.gallery.vars.isInternetExplorer){
                 cgCenterDiv.find('.cg-center-image-download').wrap( "<a href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
             }else{
-                cgCenterDiv.find('.cg-center-image-download').wrap( "<a download='"+cgJsData[gid].vars.rawData[realId]['NamePic']+"'  href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
+                cgCenterDiv.find('.cg-center-image-download').wrap( "<a download='"+cgJsData[gid].vars.rawData[realId]['NamePic']+'.'+cgJsData[gid].vars.rawData[realId].ImgType+"'  href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
             }
 
             cgCenterDiv.find('.cg-center-image-download').show();
@@ -1240,11 +1371,10 @@ cgJsClass.gallery.views.singleView = {
         }
 
         if(isBackgroundUrlNormal){
-            cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId);
+            cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId,gid);
         }else if(isBackgroundUrlRotated){
-            cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId);
+            cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId,gid);
         }
-
 
         // For small images extra condition
         if(cgJsData[gid].vars.rawData[realId]['Height']<newHeightImage){
@@ -1312,6 +1442,11 @@ cgJsClass.gallery.views.singleView = {
             }
         }
 
+        if(cgJsData[gid].vars.rawData[realId].ImgType=='mp4' || cgJsData[gid].vars.rawData[realId].ImgType=='avi' || cgJsData[gid].vars.rawData[realId].ImgType=='webm'
+            || cgJsData[gid].vars.rawData[realId].ImgType=='wmv'|| cgJsData[gid].vars.rawData[realId].ImgType=='mov'){
+            cgJsClass.gallery.views.singleViewFunctions.setVideoWidthAndHeight($cgCenterImage,cgCenterDiv,originalSource);
+        }
+
         if(cgJsClass.gallery.vars.isMobile==true){
 
             cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).css('margin-top','15px');
@@ -1330,7 +1465,7 @@ cgJsClass.gallery.views.singleView = {
 
                 $("#mainCGallery"+gidForCenterDivElements).append(cgCenterDiv);
 
-                if(FbLike>=1){
+                if(FbLike>=1  && !isAlternativeFileType){
 
                     if(
                         !cgJsData[gid].vars.isOnlyGalleryNoVoting ||
@@ -1357,7 +1492,7 @@ cgJsClass.gallery.views.singleView = {
             }
             else{
 
-                var isLastRow = cgJsClass.gallery.views.singleViewFunctions.slideOutAppend(gid,order,realId,firstKey,isGalleryOpened,offsetLeftClickedImage,imageObject,cgCenterDiv,gidForCenterDivElements);
+                var isLastRow = cgJsClass.gallery.views.singleViewFunctions.slideOutAppend(gid,order,realId,firstKey,isGalleryOpened,offsetLeftClickedImage,imageObject,cgCenterDiv,gidForCenterDivElements,isAlternativeFileType);
                 isSlideOutAppend = true;
 
             }
@@ -1926,7 +2061,7 @@ cgJsClass.gallery.views.singleView = {
         }
 
         var imageTitle = cgJsData[gid].vars.rawData[realId]['post_title'];
-        var imageHref = '!gallery/'+gid+'/image/'+realId+'/'+imageTitle;
+        var imageHref = '!gallery/'+gid+'/file/'+realId+'/'+imageTitle;
         var newUrlForHistory = location.protocol + '//' + location.host + location.pathname+location.search+'#'+imageHref;
         //window.location.replace(newUrlForHistory);
 

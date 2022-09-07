@@ -2,7 +2,7 @@
 
 if(!function_exists('cg1l_sanitize_files')){
 
-    function cg1l_sanitize_files($FILES,$keyFiles = 'data',$allowedImageSize = 0, $galeryIDuser = '0') {
+    function cg1l_sanitize_files($FILES,$keyFiles = 'data',$allowedImageSize = 0, $galeryIDuser = '0', $galeryID = 0, $isFrontendUpload = false) {
 
         if(empty($FILES[$keyFiles])){
 
@@ -40,21 +40,114 @@ if(!function_exists('cg1l_sanitize_files')){
 
         foreach($FILES[$keyFiles]['tmp_name'] as $key => $value){
 
-            if(is_array($FILES[$keyFiles]['tmp_name'][$key])){// new processing
-                $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key][0]);
-            }else{// old processing
-                $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key]);
+            if(is_array($FILES[$keyFiles]['type'][$key])){// new processing
+                $type = $FILES[$keyFiles]['type'][$key][0];
+            }else{
+                $type = $FILES[$keyFiles]['type'][$key];
             }
 
-            if(empty($getimagesize)){
+            if($isFrontendUpload){
+
+                global $wpdb;
+                $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
+                $imageInputFieldContent = $wpdb->get_var("SELECT Field_Content FROM $tablename_form_input WHERE GalleryID = $galeryID AND Field_Type = 'image-f'");
+                $fieldContent = unserialize($imageInputFieldContent);
+
+                $notAllowedFileType = '';
+                if(empty($fieldContent['alternative-file-type-pdf']) &&  $type == 'application/pdf'){
+                    $notAllowedFileType = 'pdf';
+                }else if(empty($fieldContent['alternative-file-type-zip']) &&  $type == 'application/x-zip-compressed'){
+                    $notAllowedFileType = 'zip';
+                }else if(empty($fieldContent['alternative-file-type-txt']) && $type == 'text/plain'){
+                    $notAllowedFileType = 'txt';
+                }else if(empty($fieldContent['alternative-file-type-doc']) && $type == 'application/msword'){
+                    $notAllowedFileType = 'doc';
+                }else if(empty($fieldContent['alternative-file-type-docx']) && $type == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'){
+                    $notAllowedFileType = 'docx';
+                }else if(empty($fieldContent['alternative-file-type-xls']) && $type == 'application/vnd.ms-excel'){
+                    $notAllowedFileType = 'xls';
+                }else if(empty($fieldContent['alternative-file-type-xlsx']) && $type == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'){
+                    $notAllowedFileType = 'xlsx';
+                }else if(empty($fieldContent['alternative-file-type-csv']) && $type == 'text/csv'){
+                    $notAllowedFileType = 'csv';
+                }else if(empty($fieldContent['alternative-file-type-mp3']) && $type == 'audio/mpeg'){
+                    $notAllowedFileType = 'mp3';
+                }else if(empty($fieldContent['alternative-file-type-m4a']) && $type == 'audio/x-m4a'){
+                    $notAllowedFileType = 'm4a';
+                }else if(empty($fieldContent['alternative-file-type-ogg']) && $type == 'audio/ogg'){
+                    $notAllowedFileType = 'ogg';
+                }else if(empty($fieldContent['alternative-file-type-wav']) && $type == 'audio/wav'){
+                    $notAllowedFileType = 'wav';
+                }else if(empty($fieldContent['alternative-file-type-mp4']) && $type == 'video/mp4'){
+                    $notAllowedFileType = 'mp4';
+                }else if(empty($fieldContent['alternative-file-type-webm']) && $type == 'video/webm'){
+                    $notAllowedFileType = 'webm';
+                }else if(empty($fieldContent['alternative-file-type-mov']) && $type == 'video/quicktime'){
+                    $notAllowedFileType = 'mov';
+                }else if(empty($fieldContent['alternative-file-type-ppt']) && $type == 'application/vnd.ms-powerpoint'){
+                    $notAllowedFileType = 'ppt';
+                }else if(empty($fieldContent['alternative-file-type-pptx']) && $type == 'application/vnd.openxmlformats-officedocument.presentationml.presentation'){
+                    $notAllowedFileType = 'pptx';
+               }
+
+                if(!empty($notAllowedFileType)){
+                    // check first of one of file types is not allowed
+                    ?>
+                    <script data-cg-processing="true">
+                        var gid = <?php echo json_encode($galeryIDuser);?>;
+                        cgJsData[gid].vars.upload.doneUploadFailed = true;
+                        cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("This filetype is not allowed: $notAllowedFileType");?>;
+                    </script>
+                    <?php
+                    echo "This filetype is not allowed: $notAllowedFileType";
+                    die;
+                }
+
+            }
+
+            $getimagesize = false;
+
+            if(
+                    is_array($FILES[$keyFiles]['tmp_name'][$key]) && $type != 'application/pdf' && $type != 'application/x-zip-compressed' &&
+                    $type != 'text/plain' && $type != 'application/msword' &&
+                    $type != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && $type != 'application/vnd.ms-excel' &&
+                    $type != 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && $type != 'text/csv' &&
+                    $type != 'audio/mpeg' && $type != 'audio/x-m4a' &&
+                    $type != 'audio/ogg' && $type != 'audio/wav' && $type != 'video/mp4' && $type != 'video/quicktime' && $type != 'video/webm' && $type != 'video/x-ms-wmv' && $type != 'video/avi' &&
+                    $type != 'application/vnd.ms-powerpoint' && $type != 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+            ){// new processing
+                $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key][0]);
+            }else{// old processing
+                if(
+                        $type != 'application/pdf' && $type != 'application/x-zip-compressed' &&
+                        $type != 'text/plain' && $type != 'application/msword' &&
+                        $type != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && $type != 'application/vnd.ms-excel' &&
+                        $type != 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && $type != 'text/csv' &&
+                        $type != 'audio/mpeg' && $type != 'audio/x-m4a' &&
+                        $type != 'audio/ogg' && $type != 'audio/wav' && $type != 'video/mp4' && $type != 'video/quicktime' && $type != 'video/webm' && $type != 'video/x-ms-wmv' && $type != 'video/avi' &&
+                        $type != 'application/vnd.ms-powerpoint' && $type != 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+                ){
+                $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key]);
+            }
+            }
+
+            if(empty($getimagesize) &&
+                $type != 'application/pdf' && $type != 'application/x-zip-compressed' &&
+                $type != 'text/plain' && $type != 'application/msword' &&
+                $type != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && $type != 'application/vnd.ms-excel' &&
+                $type != 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && $type != 'text/csv' &&
+                $type != 'audio/mpeg' && $type != 'audio/x-m4a' &&
+                $type != 'audio/ogg' && $type != 'audio/wav' && $type != 'video/mp4' && $type != 'video/quicktime' && $type != 'video/webm' && $type != 'video/x-ms-wmv' && $type != 'video/avi' &&
+                $type != 'application/vnd.ms-powerpoint' && $type != 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+            ){
                 ?>
                 <script data-cg-processing="true">
                     var gid = <?php echo json_encode($galeryIDuser);?>;
                     cgJsData[gid].vars.upload.doneUploadFailed = true;
-                    cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Only images allowed (jpg, png, gif), please do not manipulate");?>;
+                    cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("This filetype is not allowed, please do not manipulate");?>;
                 </script>
                 <?php
-                echo "Only images allowed (jpg, png, gif), please do not manipulate";
+                echo "This filetype is not allowed, please do not manipulate";
                 die;
             }else if(!empty($getimagesize['mime'])){
 /*                if($getimagesize['mime']=='image/vnd.microsoft.icon'){
@@ -75,9 +168,28 @@ if(!function_exists('cg1l_sanitize_files')){
         // only images allowed
         $allowedMimes = array(
             'jpg|jpeg|jpe' => 'image/jpeg',
-            'gif'          => 'image/gif',
-            'png'          => 'image/png',
-            'ico'          => 'image/vnd.microsoft.icon'
+            'gif' => 'image/gif',
+            'png' => 'image/png',
+            //'ico' => 'image/vnd.microsoft.icon', // image/x-icon works also for wordpress
+            'pdf' => 'application/pdf',
+            'zip' => 'application/x-zip-compressed',
+            'txt' => 'text/plain',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xls' => 'application/vnd.ms-excel',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'csv' => 'text/csv',
+            'mp3' => 'audio/mpeg',
+            'm4a' => 'audio/x-m4a',
+            'ogg' => 'audio/ogg',
+            'wav' => 'audio/wav',
+            'mp4' => 'video/mp4',
+            'mov' => 'video/quicktime',
+            'webm' => 'video/webm',
+            'ppt' => 'application/vnd.ms-powerpoint',
+            'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+          //  'wmv' => 'video/x-ms-wmv',
+           // 'avi' => 'video/avi'
         );
 
         foreach($FILES[$keyFiles]['name'] as $key => $value){

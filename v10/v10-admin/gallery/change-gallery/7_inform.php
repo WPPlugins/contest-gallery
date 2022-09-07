@@ -71,7 +71,7 @@ if ($informORnot == 1) {
 
                     global $cgMailAction;
                     global $cgMailGalleryId;
-                    $cgMailAction = "Image activation e-mail backend";
+                    $cgMailAction = "File activation e-mail backend";
                     $cgMailGalleryId = $GalleryID;
                     add_action('wp_mail_failed', 'cg_on_wp_mail_error', 10, 1);
                     wp_mail($To, $Subject, $Msg, $headers);

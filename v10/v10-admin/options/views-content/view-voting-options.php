@@ -13,7 +13,7 @@ echo <<<HEREDOC
                     <p>Allow manipulate rating by administrator (you)<br>
                     <span class="cg_view_option_title_note">After activating and saving this option
                     just go "Back to gallery" and you will
-                    be able to change rating of each image</span></p>
+                    be able to change rating of each file</span></p>
                 </div>
                 <div class='cg_view_option_checkbox'>
                     <input type="checkbox" name="Manipulate" id="Manipulate" $Manipulate>
@@ -22,11 +22,11 @@ echo <<<HEREDOC
         </div>
         
     <div class='cg_view_options_rows_container' id="CheckMethodsContainer">
-        <p class='cg_view_options_rows_container_title'>User recognition methods<br><span class="cg_view_options_rows_container_title_note"><b style="font-weight: 700;">Every vote is tracked and is visible in images area for every image in "Show votes"</b></span></p>
+        <p class='cg_view_options_rows_container_title'>User recognition methods<br><span class="cg_view_options_rows_container_title_note"><b style="font-weight: 700;">Every vote is tracked and is visible in files area for every file in "Show votes"</b></span></p>
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent CheckMethodContainer' id="CheckIpContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Check by IP<br/><span class="cg_view_option_title_note">IP will be tracked always.$userIPunknown<br>A user can manipulate by switching IP.</span></p>
+                        <p>Check by IP<br/><span class="cg_view_option_title_note">IP will be tracked always.$userIPunknown<br>A user can manipulate by switching IP.<br>A network of users, like an office for example, can have same IP.</span></p>
                     </div>
                     <div class='cg_view_option_radio'>
                         <input type="radio" name="CheckMethod" class="CheckMethod" id="CheckIp" value="ip" $CheckIp>
@@ -103,7 +103,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none $cgProFalse' id="IpBlockContainer" >
                     <div class='cg_view_option_title'>
-                        <p>One vote per picture<br/><span class="cg_view_option_title_note">Every picture can be voted only one time by a user</span></p>
+                        <p>One vote per file<br/><span class="cg_view_option_title_note">Every file can be voted only one time by a user</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="IpBlock"  id="IpBlock" $selectedCheckIp>
@@ -132,7 +132,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteMessageSuccessActiveContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show HTML message after every successful vote<span class="cg_view_option_title_note"><br>If <strong>voting limitation is not reached</strong> like "vote/votes per category, one vote per picture, votes per user" then HTML message appears.<br>"Show thank you for voting message after voting" message will be not used then.</span></p>
+                        <p>Show HTML message after every successful vote<span class="cg_view_option_title_note"><br>If <strong>voting limitation is not reached</strong> like "vote/votes per category, one vote per file, votes per user" then HTML message appears.<br>"Show thank you for voting message after voting" message will be not used then.</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteMessageSuccessActive"  id="VoteMessageSuccessActive" $VoteMessageSuccessActive>
@@ -152,7 +152,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteMessageWarningActiveContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show HTML message if voting limitation reached<span class="cg_view_option_title_note"><br>If <strong>voting limitation is reached</strong> like "vote/votes per category, one vote per picture, votes per user" then HTML message appears.<br><strong>If deactivated corresponding translation messages for each case will be shown.</strong></span></p>
+                        <p>Show HTML message if voting limitation reached<span class="cg_view_option_title_note"><br>If <strong>voting limitation is reached</strong> like "vote/votes per category, one vote per file, votes per user" then HTML message appears.<br><strong>If deactivated corresponding translation messages for each case will be shown.</strong></span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteMessageWarningActive"  id="VoteMessageWarningActive" $VoteMessageWarningActive>
@@ -234,10 +234,10 @@ echo <<<HEREDOC
                          href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_admin_votes2=true" id="cg_reset_admin_votes2">
                         <button type="button">Reset manually added votes only (1 star)</button></a></div>
                         <span class='cg-info-container' id='cg_reset_votes2_explanation' style='display: none;'>
-                        - 1 star votes counter will be deleted (starts with 0 again)<br>- All tracked users 1 star voting data for every image will be also deleted<br>- By Administrator manually (via manipulation) added votes will be not deleted
+                        - 1 star votes counter will be deleted (starts with 0 again)<br>- All tracked users 1 star voting data for every file will be also deleted<br>- By Administrator manually (via manipulation) added votes will be not deleted
                         </span>
                         <span class='cg-info-container' id='cg_reset_admin_votes2_explanation' style='display: none;'>
-                        - 1 star votes counter will be not deleted<br>- All tracked users 1 star voting data for every image will be not deleted<br>- By administrator manually (via manipulation) added votes will be deleted
+                        - 1 star votes counter will be not deleted<br>- All tracked users 1 star voting data for every file will be not deleted<br>- By administrator manually (via manipulation) added votes will be deleted
                         </span>
                     </div>
                 </div>
@@ -263,10 +263,10 @@ echo <<<HEREDOC
                           href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_admin_votes=true" id="cg_reset_admin_votes">
                         <button type="button">Reset manually added votes only (multiple stars)</button></a></div>
                         <span class='cg-info-container' id='cg_reset_votes_explanation' style='display: none;'>
-                        - Multiple stars votes counter will be deleted (starts with 0 again)<br>- All tracked users multiple stars voting data for every image will be also deleted<br>- By Administrator manually (via manipulation) added votes will be not deleted
+                        - Multiple stars votes counter will be deleted (starts with 0 again)<br>- All tracked users multiple stars voting data for every file will be also deleted<br>- By Administrator manually (via manipulation) added votes will be not deleted
                         </span>
                         <span class='cg-info-container' id='cg_reset_admin_votes_explanation' style='display: none;'>
-                        - Multiple stars votes counter will be not deleted<br>- All tracked users multiple stars voting data for every image will be not deleted<br>- By administrator manually (via manipulation) added votes will be deleted
+                        - Multiple stars votes counter will be not deleted<br>- All tracked users multiple stars voting data for every file will be not deleted<br>- By administrator manually (via manipulation) added votes will be deleted
                         </span>
                     </div>
                 </div>
@@ -289,7 +289,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none' id="RatingOutGalleryContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Allow vote out of gallery<br/><span class="cg_view_option_title_note">It is not necessary to open image for voting, just vote out of gallery</span></p>
+                        <p>Allow vote out of gallery<br/><span class="cg_view_option_title_note">It is not necessary to open image file for voting, just vote out of gallery</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="RatingOutGallery" id="RatingOutGallery" $selectedRatingOutGallery>
@@ -297,7 +297,7 @@ echo <<<HEREDOC
                 </div>
                 <div class='cg_view_option cg_view_option_half_width cg_border_top_none $deprecatedGalleryHoverDisabledForever' id="RatingPositionGalleryContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Rating star position on gallery image</p>
+                        <p>Rating star position on gallery image file</p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>
@@ -342,7 +342,7 @@ echo <<<HEREDOC
                 </div>
                <div class='cg_view_option cg_view_option_50_percent cg_border_top_none $cgProFalse' id="HideUntilVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Hide rating of a picture<br/>until user voted for this picture<br/>(for cg_gallery and cg_gallery_user shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
+                        <p>Hide rating of a file<br/>until user voted for this file<br/>(for cg_gallery and cg_gallery_user shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="HideUntilVote" id="HideUntilVote" $HideUntilVote>
@@ -352,7 +352,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteNotOwnImageContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Voting of self-added picture is not allowed<br/><span class="cg_view_option_title_note">User can not vote own uploaded image. Works only for voting recognition methods:<br>- Check by IP (images added since version 10.9.3.7)<br> - Check by registration</span></p>
+                        <p>Voting of self-added file is not allowed<br/><span class="cg_view_option_title_note">User can not vote own uploaded file. Works only for voting recognition methods:<br>- Check by IP (files added since version 10.9.3.7)<br> - Check by registration</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteNotOwnImage"  id="VoteNotOwnImage" $VoteNotOwnImage>
@@ -362,7 +362,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="MinusVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Delete (undo) votes<br/><span class="cg_view_option_title_note">Frontend users can delete (take back / undo) their votes<br>and vote again or give their taken back vote to another picture</span></p>
+                        <p>Delete (undo) votes<br/><span class="cg_view_option_title_note">Frontend users can delete (take back / undo) their votes<br>and vote again or give their taken back vote to another file</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="MinusVote" id="MinusVote" $MinusVote>
@@ -416,10 +416,18 @@ if(!empty($FbLikeNoShare)){
     $FbLikeNoShareChecked = '';
 }
 
+$fbLikeButtonDisabled = '';
+if(intval($galleryDbVersion)>=17){
+    $fbLikeButtonDisabled = 'cg_disabled';
+    $fbLikeButtonNote = '<br><span class="cg_color_red">NOTE:</span> Since plugin version 17 where new file types were introduced Facebook share button is deprecated and can not be used in new or copied galleries anymore. File/Image link can be simply copied and posted on Facebook if required.';
+}else{
+    $fbLikeButtonNote = '<br>Share button still works if "Facebook share button only" is activated.';
+}
+
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
             <p class='cg_view_options_rows_container_title'>Facebook like and share button options
-            <br><span class="cg_view_options_rows_container_title_note"><b style="font-weight: 700;">Facebook removed like button functionality during 2021.<br>Share button still works if "Facebook share button only" is activated.</b></span>
+            <br><span class="cg_view_options_rows_container_title_note"><b style="font-weight: 700;">Facebook removed like button functionality during 2021.$fbLikeButtonNote</b></span>
             </p>
 HEREDOC;
 
@@ -441,9 +449,9 @@ echo <<<HEREDOC
                 </div>
             </div>
             <div class='cg_view_options_row'>
-               <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="FbLikeOnlyShareContainer" >
+               <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse $fbLikeButtonDisabled' id="FbLikeOnlyShareContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show Facebook share button only<br><span class="cg_view_option_title_note">New fields will be added to images backend area and also new field types will be added to upload form if activated. Upload form field types are connected to images backend area fields.</span></p>
+                        <p>Show Facebook share button only<br><span class="cg_view_option_title_note">New fields will be added to files backend area and also new field types will be added to upload form if activated. Upload form field types are connected to images backend area fields.</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="FbLikeOnlyShare" id="FbLikeOnlyShare" $FbLikeOnlyShare>

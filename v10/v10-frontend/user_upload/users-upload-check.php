@@ -7,7 +7,7 @@ if(!defined('ABSPATH')){exit;}
 // User ID �berpr�fung ob es die selbe ist
 $CheckCheck = wp_create_nonce("check");
 
-$check = @$_POST['check'];
+$check = (!empty($_POST['check'])) ? $_POST['check'] : '';
 $sendUserMail = '';
 $userMail = '';
 $checkWpMail = '';
@@ -29,6 +29,10 @@ echo "</pre>";
 
 die;*/
 
+/*echo "<pre>";
+print_r($_FILES);
+echo "</pre>";die;*/
+
 $galeryID = intval($_POST['GalleryID']);
 $galeryIDuser = $galeryID;
 
@@ -37,7 +41,8 @@ if(isset($_POST['galeryIDuser'])){
 }
 
 $_POST = cg1l_sanitize_post($_POST);
-$_FILES = cg1l_sanitize_files($_FILES, 'data',0,$galeryIDuser);
+$_FILES = cg1l_sanitize_files($_FILES, 'data',0,$galeryIDuser,$galeryID,true);
+
 //$_FILES['data']['name'][0] = "fire-3792<script>95<script>1_1920.jpg";
 
 if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
@@ -48,7 +53,6 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
     $tablenameProOptions = $wpdb->prefix . "contest_gal1ery_pro_options";
     $tablename1 = $wpdb->prefix . "contest_gal1ery";
-
 
     $proOptions = $wpdb->get_row( "SELECT * FROM $tablenameProOptions WHERE GalleryID = '$galeryID'" );
 
@@ -435,7 +439,18 @@ if(!$isManipulated){
                 );
             }
 
+            $dateityp = false;
+            $isAlternativeFileType = false;
+
+            if(
+                    $file["type"]=='image/jpeg' || $file["type"] == 'image/jpg' || $file["type"] == 'image/jpe' ||
+                    //$file["type"]=='image/png' || $file["type"]=='image/gif' || $file["type"] == 'image/vnd.microsoft.icon' || $file["type"] == 'image/x-icon' // ico not allowed anymore since wp 6.0, status 02 Jul 2022
+                    $file["type"]=='image/png' || $file["type"]=='image/gif'
+            ){
             $dateityp = GetImageSize($file["tmp_name"]);
+            }else{
+                $isAlternativeFileType = true;
+            }
 
             /*            $imageTypeArray = array
             (
@@ -460,7 +475,20 @@ if(!$isManipulated){
                 18=>'COUNT'
             );*/
 
-            if ($dateityp[2] != 1 && $dateityp[2] != 2 && $dateityp[2] != 3 && $dateityp[2] != 17) {
+            if(
+                    $file["type"]=='application/pdf' || $file["type"] == 'application/x-zip-compressed' ||
+                    $file["type"]=='text/plain' || $file["type"] == 'application/msword' ||
+                    $file["type"]=='application/vnd.openxmlformats-officedocument.wordprocessingml.document' || $file["type"] == 'application/vnd.ms-excel' ||
+                    $file["type"]=='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || $file["type"] == 'text/csv' ||
+                    $file["type"] == 'audio/mpeg' || $file["type"] == 'audio/x-m4a' ||
+                    $file["type"] == 'audio/ogg' || $file["type"] == 'audio/wav' ||
+                    $file["type"] == 'video/mp4' || $file["type"] == 'video/avi' || $file["type"] == 'video/x-ms-wmv' || $file["type"] == 'video/quicktime' || $file["type"] == 'video/webm' ||
+                    $file["type"] == 'application/vnd.ms-powerpoint' || $file["type"] == 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+            ){
+
+            }else{
+
+                if (empty($dateityp) || ($dateityp[2] != 1 && $dateityp[2] != 2 && $dateityp[2] != 3 && $dateityp[2] != 17)) {
 
                 // File size wird als 0 ausgegeben wenn die hoch zu ladende Datei gr��er ist als Server erlaubt. File type und andere Infos dann auch nicht vorhanden.
                 //   echo "Don't manipulate the upload: wrong file type or file size"; die;
@@ -474,7 +502,6 @@ if(!$isManipulated){
                     cgJsData[gid].vars.upload.doneUploadFailed = true;
                     cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Don't manipulate the upload: wrong file type");?>;
 
-
                 </script>
 
                 <?php
@@ -484,6 +511,9 @@ if(!$isManipulated){
                 die;
 
             }
+
+            }
+
 
             $_FILES = array ("data" => $file);
 
@@ -555,7 +585,6 @@ if(!$isManipulated){
                 if ( is_wp_error( $attach_id ) ) {
                     //    echo "There was an error uploading the image. Please contact site administrator."; die;
 
-
                     ?>
 
                     <script data-cg-processing="true">
@@ -596,10 +625,12 @@ if(!$isManipulated){
                     $tempname = $files['tmp_name'][$key][0];
                     $dateiname = strtolower($files['name'][$key][0]);
                     $dateigroesse = $files['size'][$key][0];
+                    $type = $files['type'][$key][0];
                 }else{// old processing
                     $tempname = $files['tmp_name'][$key];
                     $dateiname = strtolower($files['name'][$key]);
                     $dateigroesse = $files['size'][$key];
+                    $type = $files['type'][$key];
                 }
 
                 $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = '$attach_id'");
@@ -619,9 +650,29 @@ if(!$isManipulated){
                 if($post_type=="image/jpeg"){$post_type="jpg";$imageType="jpg";}
                 else if($post_type=="image/png"){$post_type="png";$imageType="png";}
                 else if($post_type=="image/gif"){$post_type="gif";$imageType="gif";}
+                else if($post_type=="application/pdf"){$post_type="pdf";$imageType="pdf";}
+                else if($post_type=="application/zip"){$post_type="zip";$imageType="zip";}
+                else if($post_type=="text/plain"){$post_type="txt";$imageType="txt";}
+                else if($post_type=="application/msword"){$post_type="doc";$imageType="doc";}
+                else if($post_type=="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){$post_type="docx";$imageType="docx";}
+                else if($post_type=="application/vnd.ms-excel"){$post_type="xls";$imageType="xls";}
+                else if($post_type=="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){$post_type="xlsx";$imageType="xlsx";}
+                else if($post_type=="text/csv"){$post_type="csv";$imageType="csv";}
+                else if($post_type=="audio/mpeg" && $type=="audio/mpeg"){$post_type="mp3";$imageType="mp3";}
+                else if($post_type=="audio/mpeg" && $type=="audio/x-m4a"){$post_type="m4a";$imageType="m4a";}
+                else if($post_type=="audio/ogg"){$post_type="ogg";$imageType="ogg";}
+                else if($post_type=="audio/wav"){$post_type="wav";$imageType="wav";}
+                else if($post_type=="video/mp4"){$post_type="mp4";$imageType="mp4";}
+                //else if($post_type=="video/avi"){$post_type="avi";$imageType="avi";}
+                else if($post_type=="video/quicktime"){$post_type="mov";$imageType="mov";}
+                else if($post_type=="video/webm"){$post_type="webm";$imageType="webm";}
+                else if($post_type=="application/vnd.ms-powerpoint"){$post_type="ppt";$imageType="ppt";}
+                else if($post_type=="application/vnd.openxmlformats-officedocument.presentationml.presentation"){$post_type="pptx";$imageType="pptx";}
+                //else if($post_type=="video/x-ms-wmv"){$post_type="wmv";$imageType="wmv";}
                 else{
                     $doNotProcess=1;
                 }
+
                 //echo "post_type $post_type<br>";
                 $uploads = wp_upload_dir();
 
@@ -633,7 +684,6 @@ if(!$isManipulated){
 
                 //  var_dump($filename); die;
                 //  var_dump($dateiname); die;
-
 
                 //----------------------------Create Thumbs and Galery pics ---------------->
 
@@ -651,6 +701,19 @@ if(!$isManipulated){
                 // if($cgVersion>=7){
                 //list($current_width, $current_height) = getimagesize($filename);
 
+                $current_width = 0;
+                $current_height = 0;
+
+                if(
+                    $type != 'application/pdf' && $type != 'application/x-zip-compressed' &&
+                    $type != 'text/plain' && $type != 'application/msword' &&
+                    $type != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && $type != 'application/vnd.ms-excel' &&
+                    $type != 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && $type != 'text/csv' &&
+                    $type != 'audio/mpeg' && $type != 'audio/x-m4a' &&
+                    $type != 'audio/ogg' && $type != 'audio/wav' &&
+                    $type != 'video/mp4' && $type != 'video/webm' && $type != 'video/avi' && $type != 'video/quicktime' && $type != 'video/x-ms-wmv' &&
+                    $type != 'application/vnd.ms-powerpoint' && $type != 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+                ){
                 $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'full');
 
                 $current_width = $imageInfoArray[1];
@@ -661,6 +724,7 @@ if(!$isManipulated){
                     $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'thumbnail');
                     $current_width = $imageInfoArray[1];
                     $current_height = $imageInfoArray[2];
+                }
                 }
 
                 // }
@@ -1169,7 +1233,9 @@ if(!$isManipulated){
                     }
                 }
 
+                if(!$isAlternativeFileType && intval($selectSQL1->Version)<17){
                 include(__DIR__.'/../../v10-admin/gallery/change-gallery/4_2_fb-creation.php');
+                }
 
                 // create FB page --- END
 

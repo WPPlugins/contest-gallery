@@ -100,7 +100,7 @@ if(!function_exists('cg_votes_csv_export_all')){
                  $wpUsers.user_login, $wpUsers.user_email,  
                  $wpPosts.post_title, $wpPosts.guid, 
                 $tablename.id as pid, $tablename.WpUpload, 
-                $tablename_ip.id as ipId, $tablename_ip.pid, $tablename_ip.VoteDate, $tablename_ip.IP, $tablename_ip.Rating, $tablename_ip.RatingS, $tablename_ip.WpUserId, $tablename_ip.OptionSet, $tablename_ip.CookieId, $tablename_ip.Category, $tablename_ip.CategoriesOn 
+                $tablename_ip.id as ipId, $tablename_ip.pid, $tablename_ip.Tstamp, $tablename_ip.VoteDate, $tablename_ip.IP, $tablename_ip.Rating, $tablename_ip.RatingS, $tablename_ip.WpUserId, $tablename_ip.OptionSet, $tablename_ip.CookieId, $tablename_ip.Category, $tablename_ip.CategoriesOn 
                 FROM $tablename, $tablename_ip, $wpPosts, $wpUsers WHERE 
 				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
 				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
@@ -114,9 +114,9 @@ if(!function_exists('cg_votes_csv_export_all')){
         $csvData = array();
 
         $csvData[0][0] = 'gallery id: '.$GalleryID;
-        $csvData[1][0] = 'image id';
-        $csvData[1][1] = 'image name';
-        $csvData[1][2] = 'image url';
+        $csvData[1][0] = 'file id';
+        $csvData[1][1] = 'file name';
+        $csvData[1][2] = 'file url';
         $csvData[1][3] = 'User recognition method';
         $csvData[1][4] = 'vote id';
         $csvData[1][5] = 'IP';
@@ -127,7 +127,7 @@ if(!function_exists('cg_votes_csv_export_all')){
         $csvData[1][10] = 'WordPress user id';
         $csvData[1][11] = 'WordPress user name';
         $csvData[1][12] = 'WordPress user email';
-        $csvData[1][13] = 'Vote date (server time)';
+        $csvData[1][13] = 'Vote date';
 
         $i=2;
         $r=0;
@@ -177,7 +177,7 @@ if(!function_exists('cg_votes_csv_export_all')){
             $csvData[$i][$r] = $useremail;
             $r++;
 
-            $csvData[$i][$r] = $value->VoteDate;
+            $csvData[$i][$r] = cg_get_time_based_on_wp_timezone_conf($value->Tstamp,'d-M-Y H:i:s');
             $r++;
 
             $i++;

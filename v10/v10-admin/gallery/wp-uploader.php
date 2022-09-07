@@ -1,5 +1,12 @@
 <?php
 
+$cgProVersion = contest_gal1ery_key_check();
+if(!$cgProVersion){
+    $cgProFalse = 'cg-pro-false';
+}else{
+    $cgProFalse = '';
+}
+
 		$cg_wp_upload_ids = $_REQUEST['action1'];
 		$galeryID = $_REQUEST['action2'];
 
@@ -29,6 +36,14 @@ $post_title = $wp_image_info->post_title;
 $post_type = $wp_image_info->post_mime_type;
 $wp_image_id = $wp_image_info->ID;
 
+// simply the fastest processing way, to check the string end, instead do some database request again
+$fullFilePathEnd = '';
+if(!empty($image_url)){
+    $fullFilePathExploded = explode('.',$image_url);
+    $fullFilePathEnd = end($fullFilePathExploded);
+}
+
+
 // Notwendig: wird in convert-several-pics so verabeitet. Darf keine Sonderzeichen enthalten!
 $search = array(" ", "!", '"', "#", "$", "%", "&", "'", "(", ")", "*", "+", ",", "/", ":", ";", "=", "?", "@", "[","]","‘");
 $post_title = str_replace($search,"_",$post_title);
@@ -36,12 +51,41 @@ $post_title = str_replace($search,"_",$post_title);
     $NamePic = $post_title;
 
 $doNotProcess=0;
+$isAlternativeFile=false;
+/*
+
+    $file["type"]!='application/pdf' && $file["type"] != 'application/x-zip-compressed' &&
+    $file["type"]!='text/plain' && $file["type"] != 'application/msword' &&
+    $file["type"]!='application/vnd.openxmlformats-officedocument.wordprocessingml.document' && $file["type"] != 'application/vnd.ms-excel' &&
+    $file["type"]!='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && $file["type"] != 'text/csv'
+
+    */
 
 if($post_type=="image/jpeg"){$post_type="jpg";}
 else if($post_type=="image/jpg"){$post_type="jpg";}
 else if($post_type=="image/png"){$post_type="png";}
 else if($post_type=="image/gif"){$post_type="gif";}
-else if($post_type=="image/vnd.microsoft.icon"){$post_type="ico";}
+//else if($post_type=="image/vnd.microsoft.icon"){$post_type="ico";}
+//else if($post_type=="image/x-icon"){$post_type="ico";}
+else if($post_type=="application/pdf" && !$cgProFalse){$post_type="pdf";$isAlternativeFile=true;}
+else if($post_type=="application/zip" && !$cgProFalse){$post_type="zip";$isAlternativeFile=true;}
+else if($post_type=="text/plain"){$post_type="txt";$isAlternativeFile=true;}
+else if($post_type=="application/msword"){$post_type="doc";$isAlternativeFile=true;}
+else if($post_type=="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){$post_type="docx";$isAlternativeFile=true;}
+else if($post_type=="application/vnd.ms-excel"){$post_type="xls";$isAlternativeFile=true;}
+else if($post_type=="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){$post_type="xlsx";$isAlternativeFile=true;}
+else if($post_type=="text/csv"){$post_type="csv";$isAlternativeFile=true;}
+else if($post_type=="audio/mpeg" && $fullFilePathEnd=='mp3' && !$cgProFalse){$post_type="mp3";$isAlternativeFile=true;}
+else if($post_type=="audio/wav" && !$cgProFalse){$post_type="wav";$isAlternativeFile=true;}
+else if($post_type=="audio/mpeg" && $fullFilePathEnd=='m4a'){$post_type="m4a";$isAlternativeFile=true;}
+else if($post_type=="audio/ogg"){$post_type="ogg";$isAlternativeFile=true;}
+else if($post_type=="video/mp4" && !$cgProFalse){$post_type="mp4";$isAlternativeFile=true;}
+else if($post_type=="video/quicktime" && !$cgProFalse){$post_type="mov";$isAlternativeFile=true;}
+else if($post_type=="video/webm"){$post_type="webm";$isAlternativeFile=true;}
+else if($post_type=="application/vnd.ms-powerpoint" && $fullFilePathEnd=='ppt'){$post_type="ppt";$isAlternativeFile=true;}// no pps allowed! because ppsx are not alloed generally in media library upload
+else if($post_type=="application/vnd.openxmlformats-officedocument.presentationml.presentation"){$post_type="pptx";$isAlternativeFile=true;}
+//else if($post_type=="video/x-ms-wmv" && !$cgProFalse){$post_type="wmv";$isAlternativeFile=true;}
+//else if($post_type=="video/avi" && !$cgProFalse){$post_type="avi";$isAlternativeFile=true;}
 else{
 	$doNotProcess=1;
 }
@@ -70,6 +114,10 @@ if($doNotProcess!=1){
 	$unix = time();
 	$unixadd = $unix+2;
 
+    $current_width = 0;
+    $current_height = 0;
+
+    if(cg_is_is_image($post_type)){
   //  list($current_width, $current_height) = getimagesize($filename);
     $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'full');
 
@@ -81,6 +129,7 @@ if($doNotProcess!=1){
         $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'thumbnail');
         $current_width = $imageInfoArray[1];
         $current_height = $imageInfoArray[2];
+    }
     }
 
 	$WpUserId = get_current_user_id();
@@ -134,7 +183,9 @@ if($doNotProcess!=1){
 		array('%d')
 	);
 
+    if(!$isAlternativeFile && intval($selectSQL1->Version)<17){
     cg_create_fb_html($cgTableData,$galeryID,$DataShare,$DataClass,$DataLayout);
+    }
 
     if(file_exists($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt')){
         unlink($uploadFolder['basedir'] . '/contest-gallery/cg-copying-gallery.txt');
@@ -150,9 +201,11 @@ if($doNotProcess!=1){
     fwrite($fp, '');
     fclose($fp);
 
+    echo "cg-images-added";
+
 }
 else{
-	echo "One of your selected file types is unsupported. Only JPG, PNG and GIF are allowed.";
+	echo "One of your selected file types is unsupported.";
 }
 	
 }

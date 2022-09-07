@@ -1,7 +1,6 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
-
 if(!isset($_POST['contest_gal1ery_post_create_data_csv'])){
     $_POST['contest_gal1ery_post_create_data_csv'] = false;
 }
@@ -147,14 +146,14 @@ if($isAjaxCall){
         if($countCategories>=1 && $totalCountActiveImages==0 && $counterCheckedCategories != $countCategories+1 && count($selectSQL)){// +1 because of other
             $cgUncheckedCategoriesMessageAboveGalleryHide = '';
         }
-        echo '<div id="cgUncheckedCategoriesMessageAboveGallery" style="" class="'.$cgUncheckedCategoriesMessageAboveGalleryHide.'"><strong>NOTE</strong><br>There are unchecked categories above. Unless there are no activated images for checked categories no images will be visible in frontend.</div>';
+        echo '<div id="cgUncheckedCategoriesMessageAboveGallery" style="" class="'.$cgUncheckedCategoriesMessageAboveGalleryHide.'"><strong>NOTE</strong><br>There are unchecked categories above. Unless there are no activated files for checked categories no files will be visible in frontend.</div>';
     }
 
     if(!empty($_POST['cgGalleryFormSubmit'])){
         echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
     }
 
-    echo "<div id='cgNoImagesFound' class='cg_hide'>No images found</div>";
+    echo "<div id='cgNoImagesFound' class='cg_hide'>No files found</div>";
 
     // Bei der ersten Abarbeitung notwendig
     //	echo "<li style='width:891px;border: thin solid black;padding-top:10px;padding-bottom:10px;display:table;' id='div' class='cgSortableDiv'>";
@@ -176,6 +175,7 @@ if($isAjaxCall){
 
         $id = $value->id;
         $rowid = $value->rowid;
+        $ImgType = $value->ImgType;
         $Timestamp = $value->Timestamp;
         $NamePic = $value->NamePic;
         $CountC = $value->CountC;
@@ -208,6 +208,12 @@ if($isAjaxCall){
         $Informed = $value->Informed;
 
         $emailStatus = false;
+
+        if(!empty($WpUserId) AND !empty($allWpUsersByIdArray[$WpUserId])){
+            $getEntriesMail = $allWpUsersByIdArray[$WpUserId]['user_email'];
+        }
+
+            //$getEntries = $wpUser->user_email;
 
         /*		if ($Active == 1){
                     $checkedActive = "checked";
@@ -298,7 +304,6 @@ if($isAjaxCall){
 
         }
 
-
         if($rThumb=='90' or $rThumb=='270'){
             $rotateRatio = $widthOriginalImg/$heightOriginalImg;
             $widthOriginalImgContainer = $widthOriginalImg;
@@ -309,10 +314,10 @@ if($isAjaxCall){
         $WidthThumb = 160;
         $HeightThumb = 106;
         $WidthThumbImageShouldBe = 160+100;// eventually user settings very low, this why this check and + 100 because to go sure quality is always good
+        if(cg_is_is_image($ImgType)){
 
         // Ermittlung der Höhe nach Skalierung. Falls unter der eingestellten Höhe, dann nächstgrößeres Bild nehmen.
         $heightScaledThumb = $WidthThumb*$heightOriginalImg/$widthOriginalImg;
-
 
         // Falls unter der eingestellten Höhe, dann größeres Bild nehmen (normales Bild oder panorama Bild, kein Vertikalbild)
 
@@ -331,7 +336,6 @@ if($isAjaxCall){
             else{// in case before version 7
                 $imageThumb = '';
             }
-
 
             // Bestimmung von Breite des Bildes
             $WidthThumbPic = $HeightThumb*$widthOriginalImg/$heightOriginalImg;
@@ -386,15 +390,14 @@ if($isAjaxCall){
 
         // Bild wird mittig und passend zum Div angezeigt	--------  ENDE
 
-
+        }
 
         // ----------- Ermitteln der Sprache des Blogs, um das Upload Datum in richtiger schreibweise anzuzeigen
 
-        $uploadTime = date('d-M-Y H:i', $value->Timestamp);
-
+        //$uploadTime = date('d-M-Y H:i', $value->Timestamp);
+        $uploadTime = cg_get_time_based_on_wp_timezone_conf($value->Timestamp,'d-M-Y H:i:s');
 
         // Ermitteln der Sprache des Blogs, um das Upload Datum in richtiger schreibweise anzuzeigen  ------------  ENDE
-
 
         //$uploads = wp_upload_dir();
 //$WPdestination = $uploads['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID.'/'; // Pfad zum Bilderordner angeben
@@ -416,7 +419,7 @@ if($isAjaxCall){
                 $checkCookieIdOrIP = ", IP";
             }
 
-            echo '<span class="cg-info-container cg-info-container-gallery-user" style="display: none;margin-left:-31px !important;'.$checkCookieIdOrIPMarginLeft.'">Image name, exif data, picture id or user email, user nickname'.$checkCookieIdOrIP.' must contain the searched value</span>';
+            echo '<span class="cg-info-container cg-info-container-gallery-user" style="display: none;margin-left:-31px !important;'.$checkCookieIdOrIPMarginLeft.'">File name, exif data, file id or user email, user nickname'.$checkCookieIdOrIP.' must contain the searched value</span>';
             echo "<input type='hidden' class='cg_wp_post_title' value='$post_title'>";
             echo "<input type='hidden' class='cg_wp_post_name' value='$post_name'>";
             echo "<input type='hidden' class='cg_wp_post_content' value='$post_description'>";
@@ -428,20 +431,43 @@ if($isAjaxCall){
             }
             echo "<input type='hidden' class='cg_image_id' value='$id'>";
         }
-        echo "<div class='cg_backend_rotate_image'>";
-        echo "<a class='cg_image_action_href cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&cg_image_rotate=true&cg_image_id=$id&cg_image_wp_id=$WpUpload\"><span class='cg_image_action_span'>Rotate Image</span></a>";
-        echo "</div>";
+
+        if($ImgType=='jpg' OR $ImgType=='jpeg' OR $ImgType=='png' OR $ImgType=='gif' OR $ImgType=='ico'){
+            echo "<div class='cg_backend_rotate_image'>";
+            echo "<a class='cg_image_action_href cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&cg_image_rotate=true&cg_image_id=$id&cg_image_wp_id=$WpUpload\"><span class='cg_image_action_span'>Rotate Image</span></a>";
+            echo "</div>";
+        }else{
+            echo "<div style='padding:0;margin-top: 10px;'></div>";
+        }
+
         echo '<div class="cg_backend_picture_id_container" >
 id: '.$id.'
 </div>';
 
-        echo '<div class="cg_backend_image_full_size_target" style="width:160px;height:106px;overflow: hidden !important;position: relative;float:left;display:inline;">';
+        if($ImgType=='mp4' || $ImgType=='mov' || $ImgType=='avi' || $ImgType=='wmv' || $ImgType=='webm'){
+            echo '<div class="cg_backend_image_full_size_target_video cg_backend_image_full_size_target_'.$ImgType.'"  ></div>';
+        }
 
+        echo '<div class="cg_backend_image_full_size_target" data-file-type="'.$ImgType.'"  data-name-pic="'.$NamePic.'" data-original-src="'.$sourceOriginalImgShow.'" 
+         style="width:160px;height:106px;overflow: hidden !important;position: relative;float:left;display:inline;">';
+            if(cg_is_alternative_file_type_file($ImgType)){
+                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
+                    echo '<div class="cg_backend_image_full_size_target_'.$ImgType.'"></div>';
+                echo '</a>';
+            }else if(cg_is_alternative_file_type_video($ImgType)){
+                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
+                    echo '<video width="160" height="106"  >';
+                        echo '<source src="'.$sourceOriginalImgShow.'" type="video/mp4">';
+                        echo '<source src="'.$sourceOriginalImgShow.'" type="video/'.$ImgType.'">';
+                    echo '</video>';
+                echo '</a>';
+            }else{
         echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
         //echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img src="'.$WPdestination.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
+            }
         echo "</div>";
         echo '<div class="cg_backend_info_upload_date_container">
-<span class="cg_backend_info_details_small">Added on (server-time)<br>'.$uploadTime.'</span>';
+<span class="cg_backend_info_details_small">Added on<br>'.$uploadTime.'</span>';
 
         if($RegUserUploadOnly==3){
             echo '<span class="cg_backend_info_details_small">IP '.$IP.'</span>';
@@ -1518,7 +1544,6 @@ id: '.$id.'
                         if(!empty($WpUserId) AND !empty($allWpUsersByIdArray[$WpUserId])){// check for sure both, because user might be deleted
                             //$getEntries = $wpUser->user_email;
 
-                            $getEntriesMail = $allWpUsersByIdArray[$WpUserId]['user_email'];
                             $emailStatusText = 'Confirmed (registered user)';
                             $mailReadonly = "readonly";
                             $registeredUserMail = "(registered user email)";
@@ -1560,11 +1585,6 @@ id: '.$id.'
                         //echo "$formFieldId:<br/>";
                         //echo "<input type='text' value='$getEntriesMail' name='content[$id][$formFieldId][short-text]'  style='width: 500px;' class='email cg_short_text'  maxlength='1000' $mailReadonly>";
                         echo "<input type='text' value='$getEntriesMail' style='width: 500px;' class='email cg_short_text cg_input_by_search_sort_$formFieldId'  maxlength='1000' $mailReadonly >";
-
-                        if($Informed!=1){// if informed then cg_email has not to be send!
-                            echo "<input type='hidden' value='$getEntriesMail' name='cg_email[$id]'  class='email-clone cg_input_vars_count' >";
-                            echo "<input type='hidden' value='$NamePic' name='cg_image_name[$id]'  class='cg_input_vars_count'  >";
-                        }
 
                         /*if($AllowGalleryScript==1){
                         echo "&nbsp;&nbsp;&nbsp;<input type='checkbox' class='cg_field_$formFieldId' name='cg_f_input_id[$formFieldId]' title='This field will appear in slider if you hook it.' $checked>";
@@ -1668,9 +1688,12 @@ id: '.$id.'
                 }
             }
 
+            if($Informed!=1){// if informed then cg_email has not to be send!
+                echo "<input type='hidden' value='$getEntriesMail' name='cg_email[$id]'  class='email-clone cg_input_vars_count' >";
+                echo "<input type='hidden' value='$NamePic' name='cg_image_name[$id]'  class='cg_input_vars_count'  >";
+            }
 
             if($optionsSQL->FbLike==1 || $FbLikeOnlyShare == 1){
-
 
                 if(!empty($fbLikeContentArray)){
 
@@ -1741,42 +1764,43 @@ id: '.$id.'
 
                 echo "<hr class='cg_fields_div_divider' style='margin-bottom: 15px;margin-top: 15px;'>";
 
-                echo '<div style="width:505px;" class="cg_image_title_container">Available EXIF data:';
+                if($ImgType=='jpg' OR $ImgType=='jpeg' OR $ImgType=='png' OR $ImgType=='gif' OR $ImgType=='ico'){
+                    echo '<div style="width:505px;" class="cg_image_title_container">Available EXIF data:';
+                    if(!$exifData){
+                        echo '<br>Image has no EXIF data';
+                    }else{
+                        echo '<div class="cg-center-image-exif-data">';
 
-                if(!$exifData){
-                    echo '<br>Image has no EXIF data';
-                }else{
-                    echo '<div class="cg-center-image-exif-data">';
+                        if(!empty($exifData['DateTimeOriginal'])){
+                            $DateTimeOriginal = $exifData['DateTimeOriginal'];
+                            $DateTimeOriginal = explode(' ',$DateTimeOriginal);
+                            $DateTimeOriginal = $DateTimeOriginal[0];
+                            $DateTimeOriginal = str_replace(':','-',$DateTimeOriginal);
+                            echo '<div class="cg-exif cg-exif-aperturefnumber cg-exif '.$cgProFalse.'"><span class="cg-exif-date-time-original-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.$DateTimeOriginal.'</span></div>';
+                        }
 
-                    if(!empty($exifData['DateTimeOriginal'])){
-                        $DateTimeOriginal = $exifData['DateTimeOriginal'];
-                        $DateTimeOriginal = explode(' ',$DateTimeOriginal);
-                        $DateTimeOriginal = $DateTimeOriginal[0];
-                        $DateTimeOriginal = str_replace(':','-',$DateTimeOriginal);
-                        echo '<div class="cg-exif cg-exif-aperturefnumber cg-exif '.$cgProFalse.'"><span class="cg-exif-date-time-original-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.$DateTimeOriginal.'</span></div>';
+                        if(!empty($exifData['MakeAndModel'])){// Make And Model or only Model might be available
+                            echo '<div class="cg-exif cg-exif-date-time-original"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-date-time-original-text cg-exif-text">'.$exifData['MakeAndModel'].'</span></div>';
+                        } else if(!empty($exifData['Model'])){// Make And Model or only Model might be available
+                            echo '<div class="cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.$exifData['Model'].'</span></div>';
+                        }
+                        if(!empty($exifData['ApertureFNumber'])){
+                            echo '<div class="cg-exif cg-exif-aperturefnumber cg-exif"><span class="cg-exif-aperturefnumber-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.$exifData['ApertureFNumber'].'</span></div>';
+                        }
+                        if(!empty($exifData['ExposureTime'])){
+                            echo '<div class="cg-exif cg-exif-exposuretime cg-exif"><span class="cg-exif-exposuretime-img cg-exif-img"></span><span class="cg-exif-exposuretime-text cg-exif-text">'.$exifData['ExposureTime'].'</span></div>';
+                        }
+                        if(!empty($exifData['ISOSpeedRatings'])){
+                            echo '<div class="cg-exif cg-exif-isospeedratings cg-exif"><span class="cg-exif-isospeedratings-img cg-exif-img"></span><span class="cg-exif-isospeedratings-text cg-exif-text">'.$exifData['ISOSpeedRatings'].'</span></div>';
+                        }
+                        if(!empty($exifData['FocalLength'])){
+                            echo '<div class="cg-exif cg-exif-focallength cg-exif"><span class="cg-exif-focallength-img cg-exif-img"></span><span class="cg-exif-focallength-text cg-exif-text">'.$exifData['FocalLength'].'</span></div>';
+                        }
+                        echo '</div>';
                     }
 
-                    if(!empty($exifData['MakeAndModel'])){// Make And Model or only Model might be available
-                        echo '<div class="cg-exif cg-exif-date-time-original"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-date-time-original-text cg-exif-text">'.$exifData['MakeAndModel'].'</span></div>';
-                    } else if(!empty($exifData['Model'])){// Make And Model or only Model might be available
-                        echo '<div class="cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.$exifData['Model'].'</span></div>';
-                    }
-                    if(!empty($exifData['ApertureFNumber'])){
-                        echo '<div class="cg-exif cg-exif-aperturefnumber cg-exif"><span class="cg-exif-aperturefnumber-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.$exifData['ApertureFNumber'].'</span></div>';
-                    }
-                    if(!empty($exifData['ExposureTime'])){
-                        echo '<div class="cg-exif cg-exif-exposuretime cg-exif"><span class="cg-exif-exposuretime-img cg-exif-img"></span><span class="cg-exif-exposuretime-text cg-exif-text">'.$exifData['ExposureTime'].'</span></div>';
-                    }
-                    if(!empty($exifData['ISOSpeedRatings'])){
-                        echo '<div class="cg-exif cg-exif-isospeedratings cg-exif"><span class="cg-exif-isospeedratings-img cg-exif-img"></span><span class="cg-exif-isospeedratings-text cg-exif-text">'.$exifData['ISOSpeedRatings'].'</span></div>';
-                    }
-                    if(!empty($exifData['FocalLength'])){
-                        echo '<div class="cg-exif cg-exif-focallength cg-exif"><span class="cg-exif-focallength-img cg-exif-img"></span><span class="cg-exif-focallength-text cg-exif-text">'.$exifData['FocalLength'].'</span></div>';
-                    }
                     echo '</div>';
                 }
-
-                echo '</div>';
 
             }
 

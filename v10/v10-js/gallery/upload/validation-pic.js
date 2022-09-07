@@ -88,7 +88,8 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
         //var fileType = $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').prop('files')[0].type;
         var fileType = file.type;
         var fileTypeEndingString= filename.split('.')[filename.split('.').length-1].toLowerCase();
-        var allowedFileEndings = ['jpg','jpeg','gif','png','ico'];
+        //var allowedFileEndings = ['jpg','jpeg','gif','png','ico','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx'];
+        var allowedFileEndings = ['jpg','jpeg','gif','png','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx'];// ico not allowed anymore since wp 6.0, status 02 Jul 2022
 
         var restrictJpg = cgJsData[gid].options.general.MaxResJPGon;
         var restrictPng = cgJsData[gid].options.general.MaxResPNGon;
@@ -101,8 +102,37 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
         if (restrictIco==1) {var MaxResICOwidth = cgJsData[gid].options.general.MaxResICOwidth;var MaxResICOheight = cgJsData[gid].options.general.MaxResICOheight;}
 
         var isFileTypeNotAllowed = false;
+        var isImage = false;
 
-        if ((fileType != 'image/jpeg' && fileType != 'image/png' && fileType != 'image/gif'  && fileType != 'image/x-icon') || allowedFileEndings.indexOf(fileTypeEndingString)==-1)
+        if(fileType == 'image/jpeg' || fileType == 'image/png' || fileType == 'image/gif' || fileType == 'image/x-icon'){
+            isImage = true;
+        }
+
+        var isNotAllowedByWordPressConf = true;
+
+        for(var key in cgJsClass.gallery.vars.allowed_mime_types){
+            if(!cgJsClass.gallery.vars.allowed_mime_types.hasOwnProperty(key)){
+                break;
+            }
+            if(key.indexOf(fileTypeEndingString)>-1){// key is short like zip, the value is long but php based, might be different from javascript file type
+                isNotAllowedByWordPressConf = false;
+                break;
+            }
+        }
+
+        // general check
+        if ((
+                fileType != 'image/jpeg' && fileType != 'image/png' && fileType != 'image/gif' &&
+                fileType != 'image/x-icon'  && fileType != 'application/pdf' && fileType != 'application/x-zip-compressed' &&
+                fileType != 'text/plain'  && fileType != 'application/msword' && fileType != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' &&
+                fileType != 'application/vnd.ms-excel'  && fileType != 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && fileType != 'text/csv' &&
+                fileType != 'audio/mpeg' && fileType != 'audio/x-m4a' && fileType != 'audio/ogg' && fileType != 'audio/wav' &&
+            fileType != 'video/mp4' && fileType != 'video/avi' && fileType != 'video/webm' && fileType != 'video/quicktime' && fileType != 'video/x-ms-wmv' &&
+            fileType != 'application/vnd.openxmlformats-officedocument.presentationml.presentation' && fileType != 'application/vnd.ms-powerpoint'
+            )
+            || allowedFileEndings.indexOf(fileTypeEndingString)==-1
+            || isNotAllowedByWordPressConf == true
+        )
         {
             var cg_file_not_allowed = cgJsClass.gallery.language[gid].ThisFileTypeIsNotAllowed;
             $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
@@ -112,10 +142,29 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
             isFileTypeNotAllowed = true;
         }else{
             if(
-                (fileType == 'image/jpeg' && cgJsData[gid].options.pro.AllowUploadJPG != 1) ||
-                (fileType == 'image/png' && cgJsData[gid].options.pro.AllowUploadPNG != 1) ||
-                (fileType == 'image/gif' && cgJsData[gid].options.pro.AllowUploadGIF != 1) ||
-                (fileType == 'image/x-icon' && cgJsData[gid].options.pro.AllowUploadICO != 1)
+                ((fileType == 'image/jpeg' && cgJsData[gid].options.pro.AllowUploadJPG != 1) || (fileType == 'image/jpeg' && !cgJsData[gid].options.pro.AllowUploadIMG)) ||
+                ((fileType == 'image/png' && cgJsData[gid].options.pro.AllowUploadPNG != 1) || (fileType == 'image/png' && !cgJsData[gid].options.pro.AllowUploadIMG)) ||
+                ((fileType == 'image/gif' && cgJsData[gid].options.pro.AllowUploadGIF != 1) || (fileType == 'image/gif' && !cgJsData[gid].options.pro.AllowUploadIMG)) ||
+                ((fileType == 'image/x-icon' && cgJsData[gid].options.pro.AllowUploadICO != 1) || (fileType == 'image/x-icon' && !cgJsData[gid].options.pro.AllowUploadIMG)) ||
+                (fileType == 'application/pdf' && cgJsData[gid].options.pro.AllowUploadPDF != 1) ||
+                (fileType == 'application/x-zip-compressed' && cgJsData[gid].options.pro.AllowUploadZIP != 1) ||
+                (fileType == 'text/plain' && cgJsData[gid].options.pro.AllowUploadTXT != 1) ||
+                (fileType == 'application/msword' && cgJsData[gid].options.pro.AllowUploadDOC != 1) ||
+                (fileType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && cgJsData[gid].options.pro.AllowUploadDOCX != 1) ||
+                (fileType == 'application/vnd.ms-excel' && cgJsData[gid].options.pro.AllowUploadXLS != 1) ||
+                (fileType == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && cgJsData[gid].options.pro.AllowUploadXLSX != 1) ||
+                (fileType == 'text/csv' && cgJsData[gid].options.pro.AllowUploadCSV != 1) ||
+                (fileType == 'audio/mpeg' && cgJsData[gid].options.pro.AllowUploadMP3 != 1) ||
+                (fileType == 'audio/x-m4a' && cgJsData[gid].options.pro.AllowUploadM4A != 1) ||
+                (fileType == 'audio/ogg' && cgJsData[gid].options.pro.AllowUploadOGG != 1) ||
+                (fileType == 'audio/wav' && cgJsData[gid].options.pro.AllowUploadWAV != 1) ||
+                (fileType == 'video/mp4' && cgJsData[gid].options.pro.AllowUploadMP4 != 1) ||
+                //(fileType == 'video/avi' && cgJsData[gid].options.pro.AllowUploadAVI != 1) ||
+                (fileType == 'video/quicktime' && cgJsData[gid].options.pro.AllowUploadMOV != 1) ||
+                //(fileType == 'video/x-ms-wmv' && cgJsData[gid].options.pro.AllowUploadWMV != 1) ||
+                (fileType == 'video/webm' && cgJsData[gid].options.pro.AllowUploadWEBM != 1) ||
+                (fileType == 'application/vnd.ms-powerpoint' && cgJsData[gid].options.pro.AllowUploadPPT != 1) ||
+                (fileType == 'application/vnd.openxmlformats-officedocument.presentationml.presentation' && cgJsData[gid].options.pro.AllowUploadPPTX != 1)
             ){
                 var cg_file_not_allowed = cgJsClass.gallery.language[gid].ThisFileTypeIsNotAllowed;
                 $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
@@ -133,8 +182,14 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
         // Überprüfen ob der File größer ist als vorgegebene Uploadgröße
 
         var upload_max_filesize_php_ini = cgJsClass.gallery.vars.php_upload_max_filesize;
-        var upload_max_filesize_user_config = cgJsData[gid].options.general.PostMaxMB;// Maximum upload size in MB per image option in backend
-        var ActivatePostMaxMB = cgJsData[gid].options.general.ActivatePostMaxMB;
+
+        if(isImage==true){
+            var upload_max_filesize_user_config = cgJsData[gid].options.general.PostMaxMB;
+            var ActivatePostMaxMB = cgJsData[gid].options.general.ActivatePostMaxMB;
+        }else{
+            var upload_max_filesize_user_config = cgJsData[gid].options.general.PostMaxMBfile;
+            var ActivatePostMaxMB = cgJsData[gid].options.general.ActivatePostMaxMBfile;
+        }
 
         if(ActivatePostMaxMB!='1'){
             upload_max_filesize_user_config = upload_max_filesize_php_ini;
@@ -200,7 +255,7 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                 //$mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div .cg_input_error').removeClass('cg_hide').text('' + cg_language_BulkUploadLowQuantityIs + ': ' + BulkUploadMinQuantity + '');
                 cgJsData[gid].vars.upload.file_upload_failed = 1;
                 $mainCGdivUploadForm.find('.cg_form_div.cg_form_upload_submit_div').addClass('cg_form_div_error');
-               // $mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div').addClass('cg_form_div_error');
+                // $mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div').addClass('cg_form_div_error');
                 cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit);
             }else if(cgJsData[gid].vars.upload.all_files_length>BulkUploadQuantity){
                 var cg_language_BulkUploadQuantityIs = cgJsClass.gallery.language[gid].BulkUploadQuantityIs;
@@ -441,16 +496,17 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
         }
 
         if(!cgJsData[gid].vars.upload.file_upload_failed){
-                var fileReaderBase64 = new FileReader(file);
-                fileReaderBase64.readAsDataURL(file);
+            var fileReaderBase64 = new FileReader(file);
+            fileReaderBase64.readAsDataURL(file);
 
-                $cg_form_div_image_step.find('.cg_input_image_upload_label').addClass('cg_opacity_0');
+            $cg_form_div_image_step.find('.cg_input_image_upload_label').addClass('cg_opacity_0');
 
-                $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').removeClass('cg_hide').append(
-                    $(cgJsClass.gallery.upload.vars.previewContainerWithLoader).attr('id','cg_form_div_image_upload_preview_div_container'+$cg_form_div_image_step.attr('data-cg-index'))
-                );
+            $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').removeClass('cg_hide').append(
+                $(cgJsClass.gallery.upload.vars.previewContainerWithLoader).attr('id','cg_form_div_image_upload_preview_div_container'+$cg_form_div_image_step.attr('data-cg-index'))
+            );
 
-                cgJsClass.gallery.upload.functions.previewOnload(fileReaderBase64,$cg_form_div_image_step.attr('data-cg-index'),$mainCGdivUploadForm,$cg_form_div_image_step,gid,file);
+            cgJsClass.gallery.upload.functions.previewOnload(fileReaderBase64,$cg_form_div_image_step.attr('data-cg-index'),$mainCGdivUploadForm,$cg_form_div_image_step,gid,file,fileType);
+
         }else{
 
             if($cg_form_div_image_step.find('.cg_form_div_image_upload').hasClass('cg_form_div_error')){
