@@ -433,6 +433,9 @@ input[type="submit"]:focus,input[type="button"]:focus,button:focus{
 	color: black;
 }
 
+#wpbody-content {
+	color: black;
+}
 
 #cg_main_options input[type=checkbox], input[type=color], input[type=date], input[type=datetime-local], input[type=datetime], input[type=email], input[type=month], input[type=number], input[type=password], input[type=radio], input[type=search], input[type=tel], input[type=text], input[type=time], input[type=url], input[type=week], select, textarea {
 	border: thin solid #000;
@@ -2551,7 +2554,7 @@ td input, td input:focus, td input:hover{
 	display: block;
 	width: 100%;
 	height: 200px;
-	padding: 0px;
+	padding: 0;
 	border: none;
 	background-color: transparent;
 	margin: 50px 0 0 419px;
@@ -2568,6 +2571,18 @@ td input, td input:focus, td input:hover{
 	border-color: #222 transparent #222 transparent;
 	animation: cg-lds-dual-ring 1.2s linear infinite;
 	box-sizing: border-box;
+}
+
+#PayPalInvoiceOptionsLoader .cg-lds-dual-ring-div-gallery-hide {
+	margin: 0 auto;
+}
+
+#PayPalInvoiceOptionsLoader .cg-lds-dual-ring-gallery-hide:after{
+	margin: 40px auto;
+}
+
+#PayPalInvoiceOptionsLoader {
+	height: 182px;
 }
 
 @keyframes cg-lds-dual-ring {

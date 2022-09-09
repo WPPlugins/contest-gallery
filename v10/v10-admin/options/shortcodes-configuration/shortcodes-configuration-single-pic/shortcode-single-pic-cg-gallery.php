@@ -293,32 +293,38 @@ echo <<<HEREDOC
                         </div>
             </div>
         </div>
-            
-            <div class='cg_view_options_row'>
-                    <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
-                        <div class='cg_view_option_title'>
-                            <p>Slide effect</p>
-                        </div>
-                        <div class='cg_view_option_radio_multiple'>
-                            <div class='cg_view_option_radio_multiple_container SlideTransitionTranslateXContainer'>
-                                <div class='cg_view_option_radio_multiple_title'>
-                                    horizontal
-                                </div>
-                                <div class='cg_view_option_radio_multiple_input'>
-                                         <input type="radio" name="SlideTransition" class="SlideTransition cg_view_option_radio_multiple_input_field"  $SlideHorizontal  value="translateX" />
-                                </div>
-                            </div>
-                            <div class='cg_view_option_radio_multiple_container SlideTransitionSlideVerticalContainer'>
-                                <div class='cg_view_option_radio_multiple_title'>
-                                    vertical
-                                </div>
-                                <div class='cg_view_option_radio_multiple_input'>
-                                    <input type="radio" name="SlideTransition" class="SlideVertical cg_view_option_radio_multiple_input_field"  $SlideVertical  value="slideDown" >
-                                </div>
-                            </div>
+HEREDOC;
+
+/* removed completely in v18, only translateX available
+echo <<<HEREDOC
+ <div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+            <div class='cg_view_option_title'>
+                <p>Slide effect</p>
+            </div>
+            <div class='cg_view_option_radio_multiple'>
+                <div class='cg_view_option_radio_multiple_container SlideTransitionTranslateXContainer'>
+                    <div class='cg_view_option_radio_multiple_title'>
+                        horizontal
+                    </div>
+                    <div class='cg_view_option_radio_multiple_input'>
+                             <input type="radio" name="SlideTransition" class="SlideTransition cg_view_option_radio_multiple_input_field"  $SlideHorizontal  value="translateX" />
                     </div>
                 </div>
-            </div>
+                <div class='cg_view_option_radio_multiple_container SlideTransitionSlideVerticalContainer'>
+                    <div class='cg_view_option_radio_multiple_title'>
+                        vertical
+                    </div>
+                    <div class='cg_view_option_radio_multiple_input'>
+                        <input type="radio" name="SlideTransition" class="SlideVertical cg_view_option_radio_multiple_input_field"  $SlideVertical  value="slideDown" >
+                    </div>
+                </div>
+        </div>
+    </div>
+</div>
+HEREDOC;*/
+
+echo <<<HEREDOC
             $FullSizeSlideOutStartContainer
 HEREDOC;
 

@@ -121,4 +121,49 @@ if(!function_exists('cg_get_time_based_on_wp_timezone_conf')){
     }
 }
 
+if(!function_exists('cg_set_json_data_of_row_objects')){
+    function cg_set_json_data_of_row_objects($picsSQL,$galeryID,$wp_upload_dir,$thumbSizesWp,$ExifDataByRealIds = []){
+
+        $imagesArray = [];
+
+        foreach($picsSQL as $object){
+
+            if(empty($imagesArray)){
+                $imagesArray = cg_create_json_files_when_activating($galeryID,$object,$thumbSizesWp,$wp_upload_dir,null,0,[],$ExifDataByRealIds);
+                /*                        echo "<pre>";
+                                        print_r($imagesArray);
+                                        echo "</pre>";*/
+            }else{
+                /*                        echo "<pre>";
+                                        print_r($imagesArray);
+                                        echo "</pre>";*/
+                $imagesArray = cg_create_json_files_when_activating($galeryID,$object,$thumbSizesWp,$wp_upload_dir,$imagesArray,0,[],$ExifDataByRealIds);
+                /*                        echo "<pre>";
+                                        print_r($imagesArray);
+                                        echo "</pre>";*/
+            }
+
+            if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images')){
+                mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images',0755);
+            }
+
+            // simply create empty file for later check
+            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images/'.$object->id.'.txt';
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, '');
+            fclose($fp);
+
+        }
+
+        cg_set_data_in_images_files_with_all_data($galeryID,$imagesArray,true);
+
+        cg_create_no_script_html($imagesArray,$galeryID);
+
+        //   die;
+
+        return $imagesArray;
+
+    }
+}
+
 ?>

@@ -123,7 +123,7 @@ cgJsClass.gallery.rating.generateRatingDiv = function(realId,countR,imageObject,
         '<div class="cg_gallery_rating_div_star" data-cg-tooltip="'+cgJsClass.gallery.language[gid].VoteNow+'" data-cg-gid="' + gid + '" >' +
         '</div>' +
         // '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count"> x' + countR + '  ('+ratingData['RatingAverage']+' / '+cgJsData[gid].options.general.AllowRatingDynamic+') </div>' +
-        '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count '+cg_gallery_rating_div_count_hide_until_vote+'"> '+ratingData['RatingTotal']+' </div><div class="cg_voted_confirm" data-cg-tooltip="'+cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPicture+'"></div>' +
+        '<div id="rating_cg-' + realId + '" class="cg_gallery_rating_div_count '+cg_gallery_rating_div_count_hide_until_vote+'"> '+ratingData['RatingTotal']+' </div><div class="cg_voted_confirm" data-cg-tooltip="'+((cgJsData[gid].vars.rawData[realId].MultipleFilesParsed) ? cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPictures : cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPicture)+'"></div>' +
         cg_rate_minus+
         '</div>'
     );

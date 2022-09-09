@@ -178,6 +178,71 @@ HEREDOC;
 echo <<<HEREDOC
 HEREDOC;
 
+// Add additional files released in v18 and available for all galleries copied or created since v17
+if(intval($galleryDbVersion)>=17){
+    echo <<<HEREDOC
+    <div class='cg_view_options_rows_container'>
+        <p class='cg_view_options_rows_container_title'>Add additional files to a file upload</p>
+        <div class='cg_view_options_row'>
+            <div class="cg_view_option cg_view_option_50_percent cg_border_right_none" id="AdditionalFilesContainer" >
+                <div class="cg_view_option_title">
+                    <p>Add additional files to a file upload</p>
+                </div>
+                <div class="cg_view_option_checkbox">
+                    <input id='AdditionalFiles' type='checkbox' name='AdditionalFiles' $AdditionalFiles >
+                </div>
+            </div>
+            <div class="cg_view_option cg_view_option_50_percent cg_view_option_flex_flow_column" id="AdditionalFilesCountContainer">
+                <div class="cg_view_option_title cg_view_option_title_full_width">
+                    <p>Number of additional files</p>
+                </div>
+                <div class="cg_view_option_select">
+                    <select name='AdditionalFilesCount' id='AdditionalFilesCount' >
+HEREDOC;
+
+$i = 1;
+while($i<=9){
+    $AdditionalFilesSelectDisabled = '';
+    $AdditionalFilesCountSelected = '';
+    $AdditionalFilesCountProFalse = '';
+    $AdditionalFilesCountProFalseText = '';
+    if($i==$AdditionalFilesCount){
+        $AdditionalFilesCountSelected = 'selected';
+    }
+    if($i>2 && !empty($cgProFalse)){
+        $AdditionalFilesCountProFalse = $cgProFalse;
+        $AdditionalFilesCountProFalseText = ' (PRO)';
+        $AdditionalFilesSelectDisabled = 'disabled';
+    }
+    echo "<option value='$i' $AdditionalFilesCountSelected class='$AdditionalFilesCountProFalse' $AdditionalFilesSelectDisabled>$i$AdditionalFilesCountProFalseText</option>";
+    $i++;
+}
+
+echo <<<HEREDOC
+                    </select>
+                </div>
+              <div class="cg_view_option_title cg_view_option_title_full_width">
+                    <p><br><span class="cg_view_option_title_note">
+                        <span class="cg-info-position-relative">Maximum <b>upload_max_filesize</b> in your PHP configuration: <b>$upload_max_filesize MB</b><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px;left: 148px;display: none;">Maximum upload size per file<br><br>To increase in .htaccess file use:<br><b>php_value upload_max_filesize 10MB</b> (example, no equal to sign!)
+ <br>To increase in php.ini file use:<br><b>upload_max_filesize = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
+ </span>
+ <span class="cg-info-position-relative">Maximum <b>post_max_size</b> in your PHP configuration: <b>$post_max_size MB</b><br>
+<span class="cg-info-icon">more info</span>
+ <span class="cg-info-container" style="top: 52px;left: 130px;display: none;">Describes the maximum size of a post which can be done when a form submits.<br>
+ Example: you try to upload 3 files with each 3MB and post_max_size is 6MB, then it will not work.<br><br>To increase in htaccess file use:<br><b>php_value post_max_size 10MB</b> (example, no equal to sign!)
+ <br>To increase in php.ini file use:<br><b>post_max_size = 10MB</b> (example, equal to sign required!)<br><br><b>Some server providers does not allow manually increase in files.<br>It has to be done in providers backend or they have to be contacted.</b></span>
+ </span>
+ </span>
+ </p>
+                </div>
+            </div>
+        </div>
+</div>
+HEREDOC;
+}
+
 $cgProFalseActivateBulkUpload = '';
 
 // if $ActivateBulkUpload == 1, user has to be able to uncheck on own
@@ -193,7 +258,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option  cg_border_right_none cg_border_bottom_none $cgProFalseActivateBulkUpload' id="ActivateBulkUploadContainer">
                     <div class='cg_view_option_title'>
-                        <p>Activate bulk (multiple files) upload in frontend</p>
+                        <p>Activate bulk (multiple files) upload in frontend<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> adding additional files per file upload is not available for bulk upload</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" id="ActivateBulkUpload" name="ActivateBulkUpload" $ActivateBulkUpload>

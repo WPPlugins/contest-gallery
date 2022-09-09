@@ -3,7 +3,12 @@ cgJsClassAdmin.gallery = cgJsClassAdmin.gallery|| {};
 cgJsClassAdmin.gallery.vars = cgJsClassAdmin.gallery.vars|| {};
 cgJsClassAdmin.gallery.functions = cgJsClassAdmin.gallery.functions|| {};
 cgJsClassAdmin.gallery.vars = {
+    $cg_backend_info_container: null,
+    allowedFileEndings: ['jpg','jpeg','gif','png','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx'],// ico not allowed anymore since wp 6.0, status 02 Jul 2022
+    realIdSourcesDeleted: [],
+    multipleFilesForPost: {},
     addValue: 0,
+    hasAdditionalFiles: false,
     setStarOnStarOffSrc: function(){
 
         this.setStarOnSrc = jQuery('#cg_rating_star_on').val();

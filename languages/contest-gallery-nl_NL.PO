@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2022-08-27 22:23+0200\n"
-"PO-Revision-Date: 2022-08-27 22:23+0200\n"
+"POT-Creation-Date: 2022-09-07 19:47+0200\n"
+"PO-Revision-Date: 2022-09-07 19:49+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -38,7 +38,7 @@ msgstr "Uitloggen"
 msgid "Back To Gallery"
 msgstr "Terug naar galerij"
 
-#: check-language-general.php:49 check-language.php:314
+#: check-language-general.php:49 check-language.php:325
 msgid "This nickname is already taken"
 msgstr "Deze naam is al in gebruik"
 
@@ -50,11 +50,11 @@ msgstr "Profielinformatie van de wedstrijdgalerij"
 msgid "Remove profile image"
 msgstr "Profielafbeelding verwijderen"
 
-#: check-language-general.php:55 check-language.php:238
+#: check-language-general.php:55 check-language.php:249
 msgid "This file type is not allowed"
 msgstr "Dit bestandstype is niet toegestaan"
 
-#: check-language-general.php:57 check-language.php:240
+#: check-language-general.php:57 check-language.php:251
 msgid "The selected file is too large, max allowed size"
 msgstr "Het bestand dat je hebt gekozen is te groot. Maximaal toegestane grootte"
 
@@ -187,471 +187,491 @@ msgid "Delete file"
 msgstr "Verwijder bestand"
 
 #: check-language.php:114
+msgid "Delete files"
+msgstr "Verwijder bestanden"
+
+#: check-language.php:116
 msgid "Show more info"
 msgstr "Toon meer info"
 
-#: check-language.php:116
+#: check-language.php:118
 msgid "Show less info"
 msgstr "Toon minder info"
 
-#: check-language.php:118
+#: check-language.php:120
 msgid "Add comment"
 msgstr "Commentaar toevoegen"
 
-#: check-language.php:120
+#: check-language.php:122
 msgid "Show more comments"
 msgstr "Toon meer commentaar"
 
-#: check-language.php:122
+#: check-language.php:124
 msgid "Show less comments"
 msgstr "Toon minder commentaren"
 
-#: check-language.php:124
+#: check-language.php:126
 msgid "Add an emoji"
 msgstr "Voeg een emoji toe"
 
-#: check-language.php:126
+#: check-language.php:128
 msgid "Hide emojis"
 msgstr "Verberg emoji's"
 
-#: check-language.php:128
+#: check-language.php:130
 msgid "Vote"
 msgstr "Stem uitbrengen"
 
-#: check-language.php:130
+#: check-language.php:132
 msgid "Thank you for voting"
 msgstr "Dank u voor het stemmen"
 
-#: check-language.php:132
+#: check-language.php:134
 msgid "Undo your last vote"
 msgstr "Uw laatste stem ongedaan maken"
 
-#: check-language.php:135
+#: check-language.php:137
 msgid "of"
 msgstr "van"
 
-#: check-language.php:137
+#: check-language.php:139
 msgid "No files found"
 msgstr "Geen bestanden gevonden"
 
-#: check-language.php:139
+#: check-language.php:141
 msgid "Random"
 msgstr "Willekeurig"
 
-#: check-language.php:141
+#: check-language.php:143
 msgid "Date descend"
 msgstr "Datum aflopend"
 
-#: check-language.php:143
+#: check-language.php:145
 msgid "Date ascend"
 msgstr "Datum oplopend"
 
-#: check-language.php:145
+#: check-language.php:147
 msgid "Comments descend"
 msgstr "Reacties aflopend"
 
-#: check-language.php:147
+#: check-language.php:149
 msgid "Comments ascend"
 msgstr "Reacties oplopend"
 
-#: check-language.php:149
+#: check-language.php:151
 msgid "Rating descend"
 msgstr "Recensies aflopend"
 
-#: check-language.php:151
+#: check-language.php:153
 msgid "Rating ascend"
 msgstr "Recensies oplopend"
 
-#: check-language.php:153
+#: check-language.php:155
 msgid "Rating quantity descend"
 msgstr "Recensies aflopend"
 
-#: check-language.php:155
+#: check-language.php:157
 msgid "Rating quantity ascend"
 msgstr "Recensies oplopend"
 
-#: check-language.php:157
+#: check-language.php:159
 msgid "Rating average descend"
 msgstr "Rating gemiddeld afdalen"
 
-#: check-language.php:159
+#: check-language.php:161
 msgid "Rating average ascend"
 msgstr "Rating gemiddeld oplopend"
 
-#: check-language.php:161
+#: check-language.php:163
 msgid "Rating sum descend"
 msgstr "Rating sum descend"
 
-#: check-language.php:163
+#: check-language.php:165
 msgid "Rating sum ascend"
 msgstr "Rating sum ascend"
 
-#: check-language.php:165
+#: check-language.php:167
 msgid "Full size"
 msgstr "Volledige grootte"
 
-#: check-language.php:167
+#: check-language.php:169
 msgid "Picture comments"
 msgstr "Reacties  op de foto"
 
-#: check-language.php:169
+#: check-language.php:171
 msgid "Comments"
 msgstr "Reacties"
 
-#: check-language.php:171
+#: check-language.php:173
 msgid "Your comment"
 msgstr "Je  reactie"
 
-#: check-language.php:173
+#: check-language.php:175
 msgid "Name"
 msgstr "Naam"
 
-#: check-language.php:175
+#: check-language.php:177
 msgid "Comment"
 msgstr "Reactie"
 
-#: check-language.php:177
+#: check-language.php:179
 msgid "I am not a robot"
 msgstr "Ik ben geen robot"
 
-#: check-language.php:179
+#: check-language.php:181
 msgid "You can not vote in own gallery"
 msgstr "Je kunt niet stemmen in de eigen galerij"
 
-#: check-language.php:181
+#: check-language.php:183
 msgid "You can not comment in own gallery"
 msgstr "Je kunt niet reageren in de eigen galerij"
 
-#: check-language.php:183
+#: check-language.php:185
 msgid "You have to be logged in to comment"
 msgstr "Je moet ingelogd zijn om te reageren"
 
-#: check-language.php:185
+#: check-language.php:187
 msgid "Please use available emojis"
 msgstr "Gebruik de beschikbare emoji's"
 
-#: check-language.php:187
+#: check-language.php:189
 msgid "Emojis are not allowed"
 msgstr "Emoji's zijn niet toegestaan"
 
-#: check-language.php:189
+#: check-language.php:191
 msgid "Send"
 msgstr "Versturen"
 
-#: check-language.php:192
+#: check-language.php:194
 msgid "File was deleted"
 msgstr "Bestand is verwijderd"
 
-#: check-language.php:195
+#: check-language.php:197
+msgid "Files were deleted"
+msgstr "Bestanden zijn verwijderd"
+
+#: check-language.php:200
 msgid "Successfully logged in via Google. Page will be reloaded..."
 msgstr "Succesvol ingelogd via Google. Pagina wordt opnieuw geladen..."
 
-#: check-language.php:200
+#: check-language.php:205
 msgid "Delete file?"
 msgstr "Verwijder bestand?"
 
-#: check-language.php:202
+#: check-language.php:207
+msgid "Delete files?"
+msgstr "Verwijder bestanden?"
+
+#: check-language.php:209
 msgid "File successfully deleted"
 msgstr "Bestand succesvol verwijderd"
 
-#: check-language.php:204
+#: check-language.php:211
+msgid "Files successfully deleted"
+msgstr "Bestanden succesvol verwijderd"
+
+#: check-language.php:213
 msgid "Edit"
 msgstr "Bewerk"
 
-#: check-language.php:205
+#: check-language.php:214
 msgid "Save"
 msgstr "Opslaan"
 
-#: check-language.php:207
+#: check-language.php:216
 msgid "Data saved"
 msgstr "Gegevens opgeslagen"
 
-#: check-language.php:209
+#: check-language.php:218
 msgid "File link copied"
 msgstr "Bestandslink gekopieerd"
 
-#: check-language.php:211
+#: check-language.php:220
 msgid "Sum"
 msgstr "Som"
 
-#: check-language.php:213
+#: check-language.php:222
 msgid "Your vote"
 msgstr "Jouw stem"
 
-#: check-language.php:216
+#: check-language.php:225
 msgid "The name field must contain two characters or more"
 msgstr "De naam moet minimaal twee letters lang zijn"
 
-#: check-language.php:218
+#: check-language.php:227
 msgid "The comment field must contain three characters or more"
 msgstr "De reactie moet minimaal drie letters lang zijn"
 
-#: check-language.php:220
+#: check-language.php:229
 msgid "Plz check the checkbox to prove that you are not a robot"
 msgstr "Zet een vinkje om aan te geven dat je geen robot ben"
 
-#: check-language.php:222
+#: check-language.php:231
 msgid "Thank you for your comment"
 msgstr "Bedankt voor je  reactie"
 
-#: check-language.php:224
+#: check-language.php:233
 msgid "You have already voted for this file"
 msgstr "U heeft al op dit bestand gestemd"
 
-#: check-language.php:226
+#: check-language.php:235
+msgid "You have already voted for this files"
+msgstr "U heeft al op deze bestanden gestemd"
+
+#: check-language.php:237
 msgid "You have already voted for this category"
 msgstr "U heeft al op deze categorie gestemd"
 
-#: check-language.php:228
+#: check-language.php:239
 msgid "You have no more votes in this category"
 msgstr "Je hebt geen stemmen meer in deze categorie"
 
-#: check-language.php:230
+#: check-language.php:241
 msgid "You have already used all your votes"
 msgstr "Je hebt al je stemmen gebruikt"
 
-#: check-language.php:234
+#: check-language.php:245
 msgid "It is not allowed to vote for your own file"
 msgstr "Het is niet toegestaan ​​om op je eigen bestand te stemmen"
 
-#: check-language.php:236
+#: check-language.php:247
 msgid "Only registered users are allowed to vote"
 msgstr "Alleen geregistreerde gebruikers kunnen stemmen"
 
-#: check-language.php:242
+#: check-language.php:253
 msgid "The resolution of this image is"
 msgstr "De resolutie van de foto is"
 
-#: check-language.php:244
+#: check-language.php:255
 msgid "Maximum number of files for one upload is"
 msgstr "Maximaal aantal bestanden voor één upload is"
 
-#: check-language.php:245
+#: check-language.php:256
 msgid "Minimum number of files for one upload is"
 msgstr "Minimum aantal bestanden voor één upload is"
 
-#: check-language.php:247
+#: check-language.php:258
 msgid "Maximum allowed resolution for JPG is"
 msgstr "De maximale toegestane resolutie voor JPG is"
 
-#: check-language.php:249
+#: check-language.php:260
 msgid "Maximum allowed width for JPG is"
 msgstr "De maximale toegestane  breedte voor een JPG is"
 
-#: check-language.php:251
+#: check-language.php:262
 msgid "Maximum allowed height for JPG is"
 msgstr "De maximale toegestane  hoogte voor  JPG is"
 
-#: check-language.php:253
+#: check-language.php:264
 msgid "Maximum allowed resolution for PNG is"
 msgstr "De maximale resolutie voor PNG is"
 
-#: check-language.php:255
+#: check-language.php:266
 msgid "Maximum allowed width for PNG is"
 msgstr "De maximale resolutie voor de PNG breedte is"
 
-#: check-language.php:257
+#: check-language.php:268
 msgid "Maximum allowed height for PNG is"
 msgstr "De maximale resolutie voor de PNG hoogte is"
 
-#: check-language.php:259
+#: check-language.php:270
 msgid "Maximum allowed resolution for GIF is"
 msgstr "De maximale resolutie voor GIF is"
 
-#: check-language.php:261
+#: check-language.php:272
 msgid "Maximum allowed width for GIF is"
 msgstr "De maximale resolutie voor de ICO breedte is"
 
-#: check-language.php:263
+#: check-language.php:274
 msgid "Maximum allowed height for GIF is"
 msgstr "De maximale resolutie voor de ICO hoogte is"
 
-#: check-language.php:265
+#: check-language.php:276
 msgid "Maximum allowed width for ICO is"
 msgstr "De maximale resolutie voor de ICO breedte is"
 
-#: check-language.php:267
+#: check-language.php:278
 msgid "Maximum allowed height for ICO is"
 msgstr "De maximale resolutie voor de ICO hoogte is"
 
-#: check-language.php:269
+#: check-language.php:280
 msgid "You have to check this agreement"
 msgstr "U moet akkoord gaan met de voorwaarden"
 
-#: check-language.php:271
+#: check-language.php:282
 msgid "This email is not valid"
 msgstr "Dit e-mailadres is ongeldig"
 
-#: check-language.php:273
+#: check-language.php:284
 msgid "Reset password link is not valid anymore"
 msgstr "Wachtwoord resetten link is niet meer geldig"
 
-#: check-language.php:275
+#: check-language.php:286
 msgid "Password successfully changed"
 msgstr "Wachtwoord succesvol veranderd"
 
-#: check-language.php:277
+#: check-language.php:288
 msgid "Back to login form"
 msgstr "Terug naar inlogformulier"
 
-#: check-language.php:279
+#: check-language.php:290
 msgid "Min amount of characters"
 msgstr "Minimum aantal tekens"
 
-#: check-language.php:281
+#: check-language.php:292
 msgid "Max amount of characters"
 msgstr "Maximum aantal tekens"
 
-#: check-language.php:283
+#: check-language.php:294
 msgid "Select your file"
 msgstr "Selecteer uw bestand"
 
-#: check-language.php:285
+#: check-language.php:296
 msgid "The photo contest has not started yet"
 msgstr "De fotowedstrijd is nog niet gestart"
 
-#: check-language.php:287
+#: check-language.php:298
 msgid "The photo contest is over"
 msgstr "De fotowedstrijd is afgelopen"
 
-#: check-language.php:289
+#: check-language.php:300
 msgid "Hold left mouse to see user info"
 msgstr "Houd linker muisknop ingedrukt om informatie voor de gebruiker te zien"
 
-#: check-language.php:291
+#: check-language.php:302
 msgid "Maximum amount of uploads per user is"
 msgstr "Maximaal aantal uploads per gebruiker is"
 
-#: check-language.php:293
+#: check-language.php:304
 msgid "You have already uploaded"
 msgstr "Je hebt al geüpload"
 
-#: check-language.php:295
+#: check-language.php:306
 msgid "Maximum amount of uploads left for you"
 msgstr "Maximaal aantal uploads voor jou"
 
-#: check-language.php:300
+#: check-language.php:311
 msgid "Lost password?"
 msgstr "Vergeten wachtwoord?"
 
-#: check-language.php:302
+#: check-language.php:313
 msgid "This email address is already registered"
 msgstr "Dit e-mailadres is reeds geregistreerd"
 
-#: check-language.php:304
+#: check-language.php:315
 msgid "This username is already taken"
 msgstr "Deze gebruikersnaam is al in gebruik"
 
-#: check-language.php:306
+#: check-language.php:317
 msgid "Username or email"
 msgstr "Gebruikersnaam of e-mail"
 
-#: check-language.php:308
+#: check-language.php:319
 msgid "Username or email required"
 msgstr "Gebruikersnaam of e-mail is vereist"
 
-#: check-language.php:310
+#: check-language.php:321
 msgid "Username or email does not exist"
 msgstr "Gebruikersnaam of e-Mail bestaat niet"
 
-#: check-language.php:312
+#: check-language.php:323
 msgid "This username already exists"
 msgstr "Deze gebruikersnaam bestaat al"
 
-#: check-language.php:316
+#: check-language.php:327
 msgid "Email"
 msgstr "E-mail"
 
-#: check-language.php:318
+#: check-language.php:329
 msgid "An email was sent to reset password"
 msgstr "Er is een e-mail verzonden om het wachtwoord opnieuw in te stellen"
 
-#: check-language.php:320
+#: check-language.php:331
 msgid "Type in your e-mail to receive link for resetting your password"
 msgstr ""
 "Typ uw e-mail om een ​​link te ontvangen om uw wachtwoord opnieuw in te stellen"
 
-#: check-language.php:322
+#: check-language.php:333
 msgid "Email required"
 msgstr "E-Mail nodig"
 
-#: check-language.php:324
+#: check-language.php:335
 msgid "Password"
 msgstr "Wachtwoord"
 
-#: check-language.php:326
+#: check-language.php:337
 msgid "New Password"
 msgstr "Nieuw wachtwoord"
 
-#: check-language.php:328
+#: check-language.php:339
 msgid "New Password repeat"
 msgstr "Nieuw wachtwoord herhalen"
 
-#: check-language.php:330
+#: check-language.php:341
 msgid "Password required"
 msgstr "Wachtwoord vereist"
 
-#: check-language.php:332
+#: check-language.php:343
 msgid "Email and password do not match"
 msgstr "Email en wachtwoord komen niet overeen"
 
-#: check-language.php:334
+#: check-language.php:345
 msgid "Login and password do not match"
 msgstr "Login and password do not match"
 
-#: check-language.php:336
+#: check-language.php:347
 msgid "Please fill out"
 msgstr "Vul a.u.b. in"
 
-#: check-language.php:338
+#: check-language.php:349
 msgid "Passwords do not match"
 msgstr "De weachtwoorden komen niet overeen"
 
-#: check-language.php:340
+#: check-language.php:351
 msgid "Upload"
 msgstr "Uploaden"
 
-#: check-language.php:342
+#: check-language.php:353
 msgid "Register"
 msgstr "Registreren"
 
-#: check-language.php:344
+#: check-language.php:355
 msgid "Login"
 msgstr "Aanmelden"
 
-#: check-language.php:346
+#: check-language.php:357
 msgid "Please select"
 msgstr "Selecteer alstublieft"
 
-#: check-language.php:348
+#: check-language.php:359
 msgid "You have not selected"
 msgstr "Je hebt niet geselecteerd"
 
-#: check-language.php:350
+#: check-language.php:361
 msgid "Please confirm"
 msgstr "Bevestig alstublieft"
 
-#: check-language.php:352
+#: check-language.php:363
 msgid "File is not activated"
 msgstr "Bestand is niet geactiveerd"
 
-#: check-language.php:354
+#: check-language.php:365
 msgid "Your email could not be confirmed."
 msgstr "Je email kon niet worden bevestigd."
 
-#: check-language.php:356
+#: check-language.php:367
 msgid "Please enter a valid URL"
 msgstr "Voer een geldige URL in"
 
-#: check-language.php:358
+#: check-language.php:369
 msgid "Other"
 msgstr "Anders"
 
-#: check-language.php:361
+#: check-language.php:372
 msgid "Yes"
 msgstr "Ja"
 
-#: check-language.php:362
+#: check-language.php:373
 msgid "No"
 msgstr "Nee"
 

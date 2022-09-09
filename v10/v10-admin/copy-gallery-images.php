@@ -145,7 +145,7 @@ foreach($galleryToCopy as $key => $value){
             '%s', '%s', '%s', '%s', '%s', // CountR1-5 added since modern five star rating
             '%s', // Added version
             '%s', '%s', // Added CheckSet and CookieId
-            '%s', '%s',// Added IsProfileImage,
+            '%s', '%s', '%s',// Added Winner, IsProfileImage, MultipleFiles
             '%s', '%s', '%s', '%s', '%s',// CountR6-10 added for multiple stars rating. Everything has to be string %s so copying work because of that!
             '%s', '%s', '%s', '%s', '%s' // addCountR6-10 added for multiple stars rating. Everything has to be string %s so copying work because of that!
         )
@@ -214,7 +214,6 @@ foreach ($uploadFormFields as $field) {
     $Field_Content = unserialize($field->Field_Content);
 
     $inputTitles[$field->id] = $Field_Content['titel'];
-
 
     if ($field->id == $Field1IdGalleryView or $field->Show_Slider == 1) {
         $fieldsForFrontendArray[] = $field->id;

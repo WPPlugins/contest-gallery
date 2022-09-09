@@ -12,8 +12,8 @@ cgJsClass.gallery.upload.validation.cgCheckFieldsInGalleryForm = function($,e,$f
     //$cg_form_div_image_step.find('.cg_form_div:not(.cg_form_div_error_file_resolution)').removeClass('cg_form_div_error');
     //$cg_form_div_image_step.find('.cg_input_error:not(.cg_form_div_error_file_resolution)').addClass('cg_hide').empty();
 
-    $cg_form_div_image_step.find('.cg_form_div').removeClass('cg_form_div_error');
-    $cg_form_div_image_step.find('.cg_input_error').addClass('cg_hide').empty();
+    $cg_form_div_image_step.find('.cg_form_div_inputs_container .cg_form_div').removeClass('cg_form_div_error');
+    $cg_form_div_image_step.find('.cg_form_div_inputs_container .cg_input_error').addClass('cg_hide').empty();
     $mainCGdivUploadForm.find('.cg_form_div.cg_form_div_image_upload_bulk').removeClass('cg_form_div_error');// remove for top bulk drag and drop general
     $mainCGdivUploadForm.find('.cg_form_div.cg_form_div_image_upload_bulk .cg_input_error').addClass('cg_hide').empty();// remove for top bulk drag and drop general
 

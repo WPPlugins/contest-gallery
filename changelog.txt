@@ -1,5 +1,13 @@
 Contest Gallery
 
+= V18.0.0.1 =
+* FIXED: Using different kind of gallery shortcodes with same id on same page might cause galleries loading error in some cases.
+
+= V18.0.0 =
+* NEW: Add additional files to every file post. Like multiple files upload on Instagram. Available for galleries created or copied in version 17 or higher.
+* NEW: "Gallery slide out" in "Single file view" changed now in "Blog view". Relevant for galleries created before 15.0.5 version and where "Gallery slide out" option is used.
+* FIXED: Preview thumbnail was not shown for videos on IOS mobile devices.
+
 = V17.0.9 =
 * NEW: "Show text if user is not logged in" for cg_gallery_user shortcode as available option.
 * NEW: "Username or email", "Password successfully changed" and "Lost password?" translations are available now.

@@ -155,6 +155,16 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
+                        <p>$language_YouHaveAlreadyVotedThisPictures$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_YouHaveAlreadyVotedThisPictures]" maxlength="100" value="$translations[$l_YouHaveAlreadyVotedThisPictures]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
                         <p>$language_YouHaveAlreadyVotedThisCategory$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
@@ -232,16 +242,6 @@ echo <<<HEREDOC
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_YourComment]" maxlength="100" value="$translations[$l_YourComment]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_ImageDeleted$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">Appears when an image was clicked which was deleted by administrator or in user gallery</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_ImageDeleted]" maxlength="100" value="$translations[$l_ImageDeleted]">
                     </div>
                 </div>
         </div>

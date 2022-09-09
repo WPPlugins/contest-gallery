@@ -1,7 +1,7 @@
 <?php
 
 if(!function_exists('cg_create_json_files_when_activating')){
-    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$galleryDBversion = 0, $RatingOverviewArray = []){
+    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$galleryDBversion = 0, $RatingOverviewArray = [], $ExifDataAlreadySet = []){
 
         if($imagesDataArray!=null){
             $imagesDataArray[$rowObject->id] = array();
@@ -49,9 +49,9 @@ if(!function_exists('cg_create_json_files_when_activating')){
             $guid = $imgSrcFull;
         }
 
-        $imagesDataArray[$rowObject->id]['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
+/*        $imagesDataArray[$rowObject->id]['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
         $imagesDataArray[$rowObject->id]['medium_size_w'] = $thumbSizesWp['medium_size_w'];
-        $imagesDataArray[$rowObject->id]['large_size_w'] = $thumbSizesWp['large_size_w'];
+        $imagesDataArray[$rowObject->id]['large_size_w'] = $thumbSizesWp['large_size_w'];*/
 
         $imagesDataArray[$rowObject->id]['thumbnail'] = $imgSrcThumb;
         $imagesDataArray[$rowObject->id]['medium'] = $imgSrcMedium;
@@ -71,9 +71,9 @@ if(!function_exists('cg_create_json_files_when_activating')){
 
         $imageRatingArray = array();
 
-        $imageRatingArray['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
+/*        $imageRatingArray['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
         $imageRatingArray['medium_size_w'] = $thumbSizesWp['medium_size_w'];
-        $imageRatingArray['large_size_w'] = $thumbSizesWp['large_size_w'];
+        $imageRatingArray['large_size_w'] = $thumbSizesWp['large_size_w'];*/
 
         $imageRatingArray['thumbnail'] = $imgSrcThumb;
         $imageRatingArray['medium'] = $imgSrcMedium;
@@ -182,34 +182,40 @@ if(!function_exists('cg_create_json_files_when_activating')){
 
         $imagesDataArray['imagesDataSortValuesArray'] = cg_actualize_all_images_data_sort_values_file_set_array($imagesDataArray['imagesDataSortValuesArray'],$imageRatingArray,$rowObject->id,true);
 
-        $hasExif = true;
-        $exifDataArray = array();
 
         $correctDateTimeOriginal = false;
         $possibleCorrectDateTimeOriginal = false;
-        if(!empty($galleryDBversion)){
-            if(floatval($galleryDBversion)<12.23){
-                $possibleCorrectDateTimeOriginal = true;
-            }
+        if(!empty($galleryDBversion) && floatval($galleryDBversion)<12.23){
+            $possibleCorrectDateTimeOriginal = true;
         }
-
+        $hasExif = true;
+        $exifDataArray = array();
         if($rowObject->Exif == '' or $rowObject->Exif == NULL){
             $hasExif = false;
-        }
-        else if($rowObject->Exif != '' && $rowObject->Exif != '0'){
+        }else if($rowObject->Exif != '' && $rowObject->Exif != '0'){
             $exifDataArray = @unserialize($rowObject->Exif);
             if(empty($exifDataArray['DateTimeOriginal']) && $possibleCorrectDateTimeOriginal){// this EXIF value DateTimeOriginal comes later, is for possible correction required
                 $correctDateTimeOriginal = true;
             }
         }
 
-        // set exif data
-        if(($hasExif==false && empty($exifDataArray)) OR $correctDateTimeOriginal){
-
-            $imageRatingArray['Exif'] = cg_create_exif_data_and_add_to_database($rowObject->id,$rowObject->WpUpload);
-
+        if(!empty($ExifDataAlreadySet) && isset($ExifDataAlreadySet[$rowObject->id])){
+            // since 18.0.0 exif data in image-data... files will be not really used, can be removed later completely
+            $imageRatingArray['Exif'] = $ExifDataAlreadySet[$rowObject->id];
         }else{
-            $imageRatingArray['Exif'] = $exifDataArray;
+            // set exif data
+            if(($hasExif==false && empty($exifDataArray)) OR $correctDateTimeOriginal){
+                // Exif data will be set in image-data-.json only in version before 18
+                if(!empty($galleryDBversion) && floatval($galleryDBversion)<18){
+                    // since 18.0.0 exif data in image-data... files will be not really used, can be removed later completely
+                    $imageRatingArray['Exif'] = cg_create_exif_data_and_add_to_database($rowObject->id,$rowObject->WpUpload);
+                }else{// but here will still be created and added to database
+                    // since 18.0.0 exif data in image-data... files will be not really used, can be removed later completely
+                    cg_create_exif_data_and_add_to_database($rowObject->id,$rowObject->WpUpload);
+                }
+            }else{
+                $imageRatingArray['Exif'] = $exifDataArray;
+            }
         }
 
         // set rating data

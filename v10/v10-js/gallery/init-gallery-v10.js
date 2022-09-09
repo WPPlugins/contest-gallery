@@ -36,6 +36,7 @@ cgJsClass.gallery.upload.functions = cgJsClass.gallery.upload.functions ||  {};
 cgJsClass.gallery.upload.functions.events = cgJsClass.gallery.upload.functions.events ||  {};
 cgJsClass.gallery.views = cgJsClass.gallery.views ||  {};
 cgJsClass.gallery.views.fullwindow = cgJsClass.gallery.views.fullwindow ||  {};
+cgJsClass.gallery.views.singleViewFunctions = cgJsClass.gallery.views.singleViewFunctions ||  {};
 /*var recursive = function(){
     jQuery(window).trigger('resize');
     console.log('resized');

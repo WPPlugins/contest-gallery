@@ -653,8 +653,8 @@ cgJsClass.gallery.rating.showSelectVote = function($cg_gallery_rating_div_child,
             var imgSrcOriginal = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId].full);
             selectString += '<div class="cg_messages_container_pro_select_alternative_file_type" >' +
                     '<video width="100%" height="100%" >' +
-                        '<source src="'+imgSrcOriginal+'" type="video/mp4">' +
-                        '<source src="'+imgSrcOriginal+'" type="video/'+fileType+'">' +
+                        '<source src="'+imgSrcOriginal+'#t=0.001" type="video/mp4">' +
+                        '<source src="'+imgSrcOriginal+'#t=0.001" type="video/'+fileType+'">' +
                     '</video>' +
                 '</div>';
         }else if(isAlternativeFileType){

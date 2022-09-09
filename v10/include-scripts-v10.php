@@ -21,6 +21,7 @@ add_filter( 'script_loader_tag', function ( $tag, $handle ) {
 wp_enqueue_script( 'jquery-touch-punch' );
 wp_enqueue_script( 'jquery-ui-slider' );
 wp_enqueue_script( 'jquery-ui-datepicker' );
+wp_enqueue_script( 'jquery-ui-sortable' );
 
 
 wp_enqueue_style( 'cg_v10_contest_style',  plugins_url('/v10-css/style.css', __FILE__), false, cg_get_version_for_scripts() );
@@ -83,7 +84,9 @@ wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_close_single_view',
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_init_single_view_', plugins_url( '/v10-js/gallery/views/single/init-single-view.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_init_single_view_scroll', plugins_url( '/v10-js/gallery/views/single/init-single-view-scroll.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_init_single_view_click_events', plugins_url( '/v10-js/gallery/views/single/init-single-view-click-events.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
-wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_init_single_view_functions', plugins_url( '/v10-js/gallery/views/single/init-single-view-functions.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_functions_init_single_view_functions', plugins_url( '/v10-js/gallery/views/single/functions/init-single-view-functions.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_functions_set_alternative_file_type_or_video', plugins_url( '/v10-js/gallery/views/single/functions/set-alternative-file-type-or-video.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_functions_set_image_width_and_height', plugins_url( '/v10-js/gallery/views/single/functions/set-image-width-and-height.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_steps_click_further_images_step', plugins_url( '/v10-js/gallery/views/steps/click-further-images-step.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_steps_check_further_images_step', plugins_url( '/v10-js/gallery/views/steps/check-further-images-steps.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_v10_show_gallery_jquery_gallery_views_init_keypress', plugins_url( '/v10-js/gallery/views/init-keypress.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
@@ -153,8 +156,11 @@ wp_enqueue_script( 'cg_gallery_form_upload_validation_init', plugins_url( '/v10-
 wp_enqueue_script( 'cg_gallery_form_upload_validation_pic', plugins_url( '/v10-js/gallery/upload/validation-pic.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 wp_enqueue_script( 'cg_gallery_form_upload_validation_fields', plugins_url( '/v10-js/gallery/upload/validation-fields.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 
-wp_enqueue_script( 'cg_gallery_form_upload_functions', plugins_url( '/v10-js/gallery/upload/functions.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
-wp_enqueue_script( 'cg_gallery_form_upload_functions_submit_form', plugins_url( '/v10-js/gallery/upload/functions-submit-form.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_gallery_form_upload_functions_init', plugins_url( '/v10-js/gallery/upload/functions/init.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_gallery_form_upload_functions_functions', plugins_url( '/v10-js/gallery/upload/functions/functions.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_gallery_form_upload_functions_preview', plugins_url( '/v10-js/gallery/upload/functions/preview.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_gallery_form_upload_functions_remove', plugins_url( '/v10-js/gallery/upload/functions/remove.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+wp_enqueue_script( 'cg_gallery_form_upload_functions_submit_form', plugins_url( '/v10-js/gallery/upload/functions/submit-form.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 
 wp_localize_script( 'cg_gallery_form_upload_functions_submit_form', 'post_cg_gallery_form_upload_wordpress_ajax_script_function_name', array(
     'cg_gallery_form_upload_ajax_url' => admin_url( 'admin-ajax.php' )

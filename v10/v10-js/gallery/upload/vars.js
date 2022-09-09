@@ -1,5 +1,6 @@
 cgJsClass.gallery.upload.vars = {
     activeGalleryId: 0,
+    allowedFileEndings: ['jpg','jpeg','gif','png','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx'],// ico not allowed anymore since wp 6.0, status 02 Jul 2022
     cg_upload_form_e_prevent_default: 0,
     doneUploadFailed: false,
     failMessage: 0,
@@ -17,7 +18,10 @@ cgJsClass.gallery.upload.vars = {
         cgJsData[gid].vars.upload.doneUploadFailed = false;
         cgJsData[gid].vars.upload.validationResult = true;
         cgJsData[gid].vars.upload.files = {};
+        cgJsData[gid].vars.upload.fileAdditionalFiles = {};
+        cgJsData[gid].vars.upload.fileAdditionalFiles[0] = {};
         cgJsData[gid].vars.upload.filesIndex = 0;
+        cgJsData[gid].vars.upload.filesIndexAdditionalFiles = 0;
         cgJsData[gid].vars.upload.file_upload_failed_clonesIndexArray = [];
         cgJsData[gid].vars.upload.clonesIndex = 0;
         cgJsData[gid].vars.upload.all_files_length = 0;
@@ -26,6 +30,5 @@ cgJsClass.gallery.upload.vars = {
         cgJsData[gid].vars.upload.alternative_file_preview_required = '';
         cgJsData[gid].vars.upload.alternative_file_preview_title = '';
         cgJsData[gid].vars.upload.alternative_file_preview_type = '';
-
     }
 };

@@ -7,9 +7,8 @@ if(!$cgProVersion){
     $cgProFalse = '';
 }
 
-		$cg_wp_upload_ids = $_REQUEST['action1'];
-		$galeryID = $_REQUEST['action2'];
-
+$cg_wp_upload_ids = $_REQUEST['action1'];
+$galeryID = $_REQUEST['action2'];
 
 $table_posts = $wpdb->prefix."posts";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
@@ -146,6 +145,13 @@ if($doNotProcess!=1){
         $NamePic = $NamePic.'-copy';
     }
 
+    // added since version 18.0.0
+    if(cg_is_alternative_file_type_video($post_type)){
+        $fileData = wp_get_attachment_metadata($wp_image_id);
+        $current_height = (!empty($fileData['height'])) ? $fileData['height'] : 0;
+        $current_width = (!empty($fileData['width'])) ? $fileData['width'] : 0;
+    }
+
         // updating string after all the 0 at the end does not work. That is why version is not inserted there
     // default 0 to countr1-5 was added lately on 15.05.2020
     $wpdb->query( $wpdb->prepare(
@@ -200,8 +206,6 @@ if($doNotProcess!=1){
     $fp = fopen($jsonFile, 'w');
     fwrite($fp, '');
     fclose($fp);
-
-    echo "cg-images-added";
 
 }
 else{

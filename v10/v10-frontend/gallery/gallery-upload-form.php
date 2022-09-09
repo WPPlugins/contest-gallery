@@ -8,6 +8,13 @@
 
 $plugin_dir_path = plugin_dir_path(__FILE__);
 $isNormalVersion = false;
+$mainCGdivUploadFormAdditionalFiles  = '';
+//$options['pro']['AdditionalFiles'] = false;
+
+// so far not developed for bulk upload
+if(!empty($options['pro']['AdditionalFiles']) && intval($options['general']['Version']>=17) && empty($options['general']['ActivateBulkUpload'])){$mainCGdivUploadFormAdditionalFiles = 'mainCGdivUploadFormAdditionalFiles';}
+
+$AdditionalFilesCount = (!empty($options['pro']['AdditionalFilesCount'])) ? $options['pro']['AdditionalFilesCount'] : 1;
 
 if(!empty($options['general']['ActivateBulkUpload'])){
     $ActivateBulkUpload = 1;
@@ -20,6 +27,9 @@ if(cg_get_version()=='contest-gallery' && $ActivateBulkUpload==1){
     $isNormalVersion = true;
     $ActivateBulkUpload = 0;
     $options['general']['ActivateBulkUpload'] = 0;
+    if($AdditionalFilesCount>2){// then must be manipulation
+        $AdditionalFilesCount = 2;
+    }
 }
 
 /*if($options['general']['ActivateBulkUpload']==1){
@@ -27,7 +37,6 @@ if(cg_get_version()=='contest-gallery' && $ActivateBulkUpload==1){
 }else{
     $SingleBulkUploadConfiguration = "name='data[]' ";
 }*/
-
 
 if(empty(($options['general']['BulkUploadQuantity']))){
     $BulkUploadQuantity = 1;
@@ -87,7 +96,7 @@ if(!empty($isOnlyUploadForm)){
     $BorderRadiusClassUploadForm = $BorderRadiusClass;
 }
 
-echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm $mainCGdivUploadFormBulk mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle $BorderRadiusClassUploadForm' data-cg-gid='$galeryIDuser' data-cg-real-gid='$galeryID'>";
+echo "<div id='mainCGdivUploadForm$galeryIDuser' class='mainCGdivUploadForm $mainCGdivUploadFormBulk $mainCGdivUploadFormAdditionalFiles mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle $BorderRadiusClassUploadForm' data-cg-gid='$galeryIDuser' data-cg-real-gid='$galeryID'>";
 
 $jsonUploadFormSortedByFieldOrder = array();
 /*echo "<pre>";
@@ -197,33 +206,30 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 
             if($ActivateBulkUpload==1 && $maxUpload >= 1 && !$isBulkUploadDivRendered){
                 $uniqueIdAdditionBulk = substr(md5(uniqid(rand().$galeryIDuser, true)),0,5).$i;
-                echo "<div class='cg_form_div_image_step cg_form_div_image_step_upload_bulk'>";
+                echo "<div class='cg_form_div_image_step cg_form_div_image_step_upload_bulk' data-cg-gid='$galeryIDuser'  data-cg-additional-files-count='".$AdditionalFilesCount."' >";
                     echo "<div class='cg_form_div_image_container'>";
                         echo "<div class='cg_form_div cg_form_div_image_upload cg_form_div_image_upload_bulk'
                             ondragover='cgJsClass.gallery.upload.events.ondragover(event)' ondragleave='cgJsClass.gallery.upload.events.ondragleave(event)' ondrop='cgJsClass.gallery.upload.events.ondrop(event)'
                         >";
                         echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
-                        echo "<label class='cg_input_image_upload_label' for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk'>$imageFieldFieldTitle</label>";
-                        echo "<input type='file' name='databulk[]' class='cg_input_image_upload_id_in_gallery_upload_bulk cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk' name='data[]' multiple />";// Content Feld
-                        echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
+                        echo "<label class='cg_input_image_upload_label' for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk' data-cg-gid='$galeryIDuser' >$imageFieldFieldTitle</label>";
+                echo "<input type='file' class='cg_input_image_upload_id_in_gallery_upload_bulk cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk' name='data[]' multiple />";// Content Feld
+                        echo "<div class='cg_form_div_image_upload_preview cg_hide' data-cg-gid='$galeryIDuser' ></div>";
                         echo "</div>";
                     echo "</div>";
                 echo "</div>";
                 $isBulkUploadDivRendered = true;
             }
 
-            echo "<div class='cg_form_div_image_step cg_form_div_image_step_single_image $cg_form_div_image_step_single_image_multiple $ActivateBulkUploadCgHide'  data-cg-index='$i'>";
-
-                echo "<div class='cg_form_div_image_remove cg_hide' data-cg-gid='$galeryIDuser' >";
-
-                echo "</div>";
+            echo "<div class='cg_form_div_image_step cg_form_div_image_step_single_image $cg_form_div_image_step_single_image_multiple $ActivateBulkUploadCgHide'  data-cg-index='$i'  data-cg-gid='$galeryIDuser'  data-cg-additional-files-count='".$AdditionalFilesCount."' >";
 
                 echo "<div class='cg_form_div_image_container' data-cg-index='$i'>";
 
-/*                echo "<pre>";
-                var_dump('$jsonUploadFormSortedByFieldOrder');
-                print_r($jsonUploadFormSortedByFieldOrder);
-            echo "</pre>";*/
+
+            /*                echo "<pre>";
+                            var_dump('$jsonUploadFormSortedByFieldOrder');
+                            print_r($jsonUploadFormSortedByFieldOrder);
+                        echo "</pre>";*/
 
                 foreach($jsonUploadFormSortedByFieldOrder as $fieldOrder => $field){
 
@@ -238,12 +244,26 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                 }
 
                  echo "<div class='cg_form_div cg_form_div_image_upload $cgFormDivAlternativeFileUpload' 
-                            $ondragSingleUpload
-                        >";
-                        echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
-                        echo "<label class='cg_input_image_upload_label' for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition'>".$imageFieldFieldTitle."</label>";
-                        echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition' name='data[]' />";// Content Feld
-                        echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
+                            $ondragSingleUpload 
+                        data-cg-gid='$galeryIDuser'>";
+                        if(!empty($options['pro']['AdditionalFiles'])){
+                            echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition' name='data[]' multiple />";// Content Feld
+                            echo "<label class='cg_input_image_upload_label' data-cg-gid='$galeryIDuser'  for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition'>".$imageFieldFieldTitle."</label>";
+                            echo "<p class='cg_input_error cg_hide cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
+                            echo "<div class='cg_form_div_additional_file_container cg_form_div_additional_file_container_to_clone cg_hide' data-cg-additional-files-order='1'>";
+                            echo "<div class='cg_form_div_image_drag cg_hide' data-cg-gid='$galeryIDuser'></div>";
+                            echo "<div class='cg_form_div_image_position cg_hide' data-cg-gid='$galeryIDuser'>1</div>";
+                        }
+                        echo "<div class='cg_form_div_image_remove cg_hide' data-cg-gid='$galeryIDuser' >";
+
+                        echo "</div>";
+
+                        echo "<p class='cg_input_error cg_hide cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
+                        if(empty($options['pro']['AdditionalFiles'])){
+                            echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition' name='data[]' />";// Content Feld
+                            echo "<label class='cg_input_image_upload_label' data-cg-gid='$galeryIDuser'  for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition'>".$imageFieldFieldTitle."</label>";
+                        }
+                        echo "<div class='cg_form_div_image_upload_preview cg_hide' data-cg-gid='$galeryIDuser' ></div>";
                         echo "</div>";
 
                 if(!empty($Field_Content['alternative-file-type']) && $Field_Content['alternative-file-type']!='img' && empty($Field_Content['alternative-file-preview-hide'])){
@@ -251,7 +271,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 /*                    echo "<div class='cg_form_div cg_form_div_image_upload cg_form_div_image_alternative_file_preview_upload cg_hide'
                             $ondragSingleUpload
                         >";
-                        echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
+                        echo "<p class='cg_input_error cg_hide cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
                         echo "<label class='cg_input_image_upload_label' for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition'>".$Field_Content['alternative-file-title']."</label>";
                         echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAddition' name='data[]' />";// Content Feld
                         echo "<div class='cg_form_div_image_upload_preview cg_hide'></div>";
@@ -264,7 +284,17 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 
                 }
 
+            if(!empty($options['pro']['AdditionalFiles'])){
+                    echo "<div class='cg_form_div_additional_file_container cg_form_div_additional_file_container_add cg_hide'>";
+                    $uniqueIdAdditionAdditionalFiles = substr(md5(uniqid(rand().$galeryIDuser."1", true)),0,5).$i;
+                    echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input cg_input_image_upload_input_additional_files cg_input_image_upload_input_additional_files_multiple' data-cg-gid='$galeryIDuser' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionAdditionalFiles' name='data[]' multiple/>";// Content Feld
+                    echo "<input type='file' name='data[$Field_Order][]' class='cg_input_image_upload_id_in_gallery cg_input_image_upload_input cg_input_image_upload_input_additional_files cg_input_image_upload_input_additional_files_single' data-cg-gid='$galeryIDuser' name='data[]' />";// Content Feld
+                    echo "<label class='cg_input_image_upload_label' data-cg-gid='$galeryIDuser'  for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionAdditionalFiles'>".$imageFieldFieldTitle."</label>";
+                    echo "</div>";
                 echo "</div>";
+            }
+
+            echo "</div>";
 
             $cg_hidden_element = 'cg_hidden_element';
 
@@ -575,6 +605,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 
                 echo "</div>";
 
+
             echo "</div>";
 
             if($ActivateBulkUpload==1 && $BulkUploadQuantity > 1 && $i != $maxUpload - 1){
@@ -584,7 +615,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
             if($isDefinitelyBulkUpload && !$isBulkUploadCaptchaDivRendered){
                 if(!empty($fieldSimpleRecaptcha) || !empty($fieldGoogleRecaptcha)){
                     $uniqueIdAdditionBulk = substr(md5(uniqid(rand().$galeryIDuser, true)),0,5).$i;
-                    echo "<div class='cg_form_div_image_step cg_form_div_image_step_upload_bulk_captcha cg_hide'>";
+                    echo "<div class='cg_form_div_image_step cg_form_div_image_step_upload_bulk_captcha cg_hide'  data-cg-gid='$galeryIDuser'>";
 
                         if(!empty($fieldSimpleRecaptcha)){
                             include ('gallery-upload-form-simple-recaptcha.php');

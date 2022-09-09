@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable files and images upload contest gallery plugin for WordPress. Create file/image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to rate files/images.
-Version: 17.0.9
+Version: 18.0.0.1
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -542,7 +542,6 @@ if(!function_exists('post_cg_gallery_save_categories_changes')){
 }
 
 // view control backend ---- END
-
 
 // AJAX Script für set comment ---- ENDE
 

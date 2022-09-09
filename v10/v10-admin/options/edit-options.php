@@ -187,19 +187,6 @@ foreach($selectSQL4 as $value4){
         $AllowUploadGIF = ($value4->AllowUploadGIF==1) ? '' : '';
     }
 
-/*    $UploadFormAppearance = ($value4->UploadFormAppearance==1 OR empty($value4->UploadFormAppearance)) ? 'checked' : '';
-    $BulkUploadType = $value4->BulkUploadType;
-    if(empty($BulkUploadType)){
-        $BulkUploadTypeIndividually = '';
-        $BulkUploadTypeAtOnce = 'checked'; // old logic was at once
-    }else if($BulkUploadType==1){
-        $BulkUploadTypeIndividually = 'checked';
-        $BulkUploadTypeAtOnce = '';
-    }else if($BulkUploadType==2){
-        $BulkUploadTypeIndividually = '';
-        $BulkUploadTypeAtOnce = 'checked';
-    }*/
-
     $ShowExif = ($value4->ShowExif==1) ? 'checked' : '';
     $GalleryUploadConfirmationText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadConfirmationText);
     $GalleryUploadTextAfter = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadTextAfter);
@@ -212,19 +199,11 @@ foreach($selectSQL4 as $value4){
     $cg_date_hours_vote_interval = $VotesInTimeIntervalReadableExploded[0];
 
 
-    /*        if($cg_date_hours_vote_interval<10){
-                $cg_date_hours_vote_interval = '0'.$cg_date_hours_vote_interval;
-            }*/
-
     if(!empty($VotesInTimeIntervalReadableExploded[1])){
         $cg_date_mins_vote_interval = $VotesInTimeIntervalReadableExploded[1];
     }else{
         $cg_date_mins_vote_interval = '00';
     }
-
-    /*        if($cg_date_mins_vote_interval<10){
-                $cg_date_mins_vote_interval = '0'.$cg_date_mins_vote_interval;
-            }*/
 
     $VotesInTimeIntervalSeconds = html_entity_decode(stripslashes($value4->VotesInTimeIntervalSeconds));
     $VotesInTimeIntervalAlertMessage = contest_gal1ery_no_convert($value4->VotesInTimeIntervalAlertMessage);
@@ -241,16 +220,8 @@ foreach($selectSQL4 as $value4){
 
     $CommNoteActive = ($value4->CommNoteActive==1) ? 'checked' : '';
 
-    /*
-            $VotesInTime = (!empty($_POST['VotesInTime'])) ? '1' : '0';
-            $VotesInTimeQuantity = (!empty($_POST['VotesInTimeQuantity'])) ? @$_POST['VotesInTimeQuantity'] : $VotesInTimeQuantity;
-            if(!empty($_POST['cg_date_hours_vote_interval']) && !empty($_POST['cg_date_mins_vote_interval'])){
-                $_POST['VotesInTimeIntervalReadable'] = $_POST['cg_date_hours_vote_interval'].":".$_POST['cg_date_mins_vote_interval'];
-                $_POST['VotesInTimeIntervalSeconds'] = intval($_POST['cg_date_hours_vote_interval'])*(intval($_POST['cg_date_mins_vote_interval'])*60);
-            }
-            $VotesInTimeIntervalReadable = (!empty($_POST['VotesInTimeIntervalReadable'])) ? @$_POST['VotesInTimeIntervalReadable'] : $VotesInTimeIntervalReadable;
-            $VotesInTimeIntervalSeconds = (!empty($_POST['VotesInTimeIntervalSeconds'])) ? @$_POST['VotesInTimeIntervalSeconds'] : $VotesInTimeIntervalSeconds;
-            $VotesInTimeIntervalAlertMessage = (!empty($_POST['VotesInTimeIntervalAlertMessage'])) ? @$_POST['VotesInTimeIntervalAlertMessage'] : $VotesInTimeIntervalAlertMessage;*/
+    $AdditionalFiles = ($value4->AdditionalFiles==1) ? 'checked' : '';
+    $AdditionalFilesCount = (empty($value4->AdditionalFilesCount)) ? 1 : $value4->AdditionalFilesCount;
 
 }
 

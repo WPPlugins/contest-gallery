@@ -34,7 +34,7 @@ cgJsClass.gallery.info.collectInfo = function (gid,realId,data) {
             collectDataInfo += ' ; '+cgJsData[gid].vars.rawData[realId]['post_name'];
             collectDataInfo += ' ; '+cgJsData[gid].vars.rawData[realId]['post_title'];
 
-            if(cgJsData[gid].vars.rawData[realId].hasOwnProperty('Exif')){
+            if(cgJsData[gid].vars.rawData[realId]['Exif']){
 
                 if(cgJsData[gid].vars.rawData[realId]['Exif'].hasOwnProperty('ApertureFNumber')){
                     collectDataInfo += ' ; '+cgJsData[gid].vars.rawData[realId]['Exif']['ApertureFNumber'];

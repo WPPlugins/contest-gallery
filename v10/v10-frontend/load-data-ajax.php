@@ -284,6 +284,23 @@ foreach ($realGidsArray as $realGid) {
         $isProVersion = true;
     }
 
+    // get Exif or MultipleFiles data in one query
+    if(!empty($options['pro']['ShowExif'])){
+        // default DEFAULT '' was added later at 21.08.2022 with update 18.0.0 to Exif field
+        $queryData = $wpdb->get_results( "SELECT id, Exif, MultipleFiles FROM $tablename WHERE (GalleryID = '$galeryID' AND Active = '1' AND Exif != '' AND Exif != '0' AND Exif IS NOT NULL) OR (GalleryID = '$galeryID' AND Active = '1' AND MultipleFiles != '')");
+    }else{
+        // default DEFAULT '' was added later at 21.08.2022 with update 18.0.0 to Exif field
+        $queryData = $wpdb->get_results( "SELECT id, MultipleFiles FROM $tablename WHERE GalleryID = '$galeryID' AND Active = '1' AND MultipleFiles != ''");
+    }
+    $queryDataArray = [];
+    if(!empty($queryData)){
+        foreach ($queryData as $rowObject){
+            $queryDataArray[$rowObject->id] = [];
+            if(!empty($rowObject->Exif)){$queryDataArray[$rowObject->id]['Exif'] = unserialize($rowObject->Exif);}
+            if(!empty($rowObject->MultipleFiles)){$queryDataArray[$rowObject->id]['MultipleFiles'] = unserialize($rowObject->MultipleFiles);}
+        }
+    }
+
     include('data/variables-javascript.php');
 
     include('data/check-language-javascript.php');

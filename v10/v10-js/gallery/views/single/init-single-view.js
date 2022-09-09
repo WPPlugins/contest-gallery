@@ -222,6 +222,11 @@ cgJsClass.gallery.views.singleView = {
             cgCenterImageParentHeight = windowHeight/5*4;
         }
 
+        cgJsData[gid].vars.cgCenterImageParentHeight = cgCenterImageParentHeight;
+
+        //console.log('cgCenterImageParentHeight')
+        //console.log(cgCenterImageParentHeight)
+
         // height setzten damit es nicht springt, später wieder entfernen ganz unten
         //jQuery('#cgCenterDiv'+gidForCenterDivElements).height(setHeightToMakeDivStable);
         var cgCenterDiv = cgJsData[gid].vars.cgCenterDiv;
@@ -367,7 +372,6 @@ cgJsClass.gallery.views.singleView = {
         }
 
         if(sliderView){
-            cgCenterDivWidth = cgCenterDivWidth;
             cgCenterDiv.css('width',cgCenterDivWidth+'px');
         }
 
@@ -428,13 +432,11 @@ cgJsClass.gallery.views.singleView = {
         }
 
         var spaceForShowExif = 0;
-
         if(cgJsData[gid].options.pro.ShowExif==1){
             spaceForShowExif = 85;
-
             cgCenterImageParentHeight = cgCenterImageParentHeight+spaceForShowExif;
-
         }
+        cgJsData[gid].vars.spaceForShowExif = spaceForShowExif;
 
         // since 19.09.2020 not anymore
         /*cgCenterDiv.find('#cgCenterImageParent'+gid).css({
@@ -442,12 +444,6 @@ cgJsClass.gallery.views.singleView = {
             'max-height':cgCenterImageParentHeight+'px',
             'height':cgCenterImageParentHeight+'px'
         });*/
-
-        cgCenterDiv.find('#cgCenterImageParent'+gidForCenterDivElements).css({
-            'min-height':'unset',
-            'max-height':'unset',
-            'height':'unset'
-        });
 
         order = parseInt(order);
 
@@ -508,44 +504,157 @@ cgJsClass.gallery.views.singleView = {
         // remove here class so can be added new if required
         cgCenterDiv.removeClass('cg-center-div-alternative-file-type cg-center-div-alternative-file-type-audio cg-center-div-alternative-file-type-video');
 
-        var isVideo = false;
-        var isAlternativeFileType = false;
+        //var selectedFile = cgJsClass.gallery.views.singleViewFunctions.getSelectedFileInMultipleFiles(gid,realId);
+        var selectedFile = cgJsData[gid].vars.rawData[realId];
 
-        if(
-            cgJsData[gid].vars.rawData[realId].ImgType=='pdf' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='zip' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='txt' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='doc' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='docx' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='xls' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='xlsx' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='csv' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='mp3' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='m4a' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='ogg' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='wav' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='mp4' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='mov' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='webm' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='avi' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='wmv' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='ppt' ||
-            cgJsData[gid].vars.rawData[realId].ImgType=='pptx'
-        ){
-            isAlternativeFileType = true;
-            cgCenterDiv.addClass('cg-center-div-alternative-file-type');
-            if(
-                cgJsData[gid].vars.rawData[realId].ImgType=='mp3' ||
-                cgJsData[gid].vars.rawData[realId].ImgType=='m4a' ||
-                cgJsData[gid].vars.rawData[realId].ImgType=='ogg' ||
-                cgJsData[gid].vars.rawData[realId].ImgType=='wav'
-            ) {
-                cgCenterDiv.addClass('cg-center-div-alternative-file-type-audio');
-            } else if(cgJsData[gid].vars.rawData[realId].ImgType=='mp4' || cgJsData[gid].vars.rawData[realId].ImgType=='avi' || cgJsData[gid].vars.rawData[realId].ImgType=='webm' || cgJsData[gid].vars.rawData[realId].ImgType=='wmv' || cgJsData[gid].vars.rawData[realId].ImgType=='mov'){
-                cgCenterDiv.removeClass('cg-center-div-alternative-file-type');
-                isVideo = true;
-            }
+        var ImgType = selectedFile.ImgType;
+        var NamePic = selectedFile.NamePic;
+
+/*        if(realId==847){
+            debugger
+        }*/
+
+        var originalSource = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId]['guid']);
+
+        var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId,selectedFile);
+
+        var $cgCenterImageParent = cgCenterDiv.find('#cgCenterImageParent'+gidForCenterDivElements);
+
+        //if(!isResizeBlogViewOnly || !selectedFile.selectedOrder || selectedFile.selectedOrder==1){
+        if(!isResizeBlogViewOnly){
+            $cgCenterImageParent.removeClass('cg-center-image-parent-multiple-files-clicked');
         }
+
+        // should be removed in any case
+        $cgCenterImageParent.find('.cg-center-image-parent-multiple-files-nav').remove();
+
+        if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
+
+            $cgCenterImageParent.addClass('cg-center-image-parent-multiple-files');
+
+            if(!isResizeBlogViewOnly){
+                cgCenterDiv.find('.cg-center-image-parent-multiple-files-nav').remove();
+                var divString = '<div class="cg-center-image-parent-multiple-files-nav">';
+                for(var rCount=1;rCount<=Object.keys(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed).length;rCount++){
+                    if(rCount==selectedFile.selectedOrder){
+                        divString += '<div class="cg-center-image-parent-multiple-files-nav-point cg-center-image-parent-multiple-files-nav-point-active" data-cg-order="'+rCount+'"></div>';
+                    }else{
+                        divString += '<div class="cg-center-image-parent-multiple-files-nav-point" data-cg-order="'+rCount+'"></div>';
+                    }
+                }
+                divString += '</div>';
+                $(divString).insertBefore(cgCenterDiv.find('.cg-center-image-rating-div'));
+            }
+
+            var heightToSet = 220;
+            var highestHeight = 220;
+            var widthHighestHeight = undefined;
+            var heightImage = undefined;
+            var widthImage = undefined;
+            for(var multipleFilesOrder in cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
+                if(!cgJsData[gid].vars.rawData[realId].MultipleFilesParsed.hasOwnProperty(multipleFilesOrder)){
+                    break;
+                }
+                if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height && cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height>highestHeight){
+                    if(cgJsData[gid].vars.rawData[realId]['rThumb']=='90' || cgJsData[gid].vars.rawData[realId]['rThumb']=='270'){
+                        widthImage = cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height;
+                        heightImage = cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Width;
+            //            selectedFile.Width = widthImage;
+               //         selectedFile.Height = heightImage;
+                    }else{
+                        heightImage = cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height;
+                        widthImage = cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Width;
+                    }
+                    highestHeight = heightImage;
+                    widthHighestHeight = widthImage;
+                }
+                }
+
+            if(realId==866){
+                //debugger
+            }
+
+            if(heightImage && highestHeight){
+               if(highestHeight>(220+spaceForShowExif) && highestHeight<=cgCenterImageParentHeight){
+                   heightToSet = highestHeight;
+                }else{
+                   if(highestHeight>cgCenterImageParentHeight){
+                       var cgCenterImageParentWidth = cgCenterDivWidth-40; // 20 padding left and right
+                       var widthCgCenterImageDiv = cgCenterImageParentHeight*widthHighestHeight/highestHeight;
+                       if(widthCgCenterImageDiv>cgCenterImageParentWidth){
+                           widthCgCenterImageDiv = cgCenterImageParentWidth;
+                           heightToSet = widthCgCenterImageDiv*highestHeight/widthHighestHeight;
+                       }else{
+                           heightToSet = cgCenterImageParentHeight;
+                       }
+                   }
+               }
+/*                if(cgJsData[gid].options.pro.ShowExif==1){
+                    var newHeightImage = cgCenterImageParentHeight-spaceForShowExif;
+                }else{
+                    var newHeightImage = cgCenterImageParentHeight;
+                }
+                var cgCenterImageParentWidth = cgCenterDivWidth-40; // 20 padding left and right
+                var widthCgCenterImageDiv = newHeightImage*widthImage/heightImage;
+                if(widthCgCenterImageDiv>cgCenterImageParentWidth){
+                    widthCgCenterImageDiv = cgCenterImageParentWidth;
+                    newHeightImage = widthCgCenterImageDiv*heightImage/widthImage;
+                }*/
+                }
+
+            cgCenterImageParentHeight = heightToSet;
+            cgJsData[gid].vars.cgCenterImageParentHeight = cgCenterImageParentHeight;
+
+            //$cgCenterImageParent.addClass('cg-center-image-parent-multiple-files-clicked');
+
+            var $cgCenterImageNextFile = $cgCenterImageParent.find('.cg-center-image-next-file');
+            var $cgCenterImagePrevFile = $cgCenterImageParent.find('.cg-center-image-prev-file');
+
+            $cgCenterImageNextFile.attr({
+                'data-cg-real-id':realId,
+                'data-cg-img-type':ImgType
+            });
+
+            $cgCenterImagePrevFile.attr({
+                'data-cg-real-id':realId,
+                'data-cg-img-type':ImgType
+            });
+
+            if(!isResizeBlogViewOnly){
+                cgJsClass.gallery.views.singleViewFunctions.showNextPrevFileArrows(selectedFile.selectedOrder,gid,realId,$cgCenterImageNextFile,$cgCenterImagePrevFile);
+            }
+
+            $cgCenterImageParent.attr('data-cg-multiple-files-height-to-set',heightToSet);
+
+            $cgCenterImageParent.css({
+                'min-height': heightToSet+'px',
+                'max-height': heightToSet+'px',
+                'height': heightToSet+'px'
+            });
+
+        }else{
+            //console.log('$cgCenterImageParent unset');
+            cgCenterDiv.find('.cg-center-image-prev-file').addClass('cg_hide');
+            cgCenterDiv.find('.cg-center-image-next-file').addClass('cg_hide');
+            cgCenterDiv.find('.cg-center-image-parent-multiple-files-nav').remove();
+            $cgCenterImageParent.removeClass('cg-center-image-parent-multiple-files');
+            $cgCenterImageParent.removeClass('cg-center-image-parent-multiple-files-clicked');
+
+            $cgCenterImageParent.css({
+                'min-height':'unset',
+                'max-height':'unset',
+                'height':'unset'
+            });
+        }
+
+/*        if(isAlternativeFileType){
+            cgCenterDiv.addClass('cg-center-div-alternative-file-type');
+            if(isAlternativeFileType=='audio') {
+                cgCenterDiv.addClass('cg-center-div-alternative-file-type-audio');
+            } else if(isAlternativeFileType=='video'){
+                cgCenterDiv.removeClass('cg-center-div-alternative-file-type');
+            }
+        }*/
 
         // fblike extra append back wenn fblikeoutgallery on
         var FbLike = cgJsData[gid].options.general.FbLike;
@@ -574,6 +683,10 @@ cgJsClass.gallery.views.singleView = {
 
         var cgRotationThumbNumber = cgJsData[gid].image[order][firstKey].rThumb;
         var $cgCenterImage = cgCenterDiv.find('.cg-center-image');
+        $cgCenterImage.css('top','');// might be set because of multiple files
+/*        if(realId==1265){
+            //debugger
+        }*/
         $cgCenterImage.removeClass('cg-center-image-alternative-file-type cg-center-image-alternative-file-type-audio cg_skeleton_loader');
         if($cgCenterImage.closest('.cg-center-image-download-link').length){
             $cgCenterImage.unwrap();
@@ -605,62 +718,8 @@ cgJsClass.gallery.views.singleView = {
             $cgCenterImage.find('.cg-center-image-video').remove();
         }
 
-        if(isAlternativeFileType || isVideo){
-            // might already have background before, not use unset, use empty to remove!
-            $cgCenterImage.css('background','');
-            if(!isVideo){
-            $cgCenterImage.addClass('cg-center-image-alternative-file-type cg-center-image-'+cgJsData[gid].vars.rawData[realId].ImgType);
-            }
-            var originalSource = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId]['full']);
-            if($cgCenterImage.parent().is('a')){
-                $cgCenterImage.unwrap();
-            }
-
-            if(
-                cgJsData[gid].vars.rawData[realId].ImgType=='mp3' ||
-                cgJsData[gid].vars.rawData[realId].ImgType=='m4a' ||
-                cgJsData[gid].vars.rawData[realId].ImgType=='ogg' ||
-                cgJsData[gid].vars.rawData[realId].ImgType=='wav'
-            ){
-                $cgCenterImage.addClass('cg-center-image-alternative-file-type-audio');
-                $cgCenterImage.append('<div class="cg-center-image-audio"><audio onplay="cgJsClass.gallery.views.singleViewFunctions.audioOnplay(event)" controls>\n' +
-                    '  <source src="'+originalSource+'" type="audio/mpeg">\n' + // mpeg simply works for all
-                    'Your browser does not support the audio element.\n' +
-                    '</audio></div>');
-                if(
-                    cgJsData[gid].options.visual['Field3IdGalleryView'] &&
-                    cgJsData[gid].vars.info[realId] &&
-                    cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']] &&
-                    cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']
-                ){
-                    $cgCenterImage.append("<div class='cg-center-image-name'>"+cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']+"</div>");
-                }else{
-                    $cgCenterImage.append("<div class='cg-center-image-name'>"+cgJsData[gid].vars.rawData[realId]['NamePic']+"</div>");
-                }
-            }else if(cgJsData[gid].vars.rawData[realId].ImgType=='mp4' || cgJsData[gid].vars.rawData[realId].ImgType=='mov'
-                || cgJsData[gid].vars.rawData[realId].ImgType=='avi' || cgJsData[gid].vars.rawData[realId].ImgType=='webm' || cgJsData[gid].vars.rawData[realId].ImgType=='wmv'){
-                $cgCenterImage.append('<div class="cg-center-image-video"><video onplay="cgJsClass.gallery.views.singleViewFunctions.videoOnplay(event)"  controls src="'+originalSource+'" >' +
-                    '<source src="'+originalSource+'" type="video/mp4"></video>' +
-                    '<source src="'+originalSource+'" type="video/'+cgJsData[gid].vars.rawData[realId].ImgType+'"></video>' +
-                    '</div>');
-            }else{
-            if(cgJsClass.gallery.vars.isInternetExplorer){
-                $cgCenterImage.wrap( "<a href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
-            }else{
-                $cgCenterImage.wrap( "<a download='"+cgJsData[gid].vars.rawData[realId]['NamePic']+'.'+cgJsData[gid].vars.rawData[realId].ImgType+"'  href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
-            }
-            if(
-                cgJsData[gid].options.visual['Field3IdGalleryView'] &&
-                cgJsData[gid].vars.info[realId] &&
-                cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']] &&
-                cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']
-            ){
-                $cgCenterImage.append("<div class='cg-center-image-name'>"+cgJsData[gid].vars.info[realId][cgJsData[gid].options.visual['Field3IdGalleryView']]['field-content']+"</div>");
-            }else{
-                $cgCenterImage.append("<div class='cg-center-image-name'>"+cgJsData[gid].vars.rawData[realId]['NamePic']+"</div>");
-            }
-            }
-
+        if(isAlternativeFileType){
+            cgJsClass.gallery.views.singleViewFunctions.setAlternativeFileTypeOrVideo(gid,realId,$cgCenterImage,ImgType,originalSource,NamePic,isAlternativeFileType,cgCenterDiv,isResizeBlogViewOnly);
         }
 
         $cgCenterImage.attr('data-cg-real-id',realId);
@@ -739,8 +798,6 @@ cgJsClass.gallery.views.singleView = {
             }
             else if(cgRotationThumbNumber=='90'){
                 $cgCenterImage.find('.cg-center-image-rotated').addClass('cg90degree').removeClass('cg270degree cg180degree cg0degree').show();
-            }
-            else{
             }
 
             if(cgJsData[gid].options.general.FullSize != '1'){
@@ -922,7 +979,17 @@ cgJsClass.gallery.views.singleView = {
             }
         }
 
-        cgJsClass.gallery.info.setDeleteImageIcon(realId,gid,gidForCenterDivElements,true);
+        if(cgJsData[gid].vars.isUserGallery && !isResizeBlogViewOnly){
+            var $cg_delete_user_image = cgCenterDiv.find('.cg_delete_user_image').removeClass('cg_hide');
+            if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
+                $cg_delete_user_image.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].DeleteImages);
+            }else{
+                $cg_delete_user_image.attr('data-cg-tooltip',cgJsClass.gallery.language[gid].DeleteImage);
+            }
+            $cg_delete_user_image.attr('data-cg-real-id',realId);
+        }
+
+        //cgJsClass.gallery.info.setDeleteImageIcon(realId,gid,gidForCenterDivElements,true);
 
         cgJsClass.gallery.resize.resizeInfoAndCommentAreas(cgCenterDiv,gid,mainCGalleryWidth,gidForCenterDivElements);
 
@@ -1122,172 +1189,8 @@ cgJsClass.gallery.views.singleView = {
             }
         }
 
-        var widthImage = cgJsData[gid].image[order][firstKey]['Width'];
-        var heightImage = cgJsData[gid].image[order][firstKey]['Height'];
-        if(!isBlogView){
-            var imageObjectOuterWidth = imageObject.outerWidth();
-            var offsetLeftClickedImage = imageObject.get(0).offsetLeft;// so ist schneller
-        }else{
-            offsetLeftClickedImage = 0;
-        }
-
-        var imageOffsetPrev = false;
-
-        var firstImage = false;
-        if(offsetLeftClickedImage==0){
-            firstImage=true;
-        }else{
-
-       //     var imageObjectPref = cgJsData[gid].image[order-1][Object.keys(cgJsData[gid].image[order-1])[0]]['imageObject'];
-     //       imageOffsetPrev = (typeof imageObjectPref != 'undefined') ? imageObjectPref.offset().top : false;
-            //  var imageObjectNext = cgJsData[gid].image[i+1][Object.keys(cgJsData[gid].image[i+1])[0]]['imageObject'];
-            //  var imageOffsetNext = (typeof imageObjectNext != 'undefined') ? imageObjectNext.offset().top : false;
-        }
-
-        var addDistancePics = true;
-     //   if(imageOffsetPrev){
-       //     if(imageOffsetPrev!=offsetTopClickedImage){
-      //          addDistancePics = false;
-         //   }
-      //  }
-        if(firstImage){addDistancePics=false}
-
-        var widthOrientation;
-
-        if(cgJsData[gid].vars.currentLook=='row'){
-
-            //cgCenterDiv.css('margin-bottom', cgJsData[gid].options.visual.RowViewSpaceHeight+'px');
-
-            if(addDistancePics){
-                var positionLeftOrientation = imageObject.position().left+parseInt(cgJsData[gid].options.visual.RowViewSpaceWidth);
-            }else{
-                var positionLeftOrientation = imageObject.position().left;
-            }
-
-            widthOrientation = imageObjectOuterWidth;
-
-        }
-
-        if(cgJsData[gid].vars.currentLook=='height'){
-
-         //   cgCenterDiv.css('margin-bottom', cgJsData[gid].options.visual.HeightViewSpaceHeight+'px');
-
-            if(addDistancePics){
-                var positionLeftOrientation = imageObject.position().left+parseInt(cgJsData[gid].options.visual.HeightViewSpaceWidth);
-            }else{
-                var positionLeftOrientation = imageObject.position().left;
-            }
-
-            widthOrientation = imageObjectOuterWidth;
-        }
-
-        if(cgJsData[gid].vars.currentLook=='thumb'){
-
-            var distancePicsV = cgJsData[gid].options.general.DistancePicsV;
-
-            if(sliderView){
-                distancePicsV = 0;
-            }
-
-            positionLeftOrientation = cgJsClass.gallery.views.singleView.positionLeftOrientationThumbLook(gid,imageObject,addDistancePics,sliderView);
-
-            widthOrientation = imageObjectOuterWidth;
-        }
-
-        if(!sliderView){
-            cgCenterDiv.find('#cgCenterOrientation'+gidForCenterDivElements).width(widthOrientation);
-            cgCenterDiv.find('#cgCenterOrientation'+gidForCenterDivElements).css('margin-left',positionLeftOrientation+'px');
-            cgCenterDiv.find('#cgCenterOrientation'+gidForCenterDivElements).removeClass('cg_hide');
-        }else{
-            cgCenterDiv.find('#cgCenterOrientation'+gidForCenterDivElements).addClass('cg_hide');
-        }
-
-        var newHeightImage;
-        var widthCgCenterImageDiv;
-
-        if(cgJsData[gid].options.pro.ShowExif==1){
-            newHeightImage = cgCenterImageParentHeight-spaceForShowExif;
-        }else{
-            newHeightImage = cgCenterImageParentHeight;
-        }
-
-        widthCgCenterImageDiv = newHeightImage*widthImage/heightImage;
-
-        var cgCenterImageParentWidth = cgCenterDivWidth-40; // 20 padding left and right
-
-        var maxCenterImageWidth = 1260;
-
-        if(sliderView){
-            maxCenterImageWidth = cgJsClass.gallery.vars.maxImageWidth + 60;
-        }
-
-        if(cgCenterImageParentWidth>maxCenterImageWidth){
-            cgCenterImageParentWidth = maxCenterImageWidth;
-        }
-
-        // für verticale hohe Bilder
-        if(widthCgCenterImageDiv>cgCenterImageParentWidth){
-            widthCgCenterImageDiv = cgCenterImageParentWidth;
-            newHeightImage = widthCgCenterImageDiv*heightImage/widthImage;
-        }
-
-        // margin cgCenterImage to cgCenterImageParent ausrechnen
-        var cgCenterImageMargin = (cgCenterImageParentHeight-newHeightImage)/2;
-        if(cgCenterImageMargin>=40){
-            cgCenterImageMargin = cgCenterImageMargin-20;
-        }
-
-        // since 19.09.2020 not anymore
-      //  cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).css('margin-top',cgCenterImageMargin+'px');
-
-
-        // thumbnail_size_w, medium_size_w and large_size_w calculation will be done in init-gallery-getjson imageDataPreProcess with calculateSizeImageDataPreProcess function
-        
-        var sizeWidth = 0;
-
-        if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
-
-            // !IMPORTANT Always image large to go sure when rotated!!! Otherwsise could be looking washed because low resolution.
-            //if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['thumbnail_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);}
-            //else if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['medium_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);}
-            // update since 2021-04-02 always large at least for single view will be taken
-            if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w'])){
-                var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);
-                if(cgJsData[gid].vars.rawData[realId]['large_size_w']){
-                    sizeWidth = parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w']);
-                }
-            }
-            else{
-                var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['full']);
-                if(cgJsData[gid].vars.rawData[realId]['large_size_w']){
-                    sizeWidth = parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w']);
-                }
-            }
-
-        }else{
-
-            //if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['thumbnail_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['thumbnail']);}
-            //else if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['medium_size_w'])){var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['medium']);}
-            // update since 2021-04-02 always large at least for single view will be taken
-            if(widthCgCenterImageDiv<parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w'])){
-                var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['large']);
-                if(cgJsData[gid].vars.rawData[realId]['large_size_w']){
-                    sizeWidth = parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w']);
-                }
-            }
-            else{
-                var backGroundUrl = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['full']);
-                if(cgJsData[gid].vars.rawData[realId]['large_size_w']){
-                    sizeWidth = parseInt(cgJsData[gid].vars.rawData[realId]['large_size_w']);
-                }
-           }
-
-        }
-
-        $cgCenterImage.attr('data-cg-size-width',sizeWidth);
 
         if(cgJsData[gid].options.visual.OriginalSourceLinkInSlider == '1'){
-            var originalSource = cgJsClass.gallery.function.general.tools.checkSsl(mainObject['full']);
 
             if(cgCenterDiv.find('.cg-center-image-download').parent().is('a')){
                 cgCenterDiv.find('.cg-center-image-download').unwrap();
@@ -1310,156 +1213,93 @@ cgJsClass.gallery.views.singleView = {
             cgCenterDiv.find('.cg-image-image-href-to-copy').attr('data-cg-real-id',realId).show();
         }
 
-       // cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).hide();
-
-        // !IMPORTANT Do not remove
-        if(cgJsData[gid].vars.translateX){
-            cgCenterDiv.find('#cgCenterImageDiv'+gidForCenterDivElements).show();
+        if(!isBlogView){
+            var imageObjectOuterWidth = imageObject.outerWidth();
+            var offsetLeftClickedImage = imageObject.get(0).offsetLeft;// so ist schneller
         }else{
-            if(cgJsData[gid].vars.currentLook!='blog'){
-                cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).hide();
-            }
+            offsetLeftClickedImage = 0;
         }
 
-        var isBackgroundUrlNormal = false;
-        var isBackgroundUrlRotated = false;
+        var firstImage = false;
+        if(offsetLeftClickedImage==0){
+            firstImage=true;
+        }
 
-        if(typeof cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']!='undefined'){
-            if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90' || cgRotationThumbNumber=='180'){
-                isBackgroundUrlRotated = true;
-                $cgCenterImage.css({
-                    'background' : 'unset',
-                    'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
-                    'max-height' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
-                });
-                var $cgCenterImageRotated = $cgCenterImage.find('.cg-center-image-rotated');
-                $cgCenterImageRotated.css({
-                //    'background': 'url("'+backGroundUrl+'") no-repeat center center',
-                    'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
-                    'max-height': cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
-                });
+        var addDistancePics = true;
+
+        if(firstImage){addDistancePics=false}
+
+        var widthOrientation;
+
+        if(cgJsData[gid].vars.currentLook=='row'){
+
+            if(addDistancePics){
+                var positionLeftOrientation = imageObject.position().left+parseInt(cgJsData[gid].options.visual.RowViewSpaceWidth);
             }else{
-                isBackgroundUrlNormal = true;
-                $cgCenterImage.css({
-                 //   'background':'url("'+backGroundUrl+'") no-repeat center center',
-                    'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
-                    'max-height' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
-                });
+                var positionLeftOrientation = imageObject.position().left;
             }
-        }else{
-            if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90' || cgRotationThumbNumber=='180'){
-                isBackgroundUrlRotated = true;
-                $cgCenterImage.css({
-                    'background' : 'transparent',
-                    'max-width' : 'none',
-                    'max-height' : 'none'
-                })
-                var $cgCenterImageRotated = $cgCenterImage.find('.cg-center-image-rotated');
-                $cgCenterImageRotated.css({
-               //     'background': 'url("'+backGroundUrl+'") no-repeat center center',
-                    'max-width' : 'none',
-                    'max-height' : 'none'
-                });
+
+            widthOrientation = imageObjectOuterWidth;
+
+        }
+
+        if(cgJsData[gid].vars.currentLook=='height'){
+
+            if(addDistancePics){
+                var positionLeftOrientation = imageObject.position().left+parseInt(cgJsData[gid].options.visual.HeightViewSpaceWidth);
             }else{
-                isBackgroundUrlNormal = true;
-                $cgCenterImage.css({
-                  //  'background':'url("'+backGroundUrl+'") no-repeat center center',
-                    'max-width' : 'none',
-                    'max-height' : 'none'
-                });
+                var positionLeftOrientation = imageObject.position().left;
             }
+
+            widthOrientation = imageObjectOuterWidth;
         }
 
-        if(isBackgroundUrlNormal){
-            cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId,gid);
-        }else if(isBackgroundUrlRotated){
-            cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId,gid);
+        if(cgJsData[gid].vars.currentLook=='thumb'){
+
+            positionLeftOrientation = cgJsClass.gallery.views.singleView.positionLeftOrientationThumbLook(gid,imageObject,addDistancePics,sliderView);
+
+            widthOrientation = imageObjectOuterWidth;
         }
 
-        // For small images extra condition
-        if(cgJsData[gid].vars.rawData[realId]['Height']<newHeightImage){
-
-            if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
-                $cgCenterImage.height(cgJsData[gid].vars.rawData[realId]['Height']).width(cgJsData[gid].vars.rawData[realId]['Width']).find('.cg-center-image-rotated').height(cgJsData[gid].vars.rawData[realId]['Width']).width(cgJsData[gid].vars.rawData[realId]['Height']);
-            }else if(cgRotationThumbNumber=='180') {
-                $cgCenterImage.height(cgJsData[gid].vars.rawData[realId]['Height']).width(cgJsData[gid].vars.rawData[realId]['Width']).find('.cg-center-image-rotated').height('100%').width('100%');
-            }
-            else {
-                $cgCenterImage.height(cgJsData[gid].vars.rawData[realId]['Height']).width(cgJsData[gid].vars.rawData[realId]['Width']);
-            }
-
-
-            // dann ein sehr kleines Bild. Margin top muss geändert werden
-            // margin cgCenterImage to cgCenterImageParent ausrechnen
-
-            var cgCenterImageMargin = (cgCenterImageParentHeight-cgJsData[gid].vars.rawData[realId]['Height'])/2;
-            if(cgCenterImageMargin>=40){
-                cgCenterImageMargin = cgCenterImageMargin-20;
-            }
-
-            // since 19.09.2020 not anymore
-          //  cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).css('margin-top',cgCenterImageMargin+'px');
-
-
-            cgCenterDiv.css({
-                'min-height':'unset',
-                'height':'auto'
-            });
-
-            if(cgJsData[gid].vars.translateX){
-                var widthCgCenterImageDivTransform = cgJsData[gid].vars.rawData[realId]['Width']+65;
-                cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).css({
-                    'webkit-transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)',
-                    '-moz-transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)',
-                    '-ms-transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)',
-                    '-o-transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)',
-                    'transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)'
-                });
-            }
-
+        if(!sliderView){
+            cgCenterDiv.find('#cgCenterOrientation'+gidForCenterDivElements).width(widthOrientation);
+            cgCenterDiv.find('#cgCenterOrientation'+gidForCenterDivElements).css('margin-left',positionLeftOrientation+'px');
+            cgCenterDiv.find('#cgCenterOrientation'+gidForCenterDivElements).removeClass('cg_hide');
         }else{
-
-            if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
-                $cgCenterImage.height(newHeightImage).width(widthCgCenterImageDiv).find('.cg-center-image-rotated').height(widthCgCenterImageDiv).width(newHeightImage);
-            }else if(cgRotationThumbNumber=='180') {
-                $cgCenterImage.height(newHeightImage).width(widthCgCenterImageDiv).find('.cg-center-image-rotated').height('100%').width('100%');
-            }
-            else{
-                $cgCenterImage.height(newHeightImage).width(widthCgCenterImageDiv);
-            }
-
-       //     cgCenterDiv.height(newHeightForCenter);
-
-            if(cgJsData[gid].vars.translateX){
-                var widthCgCenterImageDivTransform = widthCgCenterImageDiv+65;
-                cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).css({
-                    'webkit-transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)',
-                    '-moz-transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)',
-                    '-ms-transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)',
-                    '-o-transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)',
-                    'transform':'translateX('+minus+''+widthCgCenterImageDivTransform+'px)'
-                });
-            }
+            cgCenterDiv.find('#cgCenterOrientation'+gidForCenterDivElements).addClass('cg_hide');
         }
 
-        if(cgJsData[gid].vars.rawData[realId].ImgType=='mp4' || cgJsData[gid].vars.rawData[realId].ImgType=='avi' || cgJsData[gid].vars.rawData[realId].ImgType=='webm'
-            || cgJsData[gid].vars.rawData[realId].ImgType=='wmv'|| cgJsData[gid].vars.rawData[realId].ImgType=='mov'){
+
+        if(realId==845){
+            //debugger
+        }
+
+        if(!isAlternativeFileType){
+            cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight(
+                realId,
+                gid,
+                gidForCenterDivElements,
+                selectedFile,
+                sliderView,
+                spaceForShowExif,
+                cgCenterImageParentHeight,
+                cgRotationThumbNumber,
+                cgCenterDiv,
+                $cgCenterImage,
+                minus,
+                isResizeBlogViewOnly
+            );
+        }
+
+        if(ImgType=='mp4' || ImgType=='avi' || ImgType=='webm'  || ImgType=='wmv'|| ImgType=='mov'){
             cgJsClass.gallery.views.singleViewFunctions.setVideoWidthAndHeight($cgCenterImage,cgCenterDiv,originalSource);
         }
 
         if(cgJsClass.gallery.vars.isMobile==true){
-
             cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).css('margin-top','15px');
-
-           /* cgCenterDiv.find('#cgCenterImageParent'+gidForCenterDivElements).css({
-                'min-height':'unset',
-                'max-height':'unset',
-            }).height($cgCenterImage.height());*/
-
         }
 
         if(!isResizeBlogViewOnly){
-
 
             if(sliderView){
 
@@ -1506,8 +1346,9 @@ cgJsClass.gallery.views.singleView = {
 
             }
 
-            // GET JSON AND IMAGE INFO DATA HERE
-            cgJsClass.gallery.views.singleViewFunctions.showExif(gid,realId,cgCenterDiv,gidForCenterDivElements);
+            // GET JSON AND IMAGE INFO DATA HERE (before 18.0.0)
+           // cgJsClass.gallery.views.singleViewFunctions.showExif(gid,realId,cgCenterDiv,gidForCenterDivElements);
+            cgJsClass.gallery.views.singleViewFunctions.showExifData(gid,realId,cgCenterDiv,gidForCenterDivElements);
 
             cgJsClass.gallery.info.checkInfoSingleImageView(realId,gid,order,isBlogView,gidForCenterDivElements);
 
@@ -1543,7 +1384,9 @@ cgJsClass.gallery.views.singleView = {
 
             if(cgJsData[gid].vars.translateX){
                 cgCenterDiv.find('#cgCenterInfoDiv'+gidForCenterDivElements).removeClass('cg_hide');
-                //   cgCenterDiv.find('#cgCenterImageDiv'+gidForCenterDivElements).show();
+                if(cgJsData[gid].vars.currentLook=='slider'){
+                    cgCenterDiv.find('#cgCenterImageDiv'+gidForCenterDivElements).show();
+                }
                 cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).removeClass('cg_hide');
                 setTimeout(function () {
                     cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements).addClass('cg_transition');
@@ -1583,22 +1426,6 @@ cgJsClass.gallery.views.singleView = {
         if(sliderView){
             cgCenterDiv.css('height','unset');
         }
-
-        //  jQuery('html, body').scrollTop(800);
-        // alter code
-        /*        if(cgJsClass.gallery.vars.fullscreen==true){
-
-                    setTimeout(function () {
-                        //location.href = '#cg_show29';
-                    //    $('#cgCenterOrientation'+gidForCenterDivElements).cgGoTo();
-
-                        cgJsClass.gallery.views.singleView.goToLocation(gid,realId,isGalleryOpened,isGalleryOpenedSliderLook,windowHeight);
-                        cgJsClass.gallery.vars.fullscreenStartOpenImage = false;
-                        cgJsClass.gallery.views.singleView.createImageUrl(gid,realId,isGalleryOpened,isGalleryOpenedSliderLook);
-
-                    },500)
-
-                }*/
 
         if(!isBlogView && !isResizeBlogViewOnly){
             cgJsClass.gallery.views.singleView.createImageUrl(gid,realId);
@@ -1763,7 +1590,7 @@ cgJsClass.gallery.views.singleView = {
             cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
         }
 
-    },
+     },
     checkIfImageExists: function($cgCenterDiv, gid,realId){
 
         setTimeout(function () {
@@ -2060,7 +1887,12 @@ cgJsClass.gallery.views.singleView = {
             //return;
         }
 
-        var imageTitle = cgJsData[gid].vars.rawData[realId]['post_title'];
+        if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
+            var imageTitle = cgJsData[gid].vars.rawDataPreProcessed[realId]['post_title'];
+        }else{
+            var imageTitle = cgJsData[gid].vars.rawData[realId]['post_title'];
+        }
+
         var imageHref = '!gallery/'+gid+'/file/'+realId+'/'+imageTitle;
         var newUrlForHistory = location.protocol + '//' + location.host + location.pathname+location.search+'#'+imageHref;
         //window.location.replace(newUrlForHistory);

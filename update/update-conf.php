@@ -57,7 +57,8 @@ return array(
         'CheckSet' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update ab 19.05.2020
         'CookieId' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""'),// Update ab 19.05.2020
         'Winner' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 03.08.2020
-        'IsProfileImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 26.12.2021
+        'IsProfileImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 26.12.2021
+        'MultipleFiles' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 28.07.2022
     ),
     $tablename_ip => array(
         'RatingS' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 0),// Update ab 11.06.2016
@@ -237,7 +238,9 @@ return array(
         'AllowUploadJPG' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
         'AllowUploadPNG' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
         'AllowUploadGIF' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
-        'AllowUploadICO' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1)// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'AllowUploadICO' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
+        'AdditionalFiles' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 06.08.2022
+        'AdditionalFilesCount' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 06.08.2022
     ),
     $tablename_create_user_entries => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019

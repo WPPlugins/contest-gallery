@@ -319,7 +319,9 @@ cgJsClass.gallery.function.general.tools = {
 
     },
     checkSsl: function (imgUrl) {
-
+        if(typeof imgUrl == 'undefined'){
+            imgUrl = '';
+        }
         if(cgJsClass.gallery.vars.isSsl){
             if(imgUrl.indexOf('http://')===0){
                 imgUrl = imgUrl.replace("http://", "https://");
@@ -335,7 +337,6 @@ cgJsClass.gallery.function.general.tools = {
                 return imgUrl;
             }
         }
-
     },
     checkIfIsEdge: function () {
 
@@ -435,9 +436,7 @@ cgJsClass.gallery.function.general.tools = {
 
         }).done(function(data){
 
-            data = cgJsClass.gallery.function.general.tools.calculateSizeGetJsonImageData(data,realId,gid);
-
-            // has to be set here, because was not set in php. Also image Object has to be reset on some places.
+             // has to be set here, because was not set in php. Also image Object has to be reset on some places.
             data.id = realId;
             data.imageObject = cgJsData[gid].imageObject[realId];
 
@@ -776,44 +775,6 @@ cgJsClass.gallery.function.general.tools = {
         }
 
         return order;
-
-    },
-    calculateSizeImageDataPreProcess: function (data,gid) {
-
-        for(var realId in data){
-
-            if(!data.hasOwnProperty(realId)){
-                break;
-            }
-
-            if(data[realId]['thumbnail_size_w'] && data[realId]['thumbnail']){
-                data[realId]['thumbnail_size_w'] = cgJsClass.gallery.function.general.tools.calculateSize(data[realId]['thumbnail'],parseInt(data[realId]['thumbnail_size_w']),data[realId],'thumbnail_size_w',realId,gid);
-            }
-            if(data[realId]['medium_size_w'] && data[realId]['medium']){
-                data[realId]['medium_size_w'] = cgJsClass.gallery.function.general.tools.calculateSize(data[realId]['medium'],parseInt(data[realId]['medium_size_w']),data[realId],'medium_size_w',realId,gid);
-            }
-            if(data[realId]['large_size_w'] && data[realId]['large']){
-                data[realId]['large_size_w'] = cgJsClass.gallery.function.general.tools.calculateSize(data[realId]['large'],parseInt(data[realId]['large_size_w']),data[realId],'large_size_w',realId,gid);
-            }
-
-        }
-
-        return data;
-
-    },
-    calculateSizeGetJsonImageData: function (data,realId,gid) {
-
-        if(data['thumbnail_size_w'] && data['thumbnail']){
-            data['thumbnail_size_w'] = cgJsClass.gallery.function.general.tools.calculateSize(data['thumbnail'],parseInt(data['thumbnail_size_w']),data,'thumbnail_size_w',realId,gid);
-        }
-        if(data['medium_size_w'] && data['medium']){
-            data['medium_size_w'] = cgJsClass.gallery.function.general.tools.calculateSize(data['medium'],parseInt(data['medium_size_w']),data,'medium_size_w',realId,gid);
-        }
-        if(data['large_size_w'] && data['large']){
-            data['large_size_w'] = cgJsClass.gallery.function.general.tools.calculateSize(data['large'],parseInt(data['large_size_w']),data,'large_size_w',realId,gid);
-        }
-
-        return data;
 
     },
     calculateSize: function (imagePath,fallbackSize,data,type,realId,gid) {
@@ -1274,29 +1235,38 @@ cgJsClass.gallery.function.general.tools = {
 
         var img = new Image();
         img.src = imgSrc;
+        cgJsClass.gallery.vars.appendImageOnLoadArray.push(img);
         if(img.complete){
             $cgShow.removeClass('cg_skeleton_loader');
             $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
         }else{
             $cgShow.css('background','');
             $cgShow.addClass('cg_skeleton_loader');
-            var start = Date.now();
             img.onload = function(){
-                var end = Date.now();
-                var timeout;
-                if((end-start)/1000>=1750){
-                    timeout = 0;
-                }else{
-                    timeout = 1750-(end-start)/1000;
-                }
+                var timeout = cgJsClass.gallery.function.general.tools.appendImageOnLoadGallerySetTimeoutGetTimeout();
                 // set timeout has to be done in extra function
                 cgJsClass.gallery.function.general.tools.appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout,gid);
             };
-            img.onerror = function(){
+            img.onerror = function(e){
+                //console.log('on error');
+                //console.log(e);
+                //var timeout = cgJsClass.gallery.function.general.tools.appendImageOnLoadGallerySetTimeoutGetTimeout();
                 $cgShow.removeClass('cg_skeleton_loader');
-                $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
+           //     cgJsClass.gallery.function.general.tools.appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout,gid);// since 18.0.0
+                //$cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
             };
         }
+    },
+    appendImageOnLoadGallerySetTimeoutGetTimeout(){
+        var start = Date.now();
+        var end = Date.now();
+        var timeout;
+        if((end-start)/1000>=1750){
+            timeout = 0;
+        }else{
+            timeout = 1750-(end-start)/1000;
+        }
+      return timeout;
     },
     appendImageOnLoadGallerySetTimeout($cgShow,$cgAppend,imgSrc,realId,timeout,gid){
         setTimeout(function (){
@@ -1305,7 +1275,7 @@ cgJsClass.gallery.function.general.tools = {
             $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
         },timeout);
     },
-    appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId,gid){
+    appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId,gid,isFromClickNextPrevFile){
 /*        if(realId==104){
 
         }*/
@@ -1318,12 +1288,17 @@ cgJsClass.gallery.function.general.tools = {
 
         var img = new Image();
         img.src = backGroundUrl;
-        if(img.complete){
+        if(isFromClickNextPrevFile && cgJsClass.gallery.vars.alreadyLoadedImages.indexOf(backGroundUrl) > -1){
+            $cgCenterImage.removeClass('cg_skeleton_loader');
+            $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
+        }else if(img.complete || img.width+img.height > 0){
             $cgCenterImage.removeClass('cg_skeleton_loader');
             $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
         }else{
             $cgCenterImage.css('background','');
-            $cgCenterImage.addClass('cg_skeleton_loader');
+          //  if(!isFromClickNextPrevFile){
+                $cgCenterImage.addClass('cg_skeleton_loader');
+      //      }
             var start = Date.now();
             img.onload = function(){
                 var end = Date.now();
@@ -1334,28 +1309,48 @@ cgJsClass.gallery.function.general.tools = {
                     timeout = 1750-(end-start)/1000;
                 }
                 // set timeout has to be done in extra function
-                cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout,gid);
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout,gid,isFromClickNextPrevFile);
             };
+/*            img.onload = function(){
+                $cgCenterImage.removeClass('cg_skeleton_loader');
+                $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
+            };*/
             img.onerror = function(){
                 $cgCenterImage.removeClass('cg_skeleton_loader');
                 $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
             };
         }
     },
-    appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout,gid){
+    appendImageOnLoadSingleViewSetTimeout($cgCenterImage,backGroundUrl,realId,timeout,gid,isFromClickNextPrevFile){
         setTimeout(function (){
+            if($cgCenterImage.hasClass('cg-center-image-alternative-file-type')  || $cgCenterImage.find('video').length){
+                //debugger
+                $cgCenterImage.css('background','');
+                $cgCenterImage.removeClass('cg_skeleton_loader');return;
+            }
             if($cgCenterImage.attr('data-cg-real-id')==realId){
-            $cgCenterImage.removeClass('cg_skeleton_loader');
-            // cg_append has to be found extra here
-            $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
+                if($cgCenterImage.attr('data-cg-image-src-onload')){
+                    if($cgCenterImage.attr('data-cg-image-src-onload') == backGroundUrl){
+                        $cgCenterImage.removeClass('cg_skeleton_loader');
+                        if(cgJsClass.gallery.vars.alreadyLoadedImages.indexOf(backGroundUrl)==-1){
+                            cgJsClass.gallery.vars.alreadyLoadedImages.push(backGroundUrl);
+                        }
+                        $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
+                    }
+                }else{
+                    $cgCenterImage.removeClass('cg_skeleton_loader');
+                    if(cgJsClass.gallery.vars.alreadyLoadedImages.indexOf(backGroundUrl)==-1){
+                        cgJsClass.gallery.vars.alreadyLoadedImages.push(backGroundUrl);
+                    }
+                    $cgCenterImage.css('background','url("'+backGroundUrl+'") no-repeat center center');
+                }
             }
        },timeout);
     },
-    appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId,gid){
+    appendImageOnLoadSingleViewRotated($cgCenterImageRotated,backGroundUrl,realId,gid,isFromClickNextPrevFile){
         /*        if(realId==104){
 
                 }*/
-
         var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
 
         if(isAlternativeFileType){
@@ -1364,7 +1359,10 @@ cgJsClass.gallery.function.general.tools = {
 
         var img = new Image();
         img.src = backGroundUrl;
-        if(img.complete){
+        if(isFromClickNextPrevFile && cgJsClass.gallery.vars.alreadyLoadedImages.indexOf(backGroundUrl) > -1){
+            $cgCenterImageRotated.removeClass('cg_skeleton_loader');
+            $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
+        }else if(img.complete  || img.width+img.height > 0){
             $cgCenterImageRotated.removeClass('cg_skeleton_loader');
             $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
         }else{
@@ -1390,22 +1388,47 @@ cgJsClass.gallery.function.general.tools = {
     },
     appendImageOnLoadSingleViewRotatedSetTimeout($cgCenterImageRotated,backGroundUrl,realId,timeout,gid){
         setTimeout(function (){
-            if($cgCenterImageRotated.attr('data-cg-real-id')==realId){
-            $cgCenterImageRotated.removeClass('cg_skeleton_loader');
-            // cg_append has to be found extra here
-            $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
+            var $cgCenterImage = $cgCenterImageRotated.closest('.cg-center-image');
+            if($cgCenterImage.hasClass('cg-center-image-alternative-file-type') || $cgCenterImage.find('video').length){
+                //debugger
+                $cgCenterImageRotated.addClass('cg_hide');
+                $cgCenterImageRotated.css('background','');
+                $cgCenterImageRotated.removeClass('cg_skeleton_loader');
+                return;}
+            if($cgCenterImage.attr('data-cg-real-id')==realId){
+                if($cgCenterImage.attr('data-cg-image-src-onload')){
+                    if($cgCenterImage.attr('data-cg-image-src-onload') == backGroundUrl){
+                        $cgCenterImageRotated.removeClass('cg_skeleton_loader');
+                        if(cgJsClass.gallery.vars.alreadyLoadedImages.indexOf(backGroundUrl)==-1){
+                            cgJsClass.gallery.vars.alreadyLoadedImages.push(backGroundUrl);
+                        }
+                        $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
+                    }
+                }else{
+                    $cgCenterImageRotated.removeClass('cg_skeleton_loader');
+                    if(cgJsClass.gallery.vars.alreadyLoadedImages.indexOf(backGroundUrl)==-1){
+                        cgJsClass.gallery.vars.alreadyLoadedImages.push(backGroundUrl);
+                    }
+                    $cgCenterImageRotated.css('background','url("'+backGroundUrl+'") no-repeat center center');
+                }
             }
         },timeout);
     },
-    isAlternativeFileType(gid,realId){
+    isAlternativeFileType(gid,realId,selectedFile){
 
         var isAlternativeFileType = false;
 
-        var imgType = cgJsData[gid].vars.rawData[realId].ImgType;
+        if(selectedFile){
+            var imgType = selectedFile.ImgType;
+        }else{
+            var imgType = cgJsData[gid].vars.rawData[realId].ImgType;
+        }
 
         if(imgType == 'pdf' || imgType == 'zip' || imgType == 'txt'  || imgType == 'doc'  || imgType == 'docx'  || imgType == 'xls'  || imgType == 'xlsx'  || imgType == 'csv'
-            || imgType == 'mp3' || imgType == 'm4a' || imgType == 'ogg' || imgType == 'wav' || imgType == 'ppt' || imgType == 'pptx'){
-            isAlternativeFileType = 'file-or-audio';
+            || imgType == 'ppt' || imgType == 'pptx'){
+            isAlternativeFileType = 'file';
+        }else if(imgType == 'mp3' || imgType == 'm4a' || imgType == 'ogg' || imgType == 'wav'){
+            isAlternativeFileType = 'audio';
         }else if(imgType == 'mp4' || imgType == 'mov' || imgType == 'avi' || imgType == 'webm' || imgType == 'wmv'){
             isAlternativeFileType = 'video';
         }

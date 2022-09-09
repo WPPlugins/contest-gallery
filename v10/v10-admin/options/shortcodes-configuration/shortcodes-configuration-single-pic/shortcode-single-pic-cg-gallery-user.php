@@ -286,8 +286,6 @@ if(floatval($galleryDbVersion)<15.05){
 HEREDOC;
 }
 
-
-
 echo <<<HEREDOC
         <div style='padding:0;margin:0;' class="cg_image_view_other_options_then_comment_options">
              <div class='cg_go_to_target' data-cg-go-to-target="OpenedImageStyleContainer">
@@ -335,7 +333,10 @@ echo <<<HEREDOC
                                 </div>
                     </div>
             </div>
-            
+HEREDOC;
+
+/* removed completely in v18, only translateX available
+echo <<<HEREDOC
             <div class='cg_view_options_row'>
                     <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
                         <div class='cg_view_option_title'>
@@ -361,7 +362,10 @@ echo <<<HEREDOC
                     </div>
                 </div>
             </div>
-            $FullSizeSlideOutStartContainer;
+HEREDOC;*/
+
+echo <<<HEREDOC
+            $FullSizeSlideOutStartContainer
 HEREDOC;
 
 $jsonOptions[$GalleryID.'-u']['visual']['ImageViewFullWindow'] = (!isset($jsonOptions[$GalleryID.'-u']['visual']['ImageViewFullWindow'])) ? 1 : $jsonOptions[$GalleryID.'-u']['visual']['ImageViewFullWindow'];

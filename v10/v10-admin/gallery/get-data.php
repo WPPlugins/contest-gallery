@@ -21,7 +21,6 @@ $thumbSizesWp['thumbnail_size_w'] = get_option("thumbnail_size_w");
 $thumbSizesWp['medium_size_w'] = get_option("medium_size_w");
 $thumbSizesWp['large_size_w'] = get_option("large_size_w");
 
-
 $search = '';
 if(!empty($_POST['cg_search'])){
     if(!empty(trim($_POST['cg_search']))){
@@ -46,7 +45,7 @@ if(!empty($_GET['option_id'])){
 
 
 $start = 0; // Startwert setzen (0 = 1. Zeile)
-$step =10;
+$step = 10;
 $order ='date_desc';
 
 
@@ -319,7 +318,7 @@ $galleryDbVersion = $optionsSQL->Version;
 //var_dump($isAjaxCall);
 
 $fieldsToSelectString = "id, rowid, Timestamp, NamePic, ImgType, CountC, CountR, CountS, Rating, GalleryID, Active, Informed, WpUpload,
-             Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR6, addCountR7, addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, Version, CheckSet, CookieId, Winner";
+             Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR6, addCountR7, addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, Version, CheckSet, CookieId, Winner, MultipleFiles";
 if($isAjaxCall){
     // dann wurde die seite gerade aufgerufen oder ein reload gemacht nach dem neue gallery kreiert worden ist
     if($isNewGallery){

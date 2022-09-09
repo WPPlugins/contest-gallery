@@ -289,6 +289,9 @@ $jsonOptions['pro']['AllowUploadPNG'] = $AllowUploadPNG;
 $jsonOptions['pro']['AllowUploadGIF'] = $AllowUploadGIF;
 $jsonOptions['pro']['AllowUploadICO'] = $AllowUploadICO;
 
+$jsonOptions['pro']['AdditionalFiles'] = $AdditionalFiles;
+$jsonOptions['pro']['AdditionalFilesCount'] = $AdditionalFilesCount;
+
 $jsonOptions['visual']['ThankVote'] = $ThankVote;
 
 $jsonOptions['visual']['EnableSwitchStyleGalleryButton'] = $EnableSwitchStyleGalleryButton;

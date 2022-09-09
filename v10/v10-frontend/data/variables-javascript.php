@@ -86,6 +86,7 @@
            cgJsData[index].vars.language = {};
            cgJsData[index].vars.language.pro = {};
            cgJsData[index].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage = <?php echo json_encode($language_VotesPerUserAllVotesUsedHtmlMessage); ?>;
+           cgJsData[index].vars.queryDataArray = <?php echo json_encode($queryDataArray); ?>;
 
     </script>
 

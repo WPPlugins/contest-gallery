@@ -1,12 +1,12 @@
 cgJsClass.gallery.user.deleteImageConfirmShow = function($deleteButton){
 
-    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[$deleteButton.attr('data-cg-gid')].DeleteImageQuestion,true,'cgJsClass.gallery.user.deleteImageConfirmProcess',[$deleteButton.attr('data-cg-gid'),$deleteButton.attr('data-cg-image-id')],$deleteButton);
+    cgJsClass.gallery.function.message.show(((cgJsData[$deleteButton.attr('data-cg-gid')].vars.rawData[$deleteButton.attr('data-cg-real-id')].MultipleFilesParsed) ? cgJsClass.gallery.language[$deleteButton.attr('data-cg-gid')].DeleteImagesQuestion : cgJsClass.gallery.language[$deleteButton.attr('data-cg-gid')].DeleteImageQuestion),true,'cgJsClass.gallery.user.deleteImageConfirmProcess',[$deleteButton.attr('data-cg-gid'),$deleteButton.attr('data-cg-real-id')],$deleteButton);
 
 };
 cgJsClass.gallery.user.deleteImageConfirmProcess = function($deleteImageConfirmButton){
 
     var gid = $deleteImageConfirmButton.attr('data-cg-gid');
-    var imageId = $deleteImageConfirmButton.attr('data-cg-image-id');
+    var imageId = $deleteImageConfirmButton.attr('data-cg-real-id');
 
     /*var $cgMessagesContainer = jQuery('#cgMessagesContainer');
     $cgMessagesContainer.height($cgMessagesContainer.height());

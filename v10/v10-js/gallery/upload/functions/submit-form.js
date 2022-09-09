@@ -17,6 +17,8 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
 
     }else{
         if(submit===true && stepNumber == stepsLength){
+            //console.log(cgJsData[gid].vars.upload.files);
+            //console.log(cgJsData[gid].vars.upload.fileAdditionalFiles);
 
             e.preventDefault();
 
@@ -53,17 +55,31 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
                     formInputArray.push($(this).val());
                     formPostData.append('form_input['+$step.attr('data-cg-files-index')+'][]', $(this).val());
                 });
-                indexLength ++;
+                indexLength++;
             });
 
-            var indexLength = 0;
-
-            for(var index in cgJsData[gid].vars.upload.files){
-                if(!cgJsData[gid].vars.upload.files.hasOwnProperty(index)){
-                    break;
+            if($mainCGdivUploadForm.hasClass('mainCGdivUploadFormAdditionalFiles')){
+                if($mainCGdivUploadForm.hasClass('mainCGdivUploadFormBulk')){
+                    // #toDo!
+                }else{
+                    var indexLength = 0;
+                    for(var orderKey in cgJsData[gid].vars.upload.fileAdditionalFiles[0]){
+                        if(!cgJsData[gid].vars.upload.fileAdditionalFiles[0].hasOwnProperty(orderKey)){
+                            break;
+                        }
+                        formPostData.append('data['+indexLength+'][]', cgJsData[gid].vars.upload.fileAdditionalFiles[0][orderKey]);
+                        indexLength++;
+                    }
                 }
-                formPostData.append('data['+index+'][]', cgJsData[gid].vars.upload.files[index]);
-                indexLength++;
+            }else{
+                var indexLength = 0;
+                for(var index in cgJsData[gid].vars.upload.files){
+                    if(!cgJsData[gid].vars.upload.files.hasOwnProperty(index)){
+                        break;
+                    }
+                    formPostData.append('data['+index+'][]', cgJsData[gid].vars.upload.files[index]);
+                    indexLength++;
+                }
             }
 
             // important parseInt here, especially because UploadedUserFilesAmount might be string
@@ -77,6 +93,7 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
             formPostData.append('cg_upload_action', true);
             formPostData.append('galeryIDuser', gid);
             formPostData.append('check', $mainCGdivUploadForm.find('#cg_check').val());
+
             if(cgJsData[gid].vars.isOnlyUploadForm){
                 formPostData.append('isOnlyUploadForm', true);
             }
@@ -111,13 +128,11 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
                 contentType: false,
                 processData: false,
                 xhr: function() {
-
                     var myXhr = $.ajaxSettings.xhr();
                     if(myXhr.upload){
                         myXhr.upload.addEventListener('progress',cg_progress, false);
                     }
                     return myXhr;
-
                 }
             }).done(function(response) {
 
@@ -132,7 +147,7 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
 
                 // reset for sure here additionally
                 cgJsData[gid].vars.upload.all_files_length = 0;
-                for(index in cgJsData[gid].vars.upload.files){
+                for(var index in cgJsData[gid].vars.upload.files){
                     if(!cgJsData[gid].vars.upload.files.hasOwnProperty(index)){
                         break;
                     }

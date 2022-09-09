@@ -1,6 +1,14 @@
 cgJsClass.gallery.upload.events.ondragover = function (e) {
     //console.log(' eventlistener dragover');
     //console.log(e.target);
+    console.log('dragover');
+    var $element = jQuery(e.target);
+    console.log($element);
+    var gid = $element.attr('data-cg-gid');
+    console.log(gid);
+    if(cgJsData[gid].vars.upload.fileAdditionalFiles && cgJsData[gid].vars.upload.fileAdditionalFiles[0] && Object.keys(cgJsData[gid].vars.upload.fileAdditionalFiles[0]).length){
+        return;
+    }
     jQuery(e.target).closest('.cg_form_div_image_upload').addClass('cg_form_div_image_upload_ondragover');
     e.preventDefault();
 }
@@ -11,6 +19,7 @@ cgJsClass.gallery.upload.events.ondragleave = function (e) {
     e.preventDefault();
 }
 cgJsClass.gallery.upload.events.ondrop = function (e) {
+    debugger
     jQuery(e.target).addClass('cg_form_div_image_upload_ondragover');
     jQuery(e.target).closest('.cg_form_div_image_upload').removeClass('cg_form_div_image_upload_ondragover');
     //console.log(' eventlistener drop');
@@ -307,7 +316,6 @@ cgJsClass.gallery.upload.events.init = function ($) {
         }
 
     });
-
 
     $(document).on('click', '.cg_form_div_image_remove', function (e) {
         var gid = $(this).attr('data-cg-gid');

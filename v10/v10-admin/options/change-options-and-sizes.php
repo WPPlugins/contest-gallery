@@ -403,6 +403,7 @@ if (!empty($_POST['changeSize'])) {
     $ShowCatsUnchecked = $unsavingValues->ShowCatsUnchecked;
     $VoteMessageSuccessText = $unsavingValues->VoteMessageSuccessText;
     $VoteMessageWarningText = $unsavingValues->VoteMessageWarningText;
+    $AdditionalFilesCount = $unsavingValues->AdditionalFilesCount;
 
     $VoteMessageSuccessText = (isset($_POST['VoteMessageSuccessText'])) ? contest_gal1ery_htmlentities_and_preg_replace(trim($_POST['VoteMessageSuccessText'])) : $VoteMessageSuccessText;
     $VoteMessageWarningText = (isset($_POST['VoteMessageWarningText'])) ? contest_gal1ery_htmlentities_and_preg_replace(trim($_POST['VoteMessageWarningText'])) : $VoteMessageWarningText;
@@ -1427,6 +1428,9 @@ if (!empty($_POST['changeSize'])) {
     $AllowUploadGIF = (!empty($_POST['AllowUploadGIF'])) ? 1 : 0;
     $AllowUploadICO = (!empty($_POST['AllowUploadICO'])) ? 1 : 0;
 
+    $AdditionalFiles = (!empty($_POST['AdditionalFiles'])) ? 1 : 0;
+    $AdditionalFilesCount = (!empty($_POST['AdditionalFilesCount'])) ? intval($_POST['AdditionalFilesCount']) : $AdditionalFilesCount;
+
     // var_dump($_POST['RegUserUploadOnlyText']);die;
 
     $ForwardAfterLoginUrl = (isset($_POST['ForwardAfterLoginUrl'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['ForwardAfterLoginUrl']) : $ForwardAfterLoginUrl;
@@ -1490,10 +1494,12 @@ if (!empty($_POST['changeSize'])) {
             'VoteMessageSuccessActive' => $VoteMessageSuccessActive,'VoteMessageWarningActive' => $VoteMessageWarningActive,
             'CommNoteActive' => $CommNoteActive,'ShowProfileImage' => $ShowProfileImage,
             'AllowUploadJPG' => $AllowUploadJPG,'AllowUploadPNG' => $AllowUploadPNG,
-            'AllowUploadGIF' => $AllowUploadGIF,'AllowUploadICO' => $AllowUploadICO
+            'AllowUploadGIF' => $AllowUploadGIF,'AllowUploadICO' => $AllowUploadICO,
+            'AdditionalFiles' => $AdditionalFiles,'AdditionalFilesCount' => $AdditionalFilesCount
         ),
         array('GalleryID' => $id),
         array(
+            '%d','%d',
             '%d','%d',
             '%d','%d',
             '%d','%d',

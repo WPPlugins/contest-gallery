@@ -260,6 +260,10 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             }
         });
 
+        $(document).on('click', '.cg_show .cg_multiple_files, .cg_show .cg_multiple_files_prev', function(e){
+            $(this).closest('.cg_show').find('.cg_append').click();
+        });
+
         $(document).on('click', '.cg_append, .cg_gallery_info, .cg_gallery_info_title, div[id^="cg_show"] .cg_gallery_info', function(e){
 
             if($(e.target).hasClass('cg_delete_user_image')){
@@ -520,6 +524,72 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                 cgJsClass.gallery.function.message.showPro('<div class="cg-center-show-profile-image-full-show" style="background-image: url('+profileImage+');"></div>');
             }
 
+        });
+
+        jQuery(document).on('click','.cg-center-image-next-file,.cg-center-image-prev-file',function () {
+
+            cgJsClass.gallery.vars.appendImageOnLoadArray.forEach(function (img){
+                //console.log(img);
+              img.src = "";
+            });
+
+            var $cgCenterDiv = $(this).closest('.cgCenterDiv');
+            var $cgCenterImage = $cgCenterDiv.find('.cg-center-image');
+            $cgCenterImage.removeClass('cg_transition');
+            var gidForCenterDivElements = $cgCenterDiv.attr('data-cg-gid-with-order');
+            var realId = $(this).attr('data-cg-real-id');
+            var gid = $(this).attr('data-cg-gid');
+            var ImgType = $(this).attr('data-cg-img-type');
+
+            if(cgJsData[gid].imageObject[realId]){
+                cgJsData[gid].imageObject[realId].isAdditionalFileChanged = true;
+            }
+
+            if($(this).hasClass('cg-center-image-next-file')){
+                var minus = '';// direction right
+                cgJsClass.gallery.views.singleViewFunctions.setSelectedFileInMultipleFiles(gid,realId,undefined,true,$cgCenterDiv);
+            } else if($(this).hasClass('cg-center-image-prev-file')){
+                var minus = '-';// direction left
+                cgJsClass.gallery.views.singleViewFunctions.setSelectedFileInMultipleFiles(gid,realId,true,undefined,$cgCenterDiv);
+            }
+
+            var selectedFile = cgJsData[gid].vars.rawData[realId];
+            var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId,selectedFile);
+            var sliderView = false;
+            if(cgJsData[gid].vars.currentLook=='slider'){
+                sliderView = true;
+            }
+
+            $cgCenterDiv.find('.cg-center-image-parent-multiple-files-nav-point').removeClass('cg-center-image-parent-multiple-files-nav-point-active');
+            $cgCenterDiv.find('.cg-center-image-parent-multiple-files-nav-point[data-cg-order="'+selectedFile.selectedOrder+'"]').addClass('cg-center-image-parent-multiple-files-nav-point-active');
+
+            if(isAlternativeFileType){
+                cgJsClass.gallery.views.singleViewFunctions.setAlternativeFileTypeOrVideo(gid,realId,$cgCenterImage,selectedFile.ImgType,selectedFile.guid,selectedFile.NamePic,isAlternativeFileType,$cgCenterDiv,false,true);
+            }else{
+                if(selectedFile.rThumb=='90' || selectedFile.rThumb=='270'){
+                    var widthImage = selectedFile.Height;
+                    var heightImage = selectedFile.Width;
+                    selectedFile.Width = widthImage;
+                    selectedFile.Height = heightImage;
+                }
+
+                cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight(
+                    realId,
+                    gid,
+                    gidForCenterDivElements,
+                    selectedFile,
+                    sliderView,
+                    cgJsData[gid].vars.spaceForShowExif,
+                    $cgCenterImage.closest('.cg-center-image-parent').attr('data-cg-multiple-files-height-to-set'),
+                    selectedFile.rThumb,
+                    $cgCenterDiv,
+                    $cgCenterImage,
+                    minus,
+                    false,
+                    true
+                );
+                cgJsClass.gallery.views.singleViewFunctions.showExifData(gid,realId,$cgCenterDiv,gidForCenterDivElements);
+            }
         });
 
     }

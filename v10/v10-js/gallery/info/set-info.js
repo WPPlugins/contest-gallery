@@ -146,9 +146,9 @@ cgJsClass.gallery.info.setDeleteImageIcon = function (realId, gid, gidForSingleV
                     infoTitleDiv.addClass('cg_gallery_info_title_no_title');
                 }
                 if (imageObject.find('.cg_gallery_info_content').length) {
-                    infoTitleDiv.append('<div class="cg_delete_user_image_container" data-cg-tooltip="'+cgJsClass.gallery.language[gid].DeleteImage+'"><div class="cg_delete_user_image" data-cg-gid="' + gid + '" data-cg-image-id="' + realId + '"></div></div>');
+                    infoTitleDiv.append('<div class="cg_delete_user_image_container" data-cg-tooltip="'+((cgJsData[gid].vars.rawData[realId].MultipleFilesParsed) ? cgJsClass.gallery.language[gid].DeleteImages : cgJsClass.gallery.language[gid].DeleteImage)+'"><div class="cg_delete_user_image" data-cg-gid="' + gid + '" data-cg-real-id="' + realId + '"></div></div>');
                 } else {
-                    infoTitleDiv.addClass('cg_is_user_gallery').append('<div class="cg_gallery_info_content"></div><div class="cg_delete_user_image_container" data-cg-tooltip="'+cgJsClass.gallery.language[gid].DeleteImage+'"><div class="cg_delete_user_image" data-cg-gid="' + gid + '" data-cg-image-id="' + realId + '"></div></div>');
+                    infoTitleDiv.addClass('cg_is_user_gallery').append('<div class="cg_gallery_info_content"></div><div class="cg_delete_user_image_container" data-cg-tooltip="'+((cgJsData[gid].vars.rawData[realId].MultipleFilesParsed) ? cgJsClass.gallery.language[gid].DeleteImages : cgJsClass.gallery.language[gid].DeleteImage)+'"><div class="cg_delete_user_image" data-cg-gid="' + gid + '" data-cg-real-id="' + realId + '"></div></div>');
 
                     if (cgJsData[gid].vars.modernHover) {
                         imageObject.find('.cg_gallery_info ').prepend(infoTitleDiv);
@@ -169,7 +169,7 @@ cgJsClass.gallery.info.setDeleteImageIcon = function (realId, gid, gidForSingleV
             }
             infoTitleDiv = jQuery('<div data-cg-id="' + realId + '" data-cg-gid="' + gid + '" class="cg_gallery_info_title ' + hideTillHover + '"></div>');
             infoTitleDiv.addClass('cg_gallery_info_title_no_title');
-            infoTitleDiv.addClass('cg_is_user_gallery').append('<div class="cg_delete_user_image_container" data-cg-tooltip="'+cgJsClass.gallery.language[gid].DeleteImage+'"><div class="cg_delete_user_image" data-cg-gid="' + gid + '" data-cg-image-id="' + realId + '"></div></div>');
+            infoTitleDiv.addClass('cg_is_user_gallery').append('<div class="cg_delete_user_image_container" data-cg-tooltip="'+cgJsClass.gallery.language[gid].DeleteImage+'"><div class="cg_delete_user_image" data-cg-gid="' + gid + '" data-cg-real-id="' + realId + '"></div></div>');
             if (cgJsData[gid].vars.currentLook == 'blog') {
                 if (cgJsData[gid].cgCenterDivBlogObject[realId]) {
                     if (cgJsData[gid].cgCenterDivBlogObject[realId].find('#cgCenterImage' + gidForSingleViewElements + ' .cg_gallery_info_title').length) {// important to check and remove otherwise wrong real id might be added and removed

@@ -157,8 +157,6 @@ cgJsClass.gallery.dynamicOptions = {
 
         }).done(function(data) {
 
-            data = cgJsClass.gallery.function.general.tools.calculateSizeGetJsonImageData(data,realId,gid);
-
             // has to be set here, because was not set in php. Also image Object has to be reset on some places.
             data.id = realId;
             data.imageObject = cgJsData[gid].imageObject[realId];
@@ -203,8 +201,6 @@ cgJsClass.gallery.dynamicOptions = {
 
             var uploadFolderUrl = cgJsData[gid].vars.uploadFolderUrl;
             cgJsData[gid].vars.getJson.push(jQuery.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/image-data/image-data-"+realId+".json",{_: new Date().getTime()}).done(function(data) {
-
-                data = cgJsClass.gallery.function.general.tools.calculateSizeGetJsonImageData(data,realId,gid);
 
                 // has to be set here, because was not set in php. Also image Object has to be reset on some places.
                 data.id = realId;

@@ -1,13 +1,16 @@
 cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$imageUploadField, isOnChange,$cg_form_div_image_step,
-                                                                       isOnSubmit,stepNumber,stepsLength,$mainCGdivUploadForm,file) {
+                                                                       isOnSubmit,stepNumber,stepsLength,$mainCGdivUploadForm,file,additionalFilesOrder) {
 
-    var preventDefault = cgJsData[gid].vars.upload.preventDefault;
     cgJsData[gid].vars.upload.file_upload_failed = 0;
 
-    $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div:not(.cg_form_div_error_file_resolution)').removeClass('cg_form_div_error').find('.cg_input_error:not(.cg_form_div_error_file_resolution)').addClass('cg_hide');
+    var cg_form_div_file_error_target = '.cg_input_image_upload_id_in_gallery';
 
-    //var filename = $('input[type=file]')[0].files[0].name;
-    //var filename = $cg_form_div_image_step.find('input[type=file].cg_input_image_upload_id_in_gallery').val().split('\\').pop();
+    if($mainCGdivUploadForm.hasClass('mainCGdivUploadFormAdditionalFiles')){
+        cg_form_div_file_error_target = '.cg_form_div_additional_file_container_real[data-cg-additional-files-order="'+additionalFilesOrder+'"] .cg_form_div_image_upload_preview';
+        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div_additional_file_container_real').find('.cg_input_error:not(.cg_form_div_error_file_resolution)').addClass('cg_hide');
+    }else{
+        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div:not(.cg_form_div_error_file_resolution)').removeClass('cg_form_div_error').find('.cg_input_error:not(.cg_form_div_error_file_resolution)').addClass('cg_hide');
+    }
 
     var filename = undefined;
 
@@ -31,10 +34,10 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
             if(!$cg_form_div_image_step.find('.cg_form_div_image_upload.cg_form_div_image_upload_added').length){
                 var cg_no_picture_is_choosed = cgJsClass.gallery.language[gid].ChooseYourImage;
-                $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_no_picture_is_choosed+'');
+                $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_no_picture_is_choosed+'');
                 cgJsData[gid].vars.upload.file_upload_failed = 1;
-                $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
-                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit);
+                $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error');
+                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit,additionalFilesOrder);
             }
 
             if(isOnSubmit && cgJsData[gid].vars.upload.all_files_length<BulkUploadMinQuantity) {
@@ -44,7 +47,7 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                 cgJsData[gid].vars.upload.file_upload_failed = 1;
                 $mainCGdivUploadForm.find('.cg_form_div.cg_form_upload_submit_div').addClass('cg_form_div_error');
                 //$mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div').addClass('cg_form_div_error');
-                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit);
+                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit,additionalFilesOrder);
 
             }else if(cgJsData[gid].vars.upload.all_files_length>BulkUploadQuantity){
 
@@ -54,7 +57,7 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                 cgJsData[gid].vars.upload.file_upload_failed = 1;
                 //$mainCGdivUploadForm.find('.cg_form_div.cg_form_upload_submit_div').addClass('cg_form_div_error');
                 $mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div').addClass('cg_form_div_error');
-                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit);
+                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit,additionalFilesOrder);
 
             }else{
 
@@ -67,12 +70,19 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                 }
             }
         }else{// simple prevent only without message
+
+            if($mainCGdivUploadForm.hasClass('mainCGdivUploadFormAdditionalFiles')){
+                cgJsClass.gallery.upload.functions.checkImageUploadAdded($cg_form_div_image_step,true);
+            }
+
             if(!$cg_form_div_image_step.find('.cg_form_div_image_upload.cg_form_div_image_upload_added').length){
-                var cg_no_picture_is_choosed = cgJsClass.gallery.language[gid].ChooseYourImage;
-                $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_no_picture_is_choosed+'');
+                if(!$mainCGdivUploadForm.hasClass('mainCGdivUploadFormAdditionalFiles')){
+                    var cg_no_picture_is_choosed = cgJsClass.gallery.language[gid].ChooseYourImage;
+                    $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_no_picture_is_choosed+'');
+                    $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error');
+                }
                 cgJsData[gid].vars.upload.file_upload_failed = 1;
-                $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
-                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit);
+                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit,additionalFilesOrder);
             }else{
                 if(isOnSubmit===true && stepNumber == stepsLength){
                     cgJsClass.gallery.upload.functions.submitForm(e,$,gid,isOnSubmit,stepNumber,stepsLength,$mainCGdivUploadForm);
@@ -84,12 +94,10 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
         $cg_form_div_image_step.find('.cg_input_error_image_upload').empty();
 
-        // var fileType = document.getElementById('cg_input_image_upload_id_in_gallery').files[0].type;
-        //var fileType = $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').prop('files')[0].type;
         var fileType = file.type;
         var fileTypeEndingString= filename.split('.')[filename.split('.').length-1].toLowerCase();
         //var allowedFileEndings = ['jpg','jpeg','gif','png','ico','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx'];
-        var allowedFileEndings = ['jpg','jpeg','gif','png','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx'];// ico not allowed anymore since wp 6.0, status 02 Jul 2022
+        var allowedFileEndings = cgJsClass.gallery.upload.vars.allowedFileEndings;// ico not allowed anymore since wp 6.0, status 02 Jul 2022
 
         var restrictJpg = cgJsData[gid].options.general.MaxResJPGon;
         var restrictPng = cgJsData[gid].options.general.MaxResPNGon;
@@ -134,11 +142,12 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
             || isNotAllowedByWordPressConf == true
         )
         {
+
             var cg_file_not_allowed = cgJsClass.gallery.language[gid].ThisFileTypeIsNotAllowed;
-            $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
+            $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
             cgJsData[gid].vars.upload.file_upload_failed = 1;
-            $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
-            cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+            $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error');
+            cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
             isFileTypeNotAllowed = true;
         }else{
             if(
@@ -167,10 +176,10 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                 (fileType == 'application/vnd.openxmlformats-officedocument.presentationml.presentation' && cgJsData[gid].options.pro.AllowUploadPPTX != 1)
             ){
                 var cg_file_not_allowed = cgJsClass.gallery.language[gid].ThisFileTypeIsNotAllowed;
-                $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
+                $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_not_allowed+'');
                 cgJsData[gid].vars.upload.file_upload_failed = 1;
-                $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
-                cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error');
+                cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                 isFileTypeNotAllowed = true;
             }
         }
@@ -212,8 +221,6 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
         //alert(upload_max_filesize);
 
-        //var file = $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery')[0].files[0];
-
         // alert('file: '+file);
         var sizePic = file.size;
 
@@ -229,10 +236,10 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
             var cg_file_size_to_big = cgJsClass.gallery.language[gid].TheFileYouChoosedIsToBigMaxAllowedSize;
 
-            $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_size_to_big+': '+upload_max_filesize+'MB');
+            $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_hide').text(''+cg_file_size_to_big+': '+upload_max_filesize+'MB');
             cgJsData[gid].vars.upload.file_upload_failed = 1;
-            $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error');
-            cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+            $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error');
+            cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
 
             isSelectedFileToLarge = true;
 
@@ -241,8 +248,8 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
         if(!isSelectedFileToLarge && cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution!=1){
 
-            $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').removeClass('cg_form_div_error_file_resolution');
-            $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
+            $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').removeClass('cg_form_div_error_file_resolution');
+            $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
         }
 
         // Überprüfen ob der File größer ist als vorgegebene Uploadgröße --- ENDE
@@ -256,7 +263,7 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                 cgJsData[gid].vars.upload.file_upload_failed = 1;
                 $mainCGdivUploadForm.find('.cg_form_div.cg_form_upload_submit_div').addClass('cg_form_div_error');
                 // $mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div').addClass('cg_form_div_error');
-                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit);
+                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit,additionalFilesOrder);
             }else if(cgJsData[gid].vars.upload.all_files_length>BulkUploadQuantity){
                 var cg_language_BulkUploadQuantityIs = cgJsClass.gallery.language[gid].BulkUploadQuantityIs;
                 //$mainCGdivUploadForm.find('.cg_form_upload_submit_div .cg_input_error').removeClass('cg_hide').text(''+cg_language_BulkUploadQuantityIs+': '+BulkUploadQuantity+'');
@@ -264,7 +271,7 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                 cgJsData[gid].vars.upload.file_upload_failed = 1;
                 //$mainCGdivUploadForm.find('.cg_form_div.cg_form_upload_submit_div').addClass('cg_form_div_error');
                 $mainCGdivUploadForm.find('.cg_form_div_image_step_upload_bulk .cg_form_div').addClass('cg_form_div_error');
-                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit);
+                cgJsClass.gallery.upload.functions.preventDefault(e,gid,undefined,isOnSubmit,additionalFilesOrder);
             }
 
         }
@@ -291,11 +298,11 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                         //var cg_max_allowed_resolution_jpg = $("#cg_max_allowed_resolution_jpg").val();
                         var cg_max_allowed_width_jpg = cgJsClass.gallery.language[gid].MaximumAllowedWidthForJPGsIs;
                         //alert(cg_max_allowed_width_jpg);
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_jpg+': '+MaxResJPGwidth+'px');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_jpg+': '+MaxResJPGwidth+'px');
                         cgJsData[gid].vars.upload.file_upload_failed = 1;
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                         isResolutionFail = true;
 
                     }
@@ -304,11 +311,11 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
                         var cg_max_allowed_height_jpg = cgJsClass.gallery.language[gid].MaximumAllowedHeightForJPGsIs;
                         //alert(cg_max_allowed_height_jpg);
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_jpg+': '+MaxResJPGheight+'px');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_jpg+': '+MaxResJPGheight+'px');
                         cgJsData[gid].vars.upload.file_upload_failed = 1;
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                         isResolutionFail = true;
 
 
@@ -319,8 +326,8 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
                     if (!isResolutionFail){
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
                     }
 
 
@@ -352,11 +359,11 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                     if (this.width > MaxResPNGwidth  && MaxResPNGwidth!=0) {
 
                         var cg_max_allowed_width_png = cgJsClass.gallery.language[gid].MaximumAllowedWidthForPNGsIs;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_png+': '+MaxResPNGwidth+'px');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_png+': '+MaxResPNGwidth+'px');
                         cgJsData[gid].vars.upload.file_upload_failed = 1;
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                         //alert('geklappt!res');
                         isResolutionFail = true;
 
@@ -365,11 +372,11 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                     if (this.height > MaxResPNGheight  && MaxResPNGheight!=0) {
 
                         var cg_max_allowed_height_png = cgJsClass.gallery.language[gid].MaximumAllowedHeightForPNGsIs;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_png+': '+MaxResPNGheight+'px');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_png+': '+MaxResPNGheight+'px');
                         cgJsData[gid].vars.upload.file_upload_failed = 1;
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                         //alert('geklappt!res');
                         isResolutionFail = true;
 
@@ -379,8 +386,8 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
                     if (!isResolutionFail){
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
                     }
 
 
@@ -408,11 +415,11 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                     if (this.width > MaxResGIFwidth && MaxResGIFwidth!=0) {
 
                         var cg_max_allowed_width_gif = cgJsClass.gallery.language[gid].MaximumAllowedWidthForGIFsIs;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_gif+': '+MaxResGIFwidth+'px');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_gif+': '+MaxResGIFwidth+'px');
                         cgJsData[gid].vars.upload.file_upload_failed = 1;
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                         isResolutionFail = true;
 
 
@@ -421,11 +428,11 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
                     if (this.height > MaxResGIFheight && MaxResGIFheight!=0) {
 
                         var cg_max_allowed_height_gif = cgJsClass.gallery.language[gid].MaximumAllowedHeightForGIFsIs;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_gif+': '+MaxResGIFheight+'px');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_gif+': '+MaxResGIFheight+'px');
                         cgJsData[gid].vars.upload.file_upload_failed = 1;
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                         isResolutionFail = true;
 
                     }
@@ -434,8 +441,8 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
                     if (!isResolutionFail){
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
                     }
 
 
@@ -462,21 +469,21 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
                     if (this.width > MaxResICOwidth && MaxResICOwidth!=0) {
                         var cg_max_allowed_width_ico = cgJsClass.gallery.language[gid].MaximumAllowedWidthForICOsIs;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_ico+': '+MaxResICOwidth+'px');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_width_ico+': '+MaxResICOwidth+'px');
                         cgJsData[gid].vars.upload.file_upload_failed = 1;
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                         isResolutionFail = true;
                     }
 
                     if (this.height > MaxResICOheight && MaxResICOheight!=0) {
                         var cg_max_allowed_height_ico = cgJsClass.gallery.language[gid].MaximumAllowedHeightForICOsIs;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_ico+': '+MaxResICOheight+'px');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').addClass('cg_form_div_error_file_resolution').removeClass('cg_hide').text(''+cg_max_allowed_height_ico+': '+MaxResICOheight+'px');
                         cgJsData[gid].vars.upload.file_upload_failed = 1;
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 1;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit);
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div').addClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        cgJsClass.gallery.upload.functions.preventDefault(e,gid,$cg_form_div_image_step,isOnSubmit,additionalFilesOrder);
                         isResolutionFail = true;
                     }
 
@@ -484,8 +491,8 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
                     if (!isResolutionFail){
                         cgJsData[gid].vars.upload.cg_upload_form_e_prevent_default_file_resolution = 0;
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
-                        $cg_form_div_image_step.find('.cg_input_image_upload_id_in_gallery').parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).closest('.cg_form_div.cg_form_div_error.cg_form_div_error_file_resolution').removeClass('cg_form_div_error cg_form_div_error_file_resolution');
+                        $cg_form_div_image_step.find(cg_form_div_file_error_target).parent().find('.cg_input_error').removeClass('cg_form_div_error_file_resolution');
                     }
                 };
 
@@ -501,16 +508,25 @@ cgJsClass.gallery.upload.validation.checkPicCgGalleryUpload = function($,e,gid,$
 
             $cg_form_div_image_step.find('.cg_input_image_upload_label').addClass('cg_opacity_0');
 
-            $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').removeClass('cg_hide').append(
-                $(cgJsClass.gallery.upload.vars.previewContainerWithLoader).attr('id','cg_form_div_image_upload_preview_div_container'+$cg_form_div_image_step.attr('data-cg-index'))
-            );
+            if($mainCGdivUploadForm.hasClass('mainCGdivUploadFormAdditionalFiles')){
+                $cg_form_div_image_step.find('.cg_form_div_additional_file_container_real[data-cg-additional-files-order="'+additionalFilesOrder+'"] .cg_form_div_image_upload_preview').removeClass('cg_hide').append(
+                    $(cgJsClass.gallery.upload.vars.previewContainerWithLoader).attr('id','cg_form_div_image_upload_preview_div_container'+$cg_form_div_image_step.attr('data-cg-index'))
+                );
+            }else{
+                $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').removeClass('cg_hide').append(
+                    $(cgJsClass.gallery.upload.vars.previewContainerWithLoader).attr('id','cg_form_div_image_upload_preview_div_container'+$cg_form_div_image_step.attr('data-cg-index'))
+                );
+            }
 
-            cgJsClass.gallery.upload.functions.previewOnload(fileReaderBase64,$cg_form_div_image_step.attr('data-cg-index'),$mainCGdivUploadForm,$cg_form_div_image_step,gid,file,fileType);
+            cgJsClass.gallery.upload.functions.previewOnload(fileReaderBase64,$cg_form_div_image_step.attr('data-cg-index'),$mainCGdivUploadForm,$cg_form_div_image_step,gid,file,fileType,additionalFilesOrder);
 
         }else{
-
             if($cg_form_div_image_step.find('.cg_form_div_image_upload').hasClass('cg_form_div_error')){
-                $cg_form_div_image_step.find('.cg_form_div_image_upload_preview').addClass('cg_hide');
+                if($mainCGdivUploadForm.hasClass('mainCGdivUploadFormAdditionalFiles')){
+                    $cg_form_div_image_step.find('.cg_form_div_additional_file_container_real[data-cg-additional-files-order="'+additionalFilesOrder+'"] .cg_form_div_image_upload_preview');
+                }else{
+                    $cg_form_div_image_step.find('.cg_form_div_image_upload_preview:last-child').addClass('cg_hide');
+                }
             }
         }
 

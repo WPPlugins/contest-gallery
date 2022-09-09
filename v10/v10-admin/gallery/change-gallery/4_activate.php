@@ -81,6 +81,18 @@
                     }
                 }
 
+                if(!empty($_POST['cg_rThumb'])){
+                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_multiple_files_for_post'])){
+                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
+                        continue;
+                    }
+                }
+
                 if($collect==''){
                     $collect .= "$tablename.id = $id";
                 }else{
@@ -120,9 +132,20 @@
                     }
                 }
 
-
                 if(!empty($_POST['imageCategory'])){
                     if(array_key_exists($id,$_POST['imageCategory'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_rThumb'])){
+                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_multiple_files_for_post'])){
+                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
                         continue;
                     }
                 }
@@ -173,6 +196,18 @@
                     }
                 }
 
+                if(!empty($_POST['cg_rThumb'])){
+                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_multiple_files_for_post'])){
+                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
+                        continue;
+                    }
+                }
+
                 if($collect==''){
                     $collect .= "$tablename.id = $id";
                 }else{
@@ -195,7 +230,6 @@
                     }
                 }
 
-
                 if(!empty($_POST['cg_winner'])){
                     if(array_search($id,$_POST['cg_winner'])!==false){
                         continue;
@@ -216,6 +250,18 @@
 
                 if(!empty($_POST['imageCategory'])){
                     if(array_key_exists($id,$_POST['imageCategory'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_rThumb'])){
+                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_multiple_files_for_post'])){
+                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
                         continue;
                     }
                 }
@@ -262,6 +308,137 @@
 
                 if(!empty($_POST['cg_row'])){
                     if(array_search($id,$_POST['cg_row'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_rThumb'])){
+                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_multiple_files_for_post'])){
+                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
+                        continue;
+                    }
+                }
+
+                if($collect==''){
+                    $collect .= "$tablename.id = $id";
+                }else{
+                    $collect .= " OR $tablename.id = $id";
+                }
+
+            }
+
+        }
+
+        if(!empty($_POST['cg_rThumb'])){
+
+            $ids = $_POST['cg_rThumb'];
+
+            foreach($ids as $id => $imageCategory){
+
+                if(!empty($_POST['cg_activate'])){
+                    if(array_search($id,$_POST['cg_activate'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['addCountChange'])){
+                    if(array_search($id,$_POST['addCountChange'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_winner'])){
+                    if(array_search($id,$_POST['cg_winner'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_winner_not'])){
+                    if(array_search($id,$_POST['cg_winner_not'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_row'])){
+                    if(array_search($id,$_POST['cg_row'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['imageCategory'])){
+                    if(array_key_exists($id,$_POST['imageCategory'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_multiple_files_for_post'])){
+                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
+                        continue;
+                    }
+                }
+
+                if($collect==''){
+                    $collect .= "$tablename.id = $id";
+                }else{
+                    $collect .= " OR $tablename.id = $id";
+                }
+
+            }
+
+/*            var_dump('$collect');
+            var_dump($collect);
+            die;*/
+        }
+
+        if(!empty($_POST['cg_multiple_files_for_post'])){
+
+            $ids = $_POST['cg_multiple_files_for_post'];
+
+            foreach($ids as $id => $imageCategory){
+
+                if(!empty($_POST['cg_activate'])){
+                    if(array_search($id,$_POST['cg_activate'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['addCountChange'])){
+                    if(array_search($id,$_POST['addCountChange'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_winner'])){
+                    if(array_search($id,$_POST['cg_winner'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_winner_not'])){
+                    if(array_search($id,$_POST['cg_winner_not'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_row'])){
+                    if(array_search($id,$_POST['cg_row'])!==false){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['imageCategory'])){
+                    if(array_key_exists($id,$_POST['imageCategory'])===true){
+                        continue;
+                    }
+                }
+
+                if(!empty($_POST['cg_rThumb'])){
+                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
                         continue;
                     }
                 }

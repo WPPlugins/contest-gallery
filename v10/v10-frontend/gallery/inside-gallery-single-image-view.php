@@ -26,7 +26,7 @@ if(!empty($options['visual']['EnableSwitchStyleImageViewButton'])){
 $heredoc = <<<HEREDOC
 <div id="cgCenterDiv$galeryIDuser" class="cgCenterDiv" data-cg-gid="$galeryIDuser">
     <div id="cgCenterDivChild$galeryIDuser" class="cgCenterDivChild" data-cg-gid="$galeryIDuser">
-            <div id="cgCenterOrientation$galeryIDuser" class="cg-center-orientation"></div>
+            <div id="cgCenterOrientation$galeryIDuser" class="cg-center-orientation cg_hide"></div>
          <div id="cgCenterDivHelper$galeryIDuser" class="cg-center-div-helper" data-cg-gid="$galeryIDuser">
          
              <div id="cgCenterImageDivButtons$galeryIDuser" class="cg-center-image-div-buttons">
@@ -39,6 +39,7 @@ $heredoc = <<<HEREDOC
                         </div>
                     </div>
                    <div class="cg-center-image-div-buttons-second-controls">
+                   <div class="cg_delete_user_image cg_hide" data-cg-gid="$galeryIDuser" ></div>
                    $switchStyleGalleryButton
                           <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_CopyImageLink"></div>
                          <div class="cg-center-image-download" data-cg-tooltip="$language_Download"></div>
@@ -63,20 +64,23 @@ $heredoc = <<<HEREDOC
                                 </div>
                             </div>
                             <div id="cgCenterImageParent$galeryIDuser" class="cg-center-image-parent" >
+                                <div class="cg-center-image-prev-file cg_hide" data-cg-gid="$galeryIDuser" ></div>
+                                <div class="cg-center-image-next-file cg_hide" data-cg-gid="$galeryIDuser" ></div>
                                 <div id="cgCenterImage$galeryIDuser" class="cg-center-image" >
                                     <div id="cgCenterImageRotated$galeryIDuser" class="cg-center-image-rotated" >
                         
                                     </div>
                                 </div>
-                                <div id="cgCenterImageExifData$galeryIDuser" class="cg-center-image-exif-data cg_hide" >
-                                    <div class="cg-exif cg-exif-date-time-original cg_hide"><span class="cg-exif-date-time-original-img"></span><span class="cg-exif-date-time-original-text"></span></div>
-                                    <div class="cg-exif cg-exif-model cg_hide"><span class="cg-exif-model-img"></span><span class="cg-exif-model-text"></span></div>
-                                    <div class="cg-exif cg-exif-aperturefnumber cg_hide cg-exif"><span class="cg-exif-aperturefnumber-img"></span><span class="cg-exif-aperturefnumber-text"></span></div>
-                                    <div class="cg-exif cg-exif-exposuretime cg_hide cg-exif"><span class="cg-exif-exposuretime-img"></span><span class="cg-exif-exposuretime-text"></span></div>
-                                    <div class="cg-exif cg-exif-isospeedratings cg_hide cg-exif"><span class="cg-exif-isospeedratings-img"></span><span class="cg-exif-isospeedratings-text"></span></div>
-                                    <div class="cg-exif cg-exif-focallength cg_hide cg-exif"><span class="cg-exif-focallength-img"></span><span class="cg-exif-focallength-text"></span></div>
-                                </div>
                             </div>
+                            
+                             <div id="cgCenterImageExifData$galeryIDuser" class="cg-center-image-exif-data cg_hide" >
+                                <div class="cg-exif cg-exif-date-time-original cg_hide"><span class="cg-exif-date-time-original-img"></span><span class="cg-exif-date-time-original-text"></span></div>
+                                <div class="cg-exif cg-exif-model cg_hide"><span class="cg-exif-model-img"></span><span class="cg-exif-model-text"></span></div>
+                                <div class="cg-exif cg-exif-aperturefnumber cg_hide cg-exif"><span class="cg-exif-aperturefnumber-img"></span><span class="cg-exif-aperturefnumber-text"></span></div>
+                                <div class="cg-exif cg-exif-exposuretime cg_hide cg-exif"><span class="cg-exif-exposuretime-img"></span><span class="cg-exif-exposuretime-text"></span></div>
+                                <div class="cg-exif cg-exif-isospeedratings cg_hide cg-exif"><span class="cg-exif-isospeedratings-img"></span><span class="cg-exif-isospeedratings-text"></span></div>
+                                <div class="cg-exif cg-exif-focallength cg_hide cg-exif"><span class="cg-exif-focallength-img"></span><span class="cg-exif-focallength-text"></span></div>
+                             </div>
                     
                             <div id="cgCenterImageRatingDiv$galeryIDuser" class="cg-center-image-rating-div">
                             </div>

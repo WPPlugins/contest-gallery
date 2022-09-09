@@ -298,17 +298,7 @@ echo <<<HEREDOC
                         <input type="text" name="translations[$l_Download]" maxlength="100" value="$translations[$l_Download]">
                     </div>
                 </div>
-        </div>
-        <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_DeleteImage$cgShortcodeCopy<br><span style="font-weight:normal;">(appears when cg_gallery_user shortcode is used)</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_DeleteImage]" maxlength="100" value="$translations[$l_DeleteImage]">
-                    </div>
-                </div>
-        </div>
+        </div>        
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>

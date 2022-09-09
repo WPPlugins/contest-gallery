@@ -235,6 +235,7 @@ cgJsClassAdmin.options.functions = {
         cgJsClassAdmin.options.functions.cg_MaxResCheckOnLoad($);
 
         cgJsClassAdmin.options.functions.modifyUnmodifyImageNamePath($);
+        cgJsClassAdmin.options.functions.allowDisallowAdditionalFiles($);
 
         cgJsClassAdmin.options.functions.cgVoteMessageSuccessActiveCheck($);
         cgJsClassAdmin.options.functions.cgVoteMessageWarningActiveCheck($);
@@ -1826,13 +1827,23 @@ cgJsClassAdmin.options.functions = {
         }
 
     },
+    allowDisallowAdditionalFiles: function ($,$element) {
+
+        $element = ($element) ? $element : $('#AdditionalFilesContainer').find('#AdditionalFiles');
+
+        if($element.prop('checked')){
+            $('#AdditionalFilesCountContainer').removeClass('cg_disabled');
+        }else{
+            $('#AdditionalFilesCountContainer').addClass('cg_disabled');
+        }
+
+    },
     cgVoteMessageSuccessActiveCheck: function ($) {
         if($('#VoteMessageSuccessActive').prop("checked")){
                 $('#VoteMessageSuccessTextContainer').removeClass('cg_disabled');
             }else{
                 $('#VoteMessageSuccessTextContainer').addClass('cg_disabled');
-            }
-
+        }
     },
     cgVoteMessageWarningActiveCheck: function ($) {
         if($('#VoteMessageWarningActive').prop("checked")){

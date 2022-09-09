@@ -1,7 +1,5 @@
 <?php
 
-var_dump($_POST['cg_move']);
-
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";

@@ -11,6 +11,7 @@
 echo "<div id='cgAddFieldsPressedAfterContentModificationContent' class='cg_hide cg_notification_message cg_background_drop_content'><span class='cg_message_close'></span><p>There were changes done without saving</p><a class='cg_image_action_href' href=\"?page=".cg_get_version()."/index.php&define_upload=true&option_id=$GalleryID\"><span class='cg_image_action_span'>Continue without saving?</span>
 </a></div>";
 
+echo "<div id='cgBackendGalleryDynamicMessage' class='cg_hide cg_notification_message_dynamic cg_background_drop_content'><span class='cg_message_close'></span><p class='cg_notification_message_dynamic_content'>There were changes done without saving</p></div>";
 
 echo "<div id='cgBackendBackgroundDrop' class='cg_hide'></div>";
 

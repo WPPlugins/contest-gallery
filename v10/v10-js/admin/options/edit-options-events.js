@@ -1835,4 +1835,9 @@ jQuery(document).ready(function($){
 
     // save last multiple options --- END
 
+    $(document).on('click','#AdditionalFilesContainer',function (e) {
+        var $element = $(this);
+        cgJsClassAdmin.options.functions.allowDisallowAdditionalFiles($,$element.find('#AdditionalFiles'));
+    });
+
 });

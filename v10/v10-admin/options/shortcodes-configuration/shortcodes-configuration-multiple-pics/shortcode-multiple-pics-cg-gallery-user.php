@@ -316,6 +316,7 @@ if(!isset($jsonOptions[$GalleryID.'-u']['pro']['RegUserGalleryOnlyText'])){
     $jsonOptions[$GalleryID.'-u']['pro']['RegUserGalleryOnlyText'] = contest_gal1ery_convert_for_html_output($jsonOptions[$GalleryID.'-u']['pro']['RegUserGalleryOnlyText']);
 }
 
+
 echo <<<HEREDOC
 
 <input class='cg_shortcode_checkbox GalleryUpload' type='checkbox' name='multiple-pics[cg_gallery_user][pro][GalleryUpload]' checked="{$jsonOptions["$GalleryID-u"]["pro"]["GalleryUpload"]}" >

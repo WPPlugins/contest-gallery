@@ -176,7 +176,7 @@ echo "<span class='cg_image_action_href cg_save_categories_form cg_save_categori
 echo "<div id='cgPreviewImagesToDeleteContainer' class='cg_hide'>
 <span class='cg_message_close'></span>
 
-<div  id='cgPreviewImagesToDeleteContainerOverview' >
+<div  class='cg_preview_files_container' >
 
 </div>
 
@@ -196,7 +196,9 @@ for [cg_gallery_user id=\"".$GalleryID."'\"] shortcode can be configured in \"Up
 
 <div  class='cg_preview_images_to_delete_button_container'>
 <input type='checkbox' id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckbox' /><label for='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckbox' id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxLabel'>Please delete original source from storage also</label>
-<p id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxMessage' class='cg_hide'>Please confirm that you want to delete orignal source also (deleted images can not be restored)</p>
+<p id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxMessage' class='cg_hide'>Please confirm that you want to delete orignal source also (deleted files can not be restored)
+<span class='cg_note cg_hide'><br><b>NOTE:</b> additional files added to a file will be also deleted and can not be restored</span>
+</p>
 </div>
 
 <div  class='cg_preview_images_to_delete_button_container' id='cgPreviewImagesToDeleteButtonContinueWithDeletingOriginalSource'>
@@ -208,10 +210,21 @@ for [cg_gallery_user id=\"".$GalleryID."'\"] shortcode can be configured in \"Up
 
 echo "<div id='cgPreviewImagesToDeleteContainerFadeBackground' class='cg_hide'></div>";
 
+// add multiple files to a post
+
+echo "<div id='cgMultipleFilesForPostContainer' class='cg_hide'>
+<span class='cg_message_close'></span>";
+echo "<div class='cg_preview_files_container'>";
+echo "</div>";
+echo "</div>";
+
+echo "<div id='cgMultipleFilesForPostContainerFadeBackground' class='cg_hide'></div>";
+
+// add multiple files to a post --- END
+
 
 // form start has to be done after get data!!!
 echo "<form id='cgGalleryForm' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true' method='POST'>";
-
 
 $totalCountActiveImagesForHiddenInput = 0;
 

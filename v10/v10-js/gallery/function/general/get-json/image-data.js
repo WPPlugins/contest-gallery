@@ -4,21 +4,68 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
         cgJsData[gid].vars.mainCGdiv.removeClass('cg_visibility_hidden');
     }
 
+    // then must be first file added
+    if(calledFromUpload && (!cgJsData[gid].vars.rawData || Object.keys(cgJsData[gid].vars.rawData).length==0)){
+        cgJsData[gid].vars.rawData = data;
+        cgJsData[gid].vars.rawDataPreProcessed = jQuery.extend(true,{}, data);
+    }
+
     var imageDataPassedArgumentsWithoutIsDoNotCheckSortValues= [gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload];
 
     var $ = cgJsClass.gallery.vars.jQuery;
     var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
     //rawData can be set already here
-    cgJsData[gid].vars.rawData = data;
+    if(calledFromUpload){// then rawData and rawDataPreprocessed already exists
+        for(realId in data){if(!data.hasOwnProperty(realId)){break;}
+            if(!cgJsData[gid].vars.rawData[realId]){
+                cgJsData[gid].vars.rawData[realId] = data[realId];
+                cgJsData[gid].vars.rawDataPreProcessed[realId] = jQuery.extend(true,{}, data[realId]);
+            }
+        }
+    }
+
+    if(!cgJsData[gid].vars.rawDataPreProcessed){
+        cgJsData[gid].vars.rawData = data;
+    }
+
+    if(!cgJsData[gid].vars.queryDataArrayDone){
+        for(realId in cgJsData[gid].vars.queryDataArray){
+            if(!cgJsData[gid].vars.queryDataArray.hasOwnProperty(realId)){
+                break;
+            }
+            if(cgJsData[gid].vars.queryDataArray[realId].Exif && cgJsData[gid].vars.rawData && cgJsData[gid].vars.rawData[realId]){
+                cgJsData[gid].vars.rawData[realId].Exif = cgJsData[gid].vars.queryDataArray[realId].Exif;
+            }
+            if(cgJsData[gid].vars.queryDataArray[realId].MultipleFiles &&  cgJsData[gid].vars.rawData && cgJsData[gid].vars.rawData[realId]){
+                cgJsData[gid].vars.rawData[realId].MultipleFilesParsed = cgJsData[gid].vars.queryDataArray[realId].MultipleFiles;
+            }
+        }
+        cgJsData[gid].vars.queryDataArrayDone = true;
+    }
+
+    if(!cgJsData[gid].vars.rawDataPreProcessed){
+        cgJsData[gid].vars.rawDataPreProcessed = jQuery.extend(true,{}, data);
+        //console.log('cgJsData[gid].vars.rawDataPreProcessed')
+        //console.log(cgJsData[gid].vars.rawDataPreProcessed)
+    }
+
+    if(!cgJsData[gid].vars.setSelectedFileDataIfMultipleFilesOrExifDone || calledFromUpload){
+        for(realId in cgJsData[gid].vars.rawData){
+            if(!cgJsData[gid].vars.rawData.hasOwnProperty(realId)){
+                break;
+            }
+            cgJsClass.gallery.views.singleViewFunctions.setSelectedFileDataIfMultipleFilesOrExif(gid,realId);
+        }
+        cgJsData[gid].vars.setSelectedFileDataIfMultipleFilesOrExifDone = true;
+    }
+
     cgJsData[gid].vars.imageDataLength = Object.keys(cgJsData[gid].vars.rawData).length;
     var HideUntilVote = cgJsData[gid].options.general.HideUntilVote;
-
 
     if(!cgJsData[gid].vars.sorting){// important: set general here at beginning if not set! Check if not set important!
         cgJsData[gid].vars.sorting = 'date-desc';
     }
-
 
     // check first if might be another order
     //  if(cgJsData[gid].options.general.AllowSort==1){ // sort check can be without allow sort and with preselect
@@ -120,7 +167,6 @@ cgJsClass.gallery.function.general.getJsonImageData = function (gid,data,calledF
         cgJsClass.gallery.getJson.getSortValuesTstamp(gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,newImageIdsArrayFromUpload);
         return;
     }
-
     //    }
 
     // ELEMENTS CONTROL HERE

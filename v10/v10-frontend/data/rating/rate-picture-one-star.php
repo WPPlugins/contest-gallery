@@ -757,7 +757,11 @@ else {
             if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
                 cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
             }else{
+                if(cgJsData[gid].vars.rawData[pictureID].MultipleFilesParsed){
+                    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPictures);
+                }else{
                 cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPicture);
+            }
             }
 
 

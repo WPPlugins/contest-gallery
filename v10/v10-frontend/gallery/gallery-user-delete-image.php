@@ -84,8 +84,17 @@ else {
     }else{
 
         $valuesToDeleteArray = array($pictureID => $pictureID);
+        $isMultipleFilesDelete = false;
 
         $DeleteFromStorageIfDeletedInFrontend = $wpdb->get_var("SELECT DeleteFromStorageIfDeletedInFrontend FROM $tablename_pro_options WHERE GalleryID = '$galeryID'");
+        $MultipleFilesFromUserFrontendDelete = $wpdb->get_var("SELECT MultipleFiles FROM $tablename WHERE id = '$pictureID'");
+
+        $MultipleFilesToDelete = [];
+
+        if(!empty($MultipleFilesFromUserFrontendDelete)){
+            $isMultipleFilesDelete = true;
+            $MultipleFilesToDelete = [$pictureID => unserialize($MultipleFilesFromUserFrontendDelete)];
+        }
 
         if(!empty($DeleteFromStorageIfDeletedInFrontend)){
             $DeleteFromStorageIfDeletedInFrontend = true;
@@ -93,8 +102,29 @@ else {
             $DeleteFromStorageIfDeletedInFrontend = false;
         }
 
+        /*        var_dump('$DeleteFromStorageIfDeletedInFrontend');
+                var_dump($DeleteFromStorageIfDeletedInFrontend);
+
+                var_dump('$valuesToDeleteArray');
+
+                echo "<pre>";
+                    print_r($valuesToDeleteArray);
+                echo "</pre>";
+
+                var_dump('$MultipleFilesToDelete');
+
+                echo "<pre>";
+                    print_r($MultipleFilesToDelete);
+                echo "</pre>";*/
+
         $deletedWpUploads = array();
-        $deletedWpUploads = cg_delete_images($galeryID,$valuesToDeleteArray,$deletedWpUploads,$DeleteFromStorageIfDeletedInFrontend);
+        $deletedWpUploads = cg_delete_images($galeryID,$valuesToDeleteArray,$deletedWpUploads,$DeleteFromStorageIfDeletedInFrontend,false, $MultipleFilesToDelete);
+
+        /*        var_dump('$deletedWpUploads');
+
+                echo "<pre>";
+                print_r($deletedWpUploads);
+                echo "</pre>";*/
 
         if(!empty($deletedWpUploads)){
             cg_delete_images_of_deleted_wp_uploads($deletedWpUploads);
@@ -105,12 +135,12 @@ else {
             //  alert(1);
             var gid = <?php echo json_encode($galeryIDuser);?>;
             var realIdToDelete = <?php echo json_encode($pictureID);?>;
+            var isMultipleFilesDelete = <?php echo json_encode($isMultipleFilesDelete);?>;
 
             cgJsClass.gallery.getJson.removeImageFromImageData(gid,realIdToDelete,true);
-
             cgJsClass.gallery.views.close(gid,true);
 
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].DeleteImageConfirm);
+            cgJsClass.gallery.function.message.show((isMultipleFilesDelete) ? cgJsClass.gallery.language[gid].DeleteImagesConfirm : cgJsClass.gallery.language[gid].DeleteImageConfirm);
 
         </script>
         <?php

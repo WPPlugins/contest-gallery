@@ -14,7 +14,6 @@ if(!function_exists('cg_create_exif_data_and_add_to_database')){
             $imageDataExifSerialized = serialize($exifArray);
         }
 
-
         // Set table names
         $tablename = $wpdb->prefix . "contest_gal1ery";
         $wpdb->update(

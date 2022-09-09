@@ -221,6 +221,13 @@ cgJsClassAdmin.gallery.functions = {
         }));
 
     },
+    setAndAppearBackendGalleryDynamicMessage: function (message){
+        var $cgBackendBackgroundDrop = jQuery('#cgBackendBackgroundDrop');
+        if($cgBackendBackgroundDrop.hasClass('cg_hide')){
+            $cgBackendBackgroundDrop.removeClass('cg_hide').addClass('cg_active');
+            jQuery('#cgBackendGalleryDynamicMessage').removeClass('cg_hide').find('.cg_notification_message_dynamic_content').html(message);
+        }
+    },
     changeViewByControl: function ($,$cgStep,$cgStart,isFormSubmit,isInput,isRealFormSubmit,$selected) {
 
         $('#chooseAll').prop('checked',false);
@@ -592,6 +599,162 @@ cgJsClassAdmin.gallery.functions = {
         });
 
         return totalVisibleActivatedImagesCount;
+
+    },
+    setMultipleFileForPostFromBackendInfoContainer: function ($cg_backend_info_container,isRealIdSource){
+        var data = {
+            WpUpload:$cg_backend_info_container.attr('data-cg-wp-upload'),
+            post_title:$cg_backend_info_container.attr('data-cg-post_title'),
+            post_name:$cg_backend_info_container.attr('data-cg-post_name'),
+            post_content:$cg_backend_info_container.attr('data-cg-post_content'),
+            post_excerpt:$cg_backend_info_container.attr('data-cg-post_excerpt'),
+            post_mime_type:$cg_backend_info_container.attr('data-cg-post_mime_type'),
+            medium:$cg_backend_info_container.attr('data-cg-url-image-medium'),
+            large:$cg_backend_info_container.attr('data-cg-url-image-large'),
+            full:$cg_backend_info_container.attr('data-cg-original-source'),
+            guid:$cg_backend_info_container.attr('data-cg-original-source'),
+            type:$cg_backend_info_container.attr('data-cg-type'),// WordPress type
+            NamePic:$cg_backend_info_container.attr('data-cg-post_name'),
+            ImgType:$cg_backend_info_container.attr('data-cg-type-short'),
+            Width:$cg_backend_info_container.attr('data-cg-file-width'),
+            Height:$cg_backend_info_container.attr('data-cg-file-height'),
+            rThumb:$cg_backend_info_container.find('.cg_rThumb').val(),
+            Exif:$cg_backend_info_container.attr('data-cg-exif'),
+            ExifParsed:(this.Exif) ? (JSON.parse(this.Exif)) : '',
+            IsExifDataChecked: true
+        }
+        if(isRealIdSource){data.isRealIdSource = true;}
+        return data;
+    },
+    setSimpleDataRealIdSource: function (realId,$cg_backend_info_container){
+
+        //if(Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length>1){
+            var dataWithSimpleRealIdSource = {};
+            for(var order in cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
+                if(!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId].hasOwnProperty(order)){
+                    break;
+                }
+                dataWithSimpleRealIdSource[order] = {};
+                if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order].isRealIdSource){
+                    var data = {
+                        isRealIdSource: true,
+                        WpUpload: cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order].WpUpload
+                    };
+                    dataWithSimpleRealIdSource[order] = data;
+                }else{
+                    dataWithSimpleRealIdSource[order] = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order];
+                    if(dataWithSimpleRealIdSource[order].ExifParsed){
+                        delete dataWithSimpleRealIdSource[order].ExifParsed;
+                    }
+                }
+            }
+            console.log('dataWithSimpleRealIdSource');
+            console.log(dataWithSimpleRealIdSource);
+            var dataJSONstring = JSON.stringify(dataWithSimpleRealIdSource);
+/*        }else if(Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length==1){
+            cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1].isRealIdSource = true;
+            console.log('data only one left with reald id source then');
+            console.log(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]);
+            var dataJSONstring = JSON.stringify(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]);
+        }*/
+        $cg_backend_info_container.find('.cg_multiple_files_for_post').val(dataJSONstring).removeClass('cg_disabled_send');
+        $cg_backend_info_container.find('.cg_backend_save_changes').removeClass('cg_hide');
+    },
+    resortMultipleFiles: function (realId){
+        console.log('stop sortable');
+        console.log(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]);
+        var $cg_backend_info_container = cgJsClassAdmin.gallery.vars.$cg_backend_info_container;
+
+        var order = 1;
+        var newOrderedData = {};
+        jQuery("#cgMultipleFilesForPostContainer .cg_preview_files_container .cg_backend_image_full_size_target_container_position").each(function (){
+            newOrderedData[order] = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][jQuery(this).text()];
+            jQuery(this).text(order);
+            order++;
+        });
+        cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId] = newOrderedData;
+        cgJsClassAdmin.gallery.functions.setSimpleDataRealIdSource(realId,$cg_backend_info_container);
+
+        $cg_backend_info_container.find('.cg_backend_image').removeClass('cg_hide');
+
+        $cg_backend_info_container.find('.cg_backend_image_full_size_target > a').attr('href','url('+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+') no-repeat center');
+        var $cg_backend_image_full_size_target = $cg_backend_info_container.find('.cg_backend_image_full_size_target');
+        $cg_backend_image_full_size_target.attr({
+            'data-file-type':cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['ImgType'],
+            'data-name-pic':cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['NamePic'],
+            'data-original-src':cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']
+        });
+        $cg_backend_image_full_size_target.empty();
+        console.log('sortable');
+        console.log(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]);
+
+        if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['type']=='image'){
+            $cg_backend_image_full_size_target.append('<a href="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'" target="_blank" title="Show full size" alt="Show full size">\n' +
+                '<div class="cg'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['rThumb']+'degree cg_backend_image" style="background: url('+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['large']+') no-repeat center"></div></a>');
+            $cg_backend_info_container.find('.cg_rotate_image_backend').removeClass('cg_hide');
+        }else if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['type']=='video'){
+            $cg_backend_image_full_size_target.append('<a href="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'" target="_blank" title="Show file" alt="Show file">\n' +
+                '<video width="160" height="106">' +
+                    '<source src="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'#t=0.001" type="video/mp4"/>' +
+                    '<source src="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'#t=0.001" type="video/'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['ImgType']+'"/>' +
+                '</video></a>');
+            $cg_backend_info_container.find('.cg_rotate_image_backend,.cg_backend_rotate_css_based').addClass('cg_hide');
+        }else { // then alternative file type
+            $cg_backend_image_full_size_target.append('<a href="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'" target="_blank" title="Show file" alt="Show file">\n' +
+                '<div class="cg_backend_image_full_size_target_'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['ImgType']+' cg_backend_image_full_size_target_alternative_file_type" data-cg-file-type="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['ImgType']+'"></div></a>');
+            $cg_backend_info_container.find('.cg_rotate_image_backend,.cg_backend_rotate_css_based').addClass('cg_hide');
+        }
+
+        var $cg_sortable_div = $cg_backend_info_container.closest('.cg_sortable_div');
+        $cg_sortable_div.find('.cg-center-image-exif-data-not-checked').addClass('cg_hide');
+
+        if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1].Exif && cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1].IsExifDataChecked){
+            var data = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1];
+            if(typeof data.Exif == 'string'){
+                data.Exif = JSON.parse(data.Exif);
+            }
+            $cg_sortable_div.find('.cg_exif_data_container').removeClass('cg_hide');
+            $cg_sortable_div.find('.cg-exif').addClass('cg_hide');
+            $cg_sortable_div.find('.cg-center-image-exif-no-data').addClass('cg_hide');
+            if(data.Exif.DateTimeOriginal){
+                $cg_sortable_div.find('.cg-exif-date-time-original').removeClass('cg_hide');
+                $cg_sortable_div.find('.cg-exif-date-time-original-text').text(data.Exif.DateTimeOriginal.split(' ')[0].replaceAll(':','-'));
+            }
+            if(data.Exif.MakeAndModel){
+                $cg_sortable_div.find('.cg-exif-model').removeClass('cg_hide');
+                $cg_sortable_div.find('.cg-exif-model-text').text(data.Exif.MakeAndModel);
+            }else if(data.Exif.Model){
+                $cg_sortable_div.find('.cg-exif-model').removeClass('cg_hide');
+                $cg_sortable_div.find('.cg-exif-model-text').text(data.Exif.Model);
+            }
+            if(data.Exif.ApertureFNumber){
+                $cg_sortable_div.find('.cg-exif-aperturefnumber').removeClass('cg_hide');
+                $cg_sortable_div.find('.cg-exif-aperturefnumber-text').text(data.Exif.ApertureFNumber);
+            }
+            if(data.Exif.ExposureTime){
+                $cg_sortable_div.find('.cg-exif-exposuretime').removeClass('cg_hide');
+                $cg_sortable_div.find('.cg-exif-exposuretime-text').text(data.Exif.ExposureTime);
+            }
+            if(data.Exif.ISOSpeedRatings){
+                $cg_sortable_div.find('.cg-exif-isospeedratings').removeClass('cg_hide');
+                $cg_sortable_div.find('.cg-exif-isospeedratings-text').text(data.Exif.ISOSpeedRatings);
+            }
+            if(data.Exif.FocalLength){
+                $cg_sortable_div.find('.cg-exif-focallength').removeClass('cg_hide');
+                $cg_sortable_div.find('.cg-exif-focallength-text').text(data.Exif.FocalLength);
+            }
+        }else if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1].IsExifDataChecked && cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1].type=='image'){
+            $cg_sortable_div.find('.cg_exif_data_container').removeClass('cg_hide');
+            $cg_sortable_div.find('.cg-exif').addClass('cg_hide');
+            $cg_sortable_div.find('.cg-center-image-exif-no-data').removeClass('cg_hide');
+        }else if(!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1].IsExifDataChecked && cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1].type=='image'){
+            $cg_sortable_div.find('.cg_exif_data_container').removeClass('cg_hide');
+            $cg_sortable_div.find('.cg-exif').addClass('cg_hide');
+            $cg_sortable_div.find('.cg-center-image-exif-no-data').addClass('cg_hide');
+            $cg_sortable_div.find('.cg-center-image-exif-data-not-checked').removeClass('cg_hide');
+        }else{
+            $cg_sortable_div.find('.cg_exif_data_container').addClass('cg_hide');
+        }
 
     }
 };

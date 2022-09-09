@@ -31,7 +31,10 @@
            cgJsClass.gallery.vars.nicknames = <?php echo json_encode($nicknamesArray); ?>;
            cgJsClass.gallery.vars.profileImages = <?php echo json_encode($profileImagesArray); ?>;
            cgJsClass.gallery.vars.isProVersion = <?php echo json_encode($isProVersion); ?>;
-            cgJsClass.gallery.vars.allowed_mime_types = <?php echo json_encode(get_allowed_mime_types()); ?>;
+           cgJsClass.gallery.vars.allowed_mime_types = <?php echo json_encode(get_allowed_mime_types()); ?>;
+           cgJsClass.gallery.vars.thumbnail_size_w = <?php echo json_encode(get_option("thumbnail_size_w")); ?>;
+           cgJsClass.gallery.vars.medium_size_w = <?php echo json_encode(get_option("medium_size_w")); ?>;
+           cgJsClass.gallery.vars.large_size_w = <?php echo json_encode(get_option("large_size_w")); ?>;
        }
 
 </script>

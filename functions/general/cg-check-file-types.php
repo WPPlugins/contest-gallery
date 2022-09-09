@@ -34,9 +34,18 @@ add_action('cg_is_alternative_file_type_video','cg_is_alternative_file_type_vide
 if(!function_exists('cg_is_alternative_file_type_video')){
     function cg_is_alternative_file_type_video($ImgType){
 
-        if($ImgType=='mp4' || $ImgType=='mov' || $ImgType=='webm'){
-                return true;
+        if($ImgType=='mp4' || $ImgType=='mov' || $ImgType=='avi' || $ImgType=='wmv' || $ImgType=='webm'){
+            return true;
         }
+        return false;
+
+    }
+}
+add_action('cg_is_alternative_file_type_audio','cg_is_alternative_file_type_audio');
+if(!function_exists('cg_is_alternative_file_type_audio')){
+    function cg_is_alternative_file_type_audio($ImgType){
+
+        // to be done
 
         return false;
 

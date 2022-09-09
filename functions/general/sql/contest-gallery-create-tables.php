@@ -79,7 +79,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		addCountR9 INT(11) DEFAULT 0,
 		addCountR10 INT(11) DEFAULT 0,
 		Category INT(20) DEFAULT 0,
-		Exif TEXT,
+		Exif TEXT DEFAULT '',
 		IP VARCHAR(99),
 		CountR1 INT(11) DEFAULT 0,
 		CountR2 INT(11) DEFAULT 0,
@@ -95,7 +95,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 		CheckSet VARCHAR(30),
 		CookieId VARCHAR (99),
 		Winner TINYINT DEFAULT 0,
-		IsProfileImage TINYINT DEFAULT 0
+		IsProfileImage TINYINT DEFAULT 0,
+		MultipleFiles TEXT DEFAULT ''
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -582,7 +583,9 @@ if(!function_exists('contest_gal1ery_create_table')){
 			AllowUploadJPG TINYINT DEFAULT 0,
 			AllowUploadPNG TINYINT DEFAULT 0,
 			AllowUploadGIF TINYINT DEFAULT 0,
-			AllowUploadICO TINYINT DEFAULT 0
+			AllowUploadICO TINYINT DEFAULT 0,
+			AdditionalFiles TINYINT DEFAULT 0,
+			AdditionalFilesCount TINYINT DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
@@ -669,6 +672,9 @@ HEREDOC;
                     $AllowUploadGIF = 1;
                     $AllowUploadICO = 1;
 
+                    $AdditionalFiles = 0;
+                    $AdditionalFilesCount = 1;
+
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(
                             "
@@ -687,7 +693,8 @@ HEREDOC;
 								CustomImageName,CustomImageNamePath,FbLikeOnlyShare,DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
                                 VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
                                 CommNoteActive,GeneralID,ShowProfileImage,
-                                AllowUploadJPG,AllowUploadPNG,AllowUploadGIF,AllowUploadICO)
+                                AllowUploadJPG,AllowUploadPNG,AllowUploadGIF,AllowUploadICO,
+                                AdditionalFiles,AdditionalFilesCount)
                                 VALUES (%s,%d,%s,%s,
                                 %d,%s,
                                 %d,%s,
@@ -703,7 +710,8 @@ HEREDOC;
                                 %d,%s,%d,%d,%d,%d,
                                 %d,%d,%s,%s,
                                 %d,%d,%d,
-                                %d,%d,%d,%d
+                                %d,%d,%d,%d,
+                                %d,%d
                                 )
                             ",
                             '',$value,'',$ForwardAfterRegText,
@@ -720,7 +728,8 @@ HEREDOC;
                             $CustomImageName,$CustomImageNamePath,$FbLikeOnlyShare,$DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
                             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
                             $CommNoteActive,$GeneralID,$ShowProfileImage,
-                            $AllowUploadJPG,$AllowUploadPNG,$AllowUploadGIF,$AllowUploadICO
+                            $AllowUploadJPG,$AllowUploadPNG,$AllowUploadGIF,$AllowUploadICO,
+                            $AdditionalFiles,$AdditionalFilesCount
                         ) );
                     }
                 }

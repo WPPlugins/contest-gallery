@@ -127,7 +127,7 @@ cgJsClass.gallery.getJson = {
 
         // check slide options
         if(cgJsData[gid].vars.translateX=='slideDown'){
-            cgJsData[gid].vars.translateX=false;
+            cgJsData[gid].vars.translateX=true;// Add additional files released in v18 and available for all galleries copied or created since v17, since then always translateX for all gallery versions!
         }else{
             cgJsData[gid].vars.translateX=true;
         }
@@ -292,6 +292,15 @@ cgJsClass.gallery.getJson = {
                 cgJsData[gid].options.general.AllowRatingDynamic = cgJsData[gid].options.general.AllowRating-10;
             }else if(cgJsData[gid].options.general.AllowRating==1){// earlier five stars were AllowRating = 1
                 cgJsData[gid].options.general.AllowRatingDynamic = 5;
+            }
+
+            // since v18 no slideout append anymore!! BlogLookFullWindow will be used instead!
+            if(cgJsData[gid].options.general.FullSizeSlideOutStart==1 && cgJsData[gid].options.visual.SliderFullWindow!=1 && parseFloat(cgJsData[gid].vars.versionDatabaseGallery) < 15.05){
+                cgJsData[gid].options.general.FullSizeSlideOutStart=0;
+                cgJsData[gid].options.visual.BlogLookFullWindow=1;
+            }else if(cgJsData[gid].options.visual.SliderFullWindow!=1 && cgJsData[gid].options.visual.BlogLookFullWindow!=1 && cgJsData[gid].options.general.FullSizeImageOutGallery!=1 && cgJsData[gid].options.general.OnlyGalleryView!=1 && parseFloat(cgJsData[gid].vars.versionDatabaseGallery) < 15.05){
+                cgJsData[gid].options.general.FullSizeSlideOutStart=0;
+                cgJsData[gid].options.visual.BlogLookFullWindow=1;
             }
 
             $.getJSON( uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-single-view-order.json", {_: new Date().getTime()}).done(function( data ) {
@@ -487,8 +496,6 @@ cgJsClass.gallery.getJson = {
                 }
             }
         }
-
-        data = cgJsClass.gallery.function.general.tools.calculateSizeImageDataPreProcess(data,gid);
 
         if(newImageIdsArrayFromUpload){
 

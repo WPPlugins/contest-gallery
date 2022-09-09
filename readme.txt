@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: upload files, photo contest, contest, upload photos, vote photos, gallery, images, videos, add images, upload images, upload videos, add videos, vote videos
 Requires at least: 3.9
-Stable tag: 17.0.9
-Tested up to: 6.0.1
+Stable tag: 18.0.0.1
+Tested up to: 6.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,6 +12,7 @@ Highly configurable files, images and videos upload contest gallery plugin for W
 Allowed file types: **JPG, PNG, GIF, PDF, ZIP, WEBM, MP4, MOV, TXT, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, MP3, WAV, OGG, M4A**
 Create responsive galleries and allow to vote files.
 Create files upload frontend forms.
+Add additional files to every file post. Like multiple files upload on Instagram.
 Create user registration frontend forms.
 Add login form.
 Add Google sign in button to login via Google account.
@@ -208,10 +209,13 @@ As many you like :)
 
 == Changelog ==
 
-= V17.0.9 =
-* NEW: "Show text if user is not logged in" for cg_gallery_user shortcode as available option.
-* NEW: "Username or email", "Password successfully changed" and "Lost password?" translations are available now.
-* FIXED: Delete file in frontend using cg_gallery_user shortcode was not possible on mobiles.
+= V18.0.0.1 =
+* FIXED: Using different kind of gallery shortcodes with same id on same page might cause galleries loading error in some cases.
+
+= V18.0.0 =
+* NEW: Add additional files to every file post. Like multiple files upload on Instagram. Available for galleries created or copied in version 17 or higher.
+* NEW: "Gallery slide out" in "Single file view" changed now in "Blog view". Relevant for galleries created before 15.0.5 version and where "Gallery slide out" option is used.
+* FIXED: Preview thumbnail was not shown for videos on IOS mobile devices.
 
 = V17.0.8 =
 * NEW: "You have already voted for this file" icon will be displayed near a voting count in frontend if already voted for a file.

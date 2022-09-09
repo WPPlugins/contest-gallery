@@ -41,13 +41,15 @@ if(isset($_POST['galeryIDuser'])){
 }
 
 $_POST = cg1l_sanitize_post($_POST);
-$_FILES = cg1l_sanitize_files($_FILES, 'data',0,$galeryIDuser,$galeryID,true);
+
+$imagesArray = [];
 
 //$_FILES['data']['name'][0] = "fire-3792<script>95<script>1_1920.jpg";
 
 if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $isManipulated = true;
 }else{
+
     global $wpdb;
 
     $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
@@ -55,6 +57,34 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $tablename1 = $wpdb->prefix . "contest_gal1ery";
 
     $proOptions = $wpdb->get_row( "SELECT * FROM $tablenameProOptions WHERE GalleryID = '$galeryID'" );
+    $selectSQL1 = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$galeryID'" );
+    //$selectSQL1->ActivateBulkUpload = 1;
+/*    echo "<pre>";
+    print_r($_FILES);
+    echo "</pre>";*/
+
+    //$proOptions->AdditionalFiles = 0;
+    //$proOptions->ActivateBulkUpload = 1;
+    if(!empty($proOptions->AdditionalFiles)){
+        if(!empty($selectSQL1->ActivateBulkUpload)){
+            #toDo!
+        }else{
+            //if(count($_FILES['data']["name"]) > (1+$proOptions->AdditionalFilesCount)){
+            if(count($_FILES['data']["name"]) > (10)){
+                ?>
+                <script data-cg-processing="true">
+                    var gid = <?php echo json_encode($galeryIDuser);?>;
+                    cgJsData[gid].vars.upload.doneUploadFailed = true;
+                    cgJsData[gid].vars.upload.failMessage = <?php echo json_encode("Please don't manipulate upload additional files quantity.");?>;
+                </script>
+                <?php
+                echo "Please don't manipulate upload additional files quantity.";die;
+            }
+            $_FILES = cg1l_sanitize_files($_FILES, 'data',0,$galeryIDuser,$galeryID,true);
+        }
+    }else{
+        $_FILES = cg1l_sanitize_files($_FILES, 'data',0,$galeryIDuser,$galeryID,true);
+    }
 
     $RegUserUploadOnly = $proOptions->RegUserUploadOnly;
     $RegUserMaxUpload = $proOptions->RegUserMaxUpload;
@@ -165,14 +195,11 @@ if(!$isManipulated){
 
     $GalleryID = $galeryID;
 
-    $uploadFolder = wp_upload_dir();
-
     //----------------------------Prove if user tries to reload ---------------->
 
     $tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
     $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
     $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
-    $selectSQL1 = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$galeryID'" );
     $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID = '$galeryID'" );
     $GalleryName = $selectSQL1->GalleryName;
 
@@ -266,7 +293,7 @@ if(!$isManipulated){
         echo "Please don't manipulate upload quantity.";die;
     }
 
-    if($ActivateBulkUpload==0 && $uploadQuantity > 1){
+    if($ActivateBulkUpload==0 && empty($proOptions->AdditionalFiles) && $uploadQuantity > 1){
 
         ?>
 
@@ -412,6 +439,12 @@ if(!$isManipulated){
 
     // manipulation fields check of fields --- END
 
+    $AdditionalFilesArray = [];
+    $ExifDataByRealIds = [];
+    $AdditionalFilesMainWpUpload = 0;
+    $AdditionalFilesMainRealId = 0;
+    $WpUploadBefore = 0;
+    $realIdBefore = 0;
 
     if(!empty($files['name']) && is_array($files["name"])){
 
@@ -514,27 +547,13 @@ if(!$isManipulated){
 
             }
 
-
             $_FILES = array ("data" => $file);
-
-            // example
-/*            $CustomImageNamePathSelectedValuesArray = array(
-                'GalleryId-ImageName','GalleryName-ImageName','WpUserId-ImageName','WpUserName-ImageName',
-                'GalleryId-WpUserId-ImageName','GalleryId-WpUserName-ImageName',
-                'GalleryName-WpUserId-ImageName','GalleryName-WpUserName-ImageName',
-                'WpUserId-GalleryId-ImageName','WpUserId-GalleryName-ImageName',
-                'WpUserName-GalleryId-ImageName','WpUserName-GalleryName-ImageName'
-            );*/
 
             $CustomImageNamePathArrayValueToSet = '';
 
             if($CustomImageName==1){
                 if(!empty($CustomImageNamePath)){
                     $CustomImageNamePathArray = explode('-',$CustomImageNamePath);
-
-/*                    var_dump($CustomImageNamePathArray);
-                    var_dump($GalleryName);
-                    var_dump($WpUserId);*/
 
                     if(count($CustomImageNamePathArray)){
                         foreach($CustomImageNamePathArray as $CustomImageNamePathArrayValue){
@@ -673,33 +692,19 @@ if(!$isManipulated){
                     $doNotProcess=1;
                 }
 
-                //echo "post_type $post_type<br>";
                 $uploads = wp_upload_dir();
 
                 $check = explode($uploads['baseurl'],$image_url);
 
-                //echo $uploads['basedir'].$check[1].$post_title.".".$post_type;
-
                 $filename = $uploads['basedir'].$check[1];
-
-                //  var_dump($filename); die;
-                //  var_dump($dateiname); die;
 
                 //----------------------------Create Thumbs and Galery pics ---------------->
 
-                //echo "yes<br>";
 
-
-                // destination of the uploaded original image
-                //$filename = $WPdestination . $unixadd . '_' . $dateiname.".".$imageType;
 
                 $unix = time();
                 $unixadd = $unix+2;
 
-                //require(dirname(__FILE__) . "/../convert-several-pics.php");
-
-                // if($cgVersion>=7){
-                //list($current_width, $current_height) = getimagesize($filename);
 
                 $current_width = 0;
                 $current_height = 0;
@@ -714,17 +719,19 @@ if(!$isManipulated){
                     $type != 'video/mp4' && $type != 'video/webm' && $type != 'video/avi' && $type != 'video/quicktime' && $type != 'video/x-ms-wmv' &&
                     $type != 'application/vnd.ms-powerpoint' && $type != 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
                 ){
-                $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'full');
 
-                $current_width = $imageInfoArray[1];
-                $current_height = $imageInfoArray[2];
+                    $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'full');
 
-                // in case of buggy image, can happen for some ico files, then get thumbnail sizes for width
-                if($current_width=='0' || $current_width=='1' || $current_height=='0' || $current_height=='1'){
-                    $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'thumbnail');
                     $current_width = $imageInfoArray[1];
                     $current_height = $imageInfoArray[2];
-                }
+
+                    // in case of buggy image, can happen for some ico files, then get thumbnail sizes for width
+                    if($current_width=='0' || $current_width=='1' || $current_height=='0' || $current_height=='1'){
+                        $imageInfoArray = wp_get_attachment_image_src($wp_image_id,'thumbnail');
+                        $current_width = $imageInfoArray[1];
+                        $current_height = $imageInfoArray[2];
+                    }
+
                 }
 
                 // }
@@ -745,6 +752,34 @@ if(!$isManipulated){
 
                 if(empty($userIP)){
                     $userIP = cg_get_user_ip();
+                }
+
+                if(!empty($proOptions->AdditionalFiles)){
+                    if(!empty($selectSQL1->ActivateBulkUpload)){
+                        #toDo!
+                    }else{
+                        if($uploadQuantity>1 && $processedFilesCounter>=1){
+                            if($processedFilesCounter==1){
+                                $AdditionalFilesMainWpUpload = $WpUploadBefore;
+                                $AdditionalFilesMainRealId = $realIdBefore;
+                                $AdditionalFilesArray[1] = ['isRealIdSource' => true, 'WpUpload' => $WpUploadBefore];
+                            }
+                            if($processedFilesCounter>=1){
+                                $AdditionalFilesArray[($processedFilesCounter+1)] = [
+                                    'WpUpload' => $wp_image_id,
+                                ];
+                            }
+                            $processedFilesCounter++;
+                            continue;
+                        }
+                    }
+                }
+
+                // added since version 18.0.0
+                if(cg_is_alternative_file_type_video($post_type)){
+                    $fileData = wp_get_attachment_metadata($wp_image_id);
+                    $current_height = (!empty($fileData['height'])) ? $fileData['height'] : 0;
+                    $current_width = (!empty($fileData['width'])) ? $fileData['width'] : 0;
                 }
 
                 // updating string after all the 0 at the end does not work. That is why version is not inserted there
@@ -770,10 +805,13 @@ if(!$isManipulated){
                 // Insert Upload Fields for pic if exists
 
                 $nextId = $wpdb->get_var("SELECT id FROM $tablename1 WHERE Timestamp='$unixadd' AND NamePic='$dateiname'");
-
-                if($ActivateUpload!=1){// otherwise will be created during activation
-                    cg_create_exif_data_and_add_to_database($nextId,$wp_image_id);// then create only exif data for backend
-                }
+                $realIdBefore = $nextId;
+                $WpUploadBefore = $wp_image_id;
+            //    var_dump(666);
+               // if($ActivateUpload!=1){// otherwise will be created during activation
+                  //  var_dump(7777);
+                    $ExifDataByRealIds[$nextId] = cg_create_exif_data_and_add_to_database($nextId,$wp_image_id);// then create only exif data for backend
+          //      }
 
                 if($collect==''){
                     $collect .= "$tablename1.id = $nextId";
@@ -800,11 +838,9 @@ if(!$isManipulated){
                     array('%d')
                 );
 
-                // var_dump(9);
                 // Sp�ter f�r Inform Image wichtig
                 $collectImageIDs[] = $nextId;
 
-                //      var_dump($_FILES);die;
                 try{
 
                     $hasInputToProcess = false;
@@ -1080,9 +1116,6 @@ if(!$isManipulated){
                                             }
                                         }
 
-
-
-
                                         $cgMailChecked=true;
                                     }
 
@@ -1317,49 +1350,121 @@ if(!$isManipulated){
 
         }
 
+        if(!empty($proOptions->AdditionalFiles)){
+            if(!empty($selectSQL1->ActivateBulkUpload)){
+                #toDo!
+            }else{
+
+/*                echo "<pre>";
+                    print_r($AdditionalFilesArray);
+                echo "</pre>";
+                //var_dump(222);*/
+                if(!empty($AdditionalFilesArray)){
+                    //var_dump(333);
+                    $selectWpPostsQuery = "SELECT guid, post_title, post_name, post_content, post_excerpt, post_mime_type, ID FROM $table_posts WHERE";
+
+                    foreach ($AdditionalFilesArray as $key => $AdditionalFileArray){
+                        $selectWpPostsQuery .= " (ID = ".$AdditionalFileArray['WpUpload'].") OR";
+                    }
+
+                    $selectWpPostsQuery = substr($selectWpPostsQuery,0,-3);
+                    $selectWpPostsQuery .= " ORDER BY ID DESC";
+                    //var_dump($selectWpPostsQuery);
+                    $allWpPosts = $wpdb->get_results($selectWpPostsQuery);
+
+                            /* return {
+                realId:realId,
+                order:order,
+                WpUpload:$cg_backend_info_container.attr('data-cg-wp-upload'),
+                post_title:$cg_backend_info_container.attr('data-cg-post_title'),
+                post_name:$cg_backend_info_container.attr('data-cg-post_name'),
+                post_content:$cg_backend_info_container.attr('data-cg-post_content'),
+                post_excerpt:$cg_backend_info_container.attr('data-cg-post_excerpt'),
+                post_mime_type:$cg_backend_info_container.attr('data-cg-post_mime_type'),
+                medium:$cg_backend_info_container.attr('data-cg-url-image-medium'),
+                large:$cg_backend_info_container.attr('data-cg-url-image-large'),
+                full:$cg_backend_info_container.attr('data-cg-original-source'),
+                guid:$cg_backend_info_container.attr('data-cg-original-source'),
+                type:$cg_backend_info_container.attr('data-cg-type'),// WordPress type
+                NamePic:$cg_backend_info_container.attr('data-cg-post_name'),
+                ImgType:$cg_backend_info_container.attr('data-cg-type-short'),
+                Width:$cg_backend_info_container.attr('data-cg-file-width'),
+                Height:$cg_backend_info_container.attr('data-cg-file-height'),
+                rThumb:$cg_backend_info_container.attr('data-cg-rThumb'),
+                Exif:$cg_backend_info_container.attr('data-cg-exif'),
+        }*/
+
+                    foreach($allWpPosts as $wpPostRow){
+                        foreach ($AdditionalFilesArray as $key => $AdditionalFileArray){
+                            $AdditionalFilesArray[$key]['WpUpload'] = intval($AdditionalFilesArray[$key]['WpUpload']);// intval this value for sure for later queries when files will be deleted to check in serialized MultipleFiles
+                            if(!empty($AdditionalFileArray['isRealIdSource'])){continue;}
+                            if($AdditionalFileArray['WpUpload']==$wpPostRow->ID){
+                                $imgSrcLarge = '';
+                                $imgSrcMedium = '';
+                                $Width = '';
+                                $Height = '';
+                                $Exif = '';
+                                $post_mime_type_fist_part = substr($wpPostRow->post_mime_type,0,strrpos($wpPostRow->post_mime_type,'/'));
+                                $ImgType = strtolower(substr($wpPostRow->guid,(strrpos($wpPostRow->guid,'.')+1),strlen($wpPostRow->guid)));
+                                if(cg_is_is_image($ImgType)){
+                                    $imgSrcMedium=wp_get_attachment_image_src($AdditionalFileArray['WpUpload'], 'medium');
+                                    $imgSrcMedium=$imgSrcMedium[0];
+                                    $imgSrcLarge = wp_get_attachment_image_src($AdditionalFileArray['WpUpload'], 'large');
+                                    $imgSrcLarge=$imgSrcLarge[0];
+                                    $imgSrcFull = wp_get_attachment_image_src($AdditionalFileArray['WpUpload'], 'full');
+                                    $Width=$imgSrcFull[1];
+                                    $Height=$imgSrcFull[2];
+                                    $AdditionalFilesArray[$key]['IsExifDataChecked'] = true;
+                                    $AdditionalFilesArray[$key]['Exif'] = cg_create_exif_data($AdditionalFileArray['WpUpload']);
+                                }else if(cg_is_alternative_file_type_video($ImgType)){// added since version 18.0.0
+                                    $fileData = wp_get_attachment_metadata($AdditionalFileArray['WpUpload']);
+                                    $Width = (!empty($fileData['height'])) ? $fileData['height'] : 0;
+                                    $Height = (!empty($fileData['width'])) ? $fileData['width'] : 0;
+                                }
+                                $AdditionalFilesArray[$key]['post_title'] = $wpPostRow->post_title;
+                                $AdditionalFilesArray[$key]['post_name'] = $wpPostRow->post_name;
+                                $AdditionalFilesArray[$key]['post_content'] = $wpPostRow->post_content;
+                                $AdditionalFilesArray[$key]['post_excerpt'] = $wpPostRow->post_excerpt;
+                                $AdditionalFilesArray[$key]['post_mime_type'] = $wpPostRow->post_mime_type;
+                                $AdditionalFilesArray[$key]['medium'] = $imgSrcMedium;
+                                $AdditionalFilesArray[$key]['large'] = $imgSrcLarge;
+                                $AdditionalFilesArray[$key]['full'] = $wpPostRow->guid;
+                                $AdditionalFilesArray[$key]['guid'] = $wpPostRow->guid;
+                                $AdditionalFilesArray[$key]['type'] = $post_mime_type_fist_part;
+                                $AdditionalFilesArray[$key]['NamePic'] = $wpPostRow->post_name;
+                                $AdditionalFilesArray[$key]['ImgType'] = $ImgType;
+                                $AdditionalFilesArray[$key]['Width'] = $Width;
+                                $AdditionalFilesArray[$key]['Height'] = $Height;
+                                $AdditionalFilesArray[$key]['rThumb'] = 0;
+                            }
+                        }
+                    }
+/*                    var_dump('$AdditionalFilesArray');
+                    echo "<pre>";
+                    print_r($AdditionalFilesArray);
+                    echo "</pre>";*/
+
+                    $wpdb->update(
+                        "$tablename1",
+                        array('MultipleFiles' => serialize($AdditionalFilesArray)),
+                        array('id' => $AdditionalFilesMainRealId),
+                        array('%s'),
+                        array('%d')
+                    );
+
+                }
+            }
+        }
+
         if($ActivateUpload==1){
 
             // json File kreieren wenn instant upload activation an ist!!!
+            //var_dump(41);
 
             $picsSQL = $wpdb->get_results( "SELECT $table_posts.*, $tablename1.* FROM $table_posts, $tablename1 WHERE ($collect) AND $tablename1.GalleryID='$galeryID' AND $tablename1.Active='1' and $table_posts.ID = $tablename1.WpUpload ORDER BY $tablename1.id DESC");
-
+            //var_dump(444);
             if(!empty($picsSQL)){
-
-                foreach($picsSQL as $object){
-
-                    if(empty($imageArray)){
-                        $imageArray = cg_create_json_files_when_activating($galeryID,$object,$thumbSizesWp,$uploadFolder,null);
-                        /*                        echo "<pre>";
-                                                print_r($imageArray);
-                                                echo "</pre>";*/
-                    }else{
-                        /*                        echo "<pre>";
-                                                print_r($imageArray);
-                                                echo "</pre>";*/
-                        $imageArray = cg_create_json_files_when_activating($galeryID,$object,$thumbSizesWp,$uploadFolder,$imageArray);
-                        /*                        echo "<pre>";
-                                                print_r($imageArray);
-                                                echo "</pre>";*/
-                    }
-
-                    if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images')){
-                        mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images',0755,true);
-                    }
-
-                    // simply create empty file for later check
-                    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images/'.$object->id.'.txt';
-                    $fp = fopen($jsonFile, 'w');
-                    fwrite($fp, '');
-                    fclose($fp);
-
-                }
-
-                cg_set_data_in_images_files_with_all_data($galeryID,$imageArray,true);
-
-                cg_create_no_script_html($imageArray,$galeryID);
-
-                //   die;
-
+                $imagesArray = cg_set_json_data_of_row_objects($picsSQL,$galeryID,$wp_upload_dir,$thumbSizesWp,$ExifDataByRealIds);
             }
 
         }
@@ -1423,19 +1528,22 @@ if(!$isManipulated){
         }
 
         if($ActivateUpload==1){
-
             ?>
-
             <script data-cg-processing="true">
                 //  alert(1);
                 var gid = <?php echo json_encode($galeryIDuser);?>;
                 var gidReal = <?php echo json_encode($galeryID);?>;
-                var data = <?php echo json_encode($imageArray);?>;
+                var realIdBefore = <?php echo json_encode($realIdBefore);?>;
+                var data = <?php echo json_encode($imagesArray);?>;
                 var newImageIdsArray = <?php echo json_encode($collectImageIDs);?>;
                 var processedFilesCounter = <?php echo json_encode($processedFilesCounter);?>;
                 var Forward = <?php echo json_encode($Forward);?>;
                 var Forward_URL = <?php echo json_encode($Forward_URL);?>;
                 var isOnlyUploadForm = <?php echo json_encode($isOnlyUploadForm);?>;
+                var isAdditionalFilesUpload = parseInt(<?php echo json_encode($proOptions->AdditionalFiles);?>);
+                var isBulkUpload = parseInt(<?php echo json_encode($selectSQL1->ActivateBulkUpload);?>);
+                var ExifDataByRealIds = <?php echo json_encode($ExifDataByRealIds);?>;
+                var AdditionalFilesArray = <?php echo json_encode($AdditionalFilesArray);?>;
 
                 if(isOnlyUploadForm){
                     cgJsClass.gallery.upload.vars.Forward = Forward;
@@ -1451,6 +1559,14 @@ if(!$isManipulated){
                         });
                     }
                 }else{
+                    // works also for multiple bulk upload
+                    for(var realId in ExifDataByRealIds){if(!ExifDataByRealIds.hasOwnProperty(realId)){break;}
+                        data[realId].Exif = ExifDataByRealIds[realId];
+                    }
+                    // works only for additional files without multiple bulk upload
+                    if(isAdditionalFilesUpload && !isBulkUpload && Object.keys(AdditionalFilesArray).length > 1){
+                        data[realIdBefore].MultipleFilesParsed = AdditionalFilesArray;
+                    }
                     cgJsClass.gallery.views.close(gid,true);
                     cgJsClass.gallery.getJson.imageDataPreProcess(gid,data,false,processedFilesCounter,true,newImageIdsArray);
                 }

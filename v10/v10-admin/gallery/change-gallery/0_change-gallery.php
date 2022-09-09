@@ -327,6 +327,203 @@ $posUrl = "\$url\$";
 
 $urlCheck = (stripos($contentMail, $posUrl)) ? 1 : 0;
 
+/*echo "<pre>";
+print_r($_POST['cg_rThumb']);
+echo "</pre>";*/
+
+if(!empty($_POST['cg_rThumb'])){
+
+    $querySETrow = 'UPDATE ' . $tablename . ' SET rThumb = CASE';
+    $querySETaddRow = ' ELSE rThumb END WHERE (id) IN (';
+
+    foreach ($_POST['cg_rThumb'] as $id => $rThumbValue){
+
+        $id = intval(sanitize_text_field($id));
+        $rThumbValue = intval(sanitize_text_field($rThumbValue));
+
+        $querySETrow .= " WHEN (id = $id) THEN $rThumbValue";
+        $querySETaddRow .= "($id), ";
+
+    }
+
+    $querySETaddRow = substr($querySETaddRow, 0, -2);
+    $querySETaddRow .= ")";
+
+    $querySETrow .= $querySETaddRow;
+
+/*    var_dump('$querySETrow');
+    var_dump($querySETrow);
+
+    die;*/
+
+    $wpdb->query($querySETrow);
+
+}
+
+// has to be done here extra because might get empty after processing
+if(!empty($_POST['cg_multiple_files_for_post']) && !empty($_POST['cgDeleteOriginalImageSourceAlso'])){
+    // correct if delete was sent
+    if(!empty($_POST['cg_delete']) && !empty($deletedWpUploadsFromSpace)){
+        // check for realIds first
+        foreach ($_POST['cg_delete'] as $idToDelete){
+            if(array_key_exists($idToDelete,$_POST['cg_multiple_files_for_post'])){
+                unset($_POST['cg_multiple_files_for_post'][$idToDelete]);
+            }
+        }
+        // check for WpUploads then
+        foreach ($_POST['cg_multiple_files_for_post'] as $id => $fileDataForPost){
+            $isWpUploadDeleted = false;
+            foreach ($fileDataForPost as $order => $array){
+                if(in_array($array['WpUpload'],$deletedWpUploadsFromSpace)!==false){
+                    $isWpUploadDeleted = true;
+                    unset($fileDataForPost[$order]);
+                }
+            }
+            if($isWpUploadDeleted){
+                if(empty($fileDataForPost) OR count($fileDataForPost)==1){
+                    $_POST['cg_multiple_files_for_post'][$id] = '';// simply empty then multiple files will get empty in field in database
+                }else{
+                    $newOrder = 1;
+                    $newFileDataForPost = [];
+                    foreach ($fileDataForPost as $order => $array){
+                        $newFileDataForPost[$newOrder] = $array;
+                        $newOrder++;
+                    }
+                    $_POST['cg_multiple_files_for_post'][$id] = $newFileDataForPost;
+                }
+            }
+        }
+    }
+}
+
+if(!empty($_POST['cg_multiple_files_for_post'])){
+
+    // NamePic
+    // ImgType
+    // WpUpload
+    // Width
+    // Height
+    // Exif
+
+    $querySETrowMultipleFiles = 'UPDATE ' . $tablename . ' SET MultipleFiles = CASE';
+    $querySETaddRowMultipleFiles = ' ELSE MultipleFiles END WHERE (id) IN (';
+
+    $hasRealIdDeleted = false;
+    $queryHasRealIdDeleted = 'INSERT INTO '.$tablename.' (id, NamePic, ImgType, WpUpload, Width, Height, rThumb, Exif) VALUES ';
+
+    foreach ($_POST['cg_multiple_files_for_post'] as $id => $fileDataForPost){
+
+        $id = intval($id);
+/*        var_dump('$id');
+        var_dump($id);*/
+        if(!empty($fileDataForPost)){
+/*            echo "<pre>";
+            print_r($fileDataForPost);
+            echo "</pre>";*/
+            $fileDataForPostArray = json_decode(stripslashes(sanitize_text_field($fileDataForPost)),true);
+            $hasRealId = false;
+
+            foreach ($fileDataForPostArray as $order => $array){
+/*                echo "<pre>";
+                print_r($array);
+                echo "</pre>";*/
+                if(!empty($array['isRealIdSource'])){
+   //               var_dump('has real id');
+                    $hasRealId = true;
+                }
+
+                if(!empty($fileDataForPostArray[$order]['ImgType']) && cg_is_is_image($fileDataForPostArray[$order]['ImgType']) && empty($fileDataForPostArray[$order]['Exif']) && empty($fileDataForPostArray[$order]['IsExifDataChecked'])){
+                    $fileDataForPostArray[$order]['Exif'] = cg_create_exif_data($fileDataForPostArray[$order]['WpUpload']);
+                    if(empty($fileDataForPostArray[$order]['Exif'])){$fileDataForPostArray[$order]['Exif']='';}
+                    $fileDataForPostArray[$order]['IsExifDataChecked'] = true;
+                }
+
+                $fileDataForPostArray[$order]['WpUpload'] = intval($fileDataForPostArray[$order]['WpUpload']);// intval this value for sure for later queries when files will be deleted to check in serialized MultipleFiles
+
+            }
+
+/*
+            var_dump('has real id check');
+            var_dump($hasRealId);
+            var_dump($id);
+
+            die;*/
+
+            // NamePic
+            // ImgType
+            // WpUpload
+            // Width
+            // Height
+            // rThumb
+            // Exif
+            /*        INSERT INTO wp_contest_gal1ery
+        (id, NamePic, ImgType)
+    VALUES
+    (1264, 5, 8),
+        (1265, 10, 8)
+    ON DUPLICATE KEY UPDATE
+        NamePic = VALUES(NamePic),
+    ImgType = VALUES(ImgType);*/
+            if(!$hasRealId){// then realId must be deleted
+                $hasRealIdDeleted = true;
+      /*          echo "<pre>";
+                print_r($fileDataForPostArray[1]);
+                echo "</pre>";
+                echo "<br>";
+                echo "<br>";*/
+                $queryHasRealIdDeleted .= "('$id', '".($fileDataForPostArray[1]['NamePic'])."', '".($fileDataForPostArray[1]['ImgType'])."','".($fileDataForPostArray[1]['WpUpload'])."','".(intval($fileDataForPostArray[1]['Width']))."','".(intval($fileDataForPostArray[1]['Height']))."','".(intval($fileDataForPostArray[1]['rThumb']))."','".($fileDataForPostArray[1]['Exif'])."'),";
+/*                echo "<br>";
+                echo "<br>";
+                var_dump($queryHasRealIdDeleted);
+                echo "<br>";
+                echo "<br>";*/
+                $fileDataForPostArrayNew = [];
+                $fileDataForPostArrayNew['WpUpload'] = $fileDataForPostArray[1]['WpUpload'];
+                $fileDataForPostArrayNew['isRealIdSource'] = true;
+                $fileDataForPostArray[1] = $fileDataForPostArrayNew;
+            }
+/*
+            echo "<pre>";
+                print_r($fileDataForPostArray);
+            echo "</pre>";*/
+
+
+            if(count($fileDataForPostArray)>1){
+                $fileDataForPost = serialize($fileDataForPostArray);
+                $fileDataForPost = "'$fileDataForPost'";
+            }else{
+                $fileDataForPost = '""';
+            }
+
+        }else{
+            $fileDataForPost = '""';
+        }
+        $querySETrowMultipleFiles .= " WHEN (id = $id) THEN $fileDataForPost";
+        $querySETaddRowMultipleFiles .= "($id), ";
+    }
+
+    $querySETaddRowMultipleFiles = substr($querySETaddRowMultipleFiles, 0, -2);
+    $querySETaddRowMultipleFiles .= ")";
+
+    $querySETrowMultipleFiles .= $querySETaddRowMultipleFiles;
+
+    $wpdb->query($querySETrowMultipleFiles);
+
+    if(!empty($hasRealIdDeleted)){
+        $queryHasRealIdDeleted = substr($queryHasRealIdDeleted, 0, -1);
+        $queryHasRealIdDeleted .= " ON DUPLICATE KEY UPDATE NamePic = VALUES(NamePic), ImgType = VALUES(ImgType), WpUpload = VALUES(WpUpload), Width = VALUES(Width), Height = VALUES(Height),  rThumb = VALUES(rThumb), Exif = VALUES(Exif)";
+        $wpdb->query($queryHasRealIdDeleted);
+/*
+       var_dump($querySETrowMultipleFiles);
+        echo "<br>";
+        echo "<br>";
+        echo "<br>";
+        var_dump($queryHasRealIdDeleted);
+        die;*/
+    }
+
+}
+
 if (!empty($_POST['cg_winner'])) {
 
     $querySETrowWinner = 'UPDATE ' . $tablename . ' SET Winner = CASE';
@@ -334,7 +531,7 @@ if (!empty($_POST['cg_winner'])) {
 
     foreach ($_POST['cg_winner'] as $key => $value) {
 
-        $key = intval(sanitize_text_field($key));
+        $key = intval($key);
 
         $querySETrowWinner .= " WHEN (id = $key) THEN 1";
         $querySETaddRowWinner .= "($key), ";
@@ -357,7 +554,7 @@ if (!empty($_POST['cg_winner_not'])) {
 
     foreach ($_POST['cg_winner_not'] as $key => $value) {
 
-        $key = intval(sanitize_text_field($key));
+        $key = intval($key);
 
         $querySETrowWinnerNot .= " WHEN (id = $key) THEN 0";
         $querySETaddRowWinnerNot .= "($key), ";
@@ -390,8 +587,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -418,8 +615,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -444,8 +641,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -470,8 +667,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -494,8 +691,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -519,8 +716,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -544,8 +741,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -569,8 +766,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -594,8 +791,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -619,8 +816,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";
@@ -644,8 +841,8 @@ if ($Manipulate == 1) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval(sanitize_text_field($key));
-                $value = intval(sanitize_text_field($value));
+                $key = intval($key);
+                $value = intval($value);
 
                 $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
                 $querySETaddRowAddCount .= "($key), ";

@@ -40,7 +40,7 @@
         cgJsClass.gallery.language[index].NextImage = <?php echo json_encode($language_NextImage); ?>;
 
         cgJsClass.gallery.language[index].Download = <?php echo json_encode($language_Download); ?>;
-        cgJsClass.gallery.language[index].DeleteImage = <?php echo json_encode($language_DeleteImage); ?>;
+
 
         cgJsClass.gallery.language[index].GoToTopOfTheGallery = <?php echo json_encode($language_GoToTopOfTheGallery); ?>;
         cgJsClass.gallery.language[index].SearchOrSort = <?php echo json_encode($language_SearchOrSort); ?>;
@@ -90,6 +90,7 @@
         cgJsClass.gallery.language[index].PlzCheckTheCheckboxToProveThatYouAreNotArobot = <?php echo json_encode($language_PlzCheckTheCheckboxToProveThatYouAreNotArobot); ?>;
         cgJsClass.gallery.language[index].ThankYouForYourComment = <?php echo json_encode($language_ThankYouForYourComment); ?>;
         cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisPicture = <?php echo json_encode($language_YouHaveAlreadyVotedThisPicture); ?>;
+        cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisPictures = <?php echo json_encode($language_YouHaveAlreadyVotedThisPictures); ?>;
         cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisCategory = <?php echo json_encode($language_YouHaveAlreadyVotedThisCategory); ?>;
         cgJsClass.gallery.language[index].YouHaveNoMoreVotesInThisCategory = <?php echo json_encode($language_YouHaveNoMoreVotesInThisCategory); ?>;
         cgJsClass.gallery.language[index].AllVotesUsed = <?php echo json_encode($language_AllVotesUsed); ?>;
@@ -172,10 +173,17 @@
         cgJsClass.gallery.language[index].YouHaveAlreadyUploaded = <?php echo json_encode($language_YouHaveAlreadyUploaded); ?>;
         cgJsClass.gallery.language[index].MaximumAmountOfUploadsLeftForYou = <?php echo json_encode($language_MaximumAmountOfUploadsLeftForYou); ?>;
 
+            cgJsClass.gallery.language[index].DeleteImage = <?php echo json_encode($language_DeleteImage); ?>;
+            cgJsClass.gallery.language[index].DeleteImages = <?php echo json_encode($language_DeleteImages); ?>;
+
         cgJsClass.gallery.language[index].DeleteImageQuestion = <?php echo json_encode($language_DeleteImageQuestion); ?>;
+        cgJsClass.gallery.language[index].DeleteImagesQuestion = <?php echo json_encode($language_DeleteImagesQuestion); ?>;
 
         cgJsClass.gallery.language[index].DeleteImageConfirm = <?php echo json_encode($language_DeleteImageConfirm); ?>;
+        cgJsClass.gallery.language[index].DeleteImagesConfirm = <?php echo json_encode($language_DeleteImagesConfirm); ?>;
+
         cgJsClass.gallery.language[index].ImageDeleted = <?php echo json_encode($language_ImageDeleted); ?>;
+        cgJsClass.gallery.language[index].ImagesDeleted = <?php echo json_encode($language_ImagesDeleted); ?>;
 
         cgJsClass.gallery.language[index].Yes = <?php echo json_encode($language_Yes); ?>;
         cgJsClass.gallery.language[index].No = <?php echo json_encode($language_No); ?>;

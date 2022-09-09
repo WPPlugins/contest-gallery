@@ -83,7 +83,7 @@ cgJsClass.gallery.function.message.show = function (message,isShowConfirm,functi
             $cgMessagesContainer.find('#cgMessagesConfirm').remove();
         }
         $cgMessagesContainer.append('<span id="cgMessagesConfirm">' +
-                '<span class="cg_messages_confirm_answer cg_messages_confirm_answer_yes" data-cg-gid="'+$clickedButton.attr('data-cg-gid')+'" data-cg-image-id="'+$clickedButton.attr('data-cg-image-id')+'" data-function-to-process="'+functionToProcess+'">'+cgJsClass.gallery.language[$clickedButton.attr('data-cg-gid')].Yes+'</span>' +
+                '<span class="cg_messages_confirm_answer cg_messages_confirm_answer_yes" data-cg-gid="'+$clickedButton.attr('data-cg-gid')+'" data-cg-real-id="'+$clickedButton.attr('data-cg-real-id')+'" data-function-to-process="'+functionToProcess+'">'+cgJsClass.gallery.language[$clickedButton.attr('data-cg-gid')].Yes+'</span>' +
                 '<span class="cg_messages_confirm_answer cg_messages_confirm_answer_no">'+cgJsClass.gallery.language[$clickedButton.attr('data-cg-gid')].No+'</span></span>');
         //$cgMessagesContainer.find('.cg_messages_confirm_answer_yes').data('processArguments',processArguments);
         $clickedButton.closest('.cg_show').addClass('cg_opacity_0_3');
@@ -215,7 +215,7 @@ cgJsClass.gallery.function.message.showPro = function (message,isShowConfirm,fun
             $cgMessagesContainer.find('#cgMessagesConfirm').remove();
         }
         $cgMessagesContainer.append('<span id="cgMessagesConfirm">' +
-                '<span class="cg_messages_confirm_answer cg_messages_confirm_answer_yes" data-cg-gid="'+$clickedButton.attr('data-cg-gid')+'" data-cg-image-id="'+$clickedButton.attr('data-cg-image-id')+'" data-function-to-process="'+functionToProcess+'">'+cgJsClass.gallery.language[$clickedButton.attr('data-cg-gid')].Yes+'</span>' +
+                '<span class="cg_messages_confirm_answer cg_messages_confirm_answer_yes" data-cg-gid="'+$clickedButton.attr('data-cg-gid')+'" data-cg-real-id="'+$clickedButton.attr('data-cg-real-id')+'" data-function-to-process="'+functionToProcess+'">'+cgJsClass.gallery.language[$clickedButton.attr('data-cg-gid')].Yes+'</span>' +
                 '<span class="cg_messages_confirm_answer cg_messages_confirm_answer_no">'+cgJsClass.gallery.language[$clickedButton.attr('data-cg-gid')].No+'</span></span>');
         //$cgMessagesContainer.find('.cg_messages_confirm_answer_yes').data('processArguments',processArguments);
         $clickedButton.closest('.cg_show').addClass('cg_opacity_0_3');
@@ -347,7 +347,7 @@ cgJsClass.gallery.function.message.close = function (isOnBlurIrrelevant){
     var $cg_messages_confirm_answer_yes = $cgMessagesContainer.find('.cg_messages_confirm_answer_yes');
 
     if($cg_messages_confirm_answer_yes.length){
-        var imageId = $cg_messages_confirm_answer_yes.attr('data-cg-image-id');
+        var imageId = $cg_messages_confirm_answer_yes.attr('data-cg-real-id');
         var gid = $cg_messages_confirm_answer_yes.attr('data-cg-gid');
         jQuery('#mainCGallery'+gid).find('#cg_show'+imageId).removeClass('cg_opacity_0_3');
     }
