@@ -1225,7 +1225,11 @@ cgJsClass.gallery.function.general.tools = {
     encodeHTML(s){
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     },
-    appendImageOnLoadGallery($cgShow,$cgAppend,imgSrc,realId,gid){
+    appendImageOnLoadGallery($cgShow,$cgAppend,imgSrc,realId,gid,isFromClickNextPrevFile){
+
+/*        if(realId == 906){
+            debugger
+        }*/
 
         var isAlternativeFileType = cgJsClass.gallery.function.general.tools.isAlternativeFileType(gid,realId);
 
@@ -1235,8 +1239,11 @@ cgJsClass.gallery.function.general.tools = {
 
         var img = new Image();
         img.src = imgSrc;
-        cgJsClass.gallery.vars.appendImageOnLoadArray.push(img);
-        if(img.complete){
+
+        if(cgJsClass.gallery.vars.alreadyLoadedImages.indexOf(imgSrc) > -1){
+            $cgShow.removeClass('cg_skeleton_loader');
+            $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
+        }else if(img.complete || img.width+img.height > 0){
             $cgShow.removeClass('cg_skeleton_loader');
             $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
         }else{
@@ -1273,6 +1280,7 @@ cgJsClass.gallery.function.general.tools = {
             $cgShow.removeClass('cg_skeleton_loader');
             //cg_append has to be found extra here
             $cgAppend.css('background','url("'+imgSrc+'") no-repeat center center');
+            cgJsClass.gallery.vars.alreadyLoadedImages.push(imgSrc);
         },timeout);
     },
     appendImageOnLoadSingleView($cgCenterImage,backGroundUrl,realId,gid,isFromClickNextPrevFile){

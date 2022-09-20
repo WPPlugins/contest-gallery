@@ -180,6 +180,7 @@ if($isAjaxCall){
         $Timestamp = $value->Timestamp;
         $NamePic = $value->NamePic;
         $CountC = $value->CountC;
+        $CountCtoReview = $value->CountCtoReview;
         $rating = $value->Rating;
         $countR = $value->CountR;
         $countS = $value->CountS;
@@ -366,18 +367,21 @@ if($isAjaxCall){
 /*        var_dump('$ImgTypeToShow');
         var_dump($ImgTypeToShow);*/
         if(cg_is_is_image($ImgTypeToShow)){
-/*            var_dump('$WpUploadToShow 9898');
-            var_dump($WpUploadToShow);*/
-            $imgSrcMedium=wp_get_attachment_image_src($WpUploadToShow, 'medium');
+            /*            var_dump('$WpUploadToShow 9898');
+                        var_dump($WpUploadToShow);*/
+            $imgSrcMedium=wp_get_attachment_image_src($WpUpload, 'medium');
             $imgSrcMedium=$imgSrcMedium[0];
-            $imgSrcLarge = wp_get_attachment_image_src($WpUploadToShow, 'large');
+            $imgSrcLarge = wp_get_attachment_image_src($WpUpload, 'large');
             $imgSrcLarge=$imgSrcLarge[0];
             $imgSrcLargeToShow=$imgSrcLarge;
             if(!empty($anotherFirstMultipleFile) && cg_is_is_image($ImgTypeToShow)){
                 $imgSrcLargeToShow = wp_get_attachment_image_src($WpUploadToShow, 'large');
                 $imgSrcLargeToShow=$imgSrcLargeToShow[0];
             }
-          }
+        }else if(cg_is_is_image($ImgType) && !empty($anotherFirstMultipleFile)){
+            $imgSrcLarge = wp_get_attachment_image_src($WpUpload, 'large');
+            $imgSrcLarge=$imgSrcLarge[0];
+        }
 
         // ----------- Ermitteln der Sprache des Blogs, um das Upload Datum in richtiger schreibweise anzuzeigen
 
@@ -387,7 +391,8 @@ if($isAjaxCall){
         // Ermitteln der Sprache des Blogs, um das Upload Datum in richtiger schreibweise anzuzeigen  ------------  ENDE
 
         //$uploads = wp_upload_dir();
-//$WPdestination = $uploads['baseurl'].'/contest-gallery/gallery-id-'.$GalleryID.'/'; // Pfad zum Bilderordner angeben
+//$WPdestination = $uploads['baseurl'].'/contest-gallery/gallery-id-'.
+//$GalleryID.'/'; // Pfad zum Bilderordner angeben
 
         $fileHeight = (!empty($heightOriginalImg)) ? $heightOriginalImg : '';
         $fileWidth = (!empty($widthOriginalImg)) ? $widthOriginalImg : '';
@@ -408,7 +413,7 @@ if($isAjaxCall){
         echo "<div class='cg_add_multiple_files_to_post_prev ".(((cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this post'></div>";
         echo "<div class='cg_add_multiple_files_to_post ".(((cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this post'></div>";
 
-            echo "<div data-cg-rThumb='$rThumb' class='cg_rotate_image_backend ".(((cg_is_is_image($ImgType))) ? '' : 'cg_hide')."' title='Rotate image'></div>";
+            echo "<div data-cg-rThumb='$rThumb' class='cg_rotate_image_backend ".(((cg_is_is_image($ImgTypeToShow))) ? '' : 'cg_hide')."' title='Rotate image'></div>";
         }
         echo "<input type='hidden' class='cg_disabled_send cg_multiple_files_for_post cg_input_vars_count' name='cg_multiple_files_for_post[$id]' value='$MultipleFilesString' >";
         echo "<input type='hidden' class='cg_disabled_send cg_input_vars_count cg_rThumb' name='cg_rThumb[$id]' value='$rThumb' >";
@@ -913,7 +918,7 @@ if($isAjaxCall){
 
         }
 
-        if($CountC>0){ echo "<div style='display: flex;justify-content: center;position: relative;    float: left;width: 160px;margin-top: 15px;margin-bottom: 10px;'><a class=\"cg_image_action_href cg_load_backend_link\" href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&show_comments=true&id=$id\"><div class=\"cg_image_action_span cg_image_action_comments\" style='font-size:14px;width:110px;text-align:center;'>Comments (<b>$CountC</b>)</div></a></div>"; }
+        if($CountC>0){ echo "<div style='display: flex;justify-content: center;position: relative;    float: left;width: 160px;margin-top: 15px;margin-bottom: 10px;'><a class=\"cg_image_action_href cg_load_backend_link\" href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&show_comments=true&id=$id\"><div class=\"cg_image_action_span cg_image_action_comments\" style='font-size:14px;width:110px;text-align:center;'>Comments: <b>$CountC</b><br><span style='font-size: 12px;'>To review: <b>$CountCtoReview</b></span></div></a></div>"; }
         else{ echo ""; }
 
         if($Manipulate==1 && $AllowRating==2){

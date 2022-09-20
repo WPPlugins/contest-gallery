@@ -8,7 +8,6 @@ HEREDOC;
 
 
 echo <<<HEREDOC
-
         <div class='cg_view_options_row cg_margin_bottom_30' id="cgEditGalleryNameRow">
             <div class='cg_view_option cg_view_option_full_width '>
                 <div class='cg_view_option_title'>
@@ -105,12 +104,9 @@ echo <<<HEREDOC
                     </div>
                 </div>
      </div>
-     
 HEREDOC;
 
 echo <<<HEREDOC
-    
-
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>General gallery view options for all views<br>
             </p>
@@ -167,9 +163,23 @@ echo <<<HEREDOC
             </div>
             
  </div>
- 
 HEREDOC;
 
+echo <<<HEREDOC
+    <div class='cg_view_options_rows_container'>
+        <p class='cg_view_options_rows_container_title'>Review comments and activate them manually</p>
+        <div class='cg_view_options_row'>
+            <div class='cg_view_option cg_view_option_100_percent $cgProFalse' id="ContestEndInstantContainer">
+                <div class='cg_view_option_title'>
+                    <p>Review comments<br><span class="cg_view_option_title_note">Comments does not appear immediately after commenting.<br>"Your comment will be reviewed" <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="YourCommentWillBeReviewedRow">translation</a> is visible instead.<br> Comments can be then manually activated in backend images area and then getting visibile in frontend.</span></p>
+                </div>
+                <div class='cg_view_option_checkbox'>
+                    <input type="checkbox" name="ReviewComm" id="ReviewComm"   $ReviewComm  > 
+                </div>
+            </div>
+        </div>
+   </div>
+HEREDOC;
 
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container cg_go_to_target' data-cg-go-to-target="CommentNotificationArea">
@@ -267,7 +277,7 @@ echo <<<HEREDOC
             <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse" id="wp-CommNoteContent-wrap-Container">
                 <div class="cg_view_option_title cg_copyable">
                         <p>Mail content<br><span class="cg_view_option_title_note">Use <span style="font-weight:bold;">\$comment$</span> in the editor if you want to see the comment and link to comment backend and frontend.<br>
-                        <span class="cg_color_red">Pay attention!</span> E-mail provider can not display all types of smileys (emoticons) which might be added to a comment.<br>They might be shown as cryptic code or question marks in e-mail.</span></p>
+                        <span class="cg_color_red">Pay attention!</span> E-mail provider can not display all types of smileys (emojis) which might be added to a comment.<br>They might be shown as cryptic code or question marks in e-mail.</span></p>
                 </div>
                 <div class="cg_view_option_html">
                     <textarea class='cg-wp-editor-template' id='CommNoteContent'  name='CommNoteContent'>$CommNoteContent</textarea
@@ -280,7 +290,6 @@ HEREDOC;
 
 
 echo <<<HEREDOC
-
 <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Comment options<br>
             </p>
@@ -326,9 +335,7 @@ echo <<<HEREDOC
                 $deprecatedGalleryHoverDivText
             </div>
         </div>
-            
  </div>
-
 HEREDOC;
 
 

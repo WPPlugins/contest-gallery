@@ -1,17 +1,22 @@
 jQuery(document).ready(function ($) {
 
-    /*    $(document).on('click', '.cg_step ', function(e){
+    $(document).on('click', '#cgShowComments .cg_comment_delete', function(){
+        if($(this).prop('checked')){
+            $(this).closest('.cg_comment').find('.cg_comment_activate,.cg_comment_deactivate').prop('checked',false);
+        }
+    });
 
-            var $field = $(this);
+    $(document).on('click', '#cgShowComments .cg_comment_activate', function(){
+        if($(this).prop('checked')){
+            $(this).closest('.cg_comment').find('.cg_comment_delete,.cg_comment_deactivate').prop('checked',false);
+        }
+    });
 
-            setTimeout(function () {
-                $('.cg_step').removeClass('cg_step_selected');
-                setTimeout(function () {
-                    $field.addClass('cg_step_selected');
-                },200);
-            },200);
-
-        });*/
+    $(document).on('click', '#cgShowComments .cg_comment_deactivate', function(){
+        if($(this).prop('checked')){
+            $(this).closest('.cg_comment').find('.cg_comment_delete,.cg_comment_activate').prop('checked',false);
+        }
+    });
 
 
 // View control ajax posts and similiar

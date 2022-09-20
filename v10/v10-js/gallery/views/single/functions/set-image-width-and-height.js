@@ -88,7 +88,6 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
         cgCenterImageParentWidth = maxCenterImageWidth;
     }
 
-
     // für verticale hohe Bilder
     if(widthCgCenterImageDiv>cgCenterImageParentWidth){
         widthCgCenterImageDiv = cgCenterImageParentWidth;
@@ -250,6 +249,8 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
         else {
             $cgCenterImage.height(cgJsData[gid].vars.rawData[realId]['Height']).width(cgJsData[gid].vars.rawData[realId]['Width']);
         }
+        // data-cg-new-height-image has to be set, then only way to get precise height in show exif data
+        $cgCenterImage.attr('data-cg-new-height-image',cgJsData[gid].vars.rawData[realId]['Height']);
 
         // dann ein sehr kleines Bild. Margin top muss geändert werden
         // margin cgCenterImage to cgCenterImageParent ausrechnen
@@ -287,6 +288,9 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
         else{
             $cgCenterImage.height(newHeightImage).width(widthCgCenterImageDiv);
         }
+
+        // data-cg-new-height-image has to be set, then only way to get precise height in show exif data
+        $cgCenterImage.attr('data-cg-new-height-image',newHeightImage);
 
         //     $cgCenterDiv.height(newHeightForCenter);
 
@@ -352,16 +356,21 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
 
             var imgSrcLarge = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[gid].vars.rawData[realId].large);
             var imgSrc = imgSrcLarge;
+
             if(cgJsData[gid].vars.rawData[realId].rThumb=='270' || cgJsData[gid].vars.rawData[realId].rThumb=='90'){
-                cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery($cg_show,$cg_show.find('.cg_append'),imgSrcLarge,realId,gid);
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery($cg_show,$cg_show.find('.cg_append'),imgSrcLarge,realId,gid,isFromClickNextPrevFile);
             }else{
-                cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery($cg_show,$cg_show.find('.cg_append'),imgSrc,realId,gid);
+                cgJsClass.gallery.function.general.tools.appendImageOnLoadGallery($cg_show,$cg_show.find('.cg_append'),imgSrc,realId,gid,isFromClickNextPrevFile);
             }
         }
 
         if(isFromClickNextPrevFile){
             cgJsClass.gallery.views.singleViewFunctions.setDownloadLink(gid,realId,$cgCenterDiv,imgSrcOriginal);
         }
+
+
+
+
 
     }
 

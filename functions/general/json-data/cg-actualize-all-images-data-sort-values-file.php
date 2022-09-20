@@ -115,7 +115,8 @@ if(!function_exists('cg_get_correct_rating_overview')){
             $fileImageCommentDirs = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/ids/*');
             if(count($fileImageCommentDirs)){
                 foreach ($fileImageCommentDirs as $fileImageCommentDir){
-                    $fileImageCommentDirCount = count(glob($fileImageCommentDir.'/*.json'));
+                    $fileImageCommentDirFiles = glob($fileImageCommentDir.'/*.json');
+                    $fileImageCommentDirCount = count($fileImageCommentDirFiles);
 
                     $fileImageCommentDirExploded = explode('/',$fileImageCommentDir);
                     $imageId = end($fileImageCommentDirExploded);
@@ -131,6 +132,18 @@ if(!function_exists('cg_get_correct_rating_overview')){
                     if(!empty($processedDatabaseComments[$imageId])){
                         $RatingOverviewArray[$imageId]['CountC'] = $fileImageCommentDirCount+$processedDatabaseComments[$imageId];
                     }
+
+                    $countCtoReview = 0;
+
+                    // added since 18.0.1 CommReview
+                    foreach ($fileImageCommentDirFiles as $fileImageCommentDirFile){
+                        $fileImageCommentDirFileArray = json_decode(file_get_contents($fileImageCommentDirFile),true);
+                        if(!empty($fileImageCommentDirFileArray[key($fileImageCommentDirFileArray)]['Active']) && $fileImageCommentDirFileArray[key($fileImageCommentDirFileArray)]['Active']==2){
+                            $countCtoReview++;
+                        }
+                    }
+
+                    $RatingOverviewArray[$imageId]['CountCtoReview'] = $countCtoReview;
 
                }
             }
@@ -223,6 +236,7 @@ if(!function_exists('cg_actualize_all_images_data_sort_values_file')){
 
                                 if(!empty($RatingOverviewArray[$imageId])){
                                         $imageDataArray['CountC'] = (!empty($RatingOverviewArray[$imageId]['CountC']) ? $RatingOverviewArray[$imageId]['CountC'] : 0);
+                                        $imageDataArray['CountCtoReview'] = (!empty($RatingOverviewArray[$imageId]['CountCtoReview']) ? $RatingOverviewArray[$imageId]['CountCtoReview'] : 0);
                                         $imageDataArray['CountS'] = (!empty($RatingOverviewArray[$imageId]['CountS']) ? $RatingOverviewArray[$imageId]['CountS'] : 0);
                                         $imageDataArray['CountR'] = (!empty($RatingOverviewArray[$imageId]['CountR']) ? $RatingOverviewArray[$imageId]['CountR'] : 0);
                                         $imageDataArray['Rating'] = (!empty($RatingOverviewArray[$imageId]['Rating']) ? $RatingOverviewArray[$imageId]['Rating'] : 0);
@@ -263,7 +277,6 @@ if(!function_exists('cg_actualize_all_images_data_sort_values_file')){
                             if(file_exists($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt')){
                                 unlink($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt');
                             };
-
 
                             $frontendAddedImagesDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-votes';
 

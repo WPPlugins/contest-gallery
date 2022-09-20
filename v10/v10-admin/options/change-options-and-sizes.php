@@ -365,6 +365,7 @@ if (!empty($_POST['changeSize'])) {
         //unset($_POST['ActivateBulkUpload']);// do not remove!!!! Because user has to be able to deactivate manually!!!! added on 28.04.2021 //
         unset($_POST['AllowUploadPNG']);// added on 03.05.2022 // bool
         unset($_POST['AllowUploadGIF']);// added on 03.05.2022 // bool
+        unset($_POST['ReviewComm']);// added on 11.09.2022 // bool
         $_POST['CustomImageNamePath'] = '';// string - not reset
         $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowNickname'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowNickname']
         $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowNickname'] = 0; // bool
@@ -1003,6 +1004,7 @@ if (!empty($_POST['changeSize'])) {
     $ContestEnd = (!empty($_POST['ContestEnd'])) ? '1' : '0';
     $ContestStart = (!empty($_POST['ContestStart'])) ? '1' : '0';
     $ContestEndInstant = (!empty($_POST['ContestEndInstant'])) ? '1' : '0';
+    $ReviewComm = (!empty($_POST['ReviewComm'])) ? '1' : '0';
 
     if ($ContestEndInstant == 1) {
         $ContestEnd = 2;
@@ -1495,7 +1497,8 @@ if (!empty($_POST['changeSize'])) {
             'CommNoteActive' => $CommNoteActive,'ShowProfileImage' => $ShowProfileImage,
             'AllowUploadJPG' => $AllowUploadJPG,'AllowUploadPNG' => $AllowUploadPNG,
             'AllowUploadGIF' => $AllowUploadGIF,'AllowUploadICO' => $AllowUploadICO,
-            'AdditionalFiles' => $AdditionalFiles,'AdditionalFilesCount' => $AdditionalFilesCount
+            'AdditionalFiles' => $AdditionalFiles,'AdditionalFilesCount' => $AdditionalFilesCount,
+            'ReviewComm' => $ReviewComm
         ),
         array('GalleryID' => $id),
         array(
@@ -1516,7 +1519,8 @@ if (!empty($_POST['changeSize'])) {
             '%d','%d',
             '%d','%d',
             '%d','%d',
-            '%d','%d'
+            '%d','%d',
+            '%d'
         ),
         array('%d')
     );

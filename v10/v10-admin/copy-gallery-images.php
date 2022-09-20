@@ -143,7 +143,8 @@ foreach($galleryToCopy as $key => $value){
             '%s', '%s', '%s', '%s', '%s', '%s',
             '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s',
             '%s', '%s', '%s', '%s', '%s', // CountR1-5 added since modern five star rating
-            '%s', // Added version
+            '%s', // Added Version
+            '%s', // Added CountCtoReview
             '%s', '%s', // Added CheckSet and CookieId
             '%s', '%s', '%s',// Added Winner, IsProfileImage, MultipleFiles
             '%s', '%s', '%s', '%s', '%s',// CountR6-10 added for multiple stars rating. Everything has to be string %s so copying work because of that!

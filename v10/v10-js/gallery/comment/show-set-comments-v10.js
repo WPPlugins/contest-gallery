@@ -22,6 +22,8 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
 
     var $cgCenterDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterDiv'+gidForElements);
 
+    if(cgJsData[gid].options.pro.ReviewComm!=1){
+
     $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTitle'+gidForElements).val('');
     $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).val('');
 
@@ -64,16 +66,20 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
     }
 
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(commentDiv);
-    $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message').remove();
+    }
 
-    $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message').remove();
+    $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message-container').remove();
 
-
-    //if(String(gid).indexOf('-u')==-1) {// now also possible to comment in own gallery if admin set the option
-        var thankYouDiv = jQuery('<div class="cg-center-image-comments-div cg-center-image-comments-div-recently-added"></div>');
+    var thankYouDiv = jQuery('<div class="cg-center-image-comments-div cg-center-image-comments-div-recently-added cg-center-for-your-comment-message-container"></div>');
+    if(cgJsData[gid].options.pro.ReviewComm==1){
         thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language[gid].ThankYouForYourComment+'</p>');
+        thankYouDiv.append('<p class="cg-center-for-your-comment-message" style="font-weight: normal;">'+cgJsClass.gallery.language[gid].YourCommentWillBeReviewed+'</p>');
+    }else{
+        thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language[gid].ThankYouForYourComment+'</p>');
+    }
+
         $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(thankYouDiv);
- //   }
+
 
 };
 cgJsClass.gallery.comment.appendCommentUserGalleryIfExists = function (realId,gid,name,comment) {
@@ -224,9 +230,11 @@ cgJsClass.gallery.comment.showSetComments = function (realId,gid,isSetFromSameGa
     }
 
     // commentar count aktualisieren!
-    cgJsClass.gallery.comment.setComment(realId,1,gid);
 
+    if(cgJsData[gid].options.pro.ReviewComm!=1){
+    cgJsClass.gallery.comment.setComment(realId,1,gid);
     cgJsClass.gallery.comment.appendCommentUserGalleryIfExists(realId,gid,nameToAppend,commentToAppend,gidForElements);
+    }
 
     var $cgCenterImageCommentsDivEnterSubmit = cgJsData[gid].vars.mainCGdiv.find('#cgCenterImageCommentsDivEnterSubmit'+gidForElements)
 

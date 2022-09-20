@@ -263,6 +263,8 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
                         $imageCommentsArray[$commentId]['timestamp'] = $commentData->timestamp;
                         $imageCommentsArray[$commentId]['name'] = $commentData->name;
                         $imageCommentsArray[$commentId]['comment'] = $commentData->comment;
+                        $imageCommentsArray[$commentId]['Active'] = (!empty($commentData->Active)) ? $commentData->Active : '';
+                        $imageCommentsArray[$commentId]['ReviewTstamp'] = (!empty($commentData->ReviewTstamp)) ? $commentData->ReviewTstamp : '';
                         if(!empty($commentData->WpUserId)){// better to check here for sure
                             $imageCommentsArray[$commentId]['WpUserId'] = $commentData->WpUserId;
                         }
@@ -280,13 +282,14 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
         if(count($imageComments)){
 
             foreach($imageComments as $comment){
-
                 $imageCommentsArray[$comment->id] = array();
                 $imageCommentsArray[$comment->id]['date'] = date("Y/m/d, G:i",$comment->Timestamp);
                 $imageCommentsArray[$comment->id]['timestamp'] = $comment->Timestamp;
                 $imageCommentsArray[$comment->id]['name'] = $comment->Name;
                 $imageCommentsArray[$comment->id]['comment'] = $comment->Comment;
-
+                $imageCommentsArray[$comment->id]['Active'] = $comment->Active;
+                $imageCommentsArray[$comment->id]['ReviewTstamp'] = $comment->ReviewTstamp;
+                $imageCommentsArray[$comment->id]['WpUserId'] = $comment->WpUserId;
             }
 
         }

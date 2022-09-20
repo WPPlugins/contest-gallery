@@ -528,11 +528,6 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
         jQuery(document).on('click','.cg-center-image-next-file,.cg-center-image-prev-file',function () {
 
-            cgJsClass.gallery.vars.appendImageOnLoadArray.forEach(function (img){
-                //console.log(img);
-              img.src = "";
-            });
-
             var $cgCenterDiv = $(this).closest('.cgCenterDiv');
             var $cgCenterImage = $cgCenterDiv.find('.cg-center-image');
             $cgCenterImage.removeClass('cg_transition');

@@ -18,7 +18,9 @@ if(!empty($_GET['id'])){
 
 $GalleryID = $galeryNR;
 
-$GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameOptions WHERE id = '$galeryNR'");
+$cgOptions = $wpdb->get_row("SELECT GalleryName, Version FROM $tablenameOptions WHERE id = '$galeryNR'");
+$GalleryName = $cgOptions->GalleryName;
+$Version = $cgOptions->Version;
 
 $proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
 $IsModernFiveStar = (!empty($proOptions->IsModernFiveStar)) ? true : false;
@@ -43,7 +45,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 				//		$updateCountC = "UPDATE $tablename SET CountC='0' WHERE id = '$pid'";
 				//$wpdb->query($updateCountC);
 
-	if (!empty($_POST['delete-comment'])) {
+	if (!empty($_POST['delete-comment']) || !empty($_POST['activate-comment']) || !empty($_POST['deactivate-comment'])) {
 
 			//$deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
             $wp_upload_dir = wp_upload_dir();
@@ -54,15 +56,28 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $commentsArray = json_decode(fread($fp, filesize($jsonFile)),true);
             fclose($fp);
 
-			foreach($_POST['delete-comment'] as $key => $commentId){
+            $countCtoReview = 0;
 
+            // save comments for future repair eventually
+            $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid;
+            if(is_dir($dirImageComments)){
+                $dirImageCommentsFiles = glob($dirImageComments.'/*.json');
+                foreach ($dirImageCommentsFiles as $dirImageCommentsFile){
+                    $dirImageCommentsFileData = json_decode(file_get_contents($dirImageCommentsFile),true);
+                    if(!empty($dirImageCommentsFileData[key($dirImageCommentsFileData)]['Active']) && $dirImageCommentsFileData[key($dirImageCommentsFileData)]['Active']==2 && empty($dirImageCommentsFileData[key($dirImageCommentsFileData)]['ReviewTstamp'])){
+                        $countCtoReview++;
+                    }
+                }
+            }
+
+            if (!empty($_POST['delete-comment'])) {
+			foreach($_POST['delete-comment'] as $key => $commentId){
 			        // if old comment then still might be in the database, this why delete
                     $deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
                     $deleteQuery .= ' id = %d';
 
                     $deleteParameters = '';
                     $deleteParameters .= $commentId;
-
                     $wpdb->query( $wpdb->prepare(
                         "
                             $deleteQuery
@@ -75,7 +90,53 @@ include(__DIR__.'/../../../vars/general/emojis.php');
                     if(file_exists($fileImageComment)){
                         unlink($fileImageComment);
                     }
+                }
+            }
 
+            if (!empty($_POST['activate-comment'])) {// @toDo CountCtoReview noch updaten
+                foreach($_POST['activate-comment'] as $key => $commentId){
+                    // if old comment then still might be in the database, this why update
+                    $wpdb->update(
+                        "$tablename_comments",
+                        array('Active' => 1),
+                        array('id' => $commentId),
+                        array('%d'),
+                        array('%d')
+                    );
+                    $commentsArray[$commentId]['Active'] = 1;
+                    $fileImageComment = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid.'/'.$commentId.'.json';
+                    if(file_exists($fileImageComment)){
+                        $fileImageCommentArray = json_decode(file_get_contents($fileImageComment),true);
+                        $fileImageCommentArray[key($fileImageCommentArray)]['Active'] = 1;
+                        if(empty($fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp'])){
+                            $fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp'] = time();
+                        $countCtoReview--;
+                        }
+                        file_put_contents($fileImageComment,json_encode($fileImageCommentArray));
+                    }
+                }
+            }
+
+            if (!empty($_POST['deactivate-comment'])) {// @toDo CountCtoReview noch updaten
+                foreach($_POST['deactivate-comment'] as $key => $commentId){
+                    $wpdb->update(
+                        "$tablename_comments",
+                        array('Active' => 2),
+                        array('id' => $commentId),
+                        array('%d'),
+                        array('%d')
+                    );
+                    $commentsArray[$commentId]['Active'] = 2;
+                    $fileImageComment = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid.'/'.$commentId.'.json';
+                    if(file_exists($fileImageComment)){
+                        $fileImageCommentArray = json_decode(file_get_contents($fileImageComment),true);
+                        if(empty($fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp'])){// so never appear again as for review!
+                            $fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp'] = time();
+                        }
+                        $fileImageCommentArray[key($fileImageCommentArray)]['Active'] = 2;
+                        file_put_contents($fileImageComment,json_encode($fileImageCommentArray));
+                    }
+                }
             }
 
             // set image data, das ganze gesammelte
@@ -102,9 +163,10 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
             $countCommentsTotal = $countCommentsSQL+$fileImageCommentsDirCount;
 
+            // the rest will be done in cg_actualize_all_images_data_sort_values_file
             $wpdb->update(
             "$tablename",
-            array('CountC' => $countCommentsTotal),
+                array('CountC' => $countCommentsTotal, 'CountCtoReview' => $countCtoReview),
             array('id' => $pid),
             array('%d'),
             array('%d')
@@ -297,6 +359,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
               $select_comments_array[$value['timestamp']] = array();
               $select_comments_array[$value['timestamp']] = $value;
               $select_comments_array[$value['timestamp']]['id'] = $key;
+              $select_comments_array[$value['timestamp']]['Active'] = (empty($value['Active']) || $value['Active']==1) ? 1 : 2;
 
           }
 
@@ -312,7 +375,6 @@ include(__DIR__.'/../../../vars/general/emojis.php');
         echo "<div id='cgShowComments' class='cg_border_top_none' >";
 		
 		foreach($select_comments_array as $key => $value){
-		
 	//	$id = $value->id;
 		$id = $value['id'];
 	//	$pid = $value->pid;
@@ -343,13 +405,21 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $comment1 = preg_replace("/$emoji/i","$emoji ",$comment1);// do both to go sure
         }
 
-            echo "<div style='margin-bottom:20px;margin-top:20px;'>";
+            echo "<div style='margin-bottom:20px;margin-top:20px;' class='cg_comment' >";
 		echo "<hr style='margin-left:0;'>";
+		if(!empty($value['Active']) && $value['Active']==2){
+            echo "<span style='color:orange;font-weight: bold;'>Not Active</span>";
+        }else{
+            echo "<span style='color:green;font-weight: bold;'>Active</span>";
+        }
+		echo "<br>";
 		echo "<div style='display:inline;'><b>".$name."</b> ";
-		echo "(<div id='cg-comment-$id' style='display:inline;'></div>):</div><div style='display:inline;float:right;'>Delete: &nbsp;&nbsp;&nbsp;&nbsp;<input type='checkbox' name='delete-comment[]' value='$id'></div>";
+		echo "(<div id='cg-comment-$id' style='display:inline;'></div>):</div>";
+		echo "<div style='display:inline;float:right;'>Delete: <input  class='cg_comment_delete'  type='checkbox' name='delete-comment[]' value='$id'></div>";
+		echo "<div style='display:inline;float:right;margin-right:20px;'>Activate: <input class='cg_comment_activate' ".((!empty($value['Active']) && $value['Active']==2) ? "" : "disabled")." type='checkbox' name='activate-comment[]' value='$id'></div>";
+		echo "<div style='display:inline;float:right;margin-right:20px;'>Deactivate: <input class='cg_comment_deactivate' ".((!empty($value['Active']) && $value['Active']==2) ? "disabled" : "")." type='checkbox' name='deactivate-comment[]' value='$id'></div>";
 		echo "<br/>";
-		
-		
+
 ?>
 <script>
 
@@ -412,7 +482,7 @@ elem.innerHTML  = commentDate;
 echo "</div>";
 
 								echo "<div id='cgShowCommentsDeleteSubmit'>";
-		echo '&nbsp;&nbsp; <input class="cg_backend_button_gallery_action" type="submit" value="Delete selected comments" id="submit" style="text-align:center;">';
+		echo '&nbsp;&nbsp; <input class="cg_backend_button_gallery_action" type="submit" value="Save changes" id="submit" style="text-align:center;">';
 		//echo '<input type="hidden" value="delete-comment" name="delete-comment">';
 
 		echo "</div>";

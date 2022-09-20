@@ -85,18 +85,17 @@ if(!function_exists('cg_reset_to_normal_version_options_if_required')){
                     );
                     $options['ShowExifDateTimeOriginal'] = 0; // add this additionally, only json option
 
-
                     $optionsPro = array('VotesPerCategory' => 0, 'RegUserMaxUpload' => 0, 'RegUserGalleryOnly' => 0, 'ShowNickname' => 0,
                         'VoteMessageSuccessActive' => 0, 'VoteMessageWarningActive' => 0, 'MinusVote' => 0, 'ForwardAfterLoginUrlCheck' => 0, 'ForwardAfterLoginTextCheck' => 0, 'VotesInTime' => 0,
                         'HideRegFormAfterLogin' => 0, 'HideRegFormAfterLoginShowTextInstead' => 0, 'FbLikeNoShare' => 0, 'FbLikeOnlyShare' => 0,'VoteNotOwnImage' => 0,
                         'RegMailOptional' => 0, 'CustomImageName' => 0, 'CommNoteActive' => 0, 'ShowProfileImage' => 0,
-                        'AllowUploadPNG' => 0, 'AllowUploadGIF' => 0,'AdditionalFilesCount' => 2
+                        'AllowUploadPNG' => 0, 'AllowUploadGIF' => 0,'AdditionalFilesCount' => 2, 'ReviewComm' => 0
                         );
                     $optionsProParameters = array('%d', '%d', '%d', '%d',
                         '%d', '%d', '%d', '%d', '%d','%d',
                         '%d', '%d', '%d', '%d', '%d',
                         '%d', '%d', '%d', '%d',
-                        '%d', '%d', '%d');
+                        '%d', '%d', '%d', '%d');
 
                     $wpdb->update(
                         "$tablename_pro_options",

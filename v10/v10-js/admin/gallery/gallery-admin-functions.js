@@ -756,5 +756,24 @@ cgJsClassAdmin.gallery.functions = {
             $cg_sortable_div.find('.cg_exif_data_container').addClass('cg_hide');
         }
 
+    },
+    hideMultipleFilesContainerForPost: function ($){
+        $('#cgMultipleFilesForPostContainerFadeBackground').addClass('cg_hide').removeClass('cg_active');
+        $('#cgMultipleFilesForPostContainer').addClass('cg_hide');
+        jQuery('body').removeClass('cg_no_scroll');
+    },
+    hideShowAddAdditionalFilesLabel: function ($cg_preview_files_container,realId){
+
+        if(!$cg_preview_files_container.find('.cg_backend_image_add_files_label').length){
+                $cg_preview_files_container.append('<div class="cg_backend_image_add_files_label cg_hide"></div>');
+        }
+
+        if(location.search.indexOf('page=contest-gallery-pro')>-1 && Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length<10){
+            $cg_preview_files_container.find('.cg_backend_image_add_files_label').removeClass('cg_hide');
+        }else{
+            if(location.search.indexOf('page=contest-gallery-pro')==-1 && Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length<3){
+                $cg_preview_files_container.find('.cg_backend_image_add_files_label').removeClass('cg_hide');
+            }
+        }
     }
 };

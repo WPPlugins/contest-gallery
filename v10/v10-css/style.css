@@ -7815,6 +7815,15 @@ body > .mainCGdivHelperParent .mainCGdiv .cg-cat-select-area label {
 	margin-top: 10px;
 	margin-bottom: 10px;
 	align-items: baseline;
+    position: relative;
+    height: 40px;
+}
+
+.cg-center-image-exif-data .cg-center-image-exif-data-sub {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    position: absolute;
 }
 
 .cg-exif {

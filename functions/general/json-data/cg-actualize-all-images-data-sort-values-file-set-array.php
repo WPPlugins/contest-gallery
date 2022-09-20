@@ -7,6 +7,7 @@ if(!function_exists('cg_actualize_all_images_data_sort_values_file_set_array')){
         $allImagesArray[$imageId]['id'] = $imageId;
         $allImagesArray[$imageId]['Rating'] = (!empty($imageDataArray['Rating']) ? $imageDataArray['Rating'] : 0);
         $allImagesArray[$imageId]['CountC'] = (!empty($imageDataArray['CountC']) ? $imageDataArray['CountC'] : 0);
+        $allImagesArray[$imageId]['CountCtoReview'] = (!empty($imageDataArray['CountCtoReview']) ? $imageDataArray['CountCtoReview'] : 0);
         $allImagesArray[$imageId]['CountR'] = (!empty($imageDataArray['CountR']) ? $imageDataArray['CountR'] : 0);
         $allImagesArray[$imageId]['CountS'] = (!empty($imageDataArray['CountS']) ? $imageDataArray['CountS'] : 0);
         $allImagesArray[$imageId]['addCountS'] = (!empty($imageDataArray['addCountS']) AND !$isResetViaManipulationAddedVotesOneStar) ? $imageDataArray['addCountS'] : 0;

@@ -139,5 +139,5 @@ cgJsClass.gallery.rating.clickRateOneStar = function (gid) {
 
 
     });
-    
+
 };

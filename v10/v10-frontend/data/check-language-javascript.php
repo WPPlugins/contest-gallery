@@ -89,6 +89,7 @@
         cgJsClass.gallery.language[index].TheCommentFieldMustContainThreeCharactersOrMore = <?php echo json_encode($language_TheCommentFieldMustContainThreeCharactersOrMore); ?>;
         cgJsClass.gallery.language[index].PlzCheckTheCheckboxToProveThatYouAreNotArobot = <?php echo json_encode($language_PlzCheckTheCheckboxToProveThatYouAreNotArobot); ?>;
         cgJsClass.gallery.language[index].ThankYouForYourComment = <?php echo json_encode($language_ThankYouForYourComment); ?>;
+        cgJsClass.gallery.language[index].YourCommentWillBeReviewed = <?php echo json_encode($language_YourCommentWillBeReviewed); ?>;
         cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisPicture = <?php echo json_encode($language_YouHaveAlreadyVotedThisPicture); ?>;
         cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisPictures = <?php echo json_encode($language_YouHaveAlreadyVotedThisPictures); ?>;
         cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisCategory = <?php echo json_encode($language_YouHaveAlreadyVotedThisCategory); ?>;

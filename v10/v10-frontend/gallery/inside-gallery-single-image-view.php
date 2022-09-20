@@ -8,7 +8,7 @@ foreach($emojis as $emoji){
     $emojiSplitted = str_split($emoji);
     $emojiSplitted = implode('.',$emojiSplitted);
 
-    $emojiSpan = "<span data-emoji='&#$emoji' data-emoji-splitted='&.#.$emojiSplitted' class='cg-emoji-select'>&#$emoji</span>";
+    $emojiSpan = "<span data-emoji='&#$emoji;' data-emoji-splitted='&.#.$emojiSplitted;' class='cg-emoji-select'>&#$emoji;</span>";
     $emojisDiv .= $emojiSpan;
 }
 $emojisDiv .= '</div>';
@@ -74,12 +74,14 @@ $heredoc = <<<HEREDOC
                             </div>
                             
                              <div id="cgCenterImageExifData$galeryIDuser" class="cg-center-image-exif-data cg_hide" >
-                                <div class="cg-exif cg-exif-date-time-original cg_hide"><span class="cg-exif-date-time-original-img"></span><span class="cg-exif-date-time-original-text"></span></div>
-                                <div class="cg-exif cg-exif-model cg_hide"><span class="cg-exif-model-img"></span><span class="cg-exif-model-text"></span></div>
-                                <div class="cg-exif cg-exif-aperturefnumber cg_hide cg-exif"><span class="cg-exif-aperturefnumber-img"></span><span class="cg-exif-aperturefnumber-text"></span></div>
-                                <div class="cg-exif cg-exif-exposuretime cg_hide cg-exif"><span class="cg-exif-exposuretime-img"></span><span class="cg-exif-exposuretime-text"></span></div>
-                                <div class="cg-exif cg-exif-isospeedratings cg_hide cg-exif"><span class="cg-exif-isospeedratings-img"></span><span class="cg-exif-isospeedratings-text"></span></div>
-                                <div class="cg-exif cg-exif-focallength cg_hide cg-exif"><span class="cg-exif-focallength-img"></span><span class="cg-exif-focallength-text"></span></div>
+                                 <div id="cgCenterImageExifDataSub$galeryIDuser" class="cg-center-image-exif-data-sub" >
+                                    <div class="cg-exif cg-exif-date-time-original cg_hide"><span class="cg-exif-date-time-original-img"></span><span class="cg-exif-date-time-original-text"></span></div>
+                                    <div class="cg-exif cg-exif-model cg_hide"><span class="cg-exif-model-img"></span><span class="cg-exif-model-text"></span></div>
+                                    <div class="cg-exif cg-exif-aperturefnumber cg_hide cg-exif"><span class="cg-exif-aperturefnumber-img"></span><span class="cg-exif-aperturefnumber-text"></span></div>
+                                    <div class="cg-exif cg-exif-exposuretime cg_hide cg-exif"><span class="cg-exif-exposuretime-img"></span><span class="cg-exif-exposuretime-text"></span></div>
+                                    <div class="cg-exif cg-exif-isospeedratings cg_hide cg-exif"><span class="cg-exif-isospeedratings-img"></span><span class="cg-exif-isospeedratings-text"></span></div>
+                                    <div class="cg-exif cg-exif-focallength cg_hide cg-exif"><span class="cg-exif-focallength-img"></span><span class="cg-exif-focallength-text"></span></div>
+                                 </div>
                              </div>
                     
                             <div id="cgCenterImageRatingDiv$galeryIDuser" class="cg-center-image-rating-div">

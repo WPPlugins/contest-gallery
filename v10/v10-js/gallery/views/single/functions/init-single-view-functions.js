@@ -348,6 +348,23 @@ cgJsClass.gallery.views.singleViewFunctions.showExifData =  function(gid,realId,
 
         if(show){
             $cgCenterDiv.find('#cgCenterImageExifData'+gidForCenterDivElements).removeClass('cg_hide');
+            if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
+      //          setTimeout(function (){
+                    var $cgCenterImageParent = $cgCenterDiv.find('#cgCenterImageParent'+gidForCenterDivElements);
+                    var $cgCenterImage = $cgCenterDiv.find('#cgCenterImage'+gidForCenterDivElements);
+                    //console.log($cgCenterImage.attr('data-cg-image-src-onload'));
+                    //console.log($cgCenterImageParent.css('height'));
+                    //console.log($cgCenterImage.attr('data-cg-new-height-image'));
+                    var top = (parseFloat($cgCenterImageParent.css('height')) - parseFloat($cgCenterImage.attr('data-cg-new-height-image')));
+                    if(top!=0){
+                        top = top/2*-1;
+                    }
+                    //console.log('top');
+                    //console.log(top);
+                    //debugger
+                    $cgCenterDiv.find('#cgCenterImageExifDataSub'+gidForCenterDivElements).css('top',top+'px');
+     //           },0)
+            }
         }
 
     }

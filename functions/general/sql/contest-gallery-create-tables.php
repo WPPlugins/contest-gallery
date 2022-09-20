@@ -96,7 +96,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 		CookieId VARCHAR (99),
 		Winner TINYINT DEFAULT 0,
 		IsProfileImage TINYINT DEFAULT 0,
-		MultipleFiles TEXT DEFAULT ''
+		MultipleFiles TEXT DEFAULT '',
+		CountCtoReview TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -134,14 +135,16 @@ if(!function_exists('contest_gal1ery_create_table')){
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_comments'") != $tablename_comments){
             $sql = "CREATE TABLE $tablename_comments (
 		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		pid INT (99),
-		GalleryID INT (6),
-		Name VARCHAR(1000),
-		Date VARCHAR(50),
-		Comment TEXT,
-		Timestamp VARCHAR(20),
-		IP VARCHAR (200),
-		WpUserId INT (11)
+		pid INT (99) DEFAULT 0,
+		GalleryID INT (6) DEFAULT 0,
+		Name VARCHAR(1000) DEFAULT '',
+		Date VARCHAR(50) DEFAULT '',
+		Comment TEXT DEFAULT '',
+		Timestamp VARCHAR(20) DEFAULT '',
+		IP VARCHAR (200) DEFAULT '',
+		WpUserId INT (11) DEFAULT 0,
+		ReviewTstamp INT(11) DEFAULT 0,
+		Active TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -585,7 +588,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 			AllowUploadGIF TINYINT DEFAULT 0,
 			AllowUploadICO TINYINT DEFAULT 0,
 			AdditionalFiles TINYINT DEFAULT 0,
-			AdditionalFilesCount TINYINT DEFAULT 0
+			AdditionalFilesCount TINYINT DEFAULT 0,
+			ReviewComm TINYINT DEFAULT 0
 			) DEFAULT CHARACTER SET utf8";
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);

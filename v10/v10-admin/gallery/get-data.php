@@ -45,7 +45,7 @@ if(!empty($_GET['option_id'])){
 
 
 $start = 0; // Startwert setzen (0 = 1. Zeile)
-$step = 10;
+$step =10;
 $order ='date_desc';
 
 

@@ -180,7 +180,9 @@ cgJsClass.gallery.dynamicOptions = {
             }
 
             if(AllowComments>=1){
+                var countCtoReview = (data.CountCtoReview) ? parseInt(data.CountCtoReview): 0;
                 data.CountC = (isNaN(data.CountC) || typeof data.CountC == 'undefined') ? 0 : parseInt(data.CountC);
+                data.CountC = data.CountC - countCtoReview;
                 cgJsData[gid].rateAndCommentNumbers[realId] = data;
             //    cgJsData[gid].fullImageData[arrIndex][objectKey]['CountC'] = data['CountC'];
             }
@@ -219,7 +221,9 @@ cgJsClass.gallery.dynamicOptions = {
                 data = cgJsClass.gallery.dynamicOptions.configureRatingAndCommentsNumbers(gid,realId,data);
 
                 if(AllowComments>=1){
+                    var countCtoReview = (data.CountCtoReview) ? parseInt(data.CountCtoReview): 0;
                     data.CountC = (isNaN(data.CountC) || typeof data.CountC == 'undefined') ? 0 : parseInt(data.CountC);
+                    data.CountC = data.CountC - countCtoReview;
                     cgJsData[gid].rateAndCommentNumbers[realId] = data;
                 }
 
@@ -435,7 +439,8 @@ cgJsClass.gallery.dynamicOptions = {
 
        // Do not forget to add comments data here!!!
         if(AllowComments>=1){
-            cgJsData[gid].rateAndCommentNumbers[realId].CountC = parseInt(data.CountC);
+            var countCtoReview = (data.CountCtoReview) ? parseInt(data.CountCtoReview) : 0;
+            cgJsData[gid].rateAndCommentNumbers[realId].CountC = parseInt(data.CountC) - countCtoReview;
         }
 
         return data;

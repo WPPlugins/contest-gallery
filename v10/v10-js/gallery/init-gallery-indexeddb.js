@@ -220,6 +220,7 @@ cgJsClass.gallery.indexeddb = {
                     cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
                 }
                 else if(parseInt(data.tstamp)<tstamp && !newImageIdsArrayFromUpload){// if from upload then timestamp was set already and this processing is irrelevant, because might overwrite right values if get json!!!!!!
+
                     cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);// new data has to be collected
                 }else{// then database tstamp is higher then checked tstamp and database data should be used
                     cgJsClass.gallery.getJson.setSortingData(gid,data.data,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,false,newImageIdsArrayFromUpload);

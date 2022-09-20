@@ -287,4 +287,5 @@ $AllowUploadICO = 1;
 
 $AdditionalFiles = 0;
 $AdditionalFilesCount = 2;
+$ReviewComm = 0;
 if(cg_get_version()=='contest-gallery-pro'){$AdditionalFilesCount = 9;}

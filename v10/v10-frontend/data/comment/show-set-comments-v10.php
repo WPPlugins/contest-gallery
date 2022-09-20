@@ -114,12 +114,19 @@ if(empty($commentsFileData)){
     $commentsFileData = array();
 }
 
+$Active = 0;
+if(!empty($options['pro']['ReviewComm'])){
+    $Active = 2;
+}
+
 $commentsFileData[$lastCommentId] = array();
 $commentsFileData[$lastCommentId]['date'] = $date;
 $commentsFileData[$lastCommentId]['timestamp'] = $unix;
 $commentsFileData[$lastCommentId]['name'] = $Name;
 $commentsFileData[$lastCommentId]['comment'] = $Comment;
 $commentsFileData[$lastCommentId]['WpUserId'] = $WpUserId;
+$commentsFileData[$lastCommentId]['ReviewTstamp'] = '';
+$commentsFileData[$lastCommentId]['Active'] = $Active;
 
 $commentsFileDataTheOnlyOneComment = array();;
 $commentsFileDataTheOnlyOneComment[$lastCommentId] = array();
@@ -128,6 +135,8 @@ $commentsFileDataTheOnlyOneComment[$lastCommentId]['timestamp'] = $unix;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['name'] = $Name;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['comment'] = $Comment;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['WpUserId'] = $WpUserId;
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['ReviewTstamp'] = '';
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['Active'] = $Active;
 
 $fp = fopen($commentsFile, 'w');
 fwrite($fp,json_encode($commentsFileData));
@@ -140,7 +149,14 @@ $dataFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'
 $fp = fopen($dataFile, 'r');
 $ratingCommentsData =json_decode(fread($fp,filesize($dataFile)),true);
 fclose($fp);
-$ratingCommentsData['CountC'] = count($commentsFileData);
+
+// count active comments correctly
+$countActiveComments = 0;
+$countCountCtoReview = 0;
+if(!empty($options['pro']['ReviewComm'])){
+    $countCountCtoReview = 1;// because current comment has to be reviewed
+}
+
 
 // process rating comments data file --- ENDE
 
@@ -161,14 +177,25 @@ if(!is_dir($dirImageComments)){
 }
 // file can be used for future repair
 file_put_contents($dirImageComments.'/'.$lastCommentId.'.json',json_encode($commentsFileDataTheOnlyOneComment));
-$fileImageCommentsDirCount = count(glob($dirImageComments.'/*.json'));
+$dirImageCommentsFiles = glob($dirImageComments.'/*.json');
+
+$fileImageCommentsDirCount = count($dirImageCommentsFiles);
+
+foreach ($dirImageCommentsFiles as $dirImageCommentsFile){
+    $dirImageCommentsFileData = json_decode(file_get_contents($dirImageCommentsFile),true);
+    if(!empty($dirImageCommentsFileData[key($dirImageCommentsFileData)]['Active']) && $dirImageCommentsFileData[key($dirImageCommentsFileData)]['Active']==2 && empty($dirImageCommentsFileData[key($dirImageCommentsFileData)]['ReviewTstamp'])){
+        $countCountCtoReview++;
+    }
+}
 
 $countCommentsTotal = $countCommentsSQL + $fileImageCommentsDirCount;
 
-// update CountC in image table
+$ratingCommentsData['CountC'] = $countCommentsTotal;
+
+// the rest will be done in cg_actualize_all_images_data_sort_values_file
 $wpdb->update(
     "$tablename",
-    array('CountC' => $countCommentsTotal),
+    array('CountC' => $countCommentsTotal, 'CountCtoReview' => $countCountCtoReview),
     array('id' => $pictureID),
     array('%d'),
     array('%d')
@@ -190,7 +217,7 @@ $fp = fopen($jsonFile, 'w');
 fwrite($fp, '');
 fclose($fp);
 
-
+// cg_actualize_all_images_data_sort_values_file will be done regullary when sites reload.
 //do_action('cg_actualize_all_images_data_sort_values_file',$galeryID);
 
 ?>
@@ -199,8 +226,11 @@ fclose($fp);
 
         var gid = <?php echo json_encode($galeryID);?>;
         var pictureID = <?php echo json_encode($pictureID);?>;
+        var Active = <?php echo json_encode($Active);?>;
         var ratingCommentsDataFromJustCommented = <?php echo json_encode($ratingCommentsData);?>;
+        if(Active!=2){
         cgJsClass.gallery.comment.setComment(pictureID,0,gid,false,false,false,ratingCommentsDataFromJustCommented);
+        }
 
     </script>
 

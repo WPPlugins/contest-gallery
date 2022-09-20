@@ -3,7 +3,7 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: upload files, photo contest, contest, upload photos, vote photos, gallery, images, videos, add images, upload images, upload videos, add videos, vote videos
 Requires at least: 3.9
-Stable tag: 18.0.0.1
+Stable tag: 18.0.1.2
 Tested up to: 6.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -208,6 +208,18 @@ As many you like :)
 As many you like :)
 
 == Changelog ==
+
+= V18.0.1.2 =
+* NEW: Management of additional files in backend images area improved.
+* NEW: Position of exif data if additional files were added with exif data improved in frontend.
+* FIXED: Parse error gallery options for some PHP versions.
+
+= V18.0.1.1 =
+* FIXED: Changing additional file to first order shows wrong original file in backend when trying to sort files again.
+
+= V18.0.1 =
+* NEW: New "Review comments" option in "Edit options" >>> "Gallery". Comments can be reviewed and manually activated in backend images area.
+* FIXED: Emojis does not appear when clicking on emojis icon when commenting in frontend for some themes.
 
 = V18.0.0.1 =
 * FIXED: Using different kind of gallery shortcodes with same id on same page might cause galleries loading error in some cases.

@@ -884,12 +884,9 @@ cgJsClass.gallery.getJson = {
                 try{
                     cgJsClass.gallery.indexeddb.getJsonSortValues(uploadFolderUrl,gid,tstamp,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
                 }catch(e){
-
                     cgJsClass.gallery.getJson.getSortValuesRequest(uploadFolderUrl,gid,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues);
-
                     console.log('indexeddb for sort values init did not work')
                     console.log(e);
-
                 }
 
             });
@@ -904,7 +901,6 @@ cgJsClass.gallery.getJson = {
                 url: uploadFolderUrl+"/contest-gallery/gallery-id-"+cgJsData[gid].vars.gidReal+"/json/"+cgJsData[gid].vars.gidReal+"-images-sort-values.json",
                 dataType: "json",
             }).done(function(data) {
-
                 // do this here!
                 // before rating configuration !!!
                 // otherwise addCount will be added after every page load

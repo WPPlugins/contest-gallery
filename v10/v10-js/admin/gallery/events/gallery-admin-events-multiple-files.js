@@ -43,6 +43,7 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click','#cgMultipleFilesForPostContainer .cg_backend_image_full_size_target_container_remove',function () {
         var realId = $(this).attr('data-cg-real-id');
+        var $cg_preview_files_container = $(this).closest('.cg_preview_files_container');
         var $cg_backend_info_container = cgJsClassAdmin.gallery.vars.$cg_backend_info_container;
         var $cgMultipleFilesForPostContainer = $('#cgMultipleFilesForPostContainer');
         var order = $(this).closest('.cg_backend_image_full_size_target_container').find('.cg_backend_image_full_size_target_container_position').text();
@@ -83,17 +84,19 @@ jQuery(document).ready(function ($) {
         //  can be done so or so
         $cg_backend_info_container.find('.cg_add_multiple_files_to_post, .cg_add_multiple_files_to_post_prev').removeClass('cg_hide');
 
+        cgJsClassAdmin.gallery.functions.hideShowAddAdditionalFilesLabel($cg_preview_files_container,realId);
+
     });
 
     $(document).on('click','#cgMultipleFilesForPostContainerFadeBackground.cg_active, #cgMultipleFilesForPostContainer .cg_message_close',function () {
-        $('#cgMultipleFilesForPostContainerFadeBackground').addClass('cg_hide').removeClass('cg_active');
-        $('#cgMultipleFilesForPostContainer').addClass('cg_hide');
-        jQuery('body').removeClass('cg_no_scroll');
+        cgJsClassAdmin.gallery.functions.hideMultipleFilesContainerForPost($);
     });
+
+    var $cg_backend_info_container;
 
     $(document).on('click','#cgSortable .cg_manage_multiple_files_for_post',function () {
 
-        var $cg_backend_info_container = $(this).closest('.cg_backend_info_container');
+        $cg_backend_info_container = $(this).closest('.cg_backend_info_container');
         cgJsClassAdmin.gallery.vars.$cg_backend_info_container = $cg_backend_info_container;
         var realId = $cg_backend_info_container.attr('data-cg-real-id');
         var cg_multiple_files_for_post = $cg_backend_info_container.find('.cg_multiple_files_for_post').val();
@@ -158,6 +161,7 @@ jQuery(document).ready(function ($) {
         console.log(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]);
 
         $("#cgMultipleFilesForPostContainer .cg_preview_files_container").sortable({
+            items: ".cg_backend_image_full_size_target_container:not(.cg_backend_image_add_files_label)",
             handle: ".cg_backend_image_full_size_target_container_drag",
             cursor: "move",
             placeholder: "ui-state-highlight",
@@ -172,6 +176,13 @@ jQuery(document).ready(function ($) {
             }
         });
 
+        cgJsClassAdmin.gallery.functions.hideShowAddAdditionalFilesLabel($cg_preview_files_container,realId);
+
+    });
+
+    $(document).on('click','#cgMultipleFilesForPostContainer .cg_backend_image_add_files_label',function () {
+        $cg_backend_info_container.find('.cg_add_multiple_files_to_post').click();
+        cgJsClassAdmin.gallery.functions.hideMultipleFilesContainerForPost($);
     });
 
 });

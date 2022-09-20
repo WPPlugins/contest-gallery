@@ -47,6 +47,10 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
                         break;
                     }
 
+                    if(data[value]['Active']==2){
+                        continue;
+                    }
+
                     var WpUserId = data[value]['WpUserId'];
 
                     var comment = data[value]['comment'];

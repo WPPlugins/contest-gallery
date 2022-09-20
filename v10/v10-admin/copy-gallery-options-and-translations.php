@@ -703,6 +703,7 @@ if(empty($cgPro)){
         $jsonOptions['pro']['AllowUploadICO'] = 1;
         $jsonOptions['pro']['AdditionalFiles'] = 0;
         $jsonOptions['pro']['AdditionalFilesCount'] = (cg_get_version()=='contest-gallery-pro') ? 9 : 2;
+        $jsonOptions['pro']['ReviewComm'] = 0;
 
     }
 
@@ -733,8 +734,8 @@ if(empty($cgPro)){
             '%d', '%d', '%s', '%s',
             '%d', '%d', '%d',
             '%d', '%d', '%d', '%d',
-            '%d', '%d'
-        )// AdditionalFiles and AdditionalFilesCount was last one
+            '%d', '%d', '%d'
+        )// AdditionalFiles and AdditionalFilesCount and ReviewComm was last one
     );
 
     $shortcodeSpecificToSetArray = include(__DIR__.'/../../vars/general/short-code-specific-to-set-array.php');

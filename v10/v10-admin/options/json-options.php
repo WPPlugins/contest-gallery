@@ -282,6 +282,7 @@ $jsonOptions['general']['HideCommentNameField'] = $HideCommentNameField;
 $jsonOptions['general']['RatingVisibleForGalleryNoVoting'] = $RatingVisibleForGalleryNoVoting;
 
 $jsonOptions['pro']['CommNoteActive'] = $CommNoteActive;
+$jsonOptions['pro']['ReviewComm'] = $ReviewComm;
 $jsonOptions['pro']['FbLikeOnlyShare'] = $FbLikeOnlyShare;
 
 $jsonOptions['pro']['AllowUploadJPG'] = $AllowUploadJPG;

@@ -133,6 +133,7 @@ jQuery(document).ready(function($){ //   return false;
         cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName,$(this).attr('data-cg-cookie-voting-id'));
     });
 
+
     jQuery.ajax({
         url : post_cg_load_v10_wordpress_ajax_script_function_name.cg_load_v10_ajax_url,
         method : 'POST',

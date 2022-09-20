@@ -1,11 +1,18 @@
 jQuery(document).ready(function($){
 
+    var $cg_backend_info_container;
+
+    jQuery(document).on('click', '.cg_media_note_manage_additional_files', function( event ){
+        $(this).closest('.media-modal').find('.media-modal-close').click();
+        $cg_backend_info_container.find('.cg_manage_multiple_files_for_post').click();
+    });
+
     // Media uploader multiple images to a post
 
     jQuery(document).on('click', '#cgSortable .cg_add_multiple_files_to_post, #cgSortable .cg_add_multiple_files_to_post_prev', function( event ){
 
         var file_frame;
-        var $cg_backend_info_container = $(this).closest('.cg_backend_info_container');
+        $cg_backend_info_container = $(this).closest('.cg_backend_info_container');
         var realId = $cg_backend_info_container.attr('data-cg-real-id');
         event.preventDefault();
 
@@ -40,21 +47,67 @@ jQuery(document).ready(function($){
             multiple: true  // Set to true to allow multiple files to be selected
         });
 
+        var data;
+        var order;
+
+        if(!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
+            var cg_multiple_files_for_post = $cg_backend_info_container.find('.cg_multiple_files_for_post').val();
+            if(cg_multiple_files_for_post){
+                cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId] = JSON.parse(cg_multiple_files_for_post);
+            }
+        }
+
+        if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
+            data = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId];
+            for(var orderMultipleFilesForPost in cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
+                if(!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId].hasOwnProperty(orderMultipleFilesForPost)){
+                    break;
+                }
+                if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][orderMultipleFilesForPost].isRealIdSource){
+                    data[orderMultipleFilesForPost] = cgJsClassAdmin.gallery.functions.setMultipleFileForPostFromBackendInfoContainer($cg_backend_info_container,true);
+                }
+            }
+            order = Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length;
+            order++;
+        }else{
+            data = {};
+            order = 1;
+            data[order] = cgJsClassAdmin.gallery.functions.setMultipleFileForPostFromBackendInfoContainer($cg_backend_info_container,true);
+            order++;
+        }
+
         file_frame.on( 'open', function() { // alert(2);
-            file_frame.$el.addClass('cg_backend_area');
+            file_frame.$el.addClass('cg_backend_area cg_add_additional_files');
+            file_frame.$el.find('#media-frame-title').html(
+                '<div class="cg_media_note"><div class="cg_media_note_explanation">Add additional files and click through them in frontend like on Instagram</div></div>'
+            );
+
             if(location.search.indexOf('page=contest-gallery-pro')>-1){
-                file_frame.$el.find('#media-frame-title').html(
-                    '<h1>Max additional files: <span>+9</span></h1>'
+                file_frame.$el.find('#media-frame-title .cg_media_note').append(
+                    '<div class="cg_media_note_actions"><div class="cg_media_note_pro_hint">Max additional files: <span>+9</span></div>'+
+                    '<div class="cg_media_note_manage_additional_files">Manage already added additional files ('+(Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length-1)+')</div>' +
+                    '</div>'
                 );
             }else{
-                file_frame.$el.find('#media-frame-title').html(
-                    '<h1>Max additional files: <span>+2</span> <span class="cg-pro-false">+9</span></h1>'
-                );
+                if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
+                    file_frame.$el.find('#media-frame-title .cg_media_note').append(
+                        '<div class="cg_media_note_actions"><div class="cg_media_note_pro_hint">Max additional files: <span>+2</span> <span class="cg-pro-false">+9</span></div>'+
+                        '<div class="cg_media_note_manage_additional_files">Manage already added additional files ('+(Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length-1)+')</div>' +
+                        '</div>'
+                    );
+                }else{
+                    file_frame.$el.find('#media-frame-title .cg_media_note').append(
+                        '<div class="cg_media_note_actions"><div class="cg_media_note_pro_hint">Max additional files: <span>+2</span> <span class="cg-pro-false">+9</span></div>'+
+                        '</div>'
+                    );
+                }
             }
             console.log(file_frame);
             console.log(this);
             console.log('opened');
         });
+
+        var isDynamicMessageVisible = false;
 
         // When an image is selected, run a callback.
         file_frame.on( 'select', function() { // alert(2);
@@ -63,34 +116,6 @@ jQuery(document).ready(function($){
             var i = 0;
             var countAdded = 0;
             var isBreakDone = false;
-            var data;
-            var order;
-
-            if(!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
-                var cg_multiple_files_for_post = $cg_backend_info_container.find('.cg_multiple_files_for_post').val();
-                if(cg_multiple_files_for_post){
-                    cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId] = JSON.parse(cg_multiple_files_for_post);
-                }
-            }
-
-            if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
-                data = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId];
-                for(var orderMultipleFilesForPost in cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
-                    if(!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId].hasOwnProperty(orderMultipleFilesForPost)){
-                        break;
-                    }
-                    if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][orderMultipleFilesForPost].isRealIdSource){
-                        data[orderMultipleFilesForPost] = cgJsClassAdmin.gallery.functions.setMultipleFileForPostFromBackendInfoContainer($cg_backend_info_container,true);
-                    }
-                }
-                order = Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length;
-                order++;
-            }else{
-                data = {};
-                order = 1;
-                data[order] = cgJsClassAdmin.gallery.functions.setMultipleFileForPostFromBackendInfoContainer($cg_backend_info_container,true);
-                order++;
-            }
 
             while (i < attachment.length){
 
@@ -106,16 +131,19 @@ jQuery(document).ready(function($){
                 }
 
                 if(hasRealIdAlready){
+                    isDynamicMessageVisible = true;
                     cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the files you trying to add is already added');
                     i++;continue;
                 }
 
                 if(location.search.indexOf('page=contest-gallery-pro')>-1 && Object.keys(data).length>=10){
+                    isDynamicMessageVisible = true;
                     cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Maxim allowed additional files: <b>9</b>');
                     break;
                 }else{
                     if(location.search.indexOf('page=contest-gallery-pro')==-1 && Object.keys(data).length>=3){
                         isBreakDone = true;
+                        isDynamicMessageVisible = true;
                         cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Maxim allowed additional files<br>in normal version: <b>2</b><br><b>9</b> in PRO version');
                         break;
                     }
@@ -126,15 +154,21 @@ jQuery(document).ready(function($){
                 var ImgType = attachment[i].url.split('.')[attachment[i].url.split('.').length-1].toLowerCase()// short version of type (subtype in wordpress), relevant for classes search
 
                 if(cgJsClassAdmin.gallery.vars.allowedFileEndings.indexOf(ImgType)==-1){
+                    isDynamicMessageVisible = true;
                     cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the file types you trying to add is not allowed');
                     i++;continue;
                 }else{
                     if(location.search.indexOf('page=contest-gallery-pro')==-1 && ['pdf','zip','wav','mp3','mp4','mov'].indexOf(ImgType)>-1){
+                        isDynamicMessageVisible = true;
                         cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the file types you trying to add is only allowed to add in PRO version in backend');
                         i++;continue;
                     }
                 }
                 countAdded++;
+
+                if(typeof attachment[i].date == 'number'){// then must be new added and time * 1000
+                    attachment[i].date = new Date(attachment[i].date * 1000);
+                }
 
                 var hours = "0" + attachment[i].date.getHours();
                 var minutes = "0" + attachment[i].date.getMinutes();
@@ -220,6 +254,10 @@ jQuery(document).ready(function($){
             setTimeout(function (){
                 $cg_backend_info_container.find('.cg_manage_multiple_files_for_post, .cg_manage_multiple_files_for_post_prev').removeClass('cg_blink');
             },2000);
+
+            if(!isDynamicMessageVisible){
+                $cg_backend_info_container.find('.cg_manage_multiple_files_for_post').click();
+            }
 
             /*            if(countAdded && !isBreakDone){// seems to be better without it for understanding in the moment
                             $cg_backend_info_container.find('.cg_manage_multiple_files_for_post').click();

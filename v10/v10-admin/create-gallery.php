@@ -546,7 +546,7 @@ if(!empty($_POST['cg_create'])){
 					VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
 					CommNoteActive,ShowProfileImage,
 					AllowUploadJPG,AllowUploadPNG,AllowUploadGIF,AllowUploadICO,
-					AdditionalFiles,AdditionalFilesCount
+					AdditionalFiles,AdditionalFilesCount,ReviewComm
 					)
 					VALUES (%s,%d,%s,%s,
 					%d,%s,
@@ -564,7 +564,7 @@ if(!empty($_POST['cg_create'])){
                     %d,%d,%s,%s,
                     %d,%d,
                     %d,%d,%d,%d,
-                    %d,%d
+                    %d,%d,%d
 					)
 				",
             '',$nextIDgallery,$ForwardAfterRegUrl,$ForwardAfterRegText,
@@ -583,7 +583,7 @@ if(!empty($_POST['cg_create'])){
             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
             $CommNoteActive,$ShowProfileImage,
             $AllowUploadJPG,$AllowUploadPNG,$AllowUploadGIF,$AllowUploadICO,
-            $AdditionalFiles,$AdditionalFilesCount
+            $AdditionalFiles,$AdditionalFilesCount,$ReviewComm
         ) );
 
         // Create a registry form and options for all galleries since 14.0.0
