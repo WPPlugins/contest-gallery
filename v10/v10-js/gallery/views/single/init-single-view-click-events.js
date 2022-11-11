@@ -140,6 +140,24 @@ cgJsClass.gallery.views.singleViewClickEvents = {
 
         // ENTER textarea events (textarea) --- END
 
+        $(document).on('click','.cg-copy-original-file-link',function () {
+
+            var imageUrl = cgJsClass.gallery.function.general.tools.checkSsl(cgJsData[$(this).attr('data-cg-gid')].vars.rawData[$(this).attr('data-cg-real-id')]['full']);
+
+            var el = document.createElement('textarea');
+            el.value = imageUrl;
+            el.setAttribute('readonly', '');
+            el.style.position = 'absolute';
+            el.style.left = '-9999px';
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[$(this).attr('data-cg-gid')].OriginalFileSourceLinkCopied);
+
+        });
+
         $(document).on('click','.cg-image-image-href-to-copy',function () {
 
             var imageUrl = cgJsClass.gallery.views.singleView.createImageUrl($(this).attr('data-cg-gid'),$(this).attr('data-cg-real-id'),true);
@@ -154,7 +172,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             document.execCommand('copy');
             document.body.removeChild(el);
 
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[$(this).attr('data-cg-gid')].ImageLinkCopied);
+            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[$(this).attr('data-cg-gid')].GalleryFileLinkCopied);
 
         });
 
@@ -516,6 +534,32 @@ cgJsClass.gallery.views.singleViewClickEvents = {
                 if(cgJsClass.gallery.vars.profileImages[cgJsData[gid].vars.rawData[realId]['WpUserId']]){
                     profileImage = cgJsClass.gallery.vars.profileImages[cgJsData[gid].vars.rawData[realId]['WpUserId']];
                 }
+            }
+
+            if((cgJsData[gid].options.pro.ShowNickname && nickname) || $cgCenterInfoDiv.length){
+                cgJsClass.gallery.function.message.showPro('<div class="cg-center-show-profile-image-full-nickname">'+nickname+'</div><div class="cg-center-show-profile-image-full-show" style="background-image: url('+profileImage+');"></div>');
+            }else{
+                cgJsClass.gallery.function.message.showPro('<div class="cg-center-show-profile-image-full-show" style="background-image: url('+profileImage+');"></div>');
+            }
+
+        });
+
+        jQuery(document).on('click','.cg-center-image-comments-div .cg-center-image-comments-profile-image,.cg-center-image-comments-div-enter .cg-center-image-comments-user-data .cg-center-image-comments-profile-image',function () {
+
+            var gid =$(this).closest('.cgCenterDiv').attr('data-cg-gid');
+            var WpUserId =$(this).attr('data-cg-wp-user-id');
+            var $cgCenterInfoDiv = $(this).closest('.cg-center-info-div');
+
+            var nickname = '';
+
+            if(cgJsClass.gallery.vars.nicknames[WpUserId]){
+                nickname = cgJsClass.gallery.vars.nicknames[WpUserId];
+            }
+
+            var profileImage = '';
+
+            if(cgJsClass.gallery.vars.profileImages[WpUserId]){
+                profileImage = cgJsClass.gallery.vars.profileImages[WpUserId];
             }
 
             if((cgJsData[gid].options.pro.ShowNickname && nickname) || $cgCenterInfoDiv.length){

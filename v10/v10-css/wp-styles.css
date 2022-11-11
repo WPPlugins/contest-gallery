@@ -22222,3 +22222,7 @@ screen and (max-height:400px) {
 .media-frame-content[data-columns="12"] .attachment {
     width: 8.33%
 }
+
+.wp-core-ui .attachment .check .media-modal-icon{
+    background-size: cover;
+}

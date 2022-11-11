@@ -410,7 +410,7 @@ cgJsClass.gallery.function.message.setScrollForContainerIfRequired = function ($
 
     var windowHeight = jQuery(window).height();
 
-    var maxHeight = windowHeight/100*75-50;
+    var maxHeight = windowHeight/100*95-50;
     $cgMessagesContainer.find('#cgMessagesContent').css('max-height',maxHeight+'px');// set max height to go sure that full message is visible
 
     $cgMessagesContainer.addClass('cg_visibility_hidden');

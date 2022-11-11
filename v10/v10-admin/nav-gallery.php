@@ -8,12 +8,11 @@
 		add_option( "p_cgal1ery_reminder_time", time() );
 	}
 
-echo "<div id='cgAddFieldsPressedAfterContentModificationContent' class='cg_hide cg_notification_message cg_background_drop_content'><span class='cg_message_close'></span><p>There were changes done without saving</p><a class='cg_image_action_href' href=\"?page=".cg_get_version()."/index.php&define_upload=true&option_id=$GalleryID\"><span class='cg_image_action_span'>Continue without saving?</span>
-</a></div>";
+cg_add_fields_pressed_after_content_modification($GalleryID);
 
 echo "<div id='cgBackendGalleryDynamicMessage' class='cg_hide cg_notification_message_dynamic cg_background_drop_content'><span class='cg_message_close'></span><p class='cg_notification_message_dynamic_content'>There were changes done without saving</p></div>";
 
-echo "<div id='cgBackendBackgroundDrop' class='cg_hide'></div>";
+cg_backend_background_drop();
 
 echo "<div id='cgDocumentation'>";
 echo "<a href='https://www.contest-gallery.com/documentation/' target='_blank'><span>";

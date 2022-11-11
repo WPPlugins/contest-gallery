@@ -15,6 +15,11 @@ if(!function_exists('contest_gal1ery_create_table')){
         $tablename_options_visual = $wpdb->base_prefix . "$i"."contest_gal1ery_options_visual";
         $tablename_email = $wpdb->base_prefix . "$i"."contest_gal1ery_mail";
         $tablename_email_admin = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_admin";
+        $tablename_mail_user_upload = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_user_upload";
+        $tablename_mail_user_comment = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_user_comment";
+        $tablename_mail_user_vote = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_user_vote";
+        $tablename_user_comment_mails = $wpdb->base_prefix . "$i"."contest_gal1ery_user_comment_mails";
+        $tablename_user_vote_mails = $wpdb->base_prefix . "$i"."contest_gal1ery_user_vote_mails";
         $tablename_entries = $wpdb->base_prefix . "$i"."contest_gal1ery_entries";
         $tablename_create_user_entries = $wpdb->base_prefix . "$i"."contest_gal1ery_create_user_entries";
         $tablename_pro_options = $wpdb->base_prefix . "$i"."contest_gal1ery_pro_options";
@@ -97,7 +102,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Winner TINYINT DEFAULT 0,
 		IsProfileImage TINYINT DEFAULT 0,
 		MultipleFiles TEXT DEFAULT '',
-		CountCtoReview TINYINT DEFAULT 0
+		CountCtoReview TINYINT DEFAULT 0,
+		PositionNumber TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -297,7 +303,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Reply VARCHAR(200),
 		CC VARCHAR(200),
 		BCC VARCHAR(200),
-		URL VARCHAR(999),
+		URL TEXT,
 		Content TEXT
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
@@ -310,30 +316,198 @@ if(!function_exists('contest_gal1ery_create_table')){
                 $from = get_option('blogname');
                 $reply = get_option('admin_email');
                 $AdminMail = get_option('admin_email');
-                $Header = 'A new picture was published';
-                $ContentAdminMail = 'Dear Admin<br/><br/>A new picture was published<br/><br/><br/>$info$';
+                $Header = 'A new file was published';
+                $ContentAdminMail = 'Dear Admin<br/><br/>A new file was published<br/><br/>$info$';
 
                 foreach ($collectIDs as $key => $value) {
-
 
                     $wpdb->query($wpdb->prepare(
                         "
                                 INSERT INTO $tablename_email_admin
                                 ( id, GalleryID, Admin, AdminMail,
-                                Header,Reply,cc,
-                                bcc,Url,Content)
+                                Header,Reply,CC,
+                                BCC,Url,Content)
                                 VALUES ( %s,%d,%s,%s,
                                 %s,%s,%s,
                                 %s,%s,%s)
                             ",
                         '',$value,$from,$AdminMail,
-                        $Header,$reply,$reply,
-                        $reply,'',$ContentAdminMail
+                        $Header,'','',
+                        '','',$ContentAdminMail
                     ));
 
                 }
 
             }
+        }
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mail_user_upload'") != $tablename_mail_user_upload){
+            $sql = "CREATE TABLE $tablename_mail_user_upload (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (11) DEFAULT 0,
+		InformUserUpload TINYINT DEFAULT 0,
+		Header TEXT DEFAULT '',
+		Subject TEXT DEFAULT '',
+		Reply TEXT DEFAULT '',
+		CC TEXT DEFAULT '',
+		BCC TEXT DEFAULT '',
+		Content TEXT DEFAULT '',
+		ContentInfoWithoutFileSource TINYINT DEFAULT 0
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
+
+            if($tableOptionsHasToBeCreated==false){
+
+                // Determine email of blog admin and variables for email table
+                $from = get_option('blogname');
+                $reply = get_option('admin_email');
+                $Subject = 'Your file was published';
+                $ContentAdminMail = 'Dear Sir or Madam<br/><br/>Your file was published<br/><br/>$info$';
+
+                foreach ($collectIDs as $key => $value) {
+
+                    $wpdb->query($wpdb->prepare(
+                        "
+                                INSERT INTO $tablename_mail_user_upload
+                                ( id, GalleryID, InformUserUpload, Header, 
+                                Subject,Reply,CC,
+                                BCC,Content,ContentInfoWithoutFileSource)
+                                VALUES ( %s,%d,%d,%s,
+                                %s,%s,%s,
+                                %s,%s,%d)
+                            ",
+                        '',$value,0,$from,
+                        $Subject,$reply,'',
+                        '',$ContentAdminMail,0
+                    ));
+
+                }
+
+            }
+        }
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mail_user_comment'") != $tablename_mail_user_comment){
+            $sql = "CREATE TABLE $tablename_mail_user_comment (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (11) DEFAULT 0,
+		InformUserComment TINYINT DEFAULT 0,
+		Header TEXT DEFAULT '',
+		Subject TEXT DEFAULT '',
+		Reply TEXT DEFAULT '',
+		CC TEXT DEFAULT '',
+		BCC TEXT DEFAULT '',
+		Content TEXT DEFAULT '',
+		URL TEXT DEFAULT '',
+		MailInterval VARCHAR(30) DEFAULT ''
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
+
+            if($tableOptionsHasToBeCreated==false){
+
+                // Determine email of blog admin and variables for email table
+                $from = get_option('blogname');
+                $reply = get_option('admin_email');
+                $Subject = 'Your file(s) were commented';
+                $Content = 'Dear Sir or Madam<br/><br/>Your file(s) were commented<br/><br/>$info$';
+
+                foreach ($collectIDs as $key => $value) {
+
+                    $wpdb->query($wpdb->prepare(
+                        "
+                                INSERT INTO $tablename_mail_user_comment
+                                ( id, GalleryID, InformUserComment, Header, 
+                                Subject,Reply,CC,
+                                BCC,Content,URL,MailInterval)
+                                VALUES ( %s,%d,%s,%s,
+                                %s,%s,%s,
+                                %s,%s,%s,%s)
+                            ",
+                        '',$value,0,$from,
+                        $Subject,$reply,'',
+                        '',$Content,'','24h'
+                    ));
+
+                }
+
+            }
+        }
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mail_user_vote'") != $tablename_mail_user_vote){
+            $sql = "CREATE TABLE $tablename_mail_user_vote (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (11) DEFAULT 0,
+		InformUserVote TINYINT DEFAULT 0,
+		Header TEXT DEFAULT '',
+		Subject TEXT DEFAULT '',
+		Reply TEXT DEFAULT '',
+		CC TEXT DEFAULT '',
+		BCC TEXT DEFAULT '',
+		Content TEXT DEFAULT '',
+		URL TEXT DEFAULT '',
+		MailInterval VARCHAR(30) DEFAULT ''
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
+
+            if($tableOptionsHasToBeCreated==false){
+
+                // Determine email of blog admin and variables for email table
+                $from = get_option('blogname');
+                $reply = get_option('admin_email');
+                $Subject = 'Your file(s) were voted';
+                $Content = 'Dear Sir or Madam<br/><br/>Your file(s) were voted<br/><br/><br/>$info$';
+
+                foreach ($collectIDs as $key => $value) {
+
+                    $wpdb->query($wpdb->prepare(
+                        "
+                                INSERT INTO $tablename_mail_user_vote
+                                ( id, GalleryID, InformUserVote, Header, 
+                                Subject,Reply,CC,
+                                BCC,Content,URL,MailInterval)
+                                VALUES ( %s,%d,%d,%s,
+                                %s,%s,%s,
+                                %s,%s,%s,%s)
+                            ",
+                        '',$value,0,$from,
+                        $Subject,$reply,'',
+                        '',$Content,'','24h'
+                    ));
+
+                }
+
+            }
+        }
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_user_comment_mails'") != $tablename_user_comment_mails){
+            $sql = "CREATE TABLE $tablename_user_comment_mails (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (11) DEFAULT 0,
+		Tstamp INT (11) DEFAULT 0,
+		WpUserId INT (11) DEFAULT 0,
+		Content TEXT DEFAULT ''
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
+        }
+
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_user_vote_mails'") != $tablename_user_vote_mails){
+            $sql = "CREATE TABLE $tablename_user_vote_mails (
+		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT (11) DEFAULT 0,
+		Tstamp INT (11) DEFAULT 0,
+		WpUserId INT (11) DEFAULT 0,
+		Content TEXT DEFAULT ''
+		) DEFAULT CHARACTER SET utf8";
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
         }
 
         // created 14.08.2021
@@ -342,13 +516,13 @@ if(!function_exists('contest_gal1ery_create_table')){
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_comments_notification_options'") != $tablename_comments_notification_options){
             $sql = "CREATE TABLE $tablename_comments_notification_options (
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT (99),
-		CommNoteAddressor VARCHAR(1000),
-		CommNoteAdminMail VARCHAR(1000),
-		CommNoteCC VARCHAR(1000),
-		CommNoteBCC VARCHAR(1000),
-		CommNoteReply VARCHAR(1000),
-		CommNoteSubject VARCHAR(1000),
+		GalleryID INT (11),
+		CommNoteAddressor TEXT,
+		CommNoteAdminMail TEXT,
+		CommNoteCC TEXT,
+		CommNoteBCC TEXT,
+		CommNoteReply TEXT,
+		CommNoteSubject TEXT,
 		CommNoteContent TEXT
 		) DEFAULT CHARACTER SET utf8";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
@@ -423,7 +597,9 @@ if(!function_exists('contest_gal1ery_create_table')){
 		BorderRadiusRegistry TINYINT DEFAULT 0,
 		BorderRadiusLogin TINYINT DEFAULT 0,
 		ThankVote TINYINT DEFAULT 0,
-		GeneralID TINYINT DEFAULT 0
+		GeneralID TINYINT DEFAULT 0,
+		CopyOriginalFileLink TINYINT DEFAULT 0,
+		ForwardOriginalFile TINYINT DEFAULT 0
 		) DEFAULT CHARACTER SET utf8";
 
 

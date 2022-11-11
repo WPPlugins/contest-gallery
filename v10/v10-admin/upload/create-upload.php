@@ -185,47 +185,6 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
         <?php
 
-        //echo "<div id='cgTinymceCollection' class='cg_hide'>";
-       // for($i=0;$i<=10;$i++){
-
-           // $editor_id = "htmlFieldTemplate$i";
-
-            // TinyMCE Editor to take as copy for template
-           // echo "<div id='htmlEditorTemplateDiv$i' class='htmlEditorTemplateDiv' style='display:none;'>";
-       //     $testVal = "";
-            //wp_editor($testVal, $editor_id, $settingsHTMLarea);
-   // echo "<textarea class='cg-wp-editor-template' id='$editor_id' ></textarea>";
-        //    echo "</div>";
-
-      //  }
-     //   echo "</div>";
-
-
-        // ---------------- AUSGABE des gespeicherten Formulares
-
-        /*
-
-            $deleteFieldnumber = @$_POST['deleteFieldnumber'];
-            $changeFieldRow = @$_POST['changeFieldRow'];
-            $addField = @$_POST['addField'];
-
-
-            //echo 'deleteFieldnumber:<br/>';
-            //print_r($deleteFieldnumber);echo '<br/>';
-            //echo 'changeFieldRow:<br/>';
-            //print_r($changeFieldRow);echo '<br/>';
-            //echo 'addField:<br/>';
-            //print_r($addField);
-            //echo '<br/>';
-
-
-        // Jeder sechste wird ausgewertet, um festzustellen, um welche Feldart sich handelt
-        $i3 = 7;
-        $key = 0;
-
-        // Field type
-        $ft ='';*/
-
         // IDs of the div boxes
         $nfCount = 10;
         $kfCount = 20;
@@ -677,7 +636,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
 
         foreach ($selectFormInput as $value) {
 
-            if(@$value->Field_Type == 'check-f'){// AGREEMENT FIELD
+            if(!empty($value->Field_Type) && $value->Field_Type == 'check-f'){// AGREEMENT FIELD
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -685,8 +644,8 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 // 2 = Felderfordernis
 
                 //ermitteln der Feldnummer
-                @$fieldOrder = $value->Field_Order;
-                @$fieldVersion = $value->Version;
+                $fieldOrder = $value->Field_Order;
+                $fieldVersion = $value->Version;
                 $fieldOrderKey = "$fieldOrder";
                 $id = $value->id; // Unique ID des Form Feldes
                 $idKey = "$id";
@@ -828,16 +787,16 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 
                 // Feld l�schen M�glichkeit
-                @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$dtCount' titel='$id'>";
+                $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$dtCount' titel='$id'>";
 
-                if($id==@$Field1IdGalleryView){$checked='checked';}
+                if(!empty($Field1IdGalleryView) && $id==$Field1IdGalleryView){$checked='checked';}
                 else{$checked='';}
 
 
 
                 //echo "<br>id: $id<br>";
                 //echo "<br>Use_as_URL_id: $Use_as_URL_id<br>";
-                if(@$Use_as_URL==1 and $id==@$Use_as_URL_id){$checkedURL='checked';}
+                if(!empty($Use_as_URL) && !empty($Use_as_URL_id) && $Use_as_URL==1 && $id==$Use_as_URL_id){$checkedURL='checked';}
                 else{$checkedURL='';}
 
                 $Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
@@ -940,7 +899,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
             }
 
 
-            if(@$value->Field_Type == 'text-f'){
+            if(!empty($value->Field_Type) && $value->Field_Type == 'text-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -1122,7 +1081,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
 
             }
 
-            if(@$value->Field_Type == 'fbt-f'){
+            if(!empty($value->Field_Type) && $value->Field_Type == 'fbt-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -1158,25 +1117,25 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 
                 // Feld l�schen M�glichkeit
-                @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' data-field-type='fbt' alt='$fbtCount' titel='$id'>";
+                $deleteField = "<input class='cg_delete_form_field' type='button' value='-' data-field-type='fbt' alt='$fbtCount' titel='$id'>";
 
-                if($id==@$Field1IdGalleryView){$checked='checked';}
+                if(!empty($Field1IdGalleryView) && $id==$Field1IdGalleryView){$checked='checked';}
                 else{$checked='';}
 
 
 
                 //echo "<br>id: $id<br>";
                 //echo "<br>Use_as_URL_id: $Use_as_URL_id<br>";
-                if(@$Use_as_URL==1 and $id==@$Use_as_URL_id){$checkedURL='checked';}
+                if(!empty($Use_as_URL) && !empty($Use_as_URL_id) && $Use_as_URL==1 && $id==$Use_as_URL_id){$checkedURL='checked';}
                 else{$checkedURL='';}
 
-                @$Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
+                $Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
 
-                if(@$Show_Slider==1){$checkedShow_Slider='checked';}
+                if($Show_Slider==1){$checkedShow_Slider='checked';}
                 else{$checkedShow_Slider='';}
 
 
-                if($id==$Field2IdGalleryView){$checkedShowTag='checked';}
+                if(!empty($Field2IdGalleryView) && $id==$Field2IdGalleryView){$checkedShowTag='checked';}
                 else{$checkedShowTag='';}
 
 
@@ -1257,7 +1216,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
 
             }
 
-            if(@$value->Field_Type == 'url-f'){
+            if(!empty($value->Field_Type) && $value->Field_Type == 'url-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -1296,20 +1255,20 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
 
                 // Feld l�schen M�glichkeit
-                @$deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$urlCount' titel='$id'>";
+                $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$urlCount' titel='$id'>";
 
 
-                if($id==@$Field1IdGalleryView){$checked='checked';}
+                if(!empty($Field1IdGalleryView) && $id==$Field1IdGalleryView){$checked='checked';}
                 else{$checked='';}
 
                 //echo "<br>id: $id<br>";
                 //echo "<br>Use_as_URL_id: $Use_as_URL_id<br>";
-                if(@$Use_as_URL==1 and $id==@$Use_as_URL_id){$checkedURL='checked';}
+                if($Use_as_URL==1 and $id==$Use_as_URL_id){$checkedURL='checked';}
                 else{$checkedURL='';}
 
-                @$Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
+                $Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
 
-                if(@$Show_Slider==1){$checkedShow_Slider='checked';}
+                if($Show_Slider==1){$checkedShow_Slider='checked';}
                 else{$checkedShow_Slider='';}
 
 
@@ -1390,7 +1349,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
             }
 
 
-            if(@$value->Field_Type == 'email-f'){
+            if($value->Field_Type == 'email-f'){
 
                 // Feldtyp
                 // 1 = Feldtitel
@@ -1432,12 +1391,12 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 // Feld l�schen M�glichkeit
                 $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$efCount' titel='$id'>";
 
-                if($id==@$Field1IdGalleryView){$checked='checked';}
+                if($id==$Field1IdGalleryView){$checked='checked';}
                 else{$checked='';}
 
-                @$Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
+                $Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
 
-                if(@$Show_Slider==1){$checkedShow_Slider='checked';}
+                if($Show_Slider==1){$checkedShow_Slider='checked';}
                 else{$checkedShow_Slider='';}
 
                 echo "<div style='width:260px;float:right;text-align:right;display:none;'>";
@@ -1500,7 +1459,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
             }
 
 
-            if(@$value->Field_Type == 'comment-f'){
+            if($value->Field_Type == 'comment-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -1541,13 +1500,13 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$kfCount' titel='$id'>";
 
 
-                if($id==@$Field1IdGalleryView){$checked='checked';}
+                if($id==$Field1IdGalleryView){$checked='checked';}
                 else{$checked='';}
 
 
-                @$Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
+                $Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
 
-                if(@$Show_Slider==1){$checkedShow_Slider='checked';}
+                if($Show_Slider==1){$checkedShow_Slider='checked';}
                 else{$checkedShow_Slider='';}
 
 
@@ -1627,7 +1586,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
             }
 
 
-            if(@$value->Field_Type == 'fbd-f'){
+            if($value->Field_Type == 'fbd-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -1668,13 +1627,13 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 $deleteField = "<input class='cg_delete_form_field' type='button' value='-' data-field-type='fbd' alt='$fbdCount' titel='$id'>";
 
 
-                if($id==@$Field1IdGalleryView){$checked='checked';}
+                if($id==$Field1IdGalleryView){$checked='checked';}
                 else{$checked='';}
 
 
-                @$Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
+                $Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
 
-                if(@$Show_Slider==1){$checkedShow_Slider='checked';}
+                if($Show_Slider==1){$checkedShow_Slider='checked';}
                 else{$checkedShow_Slider='';}
 
 
@@ -1754,7 +1713,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
 
             // Admin fields here
 
-            if(@$value->Field_Type == 'html-f'){
+            if($value->Field_Type == 'html-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -1845,7 +1804,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
             }
 
 
-            if(@$value->Field_Type == 'caRo-f'){
+            if($value->Field_Type == 'caRo-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -1911,7 +1870,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
 
             }
 
-            if(@$value->Field_Type == 'caRoRe-f'){
+            if($value->Field_Type == 'caRoRe-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -2059,7 +2018,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 // Feld l�schen M�glichkeit
                 $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$seCount' titel='$id'>";
 
-                if($id==@$Field1IdGalleryView){$checked='checked';}
+                if($id==$Field1IdGalleryView){$checked='checked';}
                 else{$checked='';}
 
 
@@ -2175,7 +2134,7 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
 
             }
 
-            if(@$value->Field_Type == 'selectc-f'){
+            if($value->Field_Type == 'selectc-f'){
 
                 // Feldtyp
                 // Feldreihenfolge
@@ -2213,13 +2172,13 @@ Hold <b>SHIFT</b> to select multiple types.<br>Hold <b>STRG/CMD</b> to add remov
                 // Feld l�schen M�glichkeit
                 $deleteField = "<input class='cg_delete_form_field' type='button' value='-' alt='$secCount' titel='$id'>";
 
-                if($id==@$Field1IdGalleryView){$checked='checked';}
+                if($id==$Field1IdGalleryView){$checked='checked';}
                 else{$checked='';}
 
 
-                @$Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
+                $Show_Slider = $wpdb->get_var("SELECT Show_Slider FROM $tablename_form_input WHERE id = '$id'");
 
-                if(@$Show_Slider==1){$checkedShow_Slider='checked';}
+                if($Show_Slider==1){$checkedShow_Slider='checked';}
                 else{$checkedShow_Slider='';}
 
 

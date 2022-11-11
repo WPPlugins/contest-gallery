@@ -92,7 +92,6 @@ cgJsClass.gallery.resize = {
                     if(cgJsData[gid].vars.rawData){
                         dataLength = Object.keys(cgJsData[gid].vars.rawData).length;
                     }
-
                     if(dataLength){
                         if(cgJsData[gid].vars.currentLook=='height'){
                             cgJsClass.gallery.heightLogic.init($,gid,false,false,false,false,false,false,false,true);
@@ -118,6 +117,14 @@ cgJsClass.gallery.resize = {
                                 cgJsClass.gallery.blogLogic.changeWidth(null,null,cgJsData[gid].vars.mainCGdivHelperParent,gid,false,true);
                             }
                         }
+
+                        if(cgJsClass.gallery.vars.fullwindow == gid){
+                            cgJsClass.gallery.views.addRemoveSticky(cgJsData[gid].vars.mainCGdivHelperParent,cgJsData[gid].vars.mainCGdivHelperParent.scrollTop(),true,gid);
+                            cgJsClass.gallery.blogLogic.setWidthMainCGdivFullWindowConfigurationArea(gid);
+                            cgJsClass.gallery.blogLogic.setTopMainCGdivFullWindowConfigurationArea(gid);
+                            cgJsClass.gallery.views.clickFurtherImagesStep.setBottomContainerAsTextWidth(gid);
+                        }
+
                     }
 
                     if(cgJsData[gid].vars.openedRealId>=1){
@@ -130,6 +137,7 @@ cgJsClass.gallery.resize = {
 
                     cgJsClass.gallery.categories.checkIfShowMoreForCatAreaRequired(gid);
 
+                    cgJsClass.gallery.function.general.tools.setHeaderWidth(gid);
 
                     //    cgJsClass.gallery.resize.resizeInfo(gid);
 

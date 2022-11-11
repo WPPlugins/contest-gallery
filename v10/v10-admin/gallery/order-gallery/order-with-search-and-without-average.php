@@ -26,8 +26,9 @@
 
 $orderBy = 'rowid';
 switch($order){
-    case 'date_desc': $orderBy ='rowid'; break;
-    case 'date_asc': $orderBy ='rowid'; break;
+    case 'custom': $orderBy ='PositionNumber ASC, id'; break;
+    case 'date_desc': $orderBy ='id'; break;
+    case 'date_asc': $orderBy ='id'; break;
     case 'rating_desc': $orderBy = ($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)) ? 'CountR' : 'CountS'; break;
     case 'rating_asc': $orderBy = ($AllowRating==1 OR ($AllowRating>=12 && $AllowRating<=20)) ? 'CountR' : 'CountS'; break;
     case 'comments_desc': $orderBy ='CountC'; break;
@@ -36,6 +37,7 @@ switch($order){
 
 $direction = 'DESC';
 switch($order){
+    case 'custom': $direction ='DESC'; break;
     case 'date_desc': $direction ='DESC'; break;
     case 'date_asc': $direction ='ASC'; break;
     case 'rating_desc': $direction = 'DESC'; break;

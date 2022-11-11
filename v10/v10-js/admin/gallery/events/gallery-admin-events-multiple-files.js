@@ -88,16 +88,13 @@ jQuery(document).ready(function ($) {
 
     });
 
-    $(document).on('click','#cgMultipleFilesForPostContainerFadeBackground.cg_active, #cgMultipleFilesForPostContainer .cg_message_close',function () {
-        cgJsClassAdmin.gallery.functions.hideMultipleFilesContainerForPost($);
-    });
-
     var $cg_backend_info_container;
 
     $(document).on('click','#cgSortable .cg_manage_multiple_files_for_post',function () {
 
         $cg_backend_info_container = $(this).closest('.cg_backend_info_container');
         cgJsClassAdmin.gallery.vars.$cg_backend_info_container = $cg_backend_info_container;
+        cgJsClassAdmin.gallery.functions.showCgBackendBackgroundDrop();
         var realId = $cg_backend_info_container.attr('data-cg-real-id');
         var cg_multiple_files_for_post = $cg_backend_info_container.find('.cg_multiple_files_for_post').val();
         cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId] = JSON.parse(cg_multiple_files_for_post);

@@ -74,11 +74,10 @@ echo "<div style='margin-top: 7px; height:35px;'>";
 ?>
 
     <!--<input type="number" value="" class="regular-text process_custom_images" id="process_custom_images" name="" max="10" min="1" step="10">-->
-    <div style="display:inline;float:left;width:300px;" id="cgAddImagesWpUploader">
-        <button class="cg_upload_wp_images_button button cg_backend_button_gallery_action">Add Files</button>
-        <br/>
-<!--        <div style="margin-top: 5px;"><b>Allowed file types backend:</b> JPG, PNG, GIF and ICO</div>
-        <div style="margin-top: 5px;"><b>Allowed file types frontend:</b> JPG, PNG, GIF and ICO</div>-->
+    <div style="display:flex;float:left;width:500px;" id="cgAddImagesWpUploader">
+        <button class="cg_upload_wp_images_button button cg_backend_button_gallery_action" style="margin-right: 15px;">Add files</button>
+
+        <br>
     </div>
 
 <?php

@@ -10,7 +10,6 @@ cgJsClassAdmin.gallery.functions = {
 
     },
     load: function($,isAddImages,$formLinkObject,isImagesAdded){
-
         if(isAddImages){
             $('#cg_uploading_gif').hide();
             $('#cg_uploading_div').hide();
@@ -89,20 +88,20 @@ cgJsClassAdmin.gallery.functions = {
 
         // fallback to go sure if empty or old order options are activated
         if(!cgOrder_BG){
-            cgOrder_BG = 'date_desc';
+            cgOrder_BG = 'custom';
         }else if(cgOrder_BG=='rating_desc_average' || cgOrder_BG=='rating_asc_average' || cgOrder_BG=='rating_desc_average_with_manip' || cgOrder_BG=='rating_asc_average_with_manip'){
-            cgOrder_BG = 'date_desc';
+            cgOrder_BG = 'custom';
         }
 
         // check if generally available as option. If not date desc as fallback.
         // switching from one to multiple stars and the other way round might cause not existing order if order other kind of rating was selected
         if(!$('#cgOrderSelect option[value='+cgOrder_BG+']').length){
-            cgOrder_BG = 'date_desc';
+            cgOrder_BG = 'custom';
         }
 
         if(cgOrder_BG){
             if(cgOrder_BG.indexOf('_average')>-1 && $('#cgAllowRating').val()!=1){
-                if(cgOrder_BG){$('#cgOrderValue').val('date_desc');}
+                if(cgOrder_BG){$('#cgOrderValue').val('custom');}
             }else{
                 if(cgOrder_BG){$('#cgOrderValue').val(cgOrder_BG);}
             }
@@ -134,7 +133,8 @@ cgJsClassAdmin.gallery.functions = {
 
             if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
 
-            $('#cgBackendBackgroundDrop, #cgAddFieldsPressedAfterContentModificationContent').removeClass('cg_active');
+            cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+
             cgJsClassAdmin.gallery.vars.selectChanged = false;
             cgJsClassAdmin.gallery.vars.inputsChanged = false;
 
@@ -147,6 +147,13 @@ cgJsClassAdmin.gallery.functions = {
             var $cgStepsNavigationTop = $(htmlDom.getElementById('cgStepsNavigationTop'));
             $cgStepsNavigationTop.removeClass('cg_hide');
             var $cgStepsNavigationBottom = $(htmlDom.getElementById('cgStepsNavigationBottom'));
+            var cg_files_count_total = $(htmlDom.getElementById('cg_files_count_total')).val();
+
+            if(cg_files_count_total>1){
+                var cg_files_count_total = $('#cg_sort_files_form_button').removeClass('cg_hide');
+            }else{
+                var cg_files_count_total = $('#cg_sort_files_form_button').addClass('cg_hide');
+            }
 
             $cgStepsNavigationTop.insertAfter($('#cgGalleryLoader'));
             $cgSortable.insertAfter($cgStepsNavigationTop);
@@ -228,165 +235,6 @@ cgJsClassAdmin.gallery.functions = {
             jQuery('#cgBackendGalleryDynamicMessage').removeClass('cg_hide').find('.cg_notification_message_dynamic_content').html(message);
         }
     },
-    changeViewByControl: function ($,$cgStep,$cgStart,isFormSubmit,isInput,isRealFormSubmit,$selected) {
-
-        $('#chooseAll').prop('checked',false);
-
-        if($cgStep){
-            $('#cgStepValue').val($cgStep.attr('data-cg-step-value'));
-        }
-        //console.log($('#cgStepsNavigationTop .cg_step.cg_step_selected').first().attr('data-cg-start'));
-        //console.log($('#cgStepsNavigationTop .cg_step.cg_step_selected'));
-
-        if($cgStart){
-            $('#cgStartValue').val($cgStart.attr('data-cg-start'));
-        }else{
-            if(!isInput){
-                $('#cgStartValue').val($('#cgStepsNavigationTop .cg_step.cg_step_selected').first().attr('data-cg-start'));
-            }
-        }
-
-        var $cgGallerySubmit = $('#cgGallerySubmit').addClass('cg_hide');
-        var $cgSortable = $('#cgSortable').addClass('cg_hide');
-        var $cgGalleryLoader = $('#cgGalleryLoader').removeClass('cg_hide');
-        var $cgStepsNavigationTop = $('#cgStepsNavigationTop').addClass('cg_hide');
-        var $cgStepsNavigationBottom = $('#cgStepsNavigationBottom').addClass('cg_hide');
-
-        if(isFormSubmit){
-            $('#cgGalleryFormSubmit').prop('disabled',false);
-        }
-
-        var form = document.getElementById('cgGalleryForm');
-        var $form = $(form);
-        $form.find('.cg_disabled_send').prop('disabled',true).removeClass('cg_input_vars_count');
-        console.log('how many fields send:');
-        console.log($form.find('.cg_input_vars_count').length);
-        var formPostData = new FormData(form);
-
-        // !IMPORTANT!!!! Do not remove otherwise recursion error! needs to check first time new backend ajax version 10.9.9 null null is instaled
-        formPostData.append('cgBackendHash',$('#cgBackendHash').val());
-
-        if(isRealFormSubmit){
-            formPostData.append('cgIsRealFormSubmit', true);
-        }
-
-        var gid = $('#cgBackendGalleryId').val();
-
-        // BG is for backend gallery
-        localStorage.setItem('cgStart_BG_'+gid, $('#cgStartValue').val());
-        localStorage.setItem('cgStep_BG_'+gid, $('#cgStepValue').val());
-        if($selected){
-            if($selected.closest('#cgOrderSelectCustomFields').length || $selected.closest('#cgOrderSelectFurtherFields').length){
-                localStorage.setItem('cgOrder_BG_'+gid, 'date_desc');
-            }else{
-                localStorage.setItem('cgOrder_BG_'+gid, $('#cgOrderSelect').val());
-            }
-        }else{
-            localStorage.setItem('cgOrder_BG_'+gid, $('#cgOrderSelect').val());
-        }
-
-        localStorage.setItem('cgSearch_BG_'+gid, $('#cgSearchInput').val());
-
-        if(isFormSubmit){
-            var scrollTop = $('#cgGalleryForm').offset().top-50;
-            $(window).scrollTop(scrollTop);
-        }
-
-         //  console.trace();
-        // AJAX Call - Submit Form
-        cgJsClassAdmin.gallery.functions.requests.push($.ajax({
-            url: 'admin-ajax.php',
-            method: 'post',
-            data: formPostData,
-            dataType: null,
-            contentType: false,
-            processData: false
-        }).done(function(response) {
-
-            // to go sure remove it on every load
-            $('#cgDeleteOriginalImageSourceAlso').remove();
-
-            if(response=='newversion'){
-
-                var $wpBodyContent = jQuery('#wpbody-content');
-                $wpBodyContent.empty();
-                $wpBodyContent.prepend('<p id="cgNewGalleryVersionDetected">New Contest Gallery version detected. Page needs to be reloaded. <br>Reload will be initiated ...</p>');
-
-                setTimeout(function () {
-                    location.reload();
-                },3500);
-
-                return;
-
-            }
-
-            if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
-            $('#cgBackendBackgroundDrop, #cgAddFieldsPressedAfterContentModificationContent').removeClass('cg_active');
-            cgJsClassAdmin.gallery.vars.selectChanged = false;
-            cgJsClassAdmin.gallery.vars.inputsChanged = false;
-
-            var htmlDom = new DOMParser().parseFromString(response, 'text/html');
-
-            var DOM_cgSortable = htmlDom.getElementById('cgSortable');
-            var DOM_cgGallerySubmit = htmlDom.getElementById('cgGallerySubmit');
-            var DOM_cgStepsNavigationTop = htmlDom.getElementById('cgStepsNavigationTop');
-            var DOM_cgStepsNavigationBottom = htmlDom.getElementById('cgStepsNavigationBottom');
-            var $cgCatWidgetTable = $(htmlDom.getElementById('cgCatWidgetTable'));
-            $('#cgCatWidgetTable').replaceWith($cgCatWidgetTable);
-
-            $cgGalleryLoader.addClass('cg_hide');
-
-            $cgStepsNavigationTop.get(0).replaceWith(DOM_cgStepsNavigationTop);
-            $(DOM_cgStepsNavigationTop).removeClass('cg_hide');
-            $cgSortable.get(0).replaceWith(DOM_cgSortable);
-            $(DOM_cgSortable).removeClass('cg_hide');
-
-            var isNoImagesFound = false;
-
-            // new cg sortable has to taken for search!!!
-            if($(DOM_cgSortable).find('.cg_backend_info_container').length>=1){
-                $cgGallerySubmit.replaceWith(DOM_cgGallerySubmit);
-                $(DOM_cgGallerySubmit).removeClass('cg_hide');
-                $('#cgViewControl').removeClass('cg_hide');
-                $cgSortable.find('#cgNoImagesFound').addClass('cg_hide');
-            }else{
-                isNoImagesFound = true;
-                $(DOM_cgSortable).find('#cgNoImagesFound').removeClass('cg_hide');
-                //$(DOM_cgSortable).addClass('cg_hide');
-                $('#cgGallerySubmit').addClass('cg_hide');
-            }
-
-            if($cgStepsNavigationBottom.length){
-                $cgStepsNavigationBottom.get(0).replaceWith(DOM_cgStepsNavigationBottom);
-                $(DOM_cgStepsNavigationBottom).removeClass('cg_hide');
-            }
-
-            cgJsClassAdmin.gallery.functions.markSearchedValueFields($);
-
-            if(isFormSubmit){
-                $("#cg_changes_saved").fadeOut(4000);
-            }else{
-                $("#cg_changes_saved").remove();
-            }
-
-            $('#cgStepsChanged').prop('disabled',true);
-
-            cgJsClassAdmin.gallery.functions.sortableInit($);
-            cgJsClassAdmin.gallery.functions.markSortedByCustomFields($);
-            cgJsClassAdmin.gallery.functions.initDateTimePicker($);
-
-            if(isNoImagesFound){
-                cgJsClassAdmin.gallery.functions.checkIfFurtherImagesAvailable($);
-            }
-
-        }).fail(function(xhr, status, error) {
-
-        }).always(function() {
-
-        }));
-
-
-    },
     markSearchedValueFields: function ($) {
 
         var $cgSearchInput = $('#cgSearchInput');
@@ -413,7 +261,7 @@ cgJsClassAdmin.gallery.functions = {
 
         var $cgOrderSelect = $('#cgOrderSelect');
         var cgOrderSelectValue = $cgOrderSelect.val();
-        if(cgOrderSelectValue!='date_desc'){
+        if(cgOrderSelectValue!='custom'){
             $cgOrderSelect.addClass('cg_searched_value');
         }else{
             $cgOrderSelect.removeClass('cg_searched_value');
@@ -447,7 +295,6 @@ cgJsClassAdmin.gallery.functions = {
     },
     checkIfFurtherImagesAvailable: function($){
 
-        $('#chooseAction1').val(1); //!Important to do it here, otherwise will try to delete pics again!!!
         if($('#cgStepsNavigationTop .cg_step').length){// happens when images in last step were deleted!!!
             $('#cgStepsNavigationTop .cg_step:last-child').click();
         }
@@ -543,7 +390,7 @@ cgJsClassAdmin.gallery.functions = {
         // to go simply sure that nothing will be deleted!!!
         jQuery('#cgGalleryForm').find('.cg_delete').remove();
 
-        cgJsClassAdmin.gallery.functions.changeViewByControl(jQuery, null, null, null, true);
+        cgJsClassAdmin.gallery.load.changeViewByControl(jQuery, null, null, null, true);
 
     },
     markSortedByCustomFields: function ($){
@@ -757,10 +604,20 @@ cgJsClassAdmin.gallery.functions = {
         }
 
     },
-    hideMultipleFilesContainerForPost: function ($){
-        $('#cgMultipleFilesForPostContainerFadeBackground').addClass('cg_hide').removeClass('cg_active');
-        $('#cgMultipleFilesForPostContainer').addClass('cg_hide');
+    hideCgBackendBackgroundDrop: function (){
+        jQuery('.cg_backend_action_container').addClass('cg_hide');
+        jQuery('#wpbody-content').removeClass('cg_active cg_pointer_events_none');
+        jQuery('#cgBackendBackgroundDrop').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
         jQuery('body').removeClass('cg_no_scroll');
+    },
+    showCgBackendBackgroundDrop: function (){
+        // console.trace();
+        jQuery('#cgBackendBackgroundDrop').removeClass('cg_hide').addClass('cg_active');
+        jQuery('body').addClass('cg_no_scroll');
+    },
+    hideMultipleFilesContainerForPost: function ($){
+        $('#cgMultipleFilesForPostContainer').addClass('cg_hide');
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
     },
     hideShowAddAdditionalFilesLabel: function ($cg_preview_files_container,realId){
 

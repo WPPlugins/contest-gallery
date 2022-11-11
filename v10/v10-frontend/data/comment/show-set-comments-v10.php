@@ -32,7 +32,6 @@ $options =json_decode(fread($fp,filesize($options)),true);
 if(!empty($options[$galeryIDuser])){
     $options = $options[$galeryIDuser];
 }
-
 fclose($fp);
 
 if($options['general']['AllowComments']!=1){
@@ -82,6 +81,9 @@ global $wpdb;
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
 $tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
+$tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
+$tablename_user_comment_mails = $wpdb->prefix . "contest_gal1ery_user_comment_mails";
+$wp_users = $wpdb->prefix . "users";
 
 $userIP = cg_get_user_ip();
 
@@ -153,10 +155,6 @@ fclose($fp);
 // count active comments correctly
 $countActiveComments = 0;
 $countCountCtoReview = 0;
-if(!empty($options['pro']['ReviewComm'])){
-    $countCountCtoReview = 1;// because current comment has to be reviewed
-}
-
 
 // process rating comments data file --- ENDE
 

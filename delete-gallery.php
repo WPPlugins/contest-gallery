@@ -22,6 +22,11 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
     $tablenameOptionsPro = $wpdb->prefix . "contest_gal1ery_pro_options";
     $tablename_create_user_form = $wpdb->prefix . "contest_gal1ery_create_user_form";
     $contest_gal1ery_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
+    $tablename_mail_user_upload = $wpdb->base_prefix . "contest_gal1ery_mail_user_upload";
+    $tablename_mail_user_vote = $wpdb->prefix . "contest_gal1ery_mail_user_vote";
+    $tablename_user_vote_mails = $wpdb->prefix . "contest_gal1ery_user_vote_mails";
+    $tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
+    $tablename_user_comment_mails = $wpdb->prefix . "contest_gal1ery_user_comment_mails";
 
     $galleryVersion = $wpdb->get_var("SELECT Version FROM $tablenameOptions WHERE id = '$optionID'");
 
@@ -109,7 +114,6 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         $optionID
     ));
 
-
     $wpdb->query($wpdb->prepare(
         "
 				DELETE FROM $tablenameCategories WHERE GalleryID = %d
@@ -123,7 +127,6 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
 			",
         $optionID
     ));
-
 
     $wpdb->query($wpdb->prepare(
         "
@@ -142,11 +145,44 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         $optionID,'password','password-confirm','main-user-name','main-mail'
     ));
 
+    $wpdb->query($wpdb->prepare(
+        "
+				DELETE FROM $tablename_mail_user_upload WHERE GalleryID = %d
+			",
+        $optionID
+    ));
+
+    $wpdb->query($wpdb->prepare(
+        "
+				DELETE FROM $tablename_mail_user_vote WHERE GalleryID = %d
+			",
+        $optionID
+    ));
+
+    $wpdb->query($wpdb->prepare(
+        "
+				DELETE FROM $tablename_user_vote_mails WHERE GalleryID = %d
+			",
+        $optionID
+    ));
+
+    $wpdb->query($wpdb->prepare(
+        "
+				DELETE FROM $tablename_mail_user_comment WHERE GalleryID = %d
+			",
+        $optionID
+    ));
+
+    $wpdb->query($wpdb->prepare(
+        "
+				DELETE FROM $tablename_user_comment_mails WHERE GalleryID = %d
+			",
+        $optionID
+    ));
+
     $upload_dir = wp_upload_dir();
 
     cg_remove_folder_recursively($upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '');
-
-
 
 }
 

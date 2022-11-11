@@ -166,6 +166,10 @@ select{
 	right: -25px;
 }
 
+#cg_main_options_tab_second_row .cg_view_select.cg_after_v14:after{
+	right: -46px;
+}
+
 #cg_main_options_tab_second_row .cg_view_select:last-child:after{
 	content: unset;
 }
@@ -2977,6 +2981,9 @@ td input, td input:focus, td input:hover{
 	border-radius: unset;
 	font-size: 14px;
 	color: black;
+	cursor: pointer;
+	-moz-user-select: none;     /* Firefox all */
+	user-select: none;
 }
 #cgRegistrationSearchSubmit.cg_backend_button_gallery_action{
 	width: 68px;
@@ -3785,6 +3792,14 @@ td input, td input:focus, td input:hover{
 	font-weight: bold;
 	font-size: 12px;
 	display: inline-block;
+}
+
+.cg_visibility_hidden{
+	visibility: hidden !important;
+}
+
+.cg_overflow_y_hidden{
+	overflow-y: hidden !important;
 }
 
 .cg_color_black{

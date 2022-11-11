@@ -264,6 +264,14 @@ cgJsClass.gallery.rating.clickRateFiveStar = function () {
 
         var gid = jQuery(this).attr('data-cg-gid');
 
+        if(String(gid).indexOf('-u')>=0 || cgJsData[gid].vars.isUserGallery){
+            if(jQuery(this).closest('.cgCenterDiv').length){
+                e.preventDefault();
+                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery);
+                return;
+            }
+        }
+
         if((cgJsData[gid].vars.isUserGallery || cgJsData[gid].vars.isOnlyGalleryNoVoting || cgJsData[gid].vars.isOnlyGalleryWinner) && !cgJsClass.gallery.vars.isMobile){
             e.preventDefault();
             return;
@@ -717,7 +725,12 @@ cgJsClass.gallery.rating.showSelectVote = function($cg_gallery_rating_div_child,
         jQuery('#cgMessagesContainerPro').addClass('cg_fe_controls_style_black').removeClass('cg_fe_controls_style_white');
     }
 
-    cgJsClass.gallery.function.message.showPro($container.html(),undefined,undefined,undefined,undefined,undefined,undefined,true,gid);
+    if(jQuery(window).width()<700){
+        cgJsClass.gallery.function.message.showPro($container.html(),undefined,undefined,undefined,undefined,undefined,undefined,false,gid);
+    }else{
+        cgJsClass.gallery.function.message.showPro($container.html(),undefined,undefined,undefined,undefined,undefined,undefined,true,gid);
+    }
+
 }
 
 cgJsClass.gallery.rating.set_five_star_details_opened_for_mobile_voting = function($cg_gallery_rating_div_child)

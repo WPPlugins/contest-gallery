@@ -16,6 +16,7 @@ cgJsClass.gallery.thumbLogic = {
             cgJsData[gid].vars.currentLook='thumb';
         }
 
+
         //!IMPORTANT current view look for resize
 
         var $ = jQuery;
@@ -37,6 +38,12 @@ cgJsClass.gallery.thumbLogic = {
         var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
         var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
+        $mainCGallery.removeClass('cg_blog cg_slider');
+
+        if(sliderView){
+            $mainCGallery.addClass('cg_slider');
+        }
+
         // Ermitteln von Breite des parent Divs nach resize
 
         if(cgJsClass.gallery.vars.fullwindow==gid){
@@ -53,11 +60,12 @@ cgJsClass.gallery.thumbLogic = {
 
         // Breite des divs in dem sich die Galerie befindet
         var widthmain = widthMainCGallery;
+
         var widthmainForCalculation = widthmain - parseInt($mainCGdiv.css('padding-left')) - parseInt($mainCGdiv.css('padding-right'));
         cgJsData[gid].vars.widthmainForCalculation = widthmainForCalculation;
 
         $mainCGdiv.css('width',widthmain+'px');
-        cgJsData[gid].vars.cgCenterDiv.css('width',widthmain+'px');
+        cgJsData[gid].vars.cgCenterDiv.css('width',widthmainForCalculation+'px');
 
         cgJsData[gid].vars.widthmain = widthmain;
 
@@ -68,6 +76,9 @@ cgJsClass.gallery.thumbLogic = {
         if(cgJsData[gid].image.length<1){
             $mainCGdiv.find('#cgLdsDualRingMainCGdivHide'+gid).addClass('cg_hide');
             $mainCGslider.addClass('cg_hide');
+            if(sliderView){
+                $mainCGallery.find('.cgCenterDiv').addClass('cg_hide');
+            }
             $mainCGslider.find('#cgLdsDualRingMainCGdivHide'+gid).addClass('cg_hide');
             if(sliderView == true){
                 if(cgJsData[gid].vars.cgSliderRangeContainer){
@@ -144,7 +155,6 @@ cgJsClass.gallery.thumbLogic = {
             // if(stepChange!=true){
             $mainCGallery.css('width',widthmainForCalculation+'px');
 
-
             $mainCGslider.css({
                 'width': widthmainForCalculation+'px',
                 //'height': heightSliderContainer+'px'
@@ -154,7 +164,8 @@ cgJsClass.gallery.thumbLogic = {
 
             if(countImages*cgJsData[gid].vars.widthSliderPreview < cgJsData[gid].vars.widthmainForCalculation){
                 var paddingLeftSlider = ((cgJsData[gid].vars.widthmainForCalculation-(countImages*cgJsData[gid].vars.widthSliderPreview))/2)
-                $mainCGslider.css('padding-left',paddingLeftSlider+'px');
+                //$mainCGslider.css('padding-left',paddingLeftSlider+'px');
+                $mainCGslider.css('padding-left','0');// is easier, no possible strange behaviour then
             }else{
                 $mainCGslider.css('padding-left','0');
             }
@@ -1207,13 +1218,13 @@ cgJsClass.gallery.thumbLogic = {
                 }
             });
 
-            var marginLeftHandle = widthSliderHandle/2;
+         //   var marginLeftHandle = widthSliderHandle/2;
             var cgSliderRangeWidth = widthmainForCalculation-widthSliderHandle;
 
-            $cgSliderRange.css('width',cgSliderRangeWidth+'px');
+          //  $cgSliderRange.css('width',cgSliderRangeWidth+'px');
             $cgSliderRange.find('.ui-slider-handle').css({
-                'width':widthSliderHandle+'px',
-                'margin-left':'-'+marginLeftHandle+'px'
+             //   'width':widthSliderHandle+'px',
+       //         'margin-left':'-'+marginLeftHandle+'px'
             });
 
             // then no need that slider will be moved!
@@ -1291,6 +1302,10 @@ cgJsClass.gallery.thumbLogic = {
                     $mainCGallery.removeClass('cg_hide').addClass('cg_fade_in');
                     if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView){
                         $mainCGslider.find('#cg_append'+cgJsData[gid].vars.openedRealId).addClass('cg_open_gallery_slider_look').click();
+                    }
+
+                    if(cgJsClass.gallery.vars.fullwindow){
+                        cgJsData[gid].vars.mainCGdivFullWindowConfigurationArea.removeClass('cg_hidden');
                     }
 
                 },200);
@@ -1394,11 +1409,18 @@ cgJsClass.gallery.thumbLogic = {
 
                     if(cgJsData[gid].vars.openedRealId >= 1 && !isFromFullWindowSliderOrBlogView){
                         setTimeout(function () {
-                            if(openPage==true){
-                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).addClass('cg_open_gallery').click();
+
+                            if(cgJsData[gid].options.general.FullSizeImageOutGallery==1 || cgJsData[gid].options.general.OnlyGalleryView==1){
+                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).get(0).scrollIntoView();
                             }else{
-                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
+                                if(openPage==true){
+                                    $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).addClass('cg_open_gallery').click();
+                                }else{
+                                    $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
+                                }
                             }
+
+
                         },600);// because of fade in
                     }
 
@@ -1420,7 +1442,13 @@ cgJsClass.gallery.thumbLogic = {
                     setTimeout(function () {
 
                         if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView && !calledFromUpload){
-                            $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
+
+                            if(cgJsData[gid].options.general.FullSizeImageOutGallery==1 || cgJsData[gid].options.general.OnlyGalleryView==1){
+                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).get(0).scrollIntoView();
+                            }else{
+                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
+                            }
+
                         }
 
                         cgJsData[gid].vars.mainCGdiv.find('.cg_header').removeClass('cg_pointer_events_none');

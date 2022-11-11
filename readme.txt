@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: upload files, photo contest, contest, upload photos, vote photos, gallery, images, videos, add images, upload images, upload videos, add videos, vote videos
 Requires at least: 3.9
-Stable tag: 18.0.1.2
-Tested up to: 6.0.2
+Stable tag: 19.1.4.1
+Tested up to: 6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -208,6 +208,50 @@ As many you like :)
 As many you like :)
 
 == Changelog ==
+
+= V19.1.4.1 =
+* FIXED: Clicking on options tab in "Edit options" might not always display the right options area.
+
+= V19.1.4 =
+* NEW: "E-mail to frontend user after frontend upload" enableable in "Upload options".
+* NEW: "Comments notification e-mail for frontend user" enableable in "Gallery options".
+* NEW: "Votes notification e-mail for frontend user" enableable in "Gallery options".
+* FIXED: "Comment will be reviewed" message does not appear, if comment is first comment of a file and "Review comments" is activated.
+
+= V19.1.3 =
+* NEW: "Copy original file source link button" enableable in "File view options".
+* NEW: "Forward to original file source button" enableable in "File view options".
+* NEW: Show order of current selected file in slider view.
+* NEW: Bigger slider handle button in slider view on mobiles.
+* FIXED: Vertical scrolling till submit button in "In gallery upload form" not possible for mobiles.
+* FIXED: Clicking on alternative file type like txt or pdf caused instant download of the file, in single file view.
+* FIXED: "Download original file button" option could not be deactivated.
+
+= V19.1.2 =
+* FIXED: Images cutted on the right side in blog view and slider view in some cases.
+* FIXED: Gallery might break after new image upload in some cases.
+
+= V19.1.1 =
+* NEW: Improved sorting in frontend.
+* NEW: Improved opening image after in gallery frontend upload.
+* NEW: Improved slider view look on bigger monitors.
+* NEW: Blog view not full window image URL can be copied.
+* NEW: Different small improvements frontend handling overall.
+* FIXED: Changing orientation on mobiles.
+* FIXED: Opening slider and blog view full window on bigger monitors.
+* FIXED: Closing blog view full window and appearance blog view not full window.
+* FIXED: Different small bugfixes frontend handling overall.
+
+= V19.1.0 =
+* NEW: Improved items arrangement in blog view and slider view.
+* NEW: Sticky menu with gallery buttons when scrolling down in blog view full window and slider view full window.
+* NEW: Improved navigation in slider view.
+* FIXED: Hint messages did not appear in backend images area.
+* FIXED: Switching from sorting by rating to sorting by date did show wrong order in frontend.
+* FIXED: Uploaded file in gallery upload form was not opened after upload.
+
+= V19.0.0 =
+* NEW: Custom sorting in backend is available and can be activated for frontend.
 
 = V18.0.1.2 =
 * NEW: Management of additional files in backend images area improved.

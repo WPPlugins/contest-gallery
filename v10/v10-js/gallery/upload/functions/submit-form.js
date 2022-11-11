@@ -101,7 +101,9 @@ cgJsClass.gallery.upload.functions.submitForm = function (e,$,gid,submit,stepNum
             cgJsClass.gallery.upload.vars.activeGalleryId = gid;
 
             $mainCGdivUploadForm.find('.cg-close-upload-form').addClass('cg_hide');
-            $mainCGdivUploadForm.find('.cg-minimize-upload-form').removeClass('cg_hide');
+
+            // since 22.10.2022 deactivated, because might be irritating
+            //$mainCGdivUploadForm.find('.cg-minimize-upload-form').removeClass('cg_hide');
 
             cgJsClass.gallery.vars.dom.body.addClass('cg_upload_in_progress');
 

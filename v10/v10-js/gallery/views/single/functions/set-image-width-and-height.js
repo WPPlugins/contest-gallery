@@ -18,6 +18,9 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
         debugger
     }*/
 
+    // unset all at the beginning
+    $cgCenterImage.removeAttr('style');
+
     var $cgCenterImageParent;
 
     if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
@@ -29,7 +32,8 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
                             }*/
            // if(!isResizeBlogViewOnly){
                 $cgCenterImageParent.addClass('cg-center-image-parent-multiple-files-clicked');
-        //    }
+                $cgCenterImageParent.removeClass('cg-center-image-parent-small-image');
+            //    }
         }
     }
 
@@ -60,9 +64,15 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
             }
     */
 
-    var cgCenterDivWidth = cgJsData[gid].vars.widthmainForCalculation;
+    if(cgJsData[gid].vars.widthmainForCalculation>cgJsClass.gallery.vars.maxWidthBlogView){
+        var cgCenterDivWidth = cgJsClass.gallery.vars.maxWidthBlogView;
+    }else{
+        var cgCenterDivWidth = cgJsData[gid].vars.widthmainForCalculation;
+    }
+
     var widthImage = selectedFile['Width'];
     var heightImage = selectedFile['Height'];
+    var heightImageToSet;
     var newHeightImage = cgCenterImageParentHeight;
     var widthCgCenterImageDiv;
 
@@ -76,7 +86,7 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
 
     widthCgCenterImageDiv = newHeightImage*widthImage/heightImage;
 
-    var cgCenterImageParentWidth = cgCenterDivWidth-40; // 20 padding left and right
+    var cgCenterImageParentWidth = cgCenterDivWidth-parseInt($cgCenterDiv.css('padding-right'))*2; // 20 padding left and right
 
     var maxCenterImageWidth = 1260;
 
@@ -177,21 +187,21 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
             isBackgroundUrlRotated = true;
             $cgCenterImage.css({
                 'background' : 'unset',
-                'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
-                'max-height' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
+                'max-width' : cgJsData[gid].vars.rawData[realId]['Width']+'px',
+                'max-height' : cgJsData[gid].vars.rawData[realId]['Height']+'px'
             });
             var $cgCenterImageRotated = $cgCenterImage.find('.cg-center-image-rotated');
             $cgCenterImageRotated.css({
                 //    'background': 'url("'+backGroundUrl+'") no-repeat center center',
-                'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
-                'max-height': cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
+                'max-width' : cgJsData[gid].vars.rawData[realId]['Width']+'px',
+                'max-height': cgJsData[gid].vars.rawData[realId]['Height']+'px'
             });
         }else{
             isBackgroundUrlNormal = true;
             $cgCenterImage.css({
                 //   'background':'url("'+backGroundUrl+'") no-repeat center center',
-                'max-width' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth']+'px',
-                'max-height' : cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight']+'px'
+                'max-width' : cgJsData[gid].vars.rawData[realId]['Width']+'px',
+                'max-height' : cgJsData[gid].vars.rawData[realId]['Height']+'px'
             });
         }
     }else{
@@ -243,14 +253,17 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
 
         if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
             $cgCenterImage.height(cgJsData[gid].vars.rawData[realId]['Height']).width(cgJsData[gid].vars.rawData[realId]['Width']).find('.cg-center-image-rotated').height(cgJsData[gid].vars.rawData[realId]['Width']).width(cgJsData[gid].vars.rawData[realId]['Height']);
+            heightImageToSet = cgJsData[gid].vars.rawData[realId]['Width'];
         }else if(cgRotationThumbNumber=='180') {
             $cgCenterImage.height(cgJsData[gid].vars.rawData[realId]['Height']).width(cgJsData[gid].vars.rawData[realId]['Width']).find('.cg-center-image-rotated').height('100%').width('100%');
+            heightImageToSet = cgJsData[gid].vars.rawData[realId]['Height'];
         }
         else {
             $cgCenterImage.height(cgJsData[gid].vars.rawData[realId]['Height']).width(cgJsData[gid].vars.rawData[realId]['Width']);
+            heightImageToSet = cgJsData[gid].vars.rawData[realId]['Height'];
         }
         // data-cg-new-height-image has to be set, then only way to get precise height in show exif data
-        $cgCenterImage.attr('data-cg-new-height-image',cgJsData[gid].vars.rawData[realId]['Height']);
+        $cgCenterImage.attr('data-cg-new-height-image',heightImageToSet);
 
         // dann ein sehr kleines Bild. Margin top muss geändert werden
         // margin cgCenterImage to cgCenterImageParent ausrechnen
@@ -282,15 +295,19 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
 
         if(cgRotationThumbNumber=='270' || cgRotationThumbNumber=='90'){
             $cgCenterImage.height(newHeightImage).width(widthCgCenterImageDiv).find('.cg-center-image-rotated').height(widthCgCenterImageDiv).width(newHeightImage);
+            heightImageToSet = widthCgCenterImageDiv;
         }else if(cgRotationThumbNumber=='180') {
             $cgCenterImage.height(newHeightImage).width(widthCgCenterImageDiv).find('.cg-center-image-rotated').height('100%').width('100%');
+            heightImageToSet = newHeightImage;
         }
         else{
             $cgCenterImage.height(newHeightImage).width(widthCgCenterImageDiv);
+            heightImageToSet = newHeightImage;
         }
 
         // data-cg-new-height-image has to be set, then only way to get precise height in show exif data
-        $cgCenterImage.attr('data-cg-new-height-image',newHeightImage);
+        $cgCenterImage.attr('data-cg-new-height-image',heightImageToSet);
+
 
         //     $cgCenterDiv.height(newHeightForCenter);
 
@@ -306,6 +323,7 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
         }
     }
 
+
     if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed && !isFromClickNextPrevFile){
         if(isResizeBlogViewOnly && cgJsData[gid].vars.rawData[realId].MultipleFilesParsed && cgJsData[gid].vars.rawData[realId].selectedOrder>=2){
             // do not set top
@@ -316,12 +334,26 @@ cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight = function(
                 var top = ($cgCenterImageParent.height()-newHeightImage)/2;
                 if(top>0){
                     $cgCenterImage.css('top',top+'px');
+/*                    if(sliderView){
+                        $cgCenterDiv.find('.cg-center-div-helper .cg-center-arrow cg-center-arrow-left').css('top',top+'px');
+                        $cgCenterDiv.find('.cg-center-div-helper .cg-center-arrow cg-center-arrow-right').css('top',top+'px');
+                    }*/
                 }
             }
             /*                if(realId==1265){
                                 //console.trace();
                                // debugger
                             }*/
+        }
+    }
+
+    if(heightImageToSet<220){
+        if(jQuery(window).width()>800){
+            if(!$cgCenterImageParent){
+                $cgCenterImageParent = $cgCenterDiv.find('.cg-center-image-parent');
+            }
+            $cgCenterImageParent.addClass('cg-center-image-parent-small-image');
+            $cgCenterImage.css('top','unset');
         }
     }
 

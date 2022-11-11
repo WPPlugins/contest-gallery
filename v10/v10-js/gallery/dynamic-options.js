@@ -527,7 +527,7 @@ cgJsClass.gallery.dynamicOptions = {
         return step;
 
     },
-    checkStepsCutImageData: function ($,step,initStepChange,lazy,gid,isOpenPage,calledFromUpload,viewChange,isCopyUploadToAnotherGallery,isFromSearch){
+    checkStepsCutImageData: function ($,step,initStepChange,lazy,gid,isOpenPage,calledFromUpload,viewChange,isCopyUploadToAnotherGallery,isFromSearch,fullImageDataFilteredToTake){
 
         if(cgJsData[gid].options.general.SliderLook==23){// not required in the moment 23.06.2019
 
@@ -539,7 +539,7 @@ cgJsClass.gallery.dynamicOptions = {
               var $mainCGdiv = $('#mainCGdiv'+gid);
             $mainCGdiv.find('.cg_further_images_container').addClass('cg_hide');
 
-          //  if(typeof initStepChange === 'undefined' || initStepChange == false){
+            //  if(typeof initStepChange === 'undefined' || initStepChange == false){
                // cgJsData[gid].vars.stepsNavigationTop = $('#mainCGdiv'+gid).find('#cgFurtherImagesContainerDiv'+gid);
         //    }
 
@@ -547,11 +547,18 @@ cgJsClass.gallery.dynamicOptions = {
                 cgJsData[gid].vars.stepsNavigationTop = $mainCGdiv.find('#cgFurtherImagesContainerDiv'+gid);
             }
 
-            var lengthData = Object.keys(cgJsData[gid].fullImageDataFiltered).length;
+            if(fullImageDataFilteredToTake){
+                var lengthData = Object.keys(fullImageDataFilteredToTake).length;
+            }else{
+                var lengthData = Object.keys(cgJsData[gid].fullImageDataFiltered).length;
+            }
 
             if(lengthData==0 && isFromSearch){
                 cgJsData[gid].vars.cgNoImagesFound.removeClass('cg_hide');
+                cgJsData[gid].vars.mainCGallery.find('.cgCenterDiv').addClass('cg_hide');
+                cgJsData[gid].vars.mainCGdiv.find('.cg_further_images_container').addClass('cg_hide');
             }
+
             if(lengthData!=0 && isFromSearch){
                 cgJsData[gid].vars.cgNoImagesFound.addClass('cg_hide');
             }
@@ -564,11 +571,11 @@ cgJsClass.gallery.dynamicOptions = {
             var  $divSelectOptions = $('<div class="cg_further_images_select_div cg_hide"><select class="cg_further_images_select" data-cg-tooltip="'+cgJsClass.gallery.language[gid].SelectPage+'" data-cg-gid="'+gid+'"></select></div>');
 
             var  $divSelectNavigation = $('<div class="cg_further_images_select_nav_div cg_hide">' +
-                '<div class="cg_further_images_select_nav_prev" data-cg-tooltip="'+cgJsClass.gallery.language[gid].PreviousPage+'"></div>' +
+                '<div class="cg_further_images_select_nav_prev" data-cg-gid="'+gid+'" data-cg-tooltip="'+cgJsClass.gallery.language[gid].PreviousPage+'"></div>' +
                 '<div class="cg_further_images_select_nav_current"></div>' +
                 '<div class="cg_further_images_select_nav_of_language">'+cgJsClass.gallery.language[gid].of+'</div>' +
                 '<div class="cg_further_images_select_nav_total" >'+lengthData+'</div>' +
-                '<div class="cg_further_images_select_nav_next" data-cg-tooltip="'+cgJsClass.gallery.language[gid].NextPage+'" ></div>' +
+                '<div class="cg_further_images_select_nav_next" data-cg-gid="'+gid+'" data-cg-tooltip="'+cgJsClass.gallery.language[gid].NextPage+'" ></div>' +
                 '</div>');
 
             var PicsPerSite = parseInt(cgJsData[gid].options.general.PicsPerSite);
@@ -587,8 +594,11 @@ cgJsClass.gallery.dynamicOptions = {
 
             var lastShortStepInserted = false;
 
-            var fullImageDataToUse = cgJsClass.gallery.sorting.returnFullImageDataSorted(gid);
-
+            if(fullImageDataFilteredToTake){
+                var fullImageDataToUse = fullImageDataFilteredToTake;
+            }else{
+                var fullImageDataToUse = cgJsClass.gallery.sorting.returnFullImageDataSorted(gid);
+            }
 
             for(var property in fullImageDataToUse){
 
@@ -721,7 +731,8 @@ cgJsClass.gallery.dynamicOptions = {
 
                         });
 
-                       // break;
+
+                            // break;
 
                     }
 
@@ -759,7 +770,11 @@ cgJsClass.gallery.dynamicOptions = {
 
             if(cgJsData[gid].vars.currentLook=='slider'){
                 sliderView = true;
-                cgJsClass.gallery.views.switchView.sortViewSlider(gid);
+                if(fullImageDataFilteredToTake){
+                    cgJsData[gid].image = fullImageDataFilteredToTake;
+                }else{
+                    cgJsClass.gallery.views.switchView.sortViewSlider(gid);
+                }
             }else{
                 cgJsData[gid].image = cuttedDataSorted;
                 cgJsData[gid].steps[step] = cuttedDataSorted;
@@ -775,8 +790,7 @@ cgJsClass.gallery.dynamicOptions = {
                 var $cg_further_images_container = $mainCGdiv.find('.cg_further_images_container').first();
                     $cg_further_images_container.removeClass('cg_hide');
                 cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
-                cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,$cg_further_images_container);
-
+                cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,$cg_further_images_container,false);
             }
 
             if(initStepChange===true){

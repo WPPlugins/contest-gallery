@@ -81,8 +81,8 @@ cgJsClass.gallery.views.fullscreen = {
     },
     isFullscreen: function (){
             var state = document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-            if(state == true || (window.fullScreen) ||
-                (window.innerWidth == screen.width && window.innerHeight == screen.height)) {
+            if((state == true || (window.fullScreen) ||
+                (window.innerWidth == screen.width && window.innerHeight == screen.height)) && !cgJsClass.gallery.vars.isMobile) {
             return true;
             }
         return false;
@@ -96,12 +96,14 @@ cgJsClass.gallery.views.fullscreen = {
         });
 
         if(gid){
-            cgJsData[gid].vars.mainCGallery.find('.cg-fullscreen-button').removeClass('cg_hide');
-            cgJsData[gid].vars.cgCenterDiv.find('.cg-fullscreen-button').removeClass('cg_hide');
+            cgJsData[gid].vars.cg_sort_div_blogLookFullWindow.find('.cg-fullscreen-button').removeClass('cg_hide');
             if(cgJsData[gid].options.general.FullSize==1){
                 if(cgJsData[gid].options.pro.SliderFullWindow!=1 && cgJsData[gid].options.visual.BlogLookFullWindow!=1){
                         cgJsData[gid].vars.mainCGdiv.find('.cg-fullsize-div .cg-fullscreen-button').removeClass('cg_hide');
                 }
+            }
+            if(cgJsData[gid].vars.currentLook=='blog'){
+                cgJsData[gid].vars.mainCGdiv.find('.cg_header .cg_sort_div .cg-fullscreen-button').removeClass('cg_hide');
             }
         }
         //console.log('close fullscreen');

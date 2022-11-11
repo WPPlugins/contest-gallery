@@ -141,8 +141,7 @@ cgJsClass.gallery.hashchange = {
 
     },
     setTimeoutEvent: null,
-    checkHash: function ($,backButton,counter,isOpenedPage) {
-
+    checkHash: function ($,backButton,counter,isOpenedPage) {// WILL NOT BE USED ANYMORE!
 
         // dann nicht weitermachen weil hashchange von von show image click
         if(cgJsClass.gallery.vars.showImageClicked == true){

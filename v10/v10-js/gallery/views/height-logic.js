@@ -32,6 +32,8 @@ cgJsClass.gallery.heightLogic = {
         var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
         var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
+        $mainCGallery.removeClass('cg_blog cg_slider');
+
         var cg_horizontalSpace = parseInt(cgJsData[gid].options.visual.HeightViewSpaceWidth);
         var cg_verticalSpace = parseInt(cgJsData[gid].options.visual.HeightViewSpaceHeight);
 
@@ -1390,18 +1392,23 @@ cgJsClass.gallery.heightLogic = {
      //   cgJsClass.gallery.resize.resizeInfo(gid,openPage);
 
 
+
         if(openPage==true || viewChange==true){
             //   if(appendNew){
             setTimeout(function () {
                 $mainCGallery.css('visibility','visible').removeClass('cg_hidden');
-
                 if(!isCopyUploadToAnotherGallery){
                     if(cgJsData[gid].vars.openedRealId >= 1 && !isFromFullWindowSliderOrBlogView){
+
                         setTimeout(function () {
-                            if(openPage==true){
-                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).addClass('cg_open_gallery').click();
+                            if(cgJsData[gid].options.general.FullSizeImageOutGallery==1 || cgJsData[gid].options.general.OnlyGalleryView==1){
+                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).get(0).scrollIntoView();
                             }else{
-                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
+                                if(openPage==true){
+                                    $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).addClass('cg_open_gallery').click();
+                                }else{
+                                    $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
+                                }
                             }
                         },600);// because of fade in
                     }
@@ -1422,7 +1429,13 @@ cgJsClass.gallery.heightLogic = {
                     setTimeout(function () {
 
                         if(!isCopyUploadToAnotherGallery && !isFromFullWindowSliderOrBlogView && !calledFromUpload){
-                            $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
+
+                            if(cgJsData[gid].options.general.FullSizeImageOutGallery==1 || cgJsData[gid].options.general.OnlyGalleryView==1){
+                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).get(0).scrollIntoView();
+                            }else{
+                                $mainCGallery.find('#cg_append'+cgJsData[gid].vars.openedRealId).click();
+                            }
+
                         }
 
                         cgJsData[gid].vars.mainCGdiv.find('.cg_header').removeClass('cg_pointer_events_none');
@@ -1434,6 +1447,8 @@ cgJsClass.gallery.heightLogic = {
             },100);
 
         }
+
+        //cgJsData[gid].vars.galleryAlreadyLoadedOnPageLoad = true;
 
     }
 };

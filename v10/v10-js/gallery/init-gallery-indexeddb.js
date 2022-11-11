@@ -92,7 +92,8 @@ cgJsClass.gallery.indexeddb = {
     saveJsonGallery: function (gid,data,tstamp) {
 
         try{
-
+            //console.trace();
+            //debugger
             cgJsClass.gallery.indexeddb.instances[gid].transaction('galleryJson','readwrite').objectStore('galleryJson').put({
                 versionNumber:cgJsClass.gallery.indexeddb.versionNumberGallery,
                 tstamp:tstamp,
@@ -100,7 +101,7 @@ cgJsClass.gallery.indexeddb = {
             });
 
         }catch(e){
-
+            //debugger
             console.log('saveJsonGallery did not worked');
             console.log(e);
 
@@ -108,6 +109,23 @@ cgJsClass.gallery.indexeddb = {
 
     },
     saveJsonSortValues: function (gid,data,tstamp,isFromSaveAfterRatingOrCommenting) {
+
+        //console.trace();
+        //debugger
+
+        // correct to go sure no empty rateAndCommentNumbers for current images otherwise might get error!
+        for(var realId in cgJsData[gid].vars.rawData){
+            if(!cgJsData[gid].vars.rawData.hasOwnProperty(realId)){
+                break;
+            }
+            if(!cgJsData[gid].rateAndCommentNumbers[realId]){
+                cgJsData[gid].rateAndCommentNumbers[realId] = {};
+                // has to be done after upload
+                cgJsClass.gallery.vars.ratingAndCommentsProperties.forEach(function (property){
+                    cgJsData[gid].rateAndCommentNumbers[realId][property] = 0;
+                });
+            }
+        }
 
         // see cg_check_and_repair_image_file_data php function get all required values
         // CountSreal is for correcting of CountS if addCountS was added
@@ -196,6 +214,9 @@ cgJsClass.gallery.indexeddb = {
     },
     getJsonSortValues: function (uploadFolderUrl,gid,tstamp,imageDataPassedArgumentsWithoutIsDoNotCheckSortValues,newImageIdsArrayFromUpload) {
 
+        //console.trace();
+        //debugger
+
         if(cgJsClass.gallery.indexeddb.instances[gid]){
 
             var db = cgJsClass.gallery.indexeddb.instances[gid];
@@ -208,6 +229,7 @@ cgJsClass.gallery.indexeddb = {
 
                 var data = event.target.result;
 
+                //debugger
                 //console.log('data');
                 //console.log(data);
 

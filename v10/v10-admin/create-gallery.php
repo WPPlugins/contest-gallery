@@ -8,7 +8,10 @@ $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablenameMail = $wpdb->prefix . "contest_gal1ery_mail";
-$tablename_email_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
+$tablename_mail_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
+$tablename_mail_user_upload = $wpdb->prefix . "contest_gal1ery_mail_user_upload";
+$tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
+$tablename_mail_user_vote = $wpdb->prefix . "contest_gal1ery_mail_user_vote";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablename_form_output = $wpdb->prefix . "contest_gal1ery_f_output";
 $tablename_create_user_form = $wpdb->prefix . "contest_gal1ery_create_user_form";
@@ -147,7 +150,8 @@ if(!empty($_POST['cg_create'])){
 					SliderThumbNav,BorderRadius,
 					CopyImageLink,CommentsDateFormat,
 					FeControlsStyleUpload,FeControlsStyleRegistry,FeControlsStyleLogin,
-					BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin, ThankVote
+					BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin, ThankVote,
+                    CopyOriginalFileLink,ForwardOriginalFile
 					 )
 					VALUES ( %s,%d,%s,%s,
 					%s,%s,%s,%s,%s,%s,
@@ -159,7 +163,8 @@ if(!empty($_POST['cg_create'])){
 					%d,%d,
 					%d,%s,
 					%s,%s,%s,
-					%d,%d,%d,%d
+					%d,%d,%d,%d,
+					%d,%d
 					)
 				",
         '',$nextIDgallery,$CommentsAlignGallery,$RatingAlignGallery,
@@ -172,7 +177,8 @@ if(!empty($_POST['cg_create'])){
         $SliderThumbNav,$BorderRadius,
         $CopyImageLink,$CommentsDateFormat,
         $FeControlsStyleUpload,$FeControlsStyleRegistry,$FeControlsStyleLogin,
-        $BorderRadiusUpload,$BorderRadiusRegistry,$BorderRadiusLogin,$BorderRadiusLogin
+        $BorderRadiusUpload,$BorderRadiusRegistry,$BorderRadiusLogin,$ThankVote,
+        $CopyOriginalFileLink,$ForwardOriginalFile
     ) );
 
     // $wpdb->insert( $tablename_options_input, array( 'id' => '', 'Forward' => 0, 'Forward_URL' => '', 'Confirmation_Text' => "$confirmationText" ));
@@ -195,11 +201,12 @@ if(!empty($_POST['cg_create'])){
     $reply = get_option('admin_email');
     $AdminMail = get_option('admin_email');
     $Header = 'Your file was published';
+    $SubjectUserUpload = 'Your file was published';
     $HeaderActivationMail = 'Your file was published';
-    $HeaderAdminMail = 'A picture was published';
+    $HeaderAdminMail = 'A file was published';
     $Content = 'Dear Sir or Madam<br/>Your file was published<br/><br/><b>$url$</b>';
-    $ContentAdminMail = 'Dear Admin<br/><br/>A new picture was published<br/><br/><br/>$info$';
-
+    $ContentAdminMail = 'Dear Admin<br/><br/>A new file was published<br/><br/>$info$';
+    $ContentUserMail = 'Dear Sir or Madam<br/><br/>Your file was published<br/><br/>$info$';
 
     /*$wpdb->insert( $tablenameMail, array( 'id' => '', 'GalleryID' => $nextIDgallery, 'Admin' => "$from",
         'Header' => "$Header", 'Reply' => "$reply", 'cc' => "$reply",
@@ -209,8 +216,8 @@ if(!empty($_POST['cg_create'])){
         "
 				INSERT INTO $tablenameMail
 				( id, GalleryID, Admin,
-				Header,Reply,cc,
-				bcc,Url,Content)
+				Header,Reply,CC,
+				BCC,Url,Content)
 				VALUES ( %s,%d,%s,
 				%s,%s,%s,
 				%s,%s,%s)
@@ -220,13 +227,12 @@ if(!empty($_POST['cg_create'])){
         '','',$Content
     ));
 
-
     $wpdb->query($wpdb->prepare(
         "
-				INSERT INTO $tablename_email_admin
+				INSERT INTO $tablename_mail_admin
 				( id, GalleryID, Admin, AdminMail,
-				Header,Reply,cc,
-				bcc,Url,Content)
+				Header,Reply,CC,
+				BCC,Url,Content)
 				VALUES ( %s,%d,%s,%s,
 				%s,%s,%s,
 				%s,%s,%s)
@@ -234,6 +240,57 @@ if(!empty($_POST['cg_create'])){
         '',$nextIDgallery,$from,$AdminMail,
         $HeaderAdminMail,'','',
         '','',$ContentAdminMail
+    ));
+
+    $wpdb->query($wpdb->prepare(
+        "
+				INSERT INTO $tablename_mail_user_upload
+				( id, GalleryID, InformUserUpload, Header, 
+				Subject,Reply,CC,
+				BCC,Content,ContentInfoWithoutFileSource)
+				VALUES ( %s,%d,%d,%s,
+				%s,%s,%s,
+				%s,%s,%s)
+			",
+        '',$nextIDgallery, 0, $from,
+        $SubjectUserUpload,$reply,'',
+        '',$ContentUserMail,0
+    ));
+
+    $SubjectCommentMail = 'Your file(s) were commented';
+    $ContentCommentMail = 'Dear Sir or Madam<br/><br/>Your file(s) were commented<br/><br/>$info$';
+
+    $wpdb->query($wpdb->prepare(
+        "
+				INSERT INTO $tablename_mail_user_comment
+				( id, GalleryID, InformUserComment, Header, 
+				Subject,Reply,CC,
+				BCC,Content,URL,MailInterval)
+				VALUES ( %s,%d,%d,%s,
+				%s,%s,%s,
+				%s,%s,%s,%s)
+			",
+        '',$nextIDgallery, 0, $from,
+        $SubjectCommentMail,$reply,'',
+        '',$ContentCommentMail,'','24h'
+    ));
+
+    $SubjectVoteMail = 'Your file(s) were voted';
+    $ContentVoteMail = 'Dear Sir or Madam<br/><br/>Your file(s) were voted<br/><br/>$info$';
+
+    $wpdb->query($wpdb->prepare(
+        "
+				INSERT INTO $tablename_mail_user_vote
+				( id, GalleryID, InformUserVote, Header, 
+				Subject,Reply,CC,
+				BCC,Content,URL,MailInterval)
+				VALUES ( %s,%d,%d,%s,
+				%s,%s,%s,
+				%s,%s,%s,%s)
+			",
+        '',$nextIDgallery, 0, $from,
+        $SubjectVoteMail,$reply,'',
+        '',$ContentVoteMail,'','24h'
     ));
 
     /*
@@ -279,7 +336,6 @@ if(!empty($_POST['cg_create'])){
         '',$ContentConfirmationMail,0,
         $ConfirmationTextConfirmationMail,''
     ));
-
 
     // create $tablename_comments_notification_options
     include(__DIR__ ."/../../update/update-entries-check/update-entries-comments-notification-options.php");

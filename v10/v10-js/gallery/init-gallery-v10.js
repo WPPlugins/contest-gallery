@@ -125,13 +125,14 @@ jQuery(document).ready(function($){ //   return false;
         }
     });
 
+/*// since 19.1.4 will be set via PHP if not exists
     var $cgCookiesToSet = $('.cg-cookies-to-set');
-
     $cgCookiesToSet.each(function (){
         var gid = $(this).attr('data-cg-gid');
         var cookieName = 'contest-gal1ery-'+gid+'-voting';
         cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName,$(this).attr('data-cg-cookie-voting-id'));
     });
+*/
 
 
     jQuery.ajax({

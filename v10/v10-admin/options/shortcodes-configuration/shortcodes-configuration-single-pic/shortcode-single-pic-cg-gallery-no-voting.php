@@ -1,10 +1,8 @@
 <?php
 
 echo <<<HEREDOC
-
 <div  class="cg_view cgSinglePicOptions cg_short_code_single_pic_configuration_cg_gallery_no_voting_container cg_short_code_single_pic_configuration_container cg_hide cgViewHelper2">
 <div class='cg_view_container'>
-
 HEREDOC;
 
 $AllowGalleryScript = (!empty($jsonOptions[$GalleryID.'-nv']['general']['AllowGalleryScript'])) ? 'checked' : '';
@@ -18,7 +16,6 @@ if(floatval($galleryDbVersion)<15.05){
     $gallerySlideOutDeprecated = '<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> deprecated,<br>not available in future galleries</span>';
 
     echo <<<HEREDOC
-
 <div class='cg_view_options_rows_container'>
 
         <p class='cg_view_options_rows_container_title'>Gallery slide out, slider view or blog view</p>
@@ -63,7 +60,6 @@ HEREDOC;
     $gallerySlideOutDeprecated = '<br><span class="cg_view_option_title_note"><b>NOTE:</b> "Gallery slide out" is deprecated and not available since plugin version 15.0.5</span>';
 
     echo <<<HEREDOC
-
 <div class='cg_view_options_rows_container'>
 
         <p class='cg_view_options_rows_container_title'>Gallery slide out, slider view or blog view</p>
@@ -292,49 +288,7 @@ HEREDOC;
 echo <<<HEREDOC
         <div style='padding:0;margin:0;' class="cg_image_view_other_options_then_comment_options">
             <div class='cg_go_to_target' data-cg-go-to-target="OpenedImageStyleContainer">
-            <div class='cg_view_options_row GalleryStyleContainer'>
-                        <div class='cg_view_option cg_view_option_full_width cg_border_bottom_none'>
-                        <div class='cg_view_option_title'>
-                                        <p>Opened file image color style<br><span class="cg_view_option_title_note">Top controls color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TopControlsStyleContainer">here</a></span></p>      
-                        </div>
-                        <div class='cg_view_option_radio_multiple'>
-                            <div class='cg_view_option_radio_multiple_container GalleryStyleCenterWhiteContainer'>
-                                <div class='cg_view_option_radio_multiple_title'>
-                                    bright style
-                                </div>
-                                <div class='cg_view_option_radio_multiple_input'>
-                                     <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterWhiteChecked  value="center-white" />
-                                </div>
-                            </div>
-                            <div class='cg_view_option_radio_multiple_container GalleryStyleCenterBlackContainer'>
-                                <div class='cg_view_option_radio_multiple_title'>
-                                    dark style
-                                </div>
-                                <div class='cg_view_option_radio_multiple_input'>
-                                    <input type="radio" name="multiple-pics[cg_gallery_no_voting][visual][GalleryStyle]" class="GalleryStyle cg_view_option_radio_multiple_input_field"  $GalleryStyleCenterBlackChecked  value="center-black" >
-                                </div>
-                            </div>
-                    </div>
-                </div>
-            </div>
-                <div class='cg_view_options_row'>
-                                <div class='cg_view_option  cg_view_option_50_percent cg_border_top_right_none  cg_border_top_none EnableSwitchStyleImageViewButtonContainer'>
-                                    <div class='cg_view_option_title'>
-                                        <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of top controls</span></p>
-                                    </div>
-                                    <div class='cg_view_option_checkbox'>
-                                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][EnableSwitchStyleImageViewButton]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['EnableSwitchStyleImageViewButton']}" class="cg_shortcode_checkbox EnableSwitchStyleImageViewButton">
-                                    </div>
-                                </div>
-                                <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none cg_border_left_none SwitchStyleImageViewButtonOnlyImageViewContainer'>
-                                    <div class='cg_view_option_title cg_view_option_title_quarter'>
-                                        <p>Switch style only of opened file image (or file images in blog view)<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Top controls style will not be switched if activated.</span></p>
-                                    </div>
-                                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
-                                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][SwitchStyleImageViewButtonOnlyImageView]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['SwitchStyleImageViewButtonOnlyImageView']}" class="cg_shortcode_checkbox SwitchStyleImageViewButtonOnlyImageView">
-                                    </div>
-                                </div>
-                </div>
+                
             </div>
 HEREDOC;
 
@@ -375,45 +329,48 @@ $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow'] = (!isset($jsonO
 
 $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'])) ? 1 : $jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen'];
 
+$jsonOptions[$GalleryID.'-nv']['visual']['CopyOriginalFileLink'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['CopyOriginalFileLink'])) ? $CopyOriginalFileLink : $jsonOptions[$GalleryID.'-nv']['visual']['CopyOriginalFileLink'];
+
+$jsonOptions[$GalleryID.'-nv']['visual']['ForwardOriginalFile'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['ForwardOriginalFile'])) ? $CopyOriginalFileLink : $jsonOptions[$GalleryID.'-nv']['visual']['ForwardOriginalFile'];
+
+$jsonOptions[$GalleryID.'-nv']['visual']['OriginalSourceLinkInSlider'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['OriginalSourceLinkInSlider'])) ? $CopyImageLink : $jsonOptions[$GalleryID.'-nv']['visual']['OriginalSourceLinkInSlider'];
+
 $jsonOptions[$GalleryID.'-nv']['visual']['CopyImageLink'] = (!isset($jsonOptions[$GalleryID.'-nv']['visual']['CopyImageLink'])) ? $CopyImageLink : $jsonOptions[$GalleryID.'-nv']['visual']['CopyImageLink'];
 
 echo <<<HEREDOC
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option  cg_view_option_50_percent cg_border_right_none  cg_border_top_none ImageViewFullWindowContainer'>
-                    <div class='cg_view_option_title'>
-                        <p>Enable full window button</p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ImageViewFullWindow]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullWindow']}" class="cg_shortcode_checkbox ImageViewFullWindow">
-                    </div>
-                </div>
-                <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none ImageViewFullScreenContainer'>
-                    <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Enable full screen button<br><span class="cg_view_option_title_note">Will appear when joining full window</span></p>
-                    </div>
-                    <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
-                        <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ImageViewFullScreen]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['ImageViewFullScreen']}" class="cg_shortcode_checkbox ImageViewFullScreen">
-                    </div>
-                </div>
+    <div class='cg_view_options_row'>
+        <div class='cg_view_option cg_view_option_50_percent cg_border_right_none  cg_border_bottom_none  CopyOriginalFileLinkContainer'>
+            <div class='cg_view_option_title cg_view_option_title_quarter'>
+                <p>Copy original file source link button</p>
             </div>
+            <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][CopyOriginalFileLink]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['CopyOriginalFileLink']}" class="cg_shortcode_checkbox CopyOriginalFileLink"   />
+            </div>
+        </div>
+        <div class='cg_view_option cg_view_option_50_percent  cg_border_bottom_none ForwardOriginalFileContainer'>
+            <div class='cg_view_option_title cg_view_option_title_quarter'>
+                <p>Forward to original file source button</p>
+            </div>
+            <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
+                <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][ForwardOriginalFile]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['ForwardOriginalFile']}" class="cg_shortcode_checkbox ForwardOriginalFile"   />
+            </div>
+        </div>
+   </div>
+HEREDOC;
 
+echo <<<HEREDOC
             <div class='cg_view_options_row'>
-                <div class='cg_view_option  cg_view_option_50_percent cg_border_right_none  cg_border_top_none OriginalSourceLinkInSliderContainer'>
+                <div class='cg_view_option  cg_view_option_50_percent cg_border_right_none  OriginalSourceLinkInSliderContainer'>
                     <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Download button original file source</p>
+                        <p>Download original file button</p>
                     </div>
                     <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                         <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][OriginalSourceLinkInSlider]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['OriginalSourceLinkInSlider']}" class="cg_shortcode_checkbox OriginalSourceLinkInSlider">
                     </div>
                 </div>
-                <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none CopyImageLinkContainer '>
+                <div class='cg_view_option cg_view_option_50_percent CopyImageLinkContainer '>
                     <div class='cg_view_option_title cg_view_option_title_quarter'>
-                        <p>Copy file link button<br>
-                        <span class="cg_view_option_title_note">
-                        Will not appear if blog view<br>is first view in order.<br>
-                        Image link copied translation<br>can be found 
-                        <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="l_ImageLinkCopied">here</a>
-                        </span></p>
+                        <p>Copy gallery file link button</p>
                     </div>
                     <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
                         <input type="checkbox" name="multiple-pics[cg_gallery_no_voting][visual][CopyImageLink]" checked="{$jsonOptions[$GalleryID.'-nv']['visual']['CopyImageLink']}" class="cg_shortcode_checkbox CopyImageLink">
@@ -463,7 +420,6 @@ if(floatval($galleryDbVersion)<floatval(cg_get_db_version())){
 
 
 echo <<<HEREDOC
-
 <div class="cg_view_options_row">
                 <div class="cg_view_option cg_view_option_full_width cg_border_top_bottom_none ShowExifOption">
                     <div class="cg_view_option_title ">
@@ -646,7 +602,6 @@ echo <<<HEREDOC
         </div>
 
     </div>
-    
 HEREDOC;
 
 echo <<<HEREDOC

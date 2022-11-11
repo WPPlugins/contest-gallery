@@ -33,8 +33,6 @@ if(!isset($_POST['deleteFieldnumber'])){
     $_POST['deleteFieldnumber'] = false;
 }
 
-
-
 // Pr�fen ob es ein Feld gibt welches als Images URL genutzt werden soll
 $Use_as_URL = $wpdb->get_var("SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
 $Use_as_URL_id = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");

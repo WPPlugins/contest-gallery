@@ -15,9 +15,7 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
 
     //if slider then open as slider
     if(cgJsData[gid].options.visual.BlogLookFullWindow==1 && cgJsData[gid].vars.currentLook!='slider'){
-        if(cgJsData[gid].vars.currentLook!='blog'){
-            BlogLookFullWindowInitiated = true;
-        }
+        BlogLookFullWindowInitiated = true;
         cgJsData[gid].vars.currentLook='blog';
     }// if blog then still open as blog
     else if(cgJsData[gid].options.pro.SliderFullWindow==1 && cgJsData[gid].vars.currentLook!='blog'){
@@ -25,10 +23,12 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
         sliderView = true;
     }
 
-    cgJsClass.gallery.upload.functions.close(gid);
+    // will not be closed since 22.10.2022, because upload confirmation maybe appeared and has to be read!
+    //cgJsClass.gallery.upload.functions.close(gid);
+
+    cgJsData[gid].vars.mainCGdiv.addClass('mainCGdivFullWindowBlogView');
 
     if(cgJsData[gid].vars.currentLook=='blog'){
-        cgJsData[gid].vars.mainCGdiv.addClass('mainCGdivFullWindowBlogView');
         cgJsClass.gallery.blogLogic.addVisibilityHiddenToCgCenterDivBlogObjects(gid);
     }
 
@@ -46,13 +46,74 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
     }
 
     var $mainCGdivHelperParent = cgJsData[gid].vars.mainCGdivHelperParent;
+    var $mainCGdivHelperChild = $mainCGdivHelperParent.find('.mainCGdivHelperChild');
+    cgJsData[gid].vars.mainCGdivHelperChild = $mainCGdivHelperChild;
     $mainCGdivHelperParent.find('#mainCGslider'+gid).addClass('cg_hide_override');
     $mainCGdivHelperParent.appendTo('body');
 
     var $mainCGdivFullWindowConfigurationArea = jQuery('#mainCGdivFullWindowConfigurationArea'+gid);
     $mainCGdivFullWindowConfigurationArea.removeClass('cg_opened');
-    $mainCGdivHelperParent.find('.cg_sort_div').appendTo($mainCGdivFullWindowConfigurationArea);
+    var $cg_sort_div = $mainCGdivHelperParent.find('.cg_sort_div');
+    var $cg_sort_div_clone_blogLookFullWindow = $cg_sort_div.clone();
+    cgJsData[gid].vars.cg_sort_div_original_source = $cg_sort_div;
     $mainCGdivHelperParent.find('.cg-cat-select-area').appendTo($mainCGdivFullWindowConfigurationArea);
+    $mainCGdivHelperParent.find('.cg-cat-select-area-show-less').clone().removeClass('cg_hide').removeAttr('data-cg-tooltip').appendTo($mainCGdivFullWindowConfigurationArea);
+
+    $cg_sort_div_clone_blogLookFullWindow.insertAfter($cg_sort_div);
+    $mainCGdivFullWindowConfigurationArea.prepend($cg_sort_div);
+    cgJsData[gid].vars.cg_sort_div_blogLookFullWindow = $cg_sort_div_clone_blogLookFullWindow;
+    cgJsData[gid].vars.mainCGdivFullWindowConfigurationArea = $mainCGdivFullWindowConfigurationArea;
+    if(cgJsData[gid].vars.currentLook=='blog'){
+        $mainCGdivFullWindowConfigurationArea.addClass('cg_hidden');
+        $cg_sort_div_clone_blogLookFullWindow.addClass('cg_hidden');
+    }
+    //$mainCGdivFullWindowConfigurationArea.addClass('cg_hidden');
+    $cg_sort_div_clone_blogLookFullWindow.find('.cg_search_input_div').remove();
+    $cg_sort_div_clone_blogLookFullWindow.find('.cg_select_order_label').remove();
+    $cg_sort_div_clone_blogLookFullWindow.find('.cg_random_button').remove();
+    cgJsData[gid].vars.cg_sort_div_blogLookFullWindow.addClass('cg_sticky');
+    cgJsData[gid].vars.cg_sort_div_blogLookFullWindow.css('width',
+        (cgJsData[gid].vars.mainCGdivHelperParent.outerWidth(true) - jQuery.position.scrollbarWidth())+'px'
+    );
+
+    if(cgJsData[gid].options.pro.CatWidget!=1){
+        cgJsData[gid].vars.mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area').addClass('cg_hide');
+    }
+
+    var $cg_sort_div_mobile_left = jQuery('<div class="cg_sort_div_mobile_left"></div>');
+    var $cg_sort_div_mobile_right = jQuery('<div class="cg_sort_div_mobile_right"></div>');
+
+    var $searchButton = $mainCGdivHelperParent.find('.cg_header .cg-fullsize-div .cg-fullwindow-configuration-button').clone();
+    $cg_sort_div_mobile_left.append($mainCGdivHelperParent.find('.cg_further_images_and_top_controls_container').clone());
+    $cg_sort_div_mobile_left.prepend($searchButton);
+    $cg_sort_div_mobile_left.append($cg_sort_div_clone_blogLookFullWindow.find('.cg-gallery-upload'));
+    $searchButton.removeClass('cg_hide');
+
+    $cg_sort_div_clone_blogLookFullWindow.append($cg_sort_div_mobile_left);
+    $cg_sort_div_clone_blogLookFullWindow.append($cg_sort_div_mobile_right);
+
+
+    if(cgJsData[gid].options.visual.EnableSwitchStyleGalleryButton == '1'){
+        $cg_sort_div_mobile_right.append($mainCGdivHelperParent.find('.cg_gallery_thumbs_control .cg_switch_colors').clone());
+    }
+
+    if(cgJsData[gid].options.general.FullSize==1){
+        $cg_sort_div_mobile_right.append($mainCGdivHelperParent.find('.cg_header .cg-fullsize-div .cg-fullscreen-button').clone().removeClass('cg_hide'));
+    }
+
+    $cg_sort_div_mobile_right.append($mainCGdivHelperParent.find('.cg_header .cg-fullsize-div .cg-center-image-close-fullwindow').clone().removeClass('cg_hide'));
+    $mainCGdivHelperParent.find('.cg_header').css('width','inherit');
+    if(cgJsData[gid].vars.$cg_further_images_container_bottom){
+        cgJsData[gid].vars.$cg_further_images_container_bottom.addClass('cg_hide');
+    }
+
+    $mainCGdivFullWindowConfigurationArea.wrapInner( "<div class='mainCGdivFullWindowConfigurationAreaSub'></div>");
+
+    cgJsClass.gallery.views.addRemoveSticky(cgJsData[gid].vars.mainCGdivHelperParent,cgJsData[gid].vars.mainCGdivHelperParent.scrollTop(),true);
+
+
+    cgJsClass.gallery.blogLogic.setWidthMainCGdivFullWindowConfigurationArea(gid);
+    //cgJsClass.gallery.blogLogic.setTopMainCGdivFullWindowConfigurationArea(gid);
 
     cgJsClass.gallery.categories.setRemoveTitleAttributeForSmallWindow();
 
@@ -68,8 +129,8 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
     if(sliderView){
 
         if(cgJsData[gid].options.pro.SliderFullWindow==1){
-            $mainCGdivHelperParent.find('.cg_gallery_thumbs_control').addClass('cg_hide');// switch views can be removed then
-            $mainCGdivHelperParent.find('.cg_header').addClass('cg_hide');// complete header can be removed
+            //$mainCGdivHelperParent.find('.cg_gallery_thumbs_control').addClass('cg_hide');// switch views can be removed then
+            //$mainCGdivHelperParent.find('.cg_header').addClass('cg_hide');// complete header can be removed
         }
 
         cgJsClass.gallery.views.switchView.sortViewSlider(gid);
@@ -92,13 +153,15 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
 
     $mainCGdivHelperParent.find('#mainCGdiv'+gid).removeClass('cg_hide_override');
     $mainCGdivHelperParent.find('#mainCGslider'+gid).removeClass('cg_hide_override');
-    $mainCGdivHelperParent.find('.cg-header-controls-show-only-full-window').removeClass('cg_hide');
-    $mainCGdivHelperParent.find('.cg_sort_div .cg-gallery-upload').addClass('cg_hide');
+    $mainCGdivHelperChild.find('> .mainCGdivFullWindowConfigurationArea').removeClass('cg_hide');
+    //$mainCGdivHelperParent.find('.cg_sort_div .cg-gallery-upload').addClass('cg_hide');
 
     // FullSize is full screen and full size gallery is full window
     if(!cgJsClass.gallery.vars.fullscreen && cgJsData[gid].options.general.FullSize==1 && cgJsData[gid].options.general.FullSizeGallery==1){
         $mainCGdivHelperParent.find('.cgCenterDiv .cg-fullscreen-button').removeClass('cg_hide');
-        $mainCGdivHelperParent.find('.cg-center-image-close-fullwindow').removeClass('cg_hide');
+        if(cgJsData[gid].vars.currentLook=='slider'){
+            //$mainCGdivHelperParent.find('.cg-center-image-close-fullwindow').removeClass('cg_hide');
+        }
     }
 
     if(cgJsClass.gallery.vars.isMobile==true){
@@ -119,10 +182,14 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
         cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
     }
 
-    if(cgJsData[gid].vars.currentLook=='blog' && BlogLookFullWindowInitiated){// blogview has to be created then
-        $mainCGdivHelperParent.find('.cg_header .cg-center-image-close-fullwindow, .cg_header .cg-fullscreen-button').addClass('cg_hide');// full screen and close button can be also removed then, because available in single view, same behaviour like open in full window slider
+    if(cgJsData[gid].vars.currentLook=='blog'){// blogview has to be created then
+        if(cgJsData[gid].vars.currentLook=='slider'){
+            //$mainCGdivHelperParent.find('.cg_header .cg-center-image-close-fullwindow').addClass('cg_hide');// full screen and close button can be also removed then, because available in single view, same behaviour like open in full window slider
+        }
         $mainCGdivHelperParent.find('.cg_gallery_thumbs_control').addClass('cg_hide');// switch views can be removed then
-        cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg-gallery-upload, .cg_header .cg-fullwindow-configuration-button').addClass('cg_hide');// upload button and categoriesSearchSortButton can be also removed then in header
+        if(cgJsData[gid].vars.currentLook=='slider'){
+            //cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg-fullwindow-configuration-button').addClass('cg_hide');// upload button and categoriesSearchSortButton can be also removed then in header
+        }
         cgJsClass.gallery.blogLogic.reset(gid);// reset for sure
         cgJsData[gid].vars.mainCGdiv.removeClass('cg_display_inline_block').addClass('cg_margin_0_auto');
         cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true,false,false,false,false,$openButton.attr('data-cg-real-id'),false,BlogLookFullWindowInitiated);
@@ -130,9 +197,13 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
     }
 
     if(cgJsData[gid].options.pro.SliderFullWindow==1 || cgJsData[gid].options.visual.BlogLookFullWindow==1){
-        cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg-gallery-upload, .cg_header .cg-fullwindow-configuration-button').addClass('cg_hide');// upload button and categoriesSearchSortButton can be also removed then in header
+        if(cgJsData[gid].vars.currentLook=='slider'){
+            //cgJsData[gid].vars.mainCGdivHelperParent.find('.cg_header .cg-fullwindow-configuration-button').addClass('cg_hide');// upload button and categoriesSearchSortButton can be also removed then in header
+        }
         $mainCGdivHelperParent.find('.cg_gallery_thumbs_control').addClass('cg_hide');// switch views can be removed then
-        $mainCGdivHelperParent.find('.cg_header .cg-center-image-close-fullwindow, .cg_header .cg-fullscreen-button').addClass('cg_hide');// full screen and close button can be also removed then, because available in single view, same behaviour like open in full window slider
+        if(cgJsData[gid].options.pro.SliderFullWindow==1){
+            //$mainCGdivHelperParent.find('.cg_header .cg-center-image-close-fullwindow, .cg_header .cg-fullscreen-button').addClass('cg_hide');// full screen and close button can be also removed then, because available in single view, same behaviour like open in full window slider
+        }
     }else{
         if(cgJsData[gid].options.general.FullSizeGallery==1){
             $mainCGdivHelperParent.find('.cg_header .cg-center-image-close-fullwindow').removeClass('cg_hide');
@@ -150,15 +221,10 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
         cgJsClass.gallery.blogLogic.removeVisibilityHiddenFromCgCenterDivBlogObjects(gid);
     }
 
-    cgJsData[gid].vars.mainCGdiv.css('height','unset');
-
-    if(!$openButton.attr('data-cg-real-id')){
-        cgJsClass.gallery.vars.isHashJustChangedNewLogic = true;
-        window.location.hash = '#cgFullWindowOpened';
+    if(cgJsData[gid].vars.currentLook=='blog'){
+        cgJsClass.gallery.views.clickFurtherImagesStep.setBottomContainerAsText(gid);
     }
 
-    setTimeout(function (){
-        cgJsClass.gallery.function.general.tools.checkIfCloseFullWindowButtonIsRequiredBecauseOfNoContent(gid);
-    },100);
+    cgJsData[gid].vars.mainCGdiv.css('height','unset');
 
 };

@@ -1,20 +1,6 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
-/*$fileData = wp_read_video_metadata(get_attached_file(605));
-
-echo "<pre>";
-print_r($fileData);
-echo "</pre>";
-
-$fileData = wp_get_attachment_image_src(588,'full');
-var_dump(123);
-echo "<pre>";
-print_r($fileData);
-echo "</pre>";
-
-die;*/
-
 $siteURL = get_site_url()."/wp-admin/admin.php";
 
 $uploadFolder = wp_upload_dir();

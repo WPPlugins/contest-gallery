@@ -1,6 +1,7 @@
 cgJsClass.gallery.blogLogic = {
     init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isJustSetWidth,fullWindowBlogLogicRealIdToShow,isFromCheckStepsCutImageData,BlogLookFullWindowInitiated) {
-
+        //debugger
+        //console.trace();
         // gallery index
         var gid = gid;
 
@@ -17,6 +18,8 @@ cgJsClass.gallery.blogLogic = {
         var $mainCGslider = cgJsData[gid].vars.mainCGallery.find('#mainCGslider'+gid);
         var $mainCGdiv = cgJsData[gid].vars.mainCGdiv;
 
+        $mainCGallery.addClass('cg_blog').removeClass('cg_slider');
+
         if(cgJsClass.gallery.vars.fullwindow==gid){
             // -40 wegen padding 20 rechts links und 15 wege scroll bar die beim parent hinzugefügt wird
             //var widthMainCGallery = $(window).width()-55;
@@ -31,12 +34,15 @@ cgJsClass.gallery.blogLogic = {
 
         var widthmain = widthMainCGallery;
 
-        if(widthmain>1300){
-            widthmain = 1300;
+        if(widthmain>cgJsClass.gallery.vars.maxWidthBlogView){
+            //widthmain = cgJsClass.gallery.vars.maxWidthBlogView;
         }
 
         var widthmainForCalculation = widthmain - parseInt($mainCGdiv.css('padding-left')) - parseInt($mainCGdiv.css('padding-right'));
-        cgJsData[gid].vars.widthmainForCalculation = widthmainForCalculation;
+       cgJsData[gid].vars.widthmainForCalculation = widthmainForCalculation;
+        if(cgJsClass.gallery.vars.fullwindow){
+            cgJsData[gid].vars.mainCGdivHelperChild.width((cgJsData[gid].vars.widthmainForCalculation+2));
+        }
 
         cgJsClass.gallery.views.functions.destroyRangeSlider(gid);
 
@@ -66,7 +72,10 @@ cgJsClass.gallery.blogLogic = {
 
         cgJsData[gid].vars.cgLdsDualRingCGcenterDivHide.addClass('cg_hide');
 
-        $mainCGdiv.css('width',widthmain+'px');
+     //   if(cgJsData[gid].vars.widthmainForCalculation<=cgJsClass.gallery.vars.maxWidthBlogView){
+            $mainCGdiv.css('width',widthmain+'px');
+      //  }
+
         $mainCGallery.css('width',100+'%');
         $mainCGallery.css('visibility','hidden');
         $mainCGallery.removeClass('cg_fade_in_new');
@@ -90,7 +99,7 @@ cgJsClass.gallery.blogLogic = {
             if($mainCGdiv.css('width')!=true){
                 $mainCGallery.css('visibility','hidden');
                 setTimeout(function () {
-                    $mainCGdiv.css('width',cgJsData[gid].vars.widthmain+'px');
+                    //$mainCGdiv.css('width',cgJsData[gid].vars.widthmain+'px');
                     setTimeout(function () {
                         //          $mainCGallery.css('visibility','visible').addClass('cg_fade_in_new');
                     },100);
@@ -212,6 +221,22 @@ cgJsClass.gallery.blogLogic = {
 
         cgJsData[gid].vars.cgCenterDiv.addClass('cg_hide_cg_center_div');// Do not remove!!! To go sure that div will be not displayed before blog view loader removed.
 
+        if((calledFromUpload && !isCopyUploadToAnotherGallery) || openPage){
+            var $openButton = $('<div data-cg-real-id="'+cgJsData[gid].vars.openedRealIdAfterUploadOrOnPageLoad+'"></div>');
+            var $cgCenterDivBlogObject = cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')];
+            // might be also undefined!
+            if($cgCenterDivBlogObject && $cgCenterDivBlogObject.length){// if not exists then must be called after image remove in full window
+                if(cgJsClass.gallery.vars.fullwindow){
+                    cgJsData[gid].vars.mainCGdivHelperParent.animate({
+                        scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+10+'px'
+                    }, 0, function () {
+                    });
+                }else{
+                    cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].get(0).scrollIntoView();
+                }
+            }
+        }
+
     },
     scrollToElement: function (gid,$openButton,isBlogLogicChangeWidthOnly){
 
@@ -233,7 +258,7 @@ cgJsClass.gallery.blogLogic = {
                         cgJsData[gid].vars.mainCGdivHelperParent.animate({
                         //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+cgJsData[gid].vars.cgLdsDualRingDivGalleryHide.height()+75+'px'
                         //scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+'px'
-                        scrollTop: cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+10+'px'
+                        scrollTop: (cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].attr('data-cg-order')==0) ? 0 : cgJsData[gid].cgCenterDivBlogObject[$openButton.attr('data-cg-real-id')].position().top+cgJsData[gid].vars.mainCGallery.position().top+10+'px'
                     }, 0, function () {
                           //  if(!isBlogLogicChangeWidthOnly){
                                 cgJsClass.gallery.blogLogic.hideLoader(gid);
@@ -274,7 +299,10 @@ cgJsClass.gallery.blogLogic = {
     },
     removeVisibilityHiddenFromCgCenterDivBlogObjects: function (gid){
         if(cgJsData[gid].cgCenterDivBlogObjects){
-            cgJsData[gid].cgCenterDivBlogObjects.forEach(function ($object){
+            cgJsData[gid].cgCenterDivBlogObjects.forEach(function ($object,index){
+                if(index==0){
+                    cgJsClass.gallery.views.singleView.createImageUrl(gid,$object.attr('data-cg-real-id'));
+                }
                 $object.removeClass('cg_visibility_hidden');
             });
         }
@@ -285,8 +313,8 @@ cgJsClass.gallery.blogLogic = {
         // and taken for cgCenterDiv
         var widthBeforeForBlogView = cgJsData[gid].vars.widthmain;
         var widthNowForBlogView = jQuery(window).width()-cgJsClass.gallery.function.general.tools.getScrollbarWidthDependsOnBrowser();
-        if(widthNowForBlogView>1300){
-            widthNowForBlogView = 1300;
+        if(widthNowForBlogView>cgJsClass.gallery.vars.maxWidthBlogView){
+            widthNowForBlogView = cgJsClass.gallery.vars.maxWidthBlogView;
         }
         // because of 20 padding left and right
         // widthNowForBlogView = widthNowForBlogView+40;
@@ -299,7 +327,7 @@ cgJsClass.gallery.blogLogic = {
         cgJsData[gid].vars.mainCGdiv.width(widthNowForBlogView).removeClass('cg_display_inline_block').addClass('cg_display_block');
 
         if(!cgJsClass.gallery.vars.isMobile){
-            cgJsData[gid].vars.mainCGdiv.addClass('cg_margin_0_auto');
+            //cgJsData[gid].vars.mainCGdiv.addClass('cg_margin_0_auto');
         }
 
         return {'factor':factor,'widthNowForBlogView':widthNowForBlogView};
@@ -326,8 +354,39 @@ cgJsClass.gallery.blogLogic = {
         cgJsData[gid].vars.cgCenterDivLoaderContainer.addClass('cg_hide cg_hidden').removeClass('cg_visibility_visible');
         cgJsData[gid].vars.cgCenterDivLoaderContainerBackdrop.addClass('cg_hide cg_hidden').removeClass('cg_visibility_visible');
 
+        cgJsData[gid].vars.cg_sort_div_blogLookFullWindow.removeClass('cg_hidden');
+        cgJsData[gid].vars.mainCGdivFullWindowConfigurationArea.removeClass('cg_hidden');
+
+    },
+    setWidthMainCGdivFullWindowConfigurationArea: function (gid){
+
+        if(cgJsClass.gallery.vars.isMobile){
+            cgJsData[gid].vars.mainCGdivFullWindowConfigurationArea.css('width',
+                (cgJsData[gid].vars.mainCGdivHelperParent.outerWidth(true) - jQuery.position.scrollbarWidth()+4)+'px'
+            );
+        }else{
+            cgJsData[gid].vars.mainCGdivFullWindowConfigurationArea.css('width',
+                (cgJsData[gid].vars.mainCGdivHelperParent.outerWidth(true) - jQuery.position.scrollbarWidth())+'px'
+            );
+        }
+
+    },
+    setTopMainCGdivFullWindowConfigurationArea: function (gid){
+
+        cgJsData[gid].vars.mainCGdivFullWindowConfigurationArea.css('top',
+            cgJsData[gid].vars.cg_sort_div_blogLookFullWindow.outerHeight(true)+'px'
+        );
+
     },
     changeWidth: function (widthNowForBlogView,factor,$mainCGdivHelperParent,gid,isClosingFullWindow,isFromResize){
+
+        // go sure if multiple shortcodes are inserted with cgJsClass.gallery.vars.fullwindow!=gid, required only then
+        // for mobile orientation change necessary
+        if(isFromResize && cgJsClass.gallery.vars.fullwindow && !widthNowForBlogView && cgJsClass.gallery.vars.fullwindow!=gid  && cgJsData[gid].vars.currentLook=='blog'){
+            widthNowForBlogView = cgJsData[gid].vars.mainCGdivHelperParent.width()-22;// 21.10.2022 -> not sure why -22 in the moment
+            cgJsData[gid].vars.mainCGdiv.width(widthNowForBlogView);
+            cgJsData[gid].vars.widthmainForCalculation = widthNowForBlogView;
+        }
 
         // because of 20 padding left and right will be added
         widthNowForBlogView = widthNowForBlogView-40;
@@ -340,6 +399,11 @@ cgJsClass.gallery.blogLogic = {
             cgJsData[gid].vars.mainCGdiv.addClass('cg_hidden');
         }
 
+        if(isFromResize){
+/*            cgJsClass.gallery.views.addRemoveSticky(cgJsData[gid].vars.mainCGdivHelperParent,cgJsData[gid].vars.mainCGdivHelperParent.scrollTop(),true,gid);
+            cgJsClass.gallery.blogLogic.setWidthMainCGdivFullWindowConfigurationArea(gid);
+            cgJsClass.gallery.blogLogic.setTopMainCGdivFullWindowConfigurationArea(gid);*/
+        }
 
         $mainCGdivHelperParent.find('.cgCenterDivForBlogView').each(function (index){
 
@@ -356,6 +420,12 @@ cgJsClass.gallery.blogLogic = {
         cgJsData[gid].vars.mainCGdiv.removeClass('cg_hidden');
 
         cgJsClass.gallery.vars.isInitFullWindowOpen = false;
+
+        // go sure if multiple shortcodes are inserted with cgJsClass.gallery.vars.fullwindow==gid
+        // for mobile orientation change necessary
+        if(cgJsClass.gallery.vars.fullwindow && cgJsClass.gallery.vars.fullwindow==gid){
+            cgJsData[gid].vars.mainCGdivHelperChild.width((cgJsData[gid].vars.widthmainForCalculation+2));
+        }
 
     },
     reset: function (gid){

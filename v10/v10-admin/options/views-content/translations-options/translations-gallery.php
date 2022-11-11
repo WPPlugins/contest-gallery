@@ -42,6 +42,16 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
+                        <p>$language_Custom$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_Custom]" maxlength="100" value="$translations[$l_Custom]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
                         <p>$language_DateDescend$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
@@ -242,16 +252,6 @@ echo <<<HEREDOC
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_YourComment]" maxlength="100" value="$translations[$l_YourComment]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row cg_go_to_target' data-cg-go-to-target="l_ImageLinkCopied">
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_ImageLinkCopied$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_ImageLinkCopied]" maxlength="100" value="$translations[$l_ImageLinkCopied]">
                     </div>
                 </div>
         </div>

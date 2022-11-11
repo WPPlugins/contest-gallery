@@ -494,7 +494,7 @@
                 else if($object->post_mime_type=="video/webm"){$isAlternativeFile=true;}
 
                 if(!$isAlternativeFile && intval($galeryrow->Version)<17){
-                include('4_2_fb-creation.php');
+                    include('4_2_fb-creation.php');
                 }
 
             }

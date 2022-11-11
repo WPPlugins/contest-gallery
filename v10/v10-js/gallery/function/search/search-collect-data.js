@@ -85,10 +85,18 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
 
                 // den vorhanden ids werte hinzufügen wenn kein wert gefunden wurde, dann die id entfernen!!
                 if(cgJsData[gid].fullImageInfoData[realId].toLowerCase().indexOf(valArrayNew[key].toLowerCase())>=0){
-
                     ids[realId] = val;
                     cgJsData[gid].vars.searchInputCollectedIdsWithoutCategoryDependency.push(realId);
-
+                }else{// check for nicknames also
+                    for(var WpUserId in cgJsClass.gallery.vars.nicknames){
+                        if(!cgJsClass.gallery.vars.nicknames.hasOwnProperty(WpUserId)){
+                            break;
+                        }
+                        if(cgJsClass.gallery.vars.nicknames[WpUserId].toLowerCase().indexOf(valArrayNew[key].toLowerCase())>=0){
+                            ids[realId] = val;
+                            cgJsData[gid].vars.searchInputCollectedIdsWithoutCategoryDependency.push(realId);
+                        }
+                    }
                 }
 
             }
@@ -133,8 +141,6 @@ cgJsClass.gallery.function.search.collectData = function (gid) {
             }
 
         }
-
-
     }else{
 
         for(var realId in cgJsData[gid].vars.rawData){

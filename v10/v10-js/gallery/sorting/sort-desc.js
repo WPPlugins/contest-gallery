@@ -6,6 +6,10 @@ cgJsClass.gallery.sorting.desc = function (newData) {// by rowId sorted data!!!
     for (var key in newData) {
 
         // add hasOwnPropertyCheck if needed
+        if(!newData.hasOwnProperty(key)){
+            break;
+        }
+
         var obj = {};
 
         obj[key] = newData[key];

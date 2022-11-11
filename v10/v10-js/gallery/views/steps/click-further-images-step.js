@@ -12,14 +12,28 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
         jQuery(document).on('click','.cg_further_images_select_nav_prev',function () {
 
-            var $step = jQuery(this).closest('.cg_further_images_container').find('.cg_further_images_hidden_nav .cg_further_images.cg_further_images_selected');
+            var gid =  jQuery(this).attr('data-cg-gid');
+
+            if(cgJsClass.gallery.vars.fullwindow && cgJsData[gid].vars.currentLook=='blog'){
+                var $step = cgJsData[gid].vars.mainCGdiv.find('> .cg_further_images_and_top_controls_container .cg_further_images_container').find('.cg_further_images_hidden_nav .cg_further_images.cg_further_images_selected');
+            }else{
+                var $step = jQuery(this).closest('.cg_further_images_container').find('.cg_further_images_hidden_nav .cg_further_images.cg_further_images_selected');
+            }
+
             $step.prev().click();
 
         });
 
         jQuery(document).on('click','.cg_further_images_select_nav_next',function () {
 
-            var $step = jQuery(this).closest('.cg_further_images_container').find('.cg_further_images_hidden_nav .cg_further_images.cg_further_images_selected');
+            var gid =  jQuery(this).attr('data-cg-gid');
+
+            if(cgJsClass.gallery.vars.fullwindow && cgJsData[gid].vars.currentLook=='blog'){
+                var $step = cgJsData[gid].vars.mainCGdiv.find('> .cg_further_images_and_top_controls_container .cg_further_images_container').find('.cg_further_images_hidden_nav .cg_further_images.cg_further_images_selected');
+            }else{
+                var $step = jQuery(this).closest('.cg_further_images_container').find('.cg_further_images_hidden_nav .cg_further_images.cg_further_images_selected');
+            }
+
             $step.next().click();
 
         });
@@ -103,7 +117,7 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
                 cgJsClass.gallery.views.singleViewFunctions.setFurtherSteps(gid,order);
 
-                jQuery('#mainCGallery'+gid+' + .cg_further_images_container').remove();
+                cgJsData[gid].vars.mainCGallery(' + .cg_further_images_container').remove();
 
                 if(cg_random_button_clicked){
                     cgJsClass.gallery.views.initOrderGallery(gid,null,null,true,true,null,true);
@@ -130,7 +144,6 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
 
                 cgJsClass.gallery.vars.hasToAppend = true;
 
-
                 // falls ein Bild geöffnet ist, muss alles zurückgesetzt werden!!!!
                 if(cgJsData[gid].vars.openedRealId>0 && cgJsData[gid].vars.currentLook!='blog'){
                     cgJsClass.gallery.views.close(gid);
@@ -145,7 +158,7 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
                             }*/
 
                 // height setzten damit es nicht springt weil empty und append von bildern gemacht wird
-                jQuery('#mainCGallery'+gid).height(jQuery('#mainCGallery'+gid).height());
+                cgJsData[gid].vars.mainCGallery.height(cgJsData[gid].vars.mainCGallery.height());
 
                 if($element.hasClass('cg-center-arrow-right-next-step')){
                     var nextRealId = $element.attr('data-cg-step-next-real-id');
@@ -191,22 +204,15 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
                 cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,stepNumber,true,false,gid,null,null,isViewChange);
 
                 // height wieder rausnehmen
-                jQuery('#mainCGallery'+gid).height('auto');
+                cgJsData[gid].vars.mainCGallery.height('auto');
 
                 if(jQuery(this).hasClass('cg_cloned')){
                     location.href = '#cgFurtherImagesContainerDivPositionHelper'+gid;
                 }
 
                 // untere steps pauschal entfernen, aber erst hier
-                jQuery('#mainCGallery'+gid).next('.cg_further_images_container').remove();
+                cgJsData[gid].vars.mainCGallery.next('.cg_further_images_container').remove();
 
-
-                //  if(cgJsClass.gallery.vars.isMobile==true){
-
-                // jQuery('html').removeClass('cg_no_scroll');
-                // jQuery('body').removeClass('cg_body_overflow_hidden');
-
-                //       }
                 
                 if(!cgJsClass.gallery.vars.fullwindow){
                     cgJsClass.gallery.vars.dom.body.removeClass('cg_body_overflow_hidden');
@@ -230,36 +236,7 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
                     },100);
                 }
 
-
-
-                /*                if($element.hasClass('cg-center-arrow-right-next-step')){
-                                    var nextRealId = $element.attr('data-cg-step-next-real-id');
-                                    jQuery('#cg_append'+nextRealId).click();
-                                }
-
-                                if($element.hasClass('cg-center-arrow-left-prev-step')){
-                                    var prevRealId = $element.attr('data-cg-step-prev-real-id');
-                                    jQuery('#cg_append'+prevRealId).click();
-                                }*/
-
-                //     setTimeout(function () {
-                //        cgJsClass.gallery.views.cloneFurtherImagesStep(gid); // disabled since 31.07.2019
-                //   },500);
-
             }
-
-
-
-            // weil bilder neu appenden muss scroll gemacht werden
-
-
-            /*            jQuery('html, body').animate({
-                            scrollTop: jQuery('#mainCGallery'+gid).offset().top - 100+'px'
-                        }, 'fast');*/
-
-            //  location.hash = 'mainCGallery'+gid;
-            // jQuery('#mainCGallery'+gid).cgGoTo();
-
         });
 
     },
@@ -275,10 +252,16 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
             setTimeout(function (){
                 if(cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView){
                     cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
-                    cgJsData[gid].vars.$cg_further_images_container_bottom = $cg_further_images_container.clone().removeAttr('id').addClass('cg_further_images_container_bottom').insertAfter(cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView);
+                    if(!cgJsClass.gallery.vars.fullwindow){
+                        cgJsData[gid].vars.mainCGdiv.find('.cg_further_images_container_bottom').remove();// do it here again for sure
+                        cgJsData[gid].vars.$cg_further_images_container_bottom = $cg_further_images_container.clone().removeAttr('id').addClass('cg_further_images_container_bottom').insertAfter(cgJsData[gid].vars.$cgVerticalSpaceCreatorThumbView);
+                        cgJsData[gid].vars.$cg_further_images_container_bottom.attr('id','cgFurtherImagesContainerDivBottom'+gid);
+                    }
                 }else{
+                    cgJsData[gid].vars.mainCGdiv.find('.cg_further_images_container_bottom').remove();// do it here again for sure
                     cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
                     cgJsData[gid].vars.$cg_further_images_container_bottom = $cg_further_images_container.clone().removeAttr('id').addClass('cg_further_images_container_bottom').insertAfter(cgJsData[gid].vars.mainCGallery);
+                    cgJsData[gid].vars.$cg_further_images_container_bottom.attr('id','cgFurtherImagesContainerDivBottom'+gid);
                 }
                 if(cgJsData[gid].vars.currentLook=='blog' && !isFromBlogLogicNotFromScroll){
                     cgJsData[gid].vars.$cg_further_images_container_bottom.addClass('cg_hide');
@@ -289,9 +272,52 @@ cgJsClass.gallery.views.clickFurtherImagesStep = {
                     }
                     cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
                 }
+
+                if(cgJsClass.gallery.vars.fullwindow){
+                    if(cgJsData[gid].vars.currentLook=='blog'){
+                        cgJsData[gid].vars.mainCGdivHelperChild.find('.cg_further_images_container').replaceWith(cgJsData[gid].vars.mainCGdiv.find('> .cg_further_images_and_top_controls_container .cg_further_images_container').clone().removeClass('cg_hide'));
+
+                        cgJsData[gid].vars.mainCGdiv.find('.cg_further_images_container_bottom_as_text').remove();
+
+                            cgJsClass.gallery.views.clickFurtherImagesStep.setBottomContainerAsText(gid);
+
+                    }
+                }
+
             },80);
+
+
 
         }
 
+    },
+    setBottomContainerAsText: function (gid){
+
+        if(Object.keys(cgJsData[gid].fullImageDataFiltered).length>cgJsData[gid].options.general.PicsPerSite){
+
+            var $cg_further_images_container = cgJsData[gid].vars.cg_sort_div_blogLookFullWindow.find('.cg_further_images_container');
+
+            // have to be corrected for blog view full window
+            cgJsData[gid].vars.mainCGdiv.find('.cg_further_images_container_bottom').each(function (index){
+                if(index==0){
+                   jQuery('<div class="cg_further_images_container_bottom_as_text" style="width: '+cgJsData[gid].vars.widthmainForCalculation+'px;">' +
+                   // jQuery('<div class="cg_further_images_container_bottom_as_text" >' +
+                        '<div data-cg-gid="'+gid+'" class="cg_further_images_select_nav_prev '+
+                        (($cg_further_images_container && $cg_further_images_container.find('.cg_further_images_select_nav_prev').hasClass('cg_further_images_select_nav_none')) ? 'cg_further_images_select_nav_none' : '')+'">'+cgJsClass.gallery.language[gid].PreviousPage+'</div>' +
+                        '<div class="cg_further_images_select_nav_divider"></div>' +
+                        '<div data-cg-gid="'+gid+'"  class="cg_further_images_select_nav_next '+
+                        (($cg_further_images_container && $cg_further_images_container.find('.cg_further_images_select_nav_next').hasClass('cg_further_images_select_nav_none')) ? 'cg_further_images_select_nav_none' : '')+'">'+cgJsClass.gallery.language[gid].NextPage+'</div>' +
+                        '</div>').insertAfter(jQuery(this));
+                }
+                if(index!=0){
+                    jQuery(this).remove();
+                }
+            });
+
+        }
+
+    },
+    setBottomContainerAsTextWidth: function (gid){
+        cgJsData[gid].vars.mainCGdiv.find('.cg_further_images_container_bottom_as_text').width(cgJsData[gid].vars.widthmainForCalculation);
     }
 };

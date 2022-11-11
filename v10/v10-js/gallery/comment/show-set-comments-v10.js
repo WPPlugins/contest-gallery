@@ -22,7 +22,6 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
 
     var $cgCenterDiv = cgJsData[gid].vars.mainCGdiv.find('#cgCenterDiv'+gidForElements);
 
-    if(cgJsData[gid].options.pro.ReviewComm!=1){
 
     $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTitle'+gidForElements).val('');
     $cgCenterDiv.find('#cgCenterImageCommentsDivEnterTextarea'+gidForElements).val('');
@@ -66,7 +65,6 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
     }
 
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(commentDiv);
-    }
 
     $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-for-your-comment-message-container').remove();
 
@@ -78,8 +76,10 @@ cgJsClass.gallery.comment.appendComment = function (realId,gid,name,comment,gidF
         thankYouDiv.prepend('<p class="cg-center-for-your-comment-message">'+cgJsClass.gallery.language[gid].ThankYouForYourComment+'</p>');
     }
 
-        $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(thankYouDiv);
-
+    $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).prepend(thankYouDiv.addClass('cg_fade_in_2'));
+    if(cgJsData[gid].options.pro.ReviewComm==1){
+    $cgCenterDiv.find("#cgCenterImageCommentsDiv"+gidForElements).find('.cg-center-image-comments-div:last-child').remove();
+    }
 
 };
 cgJsClass.gallery.comment.appendCommentUserGalleryIfExists = function (realId,gid,name,comment) {

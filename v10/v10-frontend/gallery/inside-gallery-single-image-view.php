@@ -28,7 +28,9 @@ $heredoc = <<<HEREDOC
     <div id="cgCenterDivChild$galeryIDuser" class="cgCenterDivChild" data-cg-gid="$galeryIDuser">
             <div id="cgCenterOrientation$galeryIDuser" class="cg-center-orientation cg_hide"></div>
          <div id="cgCenterDivHelper$galeryIDuser" class="cg-center-div-helper" data-cg-gid="$galeryIDuser">
-         
+             <div id="cgCenterSliderPositionInfo$galeryIDuser" class="cg-center-slider-position-info">
+                    1 of 100
+             </div>
              <div id="cgCenterImageDivButtons$galeryIDuser" class="cg-center-image-div-buttons">
                     <div  class="cg-center-image-div-buttons-first-controls">
                         <div class="cg-center-go-up-button cg_hide" id="cgCenterGoUpButton$galeryIDuser" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_GoToTopOfTheGallery" ></div>
@@ -41,8 +43,8 @@ $heredoc = <<<HEREDOC
                    <div class="cg-center-image-div-buttons-second-controls">
                    <div class="cg_delete_user_image cg_hide" data-cg-gid="$galeryIDuser" ></div>
                    $switchStyleGalleryButton
-                          <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_CopyImageLink"></div>
-                         <div class="cg-center-image-download" data-cg-tooltip="$language_Download"></div>
+                          <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_CopyGalleryFileLink"></div>
+                         <div class="cg-center-image-download cg_hide"  data-cg-tooltip="$language_Download"></div>
                          <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_ImageUpload"></div>
                         <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_FullScreen"></div>
                     <div id="cgCenterImageClose$galeryIDuser" class="cg-center-image-close cg_hide"></div>
@@ -84,12 +86,31 @@ $heredoc = <<<HEREDOC
                                  </div>
                              </div>
                     
-                            <div id="cgCenterImageRatingDiv$galeryIDuser" class="cg-center-image-rating-div">
-                            </div>
-                            <div id="cgCenterImageFbLikeDiv$galeryIDuser" class="cg-center-image-fblike-div cg_hide" data-cg-gid="$galeryIDuser">
-                                
+                            <div id="cgCenterImageRatingAndButtonsDiv$galeryIDuser" class="cg-center-image-rating-and-buttons-div">
+                                <div id="cgCenterImageRatingDiv$galeryIDuser" class="cg-center-image-rating-div">
+                                </div>
+                                <div id="cgCenterImageDivButtons$galeryIDuser" class="cg-center-image-div-buttons">
+                                    <div  class="cg-center-image-div-buttons-first-controls">
+                                        <div class="cg-center-go-up-button cg_hide" id="cgCenterGoUpButton$galeryIDuser" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_GoToTopOfTheGallery" ></div>
+                                        <div class="cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterDivCenterImageFullWindowConfiguration$galeryIDuser" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_SearchOrSort"></div>
+                                         <div  class="cg-center-image-div-buttons-first-controls-arrows">
+                                            <div class="cg-center-arrow cg-center-arrow-left" id="cgCenterArrowLeft$galeryIDuser" data-cg-tooltip="$language_PreviousImage" ></div>
+                                            <div class="cg-center-arrow cg-center-arrow-right" id="cgCenterArrowRight$galeryIDuser" data-cg-tooltip="$language_NextImage" ></div>
+                                        </div>
+                                    </div>
+                                   <div class="cg-center-image-div-buttons-second-controls">
+                                   <div class="cg_delete_user_image cg_hide" data-cg-gid="$galeryIDuser" ></div>
+                                   $switchStyleGalleryButton
+                                         <div class="cg-copy-original-file-link cg_hide" data-cg-tooltip="$language_CopyOriginalFileSourceLink"></div>
+                                         <div class="cg-forward-original-file cg_hide" data-cg-tooltip="$language_OpenOriginalFileInNewTab"></div>
+                                         <div class="cg-center-image-download cg_hide" data-cg-tooltip="$language_DownloadOriginalFile"></div>
+                                          <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuser" data-cg-tooltip="$language_CopyGalleryFileLink"></div>
+                                    </div>
+                                </div>
                             </div>
                             
+                            <div id="cgCenterImageFbLikeDiv$galeryIDuser" class="cg-center-image-fblike-div cg_hide" data-cg-gid="$galeryIDuser">
+                            </div>
                             
                         </div>
                 
@@ -218,8 +239,6 @@ $heredoc = <<<HEREDOC
                     
                     </div>
                 
-                
-            
         </div>
     </div>
 </div>

@@ -1,7 +1,7 @@
 <?php
 
 if(!function_exists('cg_create_json_files_when_activating')){
-    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray=null,$galleryDBversion = 0, $RatingOverviewArray = [], $ExifDataAlreadySet = []){
+    function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp = [],$uploadFolder = [],$imagesDataArray=null,$galleryDBversion = 0, $RatingOverviewArray = [], $ExifDataAlreadySet = []){
 
         if($imagesDataArray!=null){
             $imagesDataArray[$rowObject->id] = array();
@@ -90,6 +90,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
 
         // tablename fields
         $imagesDataArray[$rowObject->id]['rowid'] = intval($rowObject->rowid);
+        $imagesDataArray[$rowObject->id]['PositionNumber'] = intval($rowObject->PositionNumber);
         $imagesDataArray[$rowObject->id]['Timestamp'] = intval($rowObject->Timestamp);
         $imagesDataArray[$rowObject->id]['NamePic'] = $rowObject->NamePic;
         $imagesDataArray[$rowObject->id]['ImgType'] = $rowObject->ImgType;
@@ -106,6 +107,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imagesDataArray[$rowObject->id]['WpUserId'] = intval($rowObject->WpUserId);
 
         $imageRatingArray['rowid'] = intval($rowObject->rowid);
+        $imageRatingArray['PositionNumber'] = intval($rowObject->PositionNumber);
         $imageRatingArray['Timestamp'] = intval($rowObject->Timestamp);
         $imageRatingArray['NamePic'] = $rowObject->NamePic;
         $imageRatingArray['ImgType'] = $rowObject->ImgType;
@@ -149,7 +151,6 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imageRatingArray['CountR8'] = intval($rowObject->CountR8);
         $imageRatingArray['CountR9'] = intval($rowObject->CountR9);
         $imageRatingArray['CountR10'] = intval($rowObject->CountR10);
-
 
         if(!empty($RatingOverviewArray)){
             if(!empty($RatingOverviewArray[$rowObject->id])){

@@ -351,7 +351,9 @@ if($isShowGallery == true){
     }
 
     if($isVotingGallery && !empty($options['general']['CheckCookie']) && !isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])){
-        echo "<input type='hidden' class='cg-cookies-to-set' data-cg-gid='$galeryIDuser' data-cg-cookie-voting-id='".md5(uniqid('cg',true)).time()."'>";
+        //echo "<input type='hidden' class='cg-cookies-to-set' data-cg-gid='$galeryIDuser' data-cg-cookie-voting-id='".md5(uniqid('cg',true)).time()."'>";
+        // "/" as fourth parameter makes available for the whole domain
+        cg_set_cookie($galeryID,'voting'); // since 19.1.4 will be set via PHP if not exists
     }
 
    /* if($options['general']['AllowRating']==1) {

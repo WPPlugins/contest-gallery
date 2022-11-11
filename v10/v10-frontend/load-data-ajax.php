@@ -190,15 +190,11 @@ foreach ($realGidsArray as $realGid) {
     }
     else{$UserLoginCheck=0;}
 
-
     $cgGalleryStyle = 'center-black';
     $cgCenterWhite = false;
-
-    if(!empty($options['visual']['GalleryStyle'])){
-        if($options['visual']['GalleryStyle']=='center-white'){
-            $cgGalleryStyle='center-white';
-            $cgCenterWhite=true;
-        }
+    if(!empty($options['visual']['FeControlsStyle']) && $options['visual']['FeControlsStyle']=='white'){
+        $cgGalleryStyle='center-white';
+        $cgCenterWhite=true;
     }
 
     // add WpUserId to images data if gallery before 14

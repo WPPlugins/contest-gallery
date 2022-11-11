@@ -2,7 +2,6 @@
 
 
 echo <<<HEREDOC
-
 <div class="cg_view cgMultiplePicsOptions cg_short_code_multiple_pics_configuration_cg_gallery_user_container cg_short_code_multiple_pics_configuration_container cg_hide cgViewHelper1">
 
 <div class='cg_view_container'>
@@ -18,7 +17,6 @@ if(!empty($jsonOptions[$GalleryID.'-u']['visual']['AllowSortOptions'])){
 
 
 echo <<<HEREDOC
-
 <div class='cg_view_options_row'>
     <div class='cg_view_option'>
         <div class='cg_view_option_title'>
@@ -51,8 +49,6 @@ echo <<<HEREDOC
 HEREDOC;
 
 echo <<<HEREDOC
-
-
 <div class='cg_view_options_row'>
     <div  class='cg_view_option cg_view_option_50_percent cg_border_top_right_bottom_none'>
         <div class='cg_view_option_title'>
@@ -95,7 +91,7 @@ $cgRandomSortCheck = (in_array('random',$AllowSortOptionsArrayCgGalleryUser)) ? 
 
 
 echo <<<HEREDOC
-
+        <input type='hidden' name='multiple-pics[cg_gallery_user][visual][AllowSortOptionsArray][]' value='custom' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_user][visual][AllowSortOptionsArray][]' value='date-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_user][visual][AllowSortOptionsArray][]' value='date-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_user][visual][AllowSortOptionsArray][]' value='rate-desc' class='cg-allow-sort-input' />
@@ -109,12 +105,13 @@ echo <<<HEREDOC
         <input type='hidden' name='multiple-pics[cg_gallery_user][visual][AllowSortOptionsArray][]' value='random' class='cg-allow-sort-input' />
 
         <div class="cgAllowSortOptionsContainer">
+        <label class="cg-allow-sort-option $cgCustomSortCheck cg_disabled" data-cg-target="custom"><span class="cg-allow-sort-option-cat">Custom</span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
         <label class="cg-allow-sort-option $cgDateDescSortCheck" data-cg-target="date-desc"><span class="cg-allow-sort-option-cat">Date desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateDescSortCheck" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateAscSortCheck" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateDescAverageSortCheck cg_disabled" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateAscAverageSortCheck cg_disabled" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon"></span></label>
+        <label class="cg-allow-sort-option $cgRateDescAverageSortCheck cg_disabled" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
+        <label class="cg-allow-sort-option $cgRateAscAverageSortCheck cg_disabled" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
         <label class="cg-allow-sort-option $cgRateDescSumSortCheck" data-cg-target="rate-sum-desc"><span  style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating sum desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateAscSumSortCheck" data-cg-target="rate-sum-asc"><span  style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating sum asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
@@ -124,11 +121,9 @@ echo <<<HEREDOC
         </div>
     </div>
 </div>
-
 HEREDOC;
 
 echo <<<HEREDOC
-
 <div class='cg_view_options_row'>
 
     <div class='cg_view_option cg_view_option_flex_flow_column cg_border_top_none PreselectSortContainer'>
@@ -153,7 +148,6 @@ $PreselectSort_comments_ascend_selected = ($jsonOptions[$GalleryID.'-u']['pro'][
 
 
 echo <<<HEREDOC
-
         <option value='date_descend' $PreselectSort_date_descend_selected>Date descending</option>
         <option value='date_ascend' $PreselectSort_date_ascend_selected>Date ascending</option>
         <option value='rating_descend' $PreselectSort_rating_descend_selected>Rating descending (for one star voting)</option>
@@ -234,7 +228,7 @@ echo <<<HEREDOC
 <div class='cg_go_to_target' data-cg-go-to-target="TopControlsStyleContainer" >
 
 <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_border_top_bottom_none'>
                     <div class='cg_view_option_title'>
                     <p>Top controls color style<br><span class="cg_view_option_title_note"><span class="cg_font_weight_bold">"In gallery upload form"</span> also included<br>Spinning loader color is also included<br>Opened file view color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="OpenedImageStyleContainer">here</a></span></p>
                     </div>
@@ -260,20 +254,12 @@ echo <<<HEREDOC
 </div>
 
  <div class='cg_view_options_row'>
-            <div class='cg_view_option  cg_view_option_50_percent cg_border_top_right_none  cg_border_top_none EnableSwitchStyleGalleryButtonContainer'>
+            <div class='cg_view_option  cg_view_option_100_percent cg_border_top_none EnableSwitchStyleGalleryButtonContainer'>
                 <div class='cg_view_option_title'>
                     <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of opened file view</span></p>
                 </div>
                 <div class='cg_view_option_checkbox'>
                     <input type="checkbox" name="multiple-pics[cg_gallery_user][visual][EnableSwitchStyleGalleryButton]" checked="{$jsonOptions[$GalleryID.'-u']['visual']['EnableSwitchStyleGalleryButton']}" class="cg_shortcode_checkbox EnableSwitchStyleGalleryButton">
-                </div>
-            </div>
-            <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none cg_border_left_none SwitchStyleGalleryButtonOnlyTopControlsContainer'>
-                <div class='cg_view_option_title cg_view_option_title_quarter'>
-                    <p>Switch style only of top controls<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Opened file view style will not be switched if activated.</span></p>
-                </div>
-                <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
-                    <input type="checkbox" name="multiple-pics[cg_gallery_user][visual][SwitchStyleGalleryButtonOnlyTopControls]" checked="{$jsonOptions[$GalleryID.'-u']['visual']['SwitchStyleGalleryButtonOnlyTopControls']}" class="cg_shortcode_checkbox SwitchStyleGalleryButtonOnlyTopControls">
                 </div>
             </div>
 </div>
@@ -318,7 +304,6 @@ if(!isset($jsonOptions[$GalleryID.'-u']['pro']['RegUserGalleryOnlyText'])){
 
 
 echo <<<HEREDOC
-
 <input class='cg_shortcode_checkbox GalleryUpload' type='checkbox' name='multiple-pics[cg_gallery_user][pro][GalleryUpload]' checked="{$jsonOptions["$GalleryID-u"]["pro"]["GalleryUpload"]}" >
         </div>
     </div>
@@ -447,7 +432,6 @@ foreach ($order as $key => $value) {
         $showSliderViewOptionSet = true;
 
         echo <<<HEREDOC
-
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
              <div class="cg_options_order">$i.</div>
@@ -638,7 +622,6 @@ HEREDOC;
         }
 
         echo <<<HEREDOC
-
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
                 <div class="cg_options_order">$i.</div>

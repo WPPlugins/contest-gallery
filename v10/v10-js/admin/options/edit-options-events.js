@@ -594,7 +594,7 @@ jQuery(document).ready(function($){
 
     $(document).on('click',"#ActivateBulkUploadContainer",function(e){
         //cgViewOptionCheck(this,e);
-        cgJsClassAdmin.options.functions.cg_ActivateBulkUpload($);
+        cgJsClassAdmin.options.functions.cg_ActivateBulkUpload($,$(this),true);
     });
 
 // Check upload size --- END
@@ -1839,5 +1839,24 @@ jQuery(document).ready(function($){
         var $element = $(this);
         cgJsClassAdmin.options.functions.allowDisallowAdditionalFiles($,$element.find('#AdditionalFiles'));
     });
+
+    // cgInformUserVoteContainer
+    $(document).on('click','#cgInformUserVoteContainer',function (e) {
+        var $element = $(this);
+        cgJsClassAdmin.options.functions.informUserVote($,$element.find('#InformUserVote'));
+    });
+
+    // cgInformUserCommentContainer
+    $(document).on('click','#cgInformUserCommentContainer',function (e) {
+        var $element = $(this);
+        cgJsClassAdmin.options.functions.informUserComment($,$element.find('#InformUserComment'));
+    });
+
+    // cg_inform_user_upload
+    $(document).on('click','#cgInformUserUploadContainer',function (e) {
+        var $element = $(this);
+        cgJsClassAdmin.options.functions.informUserUpload($,$element.find('#InformUserUpload'));
+    });
+
 
 });

@@ -17,12 +17,18 @@ if (!empty($_POST['cg_show_only_inactive'])) {
     $selectInactiveOnly = " AND Active = 0 ";
 }
 
+$customOrder = '';
+
+if ($order=='custom') {
+    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY PositionNumber ASC, id DESC LIMIT $start, $step ");
+}
+
 if ($order == 'date_desc') {
-    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY rowid DESC LIMIT $start, $step ");
+    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY id DESC LIMIT $start, $step ");
 }
 
 if ($order == 'date_asc') {
-    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY rowid ASC LIMIT $start, $step ");
+    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY id ASC LIMIT $start, $step ");
 }
 
 if ($order == 'rating_desc') {
@@ -99,10 +105,10 @@ if ($order == 'rating_desc') {
                         ($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.RatingS > 0 $selectWinnersOnly$selectActiveOnly$selectInactiveOnly) OR 
                         ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)
                         GROUP BY $tablename.id) AS CountStotalDataCollect 
-                        GROUP BY id ORDER BY CountStotalCount DESC, id DESC LIMIT LIMIT $start, $step
+                        GROUP BY id ORDER BY CountStotalCount DESC, id DESC LIMIT $start, $step
                         ");
-*/
-/*        echo "<pre>";
+
+       echo "<pre>";
         print_r($selectSQL);
         echo "</pre>";
         die;*/
@@ -280,11 +286,11 @@ if ($order == 'rating_asc_with_manip') {
 }
 
 if ($order == 'comments_desc') {
-    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY CountC DESC, rowid DESC LIMIT $start, $step ");
+    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY CountC DESC, id DESC LIMIT $start, $step ");
 }
 
 if ($order == 'comments_asc') {
-    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY CountC ASC, rowid DESC LIMIT $start, $step ");
+    $selectSQL = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly ORDER BY CountC ASC, id DESC LIMIT $start, $step ");
 }
 
 ?>

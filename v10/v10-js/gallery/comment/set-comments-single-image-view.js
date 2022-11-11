@@ -104,7 +104,7 @@ cgJsClass.gallery.comment.setCommentsSingleImageView = function (realId,gid,cgCe
 
                     if(WpUserId && (profileImage || nickname)){
                         var $cgCenterImageCommentsUserData = jQuery('<div class="cg-center-image-comments-user-data">' +
-                                '<div class="cg-center-image-comments-profile-image cg_hide cg-center-show-profile-image-full"></div>' +
+                                '<div class="cg-center-image-comments-profile-image cg_hide cg-center-show-profile-image-full" data-cg-wp-user-id="'+WpUserId+'"></div>' +
                                 '<div class="cg-center-image-comments-nickname-avatar cg_hide"></div>' +
                                 '<div class="cg-center-image-comments-nickname-text cg_hide"></div>' +
                             '</div>');

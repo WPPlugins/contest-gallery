@@ -411,6 +411,8 @@ echo <<<HEREDOC
 
 HEREDOC;
 
+if(intval($galleryDbVersion)<17){// since 19.1.4 Facebook message not visible anymore
+
 $FbLikeNoShareChecked = '';
 if(!empty($FbLikeNoShare)){
     $FbLikeNoShareChecked = '';
@@ -479,8 +481,10 @@ echo <<<HEREDOC
                 </div>
             </div>
     </div>
-
 HEREDOC;
+
+}
+
 
 echo <<<HEREDOC
 </div>

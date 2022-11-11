@@ -93,7 +93,12 @@ include(__DIR__.'/../../../vars/general/emojis.php');
                 }
             }
 
+            $hasNewReviewed = false;
+
+            $unix = time();
+
             if (!empty($_POST['activate-comment'])) {// @toDo CountCtoReview noch updaten
+
                 foreach($_POST['activate-comment'] as $key => $commentId){
                     // if old comment then still might be in the database, this why update
                     $wpdb->update(
@@ -103,18 +108,30 @@ include(__DIR__.'/../../../vars/general/emojis.php');
                         array('%d'),
                         array('%d')
                     );
+
                     $commentsArray[$commentId]['Active'] = 1;
                     $fileImageComment = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid.'/'.$commentId.'.json';
                     if(file_exists($fileImageComment)){
                         $fileImageCommentArray = json_decode(file_get_contents($fileImageComment),true);
+
+                        // then first time Review and activation and user can be informed
+                        if(empty($fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp']) AND isset($fileImageCommentArray[key($fileImageCommentArray)]['Active'])  AND $fileImageCommentArray[key($fileImageCommentArray)]['Active']==2){
+                            $hasNewReviewed = true;
+                        }
+
                         $fileImageCommentArray[key($fileImageCommentArray)]['Active'] = 1;
                         if(empty($fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp'])){
-                            $fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp'] = time();
+
+                            $fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp'] = $unix;
+                            $commentsArray[$commentId]['ReviewTstamp'] = $unix;
                         $countCtoReview--;
                         }
+
                         file_put_contents($fileImageComment,json_encode($fileImageCommentArray));
+
                     }
                 }
+
             }
 
             if (!empty($_POST['deactivate-comment'])) {// @toDo CountCtoReview noch updaten
@@ -144,6 +161,18 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $fp = fopen($jsonFile, 'w');
             fwrite($fp, json_encode($commentsArray));
             fclose($fp);
+
+            // has to be done after image-comments...json is ready
+            if($hasNewReviewed){
+                $options = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/'.$galeryNR.'-options.json';
+                $fp = fopen($options, 'r');
+                $options =json_decode(fread($fp,filesize($options)),true);
+                if(!empty($options[$galeryNR])){
+                    $options = $options[$galeryNR];
+                }
+                fclose($fp);
+                contest_gal1ery_user_comment_mail_prepare($options,$pid,$galeryNR,$wp_upload_dir,time());
+            }
 
             // check if there were some database entries of before version 16
             $countCommentsSQL = $wpdb->get_var( $wpdb->prepare(

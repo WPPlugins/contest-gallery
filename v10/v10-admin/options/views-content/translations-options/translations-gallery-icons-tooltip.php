@@ -282,30 +282,60 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_CopyImageLink$cgShortcodeCopy</p>
+                        <p>$language_CopyOriginalFileSourceLink$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_CopyImageLink]" maxlength="100" value="$translations[$l_CopyImageLink]">
+                        <input type="text" name="translations[$l_CopyOriginalFileSourceLink]" maxlength="100" value="$translations[$l_CopyOriginalFileSourceLink]">
                     </div>
                 </div>
         </div>
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_Download$cgShortcodeCopy</p>
+                        <p>$language_OriginalFileSourceLinkCopied$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_Download]" maxlength="100" value="$translations[$l_Download]">
+                        <input type="text" name="translations[$l_OriginalFileSourceLinkCopied]" maxlength="100" value="$translations[$l_OriginalFileSourceLinkCopied]">
                     </div>
                 </div>
-        </div>        
+        </div>
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_ShowMoreInfo$cgShortcodeCopy</p>
+                        <p>$language_OpenOriginalFileInNewTab$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_ShowMoreInfo]" maxlength="100" value="$translations[$l_ShowMoreInfo]">
+                        <input type="text" name="translations[$l_OpenOriginalFileInNewTab]" maxlength="100" value="$translations[$l_OpenOriginalFileInNewTab]">
+                    </div>
+                </div>
+        </div>     
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_DownloadOriginalFile$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_DownloadOriginalFile]" maxlength="100" value="$translations[$l_DownloadOriginalFile]">
+                    </div>
+                </div>
+        </div>
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_CopyGalleryFileLink$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_CopyGalleryFileLink]" maxlength="100" value="$translations[$l_CopyGalleryFileLink]">
+                    </div>
+                </div>
+        </div>
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_GalleryFileLinkCopied$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_GalleryFileLinkCopied]" maxlength="100" value="$translations[$l_GalleryFileLinkCopied]">
                     </div>
                 </div>
         </div>
@@ -316,6 +346,16 @@ echo <<<HEREDOC
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ShowLessInfo]" maxlength="100" value="$translations[$l_ShowLessInfo]">
+                    </div>
+                </div>
+        </div>   
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_ShowMoreInfo$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_ShowMoreInfo]" maxlength="100" value="$translations[$l_ShowMoreInfo]">
                     </div>
                 </div>
         </div>

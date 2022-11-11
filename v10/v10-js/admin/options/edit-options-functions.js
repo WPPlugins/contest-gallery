@@ -236,6 +236,10 @@ cgJsClassAdmin.options.functions = {
 
         cgJsClassAdmin.options.functions.modifyUnmodifyImageNamePath($);
         cgJsClassAdmin.options.functions.allowDisallowAdditionalFiles($);
+        cgJsClassAdmin.options.functions.informUserUpload($);
+        cgJsClassAdmin.options.functions.informUserComment($);
+        cgJsClassAdmin.options.functions.informUserVote($);
+        //cgJsClassAdmin.options.functions.bulkUploadChecked($);// do not need to be done because of allowDisallowAdditionalFiles already done
 
         cgJsClassAdmin.options.functions.cgVoteMessageSuccessActiveCheck($);
         cgJsClassAdmin.options.functions.cgVoteMessageWarningActiveCheck($);
@@ -1076,13 +1080,23 @@ cgJsClassAdmin.options.functions = {
         }
 
     },
-    cg_ActivateBulkUpload: function ($) {
+    cg_ActivateBulkUpload: function ($,$element,isOnClick) {
+
 
         if($("#ActivateBulkUpload").prop( "checked" )){
 
             $("#BulkUploadQuantityContainer").removeClass("cg_disabled");
             $("#BulkUploadMinQuantityContainer").removeClass("cg_disabled");
             $("#BulkUploadTypeContainer").removeClass("cg_disabled");
+
+            //$AdditionalFilesContainer.addClass('cg_disabled');
+            if(isOnClick){
+                var $AdditionalFilesContainer = $('#AdditionalFilesContainer');
+                $AdditionalFilesContainer.find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+                $AdditionalFilesContainer.find('.ActivateBulkUpload').prop('checked',false);
+                $('#AdditionalFilesCountContainer').addClass('cg_disabled');
+                $('#AdditionalFiles').prop('checked',false);
+            }
 
         }
         else{
@@ -1465,52 +1479,20 @@ cgJsClassAdmin.options.functions = {
     cg_inform_admin_after_upload: function ($) {
 
         if($('#InformAdmin').prop("checked")){
-
-            $( "#cgInformAdminFromContainer" ).removeClass('cg_disabled');
-            $( "#cgInformAdminAdminMailContainer" ).removeClass('cg_disabled');
-            $( "#cgInformAdminReplyContainer" ).removeClass('cg_disabled');
-            $( "#cgInformAdminCCContainer" ).removeClass('cg_disabled');
-            $( "#cgInformAdminBCCContainer" ).removeClass('cg_disabled');
-            $( "#cgInformAdminHeaderContainer" ).removeClass('cg_disabled');
-            $( "#wp-InformAdminText-wrap-Container" ).removeClass('cg_disabled');
-
+            $( ".cg_inform_admin" ).removeClass('cg_disabled');
         }
         else{
-
-            $( "#cgInformAdminFromContainer" ).addClass('cg_disabled');
-            $( "#cgInformAdminAdminMailContainer" ).addClass('cg_disabled');
-            $( "#cgInformAdminReplyContainer" ).addClass('cg_disabled');
-            $( "#cgInformAdminCCContainer" ).addClass('cg_disabled');
-            $( "#cgInformAdminBCCContainer" ).addClass('cg_disabled');
-            $( "#cgInformAdminHeaderContainer" ).addClass('cg_disabled');
-            $( "#wp-InformAdminText-wrap-Container" ).addClass('cg_disabled');
-
+            $( ".cg_inform_admin" ).addClass('cg_disabled');
         }
 
     },
     cg_CommNoteActive: function ($) {
 
         if($('#CommNoteActive').prop("checked")){
-
-            $( "#CommNoteAddressor" ).removeClass('cg_disabled');
-            $( "#CommNoteAdminMail" ).removeClass('cg_disabled');
-            $( "#CommNoteReply" ).removeClass('cg_disabled');
-            $( "#CommNoteCC" ).removeClass('cg_disabled');
-            $( "#CommNoteBCC" ).removeClass('cg_disabled');
-            $( "#CommNoteSubject" ).removeClass('cg_disabled');
-            $( "#wp-CommNoteContent-wrap-Container" ).removeClass('cg_disabled');
-
+            $( ".cg_comm_note_option" ).removeClass('cg_disabled');
         }
         else{
-
-            $( "#CommNoteAddressor" ).addClass('cg_disabled');
-            $( "#CommNoteAdminMail" ).addClass('cg_disabled');
-            $( "#CommNoteReply" ).addClass('cg_disabled');
-            $( "#CommNoteCC" ).addClass('cg_disabled');
-            $( "#CommNoteBCC" ).addClass('cg_disabled');
-            $( "#CommNoteSubject" ).addClass('cg_disabled');
-            $( "#wp-CommNoteContent-wrap-Container" ).addClass('cg_disabled');
-
+            $( ".cg_comm_note_option" ).addClass('cg_disabled');
         }
 
     },
@@ -1583,29 +1565,11 @@ cgJsClassAdmin.options.functions = {
 
     },
     cg_image_activation_email: function ($) {
-
         if($("#InformUsers").prop("checked")){
-
-            $( "#InformUsersAdminContainer" ).removeClass("cg_disabled");
-            $( "#InformUsersHeaderContainer" ).removeClass("cg_disabled");
-            $( "#InformUsersReplyContainer" ).removeClass("cg_disabled");
-            $( "#InformUsersCCContainer" ).removeClass("cg_disabled");
-            $( "#InformUsersBCCContainer" ).removeClass("cg_disabled");
-            $( "#InformUsersURLContainer" ).removeClass("cg_disabled");
-            $( "#wp-InformUsersContent-wrap-Container" ).removeClass("cg_disabled");
-
+            $( ".cg_file_activation_email_option" ).removeClass("cg_disabled");
         } else{
-
-            $( "#InformUsersAdminContainer" ).addClass("cg_disabled");
-            $( "#InformUsersHeaderContainer" ).addClass("cg_disabled");
-            $( "#InformUsersReplyContainer" ).addClass("cg_disabled");
-            $( "#InformUsersCCContainer" ).addClass("cg_disabled");
-            $( "#InformUsersBCCContainer" ).addClass("cg_disabled");
-            $( "#InformUsersURLContainer" ).addClass("cg_disabled");
-            $( "#wp-InformUsersContent-wrap-Container" ).addClass("cg_disabled");
-
+            $( ".cg_file_activation_email_option" ).addClass("cg_disabled");
         }
-
     },
     cgRegUserGalleryOnlyOnLoad: function ($) {
         $('.RegUserGalleryOnlyContainer').each(function (){
@@ -1831,10 +1795,53 @@ cgJsClassAdmin.options.functions = {
 
         $element = ($element) ? $element : $('#AdditionalFilesContainer').find('#AdditionalFiles');
 
+        var $ActivateBulkUploadContainer = $('#ActivateBulkUploadContainer');
+
         if($element.prop('checked')){
             $('#AdditionalFilesCountContainer').removeClass('cg_disabled');
+            //$ActivateBulkUploadContainer.addClass('cg_disabled');
+            $ActivateBulkUploadContainer.find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+            $('#BulkUploadMinQuantityContainer').addClass('cg_disabled');
+            $('#BulkUploadQuantityContainer').addClass('cg_disabled');
+            $('#ActivateBulkUpload').prop('checked',false);
         }else{
             $('#AdditionalFilesCountContainer').addClass('cg_disabled');
+            //$ActivateBulkUploadContainer.removeClass('cg_disabled');
+            $('#BulkUploadMinQuantityContainer').removeClass('cg_disabled');
+            $('#BulkUploadQuantityContainer').removeClass('cg_disabled');
+        }
+
+    },
+    informUserComment: function ($,$element) {
+
+        $element = ($element) ? $element : $('#InformUserComment');
+
+        if($element.prop('checked')){
+            $('.cg_inform_user_comment').removeClass('cg_disabled');
+        }else{
+            $('.cg_inform_user_comment').addClass('cg_disabled');
+        }
+
+    },
+    informUserVote: function ($,$element) {
+
+        $element = ($element) ? $element : $('#InformUserVote');
+
+        if($element.prop('checked')){
+            $('.cg_inform_user_vote').removeClass('cg_disabled');
+        }else{
+            $('.cg_inform_user_vote').addClass('cg_disabled');
+        }
+
+    },
+    informUserUpload: function ($,$element) {
+
+        $element = ($element) ? $element : $('#InformUserUpload');
+
+        if($element.prop('checked')){
+            $('.cg_inform_user_upload').removeClass('cg_disabled');
+        }else{
+            $('.cg_inform_user_upload').addClass('cg_disabled');
         }
 
     },

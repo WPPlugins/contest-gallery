@@ -46,7 +46,7 @@ if(!empty($jsonCategories) && $CatWidget==1){
 $SliderFullWindow = (!empty($options['pro']['SliderFullWindow'])) ? 1 : 0;
 
 if(empty($options['visual']['AllowSortOptions'])){
-    $AllowSortOptionsArray = explode(',','date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random');
+    $AllowSortOptionsArray = explode(',','custom,date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,comment-desc,comment-asc,random');
 }else{
     if(strpos($options['visual']['AllowSortOptions'],',')!==false){
         $AllowSortOptionsArray = explode(',',$options['visual']['AllowSortOptions']);
@@ -111,12 +111,17 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                 $selected = '';
                 echo '<label class="cg_select_order_label cg_gallery_control_element"><select data-cg-tooltip="'.$language_SortBy.'" id="cg_select_order'.$galeryIDuser.'" class="cg_select_order cg_gallery_control_element '.$cgFeControlsStyle.'">';
 
+
+                if(in_array('custom',$AllowSortOptionsArray)){
+                    echo '<option value="custom" class="cg_custom" '.$selected.'>'.$language_Custom.'</option>';
+                }
+
                 if(in_array('date-desc',$AllowSortOptionsArray)){
-                    echo '<option value="1" class="cg_date_descend" '.$selected.'>'.$language_DateDescend.'</option>';
+                    echo '<option value="date-desc" class="cg_date_descend" '.$selected.'>'.$language_DateDescend.'</option>';
                 }
 
                 if(in_array('date-asc',$AllowSortOptionsArray)){
-                    echo '<option value="2"  class="cg_date_ascend" '.$selected.'>'.$language_DateAscend.'</option>';
+                    echo '<option value="date-asc"  class="cg_date_ascend" '.$selected.'>'.$language_DateAscend.'</option>';
                 }
 
                 // if($options['general']['RandomSortButton']==1){
@@ -127,10 +132,10 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                                 ($isOnlyGalleryNoVoting && $RatingVisibleForGalleryNoVoting)
                             ){
                                 if(in_array('rate-desc',$AllowSortOptionsArray)){
-                                    echo '<option value="5" class="cg_rating_descend" '.$selected.'>'.$language_RatingDescend.'</option>';
+                                    echo '<option value="rate-desc" class="cg_rating_descend" '.$selected.'>'.$language_RatingDescend.'</option>';
                                 }
                                 if(in_array('rate-asc',$AllowSortOptionsArray)){
-                                    echo '<option value="6"  class="cg_rating_ascend" '.$selected.'>'.$language_RatingAscend.'</option>';
+                                    echo '<option value="rate-asc"  class="cg_rating_ascend" '.$selected.'>'.$language_RatingAscend.'</option>';
                                 }
                             }
                         }
@@ -140,10 +145,10 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                                 ($isOnlyGalleryNoVoting && $RatingVisibleForGalleryNoVoting)
                             ){
                                 if(in_array('rate-desc',$AllowSortOptionsArray) && $options['general']['AllowRating']==2){
-                                    echo '<option value="5" class="cg_rating_descend" '.$selected.'>'.$language_RatingDescend.'</option>';
+                                    echo '<option value="rate-desc" class="cg_rating_descend" '.$selected.'>'.$language_RatingDescend.'</option>';
                                 }
                                 if(in_array('rate-asc',$AllowSortOptionsArray) && $options['general']['AllowRating']==2){
-                                    echo '<option value="6"  class="cg_rating_ascend" >'.$language_RatingAscend.'</option>';
+                                    echo '<option value="rate-asc"  class="cg_rating_ascend" >'.$language_RatingAscend.'</option>';
                                 }
 
 /*                                if(in_array('rate-average-desc',$AllowSortOptionsArray)){
@@ -155,11 +160,11 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                                 }*/
 
                                 if(in_array('rate-sum-desc',$AllowSortOptionsArray)){
-                                    echo '<option value="10" class="cg_rating_descend_sum" '.$selected.'>'.$language_RatingSumDescend.'</option>';
+                                    echo '<option value="rate-sum-desc" class="cg_rating_descend_sum" '.$selected.'>'.$language_RatingSumDescend.'</option>';
                                 }
 
                                 if(in_array('rate-sum-asc',$AllowSortOptionsArray)){
-                                    echo '<option value="11"  class="cg_rating_ascend_sum" '.$selected.'>'.$language_RatingSumAscend.'</option>';
+                                    echo '<option value="rate-sum-asc"  class="cg_rating_ascend_sum" '.$selected.'>'.$language_RatingSumAscend.'</option>';
                                 }
 
                             }
@@ -170,11 +175,11 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                     if($options['general']['AllowComments']>=1){
 
                         if(in_array('comment-desc',$AllowSortOptionsArray)){
-                            echo '<option value="3" class="cg_comments_descend" '.$selected.'>'.$language_CommentsDescend.'</option>';
+                            echo '<option value="comment-desc" class="cg_comments_descend" '.$selected.'>'.$language_CommentsDescend.'</option>';
                         }
 
                         if(in_array('comment-asc',$AllowSortOptionsArray)){
-                            echo '<option value="4"  class="cg_comments_ascend" '.$selected.'>'.$language_CommentsAscend.'</option>';
+                            echo '<option value="comment-asc"  class="cg_comments_ascend" '.$selected.'>'.$language_CommentsAscend.'</option>';
                         }
 
                     }
@@ -184,7 +189,7 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                             $selected = 'selected';
                         }
 
-                        echo '<option value="7"  class="cg_random_sort" '.$selected.'>'.$language_RandomSortSorting.'</option>';
+                        echo '<option value="random"  class="cg_random_sort" '.$selected.'>'.$language_RandomSortSorting.'</option>';
                     }
 
 
@@ -326,8 +331,9 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
             echo  "<div class='cg-center-image-fullscreen' data-cg-gid='$galeryIDuser'></div>";
         }
 
+        echo "<div class='cg-center-image-close-fullwindow cg_hide $cgFeControlsStyle' id='cgCenterImageClose$galeryIDuser' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_CloseView'></div>";
+
         if($FullSizeGallery==1){
-            echo "<div class='cg-center-image-close-fullwindow cg_hide $cgFeControlsStyle' id='cgCenterImageClose$galeryIDuser' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_CloseView'></div>";
             echo "<div class='cg-center-image-fullwindow cg_gallery_control_element $cgFeControlsStyle' id='cgCenterImageFullwindowHeader$galeryIDuser' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_FullWindow'></div>";
         }
 

@@ -413,7 +413,7 @@ return false;
 
             $("#cgAddImagesWpUploader").css("display","block");
             var gid = $('#cgBackendGalleryId').val();
-            $('#cgOrderSelect #cg_date_desc').prop('selected',true);
+            $('#cgOrderSelect #cg_custom').prop('selected',true);
             localStorage.setItem('cgOrder_BG_'+gid, $('#cgOrderSelect').val());
             var $cgSearchInput = $('#cgSearchInput');
             $cgSearchInput.val('');
@@ -439,7 +439,7 @@ return false;
                 isImagesAdded = true;
             }
 
-            cgJsClassAdmin.gallery.functions.load($,true,null, isImagesAdded);
+            cgJsClassAdmin.gallery.load.init($,true,null, isImagesAdded);
 
             /*            jQuery("#cg_wp_upload_div").html( response );
 

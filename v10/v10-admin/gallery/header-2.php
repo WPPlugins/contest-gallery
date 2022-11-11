@@ -154,15 +154,9 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
                 </div>';
     echo "</div>";
 
-    echo "<div id='cgTotalActivatedImagesShownInFrontendZero' class='cg_hide cg_notification_message cg_background_drop_content'><span class='cg_message_close'></span>
-<p><strong>There are no checked categories with activated files.</strong><br><br>
-There will be no files displayed in frontend<br>unless files for checked categories will be added and activated.<br>
-</p>";
- //echo "<div style='display:flex;margin-bottom:30px;justify-content: center;'><span style='margin-right:5px;font-weight:bold;font-size:14px;'>Currently total activated images shown in frontend:</span><span style='font-weight:bold;color:red;font-size:18px;'>0</span></div>";
-echo "<span class='cg_image_action_href cg_save_categories_form cg_save_categories_form_continue_saving'><span class='cg_image_action_span' style='font-weight:bold;'>Save changes anyway</span></span></div>";
+cg_total_images_shown_in_frontend_zero();
 
     echo "<td>";
-
 
     echo "</tr>";
 
@@ -171,57 +165,11 @@ echo "<span class='cg_image_action_href cg_save_categories_form cg_save_categori
     echo "</form>";
 }
 
+cg_preview_images_to_delete_container($GalleryID);
 
+cg_sort_gallery_files_container($GalleryID,$optionsSQL->Version);
 
-echo "<div id='cgPreviewImagesToDeleteContainer' class='cg_hide'>
-<span class='cg_message_close'></span>
-
-<div  class='cg_preview_files_container' >
-
-</div>
-
-<div id='cgPreviewImagesToDeleteContainerExplanation'>
-You are about to delete the files shown above from Contest Gallery database.<br>You can delete the original file source from storage also if you like.<br>Take care of doing this. When deleted from storage it can not be restored.<br>If  from storage deleted files are in another Contest Gallery galleries<br>their database entries will be deleted there also.
-<br><div id='cgPreviewImagesToDeleteContainerExplanationFrontendOptionNote'><b>note:</b> \"Delete by frontend user deleted files from storage also\" option<br>
-for [cg_gallery_user id=\"".$GalleryID."'\"] shortcode can be configured in \"Upload options\"</div>
-</div>
-
-<div class='cg_preview_images_to_delete_button_container' id='cgPreviewImagesToDeleteButtonContinue'>
-<span class='cg_image_action_span'>Continue without deleting original source from storage</span>
-</div>
-
-<div  class='cg_preview_images_to_delete_button_container' id='cgPreviewImagesToDeleteButtonGoBackToEdit'>
-<span class='cg_image_action_span'>Forgot something, let me edit again</span>
-</div>
-
-<div  class='cg_preview_images_to_delete_button_container'>
-<input type='checkbox' id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckbox' /><label for='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckbox' id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxLabel'>Please delete original source from storage also</label>
-<p id='cgPreviewImagesToDeleteOriginalSourceDeleteConfirmCheckboxMessage' class='cg_hide'>Please confirm that you want to delete orignal source also (deleted files can not be restored)
-<span class='cg_note cg_hide'><br><b>NOTE:</b> additional files added to a file will be also deleted and can not be restored</span>
-</p>
-</div>
-
-<div  class='cg_preview_images_to_delete_button_container' id='cgPreviewImagesToDeleteButtonContinueWithDeletingOriginalSource'>
-<span class='cg_image_action_span'>Yes, delete original source from storage also and continue</span>
-</div>
-
-</div>";
-
-
-echo "<div id='cgPreviewImagesToDeleteContainerFadeBackground' class='cg_hide'></div>";
-
-// add multiple files to a post
-
-echo "<div id='cgMultipleFilesForPostContainer' class='cg_hide'>
-<span class='cg_message_close'></span>";
-echo "<div class='cg_preview_files_container'>";
-echo "</div>";
-echo "</div>";
-
-echo "<div id='cgMultipleFilesForPostContainerFadeBackground' class='cg_hide'></div>";
-
-// add multiple files to a post --- END
-
+cg_multiple_files_for_post_container();
 
 // form start has to be done after get data!!!
 echo "<form id='cgGalleryForm' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true' method='POST'>";
@@ -271,74 +219,19 @@ echo "<input type='hidden' id='cgAllowRating' value='$AllowRating'>";
 echo "<input type='hidden' id='cg_rating_star_on' value='$starOn' >";
 echo "<input type='hidden' id='cg_rating_star_off' value='$starOff' >";
 
+if($isAjaxCall){
+    echo "<input type='hidden' id='cg_files_count_total' value='$rows' >";
+}else{
+    echo "<input type='hidden' id='cg_files_count_total' value='0' >";
+}
 
 $cgVersionScripts = cg_get_version_for_scripts();
 
 echo "<input type='hidden' name='cgVersionScripts' id='cgVersionCgSortableContainer' value='$cgVersionScripts'>";
 
-
-
-/*		echo "<table style='border: thin solid black;width:937px;background-color:#ffffff;'>";
-		echo "<tr style='background-color:#ffffff;'>";
-
-
-
-		echo "<td style='padding-left:20px;padding-right:50px;padding-top:8px;padding-bottom:8px;'>";
-
-
-		echo"&nbsp;&nbsp;Show pics per Site:";
-
-		echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a>&nbsp;";
-		echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a>&nbsp;";
-		echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a>&nbsp;";
-		//echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=100&start=$i&edit_gallery=true\">100</a>&nbsp;";
-	//	echo"&nbsp;<a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=200&start=$i&edit_gallery=true\">200</a>&nbsp;";
-	/*
-		echo "<form style='font-size: 16px;display:inline;' method='POST' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true'>";
-
-		echo '<input type="text" placeholder="Username/Email" style="width:182px;margin-left:153px;" name="cg-user-name" />';
-		$iconUrl = plugins_url('icon.png', __FILE__ )."";
-		echo '<input type="submit" value="" style="border:none;cursor:pointer;display: inline-block; width: 20px; height: 24px;';
-		echo 'position: relative; left: -27px;  top: 4px; background: url('.$iconUrl.');background-size: 22px 22px;"/>';
-		echo "</form>";*/
-
-/*	    echo "<hr>";
-
-	    foreach($selectCategoriesArray as $value){
-
-	        echo "$value: <input type='checkbox' name='Category[]' style='height:16px;width:16px;'/>";
-
-        }*/
-
-/*		echo "</td>";
-		 /*  */
-/*		echo "<td>";
-
-
-
-	// Determine if User should be informed or not>>>END
-
-
-		echo "</td>";
-
-	echo "<td>";
-	echo "<input type='hidden' name='GalleryID' value='$GalleryID' method='post'>";
-	echo "</td>";
-	echo "<td style='padding-right:51px;text-align:right;padding-top:5px;'>";
-	echo '&nbsp;&nbsp;Select/Deselect All: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          <input type="checkbox" value="Select/Deselect ALL " id="chooseAll" style="margin-bottom:5px;">';
-	echo "<input type='hidden' id='click-count' value='0'>";
-	//echo '&nbsp;&nbsp;Alle benachrichtigen: <input type="checkbox" value="alle auswählen " onClick="informAll()" id="informAll" disabled ><br/>';
-	//echo '&nbsp;&nbsp;Nochmal benachrichtigen: <input type="checkbox" value="alle auswählen " onClick="informAll()" class="informAll" disabled ><br/>';
-	echo "</td>";
-
-
-
-	echo "</tr>";
-
-echo "</table>";*/
-
 echo "<div class='cgViewControl $cg_hide_is_new_gallery' id='cgViewControl'>";
+
+echo "<div id='cg_view_control_top'>";
 
 echo "<div class='cg_order'>";
 
@@ -488,6 +381,7 @@ if($AllowRating==2){
     echo <<<HEREDOC
 	<select id="cgOrderSelect">
 		<optgroup label="General" id="cgOrderSelectGeneral">
+		    <option value="custom" id="cg_custom">Custom</option>
             <option value="date_desc" id="cg_date_desc">Date descend</option>
             <option value="date_asc" id="cg_date_asc">Date ascend</option>
             <option value="rating_desc" id="cg_rating_desc">Rating descend without manipulation</option>
@@ -504,12 +398,28 @@ HEREDOC;
     echo <<<HEREDOC
 	<select id="cgOrderSelect">
 		<optgroup label="General" id="cgOrderSelectGeneral">
+            <option value="custom" id="cg_custom">Custom</option>
             <option value="date_desc" id="cg_date_desc">Date descend</option>
             <option value="date_asc" id="cg_date_asc">Date ascend</option>
             $orderBySum
             $orderBySumWithManip
             <option value="rating_desc" id="cg_rating_desc">Rating quantity (amount of votes) descend without manipulation</option>
             <option value="rating_asc" id="cg_rating_asc">Rating quantity (amount of votes) ascend without manipulation</option>
+            $orderByRatingMultipleStarsWithManip
+            <option value="comments_desc" id="cg_comments_desc">Comments descend</option>
+            <option value="comments_asc" id="cg_comments_asc">Comments ascend</option>
+        </optgroup>
+            $selectFormInputOptGroup
+            $selectFurtherFieldsOptGroup
+	</select>
+HEREDOC;
+}else{
+    echo <<<HEREDOC
+	<select id="cgOrderSelect">
+		<optgroup label="General" id="cgOrderSelectGeneral">
+            <option value="custom" id="cg_custom">Custom</option>
+            <option value="date_desc" id="cg_date_desc">Date descend</option>
+            <option value="date_asc" id="cg_date_asc">Date ascend</option>
             $orderByRatingMultipleStarsWithManip
             <option value="comments_desc" id="cg_comments_desc">Comments descend</option>
             <option value="comments_asc" id="cg_comments_asc">Comments ascend</option>
@@ -553,7 +463,47 @@ echo $heredoc;
 
 echo "</div>";
 
-echo "<div class='cg_search'>";
+echo "<div id='cg_sort_files_div'>";
+
+?>
+        <div style="margin-left: 20px; display: flex; align-items: center; justify-content: center;" id="cg_sort_files_form_button" class="cg_backend_button_gallery_action cg_hide">Sort added files</div>
+<?php
+echo "</div>";
+
+
+echo "<div id='cgPicsPerSite' class='cg_pics_per_site'>";
+echo"<div class='cg_show_all_pics_text'>&nbsp;&nbsp;Show pics per Site:</div>";
+echo "<div data-cg-step-value='10' class='cg_step' id='cg_step_10'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a></div>";
+echo "<div data-cg-step-value='20' class='cg_step' id='cg_step_20'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a></div>";
+echo "<div data-cg-step-value='30' class='cg_step' id='cg_step_30'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a></div>";
+if($max_input_vars>=2000){
+    echo "<div data-cg-step-value='50' class='cg_step' id='cg_step_50'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=50&start=$i&edit_gallery=true\">50</a></div>";
+}
+?>
+
+    <script>
+
+        var gid = <?php echo json_encode($GalleryID);?>;
+        var cgStep_BG = localStorage.getItem('cgStep_BG_'+gid);
+
+        if(!cgStep_BG){
+            cgStep_BG = 10;
+        }
+
+        var id = 'cg_step_'+cgStep_BG;
+        var el = document.getElementById(id);
+        el.classList.add('cg_step_selected');
+
+    </script>
+
+<?php
+
+echo "</div>";
+
+echo "</div>";
+
+
+echo "<div style='margin-top: 10px;' class='cg_search'>";
 
 echo "<span id='cgSearchInputSpan'><input id='cgSearchInput' placeholder='search' name='cg_search' value='$search'>
 <span id='cgSearchInputButton' class='cg_hide'>Search</span>
@@ -619,35 +569,6 @@ file name, file id, EXIF data (if available), user email, user nickname'.$checkC
 
 echo "</div>";
 
-
-echo "<div id='cgPicsPerSite' class='cg_pics_per_site'>";
-echo"<div class='cg_show_all_pics_text'>&nbsp;&nbsp;Show pics per Site:</div>";
-echo "<div data-cg-step-value='10' class='cg_step' id='cg_step_10'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a></div>";
-echo "<div data-cg-step-value='20' class='cg_step' id='cg_step_20'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a></div>";
-echo "<div data-cg-step-value='30' class='cg_step' id='cg_step_30'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a></div>";
-if($max_input_vars>=2000){
-    echo "<div data-cg-step-value='50' class='cg_step' id='cg_step_50'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=50&start=$i&edit_gallery=true\">50</a></div>";
-}
-?>
-
-    <script>
-
-        var gid = <?php echo json_encode($GalleryID);?>;
-        var cgStep_BG = localStorage.getItem('cgStep_BG_'+gid);
-
-        if(!cgStep_BG){
-            cgStep_BG = 10;
-        }
-
-        var id = 'cg_step_'+cgStep_BG;
-        var el = document.getElementById(id);
-        el.classList.add('cg_step_selected');
-
-    </script>
-
-<?php
-
-echo "</div>";
 
 echo "<div id='cgShowOnlyWinners' class='cg_show_only'>";
 echo "<div>Show winners only:</div><div><input type='checkbox' id='cgShowOnlyWinnersCheckbox' name='cg_show_only_winners' value='true' /></div>";

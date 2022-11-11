@@ -214,11 +214,11 @@ $FbLikeNoShare = 0;
 $FbLikeOnlyShare = 0;
 $VoteNotOwnImage = 0;
 
-$PreselectSort = 'date_descend';
+$PreselectSort = 'custom';
 
 $UploadRequiresCookieMessage = 'Please allow cookies to upload';
 
-$AllowSortOptions = 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,rate-sum-desc,rate-sum-asc,comment-desc,comment-asc,random';
+$AllowSortOptions = 'custom,date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,rate-sum-desc,rate-sum-asc,comment-desc,comment-asc,random';
 $GalleryStyle = 'center-white';
 
 $ShowCatsUnchecked = 1;
@@ -236,6 +236,8 @@ $BorderRadiusUpload = 1;
 $BorderRadiusRegistry = 1;
 $BorderRadiusLogin = 1;
 $CopyImageLink = 1;
+$CopyOriginalFileLink = 1;
+$ForwardOriginalFile = 1;
 
 $ShowExifModel = 1;
 $ShowExifApertureFNumber = 1;
@@ -288,4 +290,8 @@ $AllowUploadICO = 1;
 $AdditionalFiles = 0;
 $AdditionalFilesCount = 2;
 $ReviewComm = 0;
+$InformUserVote = 0;
+$InformUserVoteMailInterval = '24h';
+$InformUserComment = 0;
+$InformUserCommentMailInterval = '24h';
 if(cg_get_version()=='contest-gallery-pro'){$AdditionalFilesCount = 9;}

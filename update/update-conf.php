@@ -61,7 +61,8 @@ return array(
         'Winner' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 03.08.2020
         'IsProfileImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 26.12.2021
         'MultipleFiles' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 28.07.2022
-        'CountCtoReview' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 11.09.2022
+        'CountCtoReview' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 11.09.2022
+        'PositionNumber' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 23.09.2022
     ),
     $tablename_ip => array(
         'RatingS' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 0),// Update ab 11.06.2016
@@ -172,7 +173,9 @@ return array(
         'BorderRadiusRegistry' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
         'BorderRadiusLogin' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 10.09.2021
         'ThankVote' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 25.09.2021
-        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 18.11.2021
+        'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 18.11.2021
+        'CopyOriginalFileLink' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 20.10.2022
+        'ForwardOriginalFile' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 20.10.2022
     ),
     $tablename_form_input => array(
         'Show_Slider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016

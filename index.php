@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable files and images upload contest gallery plugin for WordPress. Create file/image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to rate files/images.
-Version: 18.0.1.2
+Version: 19.1.4.1
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -62,6 +62,10 @@ if(!function_exists('cg_add_defer_to_cg_js_files')){
 
 add_filter( 'clean_url', 'cg_add_defer_to_cg_js_files');// clean url is available since 2.3 WP version
 
+include('functions/general/mail/cg-user-vote-mail.php');
+include('functions/general/mail/cg-user-vote-mail-prepare.php');
+include('functions/general/mail/cg-user-comment-mail.php');
+include('functions/general/mail/cg-user-comment-mail-prepare.php');
 include('functions/general/option/cg-add-blog-option.php');
 include('functions/general/option/cg-update-blog-option.php');
 include('functions/general/option/cg-get-blog-option.php');
@@ -543,6 +547,50 @@ if(!function_exists('post_cg_gallery_save_categories_changes')){
 
 // view control backend ---- END
 
+// view control backend
+
+add_action( 'wp_ajax_post_cg_gallery_sort_files', 'post_cg_gallery_sort_files' );
+
+if(!function_exists('post_cg_gallery_sort_files')){
+    function post_cg_gallery_sort_files() {
+
+        contest_gal1ery_db_check();
+
+        $isBackendCall = true;
+        $isAjaxCall = true;
+
+        $isAjaxCategoriesCall = true;
+
+        global $wp_version;
+        $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array( 'administrator', (array) $user->roles ) ||
+                in_array( 'editor', (array) $user->roles ) ||
+                in_array( 'author', (array) $user->roles )
+            ) {
+                include('v10/v10-admin/gallery/sort-gallery-files.php');
+            }else{
+                echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2></div>";
+                exit();
+            }
+
+            exit();
+        }
+        else {
+            exit();
+        }
+    }
+}
+
+// view control backend ---- END
+
 // AJAX Script für set comment ---- ENDE
 
 
@@ -682,6 +730,12 @@ include('functions/general/json-data/cg-actualize-all-images-data-info-file.php'
 include('functions/general/json-data/cg-actualize-all-images-data-sort-values-file.php');
 include('functions/general/json-data/cg-actualize-all-images-data-sort-values-file-set-array.php');
 include('functions/general/json-data/cg-set-data-in-images-files-with-all-data.php');
+include('functions/backend/render/cg-preview-images-to-delete-container.php');
+include('functions/backend/render/cg-multiple-files-for-post-container.php');
+include('functions/backend/render/cg-sort-gallery-files-container.php');
+include('functions/backend/render/cg-backend-background-drop.php');
+include('functions/backend/render/cg-total-images-shown-in-frontend-zero.php');
+include('functions/backend/render/cg-add-fields-pressed-after-content-modification.php');
 
 add_action('cg_delete_files_and_folder','cg_delete_files_and_folder');
 if(!function_exists('cg_delete_files_and_folder')){

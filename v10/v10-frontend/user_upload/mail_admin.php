@@ -55,10 +55,8 @@ if (!function_exists('contest_gal1ery_mail_admin'))   {
 
 add_action('contest_gal1ery_mail_admin', 'contest_gal1ery_mail_admin',2,3);
 
-
-$tablenameemailadmin = $wpdb->prefix . "contest_gal1ery_mail_admin";
-$selectSQLemailAdmin = $wpdb->get_row( "SELECT * FROM $tablenameemailadmin WHERE GalleryID = '$galeryID'" );
-
+$tablename_mail_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
+$selectSQLemailAdmin = $wpdb->get_row( "SELECT * FROM $tablename_mail_admin WHERE GalleryID = '$galeryID'" );
 
 // Alle image IDs werden durchgegangen die gerade neu angelegt wurden
 foreach($collectImageIDs as $key => $imageID){
@@ -76,17 +74,17 @@ foreach($collectImageIDs as $key => $imageID){
         $UserEntries .= $categoryName."<br/>";
     }
 
-    $contentMail = contest_gal1ery_convert_for_html_output(@$selectSQLemailAdmin->Content);
+    $contentMail = contest_gal1ery_convert_for_html_output($selectSQLemailAdmin->Content);
 
     $posUserInfo = "\$info\$";
 
-    if(stripos(@$contentMail,@$posUserInfo)!==false){
+    if(stripos($contentMail,$posUserInfo)!==false){
 
         $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='url-f') ORDER BY Field_Order ASC" );
 
         $selectContentFieldArray = array();
 
-        foreach (@$selectFormInput as $value) {
+        foreach ($selectFormInput as $value) {
 
             // 1. Feld Typ
             // 2. ID des Feldes in F_INPUT
@@ -115,10 +113,10 @@ foreach($collectImageIDs as $key => $imageID){
 
 
 
-            if(@$formvalue=='text-f'){$fieldtype="nf"; $n=1; continue;}
-            if(@$fieldtype=="nf" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
-            if(@$fieldtype=="nf" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
-            if (@$fieldtype=="nf" AND $n==3) {
+            if($formvalue=='text-f'){$fieldtype="nf"; $n=1; continue;}
+            if($fieldtype=="nf" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+            if($fieldtype=="nf" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+            if ($fieldtype=="nf" AND $n==3) {
 
                 $getEntries = $wpdb->get_var( $wpdb->prepare(
                     "
@@ -137,10 +135,10 @@ foreach($collectImageIDs as $key => $imageID){
 
             }
 
-            if($formvalue=='email-f'){@$fieldtype="ef";  $n=1; continue;}
-            if(@$fieldtype=="ef" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
-            if(@$fieldtype=="ef" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
-            if (@$fieldtype=='ef' AND $n==3) {
+            if($formvalue=='email-f'){$fieldtype="ef";  $n=1; continue;}
+            if($fieldtype=="ef" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+            if($fieldtype=="ef" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+            if ($fieldtype=='ef' AND $n==3) {
 
 
 
@@ -164,10 +162,10 @@ foreach($collectImageIDs as $key => $imageID){
 
             }
 
-            if($formvalue=='select-f'){@$fieldtype="se";  $n=1; continue;}
-            if(@$fieldtype=="se" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
-            if(@$fieldtype=="se" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
-            if (@$fieldtype=='se' AND $n==3) {
+            if($formvalue=='select-f'){$fieldtype="se";  $n=1; continue;}
+            if($fieldtype=="se" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+            if($fieldtype=="se" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+            if ($fieldtype=='se' AND $n==3) {
 
 
 
@@ -188,10 +186,10 @@ foreach($collectImageIDs as $key => $imageID){
 
             }
 
-            if($formvalue=='url-f'){@$fieldtype="url";  $n=1; continue;}
-            if(@$fieldtype=="url" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
-            if(@$fieldtype=="url" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
-            if (@$fieldtype=='url' AND $n==3) {
+            if($formvalue=='url-f'){$fieldtype="url";  $n=1; continue;}
+            if($fieldtype=="url" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+            if($fieldtype=="url" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+            if ($fieldtype=='url' AND $n==3) {
 
 
 
@@ -217,48 +215,58 @@ foreach($collectImageIDs as $key => $imageID){
             if($fieldtype=="kf" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
             if ($fieldtype=='kf' AND $n==3) {
 
-
-                $getEntries = nl2br($wpdb->get_var( $wpdb->prepare(
+                $getEntries = $wpdb->get_var( $wpdb->prepare(
                     "
 															SELECT Long_Text
 															FROM $tablenameentries 
 															WHERE pid = %d and f_input_id = %d
 														",
                     $imageID,$formFieldId
-                )));
+                ));
 
+                if(!empty($getEntries)){
+                    $getEntries = nl2br($getEntries);
                 $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
                 $UserEntries .= "$getEntries<br/>";
+                }
 
                 $fieldtype='';
                 $i=0;
-
 
             }
 
 
         }
 
-
         // Daten zur User URL sammeln
-
 
         $wpImgId = $wpdb->get_var("SELECT WpUpload FROM $tablename1 WHERE GalleryID = '$galeryID' AND  id = '$imageID'");
         $selectImageData = $wpdb->get_var( "SELECT guid FROM $table_posts WHERE ID = '$wpImgId' ");
         $galleryName = $wpdb->get_var( "SELECT GalleryName FROM $tablenameOptions WHERE id = '$galeryID' ");
 
-
-        $UserEntries .= "<br/><strong>Original Image URL:</strong><br/>";
+        if(!empty($AdditionalFilesArray) && count($AdditionalFilesArray)>1){
+            $UserEntries .= "<br/><strong>Original Files URL:</strong><br/>";
+            foreach ($AdditionalFilesArray as $keyOrder => $fileArray){
+                if($keyOrder==1){
+                    $UserEntries .= $selectImageData.'<br/>';
+                }else{
+                    $UserEntries .= $fileArray['guid'].'<br/>';
+                }
+            }
+        }else{
+            $UserEntries .= "<br/><strong>Original File URL:</strong><br/>";
         $UserEntries .= $selectImageData;
+        }
+
         $UserEntries .= "<br/><br/><strong>Gallery id:</strong> $galeryID<br/>";
 
         if(!empty($galleryName)){
             $UserEntries .= "<br/><strong>Gallery name:</strong> $galleryName<br/>";
         }
 
-        if(stripos(@$contentMail,@$posUserInfo)!==false){
+        if(stripos($contentMail,$posUserInfo)!==false){
 
-            $Msg = str_ireplace(@$posUserInfo, @$UserEntries, @$contentMail);
+            $Msg = str_ireplace($posUserInfo, $UserEntries, $contentMail);
 
         }else{
             $Msg = $contentMail;

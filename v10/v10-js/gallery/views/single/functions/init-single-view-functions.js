@@ -755,7 +755,7 @@ cgJsClass.gallery.views.singleViewFunctions.showCommentsAreaOnAddCommentClick = 
         if(profileImage || nickname){
             if(profileImage){
                 $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-nickname-avatar').addClass('cg_hide');
-                $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-profile-image').css('background-image','url('+profileImage+')').removeClass('cg_hide');
+                $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-profile-image').css('background-image','url('+profileImage+')').removeClass('cg_hide').attr('data-cg-wp-user-id',cgJsClass.gallery.vars.wpUserId);
                 $cgCenterDiv.find('.cg-center-image-comments-div-enter .cg-center-image-comments-nickname-text').addClass('cg-center-show-profile-image-full');
             }
             if(nickname){
@@ -1002,6 +1002,8 @@ cgJsClass.gallery.views.singleViewFunctions.setSelectedFileDataIfMultipleFilesOr
                 cgJsData[gid].vars.rawData[realId]['ImgType'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['ImgType'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['ImgType'];
                 cgJsData[gid].vars.rawData[realId]['Width'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Width'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Width'];
                 cgJsData[gid].vars.rawData[realId]['Height'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Height'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Height'];
+                cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Height'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Height'];
+                cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Width'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Width'];
                 cgJsData[gid].vars.rawData[realId]['rThumb'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['rThumb'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['rThumb'];
                 cgJsData[gid].vars.rawData[realId]['Exif'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Exif'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Exif'];
              //   if(!isRealIdSource){// property Exif should not exists for real id source relating current code logic

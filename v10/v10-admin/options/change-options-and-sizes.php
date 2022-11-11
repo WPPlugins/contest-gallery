@@ -16,6 +16,9 @@ $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablenameOptionsInput = $wpdb->prefix . "contest_gal1ery_options_input";
 $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
 $tablename_mail_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
+$tablename_mail_user_upload = $wpdb->prefix . "contest_gal1ery_mail_user_upload";
+$tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
+$tablename_mail_user_vote = $wpdb->prefix . "contest_gal1ery_mail_user_vote";
 $tablenameemail = $wpdb->prefix . "contest_gal1ery_mail";
 $tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
@@ -783,6 +786,8 @@ if (!empty($_POST['changeSize'])) {
     $BorderRadiusLogin = (!empty($_POST['BorderRadiusLogin'])) ? 1 : 0;
     $ThankVote = (!empty($_POST['ThankVote'])) ? 1 : 0;
     $CopyImageLink = (!empty($_POST['CopyImageLink'])) ? 1 : 0;
+    $CopyOriginalFileLink = (!empty($_POST['CopyOriginalFileLink'])) ? 1 : 0;
+    $ForwardOriginalFile = (!empty($_POST['ForwardOriginalFile'])) ? 1 : 0;
     $CommentsDateFormat = (!empty($_POST['CommentsDateFormat'])) ? $_POST['CommentsDateFormat'] : 'YYYY-MM-DD';
 
     $optionsForGeneralIDsinceV14['visual'] = [];
@@ -808,7 +813,8 @@ if (!empty($_POST['changeSize'])) {
             'SliderThumbNav' => $SliderThumbNav,'BorderRadius' => $BorderRadius,
             'CopyImageLink' => $CopyImageLink,'CommentsDateFormat' => $CommentsDateFormat,
             'FeControlsStyleUpload' => $FeControlsStyleUpload,'FeControlsStyleRegistry' => $FeControlsStyleRegistry,'FeControlsStyleLogin' => $FeControlsStyleLogin,
-            'BorderRadiusUpload' => $BorderRadiusUpload,'BorderRadiusRegistry' => $BorderRadiusRegistry,'BorderRadiusLogin' => $BorderRadiusLogin,'ThankVote' => $ThankVote
+            'BorderRadiusUpload' => $BorderRadiusUpload,'BorderRadiusRegistry' => $BorderRadiusRegistry,'BorderRadiusLogin' => $BorderRadiusLogin,'ThankVote' => $ThankVote,
+            'CopyOriginalFileLink' => $CopyOriginalFileLink,'ForwardOriginalFile' => $ForwardOriginalFile
         ),
         array('GalleryID' => $id),
         array('%d', '%d',
@@ -825,7 +831,8 @@ if (!empty($_POST['changeSize'])) {
             '%d', '%d',
             '%d', '%s',
             '%s', '%s', '%s',
-            '%d', '%d', '%d', '%d'
+            '%d', '%d', '%d', '%d',
+            '%d', '%d'
         ),
         array('%d')
     );
@@ -1271,18 +1278,10 @@ if (!empty($_POST['changeSize'])) {
 
     $content = contest_gal1ery_htmlentities_and_preg_replace($_POST['InformAdminText']);
 
-    //nl2br($content);
-
-    //print_r($content);
-
-    //$content = htmlentities($content, ENT_QUOTES);
-
     // Magic Quotes on?
-
     // for old PHP versions less then 5.4.0
     // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
     if(function_exists('get_magic_quotes_gpc')){
-
         if (get_magic_quotes_gpc()) { // eingeschaltet?
             $_POST["from"] = stripslashes(isset($_POST['from']) ? $_POST['from'] : '');
             $_POST["reply"] = stripslashes(isset($_POST['reply']) ? $_POST['reply'] : '');
@@ -1291,7 +1290,6 @@ if (!empty($_POST['changeSize'])) {
             $_POST["bcc"] = stripslashes(isset($_POST['bcc']) ? $_POST['bcc'] : '');
             $_POST["url"] = stripslashes(isset($_POST['url']) ? $_POST['url'] : '');
         }
-
     }
 
     // Escape values wordpress sql
@@ -1311,11 +1309,6 @@ if (!empty($_POST['changeSize'])) {
     htmlentities($bcc);
     htmlentities($url);
 
-    // Update email-table content
-
-
-    //$content = json_decode('"\uD83D\uDE00"');
-
     $wpdb->update(
         "$tablename_mail_admin",
         array(
@@ -1325,6 +1318,128 @@ if (!empty($_POST['changeSize'])) {
         array('GalleryID' => $id),
         array('%s', '%s', '%s', '%s', '%s',
             '%s', '%s', '%s'),
+        array('%d')
+    );
+
+    // Save changes in table mail user upload
+    $content = contest_gal1ery_htmlentities_and_preg_replace($_POST['InformUserUploadContent']);
+
+    // Magic Quotes on?
+    // for old PHP versions less then 5.4.0
+    // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
+    if(function_exists('get_magic_quotes_gpc')){
+        if (get_magic_quotes_gpc()) { // eingeschaltet?
+            $_POST["InformUserUploadReply"] = stripslashes(isset($_POST['InformUserUploadReply']) ? $_POST['InformUserUploadReply'] : '');
+            $_POST["InformUserUploadCC"] = stripslashes(isset($_POST['InformUserUploadCC']) ? $_POST['InformUserUploadCC'] : '');
+            $_POST["InformUserUploadBCC"] = stripslashes(isset($_POST['InformUserUploadBCC']) ? $_POST['InformUserUploadBCC'] : '');
+        }
+    }
+
+    // Escape values wordpress sql
+    $reply = sanitize_text_field(isset($_POST['InformUserUploadReply']) ? $_POST['InformUserUploadReply'] : '');
+    $cc = sanitize_text_field(isset($_POST['InformUserUploadCC']) ? $_POST['InformUserUploadCC'] : '');
+    $bcc = sanitize_text_field(isset($_POST['InformUserUploadBCC']) ? $_POST['InformUserUploadBCC'] : '');
+    $header = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserUploadHeader']) ? $_POST['InformUserUploadHeader'] : ''));
+    $subject = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserUploadSubject']) ? $_POST['InformUserUploadSubject'] : ''));
+
+    // Make htmlspecialchars
+    htmlentities($reply);
+    htmlentities($cc);
+    htmlentities($bcc);
+
+    $InformUserUpload = (!empty($_POST['InformUserUpload'])) ? 1 : 0;
+    $InformUserContentInfoWithoutFileSource = (!empty($_POST['InformUserContentInfoWithoutFileSource'])) ? 1 : 0;
+
+    $wpdb->update(
+        "$tablename_mail_user_upload",
+        array(
+            'InformUserUpload' => "$InformUserUpload",  'Header' => "$header",
+            'Subject' => "$subject", 'Reply' => "$reply", 'cc' => "$cc",
+            'BCC' => "$bcc", 'Content' => "$content", 'ContentInfoWithoutFileSource' => "$InformUserContentInfoWithoutFileSource"
+        ),
+        array('GalleryID' => $id),
+        array('%s', '%s', '%s', '%s', '%s',
+            '%s', '%s', '%s'),
+        array('%d')
+    );
+
+    // Save changes in table mail user comment
+    $content = contest_gal1ery_htmlentities_and_preg_replace($_POST['InformUserCommentContent']);
+
+    if(function_exists('get_magic_quotes_gpc')){
+        if (get_magic_quotes_gpc()) { // eingeschaltet?
+            $_POST["InformUserCommentReply"] = stripslashes(isset($_POST['InformUserCommentReply']) ? $_POST['InformUserCommentReply'] : '');
+            $_POST["InformUserCommentCC"] = stripslashes(isset($_POST['InformUserCommentCC']) ? $_POST['InformUserCommentCC'] : '');
+            $_POST["InformUserCommentBCC"] = stripslashes(isset($_POST['InformUserCommentBCC']) ? $_POST['InformUserCommentBCC'] : '');
+        }
+    }
+
+    // Escape values wordpress sql
+    $reply = sanitize_text_field(isset($_POST['InformUserCommentReply']) ? $_POST['InformUserCommentReply'] : '');
+    $cc = sanitize_text_field(isset($_POST['InformUserCommentCC']) ? $_POST['InformUserCommentCC'] : '');
+    $bcc = sanitize_text_field(isset($_POST['InformUserCommentBCC']) ? $_POST['InformUserCommentBCC'] : '');
+    $header = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserCommentHeader']) ? $_POST['InformUserCommentHeader'] : ''));
+    $subject = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserCommentSubject']) ? $_POST['InformUserCommentSubject'] : ''));
+    $url = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserCommentURL']) ? $_POST['InformUserCommentURL'] : ''));
+    $InformUserCommentMailInterval = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserCommentMailInterval']) ? $_POST['InformUserCommentMailInterval'] : ''));
+
+    // Make htmlspecialchars
+    htmlentities($reply);
+    htmlentities($cc);
+    htmlentities($bcc);
+
+    $InformUserComment = (!empty($_POST['InformUserComment'])) ? 1 : 0;
+
+    $wpdb->update(
+        "$tablename_mail_user_comment",
+        array(
+            'InformUserComment' => "$InformUserComment",  'Header' => "$header",
+            'Subject' => "$subject", 'Reply' => "$reply", 'cc' => "$cc",
+            'BCC' => "$bcc", 'Content' => "$content", 'URL' => "$url", 'MailInterval' => "$InformUserCommentMailInterval"
+        ),
+        array('GalleryID' => $id),
+        array('%s', '%s', '%s', '%s', '%s',
+            '%s', '%s', '%s', '%s'),
+        array('%d')
+    );
+
+    // Save changes in table mail user vote
+    $InformUserContent = contest_gal1ery_htmlentities_and_preg_replace($_POST['InformUserVoteContent']);
+
+    if(function_exists('get_magic_quotes_gpc')){
+        if (get_magic_quotes_gpc()) { // eingeschaltet?
+            $_POST["InformUserVoteReply"] = stripslashes(isset($_POST['InformUserVoteReply']) ? $_POST['InformUserVoteReply'] : '');
+            $_POST["InformUserVoteCC"] = stripslashes(isset($_POST['InformUserVoteCC']) ? $_POST['InformUserVoteCC'] : '');
+            $_POST["InformUserVoteBCC"] = stripslashes(isset($_POST['InformUserVoteBCC']) ? $_POST['InformUserVoteBCC'] : '');
+        }
+    }
+
+    // Escape values wordpress sql
+    $reply = sanitize_text_field(isset($_POST['InformUserVoteReply']) ? $_POST['InformUserVoteReply'] : '');
+    $cc = sanitize_text_field(isset($_POST['InformUserVoteCC']) ? $_POST['InformUserVoteCC'] : '');
+    $bcc = sanitize_text_field(isset($_POST['InformUserVoteBCC']) ? $_POST['InformUserVoteBCC'] : '');
+    $header = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserVoteHeader']) ? $_POST['InformUserVoteHeader'] : ''));
+    $subject = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserVoteSubject']) ? $_POST['InformUserVoteSubject'] : ''));
+    $url = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserVoteURL']) ? $_POST['InformUserVoteURL'] : ''));
+    $InformUserVoteMailInterval = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['InformUserVoteMailInterval']) ? $_POST['InformUserVoteMailInterval'] : ''));
+
+    // Make htmlspecialchars
+    htmlentities($reply);
+    htmlentities($cc);
+    htmlentities($bcc);
+
+    $InformUserVote = (!empty($_POST['InformUserVote'])) ? 1 : 0;
+
+    $wpdb->update(
+        "$tablename_mail_user_vote",
+        array(
+            'InformUserVote' => "$InformUserVote",  'Header' => "$header",
+            'Subject' => "$subject", 'Reply' => "$reply", 'cc' => "$cc",
+            'BCC' => "$bcc", 'Content' => "$InformUserContent", 'URL' => "$url", 'MailInterval' => "$InformUserVoteMailInterval"
+        ),
+        array('GalleryID' => $id),
+        array('%s', '%s', '%s', '%s', '%s',
+            '%s', '%s', '%s', '%s'),
         array('%d')
     );
 
@@ -1375,6 +1490,7 @@ if (!empty($_POST['changeSize'])) {
                 $_POST["bcc_user_mail"] = stripslashes(isset($_POST['bcc_user_mail']) ? $_POST['bcc_user_mail'] : '');
                 $_POST["url_user_mail"] = stripslashes(isset($_POST['url_user_mail']) ? $_POST['url_user_mail'] : '');
             }
+
 
         }
 
@@ -1567,75 +1683,73 @@ if (!empty($_POST['changeSize'])) {
     // Save Pro options here --- ENDE
 
     // Save changes in table user confirmation mail
+     if($dbVersion<14){
 
-        $mConfirmContent = contest_gal1ery_htmlentities_and_preg_replace($_POST['mConfirmContent']);
+         $mConfirmContent = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['mConfirmContent']) ? $_POST['mConfirmContent'] : '');
+         $mConfirmConfirmationText = contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['mConfirmConfirmationText']) ? $_POST['mConfirmConfirmationText'] : '');
 
-        $mConfirmConfirmationText = contest_gal1ery_htmlentities_and_preg_replace($_POST['mConfirmConfirmationText']);
+         //$content = htmlentities($content, ENT_QUOTES);
 
-        //$content = htmlentities($content, ENT_QUOTES);
+         // for old PHP versions less then 5.4.0
+         // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
+         if(function_exists('get_magic_quotes_gpc')){
 
-        // for old PHP versions less then 5.4.0
-        // https://stackoverflow.com/questions/30736367/php-how-to-detect-magic-quotes-parameter-on-runtime
-        if(function_exists('get_magic_quotes_gpc')){
+             // Magic Quotes on?
+             if (get_magic_quotes_gpc()) { // eingeschaltet?
+                 $_POST["mConfirmAdmin"] = stripslashes(isset($_POST['mConfirmAdmin']) ? $_POST['mConfirmAdmin'] : '');
+                 $_POST["mConfirmReply"] = stripslashes(isset($_POST['mConfirmReply']) ? $_POST['mConfirmReply'] : '');
+                 $_POST["mConfirmCC"] = stripslashes(isset($_POST['mConfirmCC']) ? $_POST['mConfirmCC'] : '');
+                 $_POST["mConfirmBCC"] = stripslashes(isset($_POST['mConfirmBCC']) ? $_POST['mConfirmBCC'] : '');
+                 $_POST["mConfirmURL"] = stripslashes(isset($_POST['mConfirmURL']) ? $_POST['mConfirmURL'] : '');
+                 //	echo "<br>ja<br>";
+             }
+             //	stripslashes($content);
+             //	echo "<br>content2: $content<br>";
+         }
 
-            // Magic Quotes on?
-            if (get_magic_quotes_gpc()) { // eingeschaltet?
-                $_POST["mConfirmAdmin"] = stripslashes(isset($_POST['mConfirmAdmin']) ? $_POST['mConfirmAdmin'] : '');
-                $_POST["mConfirmReply"] = stripslashes(isset($_POST['mConfirmReply']) ? $_POST['mConfirmReply'] : '');
-                $_POST["mConfirmCC"] = stripslashes(isset($_POST['mConfirmCC']) ? $_POST['mConfirmCC'] : '');
-                $_POST["mConfirmBCC"] = stripslashes(isset($_POST['mConfirmBCC']) ? $_POST['mConfirmBCC'] : '');
-                $_POST["mConfirmURL"] = stripslashes(isset($_POST['mConfirmURL']) ? $_POST['mConfirmURL'] : '');
-                //	echo "<br>ja<br>";
-            }
-            //	stripslashes($content);
-            //	echo "<br>content2: $content<br>";
-        }
+         $mConfirmSendConfirm = (isset($_POST['mConfirmSendConfirm'])) ? '1' : '0';
 
+         // Escape values wordpress sql
 
+         $mConfirmAdmin = sanitize_text_field(isset($_POST['mConfirmAdmin']) ? $_POST['mConfirmAdmin'] : '');
+         $mConfirmReply = sanitize_text_field(isset($_POST['mConfirmReply']) ? $_POST['mConfirmReply'] : '');
+         $mConfirmCC = sanitize_text_field(isset($_POST['mConfirmCC']) ? $_POST['mConfirmCC'] : '');
+         $mConfirmBCC = sanitize_text_field(isset($_POST['mConfirmBCC']) ? $_POST['mConfirmBCC'] : '');
+         $mConfirmHeader = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['mConfirmHeader']) ? $_POST['mConfirmHeader'] : ''));
+         $mConfirmURL = sanitize_text_field(isset($_POST['mConfirmURL']) ? $_POST['mConfirmURL'] : '');
+         //$content = sanitize_text_field($content); <<< ansonten verschieden html eingaben wie <br> und andere
 
-        $mConfirmSendConfirm = (isset($_POST['mConfirmSendConfirm'])) ? '1' : '0';
+         // Make htmlspecialchars
 
-        // Escape values wordpress sql
-
-        $mConfirmAdmin = sanitize_text_field(isset($_POST['mConfirmAdmin']) ? $_POST['mConfirmAdmin'] : '');
-        $mConfirmReply = sanitize_text_field(isset($_POST['mConfirmReply']) ? $_POST['mConfirmReply'] : '');
-        $mConfirmCC = sanitize_text_field(isset($_POST['mConfirmCC']) ? $_POST['mConfirmCC'] : '');
-        $mConfirmBCC = sanitize_text_field(isset($_POST['mConfirmBCC']) ? $_POST['mConfirmBCC'] : '');
-        $mConfirmHeader = sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace(isset($_POST['mConfirmHeader']) ? $_POST['mConfirmHeader'] : ''));
-        $mConfirmURL = sanitize_text_field(isset($_POST['mConfirmURL']) ? $_POST['mConfirmURL'] : '');
-        //$content = sanitize_text_field($content); <<< ansonten verschieden html eingaben wie <br> und andere
-
-        // Make htmlspecialchars
-
-        htmlentities($mConfirmAdmin);
-        htmlentities($mConfirmReply);
-        htmlentities($mConfirmCC);
-        htmlentities($mConfirmBCC);
-        htmlentities($mConfirmURL);
-        //htmlentities($content); <<< ansonten verschieden html eingaben wie <br> und andere
+         htmlentities($mConfirmAdmin);
+         htmlentities($mConfirmReply);
+         htmlentities($mConfirmCC);
+         htmlentities($mConfirmBCC);
+         htmlentities($mConfirmURL);
+         //htmlentities($content); <<< ansonten verschieden html eingaben wie <br> und andere
 
 
-        //$querySETemail = "UPDATE $tablenameemail SET Admin='$from', Header = '$header', Reply='$reply', BCC='$bcc',
-        //CC='$cc', URL='$url', Content='$content' WHERE GalleryID = '$GalleryID' ";
-        //$updateSQLemail = $wpdb->query($querySETemail);
+         //$querySETemail = "UPDATE $tablenameemail SET Admin='$from', Header = '$header', Reply='$reply', BCC='$bcc',
+         //CC='$cc', URL='$url', Content='$content' WHERE GalleryID = '$GalleryID' ";
+         //$updateSQLemail = $wpdb->query($querySETemail);
 
-        $wpdb->update(
-            "$tablename_mail_confirmation",
-            array(
-                'Admin' => "$mConfirmAdmin", 'Header' => "$mConfirmHeader", 'Reply' => "$mConfirmReply", 'BCC' => "$mConfirmBCC",
-                'CC' => "$mConfirmCC", 'URL' => "$mConfirmURL", 'Content' => "$mConfirmContent", 'ConfirmationText' => "$mConfirmConfirmationText",
-                'SendConfirm' => "$mConfirmSendConfirm"
-            ),
-            array('GalleryID' => $id),
-            array('%s', '%s', '%s', '%s',
-                '%s', '%s', '%s', '%s', '%d'),
-            array('%d')
-        );
+         $wpdb->update(
+             "$tablename_mail_confirmation",
+             array(
+                 'Admin' => "$mConfirmAdmin", 'Header' => "$mConfirmHeader", 'Reply' => "$mConfirmReply", 'BCC' => "$mConfirmBCC",
+                 'CC' => "$mConfirmCC", 'URL' => "$mConfirmURL", 'Content' => "$mConfirmContent", 'ConfirmationText' => "$mConfirmConfirmationText",
+                 'SendConfirm' => "$mConfirmSendConfirm"
+             ),
+             array('GalleryID' => $id),
+             array('%s', '%s', '%s', '%s',
+                 '%s', '%s', '%s', '%s', '%d'),
+             array('%d')
+         );
 
+    }
     // Save changes in table user comments mail --- ENDE
 
     // Update google options
-
     $unsavingValues = $wpdb->get_row("SELECT * FROM $tablenameGoogleOptions WHERE GeneralID = '1'");
     $ClientId = $unsavingValues->ClientId;
     $ButtonTextOnLoad = $unsavingValues->ButtonTextOnLoad;

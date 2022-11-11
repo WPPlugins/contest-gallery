@@ -166,4 +166,12 @@ if(!function_exists('cg_set_json_data_of_row_objects')){
     }
 }
 
+if(!function_exists('cg_set_cookie')){
+    function cg_set_cookie($galeryID,$type){
+        $cookieValue = md5(uniqid('cg',true)).time();
+        setcookie('contest-gal1ery-'.$galeryID.'-'.$type, $cookieValue, time() + (20 * 365 * 24 * 60 * 60), "/");
+        return $cookieValue;
+    }
+}
+
 ?>

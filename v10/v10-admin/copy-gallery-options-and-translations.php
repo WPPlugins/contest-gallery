@@ -322,7 +322,7 @@ if(empty($cgPro)){
 
         $valueCollect['OriginalSourceLinkInSlider'] = 1;
         $valueCollect['FeControlsStyle'] = 'white';
-        $valueCollect['AllowSortOptions'] = 'date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,rate-sum-desc,rate-sum-asc,comment-desc,comment-asc,random';
+        $valueCollect['AllowSortOptions'] = 'custom,date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,rate-sum-desc,rate-sum-asc,comment-desc,comment-asc,random';
         $valueCollect['GalleryStyle'] = 'center-white';
         $valueCollect['BlogLook'] = 1;
         $valueCollect['BlogLookOrder'] = 5;
@@ -341,6 +341,8 @@ if(empty($cgPro)){
         $valueCollect['BorderRadiusLogin'] = 1;
         $valueCollect['ThankVote'] = 1;
         $valueCollect['GeneralID'] = 0;
+        $valueCollect['CopyOriginalFileLink'] = 1;
+        $valueCollect['ForwardOriginalFile'] = 1;
 
         $jsonOptions['visual']['OriginalSourceLinkInSlider'] = $valueCollect['OriginalSourceLinkInSlider'];
         $jsonOptions['visual']['FeControlsStyle'] = $valueCollect['FeControlsStyle'];
@@ -362,6 +364,8 @@ if(empty($cgPro)){
         $jsonOptions['visual']['BorderRadiusLogin'] = $valueCollect['BorderRadiusLogin'];
         $jsonOptions['visual']['ThankVote'] = $valueCollect['ThankVote'];
         $jsonOptions['visual']['GeneralID'] = $valueCollect['GeneralID'];
+        $jsonOptions['visual']['CopyOriginalFileLink'] = $valueCollect['CopyOriginalFileLink'];
+        $jsonOptions['visual']['ForwardOriginalFile'] = $valueCollect['ForwardOriginalFile'];
 
     }
 
@@ -385,8 +389,9 @@ if(empty($cgPro)){
             '%s', '%s',
             '%s', '%s',
             '%s', '%s', '%s',
-            '%s', '%s', '%s', '%s', '%s'// copy all as %s string here
-        )// GeneralID is last one
+            '%s', '%s', '%s', '%s', '%s',
+            '%s', '%s'// copy all as %s string here
+        )// ForwardOriginalFile is last one
     );
 
     // Create Options Input
@@ -447,9 +452,9 @@ if(empty($cgPro)){
     );
 
 
-    // Create email admin
+    // Create mail admin
 
-    $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablename_email_admin WHERE GalleryID = '$idToCopy' ");
+    $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablename_mail_admin WHERE GalleryID = '$idToCopy' ");
 
     $valueCollect = array();
 
@@ -467,7 +472,7 @@ if(empty($cgPro)){
 
 
     $wpdb->insert(
-        $tablename_email_admin,
+        $tablename_mail_admin,
         $valueCollect,
         array(
             '%s', '%d', '%s', '%s',
@@ -476,8 +481,89 @@ if(empty($cgPro)){
         )
     );
 
-    // Create email gallery
+    // Create mail user upload
 
+    $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablename_mail_user_upload WHERE GalleryID = '$idToCopy' ");
+
+    $valueCollect = array();
+
+    foreach ($galleryToCopy as $key => $value) {
+
+        if ($key == 'id') {
+            $value = '';
+        }
+        if ($key == 'GalleryID') {
+            $value = $nextIDgallery;
+        }
+        $valueCollect[$key] = $value;
+
+    }
+
+    $wpdb->insert(
+        $tablename_mail_user_upload,
+        $valueCollect,
+        array(
+            '%s', '%d', '%d', '%s',
+            '%s', '%s', '%s',
+            '%s', '%s', '%d'
+        )
+    );
+
+    // Create mail user upload comment
+
+    $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablename_mail_user_comment WHERE GalleryID = '$idToCopy' ");
+
+    $valueCollect = array();
+
+    foreach ($galleryToCopy as $key => $value) {
+
+        if ($key == 'id') {
+            $value = '';
+        }
+        if ($key == 'GalleryID') {
+            $value = $nextIDgallery;
+        }
+        $valueCollect[$key] = $value;
+
+    }
+
+    $wpdb->insert(
+        $tablename_mail_user_comment,
+        $valueCollect,
+        array(
+            '%s', '%d', '%d', '%s',
+            '%s', '%s', '%s',
+            '%s', '%s', '%s', '%s'
+        )
+    );
+
+    // Create mail user upload vote
+
+    $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablename_mail_user_vote WHERE GalleryID = '$idToCopy' ");
+
+    $valueCollect = array();
+
+    foreach ($galleryToCopy as $key => $value) {
+
+        if ($key == 'id') {
+            $value = '';
+        }
+        if ($key == 'GalleryID') {
+            $value = $nextIDgallery;
+        }
+        $valueCollect[$key] = $value;
+
+    }
+
+    $wpdb->insert(
+        $tablename_mail_user_vote,
+        $valueCollect,
+        array(
+            '%s', '%d', '%d', '%s',
+            '%s', '%s', '%s',
+            '%s', '%s', '%s', '%s'
+        )
+    );
 
     // Create confirmation email
 

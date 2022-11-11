@@ -19,7 +19,10 @@ $tablenameGoogleOptions = $wpdb->prefix . "contest_gal1ery_google_options";
 $tablename_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
-$tablename_email_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
+$tablename_mail_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
+$tablename_mail_user_upload = $wpdb->prefix . "contest_gal1ery_mail_user_upload";
+$tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
+$tablename_mail_user_vote = $wpdb->prefix . "contest_gal1ery_mail_user_vote";
 $tablenameemail = $wpdb->prefix . "contest_gal1ery_mail";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 //$tablename_mail_gallery = $wpdb->prefix . "contest_gal1ery_mail_gallery";
@@ -229,9 +232,21 @@ foreach($selectSQL4 as $value4){
 
 $checkDataFormOutput = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $galeryNR and (Field_Type = 'comment-f' or Field_Type = 'text-f' or Field_Type = 'email-f')");
 
-$selectSQLemailAdmin = $wpdb->get_row( "SELECT * FROM $tablename_email_admin WHERE GalleryID = '$galeryNR'" );
+$selectSQLemailAdmin = $wpdb->get_row( "SELECT * FROM $tablename_mail_admin WHERE GalleryID = '$galeryNR'" );
 $ContentAdminMail = $selectSQLemailAdmin->Content;
 $ContentAdminMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentAdminMail);
+
+$selectSQLemailUserUpload = $wpdb->get_row( "SELECT * FROM $tablename_mail_user_upload WHERE GalleryID = '$galeryNR'" );
+$ContentUserUploadMail = $selectSQLemailUserUpload->Content;
+$ContentUserUploadMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentUserUploadMail);
+
+$selectSQLemailUserComment = $wpdb->get_row( "SELECT * FROM $tablename_mail_user_comment WHERE GalleryID = '$galeryNR'" );
+$ContentUserCommentMail = $selectSQLemailUserComment->Content;
+$ContentUserCommentMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentUserCommentMail);
+
+$selectSQLemailUserVote = $wpdb->get_row( "SELECT * FROM $tablename_mail_user_vote WHERE GalleryID = '$galeryNR'" );
+$ContentUserVoteMail = $selectSQLemailUserVote->Content;
+$ContentUserVoteMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentUserVoteMail);
 
 
 // Reihenfolge der Gallerien wird ermittelt --- ENDE
@@ -490,6 +505,8 @@ foreach($selectSQL3 as $value3){
     $BorderRadiusRegistry = ($value3->BorderRadiusRegistry==1) ? 'checked' : '';
     $BorderRadiusLogin = ($value3->BorderRadiusLogin==1) ? 'checked' : '';
     $CopyImageLink = ($value3->CopyImageLink==1) ? 'checked' : '';
+    $CopyOriginalFileLink = ($value3->CopyOriginalFileLink==1) ? 'checked' : '';
+    $ForwardOriginalFile = ($value3->ForwardOriginalFile==1) ? 'checked' : '';
     $ThankVote = ($value3->ThankVote==1) ? 'checked' : '';
     $CommentsDateFormat = (!empty($value3->CommentsDateFormat)) ? $value3->CommentsDateFormat : 'YYYY-MM-DD';
 }
@@ -731,6 +748,9 @@ if(file_exists($fileMailExceptions)){
 
 $cg_get_version = cg_get_version();
 
+$get_site_url = get_site_url();
+
+$MailIntervalArray = ['1 Minute (recommended for testing only)'=>'1m','2 Minutes (recommended for testing only)'=>'2m','1 Hour'=>'1h','2 Hours'=>'2h','4 Hours'=>'4h','6 Hours'=>'6h','12 Hours'=>'12h','24 Hours'=>'24h','48 Hours'=>'48h','1 Week'=>'1week','2 Weeks'=>'2weeks','4 Weeks'=>'4weeks'];
 
 // get possible domain mail ending
 $bloginfo_wpurl = get_bloginfo('wpurl');
@@ -792,9 +812,7 @@ if($galleryDbVersion>=14){
     $cg_v14_general_options_title_string = ' (general)';
 }
 
-
 echo <<<HEREDOC
-
     <div id="cg_main_options" class="cg_hidden">
         <div id="cg_main_options_tab">
              <div id="cg_tabs_container" >
@@ -810,6 +828,23 @@ echo <<<HEREDOC
                           <div class='cg_view_select' data-view="#view8" data-count="8"><a data-view="#view8" data-href="cgViewHelper8">Icons</a></div>
                 </div>
 HEREDOC;
+
+if(intval($galleryDbVersion)>=14){
+    $styleTabContents="style='border-radius:none !important;position:relative;'";
+    echo <<<HEREDOC
+                <div id="cg_main_options_tab_second_row">
+                    <div id="cg_main_options_tab_second_row_inner" class="cg_main_options_tab_row">
+                      <div class='cg_view_select cg_after_v14 $cg_v14_note_caret' data-view="#view9" data-count="9"><a data-view="#view9" data-href="cgViewHelper9">Registration</a></div>
+                      <div class='cg_view_select cg_after_v14 $cg_v14_note_caret' data-view="#view10" data-count="10"><a data-view="#view10" data-href="cgViewHelper10">Login</a></div>
+                       <div class='cg_view_select cg_after_v14 cg_v14_note_caret' data-view="#view11" data-count="11"><a data-view="#view11" data-href="cgViewHelper11" id="cgSignInOptionsTabLink">Login via Google</a></div>
+                      <div class='cg_view_select cg_after_v14 cg_v14_note_caret' data-view="#view12" data-count="12"><a data-view="#view12" data-href="cgViewHelper12">Translations</a></div>
+                      <div data-view="#view13" data-count="13" id="cgSaveOptionsNavButton">
+                        <span data-view="#view13" data-href="cgViewHelper13" class="cg_backend_button_gallery_action" >Save all options</span>
+                      </div>
+                    </div>
+                </div>
+HEREDOC;
+}else{
 $styleTabContents="style='border-radius:none !important;position:relative;'";
 echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row">
@@ -825,6 +860,8 @@ echo <<<HEREDOC
                     </div>
                 </div>
 HEREDOC;
+}
+
 
 /*<div id="cg_main_options_tab_save_options_button_container">
                     <div id="cgSaveOptionsNavButton"><span class="cg_backend_button_gallery_action"
@@ -927,7 +964,7 @@ HEREDOC;
 $dateCurrent = date('Y-m-d H:i');
 $dateCurrentWpConf = cg_get_time_based_on_wp_timezone_conf(time(),'Y-m-d H:i');
 
-include(__DIR__.'/views-content/view-gallery-options.php');
+include(__DIR__ . '/views-content/gallery-options/view-gallery-options.php');
 
 
 echo <<<HEREDOC
@@ -961,7 +998,7 @@ echo <<<HEREDOC
 
 			   <div class="cg_view cgUploadOptions cgViewHelper5">
 HEREDOC;
-$get_site_url = get_site_url();
+
 
 // Maximal möglich eingestellter Upload wird ermittelt
 $upload_max_filesize = contest_gal1ery_return_mega_byte(ini_get('upload_max_filesize'));
@@ -1007,51 +1044,73 @@ if(intval($galleryDbVersion)>=14){
     $cgV14disabled = 'cg_disabled';
 }
 
+if(intval($galleryDbVersion)<14){
 echo <<<HEREDOC
             <h4 id="view9" class="cg_view_header">E-mail confirmation e-mail</h4>
-	<div class='cg_view cgEmailConfirmationEmail cgViewHelper9 $cgV14disabled'>
+	<div class='cg_view cgEmailConfirmationEmail cgViewHelper9'>
 HEREDOC;
-
 include(__DIR__.'/views-content/view-email-confirmation-email-options.php');
-
 echo "</div>";
 
-
 echo <<<HEREDOC
-            <h4 id="view10" class="cg_view_header">Registration$cg_v14_general_options_title_string options</h4>
-	<div class="cg_view cgRegistrationOptions cgViewHelper10">
+        <h4 id="view10" class="cg_view_header">Registration$cg_v14_general_options_title_string options</h4>
+<div class="cg_view cgRegistrationOptions cgViewHelper10">
 HEREDOC;
-
 include(__DIR__.'/views-content/view-registration-options.php');
-
 echo "</div>";
 
 echo <<<HEREDOC
-            <h4 id="view11" class="cg_view_header">Login$cg_v14_general_options_title_string options</h4>
-	<div class="cg_view cgLoginOptions cgViewHelper12">
+        <h4 id="view11" class="cg_view_header">Login$cg_v14_general_options_title_string options</h4>
+<div class="cg_view cgLoginOptions cgViewHelper11">
 HEREDOC;
-
 include(__DIR__.'/views-content/view-login-options.php');
-
 echo "</div>";
 
 echo <<<HEREDOC
-            <h4 id="view12" class="cg_view_header">Login via Google (general) options</h4>
-	<div class="cg_view cgGoogleSignInOptions cgViewHelper11">
+        <h4 id="view12" class="cg_view_header">Login via Google (general) options</h4>
+<div class="cg_view cgGoogleSignInOptions cgViewHelper12">
 HEREDOC;
-
 include(__DIR__.'/views-content/view-google-sign-in-options.php');
-
 echo "</div>";
 
 echo <<<HEREDOC
-            <h4 id="view13" class="cg_view_header">Translations (general) options</h4>
-	<div class="cg_view cgLoginOptions cgViewHelper13">
+        <h4 id="view13" class="cg_view_header">Translations (general) options</h4>
+<div class="cg_view cgLoginOptions cgViewHelper13">
 HEREDOC;
-
 include(__DIR__.'/views-content/view-translations-general-options.php');
-
 echo "</div>";
+
+}else{
+
+echo <<<HEREDOC
+        <h4 id="view9" class="cg_view_header">Registration$cg_v14_general_options_title_string options</h4>
+<div class="cg_view cgRegistrationOptions cgViewHelper9">
+HEREDOC;
+include(__DIR__.'/views-content/view-registration-options.php');
+echo "</div>";
+
+echo <<<HEREDOC
+        <h4 id="view10" class="cg_view_header">Login$cg_v14_general_options_title_string options</h4>
+<div class="cg_view cgLoginOptions cgViewHelper10">
+HEREDOC;
+include(__DIR__.'/views-content/view-login-options.php');
+echo "</div>";
+
+echo <<<HEREDOC
+        <h4 id="view11" class="cg_view_header">Login via Google (general) options</h4>
+<div class="cg_view cgGoogleSignInOptions cgViewHelper11">
+HEREDOC;
+include(__DIR__.'/views-content/view-google-sign-in-options.php');
+echo "</div>";
+
+echo <<<HEREDOC
+        <h4 id="view12" class="cg_view_header">Translations (general) options</h4>
+<div class="cg_view cgLoginOptions cgViewHelper12">
+HEREDOC;
+include(__DIR__.'/views-content/view-translations-general-options.php');
+echo "</div>";
+}
+
 
 
 echo <<<HEREDOC

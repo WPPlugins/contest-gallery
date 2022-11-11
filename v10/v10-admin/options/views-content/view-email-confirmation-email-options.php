@@ -103,7 +103,7 @@ echo <<<HEREDOC
                         <p>URL to confirmation page<br><span class="cg_view_option_title_note">URL of same page where the shortcode [cg_mail_confirm id="$GalleryID"] is inserted</span></p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="mConfirmURL" id="mConfirmURL" value="$mConfirmURL"  placeholder="$get_site_url" maxlength="1000">
+                        <input type="text" name="mConfirmURL" id="mConfirmURL" value="$mConfirmURL"  placeholder="Example: $get_site_url/contest-gallery" maxlength="1000">
                     </div>
                 </div>
         </div>

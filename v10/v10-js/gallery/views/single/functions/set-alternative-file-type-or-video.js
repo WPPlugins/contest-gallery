@@ -4,8 +4,9 @@ cgJsClass.gallery.views.singleViewFunctions.setAlternativeFileTypeOrVideo = func
         //debugger
     }
 
+    var $cgCenterImageParent = $cgCenterDiv.find('.cg-center-image-parent');
+
     if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
-        var $cgCenterImageParent = $cgCenterImage.closest('.cg-center-image-parent');
         $cgCenterImageParent.addClass('cg-center-image-parent-multiple-files-clicked');// simply use the 50% y translate always
         if(isFromClickNextPrevFile){
             $cgCenterImage.css('top','');
@@ -52,6 +53,13 @@ cgJsClass.gallery.views.singleViewFunctions.setAlternativeFileTypeOrVideo = func
     if(
         isAlternativeFileType == 'audio'
     ){
+        if($cgCenterImageParent.height()<295){
+            // because of audio image height is min 295px in style.css
+            $cgCenterImageParent.css({
+                'height': '295px',
+                'max-height': '295px'
+            });
+        }
         $cgCenterImage.addClass('cg-center-image-alternative-file-type-audio');
         $cgCenterImage.append('<div class="cg-center-image-audio"><audio onplay="cgJsClass.gallery.views.singleViewFunctions.audioOnplay(event)" controls>\n' +
             '  <source src="'+originalSource+'" type="audio/mpeg">\n' + // mpeg simply works for all
@@ -80,9 +88,9 @@ cgJsClass.gallery.views.singleViewFunctions.setAlternativeFileTypeOrVideo = func
 
     }else{
         if(cgJsClass.gallery.vars.isInternetExplorer){
-            $cgCenterImage.wrap( "<a href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
+            $cgCenterImage.wrap( "<a class='cg-center-image-download-link' ></a>" );
         }else{
-            $cgCenterImage.wrap( "<a download='"+NamePic+'.'+ImgType+"'  href='"+originalSource+"' class='cg-center-image-download-link' target='_blank'></a>" );
+            $cgCenterImage.wrap( "<a download='"+NamePic+'.'+ImgType+"' class='cg-center-image-download-link' ></a>" );
         }
         if(
             cgJsData[gid].options.visual['Field3IdGalleryView'] &&
@@ -146,6 +154,14 @@ cgJsClass.gallery.views.singleViewFunctions.setAlternativeFileTypeOrVideo = func
                     '<source src="'+imgSrcOriginal+'#t=0.001" type="video/'+imgType+'">' +
                     '</video>');
             }else{
+                if(isAlternativeFileType=='audio' && $cgCenterImageParent.height()<295){
+                    // because of audio image height is min 295px in style.css
+                    $cgCenterImageParent.css({
+                        'height': '295px',
+                        'max-height': '295px'
+                    });
+                }
+
                 var $imageObject = jQuery('<figure class="cg_figure"><div id="cg_append'+realId+'" class="cg_append cg_append_hundert_percent '+cg_append_file_type+' '+cgImageThumbRotation+'"></div><figcaption class="cg_figcaption"></figcaption></figure>');
             }
             $cg_show.find('>figure,>video').remove();

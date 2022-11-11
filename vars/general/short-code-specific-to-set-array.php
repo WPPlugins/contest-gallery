@@ -7,4 +7,7 @@ return ['AllowSortOptions','PicsPerSite','FullSizeGallery','FullSize','Search','
     'ImageViewFullWindow','ImageViewFullScreen','SliderThumbNav','BorderRadius','CopyImageLink','AllowComments','CommentsDateFormat',
     'ShowExifModel','ShowExifApertureFNumber','ShowExifExposureTime','ShowExifISOSpeedRatings','ShowExifFocalLength','ShowExifDateTimeOriginal','ShowExifDateTimeOriginalFormat',
     'VoteMessageSuccessActive','VoteMessageWarningActive','VoteMessageSuccessText','VoteMessageWarningText','ShowTextUntilAnImageAdded','HideCommentNameField','RatingVisibleForGalleryNoVoting','CommNoteActive',
-    'EnableSwitchStyleGalleryButton','SwitchStyleGalleryButtonOnlyTopControls','EnableSwitchStyleImageViewButton','SwitchStyleImageViewButtonOnlyImageView','ShowAlways','RegUserGalleryOnly','RegUserGalleryOnlyText','EnableEmojis','CheckLoginComment','ThankVote'];
+    'EnableSwitchStyleGalleryButton','SwitchStyleGalleryButtonOnlyTopControls','EnableSwitchStyleImageViewButton',
+    'SwitchStyleImageViewButtonOnlyImageView','ShowAlways','RegUserGalleryOnly','RegUserGalleryOnlyText','EnableEmojis','CheckLoginComment','ThankVote',
+    'CopyOriginalFileLink','ForwardOriginalFile,InformUserVote,InformUserVote,InformUserComment,InformUserCommentMailInterval'
+];

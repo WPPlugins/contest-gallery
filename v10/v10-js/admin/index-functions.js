@@ -195,7 +195,7 @@ cgJsClassAdmin.index.functions = {
                             cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
                             location.hash = '#option_id='+$wpBodyContent.find('#cgNextIdGallery').val()+'&edit_gallery=true';
 
-                            cgJsClassAdmin.gallery.functions.load(jQuery,false,$formLinkObject);
+                            cgJsClassAdmin.gallery.load.init(jQuery,false,$formLinkObject);
                         }
                     }
 
@@ -212,7 +212,7 @@ cgJsClassAdmin.index.functions = {
                //    }
 
                     if($wpBodyContent.find('#cgGalleryBackendDataManagement').length){
-                        cgJsClassAdmin.gallery.functions.load(jQuery,false,$formLinkObject);
+                        cgJsClassAdmin.gallery.load.init(jQuery,false,$formLinkObject);
                     }
 
                     if($wpBodyContent.find('#cg_main_options').length){

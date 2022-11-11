@@ -592,10 +592,10 @@ cgJsClass.gallery.rating.getAverage = function (gid,data) {
 cgJsClass.gallery.rating.getAverageForSecondarySorting = function (gid,data) {
 
     var averageForSecondarySorting = data['RatingAverage'].toString().replace('.','')+'0'+data['CountRtotal'].toString()+'00000';// int number has to be max 16 chars!, see bottom
-    //4801300000000000+1
-    //4801300000000001 <<< works
-    //48013000000000000+1
-    //48013000000000000 <<< does not work
+    //480cgJsClass.gallery.vars.maxWidthBlogView000000000+1
+    //480cgJsClass.gallery.vars.maxWidthBlogView000000001 <<< works
+    //480cgJsClass.gallery.vars.maxWidthBlogView0000000000+1
+    //480cgJsClass.gallery.vars.maxWidthBlogView0000000000 <<< does not work
     averageForSecondarySorting = averageForSecondarySorting.substr(0, 13);
     averageForSecondarySorting = parseInt(averageForSecondarySorting);
 
@@ -651,10 +651,10 @@ var countRsum = eval(countRstring+';');
 cgJsClass.gallery.rating.getRatingTotalForSecondarySorting = function (gid,data) {
 
     var sumForSecondarySorting = data['RatingTotal'].toString()+'0'+data['CountRtotal'].toString()+'00000';// int number has to be max 16 chars!, see bottom
-    //4801300000000000+1
-    //4801300000000001 <<< works
-    //48013000000000000+1
-    //48013000000000000 <<< does not work
+    //480cgJsClass.gallery.vars.maxWidthBlogView000000000+1
+    //480cgJsClass.gallery.vars.maxWidthBlogView000000001 <<< works
+    //480cgJsClass.gallery.vars.maxWidthBlogView0000000000+1
+    //480cgJsClass.gallery.vars.maxWidthBlogView0000000000 <<< does not work
     sumForSecondarySorting = parseInt(sumForSecondarySorting);
 
     return sumForSecondarySorting;

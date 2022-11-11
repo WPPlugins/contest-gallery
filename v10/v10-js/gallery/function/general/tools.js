@@ -203,12 +203,6 @@ cgJsClass.gallery.function.general.tools = {
             }
         }
 
-        if(cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid+' .cg_date_descend').length){
-            cgJsData[gid].options.pro.PreselectSort='date_descend'// set PreselectSort also to go sure
-            cgJsData[gid].vars.sorting = 'date-desc';
-            cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid).val("1");
-        }
-
         if(cgJsData[gid].vars.currentLook=='blog'){
             if(cgJsData[gid].vars.$cg_further_images_container_top){
                 cgJsData[gid].vars.$cg_further_images_container_top.addClass('cg_hide');
@@ -591,6 +585,9 @@ cgJsClass.gallery.function.general.tools = {
                 cgJsClass.gallery.function.general.tools.tooltip.addClass('cg_fe_controls_style_white').removeClass('cg_fe_controls_style_black');
             }
 
+            // correction: since 19.1.0 always 0
+            cgJsData[gid].options.visual['SwitchStyleGalleryButtonOnlyTopControls'] = 0;
+
             if(cgJsData[gid].options.visual['SwitchStyleGalleryButtonOnlyTopControls']!=1){
                 if(isWhiteNow){
                     cgJsData[gid].vars.centerWhite = 1;
@@ -615,7 +612,7 @@ cgJsClass.gallery.function.general.tools = {
 
         });
 
-        $(document).on('click','.cgCenterDiv .cg_switch_colors',function (e) {
+        $(document).on('click','.mainCGdivHelperParent .cg_header .cg_sort_div  .cg_switch_colors',function (e) {
             var $element = $(this);
             var gid = $element.attr('data-cg-gid');
 
@@ -692,42 +689,39 @@ cgJsClass.gallery.function.general.tools = {
     },
     getValueForPreselectSort: function (valueForPreselectSort) {
 
-        if(valueForPreselectSort=='date_descend'){
-            return 'date-desc';
-        }
-        if(valueForPreselectSort=='date_ascend'){
-            return 'date-asc';
+        if(valueForPreselectSort=='custom'){
+            return 'custom';
         }
 
-        if(valueForPreselectSort=='comments_descend'){
-            return 'comments-desc';
+        if(valueForPreselectSort=='date-desc'){
+            return 'date_descend';
         }
-        if(valueForPreselectSort=='comments_ascend'){
-            return 'comments-asc';
-        }
-
-        if(valueForPreselectSort=='rating_descend'){
-            return 'rating-desc';
-        }
-        if(valueForPreselectSort=='rating_ascend'){
-            return 'rating-asc';
+        if(valueForPreselectSort=='date-asc'){
+            return 'date_ascend';
         }
 
-        if(valueForPreselectSort=='rating_sum_descend'){
-            return 'rating-desc-sum';
+        if(valueForPreselectSort=='comments-desc'){
+            return 'comments_descend';
         }
-        if(valueForPreselectSort=='rating_sum_ascend'){
-            return 'rating-asc-sum';
-        }
-
-        if(valueForPreselectSort=='rating_descend_average'){
-            return 'rating-desc-average';
-        }
-        if(valueForPreselectSort=='rating_ascend_average'){
-            return 'rating-asc-average';
+        if(valueForPreselectSort=='comments-asc'){
+            return 'comments_ascend';
         }
 
-        return 'date-desc';
+        if(valueForPreselectSort=='rating-desc'){
+            return 'rating_descend';
+        }
+        if(valueForPreselectSort=='rating-asc'){
+            return 'rating_ascend';
+        }
+
+        if(valueForPreselectSort=='rating-desc-sum'){
+            return 'rating_sum_descend';
+        }
+        if(valueForPreselectSort=='rating-asc-sum'){
+            return 'rating_sum_ascend';
+        }
+
+        return 'custom';
 
     },
     checkHasNoBottomSpace: function (gid,data) {
@@ -975,17 +969,6 @@ cgJsClass.gallery.function.general.tools = {
 
         return height;
 
-    },
-    checkIfCloseFullWindowButtonIsRequiredBecauseOfNoContent: function(gid) {
-        if(cgJsClass.gallery.vars.fullwindow){
-            if(cgJsData[gid].vars.currentLook=='blog' || cgJsData[gid].vars.currentLook=='slider'){// then top controls definitely not appear, so close button not visible
-                if(!cgJsData[gid].image.length){
-                    cgJsData[gid].vars.mainCGdiv.append(jQuery(cgJsClass.gallery.vars.cgCloseFullWindowButton).attr('data-cg-gid',gid));
-                }else{
-                    cgJsData[gid].vars.mainCGdiv.find('.cg-close-full-window-if-no-content').remove();
-                }
-            }
-        }
     },
     tooltip: null,
     initTooltip: function($) {
@@ -1443,5 +1426,10 @@ cgJsClass.gallery.function.general.tools = {
 
         return isAlternativeFileType;
 
+    },
+    setHeaderWidth(gid){
+        cgJsData[gid].vars.mainCGdiv.find('.cg_header').width(
+            (cgJsData[gid].vars.mainCGdiv.outerWidth(true)-parseInt(cgJsData[gid].vars.mainCGdiv.css('padding-left'))-parseInt(cgJsData[gid].vars.mainCGdiv.css('padding-right')))
+        );// has to be done, because after close unfit width
     }
 };

@@ -46,7 +46,12 @@
         cgJsClass.gallery.language[index].SearchOrSort = <?php echo json_encode($language_SearchOrSort); ?>;
         cgJsClass.gallery.language[index].Close = <?php echo json_encode($language_Close); ?>;
 
-        cgJsClass.gallery.language[index].CopyImageLink = <?php echo json_encode($language_CopyImageLink); ?>;
+        cgJsClass.gallery.language[index].CopyGalleryFileLink = <?php echo json_encode($language_CopyGalleryFileLink); ?>;
+        cgJsClass.gallery.language[index].GalleryFileLinkCopied = <?php echo json_encode($language_GalleryFileLinkCopied); ?>;
+        cgJsClass.gallery.language[index].CopyOriginalFileSourceLink = <?php echo json_encode($language_CopyOriginalFileSourceLink); ?>;
+        cgJsClass.gallery.language[index].OriginalFileSourceLinkCopied = <?php echo json_encode($language_OriginalFileSourceLinkCopied); ?>;
+        cgJsClass.gallery.language[index].OpenOriginalFileInNewTab = <?php echo json_encode($language_OpenOriginalFileInNewTab); ?>;
+        cgJsClass.gallery.language[index].DownloadOriginalFile = <?php echo json_encode($language_DownloadOriginalFile); ?>;
 
         cgJsClass.gallery.language[index].FullWindow = <?php echo json_encode($language_FullWindow); ?>;
         cgJsClass.gallery.language[index].CloseView = <?php echo json_encode($language_CloseView); ?>;
@@ -72,6 +77,7 @@
         cgJsClass.gallery.language[index].of = <?php echo json_encode($language_of); ?>;
         cgJsClass.gallery.language[index].NoImagesFound = <?php echo json_encode($language_NoImagesFound); ?>;
         cgJsClass.gallery.language[index].RandomSortSorting = <?php echo json_encode($language_RandomSortSorting); ?>;
+        cgJsClass.gallery.language[index].Custom = <?php echo json_encode($language_Custom); ?>;
         cgJsClass.gallery.language[index].DateDescend = <?php echo json_encode($language_DateDescend); ?>;
         cgJsClass.gallery.language[index].DateAscend = <?php echo json_encode($language_DateAscend); ?>;
         cgJsClass.gallery.language[index].CommentsDescend = <?php echo json_encode($language_CommentsDescend); ?>;
@@ -192,7 +198,6 @@
         cgJsClass.gallery.language[index].Edit = <?php echo json_encode($language_Edit); ?>;
         cgJsClass.gallery.language[index].Save = <?php echo json_encode($language_Save); ?>;
         cgJsClass.gallery.language[index].DataSaved = <?php echo json_encode($language_DataSaved); ?>;
-        cgJsClass.gallery.language[index].ImageLinkCopied = <?php echo json_encode($language_ImageLinkCopied); ?>;
         cgJsClass.gallery.language[index].Sum = <?php echo json_encode($language_Sum); ?>;
         cgJsClass.gallery.language[index].YourVote = <?php echo json_encode($language_YourVote); ?>;
 

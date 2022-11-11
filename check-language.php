@@ -105,7 +105,13 @@ __('Full screen mode');$l_FullScreen = "Full screen mode"; $language_FullScreen 
 
 __('Close full screen mode');$l_CloseFullScreen = "Close full screen"; $language_CloseFullScreen = (!empty($translations[$l_CloseFullScreen]) && $is_frontend) ? $translations[$l_CloseFullScreen] : ((empty(trim(__($l_CloseFullScreen,$domain)))) ? __($l_CloseFullScreen,$domainDefault) : __($l_CloseFullScreen,$domain)); if(empty($translations[$l_CloseFullScreen])){$translations[$l_CloseFullScreen]='';}
 
-__('Copy file link');$l_CopyImageLink = "Copy file link"; $language_CopyImageLink = (!empty($translations[$l_CopyImageLink]) && $is_frontend) ? $translations[$l_CopyImageLink] : ((empty(trim(__($l_CopyImageLink,$domain)))) ? __($l_CopyImageLink,$domainDefault) : __($l_CopyImageLink,$domain)); if(empty($translations[$l_CopyImageLink])){$translations[$l_CopyImageLink]='';}
+__('Copy gallery file link');$l_CopyGalleryFileLink = "Copy gallery file link"; $language_CopyGalleryFileLink = (!empty($translations[$l_CopyGalleryFileLink]) && $is_frontend) ? $translations[$l_CopyGalleryFileLink] : ((empty(trim(__($l_CopyGalleryFileLink,$domain)))) ? __($l_CopyGalleryFileLink,$domainDefault) : __($l_CopyGalleryFileLink,$domain)); if(empty($translations[$l_CopyGalleryFileLink])){$translations[$l_CopyGalleryFileLink]='';}
+
+__('Copy original file source link');$l_CopyOriginalFileSourceLink = "Copy original file source link"; $language_CopyOriginalFileSourceLink = (!empty($translations[$l_CopyOriginalFileSourceLink]) && $is_frontend) ? $translations[$l_CopyOriginalFileSourceLink] : ((empty(trim(__($l_CopyOriginalFileSourceLink,$domain)))) ? __($l_CopyOriginalFileSourceLink,$domainDefault) : __($l_CopyOriginalFileSourceLink,$domain)); if(empty($translations[$l_CopyOriginalFileSourceLink])){$translations[$l_CopyOriginalFileSourceLink]='';}
+
+__('Open original file in new tab');$l_OpenOriginalFileInNewTab = "Open original file in new tab"; $language_OpenOriginalFileInNewTab = (!empty($translations[$l_OpenOriginalFileInNewTab]) && $is_frontend) ? $translations[$l_OpenOriginalFileInNewTab] : ((empty(trim(__($l_OpenOriginalFileInNewTab,$domain)))) ? __($l_OpenOriginalFileInNewTab,$domainDefault) : __($l_OpenOriginalFileInNewTab,$domain)); if(empty($translations[$l_OpenOriginalFileInNewTab])){$translations[$l_OpenOriginalFileInNewTab]='';}
+
+__('Download original file');$l_DownloadOriginalFile = "Download original file"; $language_DownloadOriginalFile = (!empty($translations[$l_DownloadOriginalFile]) && $is_frontend) ? $translations[$l_DownloadOriginalFile] : ((empty(trim(__($l_DownloadOriginalFile,$domain)))) ? __($l_DownloadOriginalFile,$domainDefault) : __($l_DownloadOriginalFile,$domain)); if(empty($translations[$l_DownloadOriginalFile])){$translations[$l_DownloadOriginalFile]='';}
 
 __('Download');$l_Download = "Download"; $language_Download = (!empty($translations[$l_Download]) && $is_frontend) ? $translations[$l_Download] : ((empty(trim(__($l_Download,$domain)))) ? __($l_Download,$domainDefault) : __($l_Download,$domain)); if(empty($translations[$l_Download])){$translations[$l_Download]='';}
 
@@ -139,6 +145,8 @@ __('of');$l_of = "of"; $language_of = (!empty($translations[$l_of]) && $is_front
 __('No files found');$l_NoImagesFound = "No files found"; $language_NoImagesFound = (!empty($translations[$l_NoImagesFound]) && $is_frontend) ? $translations[$l_NoImagesFound] : (empty((trim(__($l_NoImagesFound,$domain)))) ? __($l_NoImagesFound,$domainDefault) : __($l_NoImagesFound,$domain)); if(empty($translations[$l_NoImagesFound])){$translations[$l_NoImagesFound]='';}
 
 __('Random');$l_RandomSortSorting = "Random"; $language_RandomSortSorting = (!empty($translations[$l_RandomSortSorting]) && $is_frontend) ? $translations[$l_RandomSortSorting] : (empty((trim(__($l_RandomSortSorting,$domain)))) ? __($l_RandomSortSorting,$domainDefault) : __($l_RandomSortSorting,$domain)); if(empty($translations[$l_RandomSortSorting])){$translations[$l_RandomSortSorting]='';}
+
+__('Custom');$l_Custom = "Custom"; $language_Custom = (!empty($translations[$l_Custom]) && $is_frontend) ? $translations[$l_Custom] : ((empty(trim(__($l_Custom,$domain)))) ? __($l_Custom,$domainDefault) : __($l_Custom,$domain)); if(empty($translations[$l_Custom])){$translations[$l_Custom]='';}
 
 __('Date descend');$l_DateDescend = "Date descend"; $language_DateDescend = (!empty($translations[$l_DateDescend]) && $is_frontend) ? $translations[$l_DateDescend] : ((empty(trim(__($l_DateDescend,$domain)))) ? __($l_DateDescend,$domainDefault) : __($l_DateDescend,$domain)); if(empty($translations[$l_DateDescend])){$translations[$l_DateDescend]='';}
 
@@ -215,7 +223,9 @@ __('Save');$l_Save = "Save"; $language_Save = (!empty($translations[$l_Save]) &&
 
 __('Data saved');$l_DataSaved = "Data saved"; $language_DataSaved = (!empty($translations[$l_DataSaved]) && $is_frontend) ? $translations[$l_DataSaved] : ((empty(trim(__($l_DataSaved,$domain)))) ? __($l_DataSaved,$domainDefault) : __($l_DataSaved,$domain)); if(empty($translations[$l_DataSaved])){$translations[$l_DataSaved]='';}
 
-__('File link copied');$l_ImageLinkCopied = "File link copied"; $language_ImageLinkCopied = (!empty($translations[$l_ImageLinkCopied]) && $is_frontend) ? $translations[$l_ImageLinkCopied] : ((empty(trim(__($l_ImageLinkCopied,$domain)))) ? __($l_ImageLinkCopied,$domainDefault) : __($l_ImageLinkCopied,$domain)); if(empty($translations[$l_ImageLinkCopied])){$translations[$l_ImageLinkCopied]='';}
+__('Original file source link copied');$l_OriginalFileSourceLinkCopied = "Original file source link copied"; $language_OriginalFileSourceLinkCopied = (!empty($translations[$l_OriginalFileSourceLinkCopied]) && $is_frontend) ? $translations[$l_OriginalFileSourceLinkCopied] : ((empty(trim(__($l_OriginalFileSourceLinkCopied,$domain)))) ? __($l_OriginalFileSourceLinkCopied,$domainDefault) : __($l_OriginalFileSourceLinkCopied,$domain)); if(empty($translations[$l_OriginalFileSourceLinkCopied])){$translations[$l_OriginalFileSourceLinkCopied]='';}
+
+__('Gallery file link copied');$l_GalleryFileLinkCopied = "Gallery file link copied"; $language_GalleryFileLinkCopied = (!empty($translations[$l_GalleryFileLinkCopied]) && $is_frontend) ? $translations[$l_GalleryFileLinkCopied] : ((empty(trim(__($l_GalleryFileLinkCopied,$domain)))) ? __($l_GalleryFileLinkCopied,$domainDefault) : __($l_GalleryFileLinkCopied,$domain)); if(empty($translations[$l_GalleryFileLinkCopied])){$translations[$l_GalleryFileLinkCopied]='';}
 
 __('Sum');$l_Sum = "Sum"; $language_Sum = (!empty($translations[$l_Sum]) && $is_frontend) ? $translations[$l_Sum] : ((empty(trim(__($l_Sum,$domain)))) ? __($l_Sum,$domainDefault) : __($l_Sum,$domain)); if(empty($translations[$l_Sum])){$translations[$l_Sum]='';}
 

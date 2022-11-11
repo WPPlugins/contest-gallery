@@ -172,6 +172,8 @@ cgJsClass.gallery.views.switchView = {
 
             if(cgJsData[gid].vars.sorting == 'random'){
                 fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedRandomFullData;
+            } else if(cgJsData[gid].vars.sorting == 'custom'){
+                fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedCustomFullData;
             } else if(cgJsData[gid].vars.sorting == 'date-desc'){
                 fullImageDataToUseForSingleImageView = cgJsData[gid].vars.sortedDateDescFullData;
             } else if(cgJsData[gid].vars.sorting == 'date-asc'){
@@ -202,7 +204,9 @@ cgJsClass.gallery.views.switchView = {
 
             if (cgJsData[gid].vars.sorting == 'random') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedRandomFullData;
-            } else if (cgJsData[gid].vars.sorting == 'date-desc') {
+            } else if (cgJsData[gid].vars.sorting == 'custom') {
+                cgJsData[gid].image = cgJsData[gid].vars.sortedCustomFullData;
+            }else if (cgJsData[gid].vars.sorting == 'date-desc') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedDateDescFullData;
             } else if (cgJsData[gid].vars.sorting == 'date-asc') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedDateAscFullData;
@@ -223,9 +227,7 @@ cgJsClass.gallery.views.switchView = {
             } else if (cgJsData[gid].vars.sorting == 'comments-asc') {
                 cgJsData[gid].image = cgJsData[gid].vars.sortedCommentsAscFullData;
             } else {
-                cgJsData[gid].vars.sorting = 'date-desc';
-                cgJsData[gid].image = cgJsClass.gallery.sorting.desc(cgJsData[gid].vars.rawData);
-                cgJsClass.gallery.sorting.initSort(gid);
+                cgJsClass.gallery.sorting.reset(gid);
             }
 
         }

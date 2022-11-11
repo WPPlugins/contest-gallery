@@ -24,7 +24,9 @@ $tablename = $wpdb->prefix ."contest_gal1ery";
 $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
 $tablenameOptions = $wpdb->prefix ."contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
-
+$tablename_mail_user_vote = $wpdb->prefix . "contest_gal1ery_mail_user_vote";
+$tablename_user_vote_mails = $wpdb->prefix . "contest_gal1ery_user_vote_mails";
+$wp_users = $wpdb->prefix . "users";
 
 $wp_upload_dir = wp_upload_dir();
 $options = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
@@ -322,7 +324,7 @@ else {
 
     if($CheckCookie==1) {
         if(!isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
-
+            $cookieValue = cg_set_cookie($galeryID,'voting');
             ?>
             <script data-cg-processing="true">
 
@@ -333,17 +335,9 @@ else {
                 var CheckCookieAlertMessage = <?php echo json_encode($CheckCookieAlertMessage);?>;
                 var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-                cgJsData[gid].vars.cookieVotingId = <?php echo json_encode(md5(uniqid('cg',true)).time()); ?>;
-
-                var cookieName = <?php echo json_encode('contest-gal1ery-'.$galeryID.'-voting');?>;
-                cgJsClass.gallery.dynamicOptions.setCookie(gid,cookieName,cgJsData[gid].vars.cookieVotingId);
-                var cookie = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
-
-                if(!cookie){
                     cgJsClass.gallery.function.message.show(CheckCookieAlertMessage);
                     cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,gid,false,false,ratingFileData);
                     cgJsClass.gallery.vars.cookiesNotAllowed = true;
-                }
 
             </script>
 

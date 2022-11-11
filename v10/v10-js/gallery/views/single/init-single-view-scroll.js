@@ -63,7 +63,7 @@ cgJsClass.gallery.views.initSingleViewScroll = function (){
 
     });
 
-    jQuery( '.mainCGdivHelperParent ' ).scroll(function() {
+    jQuery( '.mainCGdivHelperParent' ).scroll(function() {
 
         if(!cgJsClass.gallery.vars.fullwindow){
             return;
@@ -72,14 +72,14 @@ cgJsClass.gallery.views.initSingleViewScroll = function (){
         if(cgJsClass.gallery.vars.isInitFullWindowOpen){
             return;
         }
+
         //console.log('scroll mainCGdivHelperParent');
-        cgJsClass.gallery.views.scrollBlogView(this);
+        cgJsClass.gallery.views.scrollBlogView(this,undefined,true);
 
     });
 
 };
 cgJsClass.gallery.views.scrollUp = function (gid){
-
     if(cgJsClass.gallery.vars.fullwindow){
         cgJsData[gid].vars.mainCGdivHelperParent.animate({
             scrollTop: 0+'px'
@@ -93,9 +93,72 @@ cgJsClass.gallery.views.scrollUp = function (gid){
     }
 
 };
-cgJsClass.gallery.views.scrollBlogView = function (object,isWindowScroll){
+cgJsClass.gallery.views.addRemoveSticky = function (object,windowScrollTop,isMainCGdivHelperParentScroll,fromResizeGid){
+    var $object = jQuery(object);
+
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.addClass('cg_sticky');
+
+        if(fromResizeGid){
+            cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('width',
+                (cgJsData[$object.attr('data-cg-gid')].vars.mainCGdivHelperParent.outerWidth(true) - jQuery.position.scrollbarWidth())+'px'
+            );
+        }else{
+            cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('width',
+                (cgJsData[$object.attr('data-cg-gid')].vars.mainCGdivHelperParent.outerWidth(true) + ((cgJsData[$object.attr('data-cg-gid')].vars.currentLook=='slider') ? 17 : 17) - jQuery.position.scrollbarWidth())+'px'
+            );
+        }
+
+    var windowWidth = jQuery(window).width();
+    if(windowWidth>cgJsClass.gallery.vars.maxWidthBlogView){
+        var paddingLeftRight =  (windowWidth - cgJsClass.gallery.vars.maxWidthBlogView)/2;
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('padding-left',paddingLeftRight+'px');
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('padding-right',(paddingLeftRight+jQuery.position.scrollbarWidth()-7)+'px');
+        cgJsData[$object.attr('data-cg-gid')].vars.mainCGdivFullWindowConfigurationArea.css('padding-left',paddingLeftRight+'px');
+        cgJsData[$object.attr('data-cg-gid')].vars.mainCGdivFullWindowConfigurationArea.css('padding-right',(paddingLeftRight+jQuery.position.scrollbarWidth()-7)+'px');
+    }else{
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('padding-left','');
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('padding-right','');
+        cgJsData[$object.attr('data-cg-gid')].vars.mainCGdivFullWindowConfigurationArea.css('padding-left','');
+        cgJsData[$object.attr('data-cg-gid')].vars.mainCGdivFullWindowConfigurationArea.css('padding-right','');
+    }
+
+    cgJsData[$object.attr('data-cg-gid')].vars.mainCGdivFullWindowConfigurationArea.find('.cg-cat-select-area-show-less').width(cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.width());
+
+    return;
+
+    if(fromResizeGid){
+        cgJsData[cgJsData[fromResizeGid].vars.mainCGdivHelperParent.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.removeClass('cg_sticky')
+    }
+    if(cgJsClass.gallery.vars.fullwindow && isMainCGdivHelperParentScroll && windowScrollTop>0 && isMainCGdivHelperParentScroll){
+        if(!cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.hasClass('cg_sticky')){
+            cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.addClass('cg_sticky');
+            cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('width',
+                (cgJsData[$object.attr('data-cg-gid')].vars.mainCGdivHelperParent.outerWidth(true) ((cgJsData[gid].vars.currentLook=='slider') ? 17 : 17)  - jQuery.position.scrollbarWidth())+'px'
+            );
+            var windowWidth = jQuery(window).width();
+            if(windowWidth>cgJsClass.gallery.vars.maxWidthBlogView){
+                var paddingLeftRight =  (windowWidth - cgJsClass.gallery.vars.maxWidthBlogView)/2;
+                cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('padding-left',paddingLeftRight+'px');
+                cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('padding-right',(paddingLeftRight+jQuery.position.scrollbarWidth()-7)+'px');
+            }
+        }
+    }
+    if(cgJsClass.gallery.vars.fullwindow && isMainCGdivHelperParentScroll && windowScrollTop==0 && isMainCGdivHelperParentScroll){
+        var $object = jQuery(object);
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.addClass('cg_sticky');
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('width','inherit');
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('padding-left','');
+        cgJsData[$object.attr('data-cg-gid')].vars.cg_sort_div_blogLookFullWindow.css('padding-right','');
+    }
+}
+cgJsClass.gallery.views.scrollBlogView = function (object,isWindowScroll,isMainCGdivHelperParentScroll){
 
     var windowScrollTop = jQuery(object).scrollTop();
+
+    //cgJsClass.gallery.views.addRemoveSticky(object,windowScrollTop,isMainCGdivHelperParentScroll);
+
+    //console.log('windowScrollTop');
+    //console.log(windowScrollTop);
 
     cgJsClass.gallery.vars.loadedGalleryIDs.forEach(function (gid){
 /*
@@ -264,14 +327,14 @@ cgJsClass.gallery.views.scrollBlogViewBottom = function (gid,object,windowScroll
             });
 
             if(cgJsData[gid].vars.blogViewImagesLoadedLastOrder + 1 == Object.keys(cgJsData[gid].image).length){
-                if(cgJsData[gid].vars.$cg_further_images_container_bottom){
+/*                if(cgJsData[gid].vars.$cg_further_images_container_bottom){
                     cgJsData[gid].vars.$cg_further_images_container_bottom.removeClass('cg_hide');
-                }
+                }*/
                 cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.addClass('cg_hide');
             }else{
-                if(cgJsData[gid].vars.$cg_further_images_container_bottom){
+/*                if(cgJsData[gid].vars.$cg_further_images_container_bottom){
                     cgJsData[gid].vars.$cg_further_images_container_bottom.addClass('cg_hide');
-                }
+                }*/
                 cgJsData[gid].vars.cgLdsDualRingCGcenterDivLazyLoader.removeClass('cg_hide');
             }
             cgJsData[gid].vars.blogViewImagesLoaded = true;

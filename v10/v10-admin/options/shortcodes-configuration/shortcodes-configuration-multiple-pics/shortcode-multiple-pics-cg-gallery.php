@@ -1,14 +1,12 @@
 <?php
 
 echo <<<HEREDOC
-
 <div class="cg_view cgMultiplePicsOptions cg_short_code_multiple_pics_configuration_cg_gallery_container cg_short_code_multiple_pics_configuration_container cgViewHelper1 cg_active">
 <div class='cg_view_container'>
 
 HEREDOC;
 
 echo <<<HEREDOC
-
 <div class='cg_view_options_row'>
     <div class='cg_view_option'>
         <div class='cg_view_option_title'>
@@ -41,8 +39,6 @@ echo <<<HEREDOC
 HEREDOC;
 
 echo <<<HEREDOC
-
-
 <div class='cg_view_options_row'>
     <div  class='cg_view_option cg_view_option_50_percent cg_border_top_right_bottom_none'>
         <div class='cg_view_option_title'>
@@ -71,6 +67,7 @@ echo <<<HEREDOC
         <div>
 HEREDOC;
 
+        $cgCustomSortCheck = (in_array('custom', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
         $cgDateDescSortCheck = (in_array('date-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
         $cgDateAscSortCheck = (in_array('date-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
         $cgRateDescSortCheck = (in_array('rate-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
@@ -84,7 +81,7 @@ HEREDOC;
         $cgRandomSortCheck = (in_array('random', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
 
 echo <<<HEREDOC
-
+        <input type='hidden' name='AllowSortOptionsArray[]' value='custom' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='date-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='date-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='rate-desc' class='cg-allow-sort-input' />
@@ -98,6 +95,7 @@ echo <<<HEREDOC
         <input type='hidden' name='AllowSortOptionsArray[]' value='random' class='cg-allow-sort-input' />
 
         <div class="cgAllowSortOptionsContainer">
+        <label class="cg-allow-sort-option $cgCustomSortCheck" data-cg-target="custom"><span class="cg-allow-sort-option-cat">Custom</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgDateDescSortCheck" data-cg-target="date-desc"><span class="cg-allow-sort-option-cat">Date desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateDescSortCheck" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
@@ -117,7 +115,6 @@ echo <<<HEREDOC
 HEREDOC;
 
 echo <<<HEREDOC
-
 <div class='cg_view_options_row'>
 
     <div class='cg_view_option cg_view_option_flex_flow_column cg_border_top_none PreselectSortContainer'>
@@ -130,6 +127,7 @@ echo <<<HEREDOC
 HEREDOC;
 
 
+        $PreselectSort_custom_selected = ($PreselectSort == 'custom') ? 'selected' : '';
         $PreselectSort_date_descend_selected = ($PreselectSort == 'date_descend') ? 'selected' : '';
         $PreselectSort_date_ascend_selected = ($PreselectSort == 'date_ascend') ? 'selected' : '';
         $PreselectSort_rating_descend_selected = ($PreselectSort == 'rating_descend') ? 'selected' : '';
@@ -143,7 +141,7 @@ HEREDOC;
 
 
 echo <<<HEREDOC
-
+        <option value='custom' $PreselectSort_custom_selected>Custom</option>
         <option value='date_descend' $PreselectSort_date_descend_selected>Date descending</option>
         <option value='date_ascend' $PreselectSort_date_ascend_selected>Date ascending</option>
         <option value='rating_descend' $PreselectSort_rating_descend_selected>Rating descending (for one star voting)</option>
@@ -188,7 +186,6 @@ if(!isset($jsonOptions[$GalleryID]['visual']['SwitchStyleGalleryButtonOnlyTopCon
 }
 
 echo <<<HEREDOC
-
 <div class="cg_view_options_row">
             <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" id="BorderRadiusContainer">
                 <div class="cg_view_option_title">
@@ -227,20 +224,12 @@ echo <<<HEREDOC
             </div>
 </div>
  <div class='cg_view_options_row'>
-            <div class='cg_view_option  cg_view_option_50_percent cg_border_top_right_none  cg_border_top_none EnableSwitchStyleGalleryButtonContainer'>
+            <div class='cg_view_option  cg_view_option_100_percent   cg_border_top_none EnableSwitchStyleGalleryButtonContainer'>
                 <div class='cg_view_option_title'>
                     <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of opened file view</span></p>
                 </div>
                 <div class='cg_view_option_checkbox'>
                     <input type="checkbox" name="multiple-pics[cg_gallery][visual][EnableSwitchStyleGalleryButton]" checked="{$jsonOptions[$GalleryID]['visual']['EnableSwitchStyleGalleryButton']}" class="cg_shortcode_checkbox EnableSwitchStyleGalleryButton">
-                </div>
-            </div>
-            <div class='cg_view_option cg_view_option_50_percent  cg_border_top_none cg_border_left_none SwitchStyleGalleryButtonOnlyTopControlsContainer'>
-                <div class='cg_view_option_title cg_view_option_title_quarter'>
-                    <p>Switch style only of top controls<br><span class="cg_view_option_title_note">Enable switch color style button first.<br>Opened file view style will not be switched if activated.</span></p>
-                </div>
-                <div class='cg_view_option_checkbox cg_view_option_title_quarter'>
-                    <input type="checkbox" name="multiple-pics[cg_gallery][visual][SwitchStyleGalleryButtonOnlyTopControls]" checked="{$jsonOptions[$GalleryID]['visual']['SwitchStyleGalleryButtonOnlyTopControls']}" class="cg_shortcode_checkbox SwitchStyleGalleryButtonOnlyTopControls">
                 </div>
             </div>
 </div>
@@ -267,7 +256,6 @@ if(!empty($jsonOptions[$GalleryID]['general']['ShowTextUntilAnImageAdded'])){
 }
 
 echo <<<HEREDOC
-
 <input class='GalleryUpload' type='checkbox' name='GalleryUpload' $GalleryUpload >
         </div>
     </div>
@@ -346,8 +334,6 @@ if (!in_array("BlogLookOrder", $order)) {
 }
 
 echo <<<HEREDOC
-
-
 <div class='cg_options_sortable'>
 
 <p class='cg_options_sortable_title'>View options and order</p>
@@ -385,7 +371,6 @@ echo <<<HEREDOC
                 </div>
             </div>
         </div>
-        
 HEREDOC;
 
     }
@@ -395,7 +380,6 @@ HEREDOC;
         $showSliderViewOptionSet = true;
 
         echo <<<HEREDOC
-
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
             <div class="cg_options_order">$i.</div>
@@ -430,7 +414,6 @@ HEREDOC;
     if ($value == "ThumbLookOrder") {
 
         echo <<<HEREDOC
-
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
             <div class="cg_options_order">$i.</div>
@@ -490,7 +473,6 @@ HEREDOC;
     if ($value == "HeightLookOrder") {
 
 echo <<<HEREDOC
-
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
             <div class="cg_options_order">$i.</div>
@@ -535,7 +517,6 @@ echo <<<HEREDOC
                 </div>
         </div>
     </div>
-    
 HEREDOC;
 
     }
@@ -556,7 +537,6 @@ HEREDOC;
         }
 
         echo <<<HEREDOC
-
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
                 <div class="cg_options_order">$i.</div>

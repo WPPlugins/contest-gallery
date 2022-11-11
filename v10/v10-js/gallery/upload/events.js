@@ -120,7 +120,8 @@ cgJsClass.gallery.upload.events.init = function ($) {
         $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
 
         if(cgJsClass.gallery.vars.isMobile){
-            $mainCGdivUploadForm.css('height',jQuery(window).height());
+            //$mainCGdivUploadForm.css('height',jQuery(window).height());
+            $mainCGdivUploadForm.css('height','100%');// since 22.10.2022 height is 100% seems to be better
             $mainCGdivUploadForm.addClass('cg_is_mobile_upload_form');
         }
 
@@ -147,15 +148,16 @@ cgJsClass.gallery.upload.events.init = function ($) {
 
         if(cgJsData[gid].options.pro.RegUserUploadOnly==2 && cgJsData[gid].options.pro.RegUserMaxUpload>=1){
 
-            var cookieName = 'contest-gal1ery-'+gid+'-upload';
+            // since 19.1.4 will be set via PHP if not exists
+/*            var cookieName = 'contest-gal1ery-'+gid+'-upload';
             var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
 
             if(!cookieValue){
                 if(cgJsData[gid].vars.upload.CookieId){
                     cgJsClass.gallery.dynamicOptions.setCookie(gid,cgJsData[gid].vars.upload.CookieId);
                 }
-            }
-
+            }*/
+            var cookieName = 'contest-gal1ery-'+gid+'-upload';
             var cookieValue = cgJsClass.gallery.dynamicOptions.getCookie(cookieName);
 
             if(!cookieValue && cgJsData[gid].options.pro.UploadRequiresCookieMessage){

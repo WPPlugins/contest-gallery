@@ -55,9 +55,17 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
     $tablenameProOptions = $wpdb->prefix . "contest_gal1ery_pro_options";
     $tablename1 = $wpdb->prefix . "contest_gal1ery";
+    $tablename_mail_user_upload = $wpdb->prefix . "contest_gal1ery_mail_user_upload";
 
     $proOptions = $wpdb->get_row( "SELECT * FROM $tablenameProOptions WHERE GalleryID = '$galeryID'" );
     $selectSQL1 = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$galeryID'" );
+    $InformUserUpload = $wpdb->get_var( "SELECT InformUserUpload FROM $tablename_mail_user_upload WHERE GalleryID = '$galeryID'" );
+
+    // correction should be done here, in case bulk upload from older versions is activated
+    if($proOptions->AdditionalFiles==1){
+        $selectSQL1->ActivateBulkUpload = 0;
+    }
+
     //$selectSQL1->ActivateBulkUpload = 1;
 /*    echo "<pre>";
     print_r($_FILES);
@@ -1471,10 +1479,18 @@ if(!$isManipulated){
 
     }
 
+    // since 19.10.2022 will be done also here, so not available sorting data and then gallery break definitely not appear
+    $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-gallery-sort-values-tstamp.json';
+    file_put_contents($tstampFile, json_encode(time()));
+
     // Create Json Files --- END
 
     if($InformAdmin==1){
         include(plugin_dir_path(__FILE__).'mail_admin.php');
+    }
+
+    if($InformUserUpload==1){
+        include(plugin_dir_path(__FILE__).'mail_user_upload.php');
     }
 
     if($mailConfSettings->SendConfirm==1 && !empty($userMail) && is_user_logged_in()==false){

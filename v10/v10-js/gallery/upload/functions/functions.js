@@ -186,7 +186,8 @@ cgJsClass.gallery.upload.functions.resizeVertical =  function ($mainCGdivUploadF
     $mainCGdivUploadForm.removeClass('cg_is_mobile_upload_form');
 
     if(cgJsClass.gallery.vars.isMobile){
-        $mainCGdivUploadForm.css('height',screen.height+4);// +4 px because of -2px for top of border and bottom border also not visible, this why +4px
+        //$mainCGdivUploadForm.css('height',screen.height+4);// +4 px because of -2px for top of border and bottom border also not visible, this why +4px
+        $mainCGdivUploadForm.css('height','100%');// since 22.10.2022 height is 100% seems to be better
         $mainCGdivUploadForm.addClass('cg_is_mobile_upload_form');
     }else{
         $mainCGdivUploadForm.css('height','unset');

@@ -5,7 +5,7 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
         cgJsClass.gallery.vars.hasToAppend = true;
 
         var gid = jQuery(this).attr('data-cg-gid');
-        cgJsData[gid].vars.sortingLastSelected='random';
+        cgJsData[gid].options.pro.PreselectSort='random';
 
         var $element = jQuery(this);
 
@@ -16,7 +16,6 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
         $element.addClass('cg_hide');
         var $cg_random_button_loader = $element.parent().find('.cg_random_button_loader');
         $cg_random_button_loader.removeClass('cg_hide');
-
 
         var sliderView = false;
 
@@ -37,7 +36,7 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
 
         if(cgJsData[gid].options.general.AllowSort==1){
             if(cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid).find('.cg_random_sort').length){// only if random option exists
-                cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid).val("7");
+                cgJsData[gid].vars.mainCGdiv.find('#cg_select_order'+gid).val("random");
             }
         }
 
@@ -47,9 +46,11 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
       //  var length = Object.keys(fullData).length;
 
         var PicsPerSite = parseInt(cgJsData[gid].options.general.PicsPerSite);
+        var isInitiatedThroughViewChange = false;
 
         // Cut data here or something like this if data length higher then PicsPerSite
         if(cgJsData[gid].image.length>PicsPerSite && sliderView == false){
+            isInitiatedThroughViewChange = true;
             // click always step 1
             var $step = cgJsData[gid].vars.mainCGdiv.find('#cgFurtherImagesContainerDiv'+gid).find('.cg_further_images[data-cg-step="1"]').addClass('cg_sorting_changed').removeClass('cg_further_images_selected');
             $step.addClass('cg_view_change').addClass('cg_random_button_clicked').click();// !important cg_view_change class, otherwise no reaction (processing) because might click current selected step
@@ -93,7 +94,7 @@ cgJsClass.gallery.sorting.initSortRandomButton = function (gid){
             cgJsClass.gallery.thumbLogic.init(jQuery,gid);
         }
 
-        if(cgJsData[gid].vars.currentLook=='blog'){
+        if(cgJsData[gid].vars.currentLook=='blog' && !isInitiatedThroughViewChange){// not required because already over cg_view_change initiated
             cgJsClass.gallery.blogLogic.init(jQuery,gid,null,null,null,true);
         }
 

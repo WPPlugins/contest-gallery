@@ -317,13 +317,13 @@ $galleryDbVersion = $optionsSQL->Version;
     AND ($wpUsers.user_login LIKE '%".@$_POST['cg-user-name']."%' or $wpUsers.user_email LIKE '%".@$_POST['cg-user-name']."%')";*/
 //var_dump($isAjaxCall);
 
-$fieldsToSelectString = "id, rowid, Timestamp, NamePic, ImgType, CountC, CountR, CountS, Rating, GalleryID, Active, Informed, WpUpload,
+$fieldsToSelectString = "id, rowid, Timestamp, NamePic, ImgType, CountC, CountCtoReview, CountR, CountS, Rating, GalleryID, Active, Informed, WpUpload,
              Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR6, addCountR7, addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, Version, CheckSet, CookieId, Winner, MultipleFiles";
 if($isAjaxCall){
     // dann wurde die seite gerade aufgerufen oder ein reload gemacht nach dem neue gallery kreiert worden ist
     if($isNewGallery){
         //   var_dump('new gallery');
-        $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY rowid DESC LIMIT $start, $step " );
+        $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY id DESC LIMIT $start, $step " );
     }else{
 
         // since point based system sorting by average is deprecated

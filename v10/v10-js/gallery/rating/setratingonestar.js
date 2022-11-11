@@ -237,6 +237,12 @@ cgJsClass.gallery.rating.setRatingOneStar = function (realId,addVoteS,firstLoad,
     var ShowOnlyUsersVotes = cgJsData[gid].options.general.ShowOnlyUsersVotes;
     var Manipulate = cgJsData[gid].options.pro.Manipulate;
 
+    if(!data){
+        console.log(realId);
+        console.log(cgJsData[gid].vars.rawData[realId]);
+        debugger
+    }
+
     //if(!ratingFileData){
         data.CountS = parseInt(data.CountS) + addVoteS;
 

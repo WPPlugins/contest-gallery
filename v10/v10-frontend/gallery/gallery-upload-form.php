@@ -10,8 +10,14 @@ $plugin_dir_path = plugin_dir_path(__FILE__);
 $isNormalVersion = false;
 $mainCGdivUploadFormAdditionalFiles  = '';
 //$options['pro']['AdditionalFiles'] = false;
-
 // so far not developed for bulk upload
+
+// have to be done here as correction
+// will be also done in init-gallery-getjson.js
+if(!empty($options['pro']['AdditionalFiles'])){
+    $options['general']['ActivateBulkUpload'] = 0;
+}
+
 if(!empty($options['pro']['AdditionalFiles']) && intval($options['general']['Version']>=17) && empty($options['general']['ActivateBulkUpload'])){$mainCGdivUploadFormAdditionalFiles = 'mainCGdivUploadFormAdditionalFiles';}
 
 $AdditionalFilesCount = (!empty($options['pro']['AdditionalFilesCount'])) ? $options['pro']['AdditionalFilesCount'] : 1;
@@ -21,7 +27,6 @@ if(!empty($options['general']['ActivateBulkUpload'])){
 }else{
     $ActivateBulkUpload = 0;
 }
-
 //if(is_dir ($plugin_dir_path.'/../../../../contest-gallery')){
 if(cg_get_version()=='contest-gallery' && $ActivateBulkUpload==1){
     $isNormalVersion = true;
@@ -167,6 +172,10 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
     if($options['pro']['RegUserUploadOnly']==1 && is_user_logged_in()==false){
         echo contest_gal1ery_convert_for_html_output($options['pro']['RegUserUploadOnlyText']);
     } else{
+
+        if($options['pro']['RegUserUploadOnly']==2 && !isset($_COOKIE['contest-gal1ery-'.$galeryID.'-upload'])){
+            cg_set_cookie($galeryID,'upload'); // since 19.1.4 will be set via PHP if not exists
+        }
 
         if($isNormalVersion){
             echo "<div id='cgGalleryUploadNormalVersionBulkNote$galeryIDuser' class='cgGalleryUploadNormalVersionBulkNote' data-cg-gid='$galeryIDuser'>";

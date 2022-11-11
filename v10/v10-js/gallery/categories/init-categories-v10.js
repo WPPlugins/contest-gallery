@@ -200,6 +200,8 @@ cgJsClass.gallery.categories = {
                 return;
             }
 
+            cgJsData[gid].vars.searchInputCollectedIds = null;
+
             if(cgJsData[gid].vars.currentLook=='blog'){
                 cgJsClass.gallery.blogLogic.reset(gid);
             }
@@ -285,13 +287,18 @@ cgJsClass.gallery.categories = {
         }
 
         var ids = cgJsClass.gallery.function.search.collectData(gid);
-        cgJsClass.gallery.function.search.getFullImageDataFiltered(gid,ids);
+
+        cgJsData[gid].vars.searchInputCollectedIds = ids;
+
+        var fullImageDataFilteredAfterSearch =  cgJsClass.gallery.sorting.initSort(gid);
 
         var step = 1; // Weil fängt mit erstem Schritt an
-        cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid,undefined,undefined,undefined,undefined,true);
-
+        cgJsClass.gallery.dynamicOptions.checkStepsCutImageData(jQuery,step,true,false,gid,undefined,
+            undefined,undefined,undefined,true,fullImageDataFilteredAfterSearch);
 
         cgJsClass.gallery.vars.categoryClicked = false;
+
+        cgJsClass.gallery.vars.hasToAppend = false;
 
     },
     resetCategoriesCheckedStatusAfterUploadBeforeSorting: function (gid) {
