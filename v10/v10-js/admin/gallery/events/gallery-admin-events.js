@@ -808,7 +808,8 @@ jQuery(document).ready(function ($) {
 
     });
 
-    $(document).on('click', '#cgBackendBackgroundDrop.cg_active, .cg_backend_action_container .cg_message_close', function (e) {
+    $(document).on('click', '#cgBackendBackgroundDrop.cg_active, .cg_backend_action_container .cg_message_close,' +
+        '.cg_background_drop_content .cg_message_close', function (e) {// .cg_background_drop_content  is also notification message
         cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
     });
 
@@ -1785,7 +1786,7 @@ jQuery(document).ready(function ($) {
                     $('#cgSearchInput').val('').removeClass('cg_searched_value');
                     $('#cgSearchInputButton').addClass('cg_hide');
                     $('#cgSearchInputClose').addClass('cg_hide');
-                    cgJsClassAdmin.gallery.load.changeViewByControl(jQuery, null, null, null, false,false,$selected);
+                    cgJsClassAdmin.gallery.load.changeViewByControl(jQuery, null, null, null, false,false,$selected,true);
                 }
 
             }).fail(function (xhr, status, error) {

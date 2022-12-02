@@ -127,7 +127,7 @@ if(empty($_POST['cg_show_only_winners']) AND empty($_POST['cg_show_only_active']
 //  var_dump("$search" );
 
 // partial connect with max two tables at same time, otherwise load to long!!!
-$countSearchSQL = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM (
+$countSearchSQLQuery = "SELECT COUNT(*) AS NumberOfRows FROM (
                                                 $checkCookieIdOrIP
                                                 SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -135,19 +135,19 @@ $countSearchSQL = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM (
                                                   $tablename,
                                                   $tablenameentries
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND                                            
-                                                  $tablenameentries.GalleryID = $GalleryID AND 
+                                                  $tablenameentries.GalleryID = %d AND 
                                                   $tablename.id = $tablenameentries.pid AND 
-                                                  ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%') 
+                                                  ($tablenameentries.Short_Text like %s OR $tablenameentries.Long_Text like %s OR $tablename.id like %s) 
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
                                                 FROM 
                                                   $tablename
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  AND 
-                                                  ($tablename.Exif like '%$search%')
+                                                  $tablename.GalleryID = %d  AND 
+                                                  ($tablename.Exif like %s)
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -155,11 +155,11 @@ $countSearchSQL = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM (
                                                   $tablename,
                                                   $tablename_categories
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d   
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                                                  $tablename_categories.GalleryID = $GalleryID AND 
+                                                  $tablename_categories.GalleryID = %d AND 
                                                   $tablename.Category = $tablename_categories.id AND 
-                                                  ($tablename_categories.GalleryID = $GalleryID AND $tablename_categories.Name LIKE '%$search%')
+                                                  ($tablename_categories.GalleryID = %d AND $tablename_categories.Name LIKE %s)
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -167,10 +167,10 @@ $countSearchSQL = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM (
                                                   $tablename,
                                                   $table_posts
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d   
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
                                                   $tablename.WpUpload = $table_posts.ID AND 
-                                                  ($table_posts.post_content LIKE '%$search%' OR $table_posts.post_title LIKE '%$search%' OR $table_posts.post_name LIKE '%$search%')
+                                                  ($table_posts.post_content LIKE %s OR $table_posts.post_title LIKE %s OR $table_posts.post_name LIKE %s)
                                                  UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -178,21 +178,29 @@ $countSearchSQL = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM (
                                                   $tablename,
                                                   $wpUsers
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
                                                   $tablename.WpUserId = $wpUsers.ID AND 
-                                                  ($wpUsers.user_login LIKE '%$search%' OR $wpUsers.user_nicename LIKE '%$search%' OR $wpUsers.user_email LIKE '%$search%' OR $wpUsers.display_name LIKE '%$search%')
+                                                  ($wpUsers.user_login LIKE %s OR $wpUsers.user_nicename LIKE %s OR $wpUsers.user_email LIKE %s OR $wpUsers.display_name LIKE %s)
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
                                                 FROM 
                                                   $tablename
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                                                  $tablename.id LIKE '%$search%' 
-                                                  ) A
-                                            ");
+                                                  $tablename.id LIKE %s 
+                                                  ) A";
+
+$countSearchSQL = $wpdb->get_var($wpdb->prepare($countSearchSQLQuery,[
+    $GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    $GalleryID,'%'.$search.'%',
+    $GalleryID,$GalleryID,$GalleryID,'%'.$search.'%',
+    $GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    $GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    $GalleryID,'%'.$search.'%'
+]));
 
 // partial connect with max two tables at same time, otherwise load to long!!!
 $selectSQL = $wpdb->get_results( "SELECT * FROM (
@@ -203,11 +211,11 @@ $selectSQL = $wpdb->get_results( "SELECT * FROM (
                                                   $tablename,
                                                   $tablenameentries
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                                                  $tablenameentries.GalleryID = $GalleryID AND 
+                                                  $tablenameentries.GalleryID = %d AND 
                                                   $tablename.id = $tablenameentries.pid AND 
-                                                  ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%') AND 
+                                                  ($tablenameentries.Short_Text like %s OR $tablenameentries.Long_Text like %s OR $tablename.id like %s) AND 
                                                   $tablenameentries.f_input_id >= 1 
                                                   UNION
                                                  SELECT 
@@ -215,8 +223,8 @@ $selectSQL = $wpdb->get_results( "SELECT * FROM (
                                                 FROM 
                                                   $tablename
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  AND 
-                                                  ($tablename.Exif like '%$search%')
+                                                  $tablename.GalleryID = %d  AND 
+                                                  ($tablename.Exif like %s)
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -224,11 +232,11 @@ $selectSQL = $wpdb->get_results( "SELECT * FROM (
                                                   $tablename,
                                                   $tablename_categories
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                                                  $tablename_categories.GalleryID = $GalleryID AND 
+                                                  $tablename_categories.GalleryID = %d AND 
                                                   $tablename.Category = $tablename_categories.id AND 
-                                                  ($tablename_categories.GalleryID = $GalleryID AND $tablename_categories.Name LIKE '%$search%')
+                                                  ($tablename_categories.GalleryID = %d AND $tablename_categories.Name LIKE %s)
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -236,10 +244,10 @@ $selectSQL = $wpdb->get_results( "SELECT * FROM (
                                                   $tablename,
                                                   $table_posts
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
                                                   $tablename.WpUpload = $table_posts.ID AND 
-                                                  ($table_posts.post_content LIKE '%$search%' OR $table_posts.post_title LIKE '%$search%' OR $table_posts.post_name LIKE '%$search%')
+                                                  ($table_posts.post_content LIKE %s OR $table_posts.post_title LIKE %s OR $table_posts.post_name LIKE %s)
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -247,22 +255,32 @@ $selectSQL = $wpdb->get_results( "SELECT * FROM (
                                                   $tablename,
                                                   $wpUsers
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
                                                   $tablename.WpUserId = $wpUsers.ID AND 
-                                                  ($wpUsers.user_login LIKE '%$search%' OR $wpUsers.user_nicename LIKE '%$search%' OR $wpUsers.user_email LIKE '%$search%' OR $wpUsers.display_name LIKE '%$search%')
+                                                  ($wpUsers.user_login LIKE %s OR $wpUsers.user_nicename LIKE %s OR $wpUsers.user_email LIKE %s OR $wpUsers.display_name LIKE %s)
                                                   UNION
                                                  SELECT 
                                                 DISTINCT $tablename.*$orderByCount
                                                 FROM 
                                                   $tablename
                                                 WHERE 
-                                                  $tablename.GalleryID = $GalleryID  
+                                                  $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                                                  $tablename.id LIKE '%$search%' 
+                                                  $tablename.id LIKE %s 
                                                   ) A
-                                                 group by id order by $orderBy $direction LIMIT $start, $step
+                                                 group by id order by %s $direction LIMIT %d, %d
                                             ");
+
+$countSearchSQL = $wpdb->get_var($wpdb->prepare($countSearchSQLQuery,[
+    $GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    $GalleryID,'%'.$search.'%',
+    $GalleryID,$GalleryID,$GalleryID,'%'.$search.'%',
+    $GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    $GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    $GalleryID,'%'.$search.'%',
+    $orderBy,$start,$step
+]));
 
 //  echo "<br>";
 //   echo "<br>";

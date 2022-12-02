@@ -83,11 +83,18 @@ jQuery(document).ready(function($){
             );
 
             if(location.search.indexOf('page=contest-gallery-pro')>-1){
+                if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
                 file_frame.$el.find('#media-frame-title .cg_media_note').append(
                     '<div class="cg_media_note_actions"><div class="cg_media_note_pro_hint">Max additional files: <span>+9</span></div>'+
                     '<div class="cg_media_note_manage_additional_files">Manage already added additional files ('+(Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length-1)+')</div>' +
                     '</div>'
                 );
+                }else{
+                    file_frame.$el.find('#media-frame-title .cg_media_note').append(
+                        '<div class="cg_media_note_actions"><div class="cg_media_note_pro_hint">Max additional files: <span>+9</span></div>'+
+                        '</div>'
+                    );
+                }
             }else{
                 if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]){
                     file_frame.$el.find('#media-frame-title .cg_media_note').append(

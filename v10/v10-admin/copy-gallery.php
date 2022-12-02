@@ -1,19 +1,11 @@
 <?php
 
-$idToCopy = $_POST['cg_copy_id'];
-
-###NORMAL###
-$cgPro = false;
-$p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
-$p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
-if((!empty($p_cgal1ery_reg_code) AND $p_cgal1ery_reg_code!='1') OR (!empty($p_c1_k_g_r_8) AND $p_c1_k_g_r_8!='1')){
-    $cgPro = true;
-}
-###NORMAL-END###
+$idToCopy = absint($_POST['cg_copy_id']);
 
 $wp_upload_dir = wp_upload_dir();
 
-$galleryToCopy = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$idToCopy' ");
+$galleryToCopy = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d ",[$idToCopy]));
+
 $cgVersion = $galleryToCopy->Version;
 
 // check if sort values files exists
@@ -32,7 +24,7 @@ if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$idTo
 //var_dump($cgVersion);
 
 if(!empty($_POST['option_id_next_gallery'])){
-    $nextIDgallery = $_POST['option_id_next_gallery'];
+    $nextIDgallery = absint($_POST['option_id_next_gallery']);
 }
 
 $uploadFolder = wp_upload_dir();

@@ -17,8 +17,8 @@ if(!function_exists('cg_votes_csv_export')){
         $wpPosts = $wpdb->base_prefix . "posts";
         $wpUsers = $wpdb->base_prefix . "users";
 
-        $imageId = $_POST['cg_picture_id'];
-        $GalleryID = $_POST['cg_option_id'];
+        $imageId = absint($_POST['cg_picture_id']);
+        $GalleryID = absint($_POST['cg_option_id']);
 
         $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
 
@@ -65,7 +65,7 @@ if(!function_exists('cg_votes_csv_export')){
 
         $wpPostsId = $imageObject->WpUpload;
 
-        $imageWpObject = $wpdb->get_row( "SELECT * FROM $wpPosts WHERE ID = '$wpPostsId'");
+        $imageWpObject = $wpdb->get_row($wpdb->prepare("SELECT * FROM $wpPosts WHERE ID = %d",[$wpPostsId]));
 
         $wpUserIdsArray = array();
 

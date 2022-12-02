@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Highly configurable files and images upload contest gallery plugin for WordPress. Create file/image upload frontend forms. Create user registration frontend forms. Create responsive galleries and allow to rate files/images.
-Version: 19.1.4.1
+Version: 19.1.5.2
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -135,7 +135,7 @@ if(!empty($_POST['contest_gal1ery_post_create_data_csv']) && !empty($_GET['edit_
 
 }
 
-if(!empty($_POST['cg_create_user_data_csv']) && !empty($_GET['users_management']) && !empty($_GET['option_id']) && ($_GET['page']=='contest-gallery/index.php' OR $_GET['page']=='contest-gallery-pro/index.php')){
+if(!empty($_POST['cg_create_user_data_csv_new_export']) && !empty($_GET['users_management']) && !empty($_GET['option_id']) && ($_GET['page']=='contest-gallery/index.php' OR $_GET['page']=='contest-gallery-pro/index.php')){
     if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && ($_GET['page']=='contest-gallery/index.php' OR $_GET['page']=='contest-gallery-pro/index.php')){
 
         include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
@@ -143,15 +143,9 @@ if(!empty($_POST['cg_create_user_data_csv']) && !empty($_GET['users_management']
             echo "Please contact site administrator if you see this, code 857";exit();
         }
 
-        if(!empty($_POST['cg_create_user_data_csv_new_export'])){
-            include('v10/v10-admin/export/export-user-data-registry-new-export.php');
-            add_action('init','cg_user_data_registry_csv_new_export');
-            do_action('cg_user_data_registry_csv_new_export');
-        }else{
-            include('v10/v10-admin/export/export-user-data-registry.php');
-            add_action('init','cg_user_data_registry_csv_export');
-            do_action('cg_user_data_registry_csv_export');
-        }
+        include('v10/v10-admin/export/export-user-data-registry-new-export.php');
+        add_action('init','cg_user_data_registry_csv_new_export');
+        do_action('cg_user_data_registry_csv_new_export');
 
         include('v10/v10-admin/export/controller.php');
         add_action('init','cg_remove_not_required_coded_csvs');

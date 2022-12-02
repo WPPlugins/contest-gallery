@@ -38,12 +38,11 @@ if(!function_exists('cg_copy_rating')){
                 //FROM wp_contest_gal1ery_ip
                 //WHERE GalleryID IN (3000)
 
-                $query = "INSERT INTO $tablename_ip
+                $wpdb->query($wpdb->prepare("INSERT INTO $tablename_ip
 SELECT NULL, pid, IP, $nextGalleryID, Rating, RatingS, WpUserId, VoteDate, Tstamp, OptionSet, CookieId, Category, CategoriesOn
 FROM $tablename_ip
-WHERE GalleryID IN ($oldGalleryID)";
+WHERE GalleryID IN (%d)",[$oldGalleryID]));
 
-                $wpdb->query($query);
             }
 
             //Have to look like this:UPDATE wp_contest_gal1ery_ip SET pid = CASE pid WHEN 22717 THEN 30000 WHEN 22716 THEN 30001 ELSE pid END WHERE GalleryID IN (341)
@@ -55,9 +54,7 @@ WHERE GalleryID IN ($oldGalleryID)";
             $whenThenString = substr_replace($whenThenString ,"", -1);
 
             //Have to look like this:UPDATE wp_contest_gal1ery_ip SET pid = CASE pid WHEN 22717 THEN 30000 WHEN 22716 THEN 30001 ELSE pid END WHERE GalleryID IN (341)
-            $query = "UPDATE $tablename_ip SET pid = CASE pid $whenThenString ELSE pid END WHERE GalleryID IN ($nextGalleryID)";
-
-            $wpdb->query($query);
+            $wpdb->query($wpdb->prepare("UPDATE $tablename_ip SET pid = CASE pid $whenThenString ELSE pid END WHERE GalleryID IN (%d)",[$nextGalleryID]));
 
             // Create categories
 
@@ -75,13 +72,11 @@ WHERE GalleryID IN ($oldGalleryID)";
 
                 //Same for categories
                 // have to be done two times, CategoriesOn = 0 and CategoriesOn = 1
-                $query = "UPDATE $tablename_ip SET Category = CASE Category $whenThenString ELSE Category END WHERE CategoriesOn = 0 AND GalleryID IN ($nextGalleryID)";
-                $wpdb->query($query);
+                $wpdb->query($wpdb->prepare("UPDATE $tablename_ip SET Category = CASE Category $whenThenString ELSE Category END WHERE CategoriesOn = 0 AND GalleryID IN (%d)",[$nextGalleryID]));
 
                 //Same for categories
                 // have to be done two times, CategoriesOn = 0 and CategoriesOn = 1
-                $query = "UPDATE $tablename_ip SET Category = CASE Category $whenThenString ELSE Category END WHERE CategoriesOn = 1 AND GalleryID IN ($nextGalleryID)";
-                $wpdb->query($query);
+                $wpdb->query($wpdb->prepare("UPDATE $tablename_ip SET Category = CASE Category $whenThenString ELSE Category END WHERE CategoriesOn = 1 AND GalleryID IN (%d)",[$nextGalleryID]));
 
             }
 

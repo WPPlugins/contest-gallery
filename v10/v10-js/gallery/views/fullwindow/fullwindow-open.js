@@ -55,6 +55,7 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
     $mainCGdivFullWindowConfigurationArea.removeClass('cg_opened');
     var $cg_sort_div = $mainCGdivHelperParent.find('.cg_sort_div');
     var $cg_sort_div_clone_blogLookFullWindow = $cg_sort_div.clone();
+    cgJsData[gid].vars.mainCGdiv.find('.cg_header').removeClass('cg_hide').find('#cgGalleryViewSortControl'+gid).removeClass('cg_hide');// might be hidden if everything is deactivated, search, sort, in gallery upload form
     cgJsData[gid].vars.cg_sort_div_original_source = $cg_sort_div;
     $mainCGdivHelperParent.find('.cg-cat-select-area').appendTo($mainCGdivFullWindowConfigurationArea);
     $mainCGdivHelperParent.find('.cg-cat-select-area-show-less').clone().removeClass('cg_hide').removeAttr('data-cg-tooltip').appendTo($mainCGdivFullWindowConfigurationArea);
@@ -63,10 +64,12 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
     $mainCGdivFullWindowConfigurationArea.prepend($cg_sort_div);
     cgJsData[gid].vars.cg_sort_div_blogLookFullWindow = $cg_sort_div_clone_blogLookFullWindow;
     cgJsData[gid].vars.mainCGdivFullWindowConfigurationArea = $mainCGdivFullWindowConfigurationArea;
+
     if(cgJsData[gid].vars.currentLook=='blog'){
         $mainCGdivFullWindowConfigurationArea.addClass('cg_hidden');
         $cg_sort_div_clone_blogLookFullWindow.addClass('cg_hidden');
     }
+
     //$mainCGdivFullWindowConfigurationArea.addClass('cg_hidden');
     $cg_sort_div_clone_blogLookFullWindow.find('.cg_search_input_div').remove();
     $cg_sort_div_clone_blogLookFullWindow.find('.cg_select_order_label').remove();
@@ -120,7 +123,7 @@ cgJsClass.gallery.views.fullwindow.openFunction = function (gid,$openButton) {
     // is required because full window might clicked right after load!
     cgJsClass.gallery.sorting.showRandomButtonInstantly(gid);
 
-    var sliderView = false;
+        var sliderView = false;
 
     if(cgJsData[gid].vars.currentLook=='slider'){
         sliderView = true;

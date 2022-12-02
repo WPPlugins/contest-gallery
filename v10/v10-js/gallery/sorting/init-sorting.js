@@ -28,7 +28,6 @@ cgJsClass.gallery.sorting.initSort = function(gid,filtered,isFromCategoriesOrSea
         cgJsData[gid].image = cgJsClass.gallery.sorting.asc(newData);
         cgJsData[gid].vars.sortedDateAscFullData = cgJsData[gid].image.slice(0);
         cgJsData[gid].fullImageDataFiltered = cgJsData[gid].image;
-
     }
 
     if(cgJsData[gid].vars.sorting=='rating-desc'){

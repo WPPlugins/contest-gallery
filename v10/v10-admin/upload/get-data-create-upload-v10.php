@@ -7,7 +7,7 @@
 
 // Empfangen von Galerie OptiOns ID
 
-$GalleryID = intval($_GET['option_id']);
+$GalleryID = absint($_GET['option_id']);
 
 global $wpdb;
 
@@ -22,7 +22,8 @@ $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 
-$optionsSql = $wpdb->get_row("SELECT GalleryName, FbLike, Version FROM $tablenameoptions WHERE id = '$GalleryID'");
+$optionsSql = $wpdb->get_row($wpdb->prepare( "SELECT GalleryName, FbLike, Version FROM $tablenameoptions WHERE id = %d",[$GalleryID]));
+
 $GalleryName = $optionsSql->GalleryName;
 $FbLike = $optionsSql->FbLike;
 $dbGalleryVersion = $optionsSql->Version;
@@ -34,8 +35,9 @@ if(!isset($_POST['deleteFieldnumber'])){
 }
 
 // Pr�fen ob es ein Feld gibt welches als Images URL genutzt werden soll
-$Use_as_URL = $wpdb->get_var("SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
-$Use_as_URL_id = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1'");
+$Use_as_URL = $wpdb->get_var($wpdb->prepare( "SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = %d AND Use_as_URL = '1'",[$GalleryID]));
+
+$Use_as_URL_id = $wpdb->get_var($wpdb->prepare( "SELECT id FROM $tablename_form_input WHERE GalleryID = %d AND Use_as_URL = '1'",[$GalleryID]));
 
 $WatermarkPosition = '';
 $WatermarkPositionForVisualOptions = '';
@@ -46,10 +48,12 @@ if(!empty($_POST['upload'])){
 
     $wp_upload_dir = wp_upload_dir();
 
-    $checkDataFormOutput = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $GalleryID and (Field_Type = 'comment-f' or Field_Type = 'text-f' or Field_Type = 'email-f')");
+    $checkDataFormOutput = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_form_input WHERE GalleryID = %d and (Field_Type = 'comment-f' or Field_Type = 'text-f' or Field_Type = 'email-f')",[$GalleryID]));
+
     //print_r($checkDataFormOutput);
 
-    $rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE GalleryID = '$GalleryID'");
+    $rowVisualOptions = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_options_visual WHERE GalleryID = %d",[$GalleryID]));
+
     $Field1IdGalleryView = $rowVisualOptions->Field1IdGalleryView;
 
     // make json file
@@ -159,7 +163,8 @@ if(!empty($_POST['upload'])){
 
         $order = 1;
 
-        $categoriesCount = $wpdb->get_var("SELECT COUNT(*) AS NumberOfRows FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order");
+        $categoriesCount = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(*) AS NumberOfRows FROM $tablename_categories WHERE GalleryID = %d ORDER BY Field_Order",[$GalleryID]));
+
         if(empty($categoriesCount)){ // then CatWidget option has to be set to 1 and show other also to 1 again
 
             $wpdb->update(
@@ -249,6 +254,8 @@ if(!empty($_POST['upload'])){
     if(!empty($_POST['upload'])){
 
         foreach($_POST['upload'] as $id => $field){
+
+            $id = absint($id);
 
             if($field['type']=='bh'){
 
@@ -592,8 +599,6 @@ if(!empty($_POST['upload'])){
                         array('%d')
                     );
 
-
-                    $test = $wpdb -> get_row('SELECT * FROM '.$tablename_form_input.' where id = '.$id.'');
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId=$id;}
 
@@ -1266,7 +1271,7 @@ if(!empty($_POST['upload'])){
 
         // make json file
 
-        $categories = $wpdb->get_results("SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order");
+        $categories = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_categories WHERE GalleryID = %d ORDER BY Field_Order",[$GalleryID]));
 
         $categoriesFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-categories.json';
 
@@ -1310,8 +1315,10 @@ if(!empty($_POST['upload'])){
 
 
 // input felder holen zur ausgabe
-$selectFormInput = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $GalleryID ORDER BY Field_Order ASC");
-$rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE GalleryID = '$GalleryID'");
+$selectFormInput = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_form_input WHERE GalleryID = %d ORDER BY Field_Order ASC",[$GalleryID]));
+
+$rowVisualOptions = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_options_visual WHERE GalleryID = %d",[$GalleryID]));
+
 $Field1IdGalleryView = $rowVisualOptions->Field1IdGalleryView;
 $Field2IdGalleryView = $rowVisualOptions->Field2IdGalleryView;
 $Field3IdGalleryView = $rowVisualOptions->Field3IdGalleryView;

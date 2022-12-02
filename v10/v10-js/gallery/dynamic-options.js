@@ -792,6 +792,8 @@ cgJsClass.gallery.dynamicOptions = {
                 cgJsData[gid].vars.$cg_further_images_container_top = $cg_further_images_container;
                 cgJsClass.gallery.views.clickFurtherImagesStep.cloneStep(gid,$cg_further_images_container,false);
             }
+            //console.trace();
+            //debugger
 
             if(initStepChange===true){
           //      debugger

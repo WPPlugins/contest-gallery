@@ -269,6 +269,7 @@ cgJsClass.gallery.getJson.imageDataPreProcess = function(gid,data,isOpenedPage,p
     }else if(calledFromUpload){
         cgJsClass.gallery.vars.isSortingDataAvailable = true;// can be set here also for true then, at onOpenedPage will be set in sort.js
         cgJsClass.gallery.sorting.reset(gid,true);
+        //debugger
         cgJsClass.gallery.getJson.imageData(gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload);
     }else{
         cgJsClass.gallery.getJson.imageData(gid,data,calledFromUpload,processedFilesCounter,isOpenedPage,isCopyUploadToAnotherGallery,newImageIdsArrayFromUpload);

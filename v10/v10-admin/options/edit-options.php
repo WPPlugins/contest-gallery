@@ -3,8 +3,8 @@ if(!defined('ABSPATH')){exit;}
 
 global $wpdb;
 
-$galeryNR = $_GET['option_id'];
-$GalleryID = $_GET['option_id'];
+$galeryNR = absint($_GET['option_id']);
+$GalleryID = absint($_GET['option_id']);
 
 $upload_dir = wp_upload_dir();
 $uploadFolder = wp_upload_dir();
@@ -52,16 +52,19 @@ $galeryID = $GalleryID;
 include(__DIR__ ."/../../../check-language.php");
 
 // create options if required
-$checkCommentsNotificationOptions = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablename_comments_notification_options WHERE GalleryID = '$galeryNR'");
+$checkCommentsNotificationOptions = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(*) as NumberOfRows FROM $tablename_comments_notification_options WHERE GalleryID = %d",[$GalleryID]));
+
 if(empty($checkCommentsNotificationOptions)){
     include(__DIR__ ."/../../../update/update-entries-check/update-entries-comments-notification-options.php");
 }
 
-$selectSQL1 = $wpdb->get_results( "SELECT * FROM $tablenameOptions WHERE id = '$galeryNR'" );
-$selectSQL2 = $wpdb->get_results( "SELECT * FROM $tablename_options_input WHERE GalleryID = '$galeryNR'" );
-$selectSQL3 = $wpdb->get_results( "SELECT * FROM $tablename_options_visual WHERE GalleryID = '$galeryNR'" );
+$selectSQL1 = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablenameOptions WHERE id = %d",[$GalleryID]));
 
-$selectSQL4 = $wpdb->get_results( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$galeryNR'" );
+$selectSQL2 = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_options_input WHERE GalleryID = %d",[$GalleryID]));
+
+$selectSQL3 = $wpdb->get_results($wpdb->prepare(  "SELECT * FROM $tablename_options_visual WHERE GalleryID = %d",[$GalleryID]));
+
+$selectSQL4 = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_pro_options WHERE GalleryID = %d",[$GalleryID]));
 
 $selectSQLgoogleOptions = cg_get_google_options();
 
@@ -82,28 +85,7 @@ if($ButtonStyle=='dark'){
     $ButtonStyleDarkChecked = 'checked';
 }
 
-$commentsNotificationOptions = $wpdb->get_results( "SELECT * FROM $tablename_comments_notification_options WHERE GalleryID = '$galeryNR'" );
-
-/*var_dump($galeryNR);
-var_dump("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$galeryNR'");
-var_dump($tablenameOptions);
-var_dump($tablename_pro_options);
-
-echo "<pre>";
-print_r($selectSQL4);
-echo "</pre>";*/
-
-
-/*
-CommNoteActive
-CommNoteAddressor VARCHAR(1000),
-		CommNoteAdminMail VARCHAR(1000),
-		CommNoteCC VARCHAR(1000),
-		CommNoteBCC VARCHAR(1000),
-		CommNoteReply VARCHAR(1000),
-		CommNoteSubject VARCHAR(1000),
-		CommNoteText TEXT
-*/
+$commentsNotificationOptions = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_comments_notification_options WHERE GalleryID = %d",[$GalleryID]));
 
 foreach($commentsNotificationOptions as $commentsNotificationOption){
 
@@ -230,21 +212,25 @@ foreach($selectSQL4 as $value4){
 }
 
 
-$checkDataFormOutput = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $galeryNR and (Field_Type = 'comment-f' or Field_Type = 'text-f' or Field_Type = 'email-f')");
+$checkDataFormOutput = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_form_input WHERE GalleryID = %d and (Field_Type = 'comment-f' or Field_Type = 'text-f' or Field_Type = 'email-f')",[$GalleryID]));
 
-$selectSQLemailAdmin = $wpdb->get_row( "SELECT * FROM $tablename_mail_admin WHERE GalleryID = '$galeryNR'" );
+$selectSQLemailAdmin = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_mail_admin WHERE GalleryID = %d",[$GalleryID]));
+
 $ContentAdminMail = $selectSQLemailAdmin->Content;
 $ContentAdminMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentAdminMail);
 
-$selectSQLemailUserUpload = $wpdb->get_row( "SELECT * FROM $tablename_mail_user_upload WHERE GalleryID = '$galeryNR'" );
+$selectSQLemailUserUpload = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_mail_user_upload WHERE GalleryID = %d",[$GalleryID]));
+
 $ContentUserUploadMail = $selectSQLemailUserUpload->Content;
 $ContentUserUploadMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentUserUploadMail);
 
-$selectSQLemailUserComment = $wpdb->get_row( "SELECT * FROM $tablename_mail_user_comment WHERE GalleryID = '$galeryNR'" );
+$selectSQLemailUserComment = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_mail_user_comment WHERE GalleryID = %d",[$GalleryID]));
+
 $ContentUserCommentMail = $selectSQLemailUserComment->Content;
 $ContentUserCommentMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentUserCommentMail);
 
-$selectSQLemailUserVote = $wpdb->get_row( "SELECT * FROM $tablename_mail_user_vote WHERE GalleryID = '$galeryNR'" );
+$selectSQLemailUserVote = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_mail_user_vote WHERE GalleryID = %d",[$GalleryID]));
+
 $ContentUserVoteMail = $selectSQLemailUserVote->Content;
 $ContentUserVoteMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentUserVoteMail);
 
@@ -364,7 +350,8 @@ foreach($selectSQL1 as $value){
 
     // Forward images to URL options
 
-    $Use_as_URL = $wpdb->get_var( "SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = '$galeryNR' AND Use_as_URL = '1' ");
+    $Use_as_URL = $wpdb->get_var($wpdb->prepare("SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = %d AND Use_as_URL = '1' ",[$GalleryID]));
+
     //echo "<br>Use_as_URL: $Use_as_URL<br>";
     $ForwardToURL = ($value->ForwardToURL==1) ? 'checked' : '';
     $ForwardType = ($value->ForwardType==2) ? 'checked' : '';
@@ -514,7 +501,8 @@ foreach($selectSQL3 as $value3){
 $LogoutLink = '';
 $BackToGalleryLink = '';
 if(intval($galleryDbVersion)<14){
-    $count_tablename_registry_and_login_options = $wpdb->get_var( "SELECT id FROM $tablename_registry_and_login_options WHERE GalleryID = $galeryNR LIMIT 1");
+    $count_tablename_registry_and_login_options = $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_registry_and_login_options WHERE GalleryID = %d LIMIT 1",[$GalleryID]));
+
     if(empty($count_tablename_registry_and_login_options)){
         cg_create_registry_and_login_options($galeryNR);
     }
@@ -580,7 +568,7 @@ if(intval($galleryDbVersion)>=14){
     $registryAndLoginOptions = $wpdb->get_row( "SELECT * FROM $tablename_registry_and_login_options WHERE GeneralID = '1'" );
     $RegistryUserRole = html_entity_decode(stripslashes($registryAndLoginOptions->RegistryUserRole));
 }else{
-    $registryAndLoginOptions = $wpdb->get_row( "SELECT * FROM $tablename_registry_and_login_options WHERE GalleryID = '$galeryNR'" );
+    $registryAndLoginOptions = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablename_registry_and_login_options WHERE GalleryID = %d",[$GalleryID]));
 }
 
 $LogoutLink = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LogoutLink);
@@ -634,7 +622,7 @@ $ThumbLookFieldsStyle = ($value->ThumbLook==0) ? 'background-color:#e0e0e0;' : '
 
 // set order
 
-$selectGalleryLookOrder = $wpdb->get_results( "SELECT SliderLookOrder, ThumbLookOrder, HeightLookOrder, RowLookOrder  FROM $tablenameOptions WHERE id = '$galeryNR'" );
+$selectGalleryLookOrder = $wpdb->get_results($wpdb->prepare( "SELECT SliderLookOrder, ThumbLookOrder, HeightLookOrder, RowLookOrder  FROM $tablenameOptions WHERE id = %d",[$GalleryID]));
 
 // Reihenfolge der Gallerien wird ermittelt
 
@@ -673,9 +661,9 @@ if($AllowGalleryScript!= 'checked' AND $FullSizeImageOutGallery != 'checked' AND
 
 // Get email text options
 
-$selectSQLemail = $wpdb->get_row( "SELECT * FROM $tablenameemail WHERE GalleryID = '$galeryNR'" );
+$selectSQLemail = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablenameemail WHERE GalleryID = %d",[$GalleryID]));
 
-$selectSQLmailConfirmation = $wpdb->get_row("SELECT * FROM $tablename_mail_confirmation WHERE GalleryID = '$galeryNR'" );
+$selectSQLmailConfirmation = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_mail_confirmation WHERE GalleryID = %d",[$GalleryID]));
 
 $mConfirmSendConfirm = ($selectSQLmailConfirmation->SendConfirm==1) ? 'checked' : '' ;
 

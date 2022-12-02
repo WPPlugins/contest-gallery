@@ -965,6 +965,42 @@ cgJsClass.gallery.views.singleViewFunctions.setSelectedFileDataIfMultipleFilesOr
 
         if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
 
+            // set also data for realIdSource here at the beginning
+            if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed && !cgJsData[gid].vars.rawData[realId].MultipleFilesParsedRealIdSourceSet){
+
+                for(var multipleFilesOrder in cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
+                    if(!cgJsData[gid].vars.rawData[realId].MultipleFilesParsed.hasOwnProperty(multipleFilesOrder)){
+                        break;
+                    }
+
+                    if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].isRealIdSource){
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['WpUpload'] = cgJsData[gid].vars.rawData[realId]['WpUpload'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['post_title'] = cgJsData[gid].vars.rawData[realId]['post_title'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['post_name'] = cgJsData[gid].vars.rawData[realId]['post_name'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['post_content'] = cgJsData[gid].vars.rawData[realId]['post_content'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['post_excerpt'] = cgJsData[gid].vars.rawData[realId]['post_excerpt'];// might be not available in real vars.rawData
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['post_mime_type'] = cgJsData[gid].vars.rawData[realId]['post_mime_type'];// might be not available in real vars.rawData
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['medium'] = cgJsData[gid].vars.rawData[realId]['medium'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['large'] = cgJsData[gid].vars.rawData[realId]['large'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['full'] = cgJsData[gid].vars.rawData[realId]['full'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['guid'] = cgJsData[gid].vars.rawData[realId]['guid'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['type'] = cgJsData[gid].vars.rawData[realId]['type'];// might be not available in real vars.rawData
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['NamePic'] = cgJsData[gid].vars.rawData[realId]['NamePic'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['ImgType'] = cgJsData[gid].vars.rawData[realId]['ImgType'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['Width'] = cgJsData[gid].vars.rawData[realId]['Width'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['Height'] = cgJsData[gid].vars.rawData[realId]['Height'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['imgSrcOriginalWidth'] = cgJsData[gid].vars.rawData[realId]['Width'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['imgSrcOriginalHeight'] = cgJsData[gid].vars.rawData[realId]['Height'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['rThumb'] = cgJsData[gid].vars.rawData[realId]['rThumb'];
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder]['Exif'] = cgJsData[gid].vars.rawData[realId]['Exif'];
+
+                        cgJsData[gid].vars.rawData[realId].MultipleFilesParsedRealIdSourceSet = true;
+                    }
+
+                }
+
+            }
+
             //console.log('cgJsData[gid].vars.rawData[realId].MultipleFilesParsed');
             //console.log(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed);
 
@@ -983,7 +1019,6 @@ cgJsClass.gallery.views.singleViewFunctions.setSelectedFileDataIfMultipleFilesOr
 /*            if(realId==1274){
                 debugger
             }*/
-
             if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]){
                 var isRealIdSource = cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder].isRealIdSource;
                 cgJsData[gid].vars.rawData[realId].selectedOrder = selectedOrder;
@@ -1002,8 +1037,8 @@ cgJsClass.gallery.views.singleViewFunctions.setSelectedFileDataIfMultipleFilesOr
                 cgJsData[gid].vars.rawData[realId]['ImgType'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['ImgType'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['ImgType'];
                 cgJsData[gid].vars.rawData[realId]['Width'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Width'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Width'];
                 cgJsData[gid].vars.rawData[realId]['Height'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Height'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Height'];
-                cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Height'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Height'];
-                cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Width'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Width'];
+                cgJsData[gid].vars.rawData[realId]['imgSrcOriginalWidth'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Width'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['imgSrcOriginalWidth'];
+                cgJsData[gid].vars.rawData[realId]['imgSrcOriginalHeight'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Height'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['imgSrcOriginalHeight'];
                 cgJsData[gid].vars.rawData[realId]['rThumb'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['rThumb'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['rThumb'];
                 cgJsData[gid].vars.rawData[realId]['Exif'] = (isRealIdSource) ? cgJsData[gid].vars.rawDataPreProcessed[realId]['Exif'] : cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[selectedOrder]['Exif'];
              //   if(!isRealIdSource){// property Exif should not exists for real id source relating current code logic

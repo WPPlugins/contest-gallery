@@ -31,7 +31,7 @@ if(empty($currentPageUrl)){
 		// 2 = Name
 		// 3 = Check
 
-        $GalleryID = sanitize_text_field($_POST['cg_gallery_id_registry']);
+        $GalleryID = absint(sanitize_text_field($_POST['cg_gallery_id_registry']));
         $cg_check = sanitize_text_field($_POST['cg_check']);
         $galleryHashToCompare = cg_hash_function('---cgreg---'.$GalleryID, $cg_check);
 
@@ -132,7 +132,7 @@ cg_nick_name_check_alert.classList.remove("cg_hide");
             if(intval($galleryDbVersion)>=14){
              //   $RegMailOptional = $wpdb->get_var( "SELECT RegMailOptional FROM $tablename_pro_options WHERE GeneralID = '1'" );
             }else{
-                $GalleryID = intval($GalleryID);
+                $GalleryID = absint($GalleryID);
               //  $RegMailOptional = $wpdb->get_var( "SELECT RegMailOptional FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'" );
             }
             include('users-registry-check-registering-and-login.php');

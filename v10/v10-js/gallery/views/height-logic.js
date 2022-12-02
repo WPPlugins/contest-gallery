@@ -1,6 +1,8 @@
 cgJsClass.gallery.heightLogic = {
     init: function (jQuery,gid,openPage,calledFromUpload,openImage,stepChange,viewChange,randomButtonClicked,isCopyUploadToAnotherGallery,isFromResize,isFromFullWindowSliderOrBlogView) {
 
+        //console.trace();
+        //debugger
       //  debugger
         // gallery index
         var gid = gid;
@@ -297,14 +299,15 @@ cgJsClass.gallery.heightLogic = {
         //    var width = $(this).find(".widthOriginalImg").val();
           //  console.log(value);
           //  console.log(cgJsClass.gallery.image[index]);
+           var cgRotationThumbNumber = parseInt(cgJsData[gid].image[index][objectKey].rThumb);
             var width = parseInt(cgJsData[gid].image[index][objectKey].Width);
-         //   console.log(cgJsClass.gallery.image[index].Width);
-
-            //     var height = $(this).find(".heightOriginalImg").val();
             var height = parseInt(cgJsData[gid].image[index][objectKey].Height);
 
+            if(cgRotationThumbNumber=='90' || cgRotationThumbNumber=='270'){
+                width = parseInt(cgJsData[gid].image[index][objectKey].Height);
+                height = parseInt(cgJsData[gid].image[index][objectKey].Width);
+            }
          //   var cgRotationThumbNumber = parseInt($(this).find('.cgRotationThumbNumber').val());
-            var cgRotationThumbNumber = parseInt(cgJsData[gid].image[index][objectKey].rThumb);
 
 
             /*	// Ermittlung der Höhe nach Skalierung. Falls unter der eingestellten Höhe, dann nächstgrößeres Bild nehmen.

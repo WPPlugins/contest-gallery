@@ -9,38 +9,14 @@ if(!function_exists('cg_copy_comments')){
             $tablename = $wpdb->prefix . "contest_gal1ery";
             $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
 
-            // ABLAUF BEISPIEL (BEISPIELE SIND UNABHÄNGIG VONEINANDER)
-
-            // Zuerst
-            /*
-            INSERT INTO wp_contest_gal1ery_ip
-    SELECT NULL, pid, IP, 3001, Rating, RatingS, WpUserId, Tstamp, DateVote, VoteDate, OptionSet, CookieId
-    FROM wp_contest_gal1ery_ip
-    WHERE GalleryID IN (3000)*/
-
-            // Dann
-            // UPDATE wp_contest_gal1ery_ip SET pid = CASE pid WHEN 22717 THEN 30000 WHEN 22716 THEN 30001 ELSE pid END WHERE GalleryID IN (341)
-
-            // Zuerst
-            /* Muss so aussehen:
-            INSERT INTO wp_contest_gal1ery_ip
-    SELECT NULL, pid, IP, 3001, Rating, RatingS, WpUserId, Tstamp, DateVote, VoteDate, OptionSet, CookieId
-    FROM wp_contest_gal1ery_ip
-    WHERE GalleryID IN (3000)*/
             if($cg_copy_start==0){
-                //Muss so aussehen:INSERT INTO wp_contest_gal1ery_ip
-                //SELECT NULL, pid, IP, 3001, Rating, RatingS, WpUserId, Tstamp, DateVote, VoteDate, OptionSet, CookieId
-                //FROM wp_contest_gal1ery_ip
-                //WHERE GalleryID IN (3000)
                 $query = "INSERT INTO $tablename_comments
     SELECT NULL, pid, $nextGalleryID, Name, Date, Comment, Timestamp, IP, WpUserId, ReviewTstamp, Active
     FROM $tablename_comments
     WHERE GalleryID IN ($oldGalleryID)";
                 $wpdb->query($query);
             }
-          //  var_dump($query);
-            // Dann
-            //Muss so aussehen:UPDATE wp_contest_gal1ery_ip SET pid = CASE pid WHEN 22717 THEN 30000 WHEN 22716 THEN 30001 ELSE pid END WHERE GalleryID IN (341)
+
             $whenThenString = '';
             foreach($collectImageIdsArray as $oldImageId => $newImageId){
                 $whenThenString .= "WHEN $oldImageId THEN $newImageId ";
@@ -48,11 +24,7 @@ if(!function_exists('cg_copy_comments')){
 
             $whenThenString = substr_replace($whenThenString ,"", -1);
 
-            //Muss so aussehen:UPDATE wp_contest_gal1ery_ip SET pid = CASE pid WHEN 22717 THEN 30000 WHEN 22716 THEN 30001 ELSE pid END WHERE GalleryID IN (341)
-            $query = "UPDATE $tablename_comments SET pid = CASE pid $whenThenString ELSE pid END WHERE GalleryID IN ($nextGalleryID)";
-           // var_dump($query);
-
-            $wpdb->query($query);
+            $wpdb->query($wpdb->prepare("UPDATE $tablename_comments SET pid = CASE pid $whenThenString ELSE pid END WHERE GalleryID IN (%d)",[$nextGalleryID]));
 
             $wp_upload_dir = wp_upload_dir();
             $time = time();

@@ -4,7 +4,7 @@ global $wpdb;
 
 $tablename = $wpdb->prefix . "contest_gal1ery";
 
-$GalleryID = $_GET['option_id'];
+$GalleryID = absint($_GET['option_id']);
 
 $wpdb->update(
 "$tablename",

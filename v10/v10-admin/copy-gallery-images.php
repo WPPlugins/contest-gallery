@@ -5,7 +5,7 @@ $cg_processed_images = $cg_copy_start + 100;
 
 // otherwise is already defined
 if(!empty($_POST['option_id_next_gallery'])){
-    $nextIDgallery = $_POST['option_id_next_gallery'];
+    $nextIDgallery = absint($_POST['option_id_next_gallery']);
 }
 
 $galleryUpload = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' . $nextIDgallery . '';
@@ -47,7 +47,7 @@ if($cg_processed_images<$imagesToProcess){
 }
 
 // Important, order by ID asc!!!! last pictures first, then ids gets descending!
-$galleryToCopy = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$idToCopy' ORDER BY id ASC LIMIT $cg_copy_start, 100");
+$galleryToCopy = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename WHERE GalleryID = %d ORDER BY id ASC LIMIT %d, 100",[$idToCopy,$cg_copy_start]));
 // var_dump($galleryToCopy);
 //die;
 
@@ -156,7 +156,7 @@ foreach($galleryToCopy as $key => $value){
 
     if($Active==1){
 
-        $rowObject = $wpdb->get_row( "SELECT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE $tablename.GalleryID='$nextIDgallery' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload ORDER BY $tablename.id DESC LIMIT 0, 1");
+        $rowObject = $wpdb->get_row($wpdb->prepare("SELECT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE $tablename.GalleryID=%d AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload ORDER BY $tablename.id DESC LIMIT 0, 1",[$nextIDgallery]));
 
         $imagesDataArray = cg_create_json_files_when_activating($nextIDgallery,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray);
 
@@ -166,6 +166,8 @@ foreach($galleryToCopy as $key => $value){
     }else{
 
         $lastImageId = $wpdb->get_var("SELECT id FROM $tablename ORDER BY id DESC LIMIT 0, 1");
+
+
         $collectImageIdsArray[$lastImageIdOld] = $lastImageId;
 
     }
@@ -206,8 +208,9 @@ $collectInputIdsArray =json_decode(fread($fp,filesize($galleryUpload . '/json/' 
 fclose($fp);
 
 // check which fileds are allowed for json save because allowed gallery or single view
-$uploadFormFields = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $nextIDgallery");
-$Field1IdGalleryView = $wpdb->get_var("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = $nextIDgallery");
+$uploadFormFields = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename_form_input WHERE GalleryID = %d",[$nextIDgallery]));
+
+$Field1IdGalleryView = $wpdb->get_var($wpdb->prepare("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = %d",[$nextIDgallery]));
 
 $fieldsForFrontendArray = array();
 $inputTitles = array();
@@ -226,7 +229,7 @@ if(!empty($oldIdsToCopyStringCollect)){
     $oldIdsToCopyStringCollect = "AND ($oldIdsToCopyStringCollect)";
 }
 
-$galleryToCopy = $wpdb->get_results("SELECT * FROM $tablename_entries WHERE GalleryID = '$idToCopy' $oldIdsToCopyStringCollect ORDER BY pid DESC");
+$galleryToCopy = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename_entries WHERE GalleryID = %d $oldIdsToCopyStringCollect ORDER BY pid DESC",[$idToCopy]));
 
 $valueCollect = array();
 

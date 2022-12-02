@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: upload files, photo contest, contest, upload photos, vote photos, gallery, images, videos, add images, upload images, upload videos, add videos, vote videos
 Requires at least: 3.9
-Stable tag: 19.1.4.1
-Tested up to: 6.1
+Stable tag: 19.1.5.2
+Tested up to: 6.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -208,6 +208,18 @@ As many you like :)
 As many you like :)
 
 == Changelog ==
+
+= V19.1.5.2 =
+* FIXED: Closing opened file is not possible in frontend, if "Allow sort", "Allow search" and "In gallery upload form" are deactivated.
+* FIXED: Closing opened file is not possible in frontend, if only one view is activated and all other possible "Gallery view" options are deactivated.
+
+= V19.1.5.1 =
+* FIXED: Further possible SQL injection ways found by WPScan team.
+
+= V19.1.5 =
+* FIXED: Found possible SQL injections ways.
+* FIXED: Custom sorting was not displayed in frontend.
+* FIXED: 90 and 279 degree rotated images were not shown right in frontend.
 
 = V19.1.4.1 =
 * FIXED: Clicking on options tab in "Edit options" might not always display the right options area.

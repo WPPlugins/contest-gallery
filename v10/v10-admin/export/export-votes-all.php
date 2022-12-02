@@ -16,9 +16,10 @@ if(!function_exists('cg_votes_csv_export_all')){
         $wpPosts = $wpdb->base_prefix . "posts";
         $wpUsers = $wpdb->base_prefix . "users";
 
-        $GalleryID = $_POST['cg_option_id'];
+        $GalleryID = absint($_POST['cg_option_id']);
 
-        $generalOptions = $wpdb->get_row("SELECT * FROM $tablename_options WHERE id = '$GalleryID'");
+        $generalOptions = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablename_options WHERE id = %d",[$GalleryID]));
+
         $AllowRating = $generalOptions->AllowRating;
         if($AllowRating==1){
             $AllowRating = 15;
@@ -28,7 +29,7 @@ if(!function_exists('cg_votes_csv_export_all')){
             $AllowRatingMax = $AllowRating-10;// set some value here
         }
 
-        $categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
+        $categories = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename_categories WHERE GalleryID = %d ORDER BY Field_Order DESC",[$GalleryID]));
 
         // for check-language.php
         $galeryID = $GalleryID;
@@ -51,13 +52,14 @@ if(!function_exists('cg_votes_csv_export_all')){
 
         }
 
-        $getWpUserIds = $wpdb->get_results("
+        $getWpUserIds = $wpdb->get_results($wpdb->prepare("
                 SELECT DISTINCT WpUserId
                  FROM  $tablename_ip
-                 WHERE GalleryID = $GalleryID AND WpUserId > 0
+                 WHERE GalleryID = %d AND WpUserId > 0
 				GROUP BY WpUserId 
 				ORDER BY WpUserId DESC
-        ");
+        ",[$GalleryID]));
+
 
         $selectQuery = '';
         $wpUsersDataArray = [];
@@ -96,20 +98,18 @@ if(!function_exists('cg_votes_csv_export_all')){
         }
 
         // always admin user_email and admin user_login as result in this query, this why $wpUsersDataArray will be created and used
-        $queryString = "SELECT DISTINCT 
+        $votingData = $wpdb->get_results($wpdb->prepare("SELECT DISTINCT 
                  $wpUsers.user_login, $wpUsers.user_email,  
                  $wpPosts.post_title, $wpPosts.guid, 
                 $tablename.id as pid, $tablename.WpUpload, 
                 $tablename_ip.id as ipId, $tablename_ip.pid, $tablename_ip.Tstamp, $tablename_ip.VoteDate, $tablename_ip.IP, $tablename_ip.Rating, $tablename_ip.RatingS, $tablename_ip.WpUserId, $tablename_ip.OptionSet, $tablename_ip.CookieId, $tablename_ip.Category, $tablename_ip.CategoriesOn 
                 FROM $tablename, $tablename_ip, $wpPosts, $wpUsers WHERE 
-				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
-				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
-				($tablename_ip.GalleryID = $GalleryID AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename_ip.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString))  
+				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
+				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
+				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename_ip.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString))  
 				GROUP BY $tablename_ip.id 
 				ORDER BY $tablename_ip.id DESC
-                 ";
-
-        $votingData = $wpdb->get_results("$queryString");
+                 ",[$GalleryID,$GalleryID,$GalleryID]));
 
         $csvData = array();
 

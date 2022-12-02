@@ -154,7 +154,7 @@ if(empty($_POST['cg_show_only_winners']) AND empty($_POST['cg_show_only_active']
 
 if($search===''){
 
-    $selectSQL = $wpdb->get_results( "SELECT $countFields, $CountRtotalSumCalculated $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
+    $selectSQLQuery ="SELECT $countFields, $CountRtotalSumCalculated $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
                   (
                    CASE WHEN NOT EXISTS(SELECT NULL FROM $tablenameIP WHERE $tablename.id = $tablenameIP.pid)
                       THEN 1
@@ -162,49 +162,15 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename WHERE 
-                        ($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0 $selectWinnersOnly$selectActiveOnly$selectInactiveOnly) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)
+                        ($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0 $selectWinnersOnly$selectActiveOnly$selectInactiveOnly) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)
                         GROUP BY $tablename.id) AS CountRtotalAverage 
                         GROUP BY id $orderBy
-                        " );
-/*
-    var_dump('test0');
-    var_dump($orderBy);
+                        ";
 
-    echo "<pre>";
-    print_r($selectSQL);
-    echo "</pre>";*/
-
-    /*var_dump("SELECT $countFields, $CountRtotalSumCalculated $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
-                  (
-                   CASE WHEN NOT EXISTS(SELECT NULL FROM $tablenameIP WHERE $tablename.id = $tablenameIP.pid)
-                      THEN 1
-                      ELSE 0
-                   END 
-                  ) AS CountRnotExists
-                        FROM $tablenameIP, $tablename WHERE 
-                        ($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0 $selectWinnersOnly$selectActiveOnly$selectInactiveOnly) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)
-                        GROUP BY $tablename.id) AS CountRtotalAverage 
-                        GROUP BY id $orderBy
-                        ");
-
-
-    echo "<pre>";
-    print_r($selectSQL);
-    echo "</pre>";*/
-
-    /*
-
-                    WHERE
-                                                      $tablename.GalleryID = $GalleryID AND
-                                                      $selectWinnersOnly
-                                                      $tablenameentries.GalleryID = $GalleryID AND
-                                                      $tablename.id = $tablenameentries.pid AND
-                                                      ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%' OR $tablename.Exif like '%$search%') AND
-                                                      $tablenameentries.f_input_id >= 1
-
-                                                      */
+    $selectSQL = $wpdb->get_results($wpdb->prepare($selectSQLQuery,[
+        $GalleryID,$GalleryID
+    ]));
 
 }else{
 
@@ -212,7 +178,7 @@ if($search===''){
     //if(!empty($_POST['rating_desc_average']) OR !empty($_POST['rating_asc_average'])){
 
     // partial connect with max two tables at same time, otherwise load to long!!!
-    $countSearchSQL = $wpdb->get_var( "
+    $countSearchSQLQuery = "
                     SELECT COUNT(*) AS NumberOfRows FROM (SELECT $countFields, $CountRtotalSumCalculated $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
                   (
                    CASE WHEN NOT EXISTS(SELECT NULL FROM $tablenameIP WHERE $tablename.id = $tablenameIP.pid)
@@ -221,15 +187,15 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename, $tablenameentries WHERE 
-                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID))
+                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d))
                          AND 
                         (
-                        $tablename.GalleryID = $GalleryID  
+                        $tablename.GalleryID = %d  
                         $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND 
-                       $tablenameentries.GalleryID = $GalleryID AND 
+                       $tablenameentries.GalleryID = %d AND 
                        $tablename.id = $tablenameentries.pid AND 
-                       ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%' OR $tablename.Exif like '%$search%') AND 
+                       ($tablenameentries.Short_Text like %s OR $tablenameentries.Long_Text like %s OR $tablename.id like %s OR $tablename.Exif like %s) AND 
                        $tablenameentries.f_input_id >= 1
                          )
                         GROUP BY $tablename.id) AS CountRtotalSum
@@ -244,14 +210,14 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename, $tablename_categories WHERE 
-                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID))
+                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d))
                          AND 
-                      ($tablename.GalleryID = $GalleryID  
+                      ($tablename.GalleryID = %d  
                       $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                      $tablename_categories.GalleryID = $GalleryID AND 
+                      $tablename_categories.GalleryID = %d AND 
                       $tablename.Category = $tablename_categories.id AND 
-                      ($tablename_categories.GalleryID = $GalleryID AND $tablename_categories.Name LIKE '%$search%'))
+                      ($tablename_categories.GalleryID = %d AND $tablename_categories.Name LIKE %s))
                         GROUP BY $tablename.id) AS CountRtotalSum
                         
                         UNION
@@ -264,13 +230,13 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename, $table_posts WHERE 
-                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID))
+                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d))
                          AND 
-                      ( $tablename.GalleryID = $GalleryID  
+                      ( $tablename.GalleryID = %d  
                       $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND 
                       $tablename.WpUpload = $table_posts.ID AND 
-                      ($table_posts.post_content LIKE '%$search%' OR $table_posts.post_title LIKE '%$search%' OR $table_posts.post_name LIKE '%$search%'))
+                      ($table_posts.post_content LIKE %s OR $table_posts.post_title LIKE %s OR $table_posts.post_name LIKE %s))
                         GROUP BY $tablename.id) AS CountRtotalSum
                         
                         UNION
@@ -283,19 +249,27 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename, $wpUsers WHERE 
-                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID))
+                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d))
                          AND 
-                      ( $tablename.GalleryID = $GalleryID  
+                      ( $tablename.GalleryID = %d  
                       $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
                       $tablename.WpUserId = $wpUsers.ID AND 
-                      ($wpUsers.user_login LIKE '%$search%' OR $wpUsers.user_nicename LIKE '%$search%' OR $wpUsers.user_email LIKE '%$search%' OR $wpUsers.display_name LIKE '%$search%'))
+                      ($wpUsers.user_login LIKE %s OR $wpUsers.user_nicename LIKE %s OR $wpUsers.user_email LIKE %s OR $wpUsers.display_name LIKE %s))
                         GROUP BY $tablename.id) AS CountRtotalSum                        
                         ) A
-                        " );
+                        ";
+
+    $countSearchSQL = $wpdb->get_var($wpdb->prepare($countSearchSQLQuery,[
+        $GalleryID,$GalleryID,$GalleryID,$GalleryID,
+        '%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%',
+        $GalleryID,$GalleryID,$GalleryID,$GalleryID,$GalleryID,'%'.$search.'%',
+        $GalleryID,$GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
+        $GalleryID,$GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    ]));
 
     // partial connect with max two tables at same time, otherwise load to long!!!
-    $selectSQL = $wpdb->get_results( "
+    $selectSQLQuery = "
                     SELECT * FROM (SELECT $countFields, $CountRtotalSumCalculated $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
                   (
                    CASE WHEN NOT EXISTS(SELECT NULL FROM $tablenameIP WHERE $tablename.id = $tablenameIP.pid)
@@ -304,15 +278,15 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename, $tablenameentries WHERE 
-                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID))
+                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d))
                          AND 
                         (
-                        $tablename.GalleryID = $GalleryID  
+                        $tablename.GalleryID = %d  
                         $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                       $tablenameentries.GalleryID = $GalleryID AND 
+                       $tablenameentries.GalleryID = %d AND 
                        $tablename.id = $tablenameentries.pid AND 
-                       ($tablenameentries.Short_Text like '%$search%' OR $tablenameentries.Long_Text like '%$search%' OR $tablename.id like '%$search%' OR $tablename.Exif like '%$search%') AND 
+                       ($tablenameentries.Short_Text like %s OR $tablenameentries.Long_Text like %s OR $tablename.id like %s OR $tablename.Exif like %s) AND 
                        $tablenameentries.f_input_id >= 1
                          )
                         GROUP BY $tablename.id) AS CountRtotalSum
@@ -327,14 +301,14 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename, $tablename_categories WHERE 
-                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID))
+                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d))
                          AND 
-                      ($tablename.GalleryID = $GalleryID  
+                      ($tablename.GalleryID = %d  
                       $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                      $tablename_categories.GalleryID = $GalleryID AND 
+                      $tablename_categories.GalleryID = %d AND 
                       $tablename.Category = $tablename_categories.id AND 
-                      ($tablename_categories.GalleryID = $GalleryID AND $tablename_categories.Name LIKE '%$search%'))
+                      ($tablename_categories.GalleryID = %d AND $tablename_categories.Name LIKE %s))
                         GROUP BY $tablename.id) AS CountRtotalSum
                         
                         UNION
@@ -347,13 +321,13 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename, $table_posts WHERE 
-                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID))
+                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d))
                          AND 
-                      ( $tablename.GalleryID = $GalleryID  
+                      ( $tablename.GalleryID = %d  
                       $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND 
                       $tablename.WpUpload = $table_posts.ID AND 
-                      ($table_posts.post_content LIKE '%$search%' OR $table_posts.post_title LIKE '%$search%' OR $table_posts.post_name LIKE '%$search%'))
+                      ($table_posts.post_content LIKE %s OR $table_posts.post_title LIKE %s OR $table_posts.post_name LIKE %s))
                         GROUP BY $tablename.id) AS CountRtotalSum
                         
                         UNION
@@ -366,17 +340,25 @@ if($search===''){
                    END 
                   ) AS CountRnotExists
                         FROM $tablenameIP, $tablename, $wpUsers WHERE 
-                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = $GalleryID AND $tablenameIP.Rating > 0) OR 
-                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = $GalleryID))
+                        (($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0) OR 
+                        ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d))
                          AND 
-                      ( $tablename.GalleryID = $GalleryID  
+                      ( $tablename.GalleryID = %d  
                       $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
                       $tablename.WpUserId = $wpUsers.ID AND 
-                      ($wpUsers.user_login LIKE '%$search%' OR $wpUsers.user_nicename LIKE '%$search%' OR $wpUsers.user_email LIKE '%$search%' OR $wpUsers.display_name LIKE '%$search%'))
+                      ($wpUsers.user_login LIKE %s OR $wpUsers.user_nicename LIKE %s OR $wpUsers.user_email LIKE %s OR $wpUsers.display_name LIKE %s))
                         GROUP BY $tablename.id) AS CountRtotalSum                        
                         ) A
                         group by id $orderBy
-                        " );
+                        ";
+
+    $selectSQL = $wpdb->get_results($wpdb->prepare($selectSQLQuery,[
+        $GalleryID,$GalleryID,$GalleryID,$GalleryID,
+        '%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%',
+        $GalleryID,$GalleryID,$GalleryID,$GalleryID,$GalleryID,'%'.$search.'%',
+        $GalleryID,$GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
+        $GalleryID,$GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    ]));
 
     // var_dump("");
 

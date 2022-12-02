@@ -15,14 +15,15 @@ $wpUsers = $wpdb->base_prefix . "users";
 $is_frontend = true;
 include(__DIR__ . "/../../../../../check-language-general.php");
 
-$wpUserId = $_GET['wp_user_id'];
+$wpUserId = absint($_GET['wp_user_id']);
 
 if(!current_user_can('manage_options')){
     echo "Logged in user have to be able to manage_options to edit user data.";die;
 }
 
 if(!empty($_POST['cg_input_image_upload_file_to_delete_wp_id'])){// then image must be removed!
-    $WpProfileImage = $wpdb->get_row( "SELECT WpUpload, WpUserId FROM $tablename WHERE WpUserId = $wpUserId && IsProfileImage = 1" );
+    $WpProfileImage = $wpdb->get_row($wpdb->prepare("SELECT WpUpload, WpUserId FROM $tablename WHERE WpUserId = %d && IsProfileImage = 1",[$wpUserId]));
+
     $wpdb->query($wpdb->prepare(
         "
         DELETE FROM $tablename WHERE WpUserId = %d && IsProfileImage = %d 
@@ -43,7 +44,8 @@ $userEntries = [];
 $userEntriesNew = [];
 
 if(!empty($_GET['wp_user_meta_entries']) OR !empty($_POST['wp_user_meta_entries'])){
-    $userEntriesNew = $wpdb->get_results( "SELECT * FROM $table_usermeta WHERE (user_id  = $wpUserId) AND (meta_key LIKE '%cg_custom_field_id_%')");
+    $userEntriesNew = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $table_usermeta WHERE (user_id  = %d) AND (meta_key LIKE '%cg_custom_field_id_%')",[$wpUserId]));
+
     $selectUserForm = $wpdb->get_results("SELECT * FROM $tablenameCreateUserForm WHERE GeneralID = '1' && 
                 (Field_Type = 'user-text-field' OR Field_Type = 'user-comment-field' OR Field_Type = 'user-select-field') 
         ORDER BY Field_Order ASC");
@@ -52,21 +54,21 @@ if(!empty($_GET['wp_user_meta_entries']) OR !empty($_POST['wp_user_meta_entries'
         $selectUserFormSorted['cg_custom_field_id_'.$formField->id] = $formField;
     }
 }else{
-    $userEntries = $wpdb->get_results("SELECT * FROM $tablename_contest_gal1ery_create_user_entries WHERE wp_user_id = '$wpUserId' ORDER BY id ASC");
+    $userEntries = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_contest_gal1ery_create_user_entries WHERE wp_user_id = %d ORDER BY id ASC",[$wpUserId]));
 }
 
 /*echo "<pre>";
-
 print_r($userEntries);
-
 echo "</pre>";*/
-$wpUserEntry = $wpdb->get_row("SELECT * FROM $wpUsers WHERE ID = '$wpUserId'");
+
+$wpUserEntry = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $wpUsers WHERE ID = %d",[$wpUserId]));
 
 $wpUserLogin = $wpUserEntry->user_login;
 $wpUserEmail = $wpUserEntry->user_email;
 
 $GalleryName = '';
-$GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablename_contest_gal1ery_options WHERE id = '$GalleryID'");
+$GalleryName = $wpdb->get_var($wpdb->prepare( "SELECT GalleryName FROM $tablename_contest_gal1ery_options WHERE id = %d",[$GalleryID]));
+
 $GalleryNameOrId = '';
 if($GalleryName){$GalleryNameOrId="$GalleryName";}
 else {$GalleryNameOrId = "id $GalleryID";}
@@ -104,9 +106,10 @@ if(!empty($selectProfileImage)){
         echo "</div>";
 
         echo "<div>";
-        $WpUpload = $wpdb->get_var("SELECT WpUpload FROM $tablename WHERE WpUserId = $wpUserId AND IsProfileImage = 1");
 
-        if(!empty($WpUpload)){
+    $WpUpload = $wpdb->get_var($wpdb->prepare( "SELECT WpUpload FROM $tablename WHERE WpUserId = %d AND IsProfileImage = 1",[$wpUserId]));
+
+    if(!empty($WpUpload)){
             echo "<input type='hidden' name='cg_input_image_upload_file_to_delete_wp_id' value='$WpUpload' id='cg_input_image_upload_file_to_delete_wp_id' disabled />";
             $imgSrcLarge=wp_get_attachment_image_src($WpUpload, 'large');
             if(!empty($imgSrcLarge)){

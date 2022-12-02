@@ -1,6 +1,6 @@
 <?php
 
-$GalleryID = intval($_GET['option_id']);
+$GalleryID = absint($_GET['option_id']);
 
 global $wpdb;
 

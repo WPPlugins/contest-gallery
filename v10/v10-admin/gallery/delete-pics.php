@@ -13,6 +13,7 @@ if(!empty($_POST['cg_delete'])){
     $collect = "";
 
     foreach ($_POST['cg_delete'] as $value){
+        $value = absint($value);
         if(empty($collect)){
             $collect .= "id = '$value'";
         }else{

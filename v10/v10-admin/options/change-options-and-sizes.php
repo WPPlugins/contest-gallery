@@ -3,7 +3,7 @@
 check_admin_referer('cg_admin');
 
 
-$id = intval($_GET['option_id']);
+$id = absint($_GET['option_id']);
 
 
 //echo "<br>id: $id<br>";
@@ -287,13 +287,16 @@ if (!empty($_GET['reset_admin_votes2'])) {
 }
 
 if($isResetVotes){
-    $IsModernFiveStar = $wpdb->get_var("SELECT IsModernFiveStar FROM $tablename_pro_options WHERE GalleryID = '$id'");
+    $IsModernFiveStar = $wpdb->get_var($wpdb->prepare( "SELECT IsModernFiveStar FROM $tablename_pro_options WHERE GalleryID = %d",[$id]));
+
     $IsModernFiveStarBool = (!empty($IsModernFiveStar)) ? true : false;
     cg_actualize_all_images_data_sort_values_file($id,true,$IsModernFiveStarBool,$isResetVotesViaManipulationOneStar,$isResetVotesViaManipulationMultipleStars);
 }
 
 // Values which should not be saved if not sended
-$unsavingValues = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$id'");
+$unsavingValues = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d",[$id]));
+
+
 $PicsPerSite = $unsavingValues->PicsPerSite;
 $ScaleOnly = $unsavingValues->ScaleOnly;
 $ScaleAndCut = $unsavingValues->ScaleAndCut;
@@ -384,7 +387,7 @@ if (!empty($_POST['changeSize'])) {
 
 
 // Values which should not be saved if not sended
-    $unsavingValues = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$id'");
+    $unsavingValues = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablename_pro_options WHERE GalleryID = %d",[$id]));
 
     $IsModernFiveStar = $unsavingValues->IsModernFiveStar;
     $ForwardAfterLoginUrl = $unsavingValues->ForwardAfterLoginUrl;
@@ -430,7 +433,8 @@ if (!empty($_POST['changeSize'])) {
     }
 
 // Values which should not be saved if not sended
-    $unsavingValuesVisual = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE GalleryID = '$id'");
+    $unsavingValuesVisual = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablename_options_visual WHERE GalleryID = %d",[$id]));
+
     $ThumbViewBorderWidth = $unsavingValuesVisual->ThumbViewBorderWidth;
     $ThumbViewBorderRadius = $unsavingValuesVisual->ThumbViewBorderRadius;
     $ThumbViewBorderColor = $unsavingValuesVisual->ThumbViewBorderColor;
@@ -1252,7 +1256,8 @@ if (!empty($_POST['changeSize'])) {
     // input Options
 
     // Values which should not be saved if not sended
-    $unsavingValuesInput = $wpdb->get_row("SELECT * FROM $tablenameOptionsInput WHERE GalleryID = '$id'");
+    $unsavingValuesInput = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptionsInput WHERE GalleryID = %d",[$id]));
+
     $Forward_URL = $unsavingValuesInput->Forward_URL;
     $confirmation_text = $unsavingValuesInput->Confirmation_Text;
 

@@ -1,6 +1,6 @@
 <?php
 
-$GalleryID = intval($_POST['GalleryID']);
+$GalleryID = absint($_POST['GalleryID']);
 
 global $wpdb;
 $tablename = $wpdb->base_prefix . "contest_gal1ery";
@@ -17,8 +17,8 @@ if(!empty($_POST['cg_position'])){
 
     foreach ($_POST['cg_position'] as $id => $position) {
 
-        $id = intval($id);
-        $position = intval($position);
+        $id = absint($id);
+        $position = absint($position);
 
         $querySETrowPosition .= " WHEN (id = $id) THEN $position";
         $querySETaddRowPosition .= "($id), ";

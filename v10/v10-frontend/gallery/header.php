@@ -82,7 +82,8 @@ if($isOnlyUploadForm){
     include('gallery-upload-form.php');
     echo "</div>";
 }else{
-if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or $Search==1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1){
+if(true){
+//if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or $Search==1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1){
 
     if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1 or $Search==1 ){
 
@@ -112,7 +113,7 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
                 echo '<label class="cg_select_order_label cg_gallery_control_element"><select data-cg-tooltip="'.$language_SortBy.'" id="cg_select_order'.$galeryIDuser.'" class="cg_select_order cg_gallery_control_element '.$cgFeControlsStyle.'">';
 
 
-                if(in_array('custom',$AllowSortOptionsArray)){
+                if(in_array('custom',$AllowSortOptionsArray) && !$isUserGallery){// no custom in user gallery, might be included when new gallery created, correction here, might be already set in galleries
                     echo '<option value="custom" class="cg_custom" '.$selected.'>'.$language_Custom.'</option>';
                 }
 
@@ -211,6 +212,12 @@ if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or 
 
         echo "</div>";
 
+    }else{
+        echo "<div class='cg_gallery_view_sort_control' id='cgGalleryViewSortControl$galeryIDuser' >";// has to be done if absolute all "Gallery view" options are deactivated
+            echo "<div class='cg_sort_div'>";
+
+            echo "</div>";
+        echo "</div>";
     }
 
 

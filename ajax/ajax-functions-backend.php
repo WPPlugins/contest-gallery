@@ -22,12 +22,12 @@ if(!function_exists('post_cg_check_nickname_edit_profile')){
             if($hasUserGroupAllowedToEdit){
 
                 $nickname = sanitize_text_field($_POST['nickname']);
-                $cg_user_id = sanitize_text_field($_POST['cg_user_id']);
+                $cg_user_id = absint($_POST['cg_user_id']);
 
                 global $wpdb;
 
                 $table_usermeta = $wpdb->prefix . "usermeta";
-                $user_id_check = $wpdb->get_var("SELECT user_id FROM $table_usermeta WHERE meta_key = 'nickname' AND meta_value = '$nickname'");
+                $user_id_check = $wpdb->get_var($wpdb->prepare("SELECT user_id FROM $table_usermeta WHERE meta_key = 'nickname' AND meta_value = %s",[$nickname]));
 
                 if(!empty($user_id_check) AND $cg_user_id != $user_id_check){
                     echo 'nickname-exists';
@@ -64,7 +64,7 @@ if(!function_exists('post_cg_backend_image_upload')){
         }
 
         $user = wp_get_current_user();
-        $WpUserId  = $_POST['user_id'];
+        $WpUserId  = absint($_POST['user_id']);
 
         $isAdministrator = false;
 
@@ -77,7 +77,8 @@ if(!function_exists('post_cg_backend_image_upload')){
         }
 
         if(!empty($_POST['cg_input_image_upload_file_to_delete_wp_id'])){// then image must be removed!
-            $WpProfileImage = $wpdb->get_row( "SELECT WpUpload, WpUserId FROM $tablename WHERE WpUserId = $WpUserId && IsProfileImage = 1" );
+            $WpProfileImage = $wpdb->get_row($wpdb->prepare("SELECT WpUpload, WpUserId FROM $tablename WHERE WpUserId = %d && IsProfileImage = 1",[$WpUserId]));
+
             if($WpProfileImage->WpUserId == $user->ID){
                 $wpdb->query($wpdb->prepare(
                     "

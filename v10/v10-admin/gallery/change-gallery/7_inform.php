@@ -15,10 +15,12 @@ if ($informORnot == 1) {
         $querySETrowForInformedIds = 'UPDATE ' . $tablename . ' SET Informed = CASE id ';
         $querySETaddRowForInformedIds = ' ELSE Informed END WHERE id IN (';
 
+        $queryArgsArray = [];
+
         foreach ($informIds as $key => $value) {
 
-            $key = sanitize_text_field($key);
-            $value = sanitize_text_field($value);
+            $key = absint(sanitize_text_field($key));
+            $value = absint(sanitize_text_field($value));
 
             if (!empty($emails[$value])) {
 
@@ -78,8 +80,10 @@ if ($informORnot == 1) {
 
                     $isInformedAtLeastOnce = true;
 
-                    $querySETrowForInformedIds .= " WHEN $key THEN 1";
-                    $querySETaddRowForInformedIds .= "$key,";
+                    $querySETrowForInformedIds .= " WHEN %d THEN 1";
+                    $querySETaddRowForInformedIds .= "%d,";
+                    $queryArgsArray[] = $key;
+                    $queryArgsArray[] = $value;
 
                 }
 
@@ -89,13 +93,11 @@ if ($informORnot == 1) {
 
         if($isInformedAtLeastOnce){
 
-
-
             $querySETaddRowForInformedIds = substr($querySETaddRowForInformedIds,0,-1);
             $querySETaddRowForInformedIds .= ")";
 
             $querySETrowForInformedIds .= $querySETaddRowForInformedIds;
-            $updateSQL = $wpdb->query($querySETrowForInformedIds);
+            $wpdb->query($wpdb->prepare($querySETrowForInformedIds,$queryArgsArray));
 
         }
 

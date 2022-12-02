@@ -13,9 +13,15 @@ cgJsClass.gallery.getJson.imageData = function (gid,data,calledFromUpload,proces
 
     cgJsData[gid].vars.imageDataLength = Object.keys(cgJsData[gid].vars.rawData).length;
     var HideUntilVote = cgJsData[gid].options.general.HideUntilVote;
-
+    //debugger
     if(!cgJsData[gid].vars.sorting){// important: set general here at beginning if not set! Check if not set important!
         cgJsData[gid].vars.sorting = 'date-desc';
+    }
+
+    if(cgJsData[gid].vars.isUserGallery){
+        if(cgJsData[gid].options.pro.PreselectSort=='custom'){// no custom in user gallery, might be included when new gallery created, correction here, might be already set in galleries
+            cgJsData[gid].options.pro.PreselectSort='date_descend';
+        }
     }
 
     // this condition should not happen typically. Some kind of PreselectSort is always enabled.
@@ -25,6 +31,11 @@ cgJsClass.gallery.getJson.imageData = function (gid,data,calledFromUpload,proces
         }
         cgJsData[gid].vars.sorting = 'date-desc';
         cgJsData[gid].options.pro.PreselectSort='date_descend';
+    }else if(cgJsData[gid].options.pro.PreselectSort=='custom'){
+        if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_custom').length){
+            $mainCGdiv.find('#cg_select_order'+gid).val("custom");
+        }
+        cgJsData[gid].vars.sorting = 'custom';
     }else if(cgJsData[gid].options.pro.PreselectSort=='date_descend'){
         if($mainCGdiv.find('#cg_select_order'+gid).find('.cg_date_descend').length){
             $mainCGdiv.find('#cg_select_order'+gid).val("date-desc");
@@ -182,7 +193,8 @@ cgJsClass.gallery.getJson.imageData = function (gid,data,calledFromUpload,proces
         //       debugger
         // has to be done one time here before
         cgJsClass.gallery.sorting.initSort(gid);
-
+    //console.trace();
+    //debugger
         var step = 1;
 
         // Cut data here or something like this if data length higher then PicsPerSite

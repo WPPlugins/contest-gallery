@@ -607,7 +607,7 @@ cgJsClassAdmin.gallery.functions = {
     hideCgBackendBackgroundDrop: function (){
         jQuery('.cg_backend_action_container').addClass('cg_hide');
         jQuery('#wpbody-content').removeClass('cg_active cg_pointer_events_none');
-        jQuery('#cgBackendBackgroundDrop').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
+        jQuery('#cgBackendBackgroundDrop,.cg_background_drop_content').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
         jQuery('body').removeClass('cg_no_scroll');
     },
     showCgBackendBackgroundDrop: function (){

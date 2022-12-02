@@ -19,13 +19,13 @@ if (!defined('ABSPATH')) {
     if(intval($galleryDbVersion)>=14){
         $proOptions = $wpdb->get_row("SELECT * FROM $tablenameProOptions WHERE GeneralID = '1'");
     }else{
-        $proOptions = $wpdb->get_row("SELECT * FROM $tablenameProOptions WHERE GalleryID = '" . $GalleryID . "'");
+        $proOptions = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameProOptions WHERE GalleryID = %d",[$GalleryID]));
     }
 
     if(intval($galleryDbVersion)>=14){
         $RegistryUserRole = $wpdb->get_var( "SELECT RegistryUserRole FROM $tablename_registry_and_login_options WHERE GeneralID = 1");
     }else{
-        $RegistryUserRole = $wpdb->get_var("SELECT RegistryUserRole FROM $tablename_options WHERE id='$GalleryID'");
+        $RegistryUserRole = $wpdb->get_var($wpdb->prepare("SELECT RegistryUserRole FROM $tablename_options WHERE id=%d",[$GalleryID]));
     }
 
     include(__DIR__ . "/../../../../../check-language.php");
@@ -46,13 +46,14 @@ if (!defined('ABSPATH')) {
 
         if ($value["Field_Type"] == "main-mail") {
             $cg_main_mail = sanitize_text_field($value["Field_Content"]);
-            $checkWpIdViaMail = $wpdb->get_var("SELECT ID FROM $tablenameWpUsers WHERE user_email = '" . $cg_main_mail . "'");
+            $checkWpIdViaMail = $wpdb->get_var($wpdb->prepare("SELECT ID FROM $tablenameWpUsers WHERE user_email = %s",[$cg_main_mail]));
+
         }
 
         if ($value["Field_Type"] == "main-user-name") {
             $cg_main_user_name = sanitize_text_field($value["Field_Content"]);
-            $checkWpIdViaName = $wpdb->get_var("SELECT ID FROM $tablenameWpUsers WHERE user_login = '" . $cg_main_user_name . "' OR 
-				user_nicename = '" . $cg_main_user_name . "' OR display_name = '" . $cg_main_user_name . "'");
+            $checkWpIdViaName = $wpdb->get_var($wpdb->prepare("SELECT ID FROM $tablenameWpUsers WHERE user_login = %s OR 
+				user_nicename = %s OR display_name = %s",[$cg_main_user_name,$cg_main_user_name,$cg_main_user_name]));
         }
 
         if ($value["Field_Type"] == "main-nick-name") {
@@ -180,7 +181,8 @@ if (!defined('ABSPATH')) {
                 $Checked = 0;
             }
             // insert original checked field_content to show later!
-            $Field_Content = $wpdb->get_row("SELECT Field_Name, Field_Content, Required FROM $tablenameCreateUserForm WHERE id = $Form_Input_ID");
+            $Field_Content = $wpdb->get_row($wpdb->prepare("SELECT Field_Name, Field_Content, Required FROM $tablenameCreateUserForm WHERE id = %d",[$Form_Input_ID]));
+
             $RequiredString =  ($Field_Content->Required==1) ? 'yes' : 'no' ;
             $Field_Content = $Field_Content->Field_Name . ' --- required:' . $RequiredString . ' --- ' . $Field_Content->Field_Content;// get both in this case name and content for better documentation
         }
@@ -282,7 +284,7 @@ if (!defined('ABSPATH')) {
             $user_registered,$activation_key_for_wp_users_table,'',$display_name
         ) );
 
-        $newWpId = $wpdb->get_var("SELECT ID FROM $tablenameWpUsers WHERE user_activation_key='$activation_key_for_wp_users_table'");
+        $newWpId = $wpdb->get_var($wpdb->prepare("SELECT ID FROM $tablenameWpUsers WHERE user_activation_key=%s",[$activation_key_for_wp_users_table]));
 
         if(!empty($newWpId)){
             // set role here

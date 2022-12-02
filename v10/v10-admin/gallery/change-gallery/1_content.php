@@ -3,11 +3,6 @@
 // 2. Feldreihenfolge
 // 3. Feldart
 // 4. Content/
-/*echo "<pre>";
-
-print_r($content);
-
-echo "</pre>";*/
 
 if (!empty($content)) {
 
@@ -19,41 +14,23 @@ if (!empty($content)) {
     // 4. Feld Typ
     // 5. Feld Content 'short-text' oder 'long-text' oder 'date-f'
 
-
-// TEST HERE
-
-    /*
-     *
-    $querySETrow = 'UPDATE ' . $tablename . ' SET rowid = CASE id ';
-    	$querySETaddRow = ' ELSE rowid END WHERE id IN (';
-
-
-    // UPDATE ROW
-    $querySETrow .= " WHEN $key THEN $value";
-    $querySETaddRow .= "$key,";
-
-    }
-
-    $querySETaddRow = substr($querySETaddRow,0,-1);
-    $querySETaddRow .= ")";
-
-	$querySETrow .= $querySETaddRow;
-    $updateSQL = $wpdb->query($querySETrow);
-
-
-    */
-
-
-// TEST HERE !!!!!!!!!
-
     $querySETrow = 'UPDATE ' . $tablenameentries . ' SET Short_Text = CASE';
     $querySETaddRow = ' ELSE Short_Text END WHERE (pid,f_input_id) IN (';
+    $queryArgsArray1 = [];
+    $queryAddArgsArray1 = [];
+    $queryArgsCounter1 = 0;
 
     $querySETrowLongText = 'UPDATE ' . $tablenameentries . ' SET Long_Text = CASE';
     $querySETaddRowLongText = ' ELSE Long_Text END WHERE (pid,f_input_id) IN (';
+    $queryArgsArray2 = [];
+    $queryAddArgsArray2 = [];
+    $queryArgsCounter2 = 0;
 
     $querySETrowInputDate = 'UPDATE ' . $tablenameentries . ' SET InputDate = CASE';
     $querySETaddRowInputDate = ' ELSE InputDate END WHERE (pid,f_input_id) IN (';
+    $queryArgsArray3 = [];
+    $queryAddArgsArray3 = [];
+    $queryArgsCounter3 = 0;
 
     /*
         "UPDATE wp_contest_gal1ery SET
@@ -64,40 +41,17 @@ if (!empty($content)) {
     $isSetLongText = false;
     $isSetInputDate = false;
     $imagesInfoArray = array();
-/*    echo "<pre>";
-
-    print_r($content);
-
-    echo "</pre>";
-
-
-    echo "<br>";
-    echo 'fieldsForSaveContentArray';
-    echo "<br>";
-
-    echo "<pre>";
-
-    print_r($fieldsForSaveContentArray);
-
-    echo "</pre>";*/
 
     foreach($content as $key => $arrayValue){
-
 
         //reset Array first
         $imageInfoArray = array();
         $i = 0;
 
-
         foreach($arrayValue as $arrayKey => $value){
 
-            /*                            echo "value";
-                                        echo "<pre>";
-                                        print_r($value);
-                                        echo "</pre>";*/
-
             // 2. Bild-ID und Uniuqe Form ID
-            $imageId=intval(sanitize_text_field($key));
+            $imageId=absint(sanitize_text_field($key));
 
             // 3. ID des Feldes in F_INPUT
             $formFieldId=$arrayKey;
@@ -153,10 +107,18 @@ if (!empty($content)) {
 
                         $isSetShortText = true;
 
-                        $querySETrow .= " WHEN (pid = $imageId && f_input_id = $formFieldId ) THEN '$field_content'";
-                        $querySETaddRow .= "($imageId,$formFieldId), ";
-                    }
+                        $querySETrow .= " WHEN (pid = %d && f_input_id = %d ) THEN %s";
+                        $queryArgsArray1[] = $imageId;
+                        $queryArgsArray1[] = $formFieldId;
+                        $queryArgsArray1[] = $field_content;
 
+                        $querySETaddRow .= "(%d,%d), ";
+                        $queryAddArgsArray1[] = $imageId;
+                        $queryAddArgsArray1[] = $formFieldId;
+                        $queryArgsCounter1++;
+                        $queryArgsCounter1++;
+
+                    }
 
                 }
 
@@ -164,21 +126,15 @@ if (!empty($content)) {
 
             // 5. Content
             if (($field_type=='comment-f') && array_key_exists('long-text',$value)) {
-              //  var_dump($value);
                 $field_content = stripslashes($value['long-text']);
                 $field_content = nl2br(htmlspecialchars($field_content, ENT_QUOTES));
                 $field_content = $sanitize_textarea_field($field_content);
-              //  var_dump($field_content);
 
                 $imageInfoArray[$formFieldId]['field-content'] = $field_content;
                 $imageInfoArray[$formFieldId]['to-update'] = true;
 
-
                 $checkEntries = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablenameentries WHERE pid = '$imageId' AND f_input_id = '$formFieldId' LIMIT 1");
-                /*                                echo "<pre>";
-                                                print_r('insert comment');
-                                                print_r($field_content);
-                                                echo "</pre>";*/
+
                 if(!$checkEntries){
 
                     $wpdb->query( $wpdb->prepare(
@@ -205,19 +161,19 @@ if (!empty($content)) {
 
                         $isSetLongText = true;
 
-                        $querySETrowLongText .= " WHEN (pid = $imageId && f_input_id = $formFieldId ) THEN '$field_content'";
-                        $querySETaddRowLongText .= "($imageId,$formFieldId), ";
-                    }
+                        $querySETrowLongText .= " WHEN (pid = %d && f_input_id = %d ) THEN %s";
+                        $queryArgsArray2[] = $imageId;
+                        $queryArgsArray2[] = $formFieldId;
+                        $queryArgsArray2[] = $field_content;
 
-                    /*                    $wpdb->update(
-                                            "$tablenameentries",
-                                            array(
-                                                'Long_Text' => "$field_content"
-                                            ),
-                                            array( 'f_input_id' => $formFieldId ),
-                                            array( '%s'	),
-                                            array( '%d' )
-                                        );*/
+                        $querySETaddRowLongText .= "(%d,%d), ";
+                        $queryAddArgsArray2[] = $imageId;
+                        $queryAddArgsArray2[] = $formFieldId;
+
+                        $queryArgsCounter2++;
+                        $queryArgsCounter2++;
+
+                    }
 
                 }
 
@@ -235,20 +191,12 @@ if (!empty($content)) {
                 $imageInfoArray[$formFieldId]['to-update'] = true;
 
                 $checkEntries = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablenameentries WHERE pid = '$imageId' AND f_input_id = '$formFieldId' LIMIT 1");
-/*                                                echo "<pre>";
-                                                print_r($fieldsForSaveContentArray);
-                                                echo "</pre>";*/
 
                 $newDateTimeString = '0000-00-00 00:00:00';
-
-              //  var_dump($field_content);
 
                 try {
 
                     $dtFormat = $fieldsForSaveContentArray[$formFieldId]['Field_Format'];
-
-                 //   var_dump($dtFormat);
-
 
                     $dtFormat = str_replace('YYYY','Y',$dtFormat);
                     $dtFormat = str_replace('MM','m',$dtFormat);
@@ -292,19 +240,18 @@ if (!empty($content)) {
 
                         $isSetInputDate = true;
 
-                        $querySETrowInputDate .= " WHEN (pid = $imageId && f_input_id = $formFieldId ) THEN '$newDateTimeString'";
-                        $querySETaddRowInputDate .= "($imageId,$formFieldId), ";
-                    }
+                        $querySETrowInputDate .= " WHEN (pid = %d && f_input_id = %d ) THEN %s";
+                        $queryArgsArray3[] = $imageId;
+                        $queryArgsArray3[] = $formFieldId;
+                        $queryArgsArray3[] = $newDateTimeString;
 
-                    /*                    $wpdb->update(
-                                            "$tablenameentries",
-                                            array(
-                                                'Long_Text' => "$field_content"
-                                            ),
-                                            array( 'f_input_id' => $formFieldId ),
-                                            array( '%s'	),
-                                            array( '%d' )
-                                        );*/
+                        $querySETaddRowInputDate .= "(%d,%d), ";
+                        $queryAddArgsArray3[] = $imageId;
+                        $queryAddArgsArray3[] = $formFieldId;
+                        $queryArgsCounter3++;
+                        $queryArgsCounter3++;
+
+                    }
 
                 }
 
@@ -327,19 +274,6 @@ if (!empty($content)) {
         // nur dann inserten, wenn active ist!!!!
         // key($rowids[$imageId])==1 bedeutet, dass es schon aktiviert war und jetzt hier nochmal geschickt wird einfach
         // beutet, dass es jetzt gerade aktiviert wird!!!! !empty($activate[$imageId])
-
-/*        echo "<br>";
-        echo 'debug here';
-        echo "<br>";
-
-        var_dump($rowids);
-        var_dump($imageId);
-        var_dump($isSetShortText);
-        var_dump($isSetLongText);
-        var_dump($isSetInputDate);
-        var_dump($activate[$imageId]);
-*/
-
 
         if(($isSetShortText OR $isSetLongText OR $isSetInputDate) or !empty($activate[$imageId])){
 
@@ -383,33 +317,45 @@ if (!empty($content)) {
 
     // for short text
     if($isSetShortText){
+        // ic = i counter
+        for ($ic = 0;$ic<$queryArgsCounter1;$ic++){
+            $queryArgsArray1[] =$queryAddArgsArray1[$ic];
+        }
+
         $querySETaddRow = substr($querySETaddRow,0,-2);
         $querySETaddRow .= ")";
 
         $querySETrow .= $querySETaddRow;
 
-        $wpdb->query($querySETrow);
+        $wpdb->query($wpdb->prepare($querySETrow,$queryArgsArray1));
     }
-
 
     // for long text
     if($isSetLongText){
+        // ic = i counter
+        for ($ic = 0;$ic<$queryArgsCounter2;$ic++){
+            $queryArgsArray2[] =$queryAddArgsArray2[$ic];
+        }
         $querySETaddRowLongText = substr($querySETaddRowLongText,0,-2);
         $querySETaddRowLongText .= ")";
 
         $querySETrowLongText .= $querySETaddRowLongText;
 
-        $wpdb->query($querySETrowLongText);
+        $wpdb->query($wpdb->prepare($querySETrowLongText,$queryArgsArray2));
     }
 
     // for date field
     if($isSetInputDate){
+        // ic = i counter
+        for ($ic = 0;$ic<$queryArgsCounter3;$ic++){
+            $queryArgsArray3[] =$queryAddArgsArray3[$ic];
+        }
         $querySETaddRowInputDate = substr($querySETaddRowInputDate,0,-2);
         $querySETaddRowInputDate .= ")";
 
         $querySETrowInputDate .= $querySETaddRowInputDate;
 
-        $wpdb->query($querySETrowInputDate);
+        $wpdb->query($wpdb->prepare($querySETrowInputDate,$queryArgsArray3));
     }
 
     if(!empty($imagesInfoArray)){

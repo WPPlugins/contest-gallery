@@ -21,7 +21,7 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
         $cgSearchGalleryIdParam = '';
 
         if(!empty($_POST['cg-search-gallery-id-original']) OR !empty($_GET['cg-search-gallery-id-original'])){
-            $cgSearchGalleryId = (!empty($_POST['cg-search-gallery-id-original'])) ? intval($_POST['cg-search-gallery-id-original']) : intval($_GET['cg-search-gallery-id-original']);
+            $cgSearchGalleryId = (!empty($_POST['cg-search-gallery-id-original'])) ? absint($_POST['cg-search-gallery-id-original']) : absint($_GET['cg-search-gallery-id-original']);
             $cgSearchGalleryIdParam = '&cg-search-gallery-id='.$cgSearchGalleryId;
         }
 

@@ -869,7 +869,9 @@
 }
 
 .cg_notification_message, .cg_notification_message_dynamic_content{
-    margin-top: 20px;
+    margin-top: 30px;
+    min-width: 300px;
+    font-size: 15px;
 }
 
 .cg_notification_message .cg_message_close,.cg_notification_message_dynamic .cg_message_close{
@@ -2164,6 +2166,7 @@
 
 .media-modal-content .media-frame-title div.cg_media_note .cg_media_note_actions .cg_media_note_pro_hint{
     margin-right: 34px;
+    cursor: auto;
 }
 
 .media-modal-content .media-frame-title div.cg_media_note .cg_media_note_actions .cg_media_note_manage_additional_files{

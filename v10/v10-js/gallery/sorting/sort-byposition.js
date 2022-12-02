@@ -10,7 +10,6 @@ cgJsClass.gallery.sorting.findNewPositionId = function(newData,newKey){
 
 };
 cgJsClass.gallery.sorting.sortByPositionId = function (gid) {
-
     var data = cgJsClass.gallery.sorting.functions.getDataForEventuallySortReset(gid);
 
 /*    console.log('data');

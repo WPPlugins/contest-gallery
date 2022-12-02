@@ -8,18 +8,16 @@ jQuery(document).ready(function($){
 
     $(document).on('click','#cg_create_user_data_csv_submit',function () {
 
-        var $cg_create_user_data_csv = $('#cg_create_user_data_csv');
-
-        $cg_create_user_data_csv.insertBefore('#cgRegistrationSearchSubmit');
+        //e.preventDefault();// no prevent default here!!!!
 
         var $cgUsersManagementForm = $('#cgUsersManagementForm');
         $cgUsersManagementForm.removeClass('cg_load_backend_submit');
-        $cgUsersManagementForm.find('#cgRegistrationSearchSubmit').click();
+        $cgUsersManagementForm.find('#cg_create_user_data_csv_new_export').removeAttr('disabled');
+        $cgUsersManagementForm.find('#cgRegistrationSearchSubmit').addClass('is_users_export').click();
 
         setTimeout(function () {
-            // set back hidden input field
-            $cg_create_user_data_csv.appendTo('#cg_create_user_data_csv_container');
-            $cgUsersManagementForm.removeClass('cg_load_backend_submit');
+            $cgUsersManagementForm.find('#cg_create_user_data_csv_new_export').attr('disabled','disabled');
+            $cgUsersManagementForm.addClass('cg_load_backend_submit');
             $(this).removeClass('cg_disabled_no_pointer_events');
         },100)
 

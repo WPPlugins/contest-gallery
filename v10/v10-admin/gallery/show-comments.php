@@ -3,6 +3,7 @@
 global $wpdb;
 $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
 $tablename = $wpdb->prefix . "contest_gal1ery";
+$tablenameWpUsers = $wpdb->prefix . "users";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 
@@ -383,15 +384,34 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
           $select_comments_array = [];
 
+          $collectWpUserIds = '';
+          $collectWpUserIdsArray = [];
+
           foreach($select_comments as $key => $value){
               // add id in array
               $select_comments_array[$value['timestamp']] = array();
               $select_comments_array[$value['timestamp']] = $value;
               $select_comments_array[$value['timestamp']]['id'] = $key;
               $select_comments_array[$value['timestamp']]['Active'] = (empty($value['Active']) || $value['Active']==1) ? 1 : 2;
-
+              if(!empty($value['WpUserId'])){
+                  if(!in_array($value['WpUserId'],$collectWpUserIdsArray)){
+                      if(empty($collectWpUserIds)){
+                          $collectWpUserIds .= "ID = ".$value['WpUserId'];
+                      }else{
+                          $collectWpUserIds .= " OR ID = ".$value['WpUserId'];
+                      }
+                      $collectWpUserIdsArray[] = $value['WpUserId'];
+                  }
+              }
           }
+          $wpNickNamesArray = [];
 
+          $wpUsers = $wpdb->get_results( "SELECT ID, user_nicename FROM $tablenameWpUsers WHERE ($collectWpUserIds) ");
+
+
+          foreach ($wpUsers as $wpUser){
+              $wpNickNamesArray[$wpUser->ID] = $wpUser->user_nicename;
+          }
           function cgSortArray($a1, $a2){
               if ($a1['timestamp'] == $a2['timestamp']) return 0;
               return ($a1['timestamp'] > $a2['timestamp']) ? -1 : 1;
@@ -425,8 +445,8 @@ include(__DIR__.'/../../../vars/general/emojis.php');
         }
 
 		$date = htmlspecialchars($value['date']);
-		$timestamp = $value['timestamp'];
-         $comment1 = contest_gal1ery_convert_for_html_output($value['comment']);
+        $commentTime = cg_get_time_based_on_wp_timezone_conf($value['timestamp'],'d-M-Y H:i:s');
+        $comment1 = contest_gal1ery_convert_for_html_output($value['comment']);
         $comment1 = preg_replace("/&amp;amp;#x/","&#x",$comment1);// do both to go sure
         $comment1 = preg_replace("/&amp;#x/","&#x",$comment1);// do both to go sure
 
@@ -434,77 +454,44 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $comment1 = preg_replace("/$emoji/i","$emoji ",$comment1);// do both to go sure
         }
 
-            echo "<div style='margin-bottom:20px;margin-top:20px;' class='cg_comment' >";
-		echo "<hr style='margin-left:0;'>";
+            echo "<hr>";
+
+            echo "<div style='margin-bottom:20px;margin-top:20px;display:flex;' class='cg_comment' >";
+        echo "<div style='width: 70%;'>";
 		if(!empty($value['Active']) && $value['Active']==2){
             echo "<span style='color:orange;font-weight: bold;'>Not Active</span>";
         }else{
             echo "<span style='color:green;font-weight: bold;'>Active</span>";
         }
-		echo "<br>";
-		echo "<div style='display:inline;'><b>".$name."</b> ";
-		echo "(<div id='cg-comment-$id' style='display:inline;'></div>):</div>";
-		echo "<div style='display:inline;float:right;'>Delete: <input  class='cg_comment_delete'  type='checkbox' name='delete-comment[]' value='$id'></div>";
+        if(!empty($value['userIP'])){
+            $userIP = contest_gal1ery_convert_for_html_output($value['userIP']);
+            echo "<br><div id='cg-user-ip' style='display:inline;'>User IP: $userIP</div>";
+        }
+		echo "<br>Date: <div id='cg-comment-$id' style='display:inline;'>$commentTime</div>";
+        echo "<div style='display:inline;'>";
+
+        if(!empty($name)){
+            echo "<br>Name (Not registered user): <b>".$name."</b>";
+        }else{
+            if(!empty($value['WpUserId']) && !empty($wpNickNamesArray[$value['WpUserId']])){
+                echo "<br>Name (Registered user): <b>".$wpNickNamesArray[$value['WpUserId']]."</b>";
+            }
+        }
+
+        echo "<p>Comment:<br>".$comment1."</p>";
+        echo "<br/>";
+        echo "</div>";
+        echo "</div>";
+
+            echo "<div>";
+            echo "<div style='display:inline;float:right;'>Delete: <input  class='cg_comment_delete'  type='checkbox' name='delete-comment[]' value='$id'></div>";
 		echo "<div style='display:inline;float:right;margin-right:20px;'>Activate: <input class='cg_comment_activate' ".((!empty($value['Active']) && $value['Active']==2) ? "" : "disabled")." type='checkbox' name='activate-comment[]' value='$id'></div>";
 		echo "<div style='display:inline;float:right;margin-right:20px;'>Deactivate: <input class='cg_comment_deactivate' ".((!empty($value['Active']) && $value['Active']==2) ? "disabled" : "")." type='checkbox' name='deactivate-comment[]' value='$id'></div>";
-		echo "<br/>";
-
-?>
-<script>
-
-
-
-var getTimestamp = <?php echo json_encode($timestamp);?>;
-var id = <?php echo json_encode($id);?>;
-
-var commentDate = new Date(getTimestamp*1000);
-
-var month = parseInt(commentDate.getMonth());
-	month = month+1;
-
-var monthUS = month;
-
-//alert(commentDate.getMinutes());
-
-	var hours = commentDate.getHours();
-	var minutes = commentDate.getMinutes();
-
-	if(commentDate.getMinutes()<10){
-		
-	var minutes = "0"+commentDate.getMinutes();
-		
-	}
-	
-	if(commentDate.getHours()<10){
-		
-	var hours = "0"+commentDate.getHours();
-		
-	}
-	
-	commentDate = commentDate.getFullYear()+"/"+monthUS+"/"+commentDate.getDate()+" "+hours+":"+minutes;
-	
-	
-//$("#cg-comment-"+id ).append( commentDate );	
-
-var tagID = 'cg-comment-'+id;
-//alert(tagID);
-var elem = document.getElementById(tagID);
-elem.innerHTML  = commentDate;
-
-
-//alert(id);
-//alert(commentDate);
-
-</script>
-
-
-<?php
-
-		echo "<p>".$comment1."</p>";
-				echo "<br/>";
+            echo "</div>";
 
 		echo "</div>";
-		
+
+
 			}
 
 

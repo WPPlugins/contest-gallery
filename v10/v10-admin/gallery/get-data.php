@@ -29,7 +29,7 @@ if(!empty($_POST['cg_search'])){
 }
 
 if(!empty($_GET['option_id'])){
-    $GalleryID = sanitize_text_field($_GET['option_id']);
+    $GalleryID = absint(sanitize_text_field($_GET['option_id']));
 }else{
 
     if(empty($_POST['cg_id'])){
@@ -37,12 +37,10 @@ if(!empty($_GET['option_id'])){
         // dann hat er reloaded und einfach die letzte gallerie anzeigen
         $GalleryID = $wpdb->get_var("SELECT MAX(id) FROM $tablenameOptions");
     }else{
-        $GalleryID = sanitize_text_field($_POST['cg_id']);
+        $GalleryID = absint(sanitize_text_field($_POST['cg_id']));
     }
 
 }
-
-
 
 $start = 0; // Startwert setzen (0 = 1. Zeile)
 $step =10;
@@ -51,14 +49,14 @@ $order ='date_desc';
 
 if (isset($_GET["start"])) {
     $muster = "/^[0-9]+$/"; // reg. Ausdruck f�r Zahlen
-    if (preg_match($muster, @$_GET["start"]) == 0) {
+    if (preg_match($muster, $_GET["start"]) == 0) {
         $start = 0; // Bei Manipulation R�ckfall auf 0
     } else {
-        $start = sanitize_text_field($_GET["start"]);
+        $start = absint(sanitize_text_field($_GET["start"]));
     }
 }else{
     if(isset($_POST['cg_start'])){
-        $start = sanitize_text_field($_POST['cg_start']);
+        $start = absint(sanitize_text_field($_POST['cg_start']));
     }else{
         $start = 0;
     }
@@ -75,14 +73,14 @@ if(isset($_POST['cgStepsChanged'])){
 
 if (isset($_GET["step"])) {
     $muster = "/^[0-9]+$/"; // reg. Ausdruck f�r Zahlen
-    if (preg_match($muster, @$_GET["start"]) == 0) {
+    if (preg_match($muster, (isset($_GET["start"]) ? $_GET["start"] : 1)) == 0) {
         $step = 10; // Bei Manipulation R�ckfall auf 0
     } else {
-        $step = sanitize_text_field($_GET["step"]);
+        $step = absint(sanitize_text_field($_GET["step"]));
     }
 }else{
     if(isset($_POST['cg_step'])){
-        $step = sanitize_text_field($_POST['cg_step']);
+        $step = absint(sanitize_text_field($_POST['cg_step']));
     }else{
         $step = 10;
     }
@@ -114,7 +112,10 @@ if(empty(trim($order))){
     $order = 'date_desc';
 }
 
-$pro_options = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'" );
+$pro_options = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_pro_options WHERE GalleryID = %d"  ,[
+    $GalleryID
+]));
+
 $Manipulate = $pro_options->Manipulate;
 $ShowOther = $pro_options->ShowOther;
 $IsModernFiveStar = $pro_options->IsModernFiveStar;
@@ -137,7 +138,7 @@ $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
 $table_posts = $wpdb->prefix."posts";
 $wpUsers = $wpdb->base_prefix . "users";
 
-$categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order" );
+$categories = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_categories WHERE GalleryID = %d ORDER BY Field_Order",[$GalleryID]));
 
 if(!empty($categories)){
 
@@ -155,79 +156,21 @@ if(!empty($categories)){
 
     }
 
-    //echo $categoriesSumString;
-
-    $countCategoriesObject = $wpdb->get_results( "SELECT Category, $categoriesSumString  FROM $tablename WHERE GalleryID = '$GalleryID' AND Active = '1' GROUP BY Category " );
-
-/*    echo "<pre>";
-    print_r($countCategoriesObject);
-    echo "</pre>";*/
+    $countCategoriesObject = $wpdb->get_results($wpdb->prepare( "SELECT Category, $categoriesSumString  FROM $tablename WHERE GalleryID = %d AND Active = '1' GROUP BY Category ",[
+        $GalleryID
+    ]));
 
 }
-
-
-// possible way to get average
-
-/*
-$selectSQLTest = $wpdb->get_results( "SELECT pid, SUM(Rating)/Count(Rating) as totalRating FROM $tablenameIP WHERE GalleryID = '67' GROUP BY pid ORDER BY totalRating DESC LIMIT 10, 10 " );
-
-$pidsQueryString = '';
-
-$i = 1;
-foreach($selectSQLTest as $rowObject){
-    if($i == 1){
-        $pidsQueryString .= 'id = '.$rowObject->pid.'';
-    }else{
-        $pidsQueryString .= ' OR id = '.$rowObject->pid.'';
-    }
-    $i++;
-}
-
-// result like: (pid = 1344) OR (pid = 1256) OR (pid = 1336) OR (pid = 1357) OR (pid = 1340) OR (pid = 1343) OR (pid = 1368) OR (pid = 1361) OR (pid = 1352) OR (pid = 1364)
-
-var_dump($GalleryID);
-var_dump($pidsQueryString);
-
-$selectSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' AND ($pidsQueryString) ORDER BY CountR ASC, rowid DESC LIMIT 0, 10 " );
-
-echo "<pre>";
-print_r($selectSQL);
-echo "</pre>";
-
-$selectSQLTestSortedByPid = array();
-
-foreach($selectSQLTest as $rowObject){
-
-    $selectSQLTestSortedByPid[$rowObject->pid] = (object) array();
-
-}
-
-foreach($selectSQL as $rowObject){
-
-    $selectSQLTestSortedByPid[$rowObject->id] = $rowObject;
-
-}
-
-
-echo "<pre>";
-print_r($selectSQLTestSortedByPid);
-echo "</pre>";
-
-die;
-*/
-
-// possible way to get average --- END
-
 
 if(!empty($_POST['cg_image_rotate_save_values'])){
 
-    $rThumbValue = intval($_POST['rThumb']);
+    $rThumbValue = absint($_POST['rThumb']);
 
     $wpdb->update(
         "$tablename",
         array('rThumb' => $rThumbValue),
         array(
-            'id' => $_POST['cg_image_rotate_id']
+            'id' => absint($_POST['cg_image_rotate_id'])
         ),
         array('%d'),
         array('%d')
@@ -303,7 +246,10 @@ if(!empty($_GET['resetInformed'])){
 
 // Reset Informed --- ENDE
 
-$optionsSQL = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$GalleryID'" );
+$optionsSQL = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d"  ,[
+    $GalleryID
+]));
+
 $AllowRating = $optionsSQL->AllowRating;
 if($AllowRating==1){// this is required for the coming for loops
     $AllowRating = 15;
@@ -323,7 +269,10 @@ if($isAjaxCall){
     // dann wurde die seite gerade aufgerufen oder ein reload gemacht nach dem neue gallery kreiert worden ist
     if($isNewGallery){
         //   var_dump('new gallery');
-        $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY id DESC LIMIT $start, $step " );
+        $selectSQL = $wpdb->get_results($wpdb->prepare(  "SELECT * FROM $tablename WHERE GalleryID = %d ORDER BY id DESC LIMIT %d, %d ",[
+            $GalleryID,$start,$step
+        ]));
+
     }else{
 
         // since point based system sorting by average is deprecated
@@ -335,9 +284,9 @@ if($isAjaxCall){
         if($search==='' && !($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip' || $order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-without-search-and-average.php');
             //  var_dump('simple search');
-        }else if(($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
-            include ('order-gallery/order-by-average-with-and-without-search.php');
-        }else if(($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip') && strpos($order, '_for_id_') === false){
+        }/*else if(($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
+            include ('order-gallery/order-by-average-with-and-without-search.php');// will not be used anymore, just average example
+        }*/else if(($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-by-sum-with-and-without-search.php');
         }else if(strpos($order, '_for_id_') !== false){
            // var_dump('_for_id_');
@@ -348,12 +297,7 @@ if($isAjaxCall){
 
     }
 
-//var_dump($start);
-//var_dump($step);
-//var_dump($order);
-
     $countSelectSQL = count($selectSQL);
-
 
 }
 
@@ -381,38 +325,33 @@ if($search===''){
         $selectInactiveOnly = " AND Active = 0 ";
     }
 
-    $rows = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablename WHERE GalleryID = '$GalleryID' $selectWinnersOnly$selectActiveOnly$selectInactiveOnly" );
+    $rows = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) AS NumberOfRows FROM $tablename WHERE GalleryID = %d $selectWinnersOnly$selectActiveOnly$selectInactiveOnly" ,[
+        $GalleryID
+    ]));
 
 }else{
     $rows = $countSearchSQL;
 }
 
 
-//  var_dump($countSelectSQL);die;
 
-
-//$visualOptionsSQL = $wpdb->get_row( "SELECT * FROM $tablenameVisualOptions WHERE GalleryID = '$GalleryID'" );
-
-
-//$rows = $wpdb->get_var( "SELECT COUNT(*) AS NumberOfRows FROM $tablename WHERE GalleryID='$GalleryID'");
 
 // Pr�fen ob ein bestimmtes input Feld als Forward URL dienen soll
 
-
-@$Use_as_URL_id = $wpdb->get_var( "SELECT id FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND Use_as_URL = '1' ");
-
+$Use_as_URL_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_f_input WHERE GalleryID = %d AND Use_as_URL = '1' " ,[
+    $GalleryID
+]));
 
 // Pr�fen ob ein bestimmtes input Feld als Forward URL dienen soll --- ENDE
 
 
 
-//	@$selectFormInput = $wpdb->get_results( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND Show_Slider = '1' ");
-
 
 // Selected Slider Fields bestimmen
 
-
-$selectFormInput = $wpdb->get_results( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND Show_Slider = '1' ");
+$selectFormInput = $wpdb->get_results($wpdb->prepare( "SELECT id, Show_Slider FROM $tablename_f_input WHERE GalleryID = %d AND Show_Slider = '1' ",[
+    $GalleryID
+]));
 
 
 $ShowSliderInputID = array();
@@ -434,7 +373,9 @@ foreach ($selectFormInput as $value) {
 
 //$optionsSQL = $wpdb->get_row( "SELECT * FROM $tablename_f_input WHERE id = '$GalleryID'" );
 
-$selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND (Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f'  OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" );
+$selectFormInput = $wpdb->get_results($wpdb->prepare("SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = %d AND (Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f'  OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" ,[
+    $GalleryID
+]));
 
 //$checkInformed = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablename WHERE GalleryID = '$GalleryID' AND Informed = '1' LIMIT 1");
 

@@ -9,14 +9,25 @@
 
             $querySETrowActive = 'UPDATE ' . $tablename . ' SET Active = CASE';
             $querySETaddRowActive = ' ELSE Active END WHERE (id) IN (';
+            $queryArgsArray = [];
+            $queryAddArgsArray = [];
+            $queryArgsCounter = 0;
 
             foreach($activate as $key => $value){
 
-                $value = sanitize_text_field($value);
+                $value = absint(sanitize_text_field($value));
 
-                $querySETrowActive .= " WHEN (id = $value) THEN 1";
-                $querySETaddRowActive .= "($value), ";
+                $querySETrowActive .= " WHEN (id = %d) THEN 1";
+                $querySETaddRowActive .= "(%d), ";
+                $queryArgsArray[] = $value;
+                $queryAddArgsArray[] = $value;
+                $queryArgsCounter++;
 
+            }
+
+            // ic = i counter
+            for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                $queryArgsArray[] =$queryAddArgsArray[$ic];
             }
 
             $querySETaddRowActive = substr($querySETaddRowActive,0,-2);
@@ -24,7 +35,7 @@
 
             $querySETrowActive .= $querySETaddRowActive;
 
-            $wpdb->query($querySETrowActive);
+            $wpdb->query($wpdb->prepare($querySETrowActive,$queryArgsArray));
 
         }
 
@@ -34,13 +45,12 @@
             $ids = $_POST['cg_activate'];
 
             foreach($ids as $id => $rowid){
-
+                $id = absint($id);
                 if($collect==''){
                     $collect .= "$tablename.id = $id";
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
-
             }
 
         }
@@ -50,7 +60,7 @@
             $ids = $_POST['cg_winner'];
 
             foreach($ids as $id => $rowid){
-
+                $id = absint($id);
                 if(!empty($_POST['cg_activate'])){
                     if(array_search($id,$_POST['cg_activate'])!==false){
                         continue;
@@ -107,7 +117,7 @@
             $ids = $_POST['cg_winner_not'];
 
             foreach($ids as $id => $rowid){
-
+                $id = absint($id);
                 if(!empty($_POST['cg_activate'])){
                     if(array_search($id,$_POST['cg_activate'])!==false){
                         continue;
@@ -165,7 +175,7 @@
             $ids = $_POST['cg_row'];
 
             foreach($ids as $id => $rowid){
-
+                $id = absint($id);
                 if(!empty($_POST['cg_activate'])){
                     if(array_search($id,$_POST['cg_activate'])!==false){
                         continue;
@@ -223,7 +233,7 @@
             $ids = $_POST['addCountChange'];
 
             foreach($ids as $id => $addCountChange){
-
+                $id = absint($id);
                 if(!empty($_POST['cg_activate'])){
                     if(array_search($id,$_POST['cg_activate'])!==false){
                         continue;
@@ -281,7 +291,7 @@
             $ids = $_POST['imageCategory'];
 
             foreach($ids as $id => $imageCategory){
-
+                $id = absint($id);
                 if(!empty($_POST['cg_activate'])){
                     if(array_search($id,$_POST['cg_activate'])!==false){
                         continue;
@@ -339,7 +349,7 @@
             $ids = $_POST['cg_rThumb'];
 
             foreach($ids as $id => $imageCategory){
-
+                $id = absint($id);
                 if(!empty($_POST['cg_activate'])){
                     if(array_search($id,$_POST['cg_activate'])!==false){
                         continue;
@@ -400,7 +410,7 @@
             $ids = $_POST['cg_multiple_files_for_post'];
 
             foreach($ids as $id => $imageCategory){
-
+                $id = absint($id);
                 if(!empty($_POST['cg_activate'])){
                     if(array_search($id,$_POST['cg_activate'])!==false){
                         continue;

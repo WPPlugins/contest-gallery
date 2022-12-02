@@ -204,17 +204,17 @@ if(!isset($jsonOptions[$GalleryID]['pro']['CheckLoginComment'])){
 }
 
 echo <<<HEREDOC
-        <div class="cg_view_options_row">
-                <div class="cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse" >
-                    <div class="cg_view_option_title">
-                        <p>Allow only logged in users to comment</p>
-                    </div>
-                    <div class="cg_view_option_checkbox cg_view_option_checked">
-                        <input type="checkbox" name="multiple-pics[cg_gallery][pro][CheckLoginComment]" class="cg_shortcode_checkbox" checked="$CheckLoginComment">
-                    </div>
-                </div>
+<div class="cg_view_options_row">
+        <div class="cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse" >
+            <div class="cg_view_option_title">
+                <p>Allow only logged in users to comment</p>
+            </div>
+            <div class="cg_view_option_checkbox cg_view_option_checked">
+                <input type="checkbox" name="multiple-pics[cg_gallery][pro][CheckLoginComment]" class="cg_shortcode_checkbox" checked="$CheckLoginComment">
+            </div>
         </div>
-        </div>
+</div>
+</div>
 HEREDOC;
 
 if(!isset($jsonOptions[$GalleryID]['visual']['EnableSwitchStyleImageViewButton'])){

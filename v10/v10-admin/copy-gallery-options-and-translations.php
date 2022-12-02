@@ -115,13 +115,6 @@
     }
 
 
-###NORMAL###
-if(empty($cgPro)){
-    $jsonOptions['general']['IpBlock'] = 0;
-    $valueCollect['IpBlock'] = 0;
-}
-###NORMAL-END###
-
     // !IMPORTANT: The last %s is RegistryUserRole
     $wpdb->insert(
         $tablenameOptions,

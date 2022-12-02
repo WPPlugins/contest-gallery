@@ -25,7 +25,7 @@ global $wpdb;
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 
-$GalleryID = $_POST['GalleryID'];
+$GalleryID = absint($_POST['GalleryID']);
 
 $wp_upload_dir = wp_upload_dir();
 
@@ -63,9 +63,6 @@ else{
         array('%d')
     );
 }
-
-
-
 
 $ShowOther = 0;
 if(!empty($_POST['Category'])){

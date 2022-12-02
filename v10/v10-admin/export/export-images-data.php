@@ -18,7 +18,7 @@ if(!function_exists('cg_images_data_csv_export')){
         $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
         $contest_gal1ery_categories = $wpdb->prefix . "contest_gal1ery_categories";
 
-        $GalleryID = $_GET['option_id'];
+        $GalleryID = absint($_GET['option_id']);
 
         $content_url = wp_upload_dir();
         $content_url = $content_url['baseurl']; // Pfad zum Bilderordner angeben
@@ -29,27 +29,31 @@ if(!function_exists('cg_images_data_csv_export')){
         $categoryFieldCsvNumber = '';
         $categoryTitle = '';
 
-        $categories = $wpdb->get_results( "SELECT * FROM $contest_gal1ery_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
-        $proOptions = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
+        $categories = $wpdb->get_results($wpdb->prepare("SELECT * FROM $contest_gal1ery_categories WHERE GalleryID = %d ORDER BY Field_Order DESC",[$GalleryID]));
+
+        $proOptions = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_pro_options WHERE GalleryID = %d",[$GalleryID]));
+
         $IsModernFiveStar = $proOptions->IsModernFiveStar;
         $Manipulate = $proOptions->Manipulate;
-        $selectSQLall = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' ORDER BY id DESC");
-        $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$GalleryID' AND (Field_Type = 'fbt-f' OR Field_Type = 'fbd-f' OR Field_Type = 'url-f' OR Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" );
-        $selectAllGalleryVotes = $wpdb->get_results("
+        $selectSQLall = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename WHERE GalleryID = %d ORDER BY id DESC",[$GalleryID]));
+
+        $selectFormInput = $wpdb->get_results($wpdb->prepare(  "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = %d AND (Field_Type = 'fbt-f' OR Field_Type = 'fbd-f' OR Field_Type = 'url-f' OR Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" ,[$GalleryID]));
+
+        $selectAllGalleryVotes = $wpdb->get_results($wpdb->prepare( "
                 SELECT pid, Rating, RatingS
-                 FROM  $tablename_ip
-                 WHERE GalleryID = $GalleryID
+                 FROM  $tablename_ip 
+                 WHERE GalleryID = %d 
 				ORDER BY pid DESC
-        ");
+        ",[$GalleryID]));
 
-/*        $selectAllGalleryVotesSqlArray = [];
+        /*        $selectAllGalleryVotesSqlArray = [];
 
-        foreach ($selectAllGalleryVotes as $row){
-            $selectAllGalleryVotesSqlArray[$row->id] = [];
-            $selectAllGalleryVotesSqlArray[$row->id]['pid'] = $row->id;
-            $selectAllGalleryVotesSqlArray[$row->id]['Rating'] = $row->Rating;
-            $selectAllGalleryVotesSqlArray[$row->id]['RatingS'] = $row->RatingS;
-        }*/
+                foreach ($selectAllGalleryVotes as $row){
+                    $selectAllGalleryVotesSqlArray[$row->id] = [];
+                    $selectAllGalleryVotesSqlArray[$row->id]['pid'] = $row->id;
+                    $selectAllGalleryVotesSqlArray[$row->id]['Rating'] = $row->Rating;
+                    $selectAllGalleryVotesSqlArray[$row->id]['RatingS'] = $row->RatingS;
+                }*/
 /*
         $addVotesArray = [];
 

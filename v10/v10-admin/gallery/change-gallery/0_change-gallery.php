@@ -16,19 +16,19 @@ $step = 10;
 
 if (isset($_GET["start"])) {
     $muster = "/^[0-9]+$/"; // reg. Ausdruck f�r Zahlen
-    if (preg_match($muster, @$_GET["start"]) == 0) {
+    if (preg_match($muster, $_GET["start"]) == 0) {
         $start = 0; // Bei Manipulation R�ckfall auf 0
     } else {
-        $start = intval(@$_GET["start"]);
+        $start = absint($_GET["start"]);
     }
 }
 
 if (isset($_GET["step"])) {
     $muster = "/^[0-9]+$/"; // reg. Ausdruck f�r Zahlen
-    if (preg_match($muster, @$_GET["start"]) == 0) {
+    if (preg_match($muster, (isset($_GET["start"]) ? absint($_GET["start"]) : 1)) == 0) {
         $step = 10; // Bei Manipulation R�ckfall auf 0
     } else {
-        $step = intval(@$_GET["step"]);
+        $step = absint($_GET["step"]);
     }
 }
 
@@ -48,10 +48,12 @@ $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 
+$GalleryID = absint($GalleryID);
+
 // check which fileds are allowed for json save because allowed gallery or single view
-$uploadFormFields = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $GalleryID");
-$Field1IdGalleryView = $wpdb->get_var("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = $GalleryID");
-$watermarkPositionId = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = $GalleryID AND WatermarkPosition != '' AND Active = 1");
+$uploadFormFields = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename_form_input WHERE GalleryID = %d",[$GalleryID]));
+$Field1IdGalleryView = $wpdb->get_var($wpdb->prepare("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = %d",[$GalleryID]));
+$watermarkPositionId = $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_form_input WHERE GalleryID = %d AND WatermarkPosition != '' AND Active = 1",[$GalleryID]));
 
 $fieldsForFrontendArray = array();
 
@@ -169,12 +171,13 @@ $fp = fopen($jsonFile, 'r');
 $imageArray = json_decode(fread($fp, filesize($jsonFile)), true);
 fclose($fp);
 
-//print_r($_POST['imageCategory']);
-
 if (!empty($_POST['imageCategory'])) {
 
     $querySETrowForCategoryIds = 'UPDATE ' . $tablename . ' SET Category = CASE id ';
     $querySETaddRowForCategoryIds = ' ELSE Category END WHERE id IN (';
+    $queryArgsArray = [];
+    $queryAddArgsArray = [];
+    $queryArgsCounter = 0;
 
     foreach ($_POST['imageCategory'] as $imageId => $categoryId) {
 
@@ -182,120 +185,41 @@ if (!empty($_POST['imageCategory'])) {
             continue;
         } else {
 
-            $imageId = intval(sanitize_text_field($imageId));
-            $categoryId = intval(sanitize_text_field($categoryId));
+            $imageId = absint(sanitize_text_field($imageId));
+            $categoryId = absint(sanitize_text_field($categoryId));
 
-            $querySETrowForCategoryIds .= " WHEN $imageId THEN ".$categoryId."";
-            $querySETaddRowForCategoryIds .= "$imageId,";
+            $querySETrowForCategoryIds .= " WHEN %d THEN %d";
+            $querySETaddRowForCategoryIds .= "%d,";
+            $queryArgsArray[] = $imageId;
+            $queryArgsArray[] = $categoryId;
+            $queryAddArgsArray[] = $imageId;
+            $queryArgsCounter++;
 
         }
+    }
+
+    // ic = i counter
+    for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+        $queryArgsArray[] =$queryAddArgsArray[$ic];
     }
 
     $querySETaddRowForCategoryIds = substr($querySETaddRowForCategoryIds,0,-1);
     $querySETaddRowForCategoryIds .= ")";
 
     $querySETrowForCategoryIds .= $querySETaddRowForCategoryIds;
-    $updateSQL = $wpdb->query($querySETrowForCategoryIds);
+
+    $wpdb->query($wpdb->prepare($querySETrowForCategoryIds,$queryArgsArray));
 
 }
-
-
-// DATEN L�schen und exit
-
-/* Siehe Datei delete-pics.php
-	// 2 = delete Pics
-	if (@$_POST['chooseAction1']==2) {
-	
-	echo "TEST DELTE";
-	
-		$deleteQuery = 'DELETE FROM ' . $tablename . ' WHERE';
-	
-		$deleteParameters = '';
-
-		/*
-		foreach($activate as $key => $value){
-	
-		
-					$deleteQuery .= ' id = "' . $value . '"';
-					$deleteQuery .= ' or';
-					
-					$deleteParameters .= $value.",";
-	
-		} */
-
-/*
-foreach($activate as $key => $value){
-
-
-            $deleteQuery .= ' id = %d';
-            $deleteQuery .= ' or';
-
-            $deleteParameters .= $value.",";
-
-}
-
-$deleteQuery = substr($deleteQuery,0,-3);
-$deleteParameters = substr($deleteParameters,0,-1);
-
-
-$wpdb->query( $wpdb->prepare(
-    "
-        $deleteQuery
-    ",
-        $deleteParameters
- ));
-
-echo $deleteQuery;
-echo "<br>";
-echo $deleteParameters;
-
-$imageUnlink = @$_POST['imageUnlink'];
-
-foreach($imageUnlink as $key1 => $valueunlink){
-
-@unlink("../wp-content/uploads/$valueunlink");
-
-}
-
-//$deleteQuery = substr($deleteQuery,0,-3);
-//$deleteSQL = $wpdb->query($deleteQuery);
-
-
-// Path to admin
-
-$path = plugins_url();
-
-$path .= "/contest-gallery/admin/certain-gallery.php";
-
-
-
-}*/
-
-
-// DATEN L�schen und exit ENDE	
-
-
-/*
-// Change Order Auswahl
-if (@$_GET['dauswahl']==true) {
-
-$dauswahl = (@$_POST['dauswahl']=='dab') ? 0 : 1;
-
-$updateorder = "UPDATE $tablenameOptions SET OrderPics='$dauswahl' WHERE id = '$GalleryID' ";
-$updateSQLorder = $wpdb->query($updateorder);	
-
-}*/
 
 // Change Order Auswahl --- ENDE
-$galeryrow = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$GalleryID'");
+$galeryrow = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d",[$GalleryID]));
+
 
 $informORnot = $galeryrow->Inform;
-//$AllowGalleryScript = $galeryrow->AllowGalleryScript;
-
 
 // Update Inform
 
-//$updateInformIds = '(';
 
 // START QUERIES --- END
 
@@ -303,8 +227,9 @@ $tablenameemail = $wpdb->prefix . "contest_gal1ery_mail";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $contest_gal1ery_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
-$selectSQLemail = $wpdb->get_row("SELECT * FROM $tablenameemail WHERE GalleryID = '$GalleryID'");
-$proOptions = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");
+$selectSQLemail = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameemail WHERE GalleryID = %d",[$GalleryID]));
+$proOptions = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablename_pro_options WHERE GalleryID = %d",[$GalleryID]));
+
 $Manipulate = $proOptions->Manipulate;
 $FbLikeNoShare = $proOptions->FbLikeNoShare;
 $DataShare = ($FbLikeNoShare == 1) ? 'true' : 'false';
@@ -335,15 +260,27 @@ if(!empty($_POST['cg_rThumb'])){
 
     $querySETrow = 'UPDATE ' . $tablename . ' SET rThumb = CASE';
     $querySETaddRow = ' ELSE rThumb END WHERE (id) IN (';
+    $queryArgsArray = [];
+    $queryAddArgsArray = [];
+    $queryArgsCounter = 0;
 
     foreach ($_POST['cg_rThumb'] as $id => $rThumbValue){
 
-        $id = intval(sanitize_text_field($id));
-        $rThumbValue = intval(sanitize_text_field($rThumbValue));
+        $id = absint (sanitize_text_field($id));
+        $rThumbValue = absint(sanitize_text_field($rThumbValue));
 
-        $querySETrow .= " WHEN (id = $id) THEN $rThumbValue";
-        $querySETaddRow .= "($id), ";
+        $querySETrow .= " WHEN (id = %d) THEN %d";
+        $querySETaddRow .= "(%d), ";
+        $queryArgsArray[] = $id;
+        $queryArgsArray[] = $rThumbValue;
+        $queryAddArgsArray[] = $id;
+        $queryArgsCounter++;
 
+    }
+
+    // ic = i counter
+    for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+        $queryArgsArray[] =$queryAddArgsArray[$ic];
     }
 
     $querySETaddRow = substr($querySETaddRow, 0, -2);
@@ -351,12 +288,7 @@ if(!empty($_POST['cg_rThumb'])){
 
     $querySETrow .= $querySETaddRow;
 
-/*    var_dump('$querySETrow');
-    var_dump($querySETrow);
-
-    die;*/
-
-    $wpdb->query($querySETrow);
+    $wpdb->query($wpdb->prepare($querySETrow,$queryArgsArray));
 
 }
 
@@ -410,25 +342,23 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
 
     $hasRealIdDeleted = false;
     $queryHasRealIdDeleted = 'INSERT INTO '.$tablename.' (id, NamePic, ImgType, WpUpload, Width, Height, rThumb, Exif) VALUES ';
+    $queryArgsArray = [];
+    $queryAddArgsArray = [];
+    $queryArgsCounter = 0;
+    $queryArgsArray1 = [];
 
     foreach ($_POST['cg_multiple_files_for_post'] as $id => $fileDataForPost){
 
-        $id = intval($id);
-/*        var_dump('$id');
-        var_dump($id);*/
+        $id = absint($id);
+
         if(!empty($fileDataForPost)){
-/*            echo "<pre>";
-            print_r($fileDataForPost);
-            echo "</pre>";*/
+
             $fileDataForPostArray = json_decode(stripslashes(sanitize_text_field($fileDataForPost)),true);
             $hasRealId = false;
 
             foreach ($fileDataForPostArray as $order => $array){
-/*                echo "<pre>";
-                print_r($array);
-                echo "</pre>";*/
+
                 if(!empty($array['isRealIdSource'])){
-   //               var_dump('has real id');
                     $hasRealId = true;
                 }
 
@@ -438,59 +368,31 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
                     $fileDataForPostArray[$order]['IsExifDataChecked'] = true;
                 }
 
-                $fileDataForPostArray[$order]['WpUpload'] = intval($fileDataForPostArray[$order]['WpUpload']);// intval this value for sure for later queries when files will be deleted to check in serialized MultipleFiles
+                $fileDataForPostArray[$order]['WpUpload'] = absint($fileDataForPostArray[$order]['WpUpload']);// absint this value for sure for later queries when files will be deleted to check in serialized MultipleFiles
 
             }
 
-/*
-            var_dump('has real id check');
-            var_dump($hasRealId);
-            var_dump($id);
-
-            die;*/
-
-            // NamePic
-            // ImgType
-            // WpUpload
-            // Width
-            // Height
-            // rThumb
-            // Exif
-            /*        INSERT INTO wp_contest_gal1ery
-        (id, NamePic, ImgType)
-    VALUES
-    (1264, 5, 8),
-        (1265, 10, 8)
-    ON DUPLICATE KEY UPDATE
-        NamePic = VALUES(NamePic),
-    ImgType = VALUES(ImgType);*/
             if(!$hasRealId){// then realId must be deleted
                 $hasRealIdDeleted = true;
-      /*          echo "<pre>";
-                print_r($fileDataForPostArray[1]);
-                echo "</pre>";
-                echo "<br>";
-                echo "<br>";*/
-                $queryHasRealIdDeleted .= "('$id', '".($fileDataForPostArray[1]['NamePic'])."', '".($fileDataForPostArray[1]['ImgType'])."','".($fileDataForPostArray[1]['WpUpload'])."','".(intval($fileDataForPostArray[1]['Width']))."','".(intval($fileDataForPostArray[1]['Height']))."','".(intval($fileDataForPostArray[1]['rThumb']))."','".($fileDataForPostArray[1]['Exif'])."'),";
-/*                echo "<br>";
-                echo "<br>";
-                var_dump($queryHasRealIdDeleted);
-                echo "<br>";
-                echo "<br>";*/
+
+                $queryHasRealIdDeleted .= "(%d,%s, %s,%d,%d,%d,%d,%s),";
+                $queryArgsArray1[] = $id;
+                $queryArgsArray1[] = $fileDataForPostArray[1]['NamePic'];
+                $queryArgsArray1[] = $fileDataForPostArray[1]['ImgType'];
+                $queryArgsArray1[] = $fileDataForPostArray[1]['WpUpload'];
+                $queryArgsArray1[] = absint($fileDataForPostArray[1]['Width']);
+                $queryArgsArray1[] = absint($fileDataForPostArray[1]['Height']);
+                $queryArgsArray1[] = absint($fileDataForPostArray[1]['rThumb']);
+                $queryArgsArray1[] = absint($fileDataForPostArray[1]['Exif']);
+
                 $fileDataForPostArrayNew = [];
                 $fileDataForPostArrayNew['WpUpload'] = $fileDataForPostArray[1]['WpUpload'];
                 $fileDataForPostArrayNew['isRealIdSource'] = true;
                 $fileDataForPostArray[1] = $fileDataForPostArrayNew;
             }
-/*
-            echo "<pre>";
-                print_r($fileDataForPostArray);
-            echo "</pre>";*/
-
 
             if(count($fileDataForPostArray)>1){
                 $fileDataForPost = serialize($fileDataForPostArray);
-                $fileDataForPost = "'$fileDataForPost'";
             }else{
                 $fileDataForPost = '""';
             }
@@ -498,8 +400,18 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
         }else{
             $fileDataForPost = '""';
         }
-        $querySETrowMultipleFiles .= " WHEN (id = $id) THEN $fileDataForPost";
-        $querySETaddRowMultipleFiles .= "($id), ";
+        $querySETrowMultipleFiles .= " WHEN (id = %d) THEN %s";
+        $querySETaddRowMultipleFiles .= "(%d), ";
+        $queryArgsArray[] = $id;
+        $queryArgsArray[] = $fileDataForPost;
+        $queryAddArgsArray[] = $id;
+        $queryArgsCounter++;
+
+    }
+
+    // ic = i counter
+    for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+        $queryArgsArray[] =$queryAddArgsArray[$ic];
     }
 
     $querySETaddRowMultipleFiles = substr($querySETaddRowMultipleFiles, 0, -2);
@@ -507,19 +419,13 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
 
     $querySETrowMultipleFiles .= $querySETaddRowMultipleFiles;
 
-    $wpdb->query($querySETrowMultipleFiles);
+    $wpdb->query($wpdb->prepare($querySETrowMultipleFiles,$queryArgsArray));
 
     if(!empty($hasRealIdDeleted)){
         $queryHasRealIdDeleted = substr($queryHasRealIdDeleted, 0, -1);
         $queryHasRealIdDeleted .= " ON DUPLICATE KEY UPDATE NamePic = VALUES(NamePic), ImgType = VALUES(ImgType), WpUpload = VALUES(WpUpload), Width = VALUES(Width), Height = VALUES(Height),  rThumb = VALUES(rThumb), Exif = VALUES(Exif)";
-        $wpdb->query($queryHasRealIdDeleted);
-/*
-       var_dump($querySETrowMultipleFiles);
-        echo "<br>";
-        echo "<br>";
-        echo "<br>";
-        var_dump($queryHasRealIdDeleted);
-        die;*/
+
+        $wpdb->query($wpdb->prepare($queryHasRealIdDeleted,$queryArgsArray1));
     }
 
 }
@@ -528,14 +434,25 @@ if (!empty($_POST['cg_winner'])) {
 
     $querySETrowWinner = 'UPDATE ' . $tablename . ' SET Winner = CASE';
     $querySETaddRowWinner = ' ELSE Winner END WHERE (id) IN (';
+    $queryArgsArray = [];
+    $queryAddArgsArray = [];
+    $queryArgsCounter = 0;
 
     foreach ($_POST['cg_winner'] as $key => $value) {
 
-        $key = intval($key);
+        $key = absint($key);
 
-        $querySETrowWinner .= " WHEN (id = $key) THEN 1";
-        $querySETaddRowWinner .= "($key), ";
+        $querySETrowWinner .= " WHEN (id = %d) THEN 1";
+        $querySETaddRowWinner .= "(%d), ";
+        $queryArgsArray[] = $key;
+        $queryAddArgsArray[] = $key;
+        $queryArgsCounter++;
 
+    }
+
+    // ic = i counter
+    for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+        $queryArgsArray[] =$queryAddArgsArray[$ic];
     }
 
     $querySETaddRowWinner = substr($querySETaddRowWinner, 0, -2);
@@ -543,7 +460,7 @@ if (!empty($_POST['cg_winner'])) {
 
     $querySETrowWinner .= $querySETaddRowWinner;
 
-    $wpdb->query($querySETrowWinner);
+    $wpdb->query($wpdb->prepare($querySETrowWinner,$queryArgsArray));
 
 }
 
@@ -551,14 +468,25 @@ if (!empty($_POST['cg_winner_not'])) {
 
     $querySETrowWinnerNot = 'UPDATE ' . $tablename . ' SET Winner = CASE';
     $querySETaddRowWinnerNot = ' ELSE Winner END WHERE (id) IN (';
+    $queryArgsArray = [];
+    $queryAddArgsArray = [];
+    $queryArgsCounter = 0;
 
     foreach ($_POST['cg_winner_not'] as $key => $value) {
 
-        $key = intval($key);
+        $key = absint($key);
 
-        $querySETrowWinnerNot .= " WHEN (id = $key) THEN 0";
-        $querySETaddRowWinnerNot .= "($key), ";
+        $querySETrowWinnerNot .= " WHEN (id = %d) THEN 0";
+        $querySETaddRowWinnerNot .= "(%d), ";
+        $queryArgsArray[] = $key;
+        $queryAddArgsArray[] = $key;
+        $queryArgsCounter++;
 
+    }
+
+    // ic = i counter
+    for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+        $queryArgsArray[] =$queryAddArgsArray[$ic];
     }
 
     $querySETaddRowWinnerNot = substr($querySETaddRowWinnerNot, 0, -2);
@@ -566,7 +494,7 @@ if (!empty($_POST['cg_winner_not'])) {
 
     $querySETrowWinnerNot .= $querySETaddRowWinnerNot;
 
-    $wpdb->query($querySETrowWinnerNot);
+    $wpdb->query($wpdb->prepare($querySETrowWinnerNot,$queryArgsArray));
 
 }
 
@@ -582,281 +510,82 @@ if ($Manipulate == 1) {
 
             $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountS = CASE';
             $querySETaddRowAddCount = ' ELSE addCountS END WHERE (id) IN (';
+            $queryArgsArray = [];
+            $queryAddArgsArray = [];
+            $queryArgsCounter = 0;
 
             foreach ($_POST['addCountS'] as $key => $value) {
 
                 $_POST['addCountChange'][$key] = $key;
 
-                $key = intval($key);
-                $value = intval($value);
+                $key = absint($key);
+                $value = absint($value);
 
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
+                $querySETrowAddCount .= " WHEN (id = %d) THEN %s";
                 $querySETaddRowAddCount .= "($key), ";
+                $queryArgsArray[] = $key;
+                $queryArgsArray[] = $value;
+                $queryAddArgsArray[] = $key;
+                $queryArgsCounter++;
 
+            }
+
+            // ic = i counter
+            for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                $queryArgsArray[] =$queryAddArgsArray[$ic];
             }
 
             $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
             $querySETaddRowAddCount .= ")";
 
             $querySETrowAddCount .= $querySETaddRowAddCount;
-            $wpdb->query($querySETrowAddCount);
+            $wpdb->query($wpdb->prepare($querySETrowAddCount,$queryArgsArray));
 
         }
     }
 
     if ($galeryrow->AllowRating == 1 OR ($galeryrow->AllowRating >= 12 AND $galeryrow->AllowRating <=20)) {
 
-        if (!empty($_POST['addCountR1'])) {
+        for ($forCounter = 1;$forCounter<=10;$forCounter++){
+            if (!empty($_POST['addCountR'.$forCounter])) {
 
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR1 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR1 END WHERE (id) IN (';
+                $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR'.$forCounter.' = CASE';
+                $querySETaddRowAddCount = ' ELSE addCountR'.$forCounter.' END WHERE (id) IN (';
+                $queryArgsArray = [];
+                $queryAddArgsArray = [];
+                $queryArgsCounter = 0;
 
-            foreach ($_POST['addCountR1'] as $key => $value) {
+                foreach ($_POST['addCountR'.$forCounter] as $key => $value) {
 
-                $_POST['addCountChange'][$key] = $key;
+                    $_POST['addCountChange'][$key] = $key;
 
-                $key = intval($key);
-                $value = intval($value);
+                    $key = absint($key);
+                    $value = absint($value);
 
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
+                    $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
+                    $querySETaddRowAddCount .= "($key), ";
+                    $queryArgsArray[] = $key;
+                    $queryArgsArray[] = $value;
+                    $queryAddArgsArray[] = $key;
+                    $queryArgsCounter++;
 
-            }
+                }
 
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
+                // ic = i counter
+                for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                    $queryArgsArray[] =$queryAddArgsArray[$ic];
+                }
 
-            $querySETrowAddCount .= $querySETaddRowAddCount;
+                $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
+                $querySETaddRowAddCount .= ")";
 
-            $wpdb->query($querySETrowAddCount);
+                $querySETrowAddCount .= $querySETaddRowAddCount;
 
-        }
-
-        if (!empty($_POST['addCountR2'])) {
-
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR2 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR2 END WHERE (id) IN (';
-
-            foreach ($_POST['addCountR2'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
+                $wpdb->query($wpdb->prepare($querySETrowAddCount,$queryArgsArray));
 
             }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
         }
-        if (!empty($_POST['addCountR3'])) {
 
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR3 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR3 END WHERE (id) IN (';
-
-
-            foreach ($_POST['addCountR3'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
-
-            }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
-        }
-        if (!empty($_POST['addCountR4'])) {
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR4 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR4 END WHERE (id) IN (';
-
-            foreach ($_POST['addCountR4'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
-
-            }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
-        }
-        if (!empty($_POST['addCountR5'])) {
-
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR5 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR5 END WHERE (id) IN (';
-
-            foreach ($_POST['addCountR5'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
-
-            }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
-        }
-        if (!empty($_POST['addCountR6'])) {
-
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR6 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR6 END WHERE (id) IN (';
-
-            foreach ($_POST['addCountR6'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
-
-            }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
-        }
-        if (!empty($_POST['addCountR7'])) {
-
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR7 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR7 END WHERE (id) IN (';
-
-            foreach ($_POST['addCountR7'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
-
-            }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
-        }
-        if (!empty($_POST['addCountR8'])) {
-
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR8 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR8 END WHERE (id) IN (';
-
-            foreach ($_POST['addCountR8'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
-
-            }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
-        }
-        if (!empty($_POST['addCountR9'])) {
-
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR9 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR9 END WHERE (id) IN (';
-
-            foreach ($_POST['addCountR9'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
-
-            }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
-        }
-        if (!empty($_POST['addCountR10'])) {
-
-            $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR10 = CASE';
-            $querySETaddRowAddCount = ' ELSE addCountR10 END WHERE (id) IN (';
-
-            foreach ($_POST['addCountR10'] as $key => $value) {
-
-                $_POST['addCountChange'][$key] = $key;
-
-                $key = intval($key);
-                $value = intval($value);
-
-                $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                $querySETaddRowAddCount .= "($key), ";
-
-            }
-
-            $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-            $querySETaddRowAddCount .= ")";
-
-            $querySETrowAddCount .= $querySETaddRowAddCount;
-
-            $wpdb->query($querySETrowAddCount);
-
-        }
     }
 }
 
@@ -873,8 +602,8 @@ include('1_content-fb-like.php');
 // 	Bilder daktivieren
 include('2_deactivate.php');
 
-// Reinfolge Bilder ändern
-include('3_row-order.php');
+// Reinfolge Bilder ändern (old file 3_row-order.php', not used anymore and deleted)
+//include('3_row-order.php');
 
 // 	Bilder aktivieren
 include('4_activate.php');
@@ -898,27 +627,6 @@ include('7_inform.php');
 
 echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 
-
-// END QUERIES
-
-
-//echo "<br/>";
-//echo "Query Set:";
-//echo $querySET;
-//echo "<br/>";
-
-//echo "<br/>";
-//echo "Update Inform:";
-//echo $updateInform;
-//echo "<br/>";
-
-
-//	echo "<br/>";
-//echo "Change Row of pics:";
-//echo $querySETrow;
-//echo "<br/>";
-
-// END QUERIES ENDE
 
 
 ?>

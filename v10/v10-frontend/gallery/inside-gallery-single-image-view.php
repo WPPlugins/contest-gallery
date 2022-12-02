@@ -160,9 +160,6 @@ $heredoc = <<<HEREDOC
                                 
                             </div>
                             
-                            
-                            
-                            
                              <div id="cgCenterImageCommentsDivParent$galeryIDuser" class="cg-center-image-comments-div-parent">
 
                                 <span id="cgCenterImageCommentsDivTitle$galeryIDuser" class="cg-center-image-info-div-title">

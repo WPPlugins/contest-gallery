@@ -555,10 +555,17 @@ cgJsClass.gallery.views.singleView = {
             var heightImage = undefined;
             var widthImage = undefined;
             for(var multipleFilesOrder in cgJsData[gid].vars.rawData[realId].MultipleFilesParsed){
+
                 if(!cgJsData[gid].vars.rawData[realId].MultipleFilesParsed.hasOwnProperty(multipleFilesOrder)){
                     break;
                 }
-                if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height && cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height>highestHeight){
+
+                // width compare for 90 or 270 rotated images
+
+                if(cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height &&
+                    (((cgJsData[gid].image[order][firstKey].rThumb=='90' || cgJsData[gid].image[order][firstKey].rThumb=='270') && (cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Width>highestHeight)) ||
+                    (cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height>highestHeight))// no rthumb check here, might be a video
+                ){
                     if(cgJsData[gid].vars.rawData[realId]['rThumb']=='90' || cgJsData[gid].vars.rawData[realId]['rThumb']=='270'){
                         widthImage = cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Height;
                         heightImage = cgJsData[gid].vars.rawData[realId].MultipleFilesParsed[multipleFilesOrder].Width;
@@ -571,7 +578,6 @@ cgJsClass.gallery.views.singleView = {
                     highestHeight = heightImage;
                     widthHighestHeight = widthImage;
                 }
-
              }
 
             if(realId==866){

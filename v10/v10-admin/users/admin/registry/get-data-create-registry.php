@@ -7,7 +7,7 @@
 
 // Empfangen von Galerie OptiOns ID
 
-$GalleryID = intval($_GET['option_id']);
+$GalleryID = absint($_GET['option_id']);
 
 global $wpdb;
 
@@ -22,7 +22,8 @@ $tablename_form_output = $wpdb->prefix . "contest_gal1ery_f_output";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $wp_usermeta_table = $wpdb->prefix . "usermeta";
 
-$cgOptions = $wpdb->get_row("SELECT GalleryName,Version FROM $tablenameoptions WHERE id = '$GalleryID'");
+$cgOptions = $wpdb->get_row($wpdb->prepare( "SELECT GalleryName,Version FROM $tablenameoptions WHERE id = %d",[$GalleryID]));
+
 $GalleryName = $cgOptions->GalleryName;
 $galleryDbVersion = $cgOptions->Version;
 
@@ -791,15 +792,16 @@ $i++;
 if(intval($galleryDbVersion)>=14){
     $selectFormInput = $wpdb->get_results("SELECT * FROM $tablename_create_user_form WHERE GeneralID = 1 ORDER BY Field_Order ASC");
 }else{// then old form
-    $selectFormInput = $wpdb->get_results("SELECT * FROM $tablename_create_user_form WHERE GalleryID = $GalleryID ORDER BY Field_Order ASC");
+    $selectFormInput = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_create_user_form WHERE GalleryID = %d ORDER BY Field_Order ASC",[$GalleryID]));
 }
 
-$checkDataFormOutput = $wpdb->get_results("SELECT * FROM $tablename_create_user_form WHERE GalleryID = $GalleryID and (Field_Type = 'comment-f' or Field_Type = 'text-f' or Field_Type = 'email-f')");
+$checkDataFormOutput = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_create_user_form WHERE GalleryID = %d and (Field_Type = 'comment-f' or Field_Type = 'text-f' or Field_Type = 'email-f')",[$GalleryID]));
+
 //print_r($checkDataFormOutput);
 
+$rowVisualOptions = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_options_visual WHERE GalleryID = %d",[$GalleryID]));
 
-$rowVisualOptions = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE GalleryID = '$GalleryID'");
-@$Field1IdGalleryView = $rowVisualOptions->Field1IdGalleryView;
+$Field1IdGalleryView = $rowVisualOptions->Field1IdGalleryView;
 
 
 // Pr�fen ob es ein Feld gibt welches als Images URL genutzt werden soll

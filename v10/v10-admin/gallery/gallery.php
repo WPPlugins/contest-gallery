@@ -23,7 +23,7 @@ if(!isset($_POST['contest_gal1ery_create_zip'])){
 }
 
 if(!empty($_GET['option_id'])){
-    $GalleryID = sanitize_text_field($_GET['option_id']);
+    $GalleryID = absint($_GET['option_id']);
 }else{
 
     if(empty($_POST['cg_id'])){
@@ -31,7 +31,7 @@ if(!empty($_GET['option_id'])){
         // dann hat er reloaded und einfach die letzte gallerie anzeigen
         $GalleryID = $wpdb->get_var("SELECT MAX(id) FROM $tablenameOptions");
     }else{
-        $GalleryID = sanitize_text_field($_POST['cg_id']);
+        $GalleryID = absint($_POST['cg_id']);
     }
 
 }

@@ -515,7 +515,7 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             cgJsClass.gallery.views.singleViewFunctions.zoomClose(jQuery,$(this));
         });
 
-        jQuery(document).on('click','.cg-center-show-profile-image,.cg-center-image-comments-profile-image',function () {
+        jQuery(document).on('click','.cg-center-show-profile-image',function () {
 
             var gid =$(this).closest('.cgCenterDiv').attr('data-cg-gid');
             var realId =$(this).closest('.cgCenterDiv').attr('data-cg-real-id');
@@ -605,12 +605,6 @@ cgJsClass.gallery.views.singleViewClickEvents = {
             if(isAlternativeFileType){
                 cgJsClass.gallery.views.singleViewFunctions.setAlternativeFileTypeOrVideo(gid,realId,$cgCenterImage,selectedFile.ImgType,selectedFile.guid,selectedFile.NamePic,isAlternativeFileType,$cgCenterDiv,false,true);
             }else{
-                if(selectedFile.rThumb=='90' || selectedFile.rThumb=='270'){
-                    var widthImage = selectedFile.Height;
-                    var heightImage = selectedFile.Width;
-                    selectedFile.Width = widthImage;
-                    selectedFile.Height = heightImage;
-                }
 
                 cgJsClass.gallery.views.singleViewFunctions.setImageWidthHeight(
                     realId,

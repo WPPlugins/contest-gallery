@@ -6,13 +6,19 @@ if (!empty($_POST['cg_deactivate'])) {
 
     $querySETrowDeactivate = 'UPDATE ' . $tablename . ' SET Active = CASE';
     $querySETaddRowDeactivate = ' ELSE Active END WHERE (id) IN (';
+    $queryArgsArray = [];
+    $queryAddArgsArray = [];
+    $queryArgsCounter = 0;
 
     foreach($_POST['cg_deactivate'] as $key => $value){
 
-        $key = sanitize_text_field($key);
+        $key = absint(sanitize_text_field($key));
 
-        $querySETrowDeactivate .= " WHEN (id = $key) THEN 0";
-        $querySETaddRowDeactivate .= "($key), ";
+        $querySETrowDeactivate .= " WHEN (id = %d) THEN 0";
+        $querySETaddRowDeactivate .= "(%d), ";
+        $queryArgsArray[] = $key;
+        $queryAddArgsArray[] = $key;
+        $queryArgsCounter++;
 
         if(!empty($imageArray[$key])){
             unset($imageArray[$key]);
@@ -31,12 +37,17 @@ if (!empty($_POST['cg_deactivate'])) {
 
     }
 
+    // ic = i counter
+    for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+        $queryArgsArray[] =$queryAddArgsArray[$ic];
+    }
+
     $querySETaddRowDeactivate = substr($querySETaddRowDeactivate,0,-2);
     $querySETaddRowDeactivate .= ")";
 
     $querySETrowDeactivate .= $querySETaddRowDeactivate;
 
-    $wpdb->query($querySETrowDeactivate);
+    $wpdb->query($wpdb->prepare($querySETrowDeactivate,$queryArgsArray));
 
 }
 

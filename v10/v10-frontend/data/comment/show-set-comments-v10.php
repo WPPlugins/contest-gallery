@@ -38,6 +38,45 @@ if($options['general']['AllowComments']!=1){
     return;
 }
 
+// check script execution to avoid flooding via reload by developer tools
+$scriptCheckFolderDay = __DIR__.'/script-exec-check/'.date('d');
+$scriptCheckFolderDay = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/script-exec-check/'.date('d');
+
+if(!is_dir($scriptCheckFolderDay)){
+    mkdir($scriptCheckFolderDay, 0755, true);
+}
+
+$scriptCheckFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/script-exec-check';
+
+$userIP = cg_get_user_ip();
+$userIPforFile = str_replace(':','_',$userIP);
+
+$userIpFileWithTime = $scriptCheckFolderDay.'/'.$userIPforFile;
+
+if(is_file($userIpFileWithTime)){
+    $fileTime = intval(file_get_contents($userIpFileWithTime));
+    if(time()-9<$fileTime){
+        ?>
+        <script data-cg-processing="true">// if this exists then everything is fine. Will check if this exits or not
+            cgJsClass.gallery.function.message.show('code 617 - stop flooding');
+        </script>
+        <?php
+        echo "code 617 - stop flodding";
+        return;
+    }
+    file_put_contents($userIpFileWithTime,time());
+}else{
+    file_put_contents($userIpFileWithTime,time());
+}
+
+// remove folders of not current day if exists
+foreach(glob($scriptCheckFolder.'/*') as $dayFolder){
+    if(is_dir($dayFolder) AND $dayFolder!=$scriptCheckFolderDay){
+        cg_remove_folder_recursively($dayFolder);
+    }
+}
+// check script execution to avoid flooding via reload by developer tools --- END
+
 // set already here maybe required for not logged in message
 $pictureID = intval(sanitize_text_field($_REQUEST['pid']));
 
@@ -129,6 +168,7 @@ $commentsFileData[$lastCommentId]['comment'] = $Comment;
 $commentsFileData[$lastCommentId]['WpUserId'] = $WpUserId;
 $commentsFileData[$lastCommentId]['ReviewTstamp'] = '';
 $commentsFileData[$lastCommentId]['Active'] = $Active;
+$commentsFileData[$lastCommentId]['userIP'] = $userIP;
 
 $commentsFileDataTheOnlyOneComment = array();;
 $commentsFileDataTheOnlyOneComment[$lastCommentId] = array();
@@ -139,6 +179,7 @@ $commentsFileDataTheOnlyOneComment[$lastCommentId]['comment'] = $Comment;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['WpUserId'] = $WpUserId;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['ReviewTstamp'] = '';
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['Active'] = $Active;
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['userIP'] = $userIP;
 
 $fp = fopen($commentsFile, 'w');
 fwrite($fp,json_encode($commentsFileData));

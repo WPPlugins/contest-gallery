@@ -219,7 +219,7 @@ cgJsClassAdmin.gallery.load = {
         }));
 
     },
-    changeViewByControl: function ($,$cgStep,$cgStart,isFormSubmit,isInput,isRealFormSubmit,$selected) {
+    changeViewByControl: function ($,$cgStep,$cgStart,isFormSubmit,isInput,isRealFormSubmit,$selected,isFromSortingFiles) {
 
         $('#chooseAll').prop('checked',false);
 
@@ -369,6 +369,10 @@ cgJsClassAdmin.gallery.load = {
 
             if(isNoImagesFound){
                 cgJsClassAdmin.gallery.functions.checkIfFurtherImagesAvailable($);
+            }
+
+            if(isFromSortingFiles){
+                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Files sorted');
             }
 
         }).fail(function(xhr, status, error) {
