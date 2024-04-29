@@ -364,7 +364,8 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
                             continue;
                         }
 
-                        if($entry->Field_Type=='user-check-agreement-field'){
+                        // empty check has to be done otherwise undefined property error might be for Field_Type
+                        if(!empty($entry->Field_Type) && $entry->Field_Type=='user-check-agreement-field'){
                             if($entry->Checked==1 OR empty($entry->Version)){// For old versions Version was always empty
                                 $csvData[$i][$headerColumnsArray[$formFieldId]] = 'checked';
                             }else{

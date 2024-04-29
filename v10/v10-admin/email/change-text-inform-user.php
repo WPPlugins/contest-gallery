@@ -189,7 +189,7 @@ add_action('wp_enqueue_scripts','cg_css_change_text_inform_user');
 			array('%d')
 			);
 			
-			echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
+			//echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 		
 		}
 	

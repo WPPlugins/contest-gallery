@@ -1,9 +1,8 @@
 <?php
-
 if(intval($galleryDbVersion)>=14){
-    $ForwardAfterLoginText = html_entity_decode(stripslashes(nl2br($wpdb->get_var("SELECT ForwardAfterLoginText FROM $tablename_pro_options WHERE GeneralID = '1'"))));
+    $ForwardAfterLoginText = contest_gal1ery_convert_for_html_output($wpdb->get_var("SELECT ForwardAfterLoginText FROM $tablename_pro_options WHERE GeneralID = '1'"));
 }else{
-    $ForwardAfterLoginText = html_entity_decode(stripslashes(nl2br($wpdb->get_var("SELECT ForwardAfterLoginText FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'"))));
+    $ForwardAfterLoginText = contest_gal1ery_convert_for_html_output($wpdb->get_var("SELECT ForwardAfterLoginText FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'"));
 }
 
 global $isForwardAfterLoginTextAppears;
@@ -14,7 +13,7 @@ echo "<p>$ForwardAfterLoginText</p>";
 echo "</div>";
 
 ?>
-
+    <pre>
     <script>
 
         setTimeout(function (){
@@ -24,7 +23,7 @@ echo "</div>";
         window.history.replaceState({}, document.title, location.protocol + '//' + location.host + location.pathname);
 
     </script>
-
+</pre>
 <?php
 
 

@@ -102,16 +102,16 @@ foreach($collectImageIDs as $key => $imageID){
 
         }
 
+        // do not remove, might be not instantly available in first loop
+        $fieldtype="";
+
         foreach($selectContentFieldArray as $key => $formvalue){
 
             //	echo "<br>$i<br>";
-
             // 1. Feld Typ
             // 2. ID des Feldes in F_INPUT
             // 3. Feld Reihenfolge
             // 4. Feld Content
-
-
 
             if($formvalue=='text-f'){$fieldtype="nf"; $n=1; continue;}
             if($fieldtype=="nf" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
@@ -167,8 +167,6 @@ foreach($collectImageIDs as $key => $imageID){
             if($fieldtype=="se" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
             if ($fieldtype=='se' AND $n==3) {
 
-
-
                 $getEntries = $wpdb->get_var( $wpdb->prepare(
                     "
 															SELECT Short_Text
@@ -190,8 +188,6 @@ foreach($collectImageIDs as $key => $imageID){
             if($fieldtype=="url" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
             if($fieldtype=="url" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
             if ($fieldtype=='url' AND $n==3) {
-
-
 
                 $getEntries = $wpdb->get_var( $wpdb->prepare(
                     "
@@ -226,8 +222,8 @@ foreach($collectImageIDs as $key => $imageID){
 
                 if(!empty($getEntries)){
                     $getEntries = nl2br($getEntries);
-                $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
-                $UserEntries .= "$getEntries<br/>";
+                    $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
+                    $UserEntries .= "$getEntries<br/>";
                 }
 
                 $fieldtype='';
@@ -254,8 +250,10 @@ foreach($collectImageIDs as $key => $imageID){
                 }
             }
         }else{
-            $UserEntries .= "<br/><strong>Original File URL:</strong><br/>";
-        $UserEntries .= $selectImageData;
+            if(!empty($selectImageData)){// otherwise must be contact entry
+                $UserEntries .= "<br/><strong>Original File URL:</strong><br/>";
+                $UserEntries .= $selectImageData;
+            }
         }
 
         $UserEntries .= "<br/><br/><strong>Gallery id:</strong> $galeryID<br/>";
@@ -271,10 +269,39 @@ foreach($collectImageIDs as $key => $imageID){
         }else{
             $Msg = $contentMail;
         }
+
+        if($proOptions->InformAdminAllowActivateDeactivate){
+            if(empty(trim($proOptions->InformAdminActivationURL))){
+                $Msg.= '<br>No "Page URL for activation deactivation of entry" configured';
+            }else{
+                $hash = cg_hash_function('---cngl1---'.$imageID);
+                $Msg.= '<br><strong>Activate entry:</strong><br>';
+                $linkOn = trim($proOptions->InformAdminActivationURL).'?cg_on_id='.$imageID.'&cg_hash='.$hash;
+                $Msg.= "<a href='$linkOn' >$linkOn</a>";
+                $Msg.= '<br><br><strong>Deactivate entry:</strong><br>';
+                $linkOff = trim($proOptions->InformAdminActivationURL).'?cg_off_id='.$imageID.'&cg_hash='.$hash;
+                $Msg.= "<a href='$linkOff' >$linkOff</a>";
+            }
+        }
+
         do_action( 'contest_gal1ery_mail_admin', $selectSQLemailAdmin,$Msg,$galeryID);
 
     }else{
         $Msg = $contentMail;
+
+        if($proOptions->InformAdminAllowActivateDeactivate){
+            if(empty(trim($proOptions->InformAdminActivationURL))){
+                $Msg.= '<br>No "Page URL for activation deactivation of entry" configured';
+            }else{
+                $hash = cg_hash_function('---cngl1---'.$imageID);
+                $Msg.= '<br><strong>Activate entry:</strong><br>';
+                $linkOn = trim($proOptions->InformAdminActivationURL).'?cg_on_id='.$imageID.'&cg_hash='.$hash;
+                $Msg.= "<a href='$linkOn' >$linkOn</a>";
+                $Msg.= '<br><br><strong>Deactivate entry:</strong><br>';
+                $linkOff = trim($proOptions->InformAdminActivationURL).'?cg_off_id='.$imageID.'&cg_hash='.$hash;
+                $Msg.= "<a href='$linkOff' >$linkOff</a>";
+            }
+        }
 
         do_action( 'contest_gal1ery_mail_admin', $selectSQLemailAdmin,$Msg,$galeryID);
 

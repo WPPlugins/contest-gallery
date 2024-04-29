@@ -2,7 +2,7 @@
 
 if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
 
-    $optionID = $_GET["option_id"];
+    $optionID = absint($_GET["option_id"]);
 
     global $wpdb;
 
@@ -27,8 +27,21 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
     $tablename_user_vote_mails = $wpdb->prefix . "contest_gal1ery_user_vote_mails";
     $tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
     $tablename_user_comment_mails = $wpdb->prefix . "contest_gal1ery_user_comment_mails";
+    $tablename_wp_pages = $wpdb->prefix . "contest_gal1ery_wp_pages";
 
-    $galleryVersion = $wpdb->get_var("SELECT Version FROM $tablenameOptions WHERE id = '$optionID'");
+    $options = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$optionID'");
+
+    $galleryVersion = $options->Version;
+
+    if(intval($galleryVersion)>=21 || !empty($options->WpPageParent)){
+        $rowObjects = $wpdb->get_results("SELECT * FROM $tablename WHERE GalleryID = '$optionID'");
+        foreach ($rowObjects as $rowObject){
+            if(!empty($rowObject->WpPage)){wp_delete_post($rowObject->WpPage,true);}
+            if(!empty($rowObject->WpPageUser)){wp_delete_post($rowObject->WpPageUser,true);}
+            if(!empty($rowObject->WpPageNoVoting)){wp_delete_post($rowObject->WpPageNoVoting,true);}
+            if(!empty($rowObject->WpPageWinner)){wp_delete_post($rowObject->WpPageWinner,true);}
+        }
+    }
 
     $wpdb->query($wpdb->prepare(
         "
@@ -179,6 +192,43 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
 			",
         $optionID
     ));
+
+    if(!empty($options->WpPageParent)){
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $tablename_wp_pages WHERE WpPage = %d
+			",
+            $options->WpPageParent
+        ));
+        wp_delete_post($options->WpPageParent,true);
+    }
+    if(!empty($options->WpPageParentUser)){
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $tablename_wp_pages WHERE WpPage = %d
+			",
+            $options->WpPageParentUser
+        ));
+        wp_delete_post($options->WpPageParentUser,true);
+    }
+    if(!empty($options->WpPageParentNoVoting)){
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $tablename_wp_pages WHERE WpPage = %d
+			",
+            $options->WpPageParentNoVoting
+        ));
+        wp_delete_post($options->WpPageParentNoVoting,true);
+    }
+    if(!empty($options->WpPageParentWinner)){
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $tablename_wp_pages WHERE WpPage = %d
+			",
+            $options->WpPageParentWinner
+        ));
+        wp_delete_post($options->WpPageParentWinner,true);
+    }
 
     $upload_dir = wp_upload_dir();
 

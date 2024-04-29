@@ -18,7 +18,7 @@ if(strpos($mailExceptions,'User comment notification e-mail') !== false){
 
 echo <<<HEREDOC
         <div class='cg_view_options_row'>
-            <div class="cg_view_option cg_view_option_100_percent $cgProFalse" id="CommNoteActiveContainer">
+            <div class="cg_view_option cg_view_option_100_percent $cgProFalse cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px" id="CommNoteActiveContainer">
                 <div class="cg_view_option_title">
                     <p>Activate new comment notification e-mail for admin<br>
                     <span class="cg_view_option_title_note" style="font-weight: bold;">Will be send after every comment done in frontend</span><br>

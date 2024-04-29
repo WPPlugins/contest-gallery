@@ -16,6 +16,25 @@ if(!isset($galeryIDuser)){
     $galeryIDuser = $GalleryID;
 }
 
+$isProVersion = false;
+$plugin_dir_path = plugin_dir_path(__FILE__);
+if(is_dir ($plugin_dir_path.'/../../../../../../contest-gallery-pro') && strpos(cg_get_version_for_scripts(),'-PRO')!==false){
+    $isProVersion = true;
+}
+
+if(!$isProVersion && isset($optionsSource['interval'])){
+    unset($optionsSource['interval']);
+}
+
+$wp_upload_dir = wp_upload_dir();
+$optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+$optionsSource =json_decode(file_get_contents($optionsPath),true);
+$intervalConf = cg_shortcode_interval_check($GalleryID,$optionsSource,'cg_users_login');
+if(!$intervalConf['shortcodeIsActive']){
+    echo contest_gal1ery_convert_for_html_output($intervalConf['TextWhenShortcodeIntervalIsOff']);
+}else{
+    echo contest_gal1ery_convert_for_html_output($intervalConf['TextWhenShortcodeIntervalIsOn']);
+
 if(!is_user_logged_in()){
     if(!empty($TextBeforeLoginForm)){
         echo "<div id='cgTextBeforeLoginFormContainer' >";
@@ -26,7 +45,7 @@ if(!is_user_logged_in()){
 
 echo "<div id='cg_user_login_div' class='mainCGdivUploadForm mainCGdivLoginForm $mainCGdivUploadFormType $cgHideUserAjaxLoginForm $FeControlsStyleLogin $BorderRadiusLogin' data-cg-gid='$galeryIDuser' >";
 
-echo "<div class='cg-close-upload-form $FeControlsStyleLogin $cgHideUserAjaxLoginFormCloseButton' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_Close'>";
+    echo "<div class='cg_hover_effect cg-close-upload-form $FeControlsStyleLogin $cgHideUserAjaxLoginFormCloseButton' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_Close'>";
 echo "</div>";
 
 //$check = wp_create_nonce("check");
@@ -131,6 +150,8 @@ echo "<input type='hidden' id='cg_language_ResetPasswordSuccessfully' value='$la
 echo "<input type='hidden' id='cg_language_MinAmountOfCharacters' value='$language_MinAmountOfCharacters'>";
 
 echo "</div>";
+
+}
 
 
 

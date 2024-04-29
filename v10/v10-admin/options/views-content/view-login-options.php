@@ -217,7 +217,7 @@ if(strpos($mailExceptions,'Lost password e-mail') !== false){
 
 echo <<<HEREDOC
         <div class='cg_view_options_row'>
-                <div class="cg_view_option cg_view_option_100_percent $cgProFalse" id="LostPasswordMailActiveContainer">
+                <div class="cg_view_option  cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px cg_view_option_100_percent $cgProFalse" id="LostPasswordMailActiveContainer">
                     <div class="cg_view_option_title">
                         <p>Lost password reset option in login form<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span></span></p>
                     </div>

@@ -45,7 +45,9 @@ add_action('cg_is_alternative_file_type_audio','cg_is_alternative_file_type_audi
 if(!function_exists('cg_is_alternative_file_type_audio')){
     function cg_is_alternative_file_type_audio($ImgType){
 
-        // to be done
+        if($ImgType=='mp3' || $ImgType=='wav' || $ImgType=='m4a' || $ImgType=='ogg'){
+            return true;
+        }
 
         return false;
 
@@ -55,8 +57,8 @@ if(!function_exists('cg_is_alternative_file_type_audio')){
 add_action('cg_is_is_image','cg_is_is_image');
 if(!function_exists('cg_is_is_image')){
     function cg_is_is_image($ImgType){
-
-        if($ImgType=='jpg' || $ImgType=='png' || $ImgType=='gif' || $ImgType=='ico'){
+        // !important, do not remove jpeg, is for additional files type!!!
+        if($ImgType=='jpeg' || $ImgType=='jpg' || $ImgType=='png' || $ImgType=='gif' || $ImgType=='ico'){
             return true;
         }
 

@@ -4,13 +4,10 @@ $imageId = $_GET['image_id'];
 $GalleryID = $_GET['option_id'];
 $gid = $_GET['option_id'];
 
-
 // Tabellennamen ermitteln, GalleryID wurde als Shortcode bereits �bermittelt.
 global $wpdb;
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
-
-echo "<br/>";
 
 $start = sanitize_text_field(!empty($_GET["start"]) ? $_GET["start"] : 0);
 $start = intval($start) ? $start : 0;
@@ -138,31 +135,53 @@ foreach ($googleUsers as $googleUser){
 }
 // select google users --- END
 
-
-/*echo "<pre>";
-print_r($wpUserIdsArray);
-echo "</pre>";*/
-
 $widthOriginalImg = $imageData->Width;
 $heightOriginalImg = $imageData->Height;
 $rThumb = $imageData->rThumb;
 $WpUpload = $imageData->WpUpload;
+
+if(!empty($imageData->MultipleFiles) && $imageData->MultipleFiles!='""'){
+    $MultipleFilesUnserialized = unserialize($imageData->MultipleFiles);
+    if(!empty($MultipleFilesUnserialized)){
+        //check for sure if really exists and unserialize went right, because might happen that "" was in database from earlier versions
+        foreach($MultipleFilesUnserialized as $order => $MultipleFile){
+            if($order==1 && empty($MultipleFile['isRealIdSource'])){
+                $ImgType = (!empty($MultipleFile['ImgType'])) ? $MultipleFile['ImgType'] : 0;
+                $widthOriginalImg = (!empty($MultipleFile['Width'])) ? $MultipleFile['Width'] : 0;
+                $heightOriginalImg = (!empty($MultipleFile['Height'])) ? $MultipleFile['Height'] : 0;
+                $rThumb = (!empty($MultipleFile['rThumb'])) ? $MultipleFile['rThumb'] : '';
+                $WpUpload = (!empty($MultipleFile['WpUpload'])) ? $MultipleFile['WpUpload'] : 0;
+                break;
+            }
+        }
+    }
+}
+
 $status = ($imageData->Active>0) ? 'activated' : 'deactivated';
 
-$wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = '$imageData->WpUpload'");
-$image_url = $wp_image_info->guid;
-$post_title = $wp_image_info->post_title;
-$post_description = $wp_image_info->post_content;
-$post_excerpt = $wp_image_info->post_excerpt;
-$post_type = $wp_image_info->post_mime_type;
-$wp_image_id = $wp_image_info->ID;
-$sourceOriginalImgShow = $image_url;
+if($ImgType=='con'){
+    $image_url = '';
+    $post_title = '';
+    $post_description = '';
+    $post_excerpt = '';
+    $post_type = '';
+    $wp_image_id = '';
+    $sourceOriginalImgShow = '';
+}else{
+    $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = '$WpUpload'");
+    $image_url = $wp_image_info->guid;
+    $post_title = $wp_image_info->post_title;
+    $post_description = $wp_image_info->post_content;
+    $post_excerpt = $wp_image_info->post_excerpt;
+    $post_type = $wp_image_info->post_mime_type;
+    $wp_image_id = $wp_image_info->ID;
+    $sourceOriginalImgShow = $image_url;
+}
 
 if(cg_is_is_image($ImgType)){
 
 $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
 $imageThumb = $imageThumb[0];
-
 
 $WidthThumb = 300;
 $HeightThumb = 200;
@@ -263,12 +282,12 @@ echo "<div id='cgVotes'>";
 echo '<div id=\'cgVotesExport\'>
 <form method="POST" action="?page='.cg_get_version().'/index.php&cg_picture_id='.$imageId.'&cg_export_votes=true">
 <input type="hidden" name="cg_export_votes" value="true">
-<input type="hidden" name="cg_picture_id" value="'.$imageId.'">
+<input type="hidden" name="cg_picture_id" id="cg_picture_id" value="'.$imageId.'">
 <input type="hidden" name="cg_option_id" value="'.$GalleryID.'">
-<input class="cg_backend_button_gallery_action" type="submit" value="Export votes"></form>
+<input class="cg_backend_button_gallery_action" type="submit" value="Export votes" style="margin: 0 auto;"></form>
 </div>';
 
-echo "<form action='?page=".cg_get_version()."/index.php&show_votes=true&show_votes=true&image_id=$imageId&option_id=$GalleryID' method=\"post\" class=\"cg_load_backend_submit\">";
+echo "<form  data-cg-submit-message='Votes corrected'  action='?page=".cg_get_version()."/index.php&show_votes=true&show_votes=true&image_id=$imageId&option_id=$GalleryID' method=\"post\" class=\"cg_load_backend_submit\">";
 echo '<input type="hidden" name="cg_remove_votes" value="true">';
 
 
@@ -297,17 +316,23 @@ echo "<div id='cgVotesImage'>";
                     echo '<source src="'.$sourceOriginalImgShow.'" type="video/'.$ImgType.'">';
                 echo '</video>';
             echo '</a>';
-        }else{
-        echo '<div id="cgVotesImageVisualContent">';
-        echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
-        //echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img src="'.$WPdestination.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
-        echo "</div>";
+        }else if(cg_is_is_image($ImgType)){
+            echo '<div id="cgVotesImageVisualContent">';
+                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
+            echo "</div>";
+        }else{// then must be simple contact form entry
+            echo '<div id="cgVotesImageVisualContent">';
+            echo "</div>";
         }
 
         echo '<div id="cgVotesImageVisualId">';
 
-        echo "<strong>file id:</strong> $imageData->id";
-        echo "<strong>status:</strong> $status";
+        if($ImgType=='con'){
+            echo "<strong>Contact form entry ID:</strong> $imageData->id";
+        }else{
+            echo "<strong>Entry ID:</strong> $imageData->id";
+        }
+        echo "<br><strong>status:</strong> $status";
         echo "<br>";
         echo "<strong>IP:</strong><span style='font-size:12px;'>$userIP</span>";
         if($proOptions->RegUserUploadOnly==2){
@@ -328,9 +353,11 @@ echo "<div id='cgVotesImage'>";
     echo "</div>";
 
     echo "<div id='cgVotesImageInfo'>";
-        echo "<div class='cg-votes-image-info-header'>File name (original WordPress title):</div>";
-        echo "<div class='cg-votes-image-info-content'>$post_title</div>";
-        echo "<div class='cg-votes-image-info-header'>Upload time:</div>";
+        if($ImgType!='con'){
+            echo "<div class='cg-votes-image-info-header'>File name (original WordPress title):</div>";
+            echo "<div class='cg-votes-image-info-content'>$post_title</div>";
+        }
+        echo "<div class='cg-votes-image-info-header'>Entry time:</div>";
         echo "<div class='cg-votes-image-info-content'><span id='cgVotesUploadTimeTimestamp'>$imageData->Timestamp</span>$uploadTime</div>";
         echo "<div class='cg-votes-image-info-header'>Count one star voting:</div>";
         echo "<div class='cg-votes-image-info-content'>";
@@ -563,7 +590,7 @@ if($votingDataLength>50){
 
         echo "<div id='cgVotesContent'>";
             echo "<br>";
-            echo "<p>This file has no votes</p>";
+        echo "<p>This entry has no votes</p>";
         echo "</div>";
 
     }

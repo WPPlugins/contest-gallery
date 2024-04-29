@@ -1,6 +1,29 @@
 jQuery(document).ready(function($){
 
-    // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+    var $wpBodyContent = jQuery('#wpbody-content');
+    var $cg_main_container = jQuery('#cg_main_container');
+    var $cgGoTopOptions = jQuery('#cgGoTopOptions');
+
+    cgJsClassAdmin.index.functions.cgSetVersionForUrlJs($('#cgGetVersionForUrlJs').val());
+
+    cgJsClassAdmin.index.vars.$wpBodyContent = $wpBodyContent;
+    cgJsClassAdmin.index.vars.$cg_main_container = $cg_main_container;
+    cgJsClassAdmin.index.vars.$cgGoTopOptions = $cgGoTopOptions;
+    cgJsClassAdmin.index.vars.windowHeight = $(window).height();
+    cgJsClassAdmin.index.functions.resize(cgJsClassAdmin.index.vars.$wpBodyContent,cgJsClassAdmin.index.vars.$cg_main_container);
+
+    $( window ).resize(function(e) {
+        cgJsClassAdmin.index.vars.windowHeight = $(window).height();
+        cgJsClassAdmin.index.functions.resize(cgJsClassAdmin.index.vars.$wpBodyContent,cgJsClassAdmin.index.vars.$cg_main_container);
+    });
+
+    // if user click on wordpress collapse menu
+    $( document ).on('click','#collapse-menu',function (e) {
+        cgJsClassAdmin.index.vars.windowHeight = $(window).height();
+        cgJsClassAdmin.index.functions.resize(cgJsClassAdmin.index.vars.$wpBodyContent,cgJsClassAdmin.index.vars.$cg_main_container);
+    });
+
+        // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
     //cgJsClassAdmin.index.vars.cgVersionLocalStorageName = 'cgVersionLocalStorage'+'/'+location.hostname+location.pathname;
 
     cgJsClassAdmin.index.functions.checkIfIsIE();
@@ -9,6 +32,11 @@ jQuery(document).ready(function($){
     //cgJsClassAdmin.index.indexeddb.init();
 
     cgJsClassAdmin.index.vars.wpVersion = cgJsClassAdmin.index.functions.getWpVersionAsInteger();
+
+    if(location.search.indexOf('index.php&')>-1){
+        var searchToReplace = location.search.replace('index.php&','index.php#');
+        window.history.replaceState(null, null, searchToReplace);
+    }
 
     if(location.hash!='' && location.hash!='#' && location.hash!='#main'){// then must be browser reload by user
 
@@ -54,7 +82,6 @@ jQuery(document).ready(function($){
     };
 
     $(document).on('submit','.cg_load_backend_submit',function (e) {
-
         e.preventDefault();
         $(window).scrollTop(0);
         cgJsClassAdmin.index.functions.cgLoadBackend($(this),$(this).hasClass('cg_load_backend_submit_save_data'));
@@ -62,7 +89,6 @@ jQuery(document).ready(function($){
     });
 
     $(document).on('click','.cg_load_backend_link',function (e) {
-
         e.preventDefault();
         cgJsClassAdmin.index.functions.cgLoadBackend($(this));
 

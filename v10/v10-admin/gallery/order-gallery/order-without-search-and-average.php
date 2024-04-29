@@ -67,7 +67,6 @@ if ($order == 'rating_desc') {
 
     }
     if ($AllowRating == 2) {
-
         $sumCountS = "SUM( CASE WHEN $tablenameIP.pid > 0 AND $tablenameIP.RatingS = '1' AND $tablename.id = $tablenameIP.pid THEN 1 ELSE 0 END) AS CountStotalCount";
 
         $selectSQLQuery ="SELECT CountStotalCount, $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountS,
@@ -75,12 +74,12 @@ if ($order == 'rating_desc') {
                    CASE WHEN NOT EXISTS(SELECT NULL FROM $tablenameIP WHERE $tablename.id = $tablenameIP.pid)
                       THEN 1
                       ELSE 0
-                   END 
+                   END
                   ) AS CountSnotExists
-                        FROM $tablenameIP, $tablename WHERE 
+                        FROM $tablenameIP, $tablename WHERE
                         ($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.RatingS > 0 $selectWinnersOnly$selectActiveOnly$selectInactiveOnly) OR 
                         ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)
-                        GROUP BY $tablename.id) AS CountStotalDataCollect 
+                        GROUP BY $tablename.id) AS CountStotalDataCollect
                         GROUP BY id ORDER BY CountStotalCount DESC, id DESC LIMIT %d, %d
                         ";
 
@@ -88,7 +87,6 @@ if ($order == 'rating_desc') {
 
     }
 }
-
 
 
 if ($order == 'rating_asc') {
@@ -171,7 +169,7 @@ if ($order == 'rating_desc_with_manip') {
 
         $sumCountR .= " ) AS CountRtotalCountAdd";
 
-        $selectSQL = "SELECT (CountRtotalCount+CountRtotalCountAdd) AS CountRtotalCountWithManip, $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
+        $selectSQLQuery = "SELECT (CountRtotalCount+CountRtotalCountAdd) AS CountRtotalCountWithManip, $fieldsToSelectString  from (SELECT DISTINCT $tablename.*, $tablenameIP.pid, $sumCountR,
                   (
                    CASE WHEN NOT EXISTS(SELECT NULL FROM $tablenameIP WHERE $tablename.id = $tablenameIP.pid)
                       THEN 1
@@ -181,7 +179,7 @@ if ($order == 'rating_desc_with_manip') {
                         FROM $tablenameIP, $tablename WHERE 
                         ($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0 $selectWinnersOnly$selectActiveOnly$selectInactiveOnly) OR 
                         ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)
-                        GROUP BY $tablename.id) AS CountRtotalDataCollectWithManip 
+                        GROUP BY $tablename.id) AS CountRtotalDataCollectWithManip
                         GROUP BY id ORDER BY CountRtotalCountWithManip DESC, id DESC LIMIT %d, %d";
 
         $selectSQL = $wpdb->get_results($wpdb->prepare($selectSQLQuery,[$GalleryID,$GalleryID,$start,$step]));
@@ -242,7 +240,7 @@ if ($order == 'rating_asc_with_manip') {
                         FROM $tablenameIP, $tablename WHERE 
                         ($tablename.id = $tablenameIP.pid AND $tablename.GalleryID = %d AND $tablenameIP.Rating > 0 $selectWinnersOnly$selectActiveOnly$selectInactiveOnly) OR 
                         ($tablename.id != $tablenameIP.pid AND $tablename.GalleryID = %d $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)
-                        GROUP BY $tablename.id) AS CountRtotalDataCollectWithManip 
+                        GROUP BY $tablename.id) AS CountRtotalDataCollectWithManip
                         GROUP BY id ORDER BY CountRtotalCountWithManip ASC, id ASC LIMIT %d, %d";
 
         $selectSQL = $wpdb->get_results($wpdb->prepare($selectSQLQuery,[$GalleryID,$GalleryID,$start,$step]));

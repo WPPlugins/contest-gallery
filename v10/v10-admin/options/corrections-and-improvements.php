@@ -27,6 +27,8 @@ $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmatio
 $table_usermeta = $wpdb->base_prefix . "usermeta";
 $table_posts = $wpdb->prefix."posts";
 $table_users = $wpdb->base_prefix."users";
+$tablename_wp_pages = $wpdb->base_prefix."contest_gal1ery_wp_pages";
+$tablename_entries = $wpdb->base_prefix."contest_gal1ery_entries";
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
@@ -51,76 +53,13 @@ $thumbSizesWp['thumbnail_size_w'] = get_option("thumbnail_size_w");
 $thumbSizesWp['medium_size_w'] = get_option("medium_size_w");
 $thumbSizesWp['large_size_w'] = get_option("large_size_w");
 
-if(isset($_POST['action_correct_deleted_for_frontend'])){
-
-    $selectSQL = $wpdb->get_results( "SELECT id FROM $tablename WHERE GalleryID = '$GalleryID' AND Active = '1'" );
-
-    if(!empty($selectSQL)){
-
-        $idsArray = array();
-
-        foreach ($selectSQL as $rowObject){
-
-            $idsArray[] = $rowObject->id;
-
-        }
-
-        $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images.json";
-        $fp = fopen($jsonFile, 'r');
-        $imageArray = json_decode(fread($fp, filesize($jsonFile)),true);
-        fclose($fp);
-
-        foreach ($imageArray as $imageId => $imageDataArray){
-
-            if(!in_array($imageId,$idsArray)){
-
-                if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageDataArray['Timestamp']."_".$imageDataArray['NamePic']."413.html")){
-                    unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageDataArray['Timestamp']."_".$imageDataArray['NamePic']."413.html");
-                }
-                if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$imageId.".json")){
-                    unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$imageId.".json");
-                }
-                if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$imageId.".json")){
-                    unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$imageId.".json");
-                }
-                if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$imageId.".json")){
-                    unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$imageId.".json");
-                }
-
-                if(!empty($imageArray[$imageId])){
-                    unset($imageArray[$imageId]);
-                }
-
-            }
-
-        }
-
-        // set image data, das ganze gesammelte
-        $jsonFile = $upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json';
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, json_encode($imageArray));
-        fclose($fp);
-
-
-        $tstampFile = $upload_dir["basedir"]."/contest-gallery/gallery-id-$GalleryID/json/$GalleryID-gallery-tstamp.json";
-
-        $fp = fopen($tstampFile, 'w');
-        fwrite($fp, time());
-        fclose($fp);
-
-        $correctStatusText1 = 'Corrected';
-        $correctStatusClass1 = 'cg_corrected';
-
-    }
-
-}
-
 $correctStatusText2 = 'Correct';
 $correctStatusClass2 = '';
 
 if(isset($_POST['action_correct_information_for_frontend'])){
 
-    do_action('cg_json_upload_form_info_data_files',$GalleryID,null);
+    //do_action('cg_json_upload_form_info_data_files',$GalleryID,null);
+    cg_json_upload_form_info_data_files_new($GalleryID);
     $correctStatusText2 = 'Corrected';
     $correctStatusClass2 = 'cg_corrected';
 
@@ -130,10 +69,12 @@ $correctStatusClass3 = '';
 
 if(isset($_POST['action_correct_not_shown_for_frontend'])){
 
-    $picsSQL = $wpdb->get_results( "SELECT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE $tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload ORDER BY $tablename.id DESC");
+    $picsSQL = $wpdb->get_results( "SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
+                                              ($tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload) OR 
+                                              ($tablename.GalleryID='$GalleryID' AND $tablename.Active='1' AND $tablename.WpUpload = 0) 
+                                          GROUP BY $tablename.id ORDER BY $tablename.id DESC");
+
     $imageArray = array();
-
-
     $RatingOverviewArray = cg_get_correct_rating_overview($GalleryID);
 
     // add all json files and generate images array
@@ -143,7 +84,8 @@ if(isset($_POST['action_correct_not_shown_for_frontend'])){
 
     }
 
-    cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
+    //cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
+	cg_json_upload_form_info_data_files_new($GalleryID);
 
     $correctStatusText3 = 'Corrected';
     $correctStatusClass3 = 'cg_corrected';
@@ -419,29 +361,24 @@ if($proOptions->IsModernFiveStar == 0 AND ($options->AllowRating == 1 OR ($optio
         );
 
         $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
-        $fp = fopen($jsonFile, 'r');
-        $optionsArray = json_decode(fread($fp, filesize($jsonFile)),true);
-        fclose($fp);
-
-        if(!empty($optionsArray[$GalleryID])){
-            $optionsArray = $optionsArray[$GalleryID];
-        }
+        $optionsArray = json_decode(file_get_contents($jsonFile),true);
 
         $optionsArray['pro']['IsModernFiveStar'] = 1;
+        if(!empty($optionsArray[$GalleryID])){$optionsArray[$GalleryID]['pro']['IsModernFiveStar'] = 1;}
+        if(!empty($optionsArray[$GalleryID.'-u'])){$optionsArray[$GalleryID.'-u']['pro']['IsModernFiveStar'] = 1;}
+        if(!empty($optionsArray[$GalleryID.'-nv'])){$optionsArray[$GalleryID.'-nv']['pro']['IsModernFiveStar'] = 1;}
+        if(!empty($optionsArray[$GalleryID.'-w'])){$optionsArray[$GalleryID.'-w']['pro']['IsModernFiveStar'] = 1;}
 
         $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, json_encode($optionsArray));
-        fclose($fp);
+        file_put_contents($jsonFile,json_encode($optionsArray));
 
         // !IMPORTANT otherwise indexed db will be not reloaded
         $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-gallery-tstamp.json";
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, json_encode(time()));
-        fclose($fp);
+        file_put_contents($jsonFile, json_encode(time()));
 
         $correctStatusText5 = 'Corrected<br>You need to reload the gallery in frontend<br>Check translation files or options for average sorting translation';
         $correctStatusClass5 = 'cg_corrected';
+
     }
 
     $correctContent5 = '<div class="cg_corrections_container">
@@ -450,7 +387,7 @@ if($proOptions->IsModernFiveStar == 0 AND ($options->AllowRating == 1 OR ($optio
             <div class="cg_corrections_description">Correct it to see percentage for each star by hovering rating and to be able to sort by average rating in frontend.</div>
         </div>
         <div class="cg_corrections_action '.$correctStatusClass5.'">                
-            <form method="POST" action="?page='.cg_get_version().'/index.php&amp;corrections_and_improvements=true&amp;option_id='.$GalleryID.'" class="cg_load_backend_submit">
+            <form method="POST" action="?page='.cg_get_version().'/index.php&amp;corrections_and_improvements=true&amp;option_id='.$GalleryID.'" data-cg-submit-message="Corrected"   class="cg_load_backend_submit">
                 <input type="hidden" name="action_correct_to_modern_five_star" value="true">
                 <input type="hidden" name="option_id" value="'.$GalleryID.'">
                 <span class="cg_corrections_action_submit">'.$correctStatusText5.'</span>
@@ -463,10 +400,480 @@ if($proOptions->IsModernFiveStar == 0 AND ($options->AllowRating == 1 OR ($optio
 
 $correctStatusText6 = 'Repair';
 $correctStatusClass6 = '';
-
 if(isset($_POST['action_correct_not_visible_for_frontend'])){
 
-    $picsSQL = $wpdb->get_results( "SELECT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE $tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload ORDER BY $tablename.id DESC");
+    // check if parent pages exists and required before
+    if(floatval($options->Version)>=21){
+
+        $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
+        $optionsArray = json_decode(file_get_contents($jsonFile),true);
+
+        $WpPageParent = get_post( $options->WpPageParent );
+        $WpPageParentUser = get_post( $options->WpPageParentUser );
+        $WpPageParentNoVoting = get_post( $options->WpPageParentNoVoting );
+        $WpPageParentWinner = get_post( $options->WpPageParentWinner );
+
+        $tag = get_term_by('slug', ' contest-gallery-plugin-tag','post_tag');
+        if(empty($tag)){
+            $tag = cg_create_contest_gallery_plugin_tag();
+            $term_id = $tag['term_id'];
+        }else{
+            $term_id = $tag->term_id;
+        }
+
+        $hasParentPageRepaired = false;
+        if(empty($WpPageParent)){
+            $hasParentPageRepaired = true;
+            // cg_gallery shortcode
+            $array = [
+                'post_title'=>'Contest Gallery ID '.$options->id,
+                'post_type'=>'contest-gallery',
+                'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                    "<!--This is a comment: cg_galley... shortcode is required to display Contest Gallery on a Contest Gallery Custom Post Type page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode also on any other of your pages.-->"."\r\n".
+                    "[cg_gallery id=\"$GalleryID\"]"."\r\n".
+                    "<!-- /wp:shortcode -->",
+                'post_mime_type'=>'contest-gallery-plugin-page',
+                'post_status'=>'publish',
+            ];
+            $WpPageParent = wp_insert_post($array);
+            $options->WpPageParent = $WpPageParent;
+            $wpdb->update(
+                "$tablenameOptions",
+                array('WpPageParent' => $WpPageParent),
+                array('id' => $options->id),
+                array('%d'),
+                array('%d')
+            );
+            $wpdb->query( $wpdb->prepare(
+                "
+				INSERT INTO $tablename_wp_pages
+					( id,WpPage
+					 )
+					VALUES ( %s,%d
+					)
+				",
+                '',$WpPageParent
+            ) );
+
+            $picsSQL = $wpdb->get_results( "SELECT DISTINCT id, WpPage FROM $tablename WHERE GalleryID = '$GalleryID'");
+
+            $querySETrowForPostIds = 'UPDATE ' . $table_posts . ' SET post_parent = CASE ID ';
+            $querySETaddRowForPostIds = ' ELSE post_parent END WHERE ID IN (';
+            $queryArgsArray = [];
+            $queryAddArgsArray = [];
+            $queryArgsCounter = 0;
+
+            foreach ($picsSQL as $rowObject) {
+                $querySETrowForPostIds .= " WHEN %d THEN %d";
+                $querySETaddRowForPostIds .= "%d,";
+                $queryArgsArray[] = $rowObject->WpPage;
+                $queryArgsArray[] = $WpPageParent;
+                $queryAddArgsArray[] = $rowObject->WpPage;
+                $queryArgsCounter++;
+            }
+
+            // ic = i counter
+            for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                $queryArgsArray[] =$queryAddArgsArray[$ic];
+            }
+
+            $querySETaddRowForPostIds = substr($querySETaddRowForPostIds,0,-1);
+            $querySETaddRowForPostIds .= ")";
+
+            $querySETrowForPostIds .= $querySETaddRowForPostIds;
+            $wpdb->query($wpdb->prepare($querySETrowForPostIds,$queryArgsArray));
+
+            $optionsArray['general']['WpPageParent'] = $WpPageParent;
+            if(!empty($optionsArray[$GalleryID])){$optionsArray[$GalleryID]['general']['WpPageParent'] = $WpPageParent;}
+            if(!empty($optionsArray[$GalleryID.'-u'])){$optionsArray[$GalleryID.'-u']['general']['WpPageParent'] = $WpPageParent;}
+            if(!empty($optionsArray[$GalleryID.'-nv'])){$optionsArray[$GalleryID.'-nv']['general']['WpPageParent'] = $WpPageParent;}
+            if(!empty($optionsArray[$GalleryID.'-w'])){$optionsArray[$GalleryID.'-w']['general']['WpPageParent'] = $WpPageParent;}
+
+        }
+
+        // cg_gallery_user shortcode
+        if(empty($WpPageParentUser)){
+            $hasParentPageRepaired = true;
+            $array = [
+                'post_title'=>'Contest Gallery ID '.$options->id.' user',
+                'post_type'=>'contest-gallery',
+                'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                    "<!--This is a comment: cg_galley... shortcode is required to display Contest Gallery on a Contest Gallery Custom Post Type page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode also on any other of your pages.-->"."\r\n".
+                    "[cg_gallery_user id=\"$GalleryID\"]"."\r\n".
+                    "<!-- /wp:shortcode -->",
+                'post_mime_type'=>'contest-gallery-plugin-page',
+                'post_status'=>'publish',
+            ];
+
+            $WpPageParentUser = wp_insert_post($array);
+            $options->WpPageParentUser = $WpPageParentUser;
+            $wpdb->update(
+                "$tablenameOptions",
+                array('WpPageParentUser' => $WpPageParentUser),
+                array('id' => $options->id),
+                array('%d'),
+                array('%d')
+            );
+            $wpdb->query( $wpdb->prepare(
+                "
+				INSERT INTO $tablename_wp_pages
+					( id,WpPage
+					 )
+					VALUES ( %s,%d
+					)
+				",
+                '',$WpPageParentUser
+            ) );
+
+            $picsSQL = $wpdb->get_results( "SELECT DISTINCT id, WpPageUser FROM $tablename WHERE GalleryID = '$GalleryID'");
+
+            $querySETrowForPostIds = 'UPDATE ' . $table_posts . ' SET post_parent = CASE ID ';
+            $querySETaddRowForPostIds = ' ELSE post_parent END WHERE ID IN (';
+            $queryArgsArray = [];
+            $queryAddArgsArray = [];
+            $queryArgsCounter = 0;
+
+            foreach ($picsSQL as $rowObject) {
+                $querySETrowForPostIds .= " WHEN %d THEN %d";
+                $querySETaddRowForPostIds .= "%d,";
+                $queryArgsArray[] = $rowObject->WpPageUser;
+                $queryArgsArray[] = $WpPageParentUser;
+                $queryAddArgsArray[] = $rowObject->WpPageUser;
+                $queryArgsCounter++;
+            }
+
+            // ic = i counter
+            for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                $queryArgsArray[] =$queryAddArgsArray[$ic];
+            }
+
+            $querySETaddRowForPostIds = substr($querySETaddRowForPostIds,0,-1);
+            $querySETaddRowForPostIds .= ")";
+
+            $querySETrowForPostIds .= $querySETaddRowForPostIds;
+            $wpdb->query($wpdb->prepare($querySETrowForPostIds,$queryArgsArray));
+
+            $optionsArray['general']['WpPageParentUser'] = $WpPageParentUser;
+            if(!empty($optionsArray[$GalleryID])){$optionsArray[$GalleryID]['general']['WpPageParentUser'] = $WpPageParentUser;}
+            if(!empty($optionsArray[$GalleryID.'-u'])){$optionsArray[$GalleryID.'-u']['general']['WpPageParentUser'] = $WpPageParentUser;}
+            if(!empty($optionsArray[$GalleryID.'-nv'])){$optionsArray[$GalleryID.'-nv']['general']['WpPageParentUser'] = $WpPageParentUser;}
+            if(!empty($optionsArray[$GalleryID.'-w'])){$optionsArray[$GalleryID.'-w']['general']['WpPageParentUser'] = $WpPageParentUser;}
+
+        }
+
+        // cg_gallery_no_voting shortcode
+        if(empty($WpPageParentNoVoting)){
+            $hasParentPageRepaired = true;
+            $array = [
+                'post_title'=>'Contest Gallery ID '.$options->id.' no voting',
+                'post_type'=>'contest-gallery',
+                'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                    "<!--This is a comment: cg_galley... shortcode is required to display Contest Gallery on a Contest Gallery Custom Post Type page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode also on any other of your pages.-->"."\r\n".
+                    "[cg_gallery_no_voting id=\"$GalleryID\"]"."\r\n".
+                    "<!-- /wp:shortcode -->",
+                'post_mime_type'=>'contest-gallery-plugin-page',
+                'post_status'=>'publish',
+            ];
+
+            $WpPageParentNoVoting = wp_insert_post($array);
+            $options->WpPageParentNoVoting = $WpPageParentNoVoting;
+            $wpdb->update(
+                "$tablenameOptions",
+                array('WpPageParentNoVoting' => $WpPageParentNoVoting),
+                array('id' => $options->id),
+                array('%d'),
+                array('%d')
+            );
+            $wpdb->query( $wpdb->prepare(
+                "
+				INSERT INTO $tablename_wp_pages
+					( id,WpPage
+					 )
+					VALUES ( %s,%d
+					)
+				",
+                '',$WpPageParentNoVoting
+            ) );
+
+            $picsSQL = $wpdb->get_results( "SELECT DISTINCT id, WpPageNoVoting FROM $tablename WHERE GalleryID = '$GalleryID'");
+
+            $querySETrowForPostIds = 'UPDATE ' . $table_posts . ' SET post_parent = CASE ID ';
+            $querySETaddRowForPostIds = ' ELSE post_parent END WHERE ID IN (';
+            $queryArgsArray = [];
+            $queryAddArgsArray = [];
+            $queryArgsCounter = 0;
+
+            foreach ($picsSQL as $rowObject) {
+                $querySETrowForPostIds .= " WHEN %d THEN %d";
+                $querySETaddRowForPostIds .= "%d,";
+                $queryArgsArray[] = $rowObject->WpPageNoVoting;
+                $queryArgsArray[] = $WpPageParentNoVoting;
+                $queryAddArgsArray[] = $rowObject->WpPageNoVoting;
+                $queryArgsCounter++;
+            }
+
+            // ic = i counter
+            for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                $queryArgsArray[] =$queryAddArgsArray[$ic];
+            }
+
+            $querySETaddRowForPostIds = substr($querySETaddRowForPostIds,0,-1);
+            $querySETaddRowForPostIds .= ")";
+
+            $querySETrowForPostIds .= $querySETaddRowForPostIds;
+            $wpdb->query($wpdb->prepare($querySETrowForPostIds,$queryArgsArray));
+
+            $optionsArray['general']['WpPageParentNoVoting'] = $WpPageParentNoVoting;
+            if(!empty($optionsArray[$GalleryID])){$optionsArray[$GalleryID]['general']['WpPageParentNoVoting'] = $WpPageParentNoVoting;}
+            if(!empty($optionsArray[$GalleryID.'-u'])){$optionsArray[$GalleryID.'-u']['general']['WpPageParentNoVoting'] = $WpPageParentNoVoting;}
+            if(!empty($optionsArray[$GalleryID.'-nv'])){$optionsArray[$GalleryID.'-nv']['general']['WpPageParentNoVoting'] = $WpPageParentNoVoting;}
+            if(!empty($optionsArray[$GalleryID.'-w'])){$optionsArray[$GalleryID.'-w']['general']['WpPageParentNoVoting'] = $WpPageParentNoVoting;}
+
+        }
+
+        // cg_gallery_winner shortcode
+        if(empty($WpPageParentWinner)){
+            $hasParentPageRepaired = true;
+            $array = [
+                'post_title'=>'Contest Gallery ID '.$options->id.' winner',
+                'post_type'=>'contest-gallery',
+                'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                    "<!--This is a comment: cg_galley... shortcode is required to display Contest Gallery on a Contest Gallery Custom Post Type page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode also on any other of your pages.-->"."\r\n".
+                    "[cg_gallery_winner id=\"$GalleryID\"]"."\r\n".
+                    "<!-- /wp:shortcode -->",
+                'post_mime_type'=>'contest-gallery-plugin-page',
+                'post_status'=>'publish',
+            ];
+
+            $WpPageParentWinner = wp_insert_post($array);
+            $options->WpPageParentWinner = $WpPageParentWinner;
+            $wpdb->update(
+                "$tablenameOptions",
+                array('WpPageParentWinner' => $WpPageParentWinner),
+                array('id' => $options->id),
+                array('%d'),
+                array('%d')
+            );
+            $wpdb->query( $wpdb->prepare(
+                "
+				INSERT INTO $tablename_wp_pages
+					( id,WpPage
+					 )
+					VALUES ( %s,%d
+					)
+				",
+                '',$WpPageParentWinner
+            ) );
+
+            $picsSQL = $wpdb->get_results( "SELECT DISTINCT id, WpPageWinner FROM $tablename WHERE GalleryID = '$GalleryID'");
+
+            $querySETrowForPostIds = 'UPDATE ' . $table_posts . ' SET post_parent = CASE ID ';
+            $querySETaddRowForPostIds = ' ELSE post_parent END WHERE ID IN (';
+            $queryArgsArray = [];
+            $queryAddArgsArray = [];
+            $queryArgsCounter = 0;
+
+            foreach ($picsSQL as $rowObject) {
+                $querySETrowForPostIds .= " WHEN %d THEN %d";
+                $querySETaddRowForPostIds .= "%d,";
+                $queryArgsArray[] = $rowObject->WpPageWinner;
+                $queryArgsArray[] = $WpPageParentWinner;
+                $queryAddArgsArray[] = $rowObject->WpPageWinner;
+                $queryArgsCounter++;
+            }
+
+            // ic = i counter
+            for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                $queryArgsArray[] =$queryAddArgsArray[$ic];
+            }
+
+            $querySETaddRowForPostIds = substr($querySETaddRowForPostIds,0,-1);
+            $querySETaddRowForPostIds .= ")";
+
+            $querySETrowForPostIds .= $querySETaddRowForPostIds;
+            $wpdb->query($wpdb->prepare($querySETrowForPostIds,$queryArgsArray));
+
+            $optionsArray['general']['WpPageParentWinner'] = $WpPageParentWinner;
+            if(!empty($optionsArray[$GalleryID])){$optionsArray[$GalleryID]['general']['WpPageParentWinner'] = $WpPageParentWinner;}
+            if(!empty($optionsArray[$GalleryID.'-u'])){$optionsArray[$GalleryID.'-u']['general']['WpPageParentWinner'] = $WpPageParentWinner;}
+            if(!empty($optionsArray[$GalleryID.'-nv'])){$optionsArray[$GalleryID.'-nv']['general']['WpPageParentWinner'] = $WpPageParentWinner;}
+            if(!empty($optionsArray[$GalleryID.'-w'])){$optionsArray[$GalleryID.'-w']['general']['WpPageParentWinner'] = $WpPageParentWinner;}
+        }
+
+        if($hasParentPageRepaired){
+            $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
+            file_put_contents($jsonFile,json_encode($optionsArray));
+        }
+
+        // check if all WpPages existing, if not then recreate
+        $picsSQL = $wpdb->get_results( "SELECT DISTINCT id, WpPage, WpPageUser, WpPageNoVoting, WpPageWinner, NamePic, WpUpload FROM $tablename WHERE GalleryID='$GalleryID' GROUP BY id ORDER BY id DESC");
+
+        $IsForWpPageTitleInputId = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND IsForWpPageTitle=1");
+
+        $collect = '';
+        $collectForPostTitle = '';
+        $WpPagesArray = [];
+        $WpUploadsArray = [];
+        $WpPageTitlesArrayFromInputForm = [];
+        foreach ($picsSQL as $rowObject){
+            $id = $rowObject->id;
+            $WpPage = $rowObject->WpPage;
+            $WpPageUser = $rowObject->WpPageUser;
+            $WpPageNoVoting = $rowObject->WpPageNoVoting;
+            $WpPageWinner = $rowObject->WpPageWinner;
+            $WpUpload = $rowObject->WpUpload;
+            $WpUploadsArray[$rowObject->id] = $WpUpload;
+            if($collect == ''){
+                $collect .= "ID = $WpPage OR ID = $WpPageUser OR ID = $WpPageNoVoting OR ID = $WpPageWinner";
+            }else{
+                $collect .= " OR ID = $WpPage OR ID = $WpPageUser OR ID = $WpPageNoVoting OR ID = $WpPageWinner";
+            }
+            if($collectForPostTitle == ''){
+                $collectForPostTitle .= "ID = $WpUpload";
+            }else{
+                $collectForPostTitle .= " OR ID = $WpUpload";
+            }
+            if(!empty($WpPage)){$WpPagesArray[$WpPage] = ['WpPage' => $rowObject->id];}
+            if(!empty($WpPageUser)){$WpPagesArray[$WpPageUser] = ['WpPageUser' => $rowObject->id];}
+            if(!empty($WpPageNoVoting)){$WpPagesArray[$WpPageNoVoting] = ['WpPageNoVoting' => $rowObject->id];}
+            if(!empty($WpPageWinner)){$WpPagesArray[$WpPageWinner] = ['WpPageWinner' => $rowObject->id];}
+
+            if(!empty($IsForWpPageTitleInputId)){
+                $ShortText = $wpdb->get_var("SELECT Short_Text FROM $tablename_entries WHERE pid = '$id' AND f_input_id=$IsForWpPageTitleInputId");
+                if(!empty($ShortText)){
+                    $WpPageTitlesArrayFromInputForm[$id] = $ShortText;
+                }
+            }
+        }
+        $post_titles_array = [];
+        $WpPostTitles = $wpdb->get_results( "SELECT DISTINCT ID, post_title FROM $table_posts WHERE ($collectForPostTitle)");
+        foreach ($WpPostTitles as $WpPostTitle){
+            $post_titles_array[$WpPostTitle->ID] = $WpPostTitle->post_title;
+        }
+
+        $WpPagesIDs = $wpdb->get_results( "SELECT DISTINCT ID FROM $table_posts WHERE ($collect)");
+        $WpPagesIDsArray = [];
+        foreach ($WpPagesIDs as $WpPageRow){
+            $WpPagesIDsArray[] = $WpPageRow->ID;
+        }
+        $WpPagesToRecreateArray = [];
+        foreach ($WpPagesArray as $WpPage => $WpPageArray){
+            if(in_array($WpPage,$WpPagesIDsArray)===false){
+                $rowObjectID = $WpPageArray[key($WpPageArray)];
+                if(!isset($WpPagesToRecreateArray[$rowObjectID])){
+                    $WpPagesToRecreateArray[$rowObjectID] = [];
+                }
+                $WpPagesToRecreateArray[$rowObjectID][] = key($WpPageArray);
+            }
+        }
+
+        foreach ($WpPagesToRecreateArray as $rowObjectID => $WpPageTypeNamesArray){
+            if(!empty($WpPageTitlesArrayFromInputForm[$rowObjectID])){
+                $post_title = $WpPageTitlesArrayFromInputForm[$rowObjectID];
+            }else{
+                $post_title = $post_titles_array[$WpUploadsArray[$rowObjectID]];
+            }
+            if(empty($post_title)){$post_title='entry';}// if both variants above not available then simply the word "entry" will be taken
+            // cg_gallery shortcode
+            if(in_array('WpPage',$WpPageTypeNamesArray)!==false){
+                // cg_gallery shortcode
+                $array = [
+                    'post_title'=> $post_title,
+                    'post_type'=>'contest-gallery',
+                    'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                        "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+                        "[cg_gallery id=\"$GalleryID\" entry_id=\"$rowObjectID\"]"."\r\n".
+                        "<!-- /wp:shortcode -->",
+                    'post_mime_type'=>'contest-gallery-plugin-page',
+                    'post_status'=>'publish',
+                    'post_parent'=>$options->WpPageParent
+                ];
+                $WpPage = wp_insert_post($array);
+                $wpdb->update(
+                    "$tablename",
+                    array('WpPage' => $WpPage),
+                    array('id' => $rowObjectID),
+                    array('%d'),
+                    array('%d')
+                );
+            }
+            // cg_gallery_user shortcode
+            if(in_array('WpPageUser',$WpPageTypeNamesArray)!==false){
+                // cg_gallery shortcode
+                $array = [
+                    'post_title'=> $post_title,
+                    'post_type'=>'contest-gallery',
+                    'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                        "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+                        "[cg_gallery_user id=\"$GalleryID\" entry_id=\"$rowObjectID\"]"."\r\n".
+                        "<!-- /wp:shortcode -->",
+                    'post_mime_type'=>'contest-gallery-plugin-page',
+                    'post_status'=>'publish',
+                    'post_parent'=>$options->WpPageParentUser
+                ];
+
+                $WpPageUser = wp_insert_post($array);
+                $wpdb->update(
+                    "$tablename",
+                    array('WpPageUser' => $WpPageUser),
+                    array('id' => $rowObjectID),
+                    array('%d'),
+                    array('%d')
+                );
+            }
+            // cg_gallery_no_voting shortcode
+            if(in_array('WpPageNoVoting',$WpPageTypeNamesArray)!==false){
+                // cg_gallery shortcode
+                $array = [
+                    'post_title'=> $post_title,
+                    'post_type'=>'contest-gallery',
+                    'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                        "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+                        "[cg_gallery_no_voting id=\"$GalleryID\" entry_id=\"$rowObjectID\"]"."\r\n".
+                        "<!-- /wp:shortcode -->",
+                    'post_mime_type'=>'contest-gallery-plugin-page',
+                    'post_status'=>'publish',
+                    'post_parent'=>$options->WpPageParentNoVoting
+                ];
+                $WpPageNoVoting = wp_insert_post($array);
+                $wpdb->update(
+                    "$tablename",
+                    array('WpPageNoVoting' => $WpPageNoVoting),
+                    array('id' => $rowObjectID),
+                    array('%d'),
+                    array('%d')
+                );
+            }
+            // cg_gallery_winner shortcode
+            if(in_array('WpPageWinner',$WpPageTypeNamesArray)!==false){
+                // cg_gallery shortcode
+                $array = [
+                    'post_title'=> $post_title,
+                    'post_type'=>'contest-gallery',
+                    'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                        "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+                        "[cg_gallery_winner id=\"$GalleryID\" entry_id=\"$rowObjectID\"]"."\r\n".
+                        "<!-- /wp:shortcode -->",
+                    'post_mime_type'=>'contest-gallery-plugin-page',
+                    'post_status'=>'publish',
+                    'post_parent'=>$options->WpPageParentWinner
+                ];
+                $WpPageWinner = wp_insert_post($array);
+                $wpdb->update(
+                    "$tablename",
+                    array('WpPageWinner' => $WpPageWinner),
+                    array('id' => $rowObjectID),
+                    array('%d'),
+                    array('%d')
+                );
+            }
+        }
+    }
+
+   $picsSQL = $wpdb->get_results( "SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
+                                              ($tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload) OR 
+                                              ($tablename.GalleryID='$GalleryID' AND $tablename.Active='1' AND $tablename.WpUpload = 0) 
+                                          GROUP BY $tablename.id ORDER BY $tablename.id DESC");
 
     $imageArray = [];
 
@@ -539,9 +946,15 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
 
     }
 
+    if(empty($imageArray) || !is_array($imageArray)){// then data was corrected without having activated images
+        $imageArray = [];
+    }
+
     // take care of order!
-    cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
-    cg_json_upload_form_info_data_files($GalleryID,null);
+    //cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
+    //cg_json_upload_form_info_data_files($GalleryID,null);
+    cg_json_upload_form_info_data_files_new($GalleryID);
+
 
     $correctStatusText6 = 'Repaired';
     $correctStatusClass6 = 'cg_corrected';
@@ -582,16 +995,20 @@ if(file_exists($file)){
 }
 
 $cgGetVersion = cg_get_version();
+$pagesRepairText = '';
+if(intval($options->Version)>=21){
+    $pagesRepairText = '<br><b>If Contest Gallery Custom Type Pages were deleted then will be recreated.</b>';
+}
 
 echo <<<HEREDOC
 <div id="cgCorrections">
     <div class="cg_corrections_container">
         <div class="cg_corrections_explanation">
             <div class="cg_corrections_title">Repair frontend?</div>
-            <div class="cg_corrections_description">For big data it might happen that a server was not able to finish processing.<br>Then not all images might be visible in frontend or some data in frontend is missing. You can correct such here.</div>
+            <div class="cg_corrections_description">Many of the data is cached in json files.<br>If there were some changes done in database manually or json files were deleted then json files can be renewed here again.$pagesRepairText</div>
         </div>
         <div class="cg_corrections_action $correctStatusClass6">                
-            <form method="POST" action="?page=$cgGetVersion/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID" class="cg_load_backend_submit">
+            <form method="POST" action="?page=$cgGetVersion/index.php&amp;corrections_and_improvements=true&amp;option_id=$GalleryID" data-cg-submit-message="Frontend repaired"  class="cg_load_backend_submit">
                 <input type="hidden" name="action_correct_not_visible_for_frontend" value="true">
                 <input type="hidden" name="option_id" value="$GalleryID">
                 <span class="cg_corrections_action_submit">$correctStatusText6</span>

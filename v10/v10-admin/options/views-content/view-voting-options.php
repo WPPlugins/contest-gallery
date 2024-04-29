@@ -8,7 +8,7 @@ HEREDOC;
 
 echo <<<HEREDOC
         <div class='cg_view_options_row cg_margin_bottom_30'>
-            <div class='cg_view_option cg_view_option_100_percent'>
+            <div class='cg_view_option cg_view_option_100_percent cg_border_radius_8_px'>
                 <div class='cg_view_option_title'>
                     <p>Allow manipulate rating by administrator (you)<br>
                     <span class="cg_view_option_title_note">After activating and saving this option
@@ -36,14 +36,14 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent CheckMethodContainer cg_border_top_none $cgProFalse'  id="CheckCookieContainer"  >
                     <div class='cg_view_option_title'>
-                        <p>Check by Cookie<br/><span class="cg_view_option_title_note">Cookie with unique cookie ID will be set and tracked if this option is activated.<br>A user can manpulate by deleting site cookies.</span></p>
+                        <p>Check by cookie<br/><span class="cg_view_option_title_note">Cookie with unique cookie ID will be set and tracked if this option is activated.<br>A user can manpulate by deleting site cookies.</span></p>
                     </div>
                     <div class='cg_view_option_radio'>
                         <input type="radio" name="CheckMethod" class="CheckMethod" id="CheckCookie" value="cookie" $CheckCookie>
                     </div>
                 </div>
             </div>
-            <div class='cg_view_options_row'>
+            <div class='cg_view_options_row cg_hide'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse' id="CheckCookieAlertMessageContainer">
                     <div class='cg_view_option_title'>
                         <p>Check Cookie alert message if user browser does not allow cookies</p>
@@ -83,15 +83,15 @@ echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Limit votes</p>
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_50_percent cg_border_right_none' id="VotePerCategoryContainer" >
+                <div class='cg_view_option cg_view_option_50_percent cg_border_right_none cg_border_border_top_right_radius_unset' id="VotePerCategoryContainer" >
                     <div class='cg_view_option_title'>
-                        <p>One vote per category<br/><span class="cg_view_option_title_note">For every category can be voted only one time by a user. Categories field with categories has to be added in "Edit upload form".</span></p>
+                        <p>One vote per category<br/><span class="cg_view_option_title_note">For every category can be voted only one time by a user. Categories field with categories has to be added in "Edit contact form".</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VotePerCategory"  id="VotePerCategory" $VotePerCategory>
                     </div>
                 </div>
-                <div class='cg_view_option cg_view_option_50_percent $cgProFalse' id="VotesPerCategoryContainer" >
+                <div class='cg_view_option cg_view_option_50_percent $cgProFalse cg_border_border_top_right_radius_8_px' id="VotesPerCategoryContainer" >
                     <div class='cg_view_option_title'>
                         <p>Votes per category<br/><span class="cg_view_option_title_note">0 or empty = no limit</span></p>
                     </div>
@@ -103,7 +103,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none $cgProFalse' id="IpBlockContainer" >
                     <div class='cg_view_option_title'>
-                        <p>One vote per file<br/><span class="cg_view_option_title_note">Every file can be voted only one time by a user</span></p>
+                        <p>One vote per entry<br/><span class="cg_view_option_title_note">Every file can be voted only one time by a user</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="IpBlock"  id="IpBlock" $selectedCheckIp>
@@ -132,7 +132,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteMessageSuccessActiveContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show HTML message after every successful vote<span class="cg_view_option_title_note"><br>If <strong>voting limitation is not reached</strong> like "vote/votes per category, one vote per file, votes per user" then HTML message appears.<br>"Show thank you for voting message after voting" message will be not used then.</span></p>
+                        <p>Show HTML message after every successful vote<span class="cg_view_option_title_note"><br>If <strong>voting limitation is not reached</strong> like "vote/votes per category, one vote per entry, votes per user" then HTML message appears.<br>"Show thank you for voting message after voting" message will be not used then.</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteMessageSuccessActive"  id="VoteMessageSuccessActive" $VoteMessageSuccessActive>
@@ -152,7 +152,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteMessageWarningActiveContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show HTML message if voting limitation reached<span class="cg_view_option_title_note"><br>If <strong>voting limitation is reached</strong> like "vote/votes per category, one vote per file, votes per user" then HTML message appears.<br><strong>If deactivated corresponding translation messages for each case will be shown.</strong></span></p>
+                        <p>Show HTML message if voting limitation reached<span class="cg_view_option_title_note"><br>If <strong>voting limitation is reached</strong> like "vote/votes per category, one vote per entry, votes per user" then HTML message appears.<br><strong>If deactivated corresponding translation messages for each case will be shown.</strong></span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteMessageWarningActive"  id="VoteMessageWarningActive" $VoteMessageWarningActive>
@@ -216,7 +216,7 @@ echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Voting configuration</p>
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_50_percent cg_border_right_none' id="AllowRating2Container" >
+                <div class='cg_view_option cg_view_option_50_percent cg_border_right_none cg_border_border_top_right_radius_unset' id="AllowRating2Container" >
                     <div class='cg_view_option_title'>
                         <p>Allow vote via 1 star</p>
                     </div>
@@ -224,7 +224,7 @@ echo <<<HEREDOC
                         <input type="checkbox" name="AllowRating2" id="AllowRating2" $selectedCheckRating2>
                     </div>
                 </div>
-                <div class='cg_view_option cg_view_option_50_percent' >
+                <div class='cg_view_option cg_view_option_50_percent cg_border_border_top_right_radius_8_px' >
                     <div class='cg_view_option_content'>
                       <div>
                         <a class="cg-rating-reset" href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_votes2=true" id="cg_reset_votes2" >
@@ -289,7 +289,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none' id="RatingOutGalleryContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Allow vote out of gallery<br/><span class="cg_view_option_title_note">It is not necessary to open image file for voting, just vote out of gallery</span></p>
+                        <p>Allow vote out of gallery<br/><span class="cg_view_option_title_note">It is not necessary to open entry for voting, just vote out of gallery</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="RatingOutGallery" id="RatingOutGallery" $selectedRatingOutGallery>
@@ -342,7 +342,7 @@ echo <<<HEREDOC
                 </div>
                <div class='cg_view_option cg_view_option_50_percent cg_border_top_none $cgProFalse' id="HideUntilVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Hide rating of a file<br/>until user voted for this file<br/>(for cg_gallery and cg_gallery_user shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
+                        <p>Hide rating of an entry<br/>until user voted for this entry<br/>(for cg_gallery and cg_gallery_user shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="HideUntilVote" id="HideUntilVote" $HideUntilVote>
@@ -388,7 +388,7 @@ echo <<<HEREDOC
                 </div>
             </div>
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_half_width cg_border_top_right_none $cgProFalse' id="VotesInTimeHoursMinutesContainer" >
+                <div class='cg_view_option cg_border_border_bottom_left_radius_8_px cg_view_option_half_width cg_border_top_right_none $cgProFalse' id="VotesInTimeHoursMinutesContainer" >
                     <div class='cg_view_option_title'>
                         <p>Votes in time interval per user interval<br/><span class="cg_view_option_title_note">(Hours:Minutes)</span></p>
                     </div>
@@ -398,7 +398,7 @@ echo <<<HEREDOC
        min="-1" max="60" value="$cg_date_mins_vote_interval" style="width:60px;" >
                     </div>
                 </div>
-               <div class='cg_view_option cg_view_option_half_width cg_border_top_none $cgProFalse' id="VotesInTimeIntervalAlertMessageContainer" >
+               <div class='cg_view_option cg_border_border_bottom_left_radius_unset cg_border_border_bottom_right_radius_8_px cg_view_option_half_width cg_border_top_none $cgProFalse' id="VotesInTimeIntervalAlertMessageContainer" >
                     <div class='cg_view_option_title'>
                         <p>Votes in time interval per user<br/>alert message</p>
                     </div>
@@ -413,33 +413,33 @@ HEREDOC;
 
 if(intval($galleryDbVersion)<17){// since 19.1.4 Facebook message not visible anymore
 
-$FbLikeNoShareChecked = '';
-if(!empty($FbLikeNoShare)){
     $FbLikeNoShareChecked = '';
-}
+    if(!empty($FbLikeNoShare)){
+        $FbLikeNoShareChecked = '';
+    }
 
-$fbLikeButtonDisabled = '';
-if(intval($galleryDbVersion)>=17){
-    $fbLikeButtonDisabled = 'cg_disabled';
-    $fbLikeButtonNote = '<br><span class="cg_color_red">NOTE:</span> Since plugin version 17 where new file types were introduced Facebook share button is deprecated and can not be used in new or copied galleries anymore. File/Image link can be simply copied and posted on Facebook if required.';
-}else{
-    $fbLikeButtonNote = '<br>Share button still works if "Facebook share button only" is activated.';
-}
+    $fbLikeButtonDisabled = '';
+    if(intval($galleryDbVersion)>=17){
+        $fbLikeButtonDisabled = 'cg_disabled';
+        $fbLikeButtonNote = '<br><span class="cg_color_red">NOTE:</span> Since plugin version 17 where new file types were introduced Facebook share button is deprecated and can not be used in new or copied galleries anymore. File/Image link can be simply copied and posted on Facebook if required.';
+    }else{
+        $fbLikeButtonNote = '<br>Share button still works if "Facebook share button only" is activated.';
+    }
 
-echo <<<HEREDOC
+    echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
             <p class='cg_view_options_rows_container_title'>Facebook like and share button options
             <br><span class="cg_view_options_rows_container_title_note"><b style="font-weight: 700;">Facebook removed like button functionality during 2021.$fbLikeButtonNote</b></span>
             </p>
 HEREDOC;
 
-$fbDeprecated = '';
+    $fbDeprecated = '';
 
-if(floatval($galleryDbVersion)>=13.00){
-    $fbDeprecated = 'cg_disabled';
-}
+    if(floatval($galleryDbVersion)>=13.00){
+        $fbDeprecated = 'cg_disabled';
+    }
 
-echo <<<HEREDOC
+    echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent $fbDeprecated' id="FbLikeContainer" >
                     <div class='cg_view_option_title'>

@@ -11,6 +11,13 @@ if(!function_exists('contest_gal1ery_google_sign_in')){
         ), $atts ) );
         $GalleryID = trim($atts['id']);
 
+        $entryId = 0;
+        if(!empty($atts['entryId'])){
+            $entryId = $atts['entryId'];
+        }
+
+        $shortcode_name = 'cg_google_sign_in';
+
         if(is_admin()){// no execution in admin area
             return '';
         }

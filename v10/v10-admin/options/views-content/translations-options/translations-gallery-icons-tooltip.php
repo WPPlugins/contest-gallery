@@ -252,6 +252,26 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
+                        <p>$language_PreviousFileInEntry$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_PreviousFileInEntry]" maxlength="100" value="$translations[$l_PreviousFileInEntry]">
+                    </div>
+                </div>
+        </div>
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_NextFileInEntry$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_NextFileInEntry]" maxlength="100" value="$translations[$l_NextFileInEntry]">
+                    </div>
+                </div>
+        </div>
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
                         <p>$language_GoToTopOfTheGallery$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
@@ -308,7 +328,7 @@ echo <<<HEREDOC
                         <input type="text" name="translations[$l_OpenOriginalFileInNewTab]" maxlength="100" value="$translations[$l_OpenOriginalFileInNewTab]">
                     </div>
                 </div>
-        </div>     
+        </div>
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
@@ -318,7 +338,7 @@ echo <<<HEREDOC
                         <input type="text" name="translations[$l_DownloadOriginalFile]" maxlength="100" value="$translations[$l_DownloadOriginalFile]">
                     </div>
                 </div>
-        </div>
+        </div>        
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
@@ -326,6 +346,16 @@ echo <<<HEREDOC
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_CopyGalleryFileLink]" maxlength="100" value="$translations[$l_CopyGalleryFileLink]">
+                    </div>
+                </div>
+        </div>        
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_CopyGalleryEntryLink$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_CopyGalleryEntryLink]" maxlength="100" value="$translations[$l_CopyGalleryEntryLink]">
                     </div>
                 </div>
         </div>
@@ -342,13 +372,33 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
+                        <p>$language_GalleryEntryLinkCopied$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_GalleryEntryLinkCopied]" maxlength="100" value="$translations[$l_GalleryEntryLinkCopied]">
+                    </div>
+                </div>
+        </div>
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_ShareTo$cgShortcodeCopy<br><span style="font-weight:normal;">(Example: $language_ShareTo Facebook)</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_ShareTo]" maxlength="100" value="$translations[$l_ShareTo]">
+                    </div>
+                </div>
+        </div>
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
                         <p>$language_ShowLessInfo$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_ShowLessInfo]" maxlength="100" value="$translations[$l_ShowLessInfo]">
                     </div>
                 </div>
-        </div>   
+        </div>
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>

@@ -1,12 +1,15 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
+$galeryIDuser = sanitize_text_field($_REQUEST['galeryIDuser']);
+
 if(!is_user_logged_in()){
     ?>
     <script data-cg-processing="true">
 
         var message = <?php echo json_encode('Please do not manipulate image delete! (0)');?>;
-        cgJsClass.gallery.function.message.show(message);
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+        cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
     </script>
     <?php
@@ -34,7 +37,8 @@ if($WpUserIdLoggedIn!=$userId){
     <script data-cg-processing="true">
 
         var message = <?php echo json_encode('Please do not manipulate image delete! (1)');?>;
-        cgJsClass.gallery.function.message.show(message);
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+        cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
     </script>
     <?php
@@ -47,7 +51,8 @@ if (!is_numeric($pictureID) or !is_numeric($galeryID) or !is_numeric($userId) or
     <script data-cg-processing="true">
 
         var message = <?php echo json_encode('Please do not manipulate image delete! (2)');?>;
-        cgJsClass.gallery.function.message.show(message);
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+        cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
     </script>
     <?php
@@ -74,7 +79,8 @@ else {
         <script data-cg-processing="true">
 
             var message = <?php echo json_encode('Please do not manipulate image delete! (3)');?>;
-            cgJsClass.gallery.function.message.show(message);
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+            cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
         </script>
         <?php
@@ -139,8 +145,8 @@ else {
 
             cgJsClass.gallery.getJson.removeImageFromImageData(gid,realIdToDelete,true);
             cgJsClass.gallery.views.close(gid,true);
-
-            cgJsClass.gallery.function.message.show((isMultipleFilesDelete) ? cgJsClass.gallery.language[gid].DeleteImagesConfirm : cgJsClass.gallery.language[gid].DeleteImageConfirm);
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+            cgJsClass.gallery.function.message.show(galeryIDuser,(isMultipleFilesDelete) ? cgJsClass.gallery.language[gid].DeleteImagesConfirm : cgJsClass.gallery.language[gid].DeleteImageConfirm);
 
         </script>
         <?php

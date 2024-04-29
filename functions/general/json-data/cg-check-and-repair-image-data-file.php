@@ -3,9 +3,7 @@
 add_action('cg_check_and_repair_image_file_data','cg_check_and_repair_image_file_data');
 
 if(!function_exists('cg_check_and_repair_image_file_data')){
-
-    function cg_check_and_repair_image_file_data($GalleryID,$imageId,$ratingFileData,$IsModernFiveStar){
-
+    function cg_check_and_repair_image_file_data($GalleryID,$imageId,$ratingFileData,$IsModernFiveStar,$isFromPageLoad = false,$jsonImagesDataReserve=[]){
         $wp_upload_dir = wp_upload_dir();
 
         $isRepair = false;
@@ -37,6 +35,14 @@ if(!function_exists('cg_check_and_repair_image_file_data')){
         if(!isset($ratingFileData['CountR10'])){$isRepair = true;}
         if(!isset($ratingFileData['Category'])){$isRepair = true;}
 
+        $checkForPageOnLoadArray = ['id','thumbnail','medium','large','full','post_date','post_content','post_title','post_name','post_caption','post_alt','guid','display_name','PositionNumber','Timestamp','NamePic','ImgType','GalleryID','Active','Winner','Informed','WpUpload','Width','Height','thumbnail','rSource','rThumb','Category','WpUserId','WpPage','WpPageUser','WpPageNoVoting','WpPageWinner'];
+
+        if($isFromPageLoad){
+            foreach ($checkForPageOnLoadArray as $value){
+                if(!isset($ratingFileData[$value])){$isRepair = true;}
+            }
+        }
+
         if(!$isRepair){
             return $ratingFileData;
         }else{
@@ -48,6 +54,12 @@ if(!function_exists('cg_check_and_repair_image_file_data')){
             $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
 
             $data = $wpdb->get_row( "SELECT addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR5, addCountR6, addCountR7, addCountR8, addCountR9, addCountR10, CountC, Category FROM $tablename WHERE id = $imageId");
+
+            // can only happen if database was cleared but json files were not deleted and old files from old "installation" are still there
+            if(empty($data)){
+                return $ratingFileData;
+            }
+
             $votingData = $wpdb->get_row("
           SELECT SUM(RatingS = 1) AS RatingSCount, SUM(Rating = 1) AS RatingR1Count, SUM(Rating = 2) AS RatingR2Count, SUM(Rating = 3) AS RatingR3Count, SUM(Rating = 4) AS RatingR4Count, SUM(Rating = 5) AS RatingR5Count, SUM(Rating = 6) AS RatingR6Count, SUM(Rating = 7) AS RatingR7Count, SUM(Rating = 8) AS RatingR8Count, SUM(Rating = 9) AS RatingR9Count, SUM(Rating = 10) AS RatingR10Count
           FROM $tablename_ip WHERE (RatingS = 1 OR Rating = 1 OR Rating = 2 OR Rating = 3 OR Rating = 4 OR Rating = 5 OR Rating = 6 OR Rating = 7 OR Rating = 8 OR Rating = 9 OR Rating = 10)  AND pid IN ($imageId) 
@@ -138,6 +150,25 @@ if(!function_exists('cg_check_and_repair_image_file_data')){
 
             $ratingFileData['CountC'] = $data->CountC;
 
+            // since 21.0.0
+            $countCtoReview = 0;
+            $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/ids/'.$imageId;
+            if(is_dir($dirImageComments)){
+                $dirImageCommentsFiles = glob($dirImageComments.'/*.json');
+                $countCtotal = count($dirImageCommentsFiles);
+                foreach ($dirImageCommentsFiles as $dirImageCommentsFile){
+                    $dirImageCommentsFileData = json_decode(file_get_contents($dirImageCommentsFile),true);
+                    if(!empty($dirImageCommentsFileData[key($dirImageCommentsFileData)]['Active']) && $dirImageCommentsFileData[key($dirImageCommentsFileData)]['Active']==2 && empty($dirImageCommentsFileData[key($dirImageCommentsFileData)]['ReviewTstamp'])){
+                        $countCtoReview++;
+                    }
+                }
+                if($countCtotal){
+                    $ratingFileData['CountC'] = $countCtotal - $countCtoReview;
+                }else{
+                    $ratingFileData['CountC'] = 0;
+                }
+            }
+
             $ratingFileData['addCountS'] = intval($data->addCountS);
             $ratingFileData['addCountR1'] = intval($data->addCountR1);
             $ratingFileData['addCountR2'] = intval($data->addCountR2);
@@ -173,8 +204,20 @@ if(!function_exists('cg_check_and_repair_image_file_data')){
                 $ratingFileData['CountR9'] = 0;
                 $ratingFileData['CountR10'] = 0;
             }
-
+            $ratingFileData['id'] = $imageId;// to go sure if missing
             $ratingFileData['Category'] = intval($data->Category);// to go sure, intval this
+
+            if($isFromPageLoad){
+                if(!empty($jsonImagesDataReserve) && !empty($jsonImagesDataReserve[$imageId])){
+                    foreach ($checkForPageOnLoadArray as $value){
+                        if(isset($jsonImagesDataReserve[$imageId][$value])){
+                            $ratingFileData[$value] = $jsonImagesDataReserve[$imageId][$value];
+                        }
+                    }
+                }
+                $jsonFile = $wp_upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-$imageId.json";
+                file_put_contents($jsonFile,json_encode($ratingFileData));
+            }
 
             return $ratingFileData;
         }

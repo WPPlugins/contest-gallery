@@ -2,7 +2,10 @@
 if(!defined('ABSPATH')){exit;}
 
 if (!function_exists('contest_gal1ery_mail_image_activation'))   {
-    function contest_gal1ery_mail_image_activation($selectSQLemail,$userMail,$nextId,$galeryID,$post_title, $galeryIDuser = 0){
+    function contest_gal1ery_mail_image_activation($selectSQLemail,$userMail,$nextId,$galeryID,$post_title, $galeryIDuser = 0, $options = null){
+
+        global $wpdb;
+        $tablename = $wpdb->prefix . "contest_gal1ery";
 
         $Subject = contest_gal1ery_convert_for_html_output($selectSQLemail->Header);
         $Admin = $selectSQLemail->Admin;
@@ -11,9 +14,7 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
         $bcc = $selectSQLemail->BCC;
 
         $url = trim(sanitize_text_field($selectSQLemail->URL));
-        //$url = (strpos(@$url,'?')) ? $url.'&' : $url.'?';
 
-        //$contentMail = nl2br($selectSQLemail->Content);
         $contentMail = contest_gal1ery_convert_for_html_output($selectSQLemail->Content);
         $Msg = $contentMail;
 
@@ -21,22 +22,30 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
 
         $userMail = sanitize_text_field($userMail);
 
-        if(stripos($contentMail,$posUrl)!==false and $url==true){
-
-           // $codedPictureId = ($nextId+8)*2+100000; // Verschl�sselte ID ermitteln. Gecachte Sites sind mit verschl�sselter ID gespeichert.
-
-            if(empty($galeryIDuser) OR strpos($galeryIDuser,'-uf')!==false){
-                $galeryIDuser = $galeryID;// because might have be send from cg_gallery_user or cg_gallery_no_voting shortcode
+        if(stripos($contentMail,$posUrl)!==false){
+            if(!empty($options->WpPageParent)){
+                $rowObject = $wpdb->get_row("SELECT * FROM $tablename WHERE id = $nextId");
+                if(strpos($galeryIDuser,'-u')!==false && strpos($galeryIDuser,'-uf')===false){
+                    $url1 = get_permalink($rowObject->WpPageUser);
+                }else if(strpos($galeryIDuser,'-nv')!==false){
+                    $url1 = get_permalink($rowObject->WpPageNoVoting);
+                }else if(strpos($galeryIDuser,'-w')!==false){
+                    $url1 = get_permalink($rowObject->WpPageWinner);
+                }else{
+                    $url1 = get_permalink($rowObject->WpPage);
+                }
+            }else{
+                if(empty($galeryIDuser) OR strpos($galeryIDuser,'-uf')!==false OR strpos($galeryIDuser,'-cf')!==false){
+                    $galeryIDuser = $galeryID;// because might have be send from cg_gallery_user or cg_gallery_no_voting shortcode
+                }
+                if(empty($post_title)){// then must be from contact form
+                    $post_title = 'entry';
+                }
+                $url1 = $url."#!gallery/$galeryIDuser/file/$nextId/$post_title";
             }
-
-            $url1 = $url."#!gallery/$galeryIDuser/file/$nextId/$post_title";
-
             $replacePosUrl = '$url$';
-
             $Msg = str_ireplace($replacePosUrl, $url1, $contentMail);
-
         }
-
 
         $headers = array();
         $headers[] = "From: $Admin <". html_entity_decode(strip_tags($Reply)) . ">\r\n";

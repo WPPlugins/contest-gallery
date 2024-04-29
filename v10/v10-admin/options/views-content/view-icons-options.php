@@ -213,7 +213,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>Vote undone file view</p>
+                        <p>Vote undone entry view</p>
                     </div>
                     <div class='cg_view_option_upload'>
                         <div class='cg_icon_upload_input_container'>                        
@@ -276,7 +276,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>Vote done file view</p>
+                        <p>Vote done entry view</p>
                     </div>
                     <div class='cg_view_option_upload'>
                         <div class='cg_icon_upload_input_container'>                        
@@ -338,7 +338,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>Vote half star file view</p>
+                        <p>Vote half star entry view</p>
                     </div>
                     <div class='cg_view_option_upload'>
                         <div class='cg_icon_upload_input_container'>                        
@@ -710,7 +710,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>Comment undone file view</p>
+                        <p>Comment undone entry view</p>
                     </div>
                     <div class='cg_view_option_upload'>
                         <div class='cg_icon_upload_input_container'>                        
@@ -772,7 +772,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>Comment done file view</p>
+                        <p>Comment done entry view</p>
                     </div>
                     <div class='cg_view_option_upload'>
                         <div class='cg_icon_upload_input_container'>                        
@@ -834,7 +834,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>Comment add file view</p>
+                        <p>Comment add entry view</p>
                     </div>
                     <div class='cg_view_option_upload'>
                         <div class='cg_icon_upload_input_container'>                        
@@ -896,7 +896,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>Info icon file view</p>
+                        <p>Info icon entry view</p>
                     </div>
                     <div class='cg_view_option_upload'>
                         <div class='cg_icon_upload_input_container'>                        

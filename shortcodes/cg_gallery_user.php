@@ -17,18 +17,22 @@ if(!function_exists('contest_gal1ery_frontend_gallery_user_images')){
         ), $atts ) );
         $galeryID = trim($atts['id']);
 
+        $entryId = 0;
+        if(!empty($atts['entry_id'])){
+            $entryId = $atts['entry_id'];
+        }
+
         $frontend_gallery = '';
+
+        $shortcode_name = 'cg_gallery_user';
 
         $wp_upload_dir = wp_upload_dir();
         $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
 
         if(file_exists($optionsFile)){
 
-            $isOnlyGalleryUser = true;
-
-            $fp = fopen($optionsFile, 'r');
-            $options =json_decode(fread($fp,filesize($optionsFile)),true);
-            fclose($fp);
+            $isReallyGalleryUser = true;
+            $options = json_decode(file_get_contents($optionsFile),true);
             include(__DIR__.'/../v10/include-scripts-v10.php');
 
         }

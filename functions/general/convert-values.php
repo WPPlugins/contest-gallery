@@ -8,13 +8,38 @@ if(!function_exists('contest_gal1ery_htmlentities_and_preg_replace')){
             $content = '';
         }
 
+        $content = str_replace("&zwj;", "", $content);// might be inserted by html parser
         $content = htmlentities($content, ENT_QUOTES);
+        $content = str_replace("&zwj;", "", $content);// might be inserted by html parser
+
         //$content = nl2br($content);
 
         //Ganz wichtig, ansonsten werden bei vielen Servern immer / (Backslashes bei Anf�hrungszeichen und aneren speziellen Sonderzeichen) hinzugef�gt
         $content = preg_replace('/\\\\/', '', $content);
 
-        return sanitize_text_field($content);
+        return sanitize_textarea_field($content);
+
+    }
+}
+
+if(!function_exists('contest_gal1ery_htmlentities_and_preg_replace_textarea')){
+    function contest_gal1ery_htmlentities_and_preg_replace_textarea ($content){
+        if(!empty($content)){
+            $content = trim($content);
+        }else{
+            $content = '';
+        }
+
+        $content = str_replace("&zwj;", "", $content);// might be inserted by html parser
+        $content = htmlentities($content, ENT_QUOTES);
+        $content = str_replace("&zwj;", "", $content);// might be inserted by html parser
+
+        //$content = nl2br($content);
+
+        //Ganz wichtig, ansonsten werden bei vielen Servern immer / (Backslashes bei Anf�hrungszeichen und aneren speziellen Sonderzeichen) hinzugef�gt
+        $content = preg_replace('/\\\\/', '', $content);
+
+        return sanitize_textarea_field($content);
 
     }
 }
@@ -28,6 +53,12 @@ if(!function_exists('contest_gal1ery_no_convert')){
         return $content;
     }
 }
+if(!function_exists('cg_stripslashes_recursively')){
+    function cg_stripslashes_recursively ($content){
+        $content=implode("",explode("\\",$content));
+        return stripslashes(trim($content));
+    }
+}
 if(!function_exists('contest_gal1ery_convert_for_html_output')){
     function contest_gal1ery_convert_for_html_output ($content){
         if(!empty($content)){
@@ -35,7 +66,7 @@ if(!function_exists('contest_gal1ery_convert_for_html_output')){
         }else{
             $content = '';
         }
-        $content = nl2br(html_entity_decode(stripslashes($content)));
+        $content = nl2br(html_entity_decode(cg_stripslashes_recursively($content)));
 
         return $content;
     }
@@ -48,7 +79,9 @@ if(!function_exists('contest_gal1ery_convert_for_html_output_without_nl2br')){
         }else{
             $content = '';
         }
-        $content = html_entity_decode(stripslashes($content));
+
+        $content = str_replace("&zwj;", "", $content);// might be inserted by html parser
+        $content = html_entity_decode(cg_stripslashes_recursively($content));
 
         return $content;
     }

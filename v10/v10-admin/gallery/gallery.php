@@ -48,7 +48,7 @@ if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$Gall
 
 // check if image-info-values-file-exists
 if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
-    cg_actualize_all_images_data_info_file($GalleryID);
+    //cg_actualize_all_images_data_info_file($GalleryID);
 }
 
 // check if image-info-values-file-exists
@@ -81,6 +81,7 @@ if(empty($isAjaxCall)){
 
 
 include("get-data.php");
+echo '<input type="hidden"  id="cgGalleryID" value="'. $GalleryID .'">';
 include(dirname(__FILE__) . "/../nav-gallery.php");
 include("header-1.php");
 
@@ -110,7 +111,7 @@ if($isCopyGalleryRightNow){
 
 if($IsModernFiveStar==0 && (($AllowRating>=12 && $AllowRating<=20))){
 
-    echo '<div style="width:935px;border: thin solid black;background-color:#ffffff;    
+    echo '<div style="border: thin solid black;background-color:#ffffff;    
     padding-top: 17px;
     margin-top: 20px;margin-bottom: 20px;padding-bottom: 15px;">
     <div style="text-align: center;font-size: 14px; width: 100%; font-weight: bold;margin-bottom: 10px;">You are using old 5 stars gallery frontend look. You can correct it here:</div>
@@ -150,10 +151,10 @@ if($isAjaxCall){
     }
 
     if(!empty($_POST['cgGalleryFormSubmit'])){
-        echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
+   //     echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
     }
 
-    echo "<div id='cgNoImagesFound' class='cg_hide'>No files found</div>";
+    echo "<div id='cgNoImagesFound' class='cg_hide'>No entries found</div>";
 
     // Bei der ersten Abarbeitung notwendig
     //	echo "<li style='width:891px;border: thin solid black;padding-top:10px;padding-bottom:10px;display:table;' id='div' class='cgSortableDiv'>";
@@ -164,15 +165,6 @@ if($isAjaxCall){
 
     foreach($selectSQL as $value){
 
-        /*$selectedCheck = "".$value->Active."";
-
-            if ($selectedCheck == 1){
-            $checkedActive = "checked";
-            }
-            else {
-            $checkedActive = "";
-            }*/
-
         $id = $value->id;
         $rowid = $value->rowid;
         $ImgType = $value->ImgType;
@@ -180,6 +172,8 @@ if($isAjaxCall){
         $Timestamp = $value->Timestamp;
         $NamePic = $value->NamePic;
         $CountC = $value->CountC;
+        $comments = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$id.'/*.json');
+        $CountC = count($comments);
         $CountCtoReview = $value->CountCtoReview;
         $rating = $value->Rating;
         $countR = $value->CountR;
@@ -211,7 +205,15 @@ if($isAjaxCall){
         $IP = $value->IP;
         $CookieId = $value->CookieId;
         $Informed = $value->Informed;
+        $WpPage = $value->WpPage;
+        $WpPageUser = $value->WpPageUser;
+        $WpPageNoVoting = $value->WpPageNoVoting;
+        $WpPageWinner = $value->WpPageWinner;
+        if($value->MultipleFiles=='""'){
+            $value->MultipleFiles = '';
+        }
 
+        $getEntriesMail = '';
         if(!empty($WpUserId) AND !empty($allWpUsersByIdArray[$WpUserId])){
             $getEntriesMail = $allWpUsersByIdArray[$WpUserId]['user_email'];
         }
@@ -221,28 +223,63 @@ if($isAjaxCall){
         $MultipleFilesString = '';
         $NamePicToShow = '';
 
-        //	$wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = '$WpUpload'");
-        $image_url = $allWpPostsByWpUploadIdArray[$WpUpload]['guid'];
-        $image_url_to_show = $image_url;
-        $post_title = $allWpPostsByWpUploadIdArray[$WpUpload]['post_title'];
-        $post_name = $allWpPostsByWpUploadIdArray[$WpUpload]['post_name'];
-        $post_description = $allWpPostsByWpUploadIdArray[$WpUpload]['post_content'];
-        $post_excerpt = $allWpPostsByWpUploadIdArray[$WpUpload]['post_excerpt'];
-        $post_mime_type = $allWpPostsByWpUploadIdArray[$WpUpload]['post_mime_type'];
-        $post_mime_type_fist_part = substr($post_mime_type,0,strrpos($post_mime_type,'/'));
+        if($ImgType=='con'){
+            $hideWpFileInfoToInsert = 'cg_hide';
+            $image_url = '';
+            $image_url_to_show = '';
+            $post_title = '';
+            $post_name = '';
+            $post_description = '';
+            $post_excerpt = '';
+            $post_mime_type = '';
+            $post_mime_type_fist_part = '';
+        }else{
+            $hideWpFileInfoToInsert = '';
+            if(empty($allWpPostsByWpUploadIdArray[$WpUpload])){
+                $image_url = '';
+                $image_url_to_show = '';
+                $post_title = '';
+                $post_name = '';
+                $post_description = '';
+                $post_excerpt = '';
+                $post_mime_type = '';
+                $post_mime_type_fist_part = '';
+            }else{
+            $image_url = $allWpPostsByWpUploadIdArray[$WpUpload]['guid'];
+            $image_url_to_show = $image_url;
+            $post_title = $allWpPostsByWpUploadIdArray[$WpUpload]['post_title'];
+            $post_name = $allWpPostsByWpUploadIdArray[$WpUpload]['post_name'];
+            $post_description = $allWpPostsByWpUploadIdArray[$WpUpload]['post_content'];
+            $post_excerpt = $allWpPostsByWpUploadIdArray[$WpUpload]['post_excerpt'];
+            $post_mime_type = $allWpPostsByWpUploadIdArray[$WpUpload]['post_mime_type'];
+            $post_mime_type_fist_part = substr($post_mime_type,0,strrpos($post_mime_type,'/'));
+        }
+
+        }
 
         if(function_exists('exif_read_data')){
             if(!empty($exifData)){
                 $exifData = unserialize($exifData);
+                if(!empty($exifData)){
                 $exifDataStringForInput = json_encode($exifData);
+                }
             }else{
                 $exifData = false;
             }
         }
 
-        if(!empty($value->MultipleFiles)){
-            $MultipleFiles = unserialize($value->MultipleFiles);
+
+        if(!empty($value->MultipleFiles) && $value->MultipleFiles!='""'){
+            $MultipleFilesUnserialized = unserialize($value->MultipleFiles);
+            if(!empty($MultipleFilesUnserialized)){//check for sure if really exists and unserialize went right, because might happen that "" was in database from earlier versions
+                $MultipleFiles = $MultipleFilesUnserialized;
+                foreach ($MultipleFiles as $MultipleFileKey => $MultipleFile){
+                    if(empty($allWpPostsByWpUploadIdArray[$MultipleFile['WpUpload']])){
+                        $MultipleFiles[$MultipleFileKey]['WpUploadRemoved'] = true;
+                    }
+                }
             $MultipleFilesString = json_encode($MultipleFiles);
+            }
             // then data of first image has to be displayed
             foreach ($MultipleFiles as $MultipleFilesOrder => $MultipleFileArray){
                 if($MultipleFilesOrder == 1 && !empty($MultipleFileArray['isRealIdSource'])){
@@ -252,11 +289,6 @@ if($isAjaxCall){
                     break;
                 }
             }
-
-/*            echo "<pre>";
-            print_r($MultipleFiles);
-            echo "</pre>";*/
-
         }
 
         if(!empty($anotherFirstMultipleFile)){
@@ -297,33 +329,7 @@ if($isAjaxCall){
 
         $emailStatus = false;
 
-        /*		if ($Active == 1){
-                    $checkedActive = "checked";
-                }
-                else {
-                    $checkedActive = "";
-                }*/
-
-        //echo $WpUserId;
-
-        //$urlForFacebook=$urlSource.'/wp-content/uploads/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp.$NamePic.".html";
-//echo $urlForFacebook;
-        //echo "$id";
-
         if(!$rating){$rating=0;}
-
-        // Die höchste RowID wird gebraucht und später von JavaScript verarbeitet
-        /*$r++;
-
-        if ($r==1) {
-
-        echo '<input type="hidden" id="highestRowId" value="'. $rowid .'">';
-
-        }*/
-        // Die höchste RowID wird gebraucht und später von JavaScript verarbeitet --- END
-
-
-        //	echo "<br/>";
 
         if($Active == 1){
             $cg_sortable_div_status = 'cg_sortable_div_active';
@@ -344,9 +350,6 @@ if($isAjaxCall){
 
         // destination of the uploaded original image
 
-        // Feststellen der Quelle des Original Images
-        //	echo "WpUpload: $WpUpload";
-
         $sourceOriginalImgShow = $image_url_to_show;
 
         $check = explode($uploadFolder['baseurl'],$image_url);
@@ -364,16 +367,18 @@ if($isAjaxCall){
         $WidthThumb = 160;
         $HeightThumb = 106;
         $WidthThumbImageShouldBe = 160+100;// eventually user settings very low, this why this check and + 100 because to go sure quality is always good
-/*        var_dump('$ImgTypeToShow');
-        var_dump($ImgTypeToShow);*/
+        $imgSrcMediumRealIdSrc = '';
+        $imgSrcLargeRealIdSrc = '';
+
+        if(!empty($allWpPostsByWpUploadIdArray[$WpUpload])){
         if(cg_is_is_image($ImgTypeToShow)){
-            /*            var_dump('$WpUploadToShow 9898');
-                        var_dump($WpUploadToShow);*/
-            $imgSrcMedium=wp_get_attachment_image_src($WpUpload, 'medium');
+            $imgSrcMedium=wp_get_attachment_image_src($WpUploadToShow, 'medium');
             $imgSrcMedium=$imgSrcMedium[0];
-            $imgSrcLarge = wp_get_attachment_image_src($WpUpload, 'large');
+            $imgSrcMediumRealIdSrc = $imgSrcMedium;
+            $imgSrcLarge = wp_get_attachment_image_src($WpUploadToShow, 'large');
             $imgSrcLarge=$imgSrcLarge[0];
             $imgSrcLargeToShow=$imgSrcLarge;
+            $imgSrcLargeRealIdSrc = $imgSrcLarge;
             if(!empty($anotherFirstMultipleFile) && cg_is_is_image($ImgTypeToShow)){
                 $imgSrcLargeToShow = wp_get_attachment_image_src($WpUploadToShow, 'large');
                 $imgSrcLargeToShow=$imgSrcLargeToShow[0];
@@ -381,6 +386,7 @@ if($isAjaxCall){
         }else if(cg_is_is_image($ImgType) && !empty($anotherFirstMultipleFile)){
             $imgSrcLarge = wp_get_attachment_image_src($WpUpload, 'large');
             $imgSrcLarge=$imgSrcLarge[0];
+        }
         }
 
         // ----------- Ermitteln der Sprache des Blogs, um das Upload Datum in richtiger schreibweise anzuzeigen
@@ -390,30 +396,35 @@ if($isAjaxCall){
 
         // Ermitteln der Sprache des Blogs, um das Upload Datum in richtiger schreibweise anzuzeigen  ------------  ENDE
 
-        //$uploads = wp_upload_dir();
-//$WPdestination = $uploads['baseurl'].'/contest-gallery/gallery-id-'.
-//$GalleryID.'/'; // Pfad zum Bilderordner angeben
-
         $fileHeight = (!empty($heightOriginalImg)) ? $heightOriginalImg : '';
         $fileWidth = (!empty($widthOriginalImg)) ? $widthOriginalImg : '';
+
+        if(!empty($allWpPostsByWpUploadIdArray[$WpUpload])){
         if(cg_is_alternative_file_type_video($ImgType)){
             $fileData = wp_read_video_metadata(get_attached_file($WpUpload));
             $fileHeight = $fileData['height'];
             $fileWidth = $fileData['width'];
         }
 
+        if(!empty($anotherFirstMultipleFile) && cg_is_is_image($ImgType)){
+            $imgSrcMediumRealIdSrc=wp_get_attachment_image_src( $WpUpload, 'medium');
+            $imgSrcMediumRealIdSrc=$imgSrcMediumRealIdSrc[0];
+            $imgSrcLargeRealIdSrc = wp_get_attachment_image_src( $WpUpload, 'large');
+            $imgSrcLargeRealIdSrc=$imgSrcLargeRealIdSrc[0];
+        }
+        }
+
        echo "<div class='cg_backend_info_container' data-cg-real-id='$id' data-cg-post_name='$post_name'  data-cg-post_title='$post_title' 
              data-cg-post_content='$post_description'  data-cg-post_excerpt='$post_excerpt'   data-cg-post_mime_type='$post_mime_type'  
              data-cg-original-source='$image_url' data-cg-type-short='$ImgType'  data-cg-type='$post_mime_type_fist_part'
-             data-cg-url-image-large='$imgSrcLarge'  data-cg-url-image-medium='$imgSrcMedium'  
+             data-cg-url-image-large='$imgSrcLargeRealIdSrc'  data-cg-url-image-medium='$imgSrcMediumRealIdSrc'  
              data-cg-file-height='$fileHeight' data-cg-file-width='$fileWidth'  data-cg-exif='$exifDataStringForInput' data-cg-wp-upload='$WpUpload' 
             >";
         // Add additional files released in v18 and available for all galleries copied or created since v17
         if((float)$optionsSQL->Version>=17){
-        echo "<div class='cg_add_multiple_files_to_post_prev ".(((cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this post'></div>";
-        echo "<div class='cg_add_multiple_files_to_post ".(((cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this post'></div>";
-
-            echo "<div data-cg-rThumb='$rThumb' class='cg_rotate_image_backend ".(((cg_is_is_image($ImgTypeToShow))) ? '' : 'cg_hide')."' title='Rotate image'></div>";
+        echo "<div class='cg_hover_effect cg_add_multiple_files_to_post_prev ".(($ImgTypeToShow=='con' || (cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this post'></div>";
+        echo "<div class='cg_hover_effect cg_add_multiple_files_to_post ".(($ImgTypeToShow=='con' || (cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this post'></div>";
+            echo "<div data-cg-rThumb='$rThumb' class='cg_hover_effect cg_rotate_image_backend ".(((cg_is_is_image($ImgTypeToShow))) ? '' : 'cg_hide')."' title='Rotate image'></div>";
         }
         echo "<input type='hidden' class='cg_disabled_send cg_multiple_files_for_post cg_input_vars_count' name='cg_multiple_files_for_post[$id]' value='$MultipleFilesString' >";
         echo "<input type='hidden' class='cg_disabled_send cg_input_vars_count cg_rThumb' name='cg_rThumb[$id]' value='$rThumb' >";
@@ -422,11 +433,11 @@ if($isAjaxCall){
         if((float)$optionsSQL->Version>=17){
             if(!empty($MultipleFiles)){
                 $MultipleFilesCount = count($MultipleFiles)-1;
-                echo "<div class='cg_manage_multiple_files_for_post_prev' title='Manage additional files of this file'></div>";
-                echo "<div class='cg_manage_multiple_files_for_post' title='Manage additional files of this file'>+$MultipleFilesCount</div>";
+                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post_prev' title='Manage additional files of this file'></div>";
+                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post' title='Manage additional files of this file'>+$MultipleFilesCount</div>";
             }else{
-                echo "<div class='cg_manage_multiple_files_for_post_prev cg_hide' title='Manage additional files of this file'></div>";
-                echo "<div class='cg_manage_multiple_files_for_post cg_hide' title='Manage additional files of this file'></div>";
+                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post_prev cg_hide' title='Manage additional files of this file'></div>";
+                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post cg_hide' title='Manage additional files of this file'></div>";
             }
         }
 
@@ -444,7 +455,7 @@ if($isAjaxCall){
                 $checkCookieIdOrIP = ", IP";
             }
 
-            echo '<span class="cg-info-container cg-info-container-gallery-user" style="display: none;margin-left:-31px !important;'.$checkCookieIdOrIPMarginLeft.'">File name, exif data, file id or user email, user nickname'.$checkCookieIdOrIP.' must contain the searched value</span>';
+            echo '<span class="cg-info-container cg-info-container-gallery-user" style="display: none;margin-left:-31px !important;'.$checkCookieIdOrIPMarginLeft.'">Searched value is in one of the following fields: file name, exif data, entry id, user email, username'.$checkCookieIdOrIP.'<br><br><b>NOTE:</b> searching in frontend always search for nickname... not username</span>';
             echo "<input type='hidden' class='cg_wp_post_title' value='$post_title'>";
             echo "<input type='hidden' class='cg_wp_post_name' value='$post_name'>";
             echo "<input type='hidden' class='cg_wp_post_content' value='$post_description'>";
@@ -461,7 +472,8 @@ if($isAjaxCall){
         if((float)$optionsSQL->Version<17){
             if($ImgType=='jpg' OR $ImgType=='jpeg' OR $ImgType=='png' OR $ImgType=='gif' OR $ImgType=='ico'){
                 echo "<div class='cg_backend_rotate_image'>";
-                echo "<a class='cg_image_action_href cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&cg_image_rotate=true&cg_image_id=$id&cg_image_wp_id=$WpUpload\"><span class='cg_image_action_span'>Rotate Image</span></a>";
+	            echo "Deprecated.... copy this gallery to use modern rotate options method";
+	            /*echo "<a class='cg_image_action_href cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&cg_image_rotate=true&cg_image_id=$id&cg_image_wp_id=$WpUpload\"><span class='cg_image_action_span'>Rotate Image</span></a>";*/
                 echo "</div>";
             }else{
                 echo "<div style='padding:0;margin-top: 10px;'></div>";
@@ -469,7 +481,11 @@ if($isAjaxCall){
         }
 
         echo '<div class="cg_backend_image_full_size_target" data-file-type="'.$ImgTypeToShow.'"  data-name-pic="'.$NamePicToShow.'" data-original-src="'.$sourceOriginalImgShow.'" >';
-            if(cg_is_alternative_file_type_file($ImgTypeToShow)){
+
+            if(empty($allWpPostsByWpUploadIdArray[$WpUpload]) && $ImgTypeToShow!='con'){
+                echo '<div class="cg_backend_image_full_size_target_empty" >';
+                echo "</div>";
+            }else if(cg_is_alternative_file_type_file($ImgTypeToShow)){
                 echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
                     echo '<div class="cg_backend_image_full_size_target_'.$ImgTypeToShow.' cg_backend_image_full_size_target_alternative_file_type" data-cg-file-type="'.$ImgTypeToShow.'"></div>';
                 echo '</a>';
@@ -480,10 +496,11 @@ if($isAjaxCall){
                         echo '<source src="'.$sourceOriginalImgShow.'" type="video/'.$ImgTypeToShow.'">';
                     echo '</video>';
                 echo '</a>';
+            }else if($ImgTypeToShow=='con'){
+                echo '<div class="cg_backend_image cg_backend_image_con_entry"><span>Contact form entry<br>ID: '.$id.'</span></div>';
             }else{
-        echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size">
-        <div class="cg'.$rThumbToShow.'degree cg_backend_image" style="background: url('.$imgSrcLargeToShow.') no-repeat center" ></div></a>';
-        //echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img src="'.$WPdestination.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
+                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size">
+                <div class="cg'.$rThumbToShow.'degree cg_backend_image" style="background: url('.$imgSrcLargeToShow.') no-repeat center" ></div></a>';
             }
         echo "</div>";
         echo '<div class="cg_backend_info_upload_date_container cg_backend_rotate_css_based cg_hide">';
@@ -577,7 +594,6 @@ if($isAjaxCall){
                 }
 
             }else{
-
                 $AllowRatingMax = $AllowRating-10;
 
                 $RatingOverview = $wpdb->get_results( $wpdb->prepare(
@@ -606,61 +622,7 @@ if($isAjaxCall){
                     }else{
                         ${'countR'.$iR} = 0;
                     }
-/*                    ${'countR'.$iR} = $wpdb->get_var( $wpdb->prepare(
-                        "
-								SELECT COUNT(*) AS NumberOfRows
-								FROM $tablenameIP
-								WHERE GalleryID = %d and Rating = %d and pid = %d
-							",
-                        $GalleryID,$iR,$id
-                    ) );*/
                 }
-
-                /*$countR1 = $wpdb->get_var( $wpdb->prepare(
-                    "
-								SELECT COUNT(*) AS NumberOfRows
-								FROM $tablenameIP
-								WHERE GalleryID = %d and Rating = %d and pid = %d
-							",
-                    $GalleryID,1,$id
-                ) );
-
-                $countR2 = $wpdb->get_var( $wpdb->prepare(
-                    "
-								SELECT COUNT(*) AS NumberOfRows
-								FROM $tablenameIP
-								WHERE GalleryID = %d and Rating = %d and pid = %d
-							",
-                    $GalleryID,2,$id
-                ) );
-
-                $countR3 = $wpdb->get_var( $wpdb->prepare(
-                    "
-								SELECT COUNT(*) AS NumberOfRows
-								FROM $tablenameIP
-								WHERE GalleryID = %d and Rating = %d and pid = %d
-							",
-                    $GalleryID,3,$id
-                ) );
-
-                $countR4 = $wpdb->get_var( $wpdb->prepare(
-                    "
-								SELECT COUNT(*) AS NumberOfRows
-								FROM $tablenameIP
-								WHERE GalleryID = %d and Rating = %d and pid = %d
-							",
-                    $GalleryID,4,$id
-                ) );
-
-                $countR5 = $wpdb->get_var( $wpdb->prepare(
-                    "
-								SELECT COUNT(*) AS NumberOfRows
-								FROM $tablenameIP
-								WHERE GalleryID = %d and Rating = %d and pid = %d
-							",
-                    $GalleryID,5,$id
-                ) );*/
-
             }
 
             for($iR=1;$iR<=$AllowRating-10;$iR++){
@@ -669,32 +631,9 @@ if($isAjaxCall){
                 }
             }
 
-            /*if(empty($countR1)){
-                $countR1 = 0;
-            }
-            if(empty($countR2)){
-                $countR2 = 0;
-            }
-            if(empty($countR3)){
-                $countR3 = 0;
-            }
-            if(empty($countR4)){
-                $countR4 = 0;
-            }
-            if(empty($countR5)){
-                $countR5 = 0;
-            }*/
-
-
             for($iR=1;$iR<=$AllowRating-10;$iR++){
                 ${'countR'.$iR.'origin'}  = ${'countR'.$iR};
             }
-
-/*            $countR1origin = $countR1;
-            $countR2origin = $countR2;
-            $countR3origin = $countR3;
-            $countR4origin = $countR4;
-            $countR5origin = $countR5;*/
 
             $ratingCummulated = 0;
 
@@ -705,11 +644,7 @@ if($isAjaxCall){
                     $ratingCummulated = $ratingCummulated + ${'ratingCummulated'.$iR};
                     ${'countR'.$iR}  = ${'countR'.$iR}+${'addCountR'.$iR};
                 }
-/*                $countR1 = $countR1+$addCountR1;
-                $countR2 = $countR2+$addCountR2;
-                $countR3 = $countR3+$addCountR3;
-                $countR4 = $countR4+$addCountR4;
-                $countR5 = $countR5+$addCountR5;*/
+
             }else{
                 for($iR=1;$iR<=$AllowRating-10;$iR++){
                     ${'ratingCummulated'.$iR} = ${'countR'.$iR}*$iR;
@@ -815,12 +750,7 @@ if($isAjaxCall){
 
             echo '</div>';
 
-            //echo "<div style='display:inline-block;position:relative;font-size:12px;v-align: top;line-height: 12px;height: 12px;color:#fff;text-align:center;margin-top:4px;' ><b>Cumulated: (<span class='cg_rating_value_countR_cumulated'>".$ratingCummulated."</span>)</b></div>";
-            //	echo "<br/>";
-
             for($iR=$AllowRating-10;$iR>=1;$iR--){
-               // echo "<div class='cg_backend_star cg_backend_five_star cg_backend_five_stars_one_star ".${'star'.$iR.'Class'}."' ></div>";
-
                 // CONTINUE HERE!!!!
                 echo '<div class="cg_stars_overview">';
 
@@ -894,7 +824,7 @@ if($isAjaxCall){
                 $finalCountSvalue = 0;
             }
 
-            echo "<div class='cg_rating_value'>".@$finalCountSvalue."</div>";
+            echo "<div class='cg_rating_value'>".$finalCountSvalue."</div>";
 
             if($Manipulate==1){
                 $cg_hide = ($addCountS>=1) ? '' : 'cg_hide';
@@ -996,7 +926,7 @@ if($isAjaxCall){
 
                 echo "<div class='cg_backend_info_user_link_container'>";
                 echo $cgAddedByGoogleUser;
-                echo "<span style='margin-bottom: 4px !important;'>Added by</span><a class=\"cg_image_action_href cg_load_backend_link\" href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$allWpUsersByIdArray[$WpUserId]['ID']."'>
+                echo "<span style='margin-bottom: 4px !important;'>Added by (username)</span><a class=\"cg_image_action_href cg_load_backend_link\" href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=".$allWpUsersByIdArray[$WpUserId]['ID']."'>
 <div class=\"cg_image_action_span cg_for_id_wp_username_by_search_sort\" style='width:110px;margin-left:20px;text-align:center;overflow:hidden;text-overflow: ellipsis;'>".$allWpUsersByIdArray[$WpUserId]['user_login']."</div></a>";
 
                 if(in_array($WpUserId,$wpUsersIdsWithNotConfirmedMailArray)){
@@ -1026,6 +956,10 @@ if($isAjaxCall){
 
         $r = 0; // Notwendig zur Überprüfung ab wann das dritte Feld versteckt wird. ACHTUNG: Bild-Uploadfeld immer dabei, dasswegen r>=4 zum Schluss.
 
+        // simply placeholder for sure because of bottom processing
+        $formvalue = '';
+        $fieldtype = '';
+
         if ($selectFormInput == true OR $optionsSQL->FbLike==1 OR $FbLikeOnlyShare==1) {
 
             if(!empty($selectContentFieldArray)){
@@ -1040,40 +974,26 @@ if($isAjaxCall){
                         $fieldtype = '';
                     }
 
-                    if(@$formvalue=='text-f'){$fieldtype="nf"; $i=1; continue;}
-                    if(@$fieldtype=="nf" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
-                    if(@$fieldtype=="nf" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
-                    if (@$fieldtype=="nf" AND $i==3) {
+                    if($formvalue=='text-f'){$fieldtype="nf"; $i=1; continue;}
+                    if($fieldtype=="nf" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
+                    if($fieldtype=="nf" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
+                    if ($fieldtype=="nf" AND $i==3) {
 
-                        $formvalue = html_entity_decode(stripslashes($formvalue));
-                        $getEntries1 = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']));
+                        $formvalue = contest_gal1ery_convert_for_html_output_without_nl2br($formvalue);
+                        $getEntries1 = contest_gal1ery_convert_for_html_output_without_nl2br($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']);
 
                         // Prüfen ob das Feld im Slider angezeigt werden soll
                         if($AllowGalleryScript==1){
-                            if(array_search($formFieldId, @$ShowSliderInputID)){$checked='checked';}
+                            if(array_search($formFieldId, $ShowSliderInputID)){$checked='checked';}
                             else{$checked='';}
                         }
 
-                        echo "<div style='width:540px;' class='cg_image_title_container' >";
+                        echo "<div class='cg_image_title_container' >";
                         echo "$formvalue:<br/>";
-                        //echo "$formFieldId:<br/>";
                         echo "<input type='text' value='$getEntries1' name='content[$id][$formFieldId][short-text]'  maxlength='1000' class='cg_image_title cg_short_text cg_input_vars_count cg_disabled_send cg_input_by_search_sort_$formFieldId'>";
-                        echo "<img src='$titleIcon' title='Insert original WordPress title' alt='Insert original WordPress title' class='cg_title_icon' />";
+                        echo "<img src='$titleIcon' title='Insert original WordPress file title if exists' alt='Insert original WordPress file title if exists' class='$hideWpFileInfoToInsert cg_title_icon' />";
                         echo "<input type='hidden' class='post_title' value='$post_title' >";
 
-                        //echo "$Use_as_URL_id";
-                        //echo "<br>$formFieldId";
-
-                        if(@$Use_as_URL_id==$formFieldId AND $ForwardToURL==1){
-
-                            //echo "&nbsp;&nbsp;&nbsp;<strong>URL</strong>";
-
-                        }
-                        else{
-                            /*if($AllowGalleryScript==1){
-                            echo "&nbsp;&nbsp;&nbsp;<input type='checkbox' class='cg_field_$formFieldId' name='cg_f_input_id[$formFieldId]' title='This field will appear in slider if you hook it.' $checked>";
-                            }*/
-                        }
                         echo "</div>";
 
                         $fieldtype='';
@@ -1082,21 +1002,11 @@ if($isAjaxCall){
 
                     }
 
-                    if(@$formvalue=='date-f'){$fieldtype="dt"; $i=1; continue;}
-                    if(@$fieldtype=="dt" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
-                    if(@$fieldtype=="dt" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
-                    if (@$fieldtype=="dt" AND $i==3) {
+                    if($formvalue=='date-f'){$fieldtype="dt"; $i=1; continue;}
+                    if($fieldtype=="dt" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
+                    if($fieldtype=="dt" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
+                    if ($fieldtype=="dt" AND $i==3) {
 
-                        //$getEntries = $wpdb->get_var( "SELECT Short_Text FROM $tablenameentries WHERE pid='$id' AND f_input_id = '$formFieldId'");
-
-                        /*							$getEntries = $wpdb->get_var( $wpdb->prepare(
-                                                "
-                                                    SELECT Short_Text
-                                                    FROM $tablenameentries
-                                                    WHERE pid = %d and f_input_id = %d
-                                                ",
-                                                $id,$formFieldId
-                                                ) );*/
 
                         $formvalue = html_entity_decode(stripslashes($formvalue));
                         $getEntries1 = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']));
@@ -1132,13 +1042,10 @@ if($isAjaxCall){
                             $dtFormatOriginal = 'YYYY-MM-DD';
                         }
 
-                        echo "<div style='width:540px;' class='cg_image_title_container' >";
+                        echo "<div class='cg_image_title_container' >";
                         echo "$formvalue:<br/>";
-                        //echo "$formFieldId:<br/>";
                         echo "<input type='text' value='$newDateTimeString' autocomplete='off' name='content[$id][$formFieldId][date-field]'  maxlength='1000' class='cg_image_title cg_short_text cg_input_date_class cg_input_vars_count cg_input_by_search_sort_$formFieldId'>";
                         echo "<input type='hidden' value='$dtFormatOriginal' class='cg_date_format'>";
-                        //echo "$Use_as_URL_id";
-                        //echo "<br>$formFieldId";
 
                         echo "</div>";
 
@@ -1155,52 +1062,24 @@ if($isAjaxCall){
                     // 4. Feld Content
 
 
-                    if(@$formvalue=='url-f'){$fieldtype="url"; $i=1; continue;}
-                    if(@$fieldtype=="url" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
-                    if(@$fieldtype=="url" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
-                    if (@$fieldtype=="url" AND $i==3) {
+                    if($formvalue=='url-f'){$fieldtype="url"; $i=1; continue;}
+                    if($fieldtype=="url" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
+                    if($fieldtype=="url" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
+                    if ($fieldtype=="url" AND $i==3) {
 
-                        //$getEntries = $wpdb->get_var( "SELECT Short_Text FROM $tablenameentries WHERE pid='$id' AND f_input_id = '$formFieldId'");
-
-                        /*                                $getEntries = $wpdb->get_var( $wpdb->prepare(
-                                                    "
-                                                        SELECT Short_Text
-                                                        FROM $tablenameentries
-                                                        WHERE pid = %d and f_input_id = %d
-                                                    ",
-                                                    $id,$formFieldId
-                                                    ) );*/
-
-
-                        $formvalue = html_entity_decode(stripslashes($formvalue));
-                        $getEntries1 = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']));
+                        $formvalue = contest_gal1ery_convert_for_html_output_without_nl2br($formvalue);
+                        $getEntries1 = contest_gal1ery_convert_for_html_output_without_nl2br($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']);
 
                         // Prüfen ob das Feld im Slider angezeigt werden soll
                         if($AllowGalleryScript==1){
-                            if(array_search($formFieldId, @$ShowSliderInputID)){$checked='checked';}
+                            if(array_search($formFieldId, $ShowSliderInputID)){$checked='checked';}
                             else{$checked='';}
                         }
 
-                        echo "<div style='width:540px;' class='cg_image_title_container' >";
+                        echo "<div class='cg_image_title_container' >";
                         echo "$formvalue:<br/>";
-                        //echo "$formFieldId:<br/>";
-                        echo "<input type='text' value='$getEntries1' name='content[$id][$formFieldId][short-text]'  style='width: 500px;' placeholder='www.example.com' maxlength='1000' class='cg_image_title cg_short_text cg_input_vars_count cg_input_by_search_sort_$formFieldId'>";
-                        //   echo "<img src='$titleIcon' title='Insert original WordPress title' alt='Insert original WordPress title' class='cg_title_icon' />";
-                        //    echo "<input type='hidden' class='post_title' value='$post_title' >";
+                        echo "<input type='text' value='$getEntries1' name='content[$id][$formFieldId][short-text]'  placeholder='www.example.com' maxlength='1000' class='cg_image_title cg_short_text cg_input_vars_count cg_input_by_search_sort_$formFieldId'>";
 
-                        //echo "$Use_as_URL_id";
-                        //echo "<br>$formFieldId";
-
-                        if(@$Use_as_URL_id==$formFieldId AND $ForwardToURL==1){
-
-                            //echo "&nbsp;&nbsp;&nbsp;<strong>URL</strong>";
-
-                        }
-                        else{
-                            /*if($AllowGalleryScript==1){
-                            echo "&nbsp;&nbsp;&nbsp;<input type='checkbox' class='cg_field_$formFieldId' name='cg_f_input_id[$formFieldId]' title='This field will appear in slider if you hook it.' $checked>";
-                            }*/
-                        }
                         echo "</div>";
 
                         $fieldtype='';
@@ -1209,51 +1088,28 @@ if($isAjaxCall){
 
                     }
 
-                    if(@$formvalue=='select-f'){$fieldtype="se"; $i=1; continue;}
-                    if(@$fieldtype=="se" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
-                    if(@$fieldtype=="se" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
-                    if (@$fieldtype=="se" AND $i==3) {
-
-                        //$getEntries = $wpdb->get_var( "SELECT Short_Text FROM $tablenameentries WHERE pid='$id' AND f_input_id = '$formFieldId'");
-
-                        /*							$getEntries = $wpdb->get_var( $wpdb->prepare(
-                                                "
-                                                    SELECT Short_Text
-                                                    FROM $tablenameentries
-                                                    WHERE pid = %d and f_input_id = %d
-                                                ",
-                                                $id,$formFieldId
-                                                ) );*/
-
+                    if($formvalue=='select-f'){$fieldtype="se"; $i=1; continue;}
+                    if($fieldtype=="se" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
+                    if($fieldtype=="se" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
+                    if ($fieldtype=="se" AND $i==3) {
 
                         $formvalue = html_entity_decode(stripslashes($formvalue));
                         $getEntries1 = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']));
 
                         // Prüfen ob das Feld im Slider angezeigt werden soll
                         if($AllowGalleryScript==1){
-                            if(array_search($formFieldId, @$ShowSliderInputID)){$checked='checked';}
+                            if(array_search($formFieldId, $ShowSliderInputID)){$checked='checked';}
                             else{$checked='';}
                         }
 
-                        echo "<div style='width:540px;' class='cg_image_title_container'>";
+                        echo "<div class='cg_image_title_container'>";
                         echo "$formvalue:<br/>";
-                        //echo "$formFieldId:<br/>";
-                        echo "<input type='text' value='$getEntries1' name='content[$id][$formFieldId][short-text]' style='width: 500px;' maxlength='1000' class='cg_image_title cg_short_text cg_input_vars_count cg_disabled_send cg_input_by_search_sort_$formFieldId'>";
-                        echo "<img src='$titleIcon' title='Insert original WordPress title' alt='Insert original WordPress title' class='cg_title_icon' />";
+                        echo "<input type='text' value='$getEntries1' name='content[$id][$formFieldId][short-text]' maxlength='1000' class='cg_image_title cg_short_text cg_input_vars_count cg_disabled_send cg_input_by_search_sort_$formFieldId'>";
+                        echo "<img src='$titleIcon' title='Insert original WordPress file title if exists' alt='Insert original WordPress file title if exists' class='$hideWpFileInfoToInsert cg_title_icon' />";
                         echo "<input type='hidden' class='post_title' value='$post_title' >";
 
-                        //echo "$Use_as_URL_id";
-                        //echo "<br>$formFieldId";
-
-                        if(@$Use_as_URL_id==$formFieldId AND $ForwardToURL==1){
-
+                        if($Use_as_URL_id==$formFieldId AND $ForwardToURL==1){
                             echo "&nbsp;&nbsp;&nbsp;<strong>URL</strong>";
-
-                        }
-                        else{
-                            /*if($AllowGalleryScript==1){
-                            echo "&nbsp;&nbsp;&nbsp;<input type='checkbox' class='cg_field_$formFieldId' name='cg_f_input_id[$formFieldId]' title='This field will appear in slider if you hook it.' $checked>";
-                            }*/
                         }
                         echo "</div>";
 
@@ -1263,39 +1119,18 @@ if($isAjaxCall){
 
                     }
 
-                    if(@$formvalue=='selectc-f'){$fieldtype="sec"; $i=1; continue;}
-                    if(@$fieldtype=="sec" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
-                    if(@$fieldtype=="sec" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
-                    if (@$fieldtype=="sec" AND $i==3) {
+                    if($formvalue=='selectc-f'){$fieldtype="sec"; $i=1; continue;}
+                    if($fieldtype=="sec" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
+                    if($fieldtype=="sec" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
+                    if ($fieldtype=="sec" AND $i==3) {
 
                         if(!empty($categories)){
-                            //$getEntries = $wpdb->get_var( "SELECT Short_Text FROM $tablenameentries WHERE pid='$id' AND f_input_id = '$formFieldId'");
-
-                            /*                            $getEntries = $wpdb->get_var( $wpdb->prepare(
-                                                        "
-                                                        SELECT Short_Text
-                                                        FROM $tablenameentries
-                                                        WHERE pid = %d and f_input_id = %d
-                                                    ",
-                                                        $id,$formFieldId
-                                                    ) );*/
-
 
                             $formvalue = html_entity_decode(stripslashes($formvalue));
-                            //                            $getEntries1 = html_entity_decode(stripslashes($getEntries));
 
-                            // Prüfen ob das Feld im Slider angezeigt werden soll
-                            /*                            if($AllowGalleryScript==1){
-                                                        if(array_search($formFieldId, @$ShowSliderInputID)){$checked='checked';}
-                                                        else{$checked='';}
-                                                    }*/
-
-                            echo "<div style='width:540px;' >";
+                            echo "<div >";
                             echo "$formvalue:<br/>";
-                            //echo "$formFieldId:<br/>";
-                            //  echo "<input type='hidden' name='content[]' value='$id'>";
-                            //  echo "<input type='hidden' name='content[]' value='$formFieldId'>";
-                            //  echo "<input type='hidden' name='content[]' value='$fieldOrder'>";
+
                             echo "<select name='imageCategory[$id]' class='cg_category_select cg_input_vars_count cg_disabled_send cg_select_by_search_sort_$formFieldId'>";
                             echo "<option value='0'>Select category</option>";
 
@@ -1314,25 +1149,8 @@ if($isAjaxCall){
 
                             echo "</select>";
 
-
-
-                            // echo "<input type='hidden' name='content[]' value='selectc-f'>";
-                            //  echo "<input type='text' value='$getEntries1' name='content[]'  style='width: 500px;' maxlength='1000' class='cg_image_title'>";
-                            // echo "<img src='$titleIcon' title='Insert original WordPress title' alt='Insert original WordPress title' class='cg_title_icon' />";
-                            ///echo "<input type='hidden' class='post_title' value='$post_title' >";
-
-                            //echo "$Use_as_URL_id";
-                            //echo "<br>$formFieldId";
-
-                            if(@$Use_as_URL_id==$formFieldId AND $ForwardToURL==1){
-
+                            if($Use_as_URL_id==$formFieldId AND $ForwardToURL==1){
                                 echo "&nbsp;&nbsp;&nbsp;<strong>URL</strong>";
-
-                            }
-                            else{
-                                /*if($AllowGalleryScript==1){
-                                echo "&nbsp;&nbsp;&nbsp;<input type='checkbox' class='cg_field_$formFieldId' name='cg_f_input_id[$formFieldId]' title='This field will appear in slider if you hook it.' $checked>";
-                                }*/
                             }
                             echo "</div>";
 
@@ -1343,10 +1161,10 @@ if($isAjaxCall){
                         }
                     }
 
-                    if($formvalue=='email-f'){@$fieldtype="ef";  $i=1; continue;}
-                    if(@$fieldtype=="ef" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
-                    if(@$fieldtype=="ef" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
-                    if (@$fieldtype=='ef' AND $i==3) {
+                    if($formvalue=='email-f'){$fieldtype="ef";  $i=1; continue;}
+                    if($fieldtype=="ef" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
+                    if($fieldtype=="ef" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
+                    if ($fieldtype=='ef' AND $i==3) {
 
                         //$getEntries = $wpdb->get_var( "SELECT Short_Text FROM $tablenameentries WHERE pid='$id' AND f_input_id = '$formFieldId'");
 
@@ -1362,14 +1180,6 @@ if($isAjaxCall){
                         }
                         else{
 
-                            /*								$getEntries = $wpdb->get_row( $wpdb->prepare(
-                                                        "
-                                                            SELECT *
-                                                            FROM $tablenameentries
-                                                            WHERE pid = %d and f_input_id = %d
-                                                        ",
-                                                        $id,$formFieldId
-                                                        ) );*/
                             $getEntriesMail = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']));
                             $getEntriesConfMailId = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['ConfMailId']));
 
@@ -1386,21 +1196,15 @@ if($isAjaxCall){
 
                         // Prüfen ob das Feld im Slider angezeigt werden soll
                         if($AllowGalleryScript==1){
-                            if(array_search($formFieldId, @$ShowSliderInputID)){$checked='checked';}
+                            if(array_search($formFieldId, $ShowSliderInputID)){$checked='checked';}
                             else{$checked='';}
                         }
 
                         $formvalue = html_entity_decode(stripslashes($formvalue));
 
-                        echo "<div style='width:540px;'>";
+                        echo "<div >";
                         echo "$formvalue $registeredUserMail:<br/>";
-                        //echo "$formFieldId:<br/>";
-                        //echo "<input type='text' value='$getEntriesMail' name='content[$id][$formFieldId][short-text]'  style='width: 500px;' class='email cg_short_text'  maxlength='1000' $mailReadonly>";
-                        echo "<input type='text' value='$getEntriesMail' style='width: 500px;' class='email cg_short_text cg_input_by_search_sort_$formFieldId'  maxlength='1000' $mailReadonly >";
-
-                        /*if($AllowGalleryScript==1){
-                        echo "&nbsp;&nbsp;&nbsp;<input type='checkbox' class='cg_field_$formFieldId' name='cg_f_input_id[$formFieldId]' title='This field will appear in slider if you hook it.' $checked>";
-                        }*/
+                        echo "<input type='text' value='$getEntriesMail' class='email cg_short_text cg_input_by_search_sort_$formFieldId'  maxlength='1000' $mailReadonly >";
                         echo "</div>";
 
                         $fieldtype='';
@@ -1409,12 +1213,10 @@ if($isAjaxCall){
 
                     }
 
-                    if($formvalue=='check-f'){@$fieldtype="cb";  $i=1; continue;}// Agreement field!
-                    if(@$fieldtype=="cb" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
-                    if(@$fieldtype=="cb" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
-                    if(@$fieldtype=='cb' AND $i==3) {
-
-                        //$getEntries = $wpdb->get_var( "SELECT Short_Text FROM $tablenameentries WHERE pid='$id' AND f_input_id = '$formFieldId'");
+                    if($formvalue=='check-f'){$fieldtype="cb";  $i=1; continue;}// Agreement field!
+                    if($fieldtype=="cb" AND $i==1){$formFieldId=$formvalue; $i=2; continue;}
+                    if($fieldtype=="cb" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
+                    if($fieldtype=='cb' AND $i==3) {
 
                         $getEntries1 = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']));
                         $getEntriesChecked = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Checked']));
@@ -1433,7 +1235,7 @@ if($isAjaxCall){
                                 $checkedStatus = 'not checked';
                             }
 
-                            echo "<div style='width:540px;'>";
+                            echo "<div >";
                             echo "$formvalue:<br/>";
                             echo "<input style='width: unset !important;' type='checkbox' $checked disabled> $checkedStatus";
                             echo "</div>";
@@ -1452,42 +1254,25 @@ if($isAjaxCall){
                     if($fieldtype=="kf" AND $i==2){$fieldOrder=$formvalue; $i=3; continue;}
                     if ($fieldtype=='kf' AND $i==3) {
 
-                        //$getEntries = $wpdb->get_var( "SELECT Long_Text FROM $tablenameentries WHERE pid='$id' AND f_input_id = '$formFieldId'");
-
-                        /*							$getEntries = $wpdb->get_var( $wpdb->prepare(
-                                                "
-                                                    SELECT Long_Text
-                                                    FROM $tablenameentries
-                                                    WHERE pid = %d and f_input_id = %d
-                                                ",
-                                                $id,$formFieldId
-                                                ) );*/
-
-                        $formvalue = html_entity_decode(stripslashes($formvalue));
-                        $getEntries1 = html_entity_decode(stripslashes($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']));
+                        $formvalue = contest_gal1ery_convert_for_html_output_without_nl2br($formvalue);
+                        $getEntries1 = contest_gal1ery_convert_for_html_output_without_nl2br($allEntriesByImageIdArrayWithContent[$id][$formFieldId]['Content']);
 
                         // Prüfen ob das Feld im Slider angezeigt werden soll
                         if($AllowGalleryScript==1){
-                            if(array_search($formFieldId, @$ShowSliderInputID)){$checked='checked';}
+                            if(array_search($formFieldId, $ShowSliderInputID)){$checked='checked';}
                             else{$checked='';}
                         }
 
-                        echo "<div style='width:540px;' class='cg_image_description_container cg_image_excerpt_container'>";
+                        echo "<div  class='cg_image_description_container cg_image_excerpt_container'>";
                         echo "$formvalue:<br/>";
-                        //echo "$formFieldId:<br/>";
-                        echo "<textarea name='content[$id][$formFieldId][long-text]' rows='4' maxlength='10000' class='cg_image_description cg_image_excerpt cg_long_text cg_input_vars_count cg_disabled_send'>$getEntries1</textarea>";
+                        echo "<textarea name='content[$id][$formFieldId][long-text]' rows='4' maxlength='10000' class='cg_image_description cg_image_excerpt cg_long_text cg_input_vars_count cg_disabled_send cg_input_by_search_sort_$formFieldId'>$getEntries1</textarea>";
                         echo "<div class='cg_comment_icons_div'>";
-                        echo "<img src='$descriptionIcon' title='Insert original WordPress description if exists' alt='Insert original WordPress description' class='cg_description_icon' />";
-                        echo "<img src='$excerptIcon' title='Insert original WordPress excerpt if exists' alt='Insert original WordPress excerpt if exists' class='cg_excerpt_icon' />";
+                        echo "<img src='$descriptionIcon' title='Insert original WordPress file description if exists' alt='Insert original WordPress description' class='$hideWpFileInfoToInsert cg_description_icon' />";
+                        echo "<img src='$excerptIcon' title='Insert original WordPress file excerpt if exists' alt='Insert original WordPress excerpt if exists' class='$hideWpFileInfoToInsert cg_excerpt_icon' />";
                         echo "<input type='hidden' class='post_description' value='$post_description' >";
                         echo "<input type='hidden' class='post_excerpt' value='$post_excerpt' >";
                         echo "</div>";
 
-
-                        /*if($AllowGalleryScript==1){
-                        echo "<input type='checkbox' class='cg_field_$formFieldId' name='cg_f_input_id[$formFieldId]' title='This field will appear in slider if you hook it.' style='float:right;margin-right:11px;margin-top:6px;' $checked>";
-                        }*/
-                        //echo '<div id="cg_questionJPG" style="display:inline;"><p style="font-size:18px;display:inline;">&nbsp;<a><b>?</b></a></p></div>';
                         echo "</div>";
 
                         $fieldtype='';
@@ -1528,17 +1313,17 @@ if($isAjaxCall){
                         }
                     }
 
-                    echo "<div style='width:540px;' class='cg_image_title_container' >";
+                    echo "<div class='cg_image_title_container' >";
 
                     echo "Facebook share button title:<br/>";
                     echo "<input type='text' value='".$valueTitle."' name='fbcontent[$id][title]'  maxlength='1000' class='cg_image_title cg_input_vars_count'>";
                     $baseUrlFacebook=$uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/'.$Timestamp."_".$NamePic."413.html";
                     echo "<input type='hidden' value='".$baseUrlFacebook."' name='fbcontent[$id][baseUrlForFacebook]' class='cg_input_vars_count'>";
-                    echo "<img src='$titleIcon' title='Insert original WordPress title' alt='Insert original WordPress title' class='cg_title_icon' />";
+                    echo "<img src='$titleIcon' title='Insert original WordPress file title if exists' alt='Insert original WordPress file title if exists' class='$hideWpFileInfoToInsert cg_title_icon' />";
                     echo "<input type='hidden' class='post_title' value='$post_title' >";
                     echo "</div>";
 
-                    echo "<div style='width:540px;' class='cg_image_description_container cg_facebook_description' >";
+                    echo "<div class='cg_image_description_container cg_facebook_description' >";
 
                     if((float)$optionsSQL->Version<10.9825){
                         echo "Facebook share button description: <span class=\"cg-info-icon\">info</span>
@@ -1550,8 +1335,8 @@ if($isAjaxCall){
 
                     echo "<textarea name='fbcontent[$id][description]'  maxlength='10000' rows='4' class='cg_image_description cg_image_excerpt cg_input_vars_count'>$valueDescription</textarea>";
                     echo "<div class='cg_comment_icons_div'>";
-                    echo "<img src='$descriptionIcon' title='Insert original WordPress description if exists' alt='Insert original WordPress description' class='cg_description_icon' />";
-                    echo "<img src='$excerptIcon' title='Insert original WordPress excerpt if exists' alt='Insert original WordPress excerpt if exists' class='cg_excerpt_icon' />";
+                    echo "<img src='$descriptionIcon' title='Insert original WordPress description if exists' alt='Insert original WordPress description' class='$hideWpFileInfoToInsert cg_description_icon' />";
+                    echo "<img src='$excerptIcon' title='Insert original WordPress excerpt if exists' alt='Insert original WordPress excerpt if exists' class='$hideWpFileInfoToInsert cg_excerpt_icon' />";
                     echo "<input type='hidden' class='post_description' value='$post_description' >";
                     echo "<input type='hidden' class='post_excerpt' value='$post_excerpt' >";
                     echo "</div>";
@@ -1561,15 +1346,11 @@ if($isAjaxCall){
 
             }
 
-            echo "<hr class='cg_fields_div_divider' style='margin-bottom: 15px;'>";
-
             echo "<a class=\"cg_image_action_href cg_fields_div_add_fields\" href='?page=".cg_get_version()."/index.php&define_upload=true&option_id=$GalleryID'><span class=\"cg_image_action_span\">Add fields</span></a>";
 
             if(function_exists('exif_read_data')){
 
-                echo "<hr class='cg_fields_div_divider' style='margin-bottom: 15px;margin-top: 15px;'>";
-
-                    echo '<div style="width:505px;" class="cg_image_title_container cg_exif_data_container '.((($ImgType=='jpg' OR $ImgType=='jpeg' OR $ImgType=='png' OR $ImgType=='gif' OR $ImgType=='ico')) ? '' : 'cg_hide').'">Available EXIF data:';
+                    echo '<div class="cg_image_title_container cg_exif_data_container '.((($ImgType=='jpg' OR $ImgType=='jpeg' OR $ImgType=='png' OR $ImgType=='gif' OR $ImgType=='ico')) ? '' : 'cg_hide').'">Available EXIF data:';
                         echo '<div class="cg-center-image-exif-data">';
                         echo '<span class="'.((!$exifData) ? '' : 'cg_hide').' cg-center-image-exif-no-data">Image has no EXIF data</span>';
                         echo '<span class="cg_hide cg-center-image-exif-data-not-checked">EXIF data will be checked after "Save changes"</span>';
@@ -1602,6 +1383,80 @@ if($isAjaxCall){
 
                     echo '</div>';
 
+            }
+
+            if(!empty($WpPage)){
+                echo "<div class='cg_entry_pages_container' >";
+                    echo "<div style='margin-bottom: 5px;'>";
+                        echo "Pages for this entry:";
+                    echo "</div>";
+                    echo "<div class='cg_entry_pages'>";
+                        if(get_post_status( $WpPage ) == 'trash'){
+                            echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
+                                echo "cg_gallery <b>moved to trash</b> - can be restored";
+                            echo "</a>";
+                        }else{
+                            $permalink = get_permalink($WpPage);
+                            if($permalink===false){
+                                echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
+                                echo "cg_gallery <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                                echo "</a>";
+                            }else{
+                                echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
+                                echo "cg_gallery";
+                                echo "</a>";
+                            }
+                        }
+                        if(get_post_status( $WpPageUser ) == 'trash'){
+                            echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
+                                echo "cg_gallery_user <b>moved to trash</b> - can be restored";
+                            echo "</a>";
+                        }else{
+                            $permalink = get_permalink($WpPageUser);
+                            if($permalink===false){
+                                echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
+                                echo "cg_gallery_user <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                                echo "</a>";
+                            }else{
+                                echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
+                                echo "cg_gallery_user";
+                                echo "</a>";
+                            }
+                        }
+                        if(get_post_status( $WpPageNoVoting ) == 'trash'){
+                            echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
+                                echo "cg_gallery_no_voting <b>moved to trash</b> - can be restored";
+                            echo "</a>";
+                        }else{
+                            $permalink = get_permalink($WpPageNoVoting);
+                            if($permalink===false){
+                                echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
+                                echo "cg_gallery_no_voting <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                                echo "</a>";
+                            }else{
+                                echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
+                                echo "cg_gallery_no_voting";
+                                echo "</a>";
+                            }
+                        }
+                        if(get_post_status( $WpPageWinner ) == 'trash'){
+                            echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
+                                echo "cg_gallery_winner <b>moved to trash</b> - can be restored";
+                            echo "</a>";
+                        }else{
+                            $permalink = get_permalink($WpPageWinner);
+                            if($permalink===false){
+                                echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
+                                echo "cg_gallery_winner <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                                echo "</a>";
+                            }else{
+                                echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
+                                echo "cg_gallery_winner";
+                                echo "</a>";
+                            }
+                        }
+                    echo "</div>";
+                echo "</div>";
             }
 
             if ($r>=4) {
@@ -1637,25 +1492,6 @@ if($isAjaxCall){
 
         echo "<div class='informdiv $Status' style='margin-bottom:18px;'>";
 
-        // Überprüfe ob schon aktiviert ist oder nicht
-
-        //echo "$Active";
-
-       // if ($Active == 1) {echo 'Select:';
-       //     echo '<input type="checkbox" class="cg_image_checkbox" value="'. $id .'" name="active['.$id.']"  style="float:right;margin: 2px 20px 0 0;">';
-            //echo '<input type="hidden" class="deactivate_'. $id .'" value="'. $id .'"  name="deactivate['.$id.']" disabled >';
-            //echo "<input type='hidden' name='active[$id]' value=\"$id\" class='image-delete' >";
-    //    } // Beim Anklicken erscheinen Felder zum Deaktivieren
-       // else{echo 'Select:';
-            //'<input type="checkbox" class="1activate_'. $id .'" value="'. $id .'" style="float:right;margin: 2px 20px 0 0;">';
-        //    echo '<input type="checkbox" class="cg_image_checkbox" value="'. $id .'" name="active['.$id.']" style="float:right;margin: 2px 20px 0 0;">';
-            //echo '<input type="hidden" class="deactivate_'. $id .'" value="'. $id .'" name="deactivate['.$id.']" >';
-     //       //echo "<input type='hidden' disabled name='active[$id]' value=\"$id\" class='image-delete' >";
-    //    } // Beim Anklicken erscheinen Felder zum Aktivieren
-
-        // Überprüfe ob schon aktiviert ist oder nicht --- ENDE
-
-
         if($Active == 1){
             echo "<div class='cg_status_activated cg_status' style=\"
     margin-bottom: 41px;
@@ -1677,23 +1513,23 @@ if($isAjaxCall){
         $WinnerText = (!empty($Winner)) ? 'Not winner' : 'Winner';
         $WinnerName = (!empty($Winner)) ? 'cg_winner_not' : 'cg_winner';
 
-        echo '<div class="cg_image_checkbox cg_status_winner '.$WinnerStatus.'" style="margin-bottom: 0;">
+        echo '<div class="cg_hover_effect cg_image_checkbox cg_status_winner '.$WinnerStatus.'" style="margin-bottom: 0;">
 <div class="cg_image_checkbox_action">'.$WinnerText.'</div>
 <div class="cg_image_checkbox_icon" ></div>
 <input type="hidden" class="cg_status_winner_checkbox cg_input_vars_count" name="'.$WinnerName.'['.$id.']" disabled value="'.$id.'">
 </div>';
         echo '<div style="padding-top:2px;position: relative;margin-bottom: 30px;text-align:center;"><span class="cg-info-icon">info</span>
-    <span class="cg-info-container cg-info-container-gallery-user" style="top: 22px; margin-left: -128px; display: none;">Use cg_gallery_winner shortcode to display only winners</span>
+    <span class="cg-info-container cg-info-container-gallery-user" style="top: 34px; margin-left: -237px; display: none;">Use cg_gallery_winner shortcode to display only winners</span>
     </div>';
 
 if($Active!=1){
-    echo '<div class="cg_image_action_href cg_image_checkbox cg_image_checkbox_activate '.$ActiveStatus.'">
+    echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_activate '.$ActiveStatus.'">
 <div class="cg_image_checkbox_action" >Activate</div>
 <div class="cg_image_checkbox_icon"></div>
 <input type="hidden" class="cg_image_checkbox_checkbox cg_input_vars_count"  disabled name="cg_activate['.$id.']" value="'.$id.'">
 </div>';
 }else{
-    echo '<div class="cg_image_action_href cg_image_checkbox cg_image_checkbox_deactivate '.$DeactivateStatus.'">
+    echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_deactivate '.$DeactivateStatus.'">
 <div class="cg_image_checkbox_action" >Deactivate</div>
 <div class="cg_image_checkbox_icon"></div>
 <input type="hidden" class="cg_image_checkbox_checkbox cg_input_vars_count" disabled name="cg_deactivate['.$id.']" value="'.$id.'">
@@ -1701,20 +1537,14 @@ if($Active!=1){
 }
 
 
-echo '<div class="cg_image_action_href cg_image_checkbox cg_image_checkbox_delete" style="margin-bottom: 40px;">
+echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_delete" style="margin-bottom: 40px;">
 <div class="cg_image_checkbox_action">Delete</div>
 <div class="cg_image_checkbox_icon" style="margin-left: 50px;"></div>
 <input type="hidden" class="cg_image_checkbox_checkbox cg_input_vars_count cg_delete"  disabled name="cg_delete['.$id.']" value="'.$id.'">
 </div>';
-/*
-echo '<div class="cg_image_action_href cg_image_checkbox cg_image_checkbox_move" >
-<div class="cg_image_checkbox_action">Move</div>
-<div class="cg_image_checkbox_icon" style="margin-left: 50px;"></div>
-<input type="hidden" class="cg_image_checkbox_checkbox cg_input_vars_count cg_move"  disabled name="cg_move['.$id.']" value="'.$id.'">
-</div>';*/
 
 if($countSelectSQL>1){
-    echo "<div class=\"cg_image_action_href cg_go_to_save_button\" style=\"/* float:right; */width: 100px;\"><div class=\"cg_image_action_span\" style=\"
+    echo "<div class=\"cg_hover_effect cg_image_action_href cg_go_to_save_button\" style=\"/* float:right; */width: 100px;\"><div class=\"cg_image_action_span\" style=\"
     width: 117px;
     text-align: center;
 \">Go save</div>";
@@ -1723,10 +1553,7 @@ if($countSelectSQL>1){
 
 echo '</div>';
 
-
         if($Informed==1){echo "<br><br><b>Informed about activated image</b>";}
-        //echo "<br>Inform: $Inform<br>";
-        //echo "<br>Activate: $Activate<br>";
 
         if($emailStatus==true){
             echo "<br><br>E-Mail Status: <strong>$emailStatusText</strong>";
@@ -1743,43 +1570,10 @@ echo '</div>';
     echo "</ul>";
 
     echo "<div id='cgGallerySubmit'>";
-    //echo "<select name='chooseAction1' id='chooseAction1'>";
-
-    //echo "<option value='1' >Change/Save Data &nbsp;</option>";
-
-    /*
-    if($selectSQL){
-    echo "<option value='4'>Zip selected</option>";
-    }*/
-/*
-    if($checkInformed){
-        echo "<option value='4'>Reset informed/Save Data &nbsp;</option>";
-    }*/
-
-    // echo "</select>";
 
     echo "<input type='hidden' name='chooseAction1' value='1'/>";
 
-/*    $galleryIds = $wpdb->get_results("SELECT id FROM $tablenameOptions WHERE id >= 1");
-
-    $selectGalleries = "";
-
-    foreach ($galleryIds as $galleryId){
-        $galleryId = $galleryId->id;
-        $selectGalleries .= "<option value='$galleryId'>Gallery id $galleryId</option>\r\n";
-    }
-
-    $heredoc = <<<HEREDOC
-	<span id="cgMoveSelect" class="cg_hide">
-	<span style='font-size:16px;font-weight:bold;'>Selected to move, move to: </span>
-	<select name='cgMoveToGallery'  >
-        $selectGalleries
-	</select></span>
-HEREDOC;
-
-    echo $heredoc;*/
-
-    echo '&nbsp;&nbsp; <input type="submit" class="cg_backend_button_gallery_action" name="submit" value="Change/Save data" id="cg_gallery_backend_submit" >';
+    echo '<input type="submit" class="cg_backend_button_gallery_action" name="submit" value="Change/Save data" id="cg_gallery_backend_submit" style="margin-left:auto;">';
 
     echo "</div>";
 

@@ -1,10 +1,7 @@
 <?php
 /*error_reporting(E_ALL); 
 ini_set('display_errors', 'On');
-
-
 AUFBAU
-
 */
 
 // Tabellennamen ermitteln, GalleryID wurde als Shortcode bereits �bermittelt.
@@ -14,6 +11,8 @@ $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablename_google_users = $wpdb->prefix . "contest_gal1ery_google_users";
+$tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
+
 $isNewGallery = false;
 
 $thumbSizesWp = array();
@@ -112,6 +111,14 @@ if(empty(trim($order))){
     $order = 'date_desc';
 }
 
+$upload_form_inputs = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_form_input WHERE GalleryID = %d"  ,[
+    $GalleryID
+]));
+
+foreach ($upload_form_inputs as $key => $upload_input){
+    $upload_form_inputs[$key]->Field_Content = unserialize($upload_input->Field_Content);
+}
+
 $pro_options = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_pro_options WHERE GalleryID = %d"  ,[
     $GalleryID
 ]));
@@ -124,6 +131,7 @@ $FbLikeOnlyShare = $pro_options->FbLikeOnlyShare;
 $CatWidgetColor = ($pro_options->CatWidget==1) ? "background-color:#ffffff" : 'background-color:#ffffff';
 $CatWidgetChecked = ($pro_options->CatWidget==1) ? "checked='checked'" : '';
 $ShowCatsUnchecked = ($pro_options->ShowCatsUnchecked==1) ? "checked='checked'" : '';
+$ShowCatsUnfolded = ($pro_options->ShowCatsUnfolded==1) ? "checked='checked'" : '';
 
 //$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Rating'");
 //var_dump($rowType);
@@ -159,63 +167,6 @@ if(!empty($categories)){
     $countCategoriesObject = $wpdb->get_results($wpdb->prepare( "SELECT Category, $categoriesSumString  FROM $tablename WHERE GalleryID = %d AND Active = '1' GROUP BY Category ",[
         $GalleryID
     ]));
-
-}
-
-if(!empty($_POST['cg_image_rotate_save_values'])){
-
-    $rThumbValue = absint($_POST['rThumb']);
-
-    $wpdb->update(
-        "$tablename",
-        array('rThumb' => $rThumbValue),
-        array(
-            'id' => absint($_POST['cg_image_rotate_id'])
-        ),
-        array('%d'),
-        array('%d')
-    );
-
-    $wp_upload_dir = wp_upload_dir();
-
-    $jsonUpload = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json';
-    if(!is_dir($jsonUpload)){
-        mkdir($jsonUpload,0755,true);
-    }
-    // save images file
-    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json';
-
-    $fp = fopen($jsonFile, 'r');
-    $imagesArray = json_decode(fread($fp,filesize($jsonFile)),true);
-    fclose($fp);
-
-    $imagesArray[$_POST['cg_image_rotate_id']]['rThumb'] = $rThumbValue;
-
-    $fp = fopen($jsonFile, 'w');
-    $imagesArray = fwrite($fp,json_encode($imagesArray));
-    fclose($fp);
-
-    // save image data file
-    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-data/image-data-'.$_POST['cg_image_rotate_id'].'.json';
-
-    if(file_exists($jsonFile)){
-        $fp = fopen($jsonFile, 'r');
-        $imageArray = json_decode(fread($fp,filesize($jsonFile)),true);
-        fclose($fp);
-
-        $imageArray['rThumb'] = $rThumbValue;
-
-        $fp = fopen($jsonFile, 'w');
-        $imageArray = fwrite($fp,json_encode($imageArray));
-        fclose($fp);
-    }
-
-    // Tstamp has to be modified.
-    $tstampFile = $wp_upload_dir["basedir"]."/contest-gallery/gallery-id-$GalleryID/json/$GalleryID-gallery-tstamp.json";
-    $fp = fopen($tstampFile, 'w');
-    fwrite($fp, time());
-    fclose($fp);
-
 
 }
 
@@ -264,7 +215,9 @@ $galleryDbVersion = $optionsSQL->Version;
 //var_dump($isAjaxCall);
 
 $fieldsToSelectString = "id, rowid, Timestamp, NamePic, ImgType, CountC, CountCtoReview, CountR, CountS, Rating, GalleryID, Active, Informed, WpUpload,
-             Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR6, addCountR7, addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, Version, CheckSet, CookieId, Winner, MultipleFiles";
+             Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR6, addCountR7, 
+             addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, 
+             Version, CheckSet, CookieId, Winner, MultipleFiles, WpPage, WpPageUser, WpPageNoVoting, WpPageWinner";
 if($isAjaxCall){
     // dann wurde die seite gerade aufgerufen oder ein reload gemacht nach dem neue gallery kreiert worden ist
     if($isNewGallery){
@@ -274,27 +227,22 @@ if($isAjaxCall){
         ]));
 
     }else{
-
         // since point based system sorting by average is deprecated
         if($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip'){
             $order = 'date_desc';
         }
-
         // dann muss es ein ajax call sein!!!
         if($search==='' && !($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip' || $order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-without-search-and-average.php');
-            //  var_dump('simple search');
         }/*else if(($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-by-average-with-and-without-search.php');// will not be used anymore, just average example
         }*/else if(($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip') && strpos($order, '_for_id_') === false){
             include ('order-gallery/order-by-sum-with-and-without-search.php');
         }else if(strpos($order, '_for_id_') !== false){
-           // var_dump('_for_id_');
             include ('order-gallery/order-custom-fields-with-and-without-search.php');
         }else{
             include ('order-gallery/order-with-search-and-without-average.php');
         }
-
     }
 
     $countSelectSQL = count($selectSQL);
@@ -455,7 +403,18 @@ if($isAjaxCall){
 
         // wp posts ids create here
         if(!in_array($imageRow->WpUpload,$wpPostIdsArray)){
+            if(!empty($imageRow->MultipleFiles) && $imageRow->MultipleFiles!='""'){
+                $MultipleFilesUnserialized = unserialize($imageRow->MultipleFiles);
+                foreach ($MultipleFilesUnserialized as $MultipleFile){
+                    if(!empty($MultipleFile->isRealIdSource)){
+                        continue;
+                    }else{
+                        $wpPostIdsArray[] = $MultipleFile['WpUpload'];
+                    }
+                }
+            }else{
             $wpPostIdsArray[] = $imageRow->WpUpload;
+        }
         }
 
     }
@@ -542,15 +501,8 @@ if($isAjaxCall){
         $wpUsersIdsWithNotConfirmedMailArray[] = $notConfirmedUser->wp_user_id;
     }
 
-
-
-
-
-
-
     // wp users select here
     $selectWpUsersQuery = "SELECT ID, user_login, user_nicename, user_email, display_name FROM $wpUsers WHERE";
-
 
     foreach ($wpUsersIdsArray as $userId){
         $selectWpUsersQuery .= " (ID = $userId) OR";
@@ -570,7 +522,9 @@ if($isAjaxCall){
 
 
     // image post info select here
+    $allWpPostsByWpUploadIdArray = array();
 
+    if(!empty($wpPostIdsArray)){// check has to be done otherwise might lead to error on some servers!!
     $selectWpPostsQuery = "SELECT guid, post_title, post_name, post_content, post_excerpt, post_mime_type, ID FROM $table_posts WHERE";
 
     foreach ($wpPostIdsArray as $postId){
@@ -581,13 +535,14 @@ if($isAjaxCall){
     $selectWpPostsQuery .= " ORDER BY ID DESC";
     $allWpPosts = $wpdb->get_results($selectWpPostsQuery);
 
-    $allWpPostsByWpUploadIdArray = array();
 
     foreach($allWpPosts as $wpPostRow){
         if(empty($allWpPostsByWpUploadIdArray[$wpPostRow->ID])){
             $allWpPostsByWpUploadIdArray[$wpPostRow->ID] =  json_decode(json_encode($wpPostRow), true);
         }
     }
+    }
+
     // wp users select here --- END
 
     // select google users
@@ -684,7 +639,7 @@ if(!empty($optionsSQL->JqgGalery)){
 $Inform = $optionsSQL->Inform;
 $ForwardToURL = $optionsSQL->ForwardToURL;
 $ForwardType = $optionsSQL->ForwardType;
-$cgVersion = $optionsSQL->Version;
+$cgVersion = floatval($optionsSQL->Version);
 
 // Notwendig um sp�ter die star Icons anzuzeigen
 $iconsURL = plugins_url().'/'.cg_get_version().'/v10/v10-css';

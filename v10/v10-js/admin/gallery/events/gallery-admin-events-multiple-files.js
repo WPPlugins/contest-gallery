@@ -76,15 +76,16 @@ jQuery(document).ready(function ($) {
         }
 
         if($cgMultipleFilesForPostContainer.find('.cg_backend_image_full_size_target_container').length==1){
-            $cgMultipleFilesForPostContainer.find('.cg_message_close').click();
+            $cgMultipleFilesForPostContainer.find('.cg_backend_image_full_size_target_container_remove').remove();
+/*            $cgMultipleFilesForPostContainer.find('.cg_message_close').click();
             $cgMultipleFilesForPostContainer.find('.cg_backend_image_full_size_target_container_remove').addClass('cg_hide');
-            $cg_backend_info_container.find('.cg_manage_multiple_files_for_post, .cg_manage_multiple_files_for_post_prev').addClass('cg_hide');
+            $cg_backend_info_container.find('.cg_manage_multiple_files_for_post, .cg_manage_multiple_files_for_post_prev').addClass('cg_hide');*/
         }
 
         //  can be done so or so
         $cg_backend_info_container.find('.cg_add_multiple_files_to_post, .cg_add_multiple_files_to_post_prev').removeClass('cg_hide');
 
-        cgJsClassAdmin.gallery.functions.hideShowAddAdditionalFilesLabel($cg_preview_files_container,realId);
+        cgJsClassAdmin.gallery.functions.hideShowAddAdditionalFilesLabel($cg_preview_files_container,realId,$cg_backend_info_container);
 
     });
 
@@ -126,14 +127,18 @@ jQuery(document).ready(function ($) {
             /*data.ExifParsed = (data.Exif) ? (JSON.parse(data.Exif)) : '';*/
 
             var $divElement = $('<div class="cg_backend_image_full_size_target_container">' +
-                '<div class="cg_backend_image_full_size_target_container_rotate cg_hide" data-cg-real-id="'+realId+'"></div>'+
+                '<div class="cg_hover_effect cg_backend_image_full_size_target_container_rotate cg_hide" data-cg-real-id="'+realId+'"></div>'+
                 '<div class="cg_backend_image_full_size_target_container_drag"></div>'+
-                '<div class="cg_backend_image_full_size_target_container_remove" data-cg-real-id="'+realId+'"></div>'+
+                '<div class="cg_hover_effect cg_backend_image_full_size_target_container_remove" data-cg-real-id="'+realId+'"></div>'+
                 '<div class="cg_backend_image_full_size_target_container_position">'+order+'</div>'+
                 '<div class="cg_backend_image_full_size_target cg_backend_image_full_size_target_container_'+data.ImgType+'" ' +
                 'data-file-type="'+data.ImgType+'" data-file-name="'+data.name+'" data-original-src="'+data.guid+'"></div>' +
                 '</div>');
 
+            if(data.WpUploadRemoved){
+                debugger
+                $divElement.addClass('cg_backend_image_full_size_target_container_empty');
+            }
             if(data.type=='image'){
                 var rThumb = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order]['rThumb'];
                 $divElement.find('.cg_backend_image_full_size_target').css('background','url("'+data.large+'") center center no-repeat').addClass('cg'+rThumb+'degree').attr('data-file-name');
@@ -142,10 +147,10 @@ jQuery(document).ready(function ($) {
             }else if(data.type=='video'){
                 $divElement.addClass('cg_backend_image_full_size_target_container_video cg_backend_image_full_size_target_container_video_'+data.ImgType);
                 $divElement.find('.cg_backend_image_full_size_target').addClass('cg_backend_image_full_size_target_video');
-                $divElement.append($('<video width="160" >' +
+                $divElement.append($('<div class="cg_video_container"><video width="160" >' +
                     '<source src="'+data.guid+'#t=0.001" type="video/mp4"/>' +
                     '<source src="'+data.guid+'#t=0.001" type="video/'+data.ImgType+'"/>' +
-                    '</video>'));
+                    '</video></div>'));
             }else{
                 $divElement.addClass('cg_backend_image_full_size_target_container_alternative_file_type cg_backend_image_full_size_target_container_'+data.ImgType);
                 $divElement.append('<div class="cg_backend_image_full_size_target_name" >'+data.NamePic+'</div>');
@@ -173,7 +178,7 @@ jQuery(document).ready(function ($) {
             }
         });
 
-        cgJsClassAdmin.gallery.functions.hideShowAddAdditionalFilesLabel($cg_preview_files_container,realId);
+        cgJsClassAdmin.gallery.functions.hideShowAddAdditionalFilesLabel($cg_preview_files_container,realId,$cg_backend_info_container);
 
     });
 

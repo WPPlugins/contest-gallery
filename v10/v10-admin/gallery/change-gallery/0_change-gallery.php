@@ -1,5 +1,4 @@
 <?php
-
 //echo "<pre>";
 //print_r($_POST);
 //echo "</pre>";
@@ -45,27 +44,16 @@ $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
-
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 
 $GalleryID = absint($GalleryID);
+$infoPidsArray = [];
 
 // check which fileds are allowed for json save because allowed gallery or single view
 $uploadFormFields = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename_form_input WHERE GalleryID = %d",[$GalleryID]));
 $Field1IdGalleryView = $wpdb->get_var($wpdb->prepare("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = %d",[$GalleryID]));
-$watermarkPositionId = $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_form_input WHERE GalleryID = %d AND WatermarkPosition != '' AND Active = 1",[$GalleryID]));
-
-$fieldsForFrontendArray = array();
-
-if(!empty($watermarkPositionId)){
-    $fieldsForFrontendArray[] = $watermarkPositionId;
-}
-
-foreach ($uploadFormFields as $field) {
-    if ($field->id == $Field1IdGalleryView or $field->Show_Slider == 1) {
-        $fieldsForFrontendArray[] = $field->id;
-    }
-}
+//$watermarkPositionId = $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_form_input WHERE GalleryID = %d AND WatermarkPosition != '' AND Active = 1",[$GalleryID]));
+$IsForWpPageTitleInputId = $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_form_input WHERE GalleryID = %d AND IsForWpPageTitle = 1",[$GalleryID]));
 
 $fieldsForSaveContentArray = array();
 
@@ -126,6 +114,7 @@ if (!empty($_POST['cg_row'])) {
 $content = array();
 
 if (!empty($_POST['content'])) {
+	$_POST['content'] = cg1l_sanitize_post($_POST['content']);
     $content = $_POST['content'];
 }else{
     $_POST['content'] = array();
@@ -166,10 +155,7 @@ if (!is_dir($jsonUploadImageCommentsDir)) {
     mkdir($jsonUploadImageCommentsDir, 0755, true);
 }
 
-$jsonFile = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $GalleryID . '/json/' . $GalleryID . '-images.json';
-$fp = fopen($jsonFile, 'r');
-$imageArray = json_decode(fread($fp, filesize($jsonFile)), true);
-fclose($fp);
+$imageArray = [];
 
 if (!empty($_POST['imageCategory'])) {
 
@@ -213,13 +199,12 @@ if (!empty($_POST['imageCategory'])) {
 }
 
 // Change Order Auswahl --- ENDE
-$galeryrow = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d",[$GalleryID]));
 
+$galeryrow = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d",[$GalleryID]));
 
 $informORnot = $galeryrow->Inform;
 
 // Update Inform
-
 
 // START QUERIES --- END
 
@@ -257,7 +242,6 @@ print_r($_POST['cg_rThumb']);
 echo "</pre>";*/
 
 if(!empty($_POST['cg_rThumb'])){
-
     $querySETrow = 'UPDATE ' . $tablename . ' SET rThumb = CASE';
     $querySETaddRow = ' ELSE rThumb END WHERE (id) IN (';
     $queryArgsArray = [];
@@ -289,7 +273,6 @@ if(!empty($_POST['cg_rThumb'])){
     $querySETrow .= $querySETaddRow;
 
     $wpdb->query($wpdb->prepare($querySETrow,$queryArgsArray));
-
 }
 
 // has to be done here extra because might get empty after processing
@@ -375,7 +358,7 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
             if(!$hasRealId){// then realId must be deleted
                 $hasRealIdDeleted = true;
 
-                $queryHasRealIdDeleted .= "(%d,%s, %s,%d,%d,%d,%d,%s),";
+                $queryHasRealIdDeleted .= "(%d,%s,%s,%d,%d,%d,%d,%s),";
                 $queryArgsArray1[] = $id;
                 $queryArgsArray1[] = $fileDataForPostArray[1]['NamePic'];
                 $queryArgsArray1[] = $fileDataForPostArray[1]['ImgType'];
@@ -394,11 +377,13 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
             if(count($fileDataForPostArray)>1){
                 $fileDataForPost = serialize($fileDataForPostArray);
             }else{
-                $fileDataForPost = '""';
+                //$fileDataForPost = '""';
+                $fileDataForPost = '';// now with prepare can be really empty
             }
 
         }else{
-            $fileDataForPost = '""';
+            //$fileDataForPost = '""';
+            $fileDataForPost = '';// now with prepare can be really empty
         }
         $querySETrowMultipleFiles .= " WHEN (id = %d) THEN %s";
         $querySETaddRowMultipleFiles .= "(%d), ";
@@ -506,6 +491,7 @@ $_POST['addCountChange'] = array();
 if ($Manipulate == 1) {
 
     if ($galeryrow->AllowRating == 2) {
+
         if (!empty($_POST['addCountS'])) {
 
             $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountS = CASE';
@@ -521,8 +507,8 @@ if ($Manipulate == 1) {
                 $key = absint($key);
                 $value = absint($value);
 
-                $querySETrowAddCount .= " WHEN (id = %d) THEN %s";
-                $querySETaddRowAddCount .= "($key), ";
+                $querySETrowAddCount .= " WHEN (id = %d) THEN %d";
+                $querySETaddRowAddCount .= "(%d), ";
                 $queryArgsArray[] = $key;
                 $queryArgsArray[] = $value;
                 $queryAddArgsArray[] = $key;
@@ -539,6 +525,7 @@ if ($Manipulate == 1) {
             $querySETaddRowAddCount .= ")";
 
             $querySETrowAddCount .= $querySETaddRowAddCount;
+
             $wpdb->query($wpdb->prepare($querySETrowAddCount,$queryArgsArray));
 
         }
@@ -549,42 +536,42 @@ if ($Manipulate == 1) {
         for ($forCounter = 1;$forCounter<=10;$forCounter++){
             if (!empty($_POST['addCountR'.$forCounter])) {
 
-                $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR'.$forCounter.' = CASE';
-                $querySETaddRowAddCount = ' ELSE addCountR'.$forCounter.' END WHERE (id) IN (';
-                $queryArgsArray = [];
-                $queryAddArgsArray = [];
-                $queryArgsCounter = 0;
+                    $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR'.$forCounter.' = CASE';
+                    $querySETaddRowAddCount = ' ELSE addCountR'.$forCounter.' END WHERE (id) IN (';
+                    $queryArgsArray = [];
+                    $queryAddArgsArray = [];
+                    $queryArgsCounter = 0;
 
-                foreach ($_POST['addCountR'.$forCounter] as $key => $value) {
+                    foreach ($_POST['addCountR'.$forCounter] as $key => $value) {
 
-                    $_POST['addCountChange'][$key] = $key;
+                        $_POST['addCountChange'][$key] = $key;
 
-                    $key = absint($key);
-                    $value = absint($value);
+                        $key = absint($key);
+                        $value = absint($value);
 
-                    $querySETrowAddCount .= " WHEN (id = $key) THEN $value";
-                    $querySETaddRowAddCount .= "($key), ";
-                    $queryArgsArray[] = $key;
-                    $queryArgsArray[] = $value;
-                    $queryAddArgsArray[] = $key;
-                    $queryArgsCounter++;
+                        $querySETrowAddCount .= " WHEN (id = %d) THEN %d";
+                        $querySETaddRowAddCount .= "(%d), ";
+                        $queryArgsArray[] = $key;
+                        $queryArgsArray[] = $value;
+                        $queryAddArgsArray[] = $key;
+                        $queryArgsCounter++;
 
-                }
+                    }
 
-                // ic = i counter
-                for ($ic = 0;$ic<$queryArgsCounter;$ic++){
-                    $queryArgsArray[] =$queryAddArgsArray[$ic];
-                }
+                    // ic = i counter
+                    for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                        $queryArgsArray[] =$queryAddArgsArray[$ic];
+                    }
 
-                $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-                $querySETaddRowAddCount .= ")";
+                    $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
+                    $querySETaddRowAddCount .= ")";
 
-                $querySETrowAddCount .= $querySETaddRowAddCount;
+                    $querySETrowAddCount .= $querySETaddRowAddCount;
 
-                $wpdb->query($wpdb->prepare($querySETrowAddCount,$queryArgsArray));
+                    $wpdb->query($wpdb->prepare($querySETrowAddCount,$queryArgsArray));
 
+                    }
             }
-        }
 
     }
 }
@@ -611,6 +598,8 @@ include('4_activate.php');
 // !IMPORTANT: have to be done before 5_create-no-script-html
 include('5_set-image-array.php');
 
+//do_action('cg_json_upload_form_info_data_files',$GalleryID,null);
+
 include('5_create-no-script-html.php');
 
 // Reset informierte Felder
@@ -625,7 +614,7 @@ include('7_inform.php');
 
 // Inform Users if picture is activated per Mail --- END
 
-echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
+//echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 
 
 

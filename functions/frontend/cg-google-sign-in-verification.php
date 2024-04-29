@@ -10,7 +10,17 @@ if(!function_exists('cg_google_sign_in_verification')){
         }
 
         $client = new Google_Client(['client_id' => $CLIENT_ID]);
-        $payload = $client->verifyIdToken($id_token);
+
+        $errorMessage = '';
+
+        $payload = false;
+
+        try{
+            $payload = $client->verifyIdToken($id_token);
+        }catch(\Exception $exception){
+            $errorMessage = $exception->getMessage();
+        }
+
         if ($payload && $payload['aud'] == $CLIENT_ID) {
             return $payload;
         } else {
@@ -19,10 +29,10 @@ if(!function_exists('cg_google_sign_in_verification')){
                 ?>
                 <script data-cg-processing="true">
                     cgJsClass.gallery.upload.doneUploadFailed = true;
-                    cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Google client could not be verified, code 511. Please contact administrator.");?>;
+                    cgJsClass.gallery.upload.failMessage = <?php echo json_encode("Google client could not be verified, code 511. Please contact administrator. Error Message: ".$errorMessage);?>;
                 </script>
                 <?php
-                echo 'Google client could not be verified, code 511. Please contact administrator.';
+                echo 'Google client could not be verified, code 511. Please contact administrator. ErrorMessage: '.$errorMessage;
                 die;
             }else{
 
@@ -31,7 +41,9 @@ if(!function_exists('cg_google_sign_in_verification')){
 
                 <script data-cg-processing="true">
 
-                    cgJsClass.gallery.function.message.show('Google client could not be verified, code 511. Please contact administrator.');
+                    var errorMessage = <?php echo json_encode($errorMessage);?>;
+                    cgJsClass.gallery.function.message.close();
+                    cgJsClass.gallery.function.message.showPro(undefined,'Google client could not be verified, code 511. Please contact administrator. Error Message: '+errorMessage);
 
                 </script>
 

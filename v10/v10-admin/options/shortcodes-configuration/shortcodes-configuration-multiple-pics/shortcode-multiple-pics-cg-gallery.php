@@ -67,18 +67,18 @@ echo <<<HEREDOC
         <div>
 HEREDOC;
 
-        $cgCustomSortCheck = (in_array('custom', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgDateDescSortCheck = (in_array('date-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgDateAscSortCheck = (in_array('date-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgRateDescSortCheck = (in_array('rate-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgRateAscSortCheck = (in_array('rate-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgRateDescAverageSortCheck = (in_array('rate-average-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgRateAscAverageSortCheck = (in_array('rate-average-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgRateDescSumSortCheck = (in_array('rate-sum-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgRateAscSumSortCheck = (in_array('rate-sum-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgCommentDescSortCheck = (in_array('comment-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgCommentAscSortCheck = (in_array('comment-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-        $cgRandomSortCheck = (in_array('random', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgCustomSortCheck = (in_array('custom', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgDateDescSortCheck = (in_array('date-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgDateAscSortCheck = (in_array('date-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgRateDescSortCheck = (in_array('rate-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgRateAscSortCheck = (in_array('rate-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgRateDescAverageSortCheck = (in_array('rate-average-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgRateAscAverageSortCheck = (in_array('rate-average-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgRateDescSumSortCheck = (in_array('rate-sum-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgRateAscSumSortCheck = (in_array('rate-sum-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgCommentDescSortCheck = (in_array('comment-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgCommentAscSortCheck = (in_array('comment-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+$cgRandomSortCheck = (in_array('random', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
 
 echo <<<HEREDOC
         <input type='hidden' name='AllowSortOptionsArray[]' value='custom' class='cg-allow-sort-input' />
@@ -127,17 +127,17 @@ echo <<<HEREDOC
 HEREDOC;
 
 
-        $PreselectSort_custom_selected = ($PreselectSort == 'custom') ? 'selected' : '';
-        $PreselectSort_date_descend_selected = ($PreselectSort == 'date_descend') ? 'selected' : '';
-        $PreselectSort_date_ascend_selected = ($PreselectSort == 'date_ascend') ? 'selected' : '';
-        $PreselectSort_rating_descend_selected = ($PreselectSort == 'rating_descend') ? 'selected' : '';
-        $PreselectSort_rating_ascend_selected = ($PreselectSort == 'rating_ascend') ? 'selected' : '';
-        $PreselectSort_rating_descend_average_selected = ($PreselectSort == 'rating_descend_average') ? 'selected' : '';
-        $PreselectSort_rating_ascend_average_selected = ($PreselectSort == 'rating_ascend_average') ? 'selected' : '';
-        $PreselectSort_rating_sum_descend_selected = ($PreselectSort == 'rating_sum_descend') ? 'selected' : '';
-        $PreselectSort_rating_sum_ascend_selected = ($PreselectSort == 'rating_sum_ascend') ? 'selected' : '';
-        $PreselectSort_comments_descend_selected = ($PreselectSort == 'comments_descend') ? 'selected' : '';
-        $PreselectSort_comments_ascend_selected = ($PreselectSort == 'comments_ascend') ? 'selected' : '';
+$PreselectSort_custom_selected = ($PreselectSort == 'custom') ? 'selected' : '';
+$PreselectSort_date_descend_selected = ($PreselectSort == 'date_descend') ? 'selected' : '';
+$PreselectSort_date_ascend_selected = ($PreselectSort == 'date_ascend') ? 'selected' : '';
+$PreselectSort_rating_descend_selected = ($PreselectSort == 'rating_descend') ? 'selected' : '';
+$PreselectSort_rating_ascend_selected = ($PreselectSort == 'rating_ascend') ? 'selected' : '';
+$PreselectSort_rating_descend_average_selected = ($PreselectSort == 'rating_descend_average') ? 'selected' : '';
+$PreselectSort_rating_ascend_average_selected = ($PreselectSort == 'rating_ascend_average') ? 'selected' : '';
+$PreselectSort_rating_sum_descend_selected = ($PreselectSort == 'rating_sum_descend') ? 'selected' : '';
+$PreselectSort_rating_sum_ascend_selected = ($PreselectSort == 'rating_sum_ascend') ? 'selected' : '';
+$PreselectSort_comments_descend_selected = ($PreselectSort == 'comments_descend') ? 'selected' : '';
+$PreselectSort_comments_ascend_selected = ($PreselectSort == 'comments_ascend') ? 'selected' : '';
 
 
 echo <<<HEREDOC
@@ -201,7 +201,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row '  >
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_bottom_none'>
                     <div class='cg_view_option_title'>
-                    <p>Top controls color style<br><span class="cg_view_option_title_note"><span class="cg_font_weight_bold">"In gallery upload form"</span> also included<br>Spinning loader color is also included<br>Opened file view color style can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="OpenedImageStyleContainer">here</a></span></p>
+                    <p>Gallery color style</p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>
@@ -226,7 +226,7 @@ echo <<<HEREDOC
  <div class='cg_view_options_row'>
             <div class='cg_view_option  cg_view_option_100_percent   cg_border_top_none EnableSwitchStyleGalleryButtonContainer'>
                 <div class='cg_view_option_title'>
-                    <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of opened file view</span></p>
+                    <p>Enable switch color style button<br><span class="cg_view_option_title_note">Will also switch style of opened entry view</span></p>
                 </div>
                 <div class='cg_view_option_checkbox'>
                     <input type="checkbox" name="multiple-pics[cg_gallery][visual][EnableSwitchStyleGalleryButton]" checked="{$jsonOptions[$GalleryID]['visual']['EnableSwitchStyleGalleryButton']}" class="cg_shortcode_checkbox EnableSwitchStyleGalleryButton">
@@ -238,22 +238,40 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none GalleryUploadContainer'>
         <div class='cg_view_option_title'>
-            <p>In gallery upload form button<br><span class="cg_view_option_title_note">Background, fields and font color are dependent from "Top controls color style" above</span></p>
+            <p>In gallery contact form button<br><span class="cg_view_option_title_note">Translated as "Participation form" in frontend</span></p>
         </div>
         <div class='cg_view_option_checkbox'>
 HEREDOC;
 
-            if ($isModernOptionsNew) {
-                if ($GalleryUploadOnlyUser) {
-                    $GalleryUpload = '';
-                }
-            }
+if ($isModernOptionsNew) {
+    if ($GalleryUploadOnlyUser) {
+        $GalleryUpload = '';
+    }
+}
 
 if(!empty($jsonOptions[$GalleryID]['general']['ShowTextUntilAnImageAdded'])){
     $ShowTextUntilAnImageAdded = contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID]['general']['ShowTextUntilAnImageAdded']);
 }else{
     $ShowTextUntilAnImageAdded = '';
 }
+
+$ShowAlwaysContainer = '';
+if(floatval($galleryDbVersion)<21){
+    $ShowAlwaysContainer = <<<HEREDOC
+<div class='cg_view_options_row cg_go_to_target' data-cg-go-to-target="ShowAlwaysContainer">
+    <div class='cg_view_option cg_view_option_100_percent cg_border_top_none'>
+        <div class='cg_view_option_title'>
+            <p>Show constantly (without hovering)<br>vote, comments and file title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>File title can be configured in "Edit contact form" >>> "Show as title in gallery view".</span></p>
+        </div>
+        <div class='cg_view_option_checkbox'>
+         <input type="checkbox" name="ShowAlways" $ShowAlways>
+        </div>
+    </div>
+</div>
+HEREDOC;
+}
+
+
 
 echo <<<HEREDOC
 <input class='GalleryUpload' type='checkbox' name='GalleryUpload' $GalleryUpload >
@@ -262,7 +280,7 @@ echo <<<HEREDOC
 
     <div class='cg_view_option cg_view_option_50_percent cg_border_top_none'>
         <div class='cg_view_option_title cg_view_option_title_flex_flow_column'>
-            <p>In gallery upload form text configuration</p>
+            <p>In gallery contact form text configuration</p>
             <a class="cg_no_outline_and_shadow_on_focus" href="#cgInGalleryUploadFormConfiguration"><p>Can be configured here...</p></a>
         </div>
     </div>
@@ -270,21 +288,12 @@ echo <<<HEREDOC
 
 </div>
 
-            <div class='cg_view_options_row cg_go_to_target' data-cg-go-to-target="ShowAlwaysContainer">
-                <div class='cg_view_option cg_view_option_100_percent cg_border_top_none'>
-                    <div class='cg_view_option_title'>
-                        <p>Show constantly (without hovering)<br>vote, comments and file title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>File title can be configured in "Edit upload form" >>> "Show as title in gallery view".</span></p>
-                    </div>
-                    <div class='cg_view_option_checkbox'>
-                     <input type="checkbox" name="ShowAlways" $ShowAlways>
-                    </div>
-                </div>
-            </div>
+            $ShowAlwaysContainer
 
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' id="wp-ShowTextUntilAnImageAddedGallery-wrap-Container">
                     <div class='cg_view_option_title'>
-                        <p>This text is visible until first file appears in the gallery<br><span class="cg_view_option_title_note">This text is visible until first file is added, activated and so is visible in frontend.</span></p>
+                        <p>This text is visible until first entry appears in the gallery<br><span class="cg_view_option_title_note">This text is visible until first entry is added, activated and so is visible in frontend.</span></p>
                     </div>
                     <div class='cg_view_option_html'>
                         <textarea class='cg-wp-editor-template' id='ShowTextUntilAnImageAddedGallery'  name='multiple-pics[cg_gallery][general][ShowTextUntilAnImageAdded]'>$ShowTextUntilAnImageAdded</textarea>
@@ -313,7 +322,45 @@ echo <<<HEREDOC
                     </div>
                 </div>
             </div>
+HEREDOC;
 
+if(floatval($galleryDbVersion)>=21){
+    echo <<<HEREDOC
+    <div class='cg_view_options_row'>
+        <div class='cg_view_option cg_view_option_full_width cg_border_top_none '>
+            <div class='cg_view_option_title '>
+                <p>Redirect URL for parent site of Contest Gallery entries<br><span class="cg_view_option_title_note">The gallery page for cg_gallery id="$GalleryID" shortcode is<br><a target="_blank"  href="$WpPageParentPermalink">$WpPageParentPermalink</a><br>(But you can place the shortcode also on any other page)<br>If Redirect URL is set, then HTTP 301 redirect will be executed if the above URL gets called<br><span class="cg_font_weight_500">NOTE: </span> has to start with <span class="cg_font_weight_500">http://</span> or <span class="cg_font_weight_500">https://</span>, like https://www.example.com</span></p>
+            </div>
+            <div class='cg_view_option_input '>
+                <input type="text" name="WpPageParentRedirectURL" class="WpPageParentRedirectURL"  value="$WpPageParentRedirectURL"  >
+            </div>
+        </div>
+    </div>
+HEREDOC;
+
+// only json option, not in database available
+    if(!isset($jsonOptions[$GalleryID]['visual']['AdditionalCssGalleryPage'])){
+        $AdditionalCssGalleryPage = "body {\r\n&nbsp;&nbsp;font-family: sans-serif;\r\n&nbsp;&nbsp;font-size: 16px;\r\n&nbsp;&nbsp;background-color: white;\r\n&nbsp;&nbsp;color: black;\r\n}";
+    }else{
+        $AdditionalCssGalleryPage = cg_stripslashes_recursively($jsonOptions[$GalleryID]['visual']['AdditionalCssGalleryPage']);
+    }
+
+    echo <<<HEREDOC
+    <div class='cg_view_options_row'>
+        <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
+            <div class='cg_view_option_title '>
+                <p>Additional CSS cg_gallery page<br><span class="cg_view_option_title_note"><a target="_blank"  href="$WpPageParentPermalink">$WpPageParentPermalink</a></span></p>
+            </div>
+            <div class='cg_view_option_textarea' >
+                <textarea type="text" name="multiple-pics[cg_gallery][visual][AdditionalCssGalleryPage]" rows="7" style="width:100%;" class="AdditionalCssGalleryPage"  >$AdditionalCssGalleryPage</textarea>
+            </div>
+        </div>
+    </div>
+HEREDOC;
+
+}
+
+echo <<<HEREDOC
 </div>
 
 HEREDOC;
@@ -340,18 +387,17 @@ echo <<<HEREDOC
 
 HEREDOC;
 
-// since version 15.0.0 $i = -1 so right order will be shown because row view is deprecated
-$i = -1;
+$i = 0;
 
 foreach ($order as $key => $value) {
 
-    $i++;
-
     if ($value == "BlogLookOrder" or ($showBlogViewOption == true && $showBlogViewOptionSet == false)) {
+
+        $i++;
 
         $showSliderViewOptionSet = true;
 
-echo <<<HEREDOC
+        echo <<<HEREDOC
 
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
@@ -359,12 +405,12 @@ echo <<<HEREDOC
               <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
                <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
                 <div class='cg_view_options_row'>
-                    <div class='cg_view_option cg_view_option_100_percent BlogLookContainer'>
+                    <div class='cg_view_option cg_view_options_and_order_checkbox_container cg_view_option_100_percent BlogLookContainer cg_border_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <input type="hidden" name="order[]" value="b" >
                                 <p>Activate <u>Blog View</u></p>
                          </div>
-                         <div  class='cg_view_option_checkbox'>
+                         <div  class='cg_view_option_checkbox cg_view_options_and_order_checkbox'>
                             <input type="checkbox" name="BlogLook" class="BlogLook" $BlogLook>
                          </div>
                     </div>
@@ -377,6 +423,8 @@ HEREDOC;
 
     if ($value == "SliderLookOrder" or ($showSliderViewOption == true && $showSliderViewOptionSet == false)) {
 
+        $i++;
+
         $showSliderViewOptionSet = true;
 
         echo <<<HEREDOC
@@ -386,16 +434,16 @@ HEREDOC;
             <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
                 <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
                 <div class='cg_view_options_row'>
-                    <div class='cg_view_option cg_border_right_none cg_view_option_50_percent SliderLookContainer'>
+                    <div class='cg_view_option cg_view_options_and_order_checkbox_container cg_border_right_none cg_view_option_50_percent SliderLookContainer cg_border_border_bottom_left_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <input type="hidden" name="order[]" value="s" >
                                 <p>Activate <u>Slider View</u></p>
                          </div>
-                         <div  class='cg_view_option_checkbox'>
+                         <div  class='cg_view_option_checkbox cg_view_options_and_order_checkbox'>
                             <input type="checkbox" name="SliderLook" class="SliderLook" $SliderLook>
                          </div>
                     </div>
-                    <div class='cg_view_option cg_view_option_50_percent SliderThumbNavContainer'>
+                    <div class='cg_view_option cg_view_option_50_percent SliderThumbNavContainer cg_border_border_top_right_radius_8_px cg_border_border_bottom_right_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <p>Enable thumbnail navigation</p>
                          </div>
@@ -413,6 +461,8 @@ HEREDOC;
 
     if ($value == "ThumbLookOrder") {
 
+        $i++;
+
         echo <<<HEREDOC
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
@@ -420,12 +470,12 @@ HEREDOC;
             <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
                 <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
                 <div class='cg_view_options_row'>
-                    <div class='cg_view_option cg_border_right_none ThumbLookContainer'>
+                    <div class='cg_view_option cg_view_options_and_order_checkbox_container cg_border_right_none ThumbLookContainer cg_border_border_top_left_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <input type="hidden" name="order[]" value="t" >
                                 <p>Activate <u>Thumb View</u></p>
                          </div>
-                         <div  class='cg_view_option_checkbox'>
+                         <div  class='cg_view_option_checkbox cg_view_options_and_order_checkbox'>
                             <input type="checkbox" name="ThumbLook" class="ThumbLook" $ThumbLook>
                          </div>
                     </div>
@@ -437,7 +487,7 @@ HEREDOC;
                             <input type="text" maxlength="3" name="WidthThumb" class="WidthThumb" value="$WidthThumb" >
                          </div>
                     </div>
-                    <div class='cg_view_option HeightThumbContainer'>
+                    <div class='cg_view_option HeightThumbContainer cg_border_border_top_right_radius_8_px '>
                         <div class='cg_view_option_title'>
                                 <p>Height thumbs (px)</p>
                          </div>
@@ -447,7 +497,7 @@ HEREDOC;
                     </div>
                 </div>
                 <div class='cg_view_options_row'>
-                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none DistancePicsContainer'>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none DistancePicsContainer cg_border_border_bottom_left_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <p>Distance between thumbs horizontal (px)</p>
                          </div>
@@ -455,7 +505,7 @@ HEREDOC;
                             <input type="text" maxlength="2" name="DistancePics" class="DistancePics" value="$DistancePics">
                          </div>
                     </div>
-                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_none DistancePicsVContainer'>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_none DistancePicsVContainer cg_border_border_bottom_right_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <p>Distance between thumbs vertical (px)</p>
                          </div>
@@ -471,15 +521,17 @@ HEREDOC;
     }
 
     if ($value == "HeightLookOrder") {
+        // since 21.2.0 no HeightLook anymore
+        continue;
 
-echo <<<HEREDOC
+        echo <<<HEREDOC
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
             <div class="cg_options_order">$i.</div>
             <div class="cg_options_order_change_order cg_move_view_to_bottom"><i></i></div>
                 <div class="cg_options_order_change_order cg_move_view_to_top"><i></i></div>
                 <div class='cg_view_options_row'>
-                    <div class='cg_view_option cg_border_right_none cg_view_option_50_percent HeightLookContainer'>
+                    <div class='cg_view_option cg_border_right_none cg_view_option_50_percent HeightLookContainer cg_border_border_top_left_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <input type="hidden" name="order[]" value="h" >
                                 <p>Activate <u>Height View</u></p>
@@ -488,7 +540,7 @@ echo <<<HEREDOC
                             <input type="checkbox" name="HeightLook" class="HeightLook" $HeightLook>
                          </div>
                     </div>
-                    <div class='cg_view_option cg_view_option_50_percent HeightLookHeightContainer'>
+                    <div class='cg_view_option cg_view_option_50_percent HeightLookHeightContainer cg_border_border_top_right_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <p>Height of pics in a row (px)</p>
                          </div>
@@ -498,7 +550,7 @@ echo <<<HEREDOC
                     </div>
                 </div>
                 <div class='cg_view_options_row'>
-                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none HeightViewSpaceWidthContainer'>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none HeightViewSpaceWidthContainer cg_border_border_bottom_left_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <p>Horizontal distance between files (px)</p>
                          </div>
@@ -506,7 +558,7 @@ echo <<<HEREDOC
                             <input type="text" maxlength="2" name="HeightViewSpaceWidth" class="HeightViewSpaceWidth" value="$HeightViewSpaceWidth">
                          </div>
                     </div>
-                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_none HeightViewSpaceHeightContainer'>
+                    <div class='cg_view_option cg_view_option_50_percent cg_border_top_none HeightViewSpaceHeightContainer cg_border_border_bottom_right_radius_8_px'>
                         <div class='cg_view_option_title'>
                                 <p>Vertical distance between files (px)</p>
                          </div>
@@ -535,6 +587,8 @@ HEREDOC;
                 continue;
             }
         }
+
+        $i++;
 
         echo <<<HEREDOC
         <div class='cg_options_sortableContainer'>

@@ -1,12 +1,16 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
+$galeryIDuser = sanitize_text_field($_REQUEST['galeryIDuser']);
+
 if(!is_user_logged_in()){
     ?>
     <script data-cg-processing="true">
 
         var message = <?php echo json_encode('Please do not manipulate image data edit! (0)');?>;
-        cgJsClass.gallery.function.message.show(message);
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+
+        cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
     </script>
     <?php
@@ -36,7 +40,9 @@ if($WpUserIdLoggedIn!=$userId){
     <script data-cg-processing="true">
 
         var message = <?php echo json_encode('Please do not manipulate image data edit! (1)');?>;
-        cgJsClass.gallery.function.message.show(message);
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+
+        cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
     </script>
     <?php
@@ -48,7 +54,9 @@ if (!is_numeric($pictureID) or !is_numeric($galeryID) or !is_numeric($userId) or
     <script data-cg-processing="true">
 
         var message = <?php echo json_encode('Please do not manipulate image data edit! (2)');?>;
-        cgJsClass.gallery.function.message.show(message);
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+
+        cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
     </script>
     <?php
@@ -76,7 +84,9 @@ else {
         <script data-cg-processing="true">
 
             var message = <?php echo json_encode('Please do not manipulate image edit! (3)');?>;
-            cgJsClass.gallery.function.message.show(message);
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+
+            cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
         </script>
         <?php
@@ -194,7 +204,9 @@ else {
         echo "</pre>";*/
 
         if($isSetContent){
+	        $infoPidsArray = [];
             include(__DIR__.'/../../v10-admin/gallery/change-gallery/1_content.php');
+	        cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray);
         }
 
         $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$galeryID."/json/image-data/image-data-".$pictureID.".json";
@@ -223,6 +235,12 @@ else {
             cg_edit_images($galeryID,$pictureID,$imageDataArray,$isSetCategory);
         }
 
+	    $uploadFolder = wp_upload_dir();
+	    $filePath = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$pictureID.".json";
+
+        if(file_exists($filePath)){
+	        $imageInfoFileDataArray = json_decode(file_get_contents($filePath),true);
+        }
         if(empty($imageInfoFileDataArray)){
             $imageInfoFileDataArray = null;
         }
@@ -236,7 +254,9 @@ else {
             var catId = <?php echo json_encode($categoryId);?>;
 
             cgJsClass.gallery.info.setInfoFromEditImageData(gid,realId,data,catId);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].DataSaved);
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+
+            cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[gid].DataSaved);
 
         </script>
         <?php

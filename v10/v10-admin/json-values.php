@@ -9,8 +9,13 @@ $HeightThumb = 200;
 $WidthGallery = 640;
 
 $HeightGallery = 400;
-$DistancePics = 3;
-$DistancePicsV = 3;
+$DistancePics = 15;
+$DistancePicsV = 8;
+
+$MinResJPGon = 0;
+$MinResPNGon = 0;
+$MinResGIFon = 0;
+
 $MaxResJPGon = 1;
 $MaxResPNGon = 1;
 $MaxResGIFon = 1;
@@ -29,6 +34,13 @@ $MaxResGIFheight = 2000;
 $MaxResICOwidth = 2000;
 $MaxResICOheight = 2000;
 
+$MinResJPGwidth = 800;
+$MinResJPGheight = 800;
+$MinResPNGwidth = 800;
+$MinResPNGheight = 800;
+$MinResGIFwidth = 800;
+$MinResGIFheight = 800;
+
 $OnlyGalleryView = 0;
 $SinglePicView = 0;
 $ScaleOnly = 1;
@@ -45,7 +57,7 @@ $CommentsOutGallery = 1;
 $AllowRating = 2;
 $VotesPerUser = 0;
 $RatingOutGallery = 0;
-$ShowAlways = 0;
+$ShowAlways = 3;
 $ShowAlwaysInfoSlider = 0;
 $IpBlock = 0;
 $CheckLogin = 0;
@@ -76,8 +88,8 @@ $SliderThumbNav = 1;
 $ImageViewFullWindow = 1;
 $ImageViewFullScreen = 1;
 
-$ThumbLookOrder = 2;
-$HeightLookOrder = 1;
+$ThumbLookOrder = 1;
+$HeightLookOrder = 2;
 $RowLookOrder = 3;
 $SliderLookOrder = 4;
 $BlogLookOrder = 5;
@@ -89,7 +101,7 @@ $LastRow = 2;
 $HideUntilVote = 0;
 $HideInfo = 3;
 $ActivateUpload = 1;
-$ContestEnd = 3;
+$ContestEnd = 3;// old logic
 $ContestEndTime = '';
 
 $ForwardToURL = 1;
@@ -132,8 +144,8 @@ $HeightViewBorderWidth = 0;
 $HeightViewBorderRadius = 0;
 $HeightViewBorderColor = '#000000';
 $HeightViewBorderOpacity = 1;
-$HeightViewSpaceWidth = 3;
-$HeightViewSpaceHeight = 3;
+$HeightViewSpaceWidth = 15;
+$HeightViewSpaceHeight = 8;
 
 $RowViewBorderWidth = 0;
 $RowViewBorderRadius = 0;
@@ -205,6 +217,7 @@ $RegistryUserRoleForRegistryAndLoginOptions = 'contest_gallery_user_since_v14';
 $RegUserGalleryOnly = 0;
 $RegUserGalleryOnlyText = 'You have to be registered and logged in to see the gallery.';
 $RegUserMaxUpload = 0;
+$RegUserMaxUploadPerCategory = 0;
 $ContestStart = 0;
 $ContestStartTime = '';
 
@@ -222,6 +235,7 @@ $AllowSortOptions = 'custom,date-desc,date-asc,rate-desc,rate-asc,rate-average-d
 $GalleryStyle = 'center-white';
 
 $ShowCatsUnchecked = 1;
+$ShowCatsUnfolded = 1;
 $RegMailOptional = 0;
 
 $CustomImageName = 0;
@@ -259,8 +273,8 @@ $VoteMessageSuccessText = '';
 $VoteMessageWarningText = '';
 
 // JSON only, no database option
-$ShowTextUntilAnImageAdded = '<p><b>This text is visible until first file appears in the gallery.</b>
-<br/>This text can be configurated in "Edit options" >>> "Gallery view options" >>> "This text is visible until first file appears in the gallery"
+$ShowTextUntilAnImageAdded = '<p><b>This text is visible until first entry appears in the gallery.</b>
+<br/>This text can be configurated in "Edit options" >>> "Gallery view options" >>> "This text is visible until first entry appears in the gallery"
 </p>';
 $ShowTextUntilAnImageAdded = htmlentities($ShowTextUntilAnImageAdded, ENT_QUOTES);
 // JSON only, no database option --- END
@@ -295,3 +309,6 @@ $InformUserVoteMailInterval = '24h';
 $InformUserComment = 0;
 $InformUserCommentMailInterval = '24h';
 if(cg_get_version()=='contest-gallery-pro'){$AdditionalFilesCount = 9;}
+
+// version 21 release values here
+include ('json-values-21-version-release.php');

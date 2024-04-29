@@ -87,7 +87,7 @@ echo <<<HEREDOC
                  <div style="border:thin solid black;"><b>The login will be visible and possible. Everything ok then. You can close the pop up window then and continue using Google sign in option</b></div>
         </div>
         <div class='cg_view_options_row'>
-            <div class="cg_view_option cg_view_option_full_width $cgProFalse" id="wp-TextBeforeGoogleSignInButton-wrap-Container">
+            <div class="cg_view_option cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px cg_view_option_full_width $cgProFalse" id="wp-TextBeforeGoogleSignInButton-wrap-Container">
                 <div class="cg_view_option_title">
                     <p>Text before Google sign in button before logged in<br><span class="cg_view_option_title_note">After user is logged in text is not visible anymore</span></p>
                 </div>
@@ -106,7 +106,7 @@ echo <<<HEREDOC
                 </div>
             </div>
          </div>
-        <div class='cg_view_options_row '> 
+        <div class='cg_view_options_row cg_hide '> 
             <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse'>
                 <div class='cg_view_option_title'>
                     <p>Google button text on page load<br/><span class="cg_view_option_title_note">Take care of <a href="https://developers.google.com/identity/branding-guidelines" target="_blank"  class="">Google branding guidlines</a><br><strong>It should contains the word "Google"<br>Keep it short, line breaks are not allowed</strong></span></p>

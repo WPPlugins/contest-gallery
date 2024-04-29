@@ -1,9 +1,10 @@
 <?php
 
 ?>
+<pre>
     <script  data-cg-processing="true">
 
-        var index = <?php echo json_encode($galeryIDuser) ?>;
+        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
 
         cgJsData[index].cgJsCountRuser = {};
 
@@ -23,6 +24,7 @@
         cgJsData[index].lastVotedUserImageId = 0;
 
     </script>
+    </pre>
 <?php
 
 $AllowRatingMax = $options['general']['AllowRating']-10;
@@ -46,7 +48,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
             if (!empty($countRuserId)) {
 
                                     ?>
-
+<pre>
                     <script  data-cg-processing="true">
 
                         var AllowRatingDynamic = <?php echo json_encode($options['general']['AllowRating']);?>;
@@ -56,7 +58,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
 
                 foreach ($countRuserId as $object) {
                     ?>
-                        var index = <?php echo json_encode($galeryIDuser) ?>;
+                        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
                         var pid = <?php echo json_encode($object->pid);?>;
                         var rating = <?php echo json_encode($object->Rating);?>;
                         var ratingRatingOriginal = <?php echo json_encode($object->Rating);?>;
@@ -132,7 +134,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                    ?>
 
                     </script>
-
+</pre>
                 <?php
 
             }
@@ -158,7 +160,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
             if(!empty($countSuserCookie)){
 
                                     ?>
-
+                <pre>
                     <script  data-cg-processing="true">
 
                         var AllowRatingDynamic = <?php echo json_encode($options['general']['AllowRating']);?>;
@@ -169,7 +171,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                 foreach($countSuserCookie as $object){
 
                     ?>
-                        var index = <?php echo json_encode($galeryIDuser) ?>;
+                        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
                         var pid = <?php echo json_encode($object->pid);?>;
                         var rating = <?php echo json_encode($object->Rating);?>;
                         var ratingRatingOriginal = <?php echo json_encode($object->Rating);?>;
@@ -248,7 +250,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                                     ?>
 
                     </script>
-
+</pre>
                         <?php
 
             }
@@ -271,7 +273,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
             if(!empty($countSuserCookie)){
 
                 ?>
-
+<pre>
                 <script  data-cg-processing="true">
 
                     var AllowRatingDynamic = <?php echo json_encode($options['general']['AllowRating']);?>;
@@ -282,7 +284,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                     foreach($countSuserCookie as $object){
 
                     ?>
-                    var index = <?php echo json_encode($galeryIDuser) ?>;
+                    var index = <?php echo json_encode($galeryIDuserForJs) ?>;
                     var pid = <?php echo json_encode($object->pid);?>;
                     var rating = <?php echo json_encode($object->Rating);?>;
                     var ratingRatingOriginal = <?php echo json_encode($object->Rating);?>;
@@ -361,7 +363,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                     ?>
 
                 </script>
-
+</pre>
                 <?php
 
             }
@@ -385,7 +387,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
             if (!empty($countRuserIp)) {
 
                 ?>
-
+                <pre>
                 <script  data-cg-processing="true">
 
                     var AllowRatingDynamic = <?php echo json_encode($options['general']['AllowRating']);?>;
@@ -395,7 +397,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
 
                 foreach ($countRuserIp as $object) {
                     ?>
-                        var index = <?php echo json_encode($galeryIDuser) ?>;
+                        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
                         var pid = <?php echo json_encode($object->pid);?>;
                         var rating = <?php echo json_encode($object->Rating);?>;
                         var ratingRatingOriginal = <?php echo json_encode($object->Rating);?>;
@@ -476,7 +478,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                     ?>
 
                     </script>
-
+</pre>
                 <?php
 
             }

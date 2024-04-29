@@ -23,7 +23,7 @@ $selectUserForm = $wpdb->get_results("SELECT * FROM $tablenameCreateUserForm WHE
 
 include (__DIR__.'/../../v10-admin/users/frontend/users-registry-form.php');
 
-/*echo "<div id='mainCGdivLoginFormContainer$galeryIDuser' class='mainCGdivUploadFormContainer mainCGdivLoginFormContainer $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
+/*echo "<div id='mainCGdivLoginFormContainer$galeryIDuser' class='mainCGdivUploadFormContainer mainCGdivLoginFormContainer $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
 
 echo "</div>";*/
 

@@ -5,6 +5,23 @@ if(!empty($_FILES) AND !empty($_FILES['cg_input_image_upload_file']) AND !empty(
     $_FILES = cg1l_sanitize_files($_FILES,'cg_input_image_upload_file',2100000);
 }
 
+$GalleryID = absint(sanitize_text_field($_POST['cg_gallery_id_registry']));
+
+$wp_upload_dir = wp_upload_dir();
+$optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+$optionsSource =json_decode(file_get_contents($optionsPath),true);
+$intervalConf = cg_shortcode_interval_check($GalleryID,$optionsSource,'cg_users_reg');
+if(!$intervalConf['shortcodeIsActive']){
+    ?>
+    <script data-cg-processing="true">
+        var gid = <?php echo json_encode($GalleryID);?>;
+        cgIsShortcodeIntervalOverForReg = true;
+    </script>
+    <?php
+    cg_shortcode_interval_check_show_ajax_message($intervalConf,$GalleryID);
+    return;
+}
+
 $_POST = cg1l_sanitize_post($_POST);
 
 $cg_current_page_id = intval(sanitize_text_field($_POST['cg_current_page_id']));
@@ -138,7 +155,6 @@ cg_nick_name_check_alert.classList.remove("cg_hide");
             include('users-registry-check-registering-and-login.php');
             // <<< registration and forwarding processing will be done here
             return;
-
         }
 
 }

@@ -4,15 +4,15 @@
 
 //$selectGalleryLookOrder = $wpdb->get_results( "SELECT ThumbLookOrder, HeightLookOrder, RowLookOrder  FROM $tablenameOptions WHERE id = '$galeryID'" );
 
-$ThumbLookOrder = $options['general']['ThumbLookOrder'];
-$HeightLookOrder = $options['general']['HeightLookOrder'];
-$RowLookOrder = $options['general']['RowLookOrder'];
-$SliderLookOrder = $options['general']['SliderLookOrder'];
-$options['visual']['BlogLook'] = (!empty($options['visual']['BlogLook']) )? $options['visual']['BlogLook'] : 0;
-$BlogLookOrder = (!empty($options['visual']['BlogLookOrder']) )? $options['visual']['BlogLookOrder'] : 5;
 $ContestEnd = $options['general']['ContestEnd'];
+if(floatval($options['general']['Version'])>=21.1){
+    $ContestEnd = 0;
+}
 $ContestEndTime = $options['general']['ContestEndTime'];
 $ContestStart = $options['general']['ContestStart'];
+if(floatval($options['general']['Version'])>=21.1){
+    $ContestStart = 0;
+}
 $ContestStartTime = $options['general']['ContestStartTime'];
 $AllowSort = $options['general']['AllowSort'];
 $FullSizeGallery = $options['general']['FullSizeGallery'];// full window mode
@@ -69,17 +69,10 @@ if(($GalleryUpload==1 && !$isUserGallery) OR ($GalleryUpload==1 && $isUserGaller
 
 // Order of views will be determined
 
-$orderGalleries = array($SliderLookOrder =>'SliderLookOrder', $ThumbLookOrder =>'ThumbLookOrder', $HeightLookOrder => 'HeightLookOrder', $RowLookOrder => 'RowLookOrder', $BlogLookOrder => 'BlogLookOrder');
 
-ksort($orderGalleries);
-
-//echo 'LooksCount<br>';
-//var_dump($LooksCount);
-//var_dump($orderGalleries);
-
-if($isOnlyUploadForm){
+if($isOnlyUploadForm || $isOnlyContactForm){
     echo "<div class='cg_thumbs_and_categories_control cg_gallery_control_element'>";
-    include('gallery-upload-form.php');
+        include('gallery-upload-form.php');
     echo "</div>";
 }else{
 if(true){
@@ -87,21 +80,21 @@ if(true){
 
     if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1 or $Search==1 ){
 
-        echo "<div class='cg_gallery_view_sort_control' id='cgGalleryViewSortControl$galeryIDuser' >";
+        echo "<div class='cg_gallery_view_sort_control' id='cgGalleryViewSortControl$galeryIDuserForJs' >";
 
         $pluginsUrl = plugins_url();
 
         echo "<div class='cg_sort_div'>";
         if($isInGalleryUpload  && empty($isOnlyGalleryWinner)){
 
-            echo "<div data-cg-tooltip='$language_ImageUpload' class='cg-gallery-upload cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
+            echo "<div data-cg-tooltip='$language_ImageUpload' class='cg-gallery-upload cg_gallery_control_element cg_hover_effect $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
 
             echo "</div>";
         }
 
         if($Search==1){
-            echo "<div id='cgSearchInputDiv$galeryIDuser' class='cg_search_input_div cg_gallery_control_element $cgFeControlsStyle'>";
-            echo "<input data-cg-tooltip='$language_Search' type='text' id='cgSearchInput$galeryIDuser' class='cg_search_input' data-cg-gid='$galeryIDuser' />";
+            echo "<div id='cgSearchInputDiv$galeryIDuserForJs' class='cg_search_input_div cg_gallery_control_element $cgFeControlsStyle'>";
+            echo "<input  type='text' id='cgSearchInput$galeryIDuserForJs' autocomplete='off' placeholder='$language_Search' class='cg_search_input' data-cg-gid='$galeryIDuserForJs' />";
             echo "</div>";
         }
 
@@ -110,7 +103,7 @@ if(true){
             if($AllowSort == 1){
 
                 $selected = '';
-                echo '<label class="cg_select_order_label cg_gallery_control_element"><select data-cg-tooltip="'.$language_SortBy.'" id="cg_select_order'.$galeryIDuser.'" class="cg_select_order cg_gallery_control_element '.$cgFeControlsStyle.'">';
+                echo '<label class="cg_select_order_label cg_gallery_control_element cg_hover_effect"><select data-cg-tooltip="'.$language_SortBy.'" id="cg_select_order'.$galeryIDuserForJs.'" class="cg_select_order cg_gallery_control_element '.$cgFeControlsStyle.'">';
 
 
                 if(in_array('custom',$AllowSortOptionsArray) && !$isUserGallery){// no custom in user gallery, might be included when new gallery created, correction here, might be already set in galleries
@@ -201,7 +194,7 @@ if(true){
 
             if($options['general']['RandomSortButton']==1){
                 echo "<div class='cg-lds-dual-ring cg_random_button_loader $cgFeControlsStyle cg_gallery_control_element'></div>";
-                echo "<span data-cg-tooltip='$language_RandomSortIcon' class='cg_random_button cg_hide cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuser'></span>";
+                echo "<span data-cg-tooltip='$language_RandomSortIcon' class='cg_random_button cg_hover_effect cg_hide cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'></span>";
             }
 
         }
@@ -213,7 +206,7 @@ if(true){
         echo "</div>";
 
     }else{
-        echo "<div class='cg_gallery_view_sort_control' id='cgGalleryViewSortControl$galeryIDuser' >";// has to be done if absolute all "Gallery view" options are deactivated
+        echo "<div class='cg_gallery_view_sort_control' id='cgGalleryViewSortControl$galeryIDuserForJs' >";// has to be done if absolute all "Gallery view" options are deactivated
             echo "<div class='cg_sort_div'>";
 
             echo "</div>";
@@ -272,8 +265,8 @@ if(true){
 
                     //echo "<option value='1' $selected_look_thumb>View $i</option>";
                     //echo "<a href='$siteURL&1=1&2=".$getOrder."&3=".$start."'><img title='Thumb view' src='$selected_look_thumb' style='float:left;margin-left:5px;' /></a> ";
-                    echo "<span data-cg-tooltip='$language_SliderView' class='$cgFeControlsStyle cg_view_switcher cg_view_slider cg_view_switcher_off $cg_hide_off' ></span>";
-                    echo "<span data-cg-tooltip='$language_SliderView' class='$cgFeControlsStyle cg_view_switcher cg_view_slider cg_view_switcher_on $cg_hide_on' ></span>";
+                    echo "<span data-cg-tooltip='$language_SliderView' class='$cgFeControlsStyle cg_view_switcher cg_view_slider cg_hover_effect  cg_view_switcher_off $cg_hide_off' ></span>";
+                    echo "<span id='cg_view_switcher_on_$key' data-cg-tooltip='$language_SliderView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_slider cg_view_switcher_on $cg_hide_on' ></span>";
                 }
 
                 if($value=="ThumbLookOrder" AND $options['general']['ThumbLook'] == 1 AND ($options['general']['HeightLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['visual']['BlogLook'] == 1)){
@@ -281,32 +274,32 @@ if(true){
 
                     //echo "<option value='1' $selected_look_thumb>View $i</option>";
                     //echo "<a href='$siteURL&1=1&2=".$getOrder."&3=".$start."'><img title='Thumb view' src='$selected_look_thumb' style='float:left;margin-left:5px;' /></a> ";
-                    echo "<span data-cg-tooltip='$language_ThumbView' class='$cgFeControlsStyle cg_view_switcher cg_view_thumb cg_view_switcher_off $cg_hide_off' ></span>";
-                    echo "<span data-cg-tooltip='$language_ThumbView' class='$cgFeControlsStyle cg_view_switcher cg_view_thumb cg_view_switcher_on $cg_hide_on' ></span>";
+                    echo "<span data-cg-tooltip='$language_ThumbView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_thumb cg_view_switcher_off $cg_hide_off' ></span>";
+                    echo "<span  id='cg_view_switcher_on_$key' data-cg-tooltip='$language_ThumbView' class='$cgFeControlsStyle cg_hover_effect cg_view_switcher cg_view_thumb cg_view_switcher_on $cg_hide_on' ></span>";
                 }
                 if($value=="HeightLookOrder" AND $options['general']['HeightLook'] == 1 AND ($options['general']['ThumbLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['visual']['BlogLook'] == 1)){
                     $i++;
 
                     //echo "<option value='2' $selected_look_height>View $i</option>";
                     //echo "<a href='$siteURL&1=2&2=".$getOrder."&3=".$start."'><img title='Height view' src='$selected_look_height' style='float:left;margin-left:5px;'></a> ";
-                    echo "<span data-cg-tooltip='$language_HeightView' class='$cgFeControlsStyle cg_view_switcher cg_view_height cg_view_switcher_off $cg_hide_off' ></span>";
-                    echo "<span data-cg-tooltip='$language_HeightView' class='$cgFeControlsStyle cg_view_switcher cg_view_height cg_view_switcher_on $cg_hide_on' ></span>";
+                    echo "<span data-cg-tooltip='$language_HeightView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_height cg_view_switcher_off $cg_hide_off' ></span>";
+                    echo "<span  id='cg_view_switcher_on_$key' data-cg-tooltip='$language_HeightView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_height cg_view_switcher_on $cg_hide_on' ></span>";
                 }
 
                 if($value=="RowLookOrder" AND $options['general']['RowLook'] == 1  AND ($options['general']['ThumbLook'] == 1 or $options['general']['HeightLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['visual']['BlogLook'] == 1)){
                     $i++;
                     //echo "<option value='3' $selected_look_row>View $i</option>";
                     //echo "<a href='$siteURL&1=3&2=".$getOrder."&3=".$start."'><img title='Row view' src='$selected_look_row' style='float:left;margin-left:5px;'></a> ";
-                    echo "<span data-cg-tooltip='$language_RowView' class='$cgFeControlsStyle cg_view_switcher cg_view_row cg_view_switcher_off $cg_hide_off' ></span>";
-                    echo "<span data-cg-tooltip='$language_RowView' class='$cgFeControlsStyle cg_view_switcher cg_view_row cg_view_switcher_on $cg_hide_on' ></span>";
+                    echo "<span data-cg-tooltip='$language_RowView' class='$cgFeControlsStyle cg_view_switcher cg_view_row cg_hover_effect cg_view_switcher_off $cg_hide_off' ></span>";
+                    echo "<span  id='cg_view_switcher_on_$key' data-cg-tooltip='$language_RowView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_row cg_view_switcher_on $cg_hide_on' ></span>";
                 }
 
                 if($value=="BlogLookOrder" AND $options['visual']['BlogLook'] == 1  AND ($options['general']['ThumbLook'] == 1 or $options['general']['HeightLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['general']['RowLook'] == 1)){
                     $i++;
                     //echo "<option value='3' $selected_look_row>View $i</option>";
                     //echo "<a href='$siteURL&1=3&2=".$getOrder."&3=".$start."'><img title='Row view' src='$selected_look_row' style='float:left;margin-left:5px;'></a> ";
-                    echo "<span data-cg-tooltip='$language_BlogView' class='$cgFeControlsStyle cg_view_switcher cg_view_blog cg_view_switcher_off $cg_hide_off' ></span>";
-                    echo "<span data-cg-tooltip='$language_BlogView' class='$cgFeControlsStyle cg_view_switcher cg_view_blog cg_view_switcher_on $cg_hide_on' ></span>";
+                    echo "<span data-cg-tooltip='$language_BlogView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_blog cg_view_switcher_off $cg_hide_off' ></span>";
+                    echo "<span  id='cg_view_switcher_on_$key' data-cg-tooltip='$language_BlogView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_blog cg_view_switcher_on $cg_hide_on' ></span>";
                 }
 
             }
@@ -318,7 +311,7 @@ if(true){
                     $switchColorsTooltipStyleText = $language_DarkStyle;
                 }
 
-                echo "<div class='cg_switch_colors cg_gallery_control_element'  data-cg-tooltip='$switchColorsTooltipStyleText' data-cg-gid='$galeryIDuser'></div>";
+                echo "<div class='cg_switch_colors cg_gallery_control_element cg_hover_effect'  data-cg-tooltip='$switchColorsTooltipStyleText' data-cg-gid='$galeryIDuserForJs'></div>";
             }
 
             //echo "<span class='cg_view_switcher_stabilize' style='width:40px;height:40px;display:inline-block;margin:0;padding:0;'></span>";
@@ -335,25 +328,25 @@ if(true){
         echo "<div class='cg-fullsize-div'>";
 
         if($FullScreenGallery==1){
-            echo  "<div class='cg-center-image-fullscreen' data-cg-gid='$galeryIDuser'></div>";
+            echo  "<div class='cg_hover_effect cg-center-image-fullscreen' data-cg-gid='$galeryIDuserForJs'></div>";
         }
 
-        echo "<div class='cg-center-image-close-fullwindow cg_hide $cgFeControlsStyle' id='cgCenterImageClose$galeryIDuser' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_CloseView'></div>";
+        echo "<div class='cg_hover_effect cg-center-image-close-fullwindow cg_hide $cgFeControlsStyle' id='cgCenterImageClose$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$language_CloseView'></div>";
 
         if($FullSizeGallery==1){
-            echo "<div class='cg-center-image-fullwindow cg_gallery_control_element $cgFeControlsStyle' id='cgCenterImageFullwindowHeader$galeryIDuser' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_FullWindow'></div>";
+            echo "<div class='cg_hover_effect cg-center-image-fullwindow cg_hover_effect cg_gallery_control_element $cgFeControlsStyle' id='cgCenterImageFullwindowHeader$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$language_FullWindow'></div>";
         }
 
         // have to be both true because full screen (full size) does not work without full window (full size gallery)
         if($FullSizeGallery==1 && $FullSize==1){
-            echo "<div class='cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' id='cgFullScreenButton$galeryIDuser' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_FullScreen'></div>";
+            echo "<div class='cg_hover_effect cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' id='cgFullScreenButton$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$language_FullScreen'></div>";
         }
 
         // because of float right at the end
-        echo "<div class='cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' id='cgCenterImageFullWindowConfiguration$galeryIDuser' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_SearchOrSort'></div>";
+        echo "<div class='cg_hover_effect cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' id='cgCenterImageFullWindowConfiguration$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$language_SearchOrSort'></div>";
 
        /* if($isInGalleryUpload){
-            echo "<div class='cg-gallery-upload cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuser'>";
+            echo "<div class='cg-gallery-upload cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
             echo "</div>";
         }*/
 

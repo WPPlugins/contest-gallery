@@ -1,6 +1,7 @@
 <?php
 
     $collect = "";
+    $collectArray = [];
 
         $imageRatingArray = array();
 
@@ -44,13 +45,14 @@
 
             $ids = $_POST['cg_activate'];
 
-            foreach($ids as $id => $rowid){
+            foreach($ids as $id => $value){
                 $id = absint($id);
                 if($collect==''){
                     $collect .= "$tablename.id = $id";
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
+                $collectArray[] = $id;
             }
 
         }
@@ -59,48 +61,10 @@
 
             $ids = $_POST['cg_winner'];
 
-            foreach($ids as $id => $rowid){
+            foreach($ids as $id => $value){
                 $id = absint($id);
-                if(!empty($_POST['cg_activate'])){
-                    if(array_search($id,$_POST['cg_activate'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['addCountChange'])){
-                    if(array_search($id,$_POST['addCountChange'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_row'])){
-                    if(array_search($id,$_POST['cg_row'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner_not'])){
-                    if(array_search($id,$_POST['cg_winner_not'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['imageCategory'])){
-                    if(array_key_exists($id,$_POST['imageCategory'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_rThumb'])){
-                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_multiple_files_for_post'])){
-                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
-                        continue;
-                    }
+                if(in_array($id,$collectArray)!==false){
+                    continue;
                 }
 
                 if($collect==''){
@@ -108,6 +72,7 @@
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
+                $collectArray[] = $id;
 
             }
 
@@ -116,48 +81,10 @@
 
             $ids = $_POST['cg_winner_not'];
 
-            foreach($ids as $id => $rowid){
+            foreach($ids as $id => $value){
                 $id = absint($id);
-                if(!empty($_POST['cg_activate'])){
-                    if(array_search($id,$_POST['cg_activate'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['addCountChange'])){
-                    if(array_search($id,$_POST['addCountChange'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_row'])){
-                    if(array_search($id,$_POST['cg_row'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner'])){
-                    if(array_search($id,$_POST['cg_winner'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['imageCategory'])){
-                    if(array_key_exists($id,$_POST['imageCategory'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_rThumb'])){
-                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_multiple_files_for_post'])){
-                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
-                        continue;
-                    }
+                if(in_array($id,$collectArray)!==false){
+                    continue;
                 }
 
                 if($collect==''){
@@ -165,6 +92,7 @@
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
+                $collectArray[] = $id;
 
             }
 
@@ -176,46 +104,8 @@
 
             foreach($ids as $id => $rowid){
                 $id = absint($id);
-                if(!empty($_POST['cg_activate'])){
-                    if(array_search($id,$_POST['cg_activate'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['addCountChange'])){
-                    if(array_search($id,$_POST['addCountChange'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner'])){
-                    if(array_search($id,$_POST['cg_winner'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner_not'])){
-                    if(array_search($id,$_POST['cg_winner_not'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['imageCategory'])){
-                    if(array_key_exists($id,$_POST['imageCategory'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_rThumb'])){
-                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_multiple_files_for_post'])){
-                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
-                        continue;
-                    }
+                if(in_array($id,$collectArray)!==false){
+                    continue;
                 }
 
                 if($collect==''){
@@ -223,6 +113,7 @@
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
+                $collectArray[] = $id;
 
             }
 
@@ -232,48 +123,10 @@
 
             $ids = $_POST['addCountChange'];
 
-            foreach($ids as $id => $addCountChange){
+            foreach($ids as $id => $value){
                 $id = absint($id);
-                if(!empty($_POST['cg_activate'])){
-                    if(array_search($id,$_POST['cg_activate'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner'])){
-                    if(array_search($id,$_POST['cg_winner'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner_not'])){
-                    if(array_search($id,$_POST['cg_winner_not'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_row'])){
-                    if(array_search($id,$_POST['cg_row'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['imageCategory'])){
-                    if(array_key_exists($id,$_POST['imageCategory'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_rThumb'])){
-                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_multiple_files_for_post'])){
-                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
-                        continue;
-                    }
+                if(in_array($id,$collectArray)!==false){
+                    continue;
                 }
 
                 if($collect==''){
@@ -281,6 +134,7 @@
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
+                $collectArray[] = $id;
 
             }
 
@@ -290,48 +144,10 @@
 
             $ids = $_POST['imageCategory'];
 
-            foreach($ids as $id => $imageCategory){
+            foreach($ids as $id => $value){
                 $id = absint($id);
-                if(!empty($_POST['cg_activate'])){
-                    if(array_search($id,$_POST['cg_activate'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['addCountChange'])){
-                    if(array_search($id,$_POST['addCountChange'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner'])){
-                    if(array_search($id,$_POST['cg_winner'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner_not'])){
-                    if(array_search($id,$_POST['cg_winner_not'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_row'])){
-                    if(array_search($id,$_POST['cg_row'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_rThumb'])){
-                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_multiple_files_for_post'])){
-                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
-                        continue;
-                    }
+                if(in_array($id,$collectArray)!==false){
+                    continue;
                 }
 
                 if($collect==''){
@@ -339,57 +155,21 @@
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
+                $collectArray[] = $id;
 
             }
 
         }
 
-        if(!empty($_POST['cg_rThumb'])){
+    if(!empty($_POST['cg_rThumb'])){
 
             $ids = $_POST['cg_rThumb'];
 
-            foreach($ids as $id => $imageCategory){
+            foreach($ids as $id => $value){
                 $id = absint($id);
-                if(!empty($_POST['cg_activate'])){
-                    if(array_search($id,$_POST['cg_activate'])!==false){
-                        continue;
-                    }
-                }
 
-                if(!empty($_POST['addCountChange'])){
-                    if(array_search($id,$_POST['addCountChange'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner'])){
-                    if(array_search($id,$_POST['cg_winner'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner_not'])){
-                    if(array_search($id,$_POST['cg_winner_not'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_row'])){
-                    if(array_search($id,$_POST['cg_row'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['imageCategory'])){
-                    if(array_key_exists($id,$_POST['imageCategory'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_multiple_files_for_post'])){
-                    if(array_key_exists($id,$_POST['cg_multiple_files_for_post'])===true){
-                        continue;
-                    }
+                if(in_array($id,$collectArray)!==false){
+                    continue;
                 }
 
                 if($collect==''){
@@ -397,6 +177,7 @@
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
+                $collectArray[] = $id;
 
             }
 
@@ -405,52 +186,14 @@
             die;*/
         }
 
-        if(!empty($_POST['cg_multiple_files_for_post'])){
+    if(!empty($_POST['cg_multiple_files_for_post'])){
 
             $ids = $_POST['cg_multiple_files_for_post'];
 
-            foreach($ids as $id => $imageCategory){
+            foreach($ids as $id => $value){
                 $id = absint($id);
-                if(!empty($_POST['cg_activate'])){
-                    if(array_search($id,$_POST['cg_activate'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['addCountChange'])){
-                    if(array_search($id,$_POST['addCountChange'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner'])){
-                    if(array_search($id,$_POST['cg_winner'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_winner_not'])){
-                    if(array_search($id,$_POST['cg_winner_not'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_row'])){
-                    if(array_search($id,$_POST['cg_row'])!==false){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['imageCategory'])){
-                    if(array_key_exists($id,$_POST['imageCategory'])===true){
-                        continue;
-                    }
-                }
-
-                if(!empty($_POST['cg_rThumb'])){
-                    if(array_key_exists($id,$_POST['cg_rThumb'])===true){
-                        continue;
-                    }
+                if(in_array($id,$collectArray)!==false){
+                    continue;
                 }
 
                 if($collect==''){
@@ -458,17 +201,19 @@
                 }else{
                     $collect .= " OR $tablename.id = $id";
                 }
+                $collectArray[] = $id;
 
             }
 
         }
 
-     //   var_dump($_POST['addCountChange']);
-       // var_dump($collect);
-
         if(!empty($collect)){
 
-            $picsSQL = $wpdb->get_results( "SELECT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE ($collect) AND $tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload ORDER BY $tablename.id DESC");
+            $picsSQL = $wpdb->get_results( "SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
+                                              (($collect) AND $tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload) 
+                                              OR 
+                                              (($collect) AND $tablename.GalleryID='$GalleryID' AND $tablename.Active='1' AND $tablename.WpUpload = 0) 
+                                          GROUP BY $tablename.id  ORDER BY $tablename.id DESC");
 
             // Gr��e der Bilder bei ThumbAnsicht (gew�hnliche Ansicht mit Bewertung)
             $uploadFolder = wp_upload_dir();

@@ -35,12 +35,23 @@ if(!isset($_POST['deleteFieldnumber'])){
 }
 
 // Pr�fen ob es ein Feld gibt welches als Images URL genutzt werden soll
-$Use_as_URL = $wpdb->get_var($wpdb->prepare( "SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = %d AND Use_as_URL = '1'",[$GalleryID]));
+// wird nicht merh verwendet!!!
+//$Use_as_URL = $wpdb->get_var($wpdb->prepare( "SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = %d AND Use_as_URL = '1'",[$GalleryID]));
 
-$Use_as_URL_id = $wpdb->get_var($wpdb->prepare( "SELECT id FROM $tablename_form_input WHERE GalleryID = %d AND Use_as_URL = '1'",[$GalleryID]));
+//$Use_as_URL_id = $wpdb->get_var($wpdb->prepare( "SELECT id FROM $tablename_form_input WHERE GalleryID = %d AND Use_as_URL = '1'",[$GalleryID]));
 
 $WatermarkPosition = '';
 $WatermarkPositionForVisualOptions = '';
+
+$WpAttachmentDetailsType = '';
+
+$IsForWpPageTitleID = 0;
+$IsForWpPageDescriptionID = 0;
+
+$SubTitle = 0;
+$SubTitleToSet = 0;
+$ThirdTitle = 0;
+$ThirdTitleToSet = 0;
 
 if(!empty($_POST['upload'])){
 
@@ -103,7 +114,7 @@ if(!empty($_POST['upload'])){
 
         }
         else{
-            $deleteFieldnumber = intval(@$_POST['deleteFieldnumber']);
+            $deleteFieldnumber = intval($_POST['deleteFieldnumber']);
         }
 
         $wpdb->query( $wpdb->prepare(
@@ -251,15 +262,47 @@ if(!empty($_POST['upload'])){
 
     // insert delete Categories end
 
+    /*    echo "<pre>";
+        print_r($_POST['upload']);
+        echo "</pre>";*/
+
     if(!empty($_POST['upload'])){
 
         foreach($_POST['upload'] as $id => $field){
 
-            $id = absint($id);
+            if($id=='new-0'){
+                continue;
+            }
+
+            if(strpos($id,'new-')!==false){
+                $id = 'new';
+                $field['new'] = 'true';
+            }else{
+                $id = absint($id);
+            }
 
             if($field['type']=='bh'){
 
                 $bhFieldsArray = array();
+
+                if(!empty($field['required'])){
+                    if($field['required']=='on'){
+                        $onOff = 'on';
+                    }else{
+                        $onOff = 'off';
+                    }
+                }else{
+                    $onOff = 'off';
+                }
+
+                if(empty($field['hide'])){
+                    $active = 1;
+                }else{
+                    $active = 2;
+                }
+
+                $bhFieldsArray['mandatory']=sanitize_text_field($onOff);
+
                 $bhFieldsArray['titel']= sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
                 $bhFieldsArray['file-type-img']= sanitize_text_field(htmlentities(!empty($field['file-type-img']) ? $field['file-type-img'] : '' , ENT_QUOTES));
                 $bhFieldsArray['alternative-file-title']= sanitize_text_field(htmlentities(!empty($field['alternative-file-title']) ? $field['alternative-file-title'] : '' , ENT_QUOTES));
@@ -276,7 +319,7 @@ if(!empty($_POST['upload'])){
                 $bhFieldsArray['alternative-file-type-ogg'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-ogg']) ? $field['alternative-file-type-ogg'] : '' , ENT_QUOTES));
                 $bhFieldsArray['alternative-file-type-wav'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-wav']) ? $field['alternative-file-type-wav'] : '' , ENT_QUOTES));
                 $bhFieldsArray['alternative-file-type-mp4'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-mp4']) ? $field['alternative-file-type-mp4'] : '' , ENT_QUOTES));
-               // $bhFieldsArray['alternative-file-type-avi'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-avi']) ? $field['alternative-file-type-avi'] : '' , ENT_QUOTES));
+                // $bhFieldsArray['alternative-file-type-avi'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-avi']) ? $field['alternative-file-type-avi'] : '' , ENT_QUOTES));
                 $bhFieldsArray['alternative-file-type-mov'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-mov']) ? $field['alternative-file-type-mov'] : '' , ENT_QUOTES));
                 $bhFieldsArray['alternative-file-type-webm'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-webm']) ? $field['alternative-file-type-webm'] : '' , ENT_QUOTES));
                 $bhFieldsArray['alternative-file-type-ppt'] = sanitize_text_field(htmlentities(!empty($field['alternative-file-type-ppt']) ? $field['alternative-file-type-ppt'] : '' , ENT_QUOTES));
@@ -286,7 +329,7 @@ if(!empty($_POST['upload'])){
                 if(!empty($cgProFalse)){
                     $bhFieldsArray['alternative-file-type-pdf'] = '';
                     $bhFieldsArray['alternative-file-type-zip'] = '';
-                   // $bhFieldsArray['alternative-file-type-txt'] = '';
+                    // $bhFieldsArray['alternative-file-type-txt'] = '';
                     //$bhFieldsArray['alternative-file-type-doc'] = '';
                     $bhFieldsArray['alternative-file-type-docx'] = '';
                     //$bhFieldsArray['alternative-file-type-xls'] = '';
@@ -311,11 +354,12 @@ if(!empty($_POST['upload'])){
                 $bhFieldsArray = serialize($bhFieldsArray);
                 $order = $field['order'];
 
+
                 if(empty($field['new'])){
 
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => 'image-f','Field_Order' => $order,'Field_Content' => $bhFieldsArray,'Active' => 1,'Show_Slider' => 0),
+                        array('GalleryID' => $GalleryID,'Field_Type' => 'image-f','Field_Order' => $order,'Field_Content' => $bhFieldsArray,'Active' => $active,'Show_Slider' => 0),
                         array('id' => $id),
                         array('%d','%s','%s','%s','%s'),
                         array('%d')
@@ -330,7 +374,7 @@ if(!empty($_POST['upload'])){
                       ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active)
                       VALUES ( %s,%d,%s,%d,%s,%d,%d )
                    ",
-                        '',$GalleryID,'image-f',$order,$bhFieldsArray,0,1
+                        '',$GalleryID,'image-f',$order,$bhFieldsArray,0,$active
                     ) );
 
                 }
@@ -340,7 +384,7 @@ if(!empty($_POST['upload'])){
             if($field['type']=='cb' && $cgProVersion){// CHECK AGREEMENT!!!!!!!
 
                 $cbFieldsArray = array();
-                $cbFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $cbFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
                 $cbFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace($field['content']);
 
                 if(!empty($field['infoInSlider'])){
@@ -349,15 +393,7 @@ if(!empty($_POST['upload'])){
                     $Show_Slider = 0;
                 }
 
-                if(!empty($field['required'])){
-                    if($field['required']=='on'){
-                        $onOff = 'on';
-                    }else{
-                        $onOff = 'off';
-                    }
-                }else{
-                    $onOff = 'off';
-                }
+                $onOff = 'on';// check agreement always required
 
                 if(empty($field['hide'])){
                     $active = 1;
@@ -369,9 +405,9 @@ if(!empty($_POST['upload'])){
 
                 $cbFieldsArray['mandatory']=sanitize_text_field($onOff);
 
-/*                echo "<pre>";
-                print_r($cbFieldsArray);
-                echo "</pre>";*/
+                /*                echo "<pre>";
+                                print_r($cbFieldsArray);
+                                echo "</pre>";*/
 
                 $cbFieldsArray = serialize($cbFieldsArray);
 
@@ -406,10 +442,10 @@ if(!empty($_POST['upload'])){
             if($field['type']=='nf' OR $field['type']=='fbt'){// TEXT FIELD!!!!!
 
                 $nfFieldsArray = array();
-                $nfFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
-                $nfFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
-                $nfFieldsArray['min-char'] = sanitize_text_field(htmlentities($field['min-char'], ENT_QUOTES));
-                $nfFieldsArray['max-char'] = sanitize_text_field(htmlentities($field['max-char'], ENT_QUOTES));
+                $nfFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
+                $nfFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace($field['content']);
+                $nfFieldsArray['min-char'] = contest_gal1ery_htmlentities_and_preg_replace($field['min-char']);
+                $nfFieldsArray['max-char'] = contest_gal1ery_htmlentities_and_preg_replace($field['max-char']);
 
                 if(!empty($field['watermarkChecked'])){
                     $WatermarkPosition = $field['watermarkPosition'];
@@ -418,10 +454,51 @@ if(!empty($_POST['upload'])){
                     $WatermarkPosition = '';
                 }
 
+                if(!empty($field['WpAttachmentDetailsType'])){
+                    $WpAttachmentDetailsType = $field['WpAttachmentDetailsType'];
+                    if(!$cgProVersion){
+                        $WpAttachmentDetailsType = '';
+                    }
+                }else{
+                    $WpAttachmentDetailsType = '';
+                }
+
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
                 }else{
                     $Show_Slider = 0;
+                }
+
+                if(!empty($field['IsForWpPageTitle'])){
+                    $IsForWpPageTitle = 1;
+                }else{
+                    $IsForWpPageTitle = 0;
+                }
+
+                if(!empty($field['IsForWpPageDescription'])){
+                    $IsForWpPageDescription = 1;
+                }else{
+                    $IsForWpPageDescription = 0;
+                }
+
+                if(!empty($field['SubTitle'])){
+                    $SubTitle = 1;
+                }else{
+                    $SubTitle = 0;
+                }
+
+                if(strpos($Version,'-PRO')===false){
+                    $SubTitle = 0;
+                }
+
+                if(!empty($field['ThirdTitle'])){
+                    $ThirdTitle = 1;
+                }else{
+                    $ThirdTitle = 0;
+                }
+
+                if(strpos($Version,'-PRO')===false){
+                    $ThirdTitle = 0;
                 }
 
                 if(!empty($field['required'])){
@@ -442,7 +519,6 @@ if(!empty($_POST['upload'])){
 
                 $nfFieldsArray['mandatory']=sanitize_text_field($onOff);
 
-
                 /*
                 echo "<pre>";
                 print_r($nfFieldsArray);
@@ -453,31 +529,43 @@ if(!empty($_POST['upload'])){
 
                 $fieldType = ($field['type']=='nf') ? 'text-f' : 'fbt-f';
 
+                //var_dump('$WpAttachmentDetailsType333');
+                //var_dump($WpAttachmentDetailsType);
 
                 if(empty($field['new'])){
+                    //var_dump('update');
+                    //var_dump($id);
+                    //var_dump($tablename_form_input);
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => $fieldType,'Field_Order' => $order,'Field_Content' => $nfFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition),
+                        array('GalleryID' => $GalleryID,'Field_Type' => $fieldType,'Field_Order' => $order,'Field_Content' => $nfFieldsArray,
+                            'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition,'IsForWpPageTitle' => $IsForWpPageTitle,'IsForWpPageDescription' => $IsForWpPageDescription,'SubTitle' => $SubTitle,'ThirdTitle' => $ThirdTitle,'WpAttachmentDetailsType' => $WpAttachmentDetailsType),
                         array('id' => $id),
-                        array('%d','%s','%s','%s','%s','%s','%s'),
+                        array('%d','%s','%s','%s','%s','%s','%s','%d','%d','%d','%d','%s'),
                         array('%d')
                     );
+                    if(!empty($SubTitle)){$SubTitleToSet=$id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$id;}
+                    if(!empty($IsForWpPageTitle)){$IsForWpPageTitleID=$id;}
+                    if(!empty($IsForWpPageDescription)){$IsForWpPageDescriptionID=$id;}
                     if(!empty($field['alternativeFileTypeName'])){$alternativeFileTypeNameId=$id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId=$id;}
-
                 }
                 else{
 
                     $wpdb->query( $wpdb->prepare(
                         "
                                 INSERT INTO $tablename_form_input
-                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition)
-                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s )
+                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition,IsForWpPageTitle,IsForWpPageDescription,SubTitle,ThirdTitle,WpAttachmentDetailsType)
+                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s,%d,%d,%d,%d,%s )
                             ",
-                        '',$GalleryID,$fieldType,$order,$nfFieldsArray,$Show_Slider,$active,$WatermarkPosition
+                        '',$GalleryID,$fieldType,$order,$nfFieldsArray,$Show_Slider,$active,$WatermarkPosition,$IsForWpPageTitle,$IsForWpPageDescription,$SubTitle,$ThirdTitle,$WpAttachmentDetailsType
                     ) );
-
+                    if(!empty($SubTitle)){$SubTitleToSet=$wpdb->insert_id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$wpdb->insert_id;}
+                    if(!empty($IsForWpPageTitle)){$IsForWpPageTitleID=$wpdb->insert_id;}
+                    if(!empty($IsForWpPageDescription)){$IsForWpPageDescriptionID=$wpdb->insert_id;}
                     if(!empty($field['alternativeFileTypeName'])){$alternativeFileTypeNameId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
@@ -488,8 +576,8 @@ if(!empty($_POST['upload'])){
             if($field['type']=='dt'){// TEXT FIELD!!!!!
 
                 $dtFieldsArray = array();
-                $dtFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
-                $dtFieldsArray['format'] = sanitize_text_field(htmlentities($field['format'], ENT_QUOTES));
+                $dtFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
+                $dtFieldsArray['format'] = contest_gal1ery_htmlentities_and_preg_replace($field['format']);
 
 
                 if(!empty($field['infoInSlider'])){
@@ -526,15 +614,33 @@ if(!empty($_POST['upload'])){
 
                 $fieldType = 'date-f';
 
+                if(!empty($field['SubTitle'])){
+                    $SubTitle = 1;
+                }else{
+                    $SubTitle = 0;
+                }
+                if(strpos($Version,'-PRO')===false){
+                    $SubTitle = 0;
+                }
 
+                if(!empty($field['ThirdTitle'])){
+                    $ThirdTitle = 1;
+                }else{
+                    $ThirdTitle = 0;
+                }
+                if(strpos($Version,'-PRO')===false){
+                    $ThirdTitle = 0;
+                }
                 if(empty($field['new'])){
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => $fieldType,'Field_Order' => $order,'Field_Content' => $dtFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider),
+                        array('GalleryID' => $GalleryID,'Field_Type' => $fieldType,'Field_Order' => $order,'Field_Content' => $dtFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'SubTitle' => $SubTitle,'ThirdTitle' => $ThirdTitle),
                         array('id' => $id),
-                        array('%d','%s','%s','%s','%s','%s'),
+                        array('%d','%s','%s','%s','%s','%s','%d','%d'),
                         array('%d')
                     );
+                    if(!empty($SubTitle)){$SubTitleToSet=$id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId=$id;}
 
@@ -544,12 +650,14 @@ if(!empty($_POST['upload'])){
                     $wpdb->query( $wpdb->prepare(
                         "
                                 INSERT INTO $tablename_form_input
-                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active)
-                      VALUES ( %s,%d,%s,%d,%s,%d,%d )
+                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,SubTitle,ThirdTitle)
+                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%d,%d )
                             ",
-                        '',$GalleryID,$fieldType,$order,$dtFieldsArray,$Show_Slider,$active
+                        '',$GalleryID,$fieldType,$order,$dtFieldsArray,$Show_Slider,$active,$SubTitle,$ThirdTitle
                     ) );
 
+                    if(!empty($SubTitle)){$SubTitleToSet=$wpdb->insert_id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$wpdb->insert_id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
 
@@ -560,9 +668,8 @@ if(!empty($_POST['upload'])){
             if($field['type']=='url'){
 
                 $urlFieldsArray = array();
-                $urlFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
-                $urlFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
-
+                $urlFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
+                $urlFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace($field['content']);
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -624,8 +731,8 @@ if(!empty($_POST['upload'])){
             if($field['type']=='ef' && $cgProVersion){
 
                 $efFieldsArray = array();
-                $efFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
-                $efFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
+                $efFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
+                $efFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace($field['content']);
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -680,6 +787,15 @@ if(!empty($_POST['upload'])){
 
             if($field['type']=='kf' OR $field['type']=='fbd'){
 
+                if(!empty($field['WpAttachmentDetailsType'])){
+                    $WpAttachmentDetailsType = $field['WpAttachmentDetailsType'];
+                    if(!$cgProVersion){
+                        $WpAttachmentDetailsType = '';
+                    }
+                }else{
+                    $WpAttachmentDetailsType = '';
+                }
+
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
                 }else{
@@ -687,10 +803,10 @@ if(!empty($_POST['upload'])){
                 }
 
                 $kfFieldsArray = array();
-                $kfFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
-                $kfFieldsArray['content'] = $sanitize_textarea_field(htmlentities($field['content'], ENT_QUOTES));
-                $kfFieldsArray['min-char'] = sanitize_text_field(htmlentities($field['min-char'], ENT_QUOTES));
-                $kfFieldsArray['max-char'] = sanitize_text_field(htmlentities($field['max-char'], ENT_QUOTES));
+                $kfFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
+                $kfFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace_textarea($field['content']);
+                $kfFieldsArray['min-char'] = contest_gal1ery_htmlentities_and_preg_replace($field['min-char']);
+                $kfFieldsArray['max-char'] = contest_gal1ery_htmlentities_and_preg_replace($field['max-char']);
 
                 if(!empty($field['required'])){
                     if($field['required']=='on'){
@@ -714,14 +830,42 @@ if(!empty($_POST['upload'])){
 
                 $fieldType = ($field['type']=='kf') ? 'comment-f' : 'fbd-f';
 
+                if(!empty($field['IsForWpPageDescription'])){
+                    $IsForWpPageDescription = 1;
+                }else{
+                    $IsForWpPageDescription = 0;
+                }
+
+                if(!empty($field['SubTitle'])){
+                    $SubTitle = 1;
+                }else{
+                    $SubTitle = 0;
+                }
+                if(strpos($Version,'-PRO')===false){
+                    $SubTitle = 0;
+                }
+                if(!empty($field['ThirdTitle'])){
+                    $ThirdTitle = 1;
+                }else{
+                    $ThirdTitle = 0;
+                }
+
+
+                if(strpos($Version,'-PRO')===false){
+                    $ThirdTitle = 0;
+                }
                 if(empty($field['new'])){
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => $fieldType,'Field_Order' => $order,'Field_Content' => $kfFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider),
+                        array('GalleryID' => $GalleryID,'Field_Type' => $fieldType,'Field_Order' => $order,'Field_Content' => $kfFieldsArray,
+                            'Active' => $active,'Show_Slider' => $Show_Slider,'IsForWpPageDescription' => $IsForWpPageDescription,'SubTitle' => $SubTitle,'ThirdTitle' => $ThirdTitle,'WpAttachmentDetailsType' => $WpAttachmentDetailsType),
                         array('id' => $id),
-                        array('%d','%s','%s','%s','%s','%s'),
+                        array('%d','%s','%s','%s','%s','%s','%d','%d','%d','%s'),
                         array('%d')
                     );
+                    if(!empty($SubTitle)){$SubTitleToSet=$id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$id;}
+                    if(!empty($IsForWpPageDescription)){$IsForWpPageDescriptionID=$id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId=$id;}
 
@@ -731,12 +875,14 @@ if(!empty($_POST['upload'])){
                     $wpdb->query( $wpdb->prepare(
                         "
                                 INSERT INTO $tablename_form_input
-                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active)
-                      VALUES ( %s,%d,%s,%d,%s,%d,%d )
+                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,IsForWpPageDescription,SubTitle,ThirdTitle,WpAttachmentDetailsType)
+                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%d,%d,%d,%s )
                             ",
-                        '',$GalleryID,$fieldType,$order,$kfFieldsArray,$Show_Slider,$active
+                        '',$GalleryID,$fieldType,$order,$kfFieldsArray,$Show_Slider,$active,$IsForWpPageDescription,$SubTitle,$ThirdTitle,$WpAttachmentDetailsType
                     ) );
-
+                    if(!empty($SubTitle)){$SubTitleToSet=$wpdb->insert_id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$wpdb->insert_id;}
+                    if(!empty($IsForWpPageDescription)){$IsForWpPageDescriptionID=$wpdb->insert_id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
 
@@ -753,17 +899,17 @@ if(!empty($_POST['upload'])){
                 }
 
                 $htFieldsArray = array();
-                $htFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $htFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
                 //$htFieldsArray['content'] = sanitize_text_field(htmlentities($field['content'], ENT_QUOTES));
                 $htFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace($field['content']);
 
                 // no need for html field
-    /*            if(!empty($field['required'])){
-                    $onOff = 'on';
-                }else{
-                    $onOff = 'off';
-                }
-                $htFieldsArray['mandatory']=sanitize_text_field($onOff);*/
+                /*            if(!empty($field['required'])){
+                                $onOff = 'on';
+                            }else{
+                                $onOff = 'off';
+                            }
+                            $htFieldsArray['mandatory']=sanitize_text_field($onOff);*/
 
                 if(empty($field['hide'])){
                     $active = 1;
@@ -804,11 +950,10 @@ if(!empty($_POST['upload'])){
                 }
             }
 
-
             if($field['type']=='caRo'){
 
                 $caFieldsArray = array();
-                $caFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $caFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -816,15 +961,7 @@ if(!empty($_POST['upload'])){
                     $Show_Slider = 0;
                 }
 
-                if(!empty($field['required'])){
-                    if($field['required']=='on'){
-                        $onOff = 'on';
-                    }else{
-                        $onOff = 'off';
-                    }
-                }else{
-                    $onOff = 'off';
-                }
+                $onOff = 'off';// I am not robot captcha always required
 
                 if(empty($field['hide'])){
                     $active = 1;
@@ -870,11 +1007,10 @@ if(!empty($_POST['upload'])){
 
                 $caFieldsArray = array();
                 if(!empty($field['title'])){
-                    $caFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                    $caFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
                 }else{
                     $caFieldsArray['titel']='';
                 }
-
 
                 if(!empty($field['infoInSlider'])){
                     $Show_Slider = 1;
@@ -882,15 +1018,7 @@ if(!empty($_POST['upload'])){
                     $Show_Slider = 0;
                 }
 
-                if(!empty($field['required'])){
-                    if($field['required']=='on'){
-                        $onOff = 'on';
-                    }else{
-                        $onOff = 'off';
-                    }
-                }else{
-                    $onOff = 'off';
-                }
+                $onOff = 'on';
 
                 if(empty($field['hide'])){
                     $active = 1;
@@ -937,8 +1065,8 @@ if(!empty($_POST['upload'])){
             if($field['type']=='se'){
 
                 $seFieldsArray = array();
-                $seFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
-                $seFieldsArray['content'] = $sanitize_textarea_field(htmlentities($field['content'], ENT_QUOTES));
+                $seFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
+                $seFieldsArray['content'] = contest_gal1ery_htmlentities_and_preg_replace($field['content']);
 
                 if(!empty($field['watermarkChecked'])){
                     $WatermarkPosition = $field['watermarkPosition'];
@@ -974,14 +1102,32 @@ if(!empty($_POST['upload'])){
 
                 $order = $field['order'];
 
+                if(!empty($field['SubTitle'])){
+                    $SubTitle = 1;
+                }else{
+                    $SubTitle = 0;
+                }
+                if(strpos($Version,'-PRO')===false){
+                    $SubTitle = 0;
+                }
+                if(!empty($field['ThirdTitle'])){
+                    $ThirdTitle = 1;
+                }else{
+                    $ThirdTitle = 0;
+                }
+                if(strpos($Version,'-PRO')===false){
+                    $ThirdTitle = 0;
+                }
                 if(empty($field['new'])){
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => 'select-f','Field_Order' => $order,'Field_Content' => $seFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition),
+                        array('GalleryID' => $GalleryID,'Field_Type' => 'select-f','Field_Order' => $order,'Field_Content' => $seFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition,'SubTitle' => $SubTitle,'ThirdTitle' => $ThirdTitle),
                         array('id' => $id),
-                        array('%d','%s','%s','%s','%s','%s','%s'),
+                        array('%d','%s','%s','%s','%s','%s','%s','%d','%d'),
                         array('%d')
                     );
+                    if(!empty($SubTitle)){$SubTitleToSet=$id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId=$id;}
 
@@ -991,12 +1137,14 @@ if(!empty($_POST['upload'])){
                     $wpdb->query( $wpdb->prepare(
                         "
                                 INSERT INTO $tablename_form_input
-                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition)
-                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s )
+                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition,SubTitle,ThirdTitle)
+                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s,%d,%d )
                             ",
-                        '',$GalleryID,'select-f',$order,$seFieldsArray,$Show_Slider,$active,$WatermarkPosition
+                        '',$GalleryID,'select-f',$order,$seFieldsArray,$Show_Slider,$active,$WatermarkPosition,$SubTitle,$ThirdTitle
                     ) );
 
+                    if(!empty($SubTitle)){$SubTitleToSet=$wpdb->insert_id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$wpdb->insert_id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
                     if(!empty($field['tagInGallery'])){$tagInGalleryId = $wpdb->get_var("SELECT id FROM $tablename_form_input ORDER BY id DESC LIMIT 1");}
 
@@ -1007,7 +1155,7 @@ if(!empty($_POST['upload'])){
             if($field['type']=='sec'){
 
                 $secFieldsArray = array();
-                $secFieldsArray['titel']=sanitize_text_field(htmlentities($field['title'], ENT_QUOTES));
+                $secFieldsArray['titel']=contest_gal1ery_htmlentities_and_preg_replace($field['title']);
 
                 if(!empty($field['watermarkChecked'])){
                     $WatermarkPosition = $field['watermarkPosition'];
@@ -1043,14 +1191,33 @@ if(!empty($_POST['upload'])){
 
                 $order = $field['order'];
 
+                if(!empty($field['SubTitle'])){
+                    $SubTitle = 1;
+                }else{
+                    $SubTitle = 0;
+                }
+                if(strpos($Version,'-PRO')===false){
+                    $SubTitle = 0;
+                }
+                if(!empty($field['ThirdTitle'])){
+                    $ThirdTitle = 1;
+                }else{
+                    $ThirdTitle = 0;
+                }
+                if(strpos($Version,'-PRO')===false){
+                    $ThirdTitle = 0;
+                }
                 if(empty($field['new'])){
                     $wpdb->update(
                         "$tablename_form_input",
-                        array('GalleryID' => $GalleryID,'Field_Type' => 'selectc-f','Field_Order' => $order,'Field_Content' => $secFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition),
+                        array('GalleryID' => $GalleryID,'Field_Type' => 'selectc-f','Field_Order' => $order,'Field_Content' => $secFieldsArray,'Active' => $active,'Show_Slider' => $Show_Slider,'WatermarkPosition' => $WatermarkPosition,'SubTitle' => $SubTitle,'ThirdTitle' => $ThirdTitle),
                         array('id' => $id),
-                        array('%d','%s','%s','%s','%s','%s','%s'),
+                        array('%d','%s','%s','%s','%s','%s','%s','%d','%d'),
                         array('%d')
                     );
+
+                    if(!empty($SubTitle)){$SubTitleToSet=$id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$id;}
                     if(!empty($field['infoInGallery'])){$infoInGalleryId=$id;}
                     if(!empty($field['tagInGallery'])){
                         $tagInGalleryIdIsForCategories = true;
@@ -1063,11 +1230,14 @@ if(!empty($_POST['upload'])){
                     $wpdb->query( $wpdb->prepare(
                         "
                                 INSERT INTO $tablename_form_input
-                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition)
-                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s )
+                      ( id, GalleryID, Field_Type, Field_Order, Field_Content, Show_Slider,Active,WatermarkPosition,SubTitle,ThirdTitle)
+                      VALUES ( %s,%d,%s,%d,%s,%d,%d,%s,%d,%d)
                             ",
-                        '',$GalleryID,'selectc-f',$order,$secFieldsArray,$Show_Slider,$active,$WatermarkPosition
+                        '',$GalleryID,'selectc-f',$order,$secFieldsArray,$Show_Slider,$active,$WatermarkPosition,$SubTitle,$ThirdTitle
                     ) );
+
+                    if(!empty($SubTitle)){$SubTitleToSet=$wpdb->insert_id;}
+                    if(!empty($ThirdTitle)){$ThirdTitleToSet=$wpdb->insert_id;}
 
                     $wpdb->update(
                         "$tablename_pro_options",
@@ -1090,6 +1260,8 @@ if(!empty($_POST['upload'])){
 
     }
 
+    $isResaveOptionsJson = false;
+
     // update watermark position
     // only a JSON option, will be not saved in table
     if(!empty($optionsFileData[$GalleryID])){
@@ -1101,12 +1273,113 @@ if(!empty($_POST['upload'])){
         $optionsFileData['visual']['WatermarkPosition'] = $WatermarkPositionForVisualOptions;
     }
 
-    // make json file
-    $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-    $fp = fopen($optionsFile, 'w');
-    fwrite($fp, json_encode($optionsFileData));
-    fclose($fp);
-    // update watermark position --- END
+    if(!empty($optionsFileData[$GalleryID])){
+        $optionsFileData[$GalleryID]['visual']['SubTitle'] = 0;
+        $optionsFileData[$GalleryID.'-u']['visual']['SubTitle'] = 0;
+        $optionsFileData[$GalleryID.'-nv']['visual']['SubTitle'] = 0;
+        $optionsFileData[$GalleryID.'-w']['visual']['SubTitle'] = 0;
+    }else{
+        $optionsFileData['visual']['SubTitle'] = 0;
+    }
+
+    if(!empty($optionsFileData[$GalleryID])){
+        $optionsFileData[$GalleryID]['visual']['ThirdTitle'] = 0;
+        $optionsFileData[$GalleryID.'-u']['visual']['ThirdTitle'] = 0;
+        $optionsFileData[$GalleryID.'-nv']['visual']['ThirdTitle'] = 0;
+        $optionsFileData[$GalleryID.'-w']['visual']['ThirdTitle'] = 0;
+    }else{
+        $optionsFileData['visual']['ThirdTitle'] = 0;
+    }
+
+    if(!empty($optionsFileData[$GalleryID])){
+        $optionsFileData[$GalleryID]['visual']['IsForWpPageTitleID'] = 0;
+        $optionsFileData[$GalleryID.'-u']['visual']['IsForWpPageTitleID'] = 0;
+        $optionsFileData[$GalleryID.'-nv']['visual']['IsForWpPageTitleID'] = 0;
+        $optionsFileData[$GalleryID.'-w']['visual']['IsForWpPageTitleID'] = 0;
+    }else{
+        $optionsFileData['visual']['IsForWpPageTitleID'] = 0;
+    }
+
+    if(!empty($optionsFileData[$GalleryID])){
+        $optionsFileData[$GalleryID]['visual']['IsForWpPageDescriptionID'] = 0;
+        $optionsFileData[$GalleryID.'-u']['visual']['IsForWpPageDescriptionID'] = 0;
+        $optionsFileData[$GalleryID.'-nv']['visual']['IsForWpPageDescriptionID'] = 0;
+        $optionsFileData[$GalleryID.'-w']['visual']['IsForWpPageDescriptionID'] = 0;
+    }else{
+        $optionsFileData['visual']['IsForWpPageDescriptionID'] = 0;
+    }
+
+    if(!empty($optionsFileData[$GalleryID])){
+        $optionsFileData[$GalleryID]['visual']['Field1IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-u']['visual']['Field1IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-nv']['visual']['Field1IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-w']['visual']['Field1IdGalleryView'] = 0;
+    }else{
+        $optionsFileData['visual']['Field1IdGalleryView'] = 0;
+    }
+
+    if(!empty($optionsFileData[$GalleryID])){
+        $optionsFileData[$GalleryID]['visual']['Field2IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-u']['visual']['Field2IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-nv']['visual']['Field2IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-w']['visual']['Field2IdGalleryView'] = 0;
+    }else{
+        $optionsFileData['visual']['Field2IdGalleryView'] = 0;
+    }
+
+    if(!empty($optionsFileData[$GalleryID])){
+        $optionsFileData[$GalleryID]['visual']['Field3IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-u']['visual']['Field3IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-nv']['visual']['Field3IdGalleryView'] = 0;
+        $optionsFileData[$GalleryID.'-w']['visual']['Field3IdGalleryView'] = 0;
+    }else{
+        $optionsFileData['visual']['Field3IdGalleryView'] = 0;
+    }
+
+    if(!empty($SubTitleToSet)){
+        if(!empty($optionsFileData[$GalleryID])){
+            $optionsFileData[$GalleryID]['visual']['SubTitle'] = $SubTitleToSet;
+            $optionsFileData[$GalleryID.'-u']['visual']['SubTitle'] = $SubTitleToSet;
+            $optionsFileData[$GalleryID.'-nv']['visual']['SubTitle'] = $SubTitleToSet;
+            $optionsFileData[$GalleryID.'-w']['visual']['SubTitle'] = $SubTitleToSet;
+        }else{
+            $optionsFileData['visual']['SubTitle'] = $SubTitleToSet;
+        }
+    }
+
+    if(!empty($ThirdTitleToSet)){
+        if(!empty($optionsFileData[$GalleryID])){
+            $optionsFileData[$GalleryID]['visual']['ThirdTitle'] = $ThirdTitleToSet;
+            $optionsFileData[$GalleryID.'-u']['visual']['ThirdTitle'] = $ThirdTitleToSet;
+            $optionsFileData[$GalleryID.'-nv']['visual']['ThirdTitle'] = $ThirdTitleToSet;
+            $optionsFileData[$GalleryID.'-w']['visual']['ThirdTitle'] = $ThirdTitleToSet;
+        }else{
+            $optionsFileData['visual']['ThirdTitle'] = $ThirdTitleToSet;
+        }
+    }
+
+    if(!empty($IsForWpPageTitleID)){
+        if(!empty($optionsFileData[$GalleryID])){
+            $optionsFileData[$GalleryID]['visual']['IsForWpPageTitleID'] = $IsForWpPageTitleID;
+            $optionsFileData[$GalleryID.'-u']['visual']['IsForWpPageTitleID'] = $IsForWpPageTitleID;
+            $optionsFileData[$GalleryID.'-nv']['visual']['IsForWpPageTitleID'] = $IsForWpPageTitleID;
+            $optionsFileData[$GalleryID.'-w']['visual']['IsForWpPageTitleID'] = $IsForWpPageTitleID;
+        }else{
+            $optionsFileData['visual']['IsForWpPageTitleID'] = $IsForWpPageTitleID;
+        }
+    }
+
+    if(!empty($IsForWpPageDescriptionID)){
+
+        if(!empty($optionsFileData[$GalleryID])){
+            $optionsFileData[$GalleryID]['visual']['IsForWpPageDescriptionID'] = $IsForWpPageDescriptionID;
+            $optionsFileData[$GalleryID.'-u']['visual']['IsForWpPageDescriptionID'] = $IsForWpPageDescriptionID;
+            $optionsFileData[$GalleryID.'-nv']['visual']['IsForWpPageDescriptionID'] = $IsForWpPageDescriptionID;
+            $optionsFileData[$GalleryID.'-w']['visual']['IsForWpPageDescriptionID'] = $IsForWpPageDescriptionID;
+        }else{
+            $optionsFileData['visual']['IsForWpPageDescriptionID'] = $IsForWpPageDescriptionID;
+        }
+    }
 
     // falls Show info in gallery gesetzt wurde dann inserten
     if(!empty($infoInGalleryId)){
@@ -1128,12 +1401,6 @@ if(!empty($_POST['upload'])){
             $optionsFileData['visual']['Field1IdGalleryView'] = $infoInGalleryId;
         }
 
-        // make json file
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-        $fp = fopen($optionsFile, 'w');
-        fwrite($fp, json_encode($optionsFileData));
-        fclose($fp);
-
     }else{
         $wpdb->update(
             "$tablename_options_visual",
@@ -1142,23 +1409,6 @@ if(!empty($_POST['upload'])){
             array('%d'),
             array('%d')
         );
-
-
-        if(!empty($optionsFileData[$GalleryID])){
-            $optionsFileData[$GalleryID]['visual']['Field1IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-u']['visual']['Field1IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-nv']['visual']['Field1IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-w']['visual']['Field1IdGalleryView'] = 0;
-        }else{
-            $optionsFileData['visual']['Field1IdGalleryView'] = 0;
-        }
-
-        // make json file
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-        $fp = fopen($optionsFile, 'w');
-        fwrite($fp, json_encode($optionsFileData));
-        fclose($fp);
-
     }
 
     // falls Show info in gallery gesetzt wurde dann inserten
@@ -1181,13 +1431,6 @@ if(!empty($_POST['upload'])){
             $optionsFileData['visual']['Field2IdGalleryView'] = $tagInGalleryId;
         }
 
-
-        // make json file
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-        $fp = fopen($optionsFile, 'w');
-        fwrite($fp, json_encode($optionsFileData));
-        fclose($fp);
-
     }else{
         $wpdb->update(
             "$tablename_options_visual",
@@ -1196,22 +1439,6 @@ if(!empty($_POST['upload'])){
             array('%d'),
             array('%d')
         );
-
-        if(!empty($optionsFileData[$GalleryID])){
-            $optionsFileData[$GalleryID]['visual']['Field2IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-u']['visual']['Field2IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-nv']['visual']['Field2IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-w']['visual']['Field2IdGalleryView'] = 0;
-        }else{
-            $optionsFileData['visual']['Field2IdGalleryView'] = 0;
-        }
-
-        // make json filetagInGallery
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-        $fp = fopen($optionsFile, 'w');
-        fwrite($fp, json_encode($optionsFileData));
-        fclose($fp);
-
     }
 
     // falls Use as file name in single view gesetzt wurde dann inserten
@@ -1234,12 +1461,6 @@ if(!empty($_POST['upload'])){
             $optionsFileData['visual']['Field3IdGalleryView'] = $alternativeFileTypeNameId;
         }
 
-        // make json file
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-        $fp = fopen($optionsFile, 'w');
-        fwrite($fp, json_encode($optionsFileData));
-        fclose($fp);
-
     }else{
 
         $wpdb->update(
@@ -1250,22 +1471,10 @@ if(!empty($_POST['upload'])){
             array('%d')
         );
 
-        if(!empty($optionsFileData[$GalleryID])){
-            $optionsFileData[$GalleryID]['visual']['Field3IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-u']['visual']['Field3IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-nv']['visual']['Field3IdGalleryView'] = 0;
-            $optionsFileData[$GalleryID.'-w']['visual']['Field3IdGalleryView'] = 0;
-        }else{
-            $optionsFileData['visual']['Field3IdGalleryView'] = 0;
-        }
-
-        // make json filetagInGallery
-        $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-        $fp = fopen($optionsFile, 'w');
-        fwrite($fp, json_encode($optionsFileData));
-        fclose($fp);
-
     }
+
+    $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+    file_put_contents($optionsFile,json_encode($optionsFileData));
 
     if(!empty($_POST['cg_category'])) {
 
@@ -1280,7 +1489,7 @@ if(!empty($_POST['upload'])){
         foreach($categories as $category){
 
             if($tagInGalleryIdIsForCategories){
-                 $category->isShowTagInGallery = true;
+                $category->isShowTagInGallery = true;
             }
 
             $categoriesArray[$category->id] = $category;
@@ -1301,14 +1510,15 @@ if(!empty($_POST['upload'])){
 
     }
 
-        do_action('cg_json_upload_form',$GalleryID);
-        do_action('cg_json_upload_form_info_data_files',$GalleryID,null);
-        do_action('cg_json_single_view_order',$GalleryID);
+    do_action('cg_json_upload_form',$GalleryID);
+        //do_action('cg_json_upload_form_info_data_files',$GalleryID,null);
+        cg_json_upload_form_info_data_files_new($GalleryID);
+    do_action('cg_json_single_view_order',$GalleryID);
 
-        $tstampFile = $wp_upload_dir["basedir"]."/contest-gallery/gallery-id-$GalleryID/json/$GalleryID-gallery-tstamp.json";
-        $fp = fopen($tstampFile, 'w');
-        fwrite($fp, json_encode(time()));
-        fclose($fp);
+    $tstampFile = $wp_upload_dir["basedir"]."/contest-gallery/gallery-id-$GalleryID/json/$GalleryID-gallery-tstamp.json";
+    $fp = fopen($tstampFile, 'w');
+    fwrite($fp, json_encode(time()));
+    fclose($fp);
 
 
 }

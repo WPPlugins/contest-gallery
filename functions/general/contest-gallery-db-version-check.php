@@ -45,8 +45,10 @@ if(!function_exists('contest_gal1ery_db_check')){
                             $i="";
                             contest_gal1ery_create_table($i);
                         }else {
-                            contest_gal1ery_create_table($i."_");
+                            $i=$i."_";
+                            contest_gal1ery_create_table($i);
                         }
+
                         // do update check!
                         include(__DIR__."/../../update/update-check-new.php");
                     }
@@ -66,6 +68,10 @@ if(!function_exists('contest_gal1ery_db_check')){
 
             else{add_option( "p_cgal1ery_db_version", $p_cgal1ery_db_new_version );}
 
+            $wp_upload_dir = wp_upload_dir();
+            $rewriteRulesChangedFilePath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/rewrite-rules-changed-do-not-edit-or-remove.txt';
+            file_put_contents($rewriteRulesChangedFilePath,'changed');// register_post_type has to be executed in register_post_type.php, which will be executed on init, after register_post_type()
+
         }
 
     }
@@ -75,14 +81,7 @@ if(!function_exists('contest_gal1ery_db_check')){
 if(!function_exists('contest_gal1ery_key_check')){
     function contest_gal1ery_key_check(){
 
-        $p_cgal1ery_reg_code = get_option("p_cgal1ery_reg_code");
-        $p_c1_k_g_r_8 = get_option("p_c1_k_g_r_9");
-
-        if((!empty($p_cgal1ery_reg_code) AND $p_cgal1ery_reg_code!='1') OR (!empty($p_c1_k_g_r_8) AND $p_c1_k_g_r_8!='1')){
-            return true;
-        }else{
-            return false;
-        }
+        return false;
 
     }
 }

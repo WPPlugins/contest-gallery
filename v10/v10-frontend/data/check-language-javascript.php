@@ -1,12 +1,13 @@
 <?php
 
 ?>
+    <pre>
     <script data-cg-processing="true">
 
             cgJsClass.gallery.language = cgJsClass.gallery.language ||  {};
 
         // general stuff
-        var index = <?php echo json_encode($galeryIDuser); ?>;
+        var index = <?php echo json_encode($galeryIDuserForJs); ?>;
 
         cgJsClass.gallery.language[index] = cgJsClass.gallery.language[index] || {};
 
@@ -39,6 +40,9 @@
         cgJsClass.gallery.language[index].PreviousImage = <?php echo json_encode($language_PreviousImage); ?>;
         cgJsClass.gallery.language[index].NextImage = <?php echo json_encode($language_NextImage); ?>;
 
+        cgJsClass.gallery.language[index].PreviousFileInEntry = <?php echo json_encode($language_PreviousFileInEntry); ?>;
+        cgJsClass.gallery.language[index].NextFileInEntry = <?php echo json_encode($language_NextFileInEntry); ?>;
+
         cgJsClass.gallery.language[index].Download = <?php echo json_encode($language_Download); ?>;
 
 
@@ -47,7 +51,9 @@
         cgJsClass.gallery.language[index].Close = <?php echo json_encode($language_Close); ?>;
 
         cgJsClass.gallery.language[index].CopyGalleryFileLink = <?php echo json_encode($language_CopyGalleryFileLink); ?>;
+        cgJsClass.gallery.language[index].CopyGalleryEntryLink = <?php echo json_encode($language_CopyGalleryEntryLink); ?>;
         cgJsClass.gallery.language[index].GalleryFileLinkCopied = <?php echo json_encode($language_GalleryFileLinkCopied); ?>;
+        cgJsClass.gallery.language[index].GalleryEntryLinkCopied = <?php echo json_encode($language_GalleryEntryLinkCopied); ?>;
         cgJsClass.gallery.language[index].CopyOriginalFileSourceLink = <?php echo json_encode($language_CopyOriginalFileSourceLink); ?>;
         cgJsClass.gallery.language[index].OriginalFileSourceLinkCopied = <?php echo json_encode($language_OriginalFileSourceLinkCopied); ?>;
         cgJsClass.gallery.language[index].OpenOriginalFileInNewTab = <?php echo json_encode($language_OpenOriginalFileInNewTab); ?>;
@@ -76,6 +82,7 @@
         // rest
         cgJsClass.gallery.language[index].of = <?php echo json_encode($language_of); ?>;
         cgJsClass.gallery.language[index].NoImagesFound = <?php echo json_encode($language_NoImagesFound); ?>;
+        cgJsClass.gallery.language[index].NoEntriesFound = <?php echo json_encode($language_NoEntriesFound); ?>;
         cgJsClass.gallery.language[index].RandomSortSorting = <?php echo json_encode($language_RandomSortSorting); ?>;
         cgJsClass.gallery.language[index].Custom = <?php echo json_encode($language_Custom); ?>;
         cgJsClass.gallery.language[index].DateDescend = <?php echo json_encode($language_DateDescend); ?>;
@@ -97,7 +104,6 @@
         cgJsClass.gallery.language[index].ThankYouForYourComment = <?php echo json_encode($language_ThankYouForYourComment); ?>;
         cgJsClass.gallery.language[index].YourCommentWillBeReviewed = <?php echo json_encode($language_YourCommentWillBeReviewed); ?>;
         cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisPicture = <?php echo json_encode($language_YouHaveAlreadyVotedThisPicture); ?>;
-        cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisPictures = <?php echo json_encode($language_YouHaveAlreadyVotedThisPictures); ?>;
         cgJsClass.gallery.language[index].YouHaveAlreadyVotedThisCategory = <?php echo json_encode($language_YouHaveAlreadyVotedThisCategory); ?>;
         cgJsClass.gallery.language[index].YouHaveNoMoreVotesInThisCategory = <?php echo json_encode($language_YouHaveNoMoreVotesInThisCategory); ?>;
         cgJsClass.gallery.language[index].AllVotesUsed = <?php echo json_encode($language_AllVotesUsed); ?>;
@@ -121,6 +127,15 @@
         cgJsClass.gallery.language[index].MaximumAllowedResolutionForGIFsIs = <?php echo json_encode($language_MaximumAllowedResolutionForGIFsIs); ?>;
         cgJsClass.gallery.language[index].MaximumAllowedWidthForGIFsIs = <?php echo json_encode($language_MaximumAllowedWidthForGIFsIs); ?>;
         cgJsClass.gallery.language[index].MaximumAllowedHeightForGIFsIs = <?php echo json_encode($language_MaximumAllowedHeightForGIFsIs); ?>;
+
+        cgJsClass.gallery.language[index].MinimumRequiredWidthForJPGsIs = <?php echo json_encode($language_MinimumRequiredWidthForJPGsIs); ?>;
+        cgJsClass.gallery.language[index].MinimumRequiredHeightForJPGsIs = <?php echo json_encode($language_MinimumRequiredHeightForJPGsIs); ?>;
+
+        cgJsClass.gallery.language[index].MinimumRequiredWidthForPNGsIs = <?php echo json_encode($language_MinimumRequiredWidthForPNGsIs); ?>;
+        cgJsClass.gallery.language[index].MinimumRequiredHeightForPNGsIs = <?php echo json_encode($language_MinimumRequiredHeightForPNGsIs); ?>;
+
+        cgJsClass.gallery.language[index].MinimumRequiredWidthForGIFsIs = <?php echo json_encode($language_MinimumRequiredWidthForGIFsIs); ?>;
+        cgJsClass.gallery.language[index].MinimumRequiredHeightForGIFsIs = <?php echo json_encode($language_MinimumRequiredHeightForGIFsIs); ?>;
 
         cgJsClass.gallery.language[index].MaximumAllowedWidthForICOsIs = <?php echo json_encode($language_MaximumAllowedWidthForICOsIs); ?>;
         cgJsClass.gallery.language[index].MaximumAllowedHeightForICOsIs = <?php echo json_encode($language_MaximumAllowedHeightForICOsIs); ?>;
@@ -177,7 +192,9 @@
         cgJsClass.gallery.language[index].YouCanNotCommentInOwnGallery = <?php echo json_encode($language_YouCanNotCommentInOwnGallery); ?>;
 
         cgJsClass.gallery.language[index].MaximumAmountOfUploadsIs = <?php echo json_encode($language_MaximumAmountOfUploadsIs); ?>;
+        cgJsClass.gallery.language[index].MaximumAmountOfUploadsPerCategoryIs = <?php echo json_encode($language_MaximumAmountOfUploadsPerCategoryIs); ?>;
         cgJsClass.gallery.language[index].YouHaveAlreadyUploaded = <?php echo json_encode($language_YouHaveAlreadyUploaded); ?>;
+        cgJsClass.gallery.language[index].YouHaveAlreadyUploadedForCategory = <?php echo json_encode($language_YouHaveAlreadyUploadedForCategory); ?>;
         cgJsClass.gallery.language[index].MaximumAmountOfUploadsLeftForYou = <?php echo json_encode($language_MaximumAmountOfUploadsLeftForYou); ?>;
 
             cgJsClass.gallery.language[index].DeleteImage = <?php echo json_encode($language_DeleteImage); ?>;
@@ -205,12 +222,10 @@
         cgJsClass.gallery.language[index].EmojisAreNotAllowed = <?php echo json_encode($language_EmojisAreNotAllowed); ?>;
         cgJsClass.gallery.language[index].YouHaveToBeLoggedInToComment = <?php echo json_encode($language_YouHaveToBeLoggedInToComment); ?>;
 
-        for(var property in cgJsClass.gallery.language[index]){
-            cgJsClass.gallery.language[index][property] = jQuery('<textarea />').html(cgJsClass.gallery.language[index][property]).text();
-        }
+        cgJsClass.gallery.language[index].ShareTo = <?php echo json_encode($language_ShareTo); ?>;
 
     </script>
-
+    </pre>
 
 <?php
 

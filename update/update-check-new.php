@@ -34,8 +34,22 @@ if(!isset($errorsArray)){
     $errorsArray = array();
 }
 
-// check here required because might be done twice because of corrections-and-improvements logic
+// add collate where is required and might be missing
 
+// Collation check for input entries was added in 21.0.1
+$tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
+$tableStatus =  $wpdb->get_results("SHOW TABLE STATUS where name like '$tablenameEntries'");
+if(isset($tableStatus[0]) && isset($tableStatus[0]->Collation) && $tableStatus[0]->Collation!='utf8mb4_unicode_520_ci'){
+    //if(!$wpdb->query("ALTER TABLE $tablenameEntries CONVERT TO CHARACTER SET 'utf8mb4_unicode_520_ci' ")){
+    if(!$wpdb->query("ALTER TABLE $tablenameEntries CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci")){
+        $wpdb->show_errors();
+        ob_start();
+        $wpdb->print_error();
+        $errorsArray[$tablenameEntries] = ob_get_clean();
+    }
+}
+
+// check here required because might be done twice because of corrections-and-improvements logic
 $databaseTablesAndColumnsArrayOfObjects = array();
 $dtacaoo = $databaseTablesAndColumnsArrayOfObjects;
 
@@ -57,11 +71,6 @@ $dtacaoo[$tablename_mail_confirmation] = $wpdb->get_results( "SHOW COLUMNS FROM 
 $dtacaoo[$tablename_registry_and_login_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_registry_and_login_options" );
 $dtacaoo[$tablename_google_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_google_options" );
 $dtacaoo[$tablename_google_users] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_google_users" );
-
-/*
-echo "<pre>";
-print_r($dtacaoo);
-echo "</pre>";*/
 
 
 foreach($updateArray as $tableName => $tableData){

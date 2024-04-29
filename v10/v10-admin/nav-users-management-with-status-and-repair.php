@@ -1,8 +1,8 @@
 <?php
 
 
-echo "<div style='width:937px;display: flex;flex-flow: column;margin-bottom:15px;margin-top:15px;'>";
-echo "<div style='width:100%;margin-bottom: 15px;'>";
+echo "<div style='width:100%;display: flex;flex-flow: column;margin-bottom:15px;margin-top:15px;'>";
+echo "<div  class='cg_do_not_remove_when_ajax_load' style='width:100%;margin-bottom: 15px;'>";
 echo "<div style='width:180px;margin: 0 auto;'>";
 echo "<a href='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID' class='cg_load_backend_link'><input class='cg_backend_button cg_backend_button_general'  type='button' id='cgUsersManagement' value='Users management' /></a>";
 echo "</div>";

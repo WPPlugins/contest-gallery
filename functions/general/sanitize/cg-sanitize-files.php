@@ -46,6 +46,10 @@ if(!function_exists('cg1l_sanitize_files')){
                 $type = $FILES[$keyFiles]['type'][$key];
             }
 
+            if(empty($FILES[$keyFiles]['tmp_name'][$key])){
+                continue;
+            }
+
             if($isFrontendUpload){
 
                 global $wpdb;
@@ -119,7 +123,7 @@ if(!function_exists('cg1l_sanitize_files')){
                 $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key][0]);
             }else{// old processing
                 if(
-                        $type != 'application/pdf' && $type != 'application/x-zip-compressed' &&
+                        $type != 'application/pdf' && $type != 'application/x-zip-compressed' && $type != 'application/zip' &&
                         $type != 'text/plain' && $type != 'application/msword' &&
                         $type != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && $type != 'application/vnd.ms-excel' &&
                         $type != 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && $type != 'text/csv' &&
@@ -132,7 +136,7 @@ if(!function_exists('cg1l_sanitize_files')){
             }
 
             if(empty($getimagesize) &&
-                $type != 'application/pdf' && $type != 'application/x-zip-compressed' &&
+                $type != 'application/pdf' && $type != 'application/x-zip-compressed' && $type != 'application/zip' &&
                 $type != 'text/plain' && $type != 'application/msword' &&
                 $type != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && $type != 'application/vnd.ms-excel' &&
                 $type != 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && $type != 'text/csv' &&
@@ -172,7 +176,7 @@ if(!function_exists('cg1l_sanitize_files')){
             'png' => 'image/png',
             //'ico' => 'image/vnd.microsoft.icon', // image/x-icon works also for wordpress
             'pdf' => 'application/pdf',
-            'zip' => 'application/x-zip-compressed',
+            'zip' => 'application/zip',
             'txt' => 'text/plain',
             'doc' => 'application/msword',
             'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -193,6 +197,10 @@ if(!function_exists('cg1l_sanitize_files')){
         );
 
         foreach($FILES[$keyFiles]['name'] as $key => $value){
+
+            if(empty($FILES[$keyFiles]['tmp_name'][$key])){
+                continue;
+            }
 
             if(is_array($FILES[$keyFiles]['tmp_name'][$key])){// new processing
                 $FILES[$keyFiles]['name'][$key][0] = sanitize_file_name($FILES[$keyFiles]['name'][$key][0]);

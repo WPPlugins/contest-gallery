@@ -28,6 +28,21 @@ if(!defined('ABSPATH')){exit;}
 
         $GalleryID = sanitize_text_field($_REQUEST['action4']);
 
+        $wp_upload_dir = wp_upload_dir();
+        $optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+        $optionsSource =json_decode(file_get_contents($optionsPath),true);
+        $intervalConf = cg_shortcode_interval_check($GalleryID,$optionsSource,'cg_users_login');
+        if(!$intervalConf['shortcodeIsActive']){
+            ?>
+            <script data-cg-processing="true">
+                var gid = <?php echo json_encode($GalleryID);?>;
+                cgIsShortcodeIntervalOverForLogin = true;
+            </script>
+            <?php
+            cg_shortcode_interval_check_show_ajax_message($intervalConf,$GalleryID);
+            return;
+        }
+
         $cg_check = sanitize_text_field($_REQUEST['action3']);
         $galleryHashToCompare = cg_hash_function('---cglogin---'.$GalleryID, $cg_check);
 

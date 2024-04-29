@@ -4,9 +4,29 @@ echo <<<HEREDOC
 <div class='cg_view_container'>
 HEREDOC;
 
+$cgHideStartEndTime = '';
+$cgStartAndEndTimeNote = '';
+if(floatval($galleryDbVersion)>=21.1){
+    $cgHideStartEndTime = 'cg_hide';
+    $cgStartAndEndTimeNote = <<<HEREDOC
+        <div class='cg_view_options_rows_container' >
+                <p class="cg_view_options_rows_container_title">Contest start and end time</p>
+            <div class='cg_view_options_row cg_margin_bottom_30' >
+                <div id="cgGoToShortcodesIntervalConfigurationOptions" class='cg_view_option cg_border_radius_8_px cg_view_option_full_width' style="height: 80px;" title="Go to shortcodes  interval configuration options" >
+                    <div class='cg_view_option_title'>
+                        <p>Contest start and end time<br>
+                            <span class="cg_view_option_title_note">For contest start and end time please check <span class="cg_shortcode_interval_conf_hint_container">"Shortcode interval configuration"<span class="cg_shortcode_interval_conf_hint_icon" ></span></span> for each shortcode type at the top</span>
+                        </p>
+                    </div>                
+                </div>
+            </div>
+        </div>
+HEREDOC;
+}
+
 echo <<<HEREDOC
         <div class='cg_view_options_row cg_margin_bottom_30' id="cgEditGalleryNameRow">
-            <div class='cg_view_option cg_view_option_full_width '>
+            <div class='cg_view_option cg_view_option_full_width cg_border_radius_8_px '>
                 <div class='cg_view_option_title'>
                     <p>Gallery name</p>
                 </div>
@@ -15,7 +35,8 @@ echo <<<HEREDOC
                 </div>
             </div>
         </div>
-    <div class='cg_view_options_rows_container'>
+        $cgStartAndEndTimeNote
+    <div class='cg_view_options_rows_container $cgHideStartEndTime'>
         <p class='cg_view_options_rows_container_title'>Contest start options for voting and uploading</p>
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_border_right_none $cgProFalse' id="ContestStartContainer">
@@ -56,7 +77,7 @@ echo <<<HEREDOC
             </div>
     </div>
 
-    <div class='cg_view_options_rows_container'>
+    <div class='cg_view_options_rows_container $cgHideStartEndTime'>
         <p class='cg_view_options_rows_container_title'>Contest end options for voting and uploading</p>
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent $cgProFalse' id="ContestEndInstantContainer">
@@ -94,7 +115,8 @@ echo <<<HEREDOC
                     <div class='cg_view_option_title'>
                         <p>
                             <span class="cg_view_option_title_note"><b>Manually end  recommendation:</b><br>
-                                <b>cg_gallery</b> shortcode can simply be used and then replaced with <b>cg_gallery_no_voting</b> when you decide that contest ends. In gallery upload form can be activated deactivated when required or cg_users_upload shortcode can be added and then removed.
+                                <b>cg_gallery</b> shortcode can simply be used and then replaced with <b>cg_gallery_no_voting</b> 
+                                 when you decide that contest ends. In gallery contact form can be activated deactivated when required or cg_users_contact shortcode can be added and then removed.
                             </span>
                         </p>
                     </div>
@@ -112,7 +134,7 @@ if(floatval($galleryDbVersion)<12.10){
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent'>
                     <div class='cg_view_option_title'>
-                        <p>Show constantly (without hovering)<br>vote, comments and file title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>File title can be configured in "Edit upload form" >>> "Show as title in gallery view".<br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="ShowAlwaysContainer">here</a> now for each cg_gallery type of shortcode</span>
+                        <p>Show constantly (without hovering)<br>vote, comments and file title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>File title can be configured in "Edit contact form" >>> "Show as title in gallery view".<br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="ShowAlwaysContainer">here</a> now for each cg_gallery type of shortcode</span>
                         </p>
                     </div>
                 </div>
@@ -120,7 +142,7 @@ if(floatval($galleryDbVersion)<12.10){
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $deprecatedGalleryHoverDisabledForever'>
                     <div class='cg_view_option_title'>
-                        <p>Title position on gallery file image<br><span class="cg_view_option_title_note">If "Show as title in gallery view" in "Edit upload form" is activated </span></p>
+                        <p>Title position on gallery file image<br><span class="cg_view_option_title_note">If "Show as title in gallery view" in "Edit contact form" is activated </span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>
@@ -170,7 +192,7 @@ echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Review comments and activate them manually</p>
         <div class='cg_view_options_row'>
-            <div class='cg_view_option cg_view_option_100_percent $cgProFalse' id="ContestEndInstantContainer">
+            <div class='cg_view_option cg_border_radius_8_px cg_view_option_100_percent $cgProFalse' id="ContestEndInstantContainer">
                 <div class='cg_view_option_title'>
                     <p>Review comments<br><span class="cg_view_option_title_note">Comments does not appear immediately after commenting.<br>"Your comment will be reviewed" <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="YourCommentWillBeReviewedRow">translation</a> is visible instead.<br> Comments can be then manually activated in backend images area and then getting visibile in frontend.</span></p>
                 </div>

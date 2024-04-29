@@ -12,10 +12,17 @@ if(!function_exists('contest_gal1ery_users_upload')){
             return '';
         }
 
+        $shortcode_name = 'cg_users_upload';
+
         extract( shortcode_atts( array(
             'id' => ''
         ), $atts ) );
         $galeryID = trim($atts['id']);
+
+        $entryId = 0;
+        if(!empty($atts['entryId'])){
+            $entryId = $atts['entryId'];
+        }
 
         $frontend_gallery = '';
 
@@ -24,11 +31,9 @@ if(!function_exists('contest_gal1ery_users_upload')){
 
         if(file_exists($optionsFile)){
 
-            $isOnlyUploadForm = true;
+            $isReallyUploadForm = true;
+            $options = json_decode(file_get_contents($optionsFile),true);
 
-            $fp = fopen($optionsFile, 'r');
-            $options =json_decode(fread($fp,filesize($optionsFile)),true);
-            fclose($fp);
             include(__DIR__.'/../v10/include-scripts-v10.php');
 
         }

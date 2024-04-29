@@ -5,9 +5,7 @@ jQuery(document).ready(function($){
     });
 
     $(document).on('click','#cgCorrect7showExceptionsButton',function () {
-
-            $('#cgCorrect7exceptions').removeClass('cg_hide').slideDown();
-
+        $('#cgCorrect7exceptions').removeClass('cg_hide').slideDown();
     });
 
 });

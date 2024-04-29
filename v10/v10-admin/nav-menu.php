@@ -10,7 +10,9 @@ include(__DIR__.'/elements/documentation.php');
     }
     ###NORMAL-END###
 
-	echo "<div style='border: thin solid black;background-color:#ffffff;width:936px;' id='cg_shortcode_table' class='cg_shortcode_table'>";
+cg_shortcode_interval_configuration_container($GalleryID,$cgProFalse);
+
+	echo "<div  id='cg_shortcode_table' class='cg_shortcode_table cg_do_not_remove_when_ajax_load'>";
 
 if(empty($GalleryName)){$GalleryName="";}
 	
@@ -26,13 +28,11 @@ include("nav-shortcode.php");
 	echo "</div>";
 	echo "</div>";
 	
-	echo "<br/>";
-
-	echo "<table style='border: thin solid black;background-color:#ffffff;padding:15px;' width='937px;'>";
+	echo "<table  class='cg_do_not_remove_when_ajax_load' style='background-color:#ffffff;padding:15px;width:100%; box-shadow: 2px 4px 12px rgba(0,0,0,.08);border-radius:8px;' >";
 	echo "<tr>";
-	echo "<td align='center'><div><a href='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true' class='cg_load_backend_link' ><input class='cg_backend_button cg_backend_button_back'  type='submit' value='<<< Back to gallery'  /></a><br/></div></td>";
-	echo "<td align='center'><div><a href='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$GalleryID' class='cg_load_backend_link'><input type='submit' class='cg_backend_button cg_backend_button_general'  value='Edit options'  /></a><br/></div></td>";
-	echo "<td align='center'><div><a href='?page=".cg_get_version()."/index.php&option_id=$GalleryID&define_upload=true' class='cg_load_backend_link'><input type='submit' class='cg_backend_button cg_backend_button_general'  value='Edit upload form' /></form><br/></div></td>";
+	echo "<td align='center'><div><a href='?page=".cg_get_version()."/index.php&option_id=$GalleryID&edit_gallery=true' class='cg_load_backend_link cg_load_backend_link_back_to_gallery' ><input class='cg_backend_button cg_backend_button_back'  type='submit' value='Back to gallery'  /></a><br/></div></td>";
+	echo "<td align='center'><div><a id='cgEditOptionsButton' href='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$GalleryID' class='cg_load_backend_link'><input type='submit' class='cg_backend_button cg_backend_button_general'  value='Edit options'  /></a><br/></div></td>";
+	echo "<td align='center'><div><a href='?page=".cg_get_version()."/index.php&option_id=$GalleryID&define_upload=true' class='cg_load_backend_link'><input type='submit' class='cg_backend_button cg_backend_button_general'  value='Edit contact form' /></form><br/></div></td>";
 	echo "<td align='center'><div>";
 		echo "<a href='?page=".cg_get_version()."/index.php&create_user_form=true&option_id=$GalleryID' class='cg_load_backend_link'><input type='hidden' name='option_id' value='$GalleryID'><input class='cg_backend_button cg_backend_button_general'  type='submit' value='Edit registration form'  /></a>";
 

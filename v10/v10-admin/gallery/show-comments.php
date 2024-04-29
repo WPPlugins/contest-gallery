@@ -10,7 +10,7 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $table_posts = $wpdb->prefix."posts";
 $table_wp_users = $wpdb->base_prefix."users";
 
-$galeryNR=@$_GET['option_id'];
+$galeryNR=$_GET['option_id'];
 $pid=0;
 
 if(!empty($_GET['id'])){
@@ -32,24 +32,15 @@ if(empty($GalleryName)){
 include(__DIR__."/../nav-menu.php");
 include(__DIR__.'/../../../vars/general/emojis.php');
 
+$wp_upload_dir = wp_upload_dir();
+$dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid;
+
 // SQL zum Ermitteln von allen Komments mit gesendeter picture id
-
-		/*echo "<br>tablenameComments: $tablenameComments<br>";
-		echo "<br>galeryID: $galeryID<br>";
-		echo "<br>pictureID: $pictureID<br>";
-		echo "<br>start: $start<br>";
-		echo "<br>order: $order<br>";
-		echo "<br>step: $step<br>"; */
-		
-// DATEN Löschen und exit	
-
-				//		$updateCountC = "UPDATE $tablename SET CountC='0' WHERE id = '$pid'";
-				//$wpdb->query($updateCountC);
+// DATEN Löschen und exit
 
 	if (!empty($_POST['delete-comment']) || !empty($_POST['activate-comment']) || !empty($_POST['deactivate-comment'])) {
 
 			//$deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
-            $wp_upload_dir = wp_upload_dir();
 
             $fileImageCommentsDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid;
             $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/image-comments-'.$pid.'.json';
@@ -60,7 +51,6 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $countCtoReview = 0;
 
             // save comments for future repair eventually
-            $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid;
             if(is_dir($dirImageComments)){
                 $dirImageCommentsFiles = glob($dirImageComments.'/*.json');
                 foreach ($dirImageCommentsFiles as $dirImageCommentsFile){
@@ -72,26 +62,26 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             }
 
             if (!empty($_POST['delete-comment'])) {
-			foreach($_POST['delete-comment'] as $key => $commentId){
-			        // if old comment then still might be in the database, this why delete
-                    $deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
-                    $deleteQuery .= ' id = %d';
+                foreach($_POST['delete-comment'] as $key => $commentId){
+                        // if old comment then still might be in the database, this why delete
+                        $deleteQuery = 'DELETE FROM ' . $tablename_comments . ' WHERE';
+                        $deleteQuery .= ' id = %d';
 
-                    $deleteParameters = '';
-                    $deleteParameters .= $commentId;
-                    $wpdb->query( $wpdb->prepare(
-                        "
-                            $deleteQuery
-                        ",
-                            $deleteParameters
-                    ));
+                        $deleteParameters = '';
+                        $deleteParameters .= $commentId;
+                        $wpdb->query( $wpdb->prepare(
+                            "
+                                $deleteQuery
+                            ",
+                                $deleteParameters
+                        ));
 
-                    unset($commentsArray[$commentId]);
-                    $fileImageComment = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid.'/'.$commentId.'.json';
-                    if(file_exists($fileImageComment)){
-                        unlink($fileImageComment);
+                        unset($commentsArray[$commentId]);
+                        $fileImageComment = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/image-comments/ids/'.$pid.'/'.$commentId.'.json';
+                        if(file_exists($fileImageComment)){
+                            unlink($fileImageComment);
+                        }
                     }
-                }
             }
 
             $hasNewReviewed = false;
@@ -125,7 +115,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
                             $fileImageCommentArray[key($fileImageCommentArray)]['ReviewTstamp'] = $unix;
                             $commentsArray[$commentId]['ReviewTstamp'] = $unix;
-                        $countCtoReview--;
+                            $countCtoReview--;
                         }
 
                         file_put_contents($fileImageComment,json_encode($fileImageCommentArray));
@@ -234,9 +224,21 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
         cg_actualize_all_images_data_sort_values_file($GalleryID,true,$IsModernFiveStar);
 
-        echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
+     //   echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 
     }
+
+    $countCtoReviewArray = [];
+    if(is_dir($dirImageComments)){
+        $dirImageCommentsFiles = glob($dirImageComments.'/*.json');
+        foreach ($dirImageCommentsFiles as $dirImageCommentsFile){
+            $dirImageCommentsFileData = json_decode(file_get_contents($dirImageCommentsFile),true);
+            if(!empty($dirImageCommentsFileData[key($dirImageCommentsFileData)]['Active']) && $dirImageCommentsFileData[key($dirImageCommentsFileData)]['Active']==2 && empty($dirImageCommentsFileData[key($dirImageCommentsFileData)]['ReviewTstamp'])){
+                $countCtoReviewArray[key($dirImageCommentsFileData)] = true;
+            }
+        }
+    }
+
 
 // DATEN Löschen und exit ENDE	
 
@@ -244,6 +246,25 @@ include(__DIR__.'/../../../vars/general/emojis.php');
         $ImgType = $imageData->ImgType;
         $WpUserId = $imageData->WpUserId;
         $WpUpload = $imageData->WpUpload;
+        $widthOriginalImg = $imageData->Width;
+        $heightOriginalImg = $imageData->Height;
+        $rThumb = $imageData->rThumb;
+
+        if(!empty($imageData->MultipleFiles) && $imageData->MultipleFiles!='""'){
+            $MultipleFilesUnserialized = unserialize($imageData->MultipleFiles);
+            if(!empty($MultipleFilesUnserialized)){//check for sure if really exists and unserialize went right, because might happen that "" was in database from earlier versions
+                foreach($MultipleFilesUnserialized as $order => $MultipleFile){
+                    if($order==1 && empty($MultipleFile['isRealIdSource'])){
+                        $ImgType = (!empty($MultipleFile['ImgType'])) ? $MultipleFile['ImgType'] : 0;
+                        $widthOriginalImg = (!empty($MultipleFile['Width'])) ? $MultipleFile['Width'] : 0;
+                        $heightOriginalImg = (!empty($MultipleFile['Height'])) ? $MultipleFile['Height'] : 0;
+                        $rThumb = (!empty($MultipleFile['rThumb'])) ? $MultipleFile['rThumb'] : '';
+                        $WpUpload = (!empty($MultipleFile['WpUpload'])) ? $MultipleFile['WpUpload'] : 0;
+                        break;
+                    }
+                }
+            }
+       }
 
         $user_login = $wpdb->get_var("SELECT user_login  FROM $table_wp_users WHERE ID = $WpUserId ORDER BY ID ASC");
 
@@ -259,23 +280,29 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             $CookieId = '';
         }
 
-        $widthOriginalImg = $imageData->Width;
-        $heightOriginalImg = $imageData->Height;
-        $rThumb = $imageData->rThumb;
 
-        $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = $WpUpload");
-        $image_url = $wp_image_info->guid;
-        $post_title = $wp_image_info->post_title;
-        $post_description = $wp_image_info->post_content;
-        $post_excerpt = $wp_image_info->post_excerpt;
-        $post_type = $wp_image_info->post_mime_type;
-        $wp_image_id = $wp_image_info->ID;
-        $sourceOriginalImgShow = $image_url;
+        if($ImgType=='con'){
+            $image_url = '';
+            $post_title = '';
+            $post_description = '';
+            $post_excerpt = '';
+            $post_type = '';
+            $wp_image_id = '';
+            $sourceOriginalImgShow = $image_url;
+        }else{
+            $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = $WpUpload");
+            $image_url = $wp_image_info->guid;
+            $post_title = $wp_image_info->post_title;
+            $post_description = $wp_image_info->post_content;
+            $post_excerpt = $wp_image_info->post_excerpt;
+            $post_type = $wp_image_info->post_mime_type;
+            $wp_image_id = $wp_image_info->ID;
+            $sourceOriginalImgShow = $image_url;
+        }
 
         if(cg_is_is_image($ImgType)){
         $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
         $imageThumb = $imageThumb[0];
-
 
         $WidthThumb = 300;
         $HeightThumb = 200;
@@ -340,7 +367,10 @@ include(__DIR__.'/../../../vars/general/emojis.php');
                             echo '<source src="'.$sourceOriginalImgShow.'" type="video/'.$ImgType.'">';
                         echo '</video>';
                     echo '</a>';
-               }else{
+               }else if($ImgType=='con'){
+                    echo '<div id="cgVotesImageVisualContent">';
+                    echo "</div>";
+                }else{
                 echo '<div id="cgVotesImageVisualContent">';
                 echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
                 //echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size"><img src="'.$WPdestination.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
@@ -349,7 +379,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
                 echo '<div id="cgVotesImageVisualId">';
 
-                echo "<strong>file id:</strong> $imageData->id";
+                echo "<strong>Entry ID:</strong> $imageData->id";
                 echo "<br>";
                 echo "<strong>IP:</strong><span style='font-size:12px;'>$userIP</span>";
                 if($proOptions->RegUserUploadOnly==2){
@@ -406,11 +436,20 @@ include(__DIR__.'/../../../vars/general/emojis.php');
           }
           $wpNickNamesArray = [];
 
-          $wpUsers = $wpdb->get_results( "SELECT ID, user_nicename FROM $tablenameWpUsers WHERE ($collectWpUserIds) ");
-
+          $wpUsers = $wpdb->get_results( "SELECT ID, user_login, user_nicename FROM $tablenameWpUsers WHERE ($collectWpUserIds) ");
 
           foreach ($wpUsers as $wpUser){
+              $wpNickname = get_user_meta( $WpUserId, 'nickname');
+              if(is_array($wpNickname)){
+                  $wpNickname = $wpNickname[0];
+                  $wpNickNamesArray[$wpUser->ID] = $wpNickname;
+              }else{
+                  if(!empty($wpUser->user_nicename)){
               $wpNickNamesArray[$wpUser->ID] = $wpUser->user_nicename;
+                  }else{
+                      $wpNickNamesArray[$wpUser->ID] = $wpUser->user_login;
+                  }
+              }
           }
           function cgSortArray($a1, $a2){
               if ($a1['timestamp'] == $a2['timestamp']) return 0;
@@ -419,10 +458,12 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
           usort($select_comments_array, "cgSortArray");
 
-         echo "<form action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid' method='POST' class='cg_load_backend_submit'>";
+         echo "<form style='width:100%;' action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid'  data-cg-submit-message='Changes Saved'  method='POST' class='cg_load_backend_submit'>";
+
+          echo '<input type="hidden" name="cg_picture_id" id="cg_picture_id" value="'.$pid.'">';
 
         echo "<div id='cgShowComments' class='cg_border_top_none' >";
-		
+
 		foreach($select_comments_array as $key => $value){
 	//	$id = $value->id;
 		$id = $value['id'];
@@ -446,7 +487,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 
 		$date = htmlspecialchars($value['date']);
         $commentTime = cg_get_time_based_on_wp_timezone_conf($value['timestamp'],'d-M-Y H:i:s');
-        $comment1 = contest_gal1ery_convert_for_html_output($value['comment']);
+         $comment1 = contest_gal1ery_convert_for_html_output($value['comment']);
         $comment1 = preg_replace("/&amp;amp;#x/","&#x",$comment1);// do both to go sure
         $comment1 = preg_replace("/&amp;#x/","&#x",$comment1);// do both to go sure
 
@@ -459,7 +500,11 @@ include(__DIR__.'/../../../vars/general/emojis.php');
             echo "<div style='margin-bottom:20px;margin-top:20px;display:flex;' class='cg_comment' >";
         echo "<div style='width: 70%;'>";
 		if(!empty($value['Active']) && $value['Active']==2){
-            echo "<span style='color:orange;font-weight: bold;'>Not Active</span>";
+            if(!empty($countCtoReviewArray[$id])){
+                echo "<span style='color:orange;font-weight: bold;'>Not Active - Not Reviewed</span>";
+            }else{
+                echo "<span style='color:orange;font-weight: bold;'>Not Active</span>";
+            }
         }else{
             echo "<span style='color:green;font-weight: bold;'>Active</span>";
         }
@@ -470,11 +515,15 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 		echo "<br>Date: <div id='cg-comment-$id' style='display:inline;'>$commentTime</div>";
         echo "<div style='display:inline;'>";
 
+        //if(!empty($name)){
         if(!empty($name)){
-            echo "<br>Name (Not registered user): <b>".$name."</b>";
+            echo "<br>Name: <b>".$name."</b>";
         }else{
             if(!empty($value['WpUserId']) && !empty($wpNickNamesArray[$value['WpUserId']])){
-                echo "<br>Name (Registered user): <b>".$wpNickNamesArray[$value['WpUserId']]."</b>";
+                echo "<br>Name (Registered user id ".$value['WpUserId']."): <b>".$wpNickNamesArray[$value['WpUserId']]."</b>";
+            }
+            if(!empty($value['WpUserId']) && empty($wpNickNamesArray[$value['WpUserId']])){
+                echo "<br>Registered user id ".$value['WpUserId']."): user nickname could not be determined";
             }
         }
 
@@ -484,13 +533,13 @@ include(__DIR__.'/../../../vars/general/emojis.php');
         echo "</div>";
 
             echo "<div>";
-            echo "<div style='display:inline;float:right;'>Delete: <input  class='cg_comment_delete'  type='checkbox' name='delete-comment[]' value='$id'></div>";
+		echo "<div style='display:inline;float:right;'>Delete: <input  class='cg_comment_delete'  type='checkbox' name='delete-comment[]' value='$id'></div>";
 		echo "<div style='display:inline;float:right;margin-right:20px;'>Activate: <input class='cg_comment_activate' ".((!empty($value['Active']) && $value['Active']==2) ? "" : "disabled")." type='checkbox' name='activate-comment[]' value='$id'></div>";
 		echo "<div style='display:inline;float:right;margin-right:20px;'>Deactivate: <input class='cg_comment_deactivate' ".((!empty($value['Active']) && $value['Active']==2) ? "disabled" : "")." type='checkbox' name='deactivate-comment[]' value='$id'></div>";
             echo "</div>";
 
 		echo "</div>";
-
+		
 
 			}
 
@@ -498,7 +547,7 @@ include(__DIR__.'/../../../vars/general/emojis.php');
 echo "</div>";
 
 								echo "<div id='cgShowCommentsDeleteSubmit'>";
-		echo '&nbsp;&nbsp; <input class="cg_backend_button_gallery_action" type="submit" value="Save changes" id="submit" style="text-align:center;">';
+		echo '<input class="cg_backend_button_gallery_action" type="submit" value="Save changes" id="submit" style="text-align:center;margin-left:auto;">';
 		//echo '<input type="hidden" value="delete-comment" name="delete-comment">';
 
 		echo "</div>";
@@ -507,7 +556,7 @@ echo "</div>";
         }
 
 		else{
-		echo "<div style='width:895px;padding:20px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: thin solid black;text-align:center;'>";
+		echo "<div style='box-shadow: 2px 4px 12px rgba(0,0,0,.08);border-radius: 8px;box-sizing:border-box;width:100%;padding:20px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0;text-align:center;'>";
 		echo "<p style=\"font-size: 16px;\"><b>All file comments are deleted</b></p>";
 		echo "</div>";
 			

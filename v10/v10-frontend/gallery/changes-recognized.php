@@ -9,12 +9,15 @@ $galleryHashToCompare = cg_hash_function('---cngl1---'.$galeryIDuser, $galleryHa
 
 if (!is_numeric($galeryID) or ($galleryHash != $galleryHashToCompare)){
     ?>
+<pre>
     <script>
 
         var message = <?php echo json_encode('Please do not manipulate!');?>;
-        cgJsClass.gallery.function.message.show(message);
+        var gid = <?php echo json_encode($galeryID); ?>;
+        cgJsClass.gallery.function.message.show(gid,message);
 
     </script>
+</pre>
     <?php
 
     return;

@@ -7,25 +7,32 @@ cgJsClassAdmin.createUpload.vars = {
 cgJsClassAdmin.createUpload.functions = {
     load: function ($, $formLinkObject, $response) {
 
+        cgJsClassAdmin.index.vars.isCreateUploadAreaLoaded = true;
+
         cgJsClassAdmin.createUpload.vars.cgRecaptchaIconUrl = $("#cgRecaptchaIconUrl").val();
 
         cgJsClassAdmin.createUpload.vars.cgDragIcon = $("#cgDragIcon").val();
 
         cgJsClassAdmin.index.functions.setEditors($, $response.find('#ausgabe1.cg_create_upload .cg-wp-editor-template'));
 
-        $('#ausgabe1.cg_create_upload .switch-tmce:visible').click();// !IMPORTANT: click only unvisible otherwise breaks functionality of further elements
+        $('#cgSelectFileTypeRealContainer').append($('#cgSelectFileType'));
 
-     //  $("#cg_changes_saved").fadeOut(4000);
+        $('#ausgabe1.cg_create_upload .switch-tmce:visible').click();// !IMPORTANT: click only unvisible otherwise breaks functionality of further elements
 
         $("#ausgabe1.cg_create_upload .cg_sortable_area").sortable({
             placeholder: "ui-state-highlight",
             handle: ".cg_drag_area",
             cursor: "move",
             htmlClone: null,
+            delay: 0,
             start: function (event, ui) {
+                var $element = ui.item;
 
-                var $element = $(ui.item);
-
+                $element.css('height','unset');
+                $element.find('.cg_view_options_row:not(.cg_view_options_row_title)').addClass('cg_hide');
+                $element.find('.cg_view_options_row_title').addClass('cg_border_bottom_thin_solid_default_color');
+                $element.closest('.formField').find('.cg_view_options_row_marker').removeClass('cg_hide').find('.cg_view_options_row_marker_content').text($element.closest('.formField').find('.cg_view_option_input_field_title').val());
+                $element.css('height',$element.height()+'px');
                 // condition for html fields. Deactivate by start first and reinitinalize by stop again later
                 var $cgWpEditorContainer = $element.find('.cg-wp-editor-container');
                 if ($cgWpEditorContainer.length) {
@@ -36,33 +43,24 @@ cgJsClassAdmin.createUpload.functions = {
 
                 }
                 // condition for html fields. Deactivate by start first and reinitinalize by stop again later --- END
-
-                $element.closest('#ausgabe1.cg_create_upload').find('.ui-state-highlight').addClass($element.get(0).classList.value).html($element.html());
-
-                //    $('#60').find('#cgCheckAgreementHtml').addClass('cg_hide');
-                //  tinymce.execCommand('mceRemoveEditor', true, '#htmlField50');
-                // tinymce.EditorManager.execCommand('mceRemoveControl',true, 'htmlField50');
+                var $placeholder =  ui.placeholder;
+                $placeholder.height($element.height()).addClass($element.get(0).classList.value).html($element.html());
 
             },
             stop: function (event, ui) {
 
                 var $element = $(ui.item);
-
-                //  if(ui.item.hasClass('htmlField')){
-                //console.log('stop html');
-                //cgJsClassAdmin.createUpload.tinymce.copyPasteTinymceIframeContent();
-                //}
-                //  $('#60').find('#cgCheckAgreementHtml').removeClass('cg_hide');
-
-                //    tinymce.get('htmlField55').setContent('...content here...');
-
-                //  tinymce.execCommand('mceAddEditor', true, '#htmlField50');
-
+                $element.css('height','');
+                if($('#cgCollapse').hasClass('cg_uncollapsed')){
+                    $element.find('.cg_view_options_row:not(.cg_view_options_row_title)').removeClass('cg_hide');
+                    $element.find('.cg_view_options_row_title').removeClass('cg_border_bottom_thin_solid_default_color');
+                    $element.closest('.formField').find('.cg_view_options_row_marker').addClass('cg_hide');
+                }
                 // condition for html fields. Reinitialize after deactivating when start
                 var $cgWpEditorContainer = $element.find('.cg-wp-editor-container');
-                if ($cgWpEditorContainer.length) {
+                if(!cgJsClassAdmin.index.vars.isShortcodeIntervalDatetpickerLoaded){
                     if(cgJsClassAdmin.index.vars.wpVersion>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){
-                        tinymce.EditorManager.execCommand('mceAddEditor', true, $cgWpEditorContainer.attr('data-wp-editor-id'));
+                        tinymce.EditorManager.execCommand('mceAddEditor', true, $cgWpEditorContainer.attr('id'));
                     }
                 }
                 // condition for html fields. Reinitialize after deactivating when start--- END
@@ -73,47 +71,11 @@ cgJsClassAdmin.createUpload.functions = {
 
             }
 
-
         });
 
 
-        cgJsClassAdmin.createUpload.vars.isChecked = 0;
-
-        $("#ausgabe1.cg_create_upload .Use_as_URL").each(function () {
-
-            if ($(this).is(":checked")) {
-                cgJsClassAdmin.createUpload.vars.isChecked = 1;
-            }
-
-        });
-
-
-        // Use as url for images --- ENDE
-
-        // Show info in gallery
-
-        cgJsClassAdmin.createUpload.vars.isChecked = 0;
-
-        $("#ausgabe1.cg_create_upload .cg_info_show_gallery").each(function () {
-
-            if ($(this).is(":checked")) {
-                cgJsClassAdmin.createUpload.vars.isChecked = 1;
-            }
-
-        });
-
-        // Show tag in gallery
-
-        cgJsClassAdmin.createUpload.vars.isChecked = 0;
-
-        $("#ausgabe1.cg_create_upload .cg_tag_show_gallery").each(function () {
-
-            if ($(this).is(":checked")) {
-                cgJsClassAdmin.createUpload.vars.isChecked = 1;
-            }
-
-        });
-
+        // sortable categories field here
+        cgJsClassAdmin.createUpload.functions.setSortableCategoriesArena($,$("#ausgabe1.cg_create_upload .cg_categories_arena"));
 
         $("#ausgabe1.cg_create_upload .cg-active input[type=\"checkbox\"]").each(function () {
             if ($(this).prop('checked') == true) {
@@ -123,10 +85,6 @@ cgJsClassAdmin.createUpload.functions = {
                 $(this).closest('.formField').removeClass('cg_disable');
             }
         });
-
-        // Bestimmung der Anzahl der existierenden Div Felder in #ausgabe1.cg_create_upload zur Bestiummung der Feldnummer in der Datenbank
-
-        cgJsClassAdmin.createUpload.vars.countChildren = $('#ausgabe1.cg_create_upload').find('.formField').length;
 
         if ($('#ausgabe1.cg_create_upload .cg_categories_arena').length >= 1) {
             var cg_categories_arena = $('#ausgabe1.cg_create_upload .cg_categories_arena');
@@ -141,26 +99,91 @@ cgJsClassAdmin.createUpload.functions = {
         }
 
         if(location.hash.indexOf('cgSelectCategoriesField') >= 0 || location.search.indexOf('cgSelectCategoriesField') >= 0){
-            jQuery('html, body').animate({
-                scrollTop: jQuery('#cgSelectCategoriesField').offset().top - 70+'px'
-            }, 0, function () {
-            });
+            var $selectCategoriesField = jQuery('#cgCreateUploadSortableArea .selectCategoriesField');
+            cgJsClassAdmin.index.functions.cgGoTo($selectCategoriesField,undefined,undefined,200);
         }
+
+        $('#cgCreateUploadSortableArea .formField, .imageUploadField.formField').each(function () {
+            if($(this).find('.cg_view_option_hide_upload_field .cg_view_option_checkbox input').prop('checked')){
+                $(this).addClass('cg_form_field_disabled');
+                $(this).find('.cg_view_option:not(.cg_view_option_not_disable,.cg_view_option_hide_upload_field)').addClass('cg_disabled');
+                $(this).find('.cg_view_option_watermark_position').addClass('cg_disabled');// have to be done in extra line, not cg_view_option_not_disable would avoid it
+            }else{
+                $(this).removeClass('cg_form_field_disabled');
+                $(this).find('.cg_view_option:not(.cg_view_option_not_disable,.cg_view_option_hide_upload_field,.cg_view_option_disable_watermark_on_load )').removeClass('cg_disabled');
+            }
+        });
+
+        if(localStorage.getItem('cg_remove_category')){
+            $('#cgCreateUploadSortableArea .selectCategoriesField').get(0).scrollIntoView();
+            localStorage.removeItem('cg_remove_category');
+            cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Category field removed',true);
+        }
+
+        cgJsClassAdmin.options.vars.cg_create_upload_container_offset = $('#ausgabe1.cg_create_upload').offset().top;
+        cgJsClassAdmin.options.vars.$cgUploadFieldsSelect = $('#cgUploadFieldsSelect');
+        cgJsClassAdmin.options.vars.$imageUploadField = $('#ausgabe1 .imageUploadField');
+        cgJsClassAdmin.options.vars.$wpadminbar = $('#wpadminbar');
+        cgJsClassAdmin.options.vars.$cgCreateUploadSortableArea = $('#cgCreateUploadSortableArea');
+        cgJsClassAdmin.options.vars.wpadminbarHeight  = cgJsClassAdmin.options.vars.$wpadminbar.height();
+
+    },
+    collapseFields: function () {
+        var $cgCreateUploadSortableArea = cgJsClassAdmin.options.vars.$cgCreateUploadSortableArea;
+        $cgCreateUploadSortableArea.find('.formField .cg_view_options_row:not(.cg_view_options_row_title)').addClass('cg_hide');
+        $cgCreateUploadSortableArea.find('.formField .cg_view_options_row_title').addClass('cg_border_bottom_thin_solid_default_color cg_view_options_row_uncollapse').removeClass('cg_view_options_row_collapse').attr('title','Uncollapse');
+        $cgCreateUploadSortableArea.find('.cg_view_option_input_field_title').each(function (){
+            jQuery(this).closest('.formField').find('.cg_view_options_row_marker').removeClass('cg_hide').find('.cg_view_options_row_marker_content').text(jQuery(this).val());
+        });
+        var $imageUploadField = cgJsClassAdmin.options.vars.$imageUploadField;
+        $imageUploadField.find('.cg_view_options_row:not(.cg_view_options_row_title)').addClass('cg_hide');
+        $imageUploadField.find('.cg_view_options_row_title').addClass('cg_border_bottom_thin_solid_default_color cg_view_options_row_uncollapse').removeClass('cg_view_options_row_collapse').attr('title','Uncollapse');
+        $imageUploadField.find('.cg_view_options_row_marker').removeClass('cg_hide').find('.cg_view_options_row_marker_content').text($imageUploadField.find('.cg_view_option_input_field_title').val());
+    },
+    uncollapseFields: function () {
+        var $cgCreateUploadSortableArea = cgJsClassAdmin.options.vars.$cgCreateUploadSortableArea;
+        $cgCreateUploadSortableArea.find('.formField .cg_view_options_row:not(.cg_view_options_row_title)').removeClass('cg_hide');
+        $cgCreateUploadSortableArea.find('.formField .cg_view_options_row_title').removeClass('cg_border_bottom_thin_solid_default_color cg_view_options_row_uncollapse').addClass('cg_view_options_row_collapse').attr('title','Collapse');
+        $cgCreateUploadSortableArea.find('.formField .cg_view_options_row_marker').addClass('cg_hide');
+        var $imageUploadField = cgJsClassAdmin.options.vars.$imageUploadField;
+        $imageUploadField.find('.cg_view_options_row:not(.cg_view_options_row_title)').removeClass('cg_hide');
+        $imageUploadField.find('.cg_view_options_row_title').removeClass('cg_border_bottom_thin_solid_default_color cg_view_options_row_uncollapse').addClass('cg_view_options_row_collapse').attr('title','Collapse');
+        $imageUploadField.find('.cg_view_options_row_marker').addClass('cg_hide');
+    },
+    setSortableCategoriesArena: function ($,$cg_categories_arena) {
+
+        $cg_categories_arena.sortable({
+            placeholder: "ui-state-highlight",
+            handle: ".cg_drag_area_1",
+            cursor: "move",
+            htmlClone: null,
+            scrollSpeed: 5,
+            start: function (event, ui) {
+
+                var $element = $(ui.item);
+
+                console.log('dragging start');
+
+                $element.closest('.cg_categories_arena').find('.ui-state-highlight').addClass($element.get(0).classList.value).html($element.html());
+
+            },
+            stop: function (event, ui) {
+
+                var $element = $(ui.item);
+
+                console.log('dragging stop');
+
+            }
+        });
 
     },
     addRightFieldOrder: function ($) {
 
         var v = 1;
-//var total = $('.formField').length;
 
         $("#ausgabe1.cg_create_upload .formField").each(function (i) {
 
-
-            //$(this).find('.fieldnumber').val(v);
             $(this).find('.fieldOrder').val(v);
-            //$(this).find('.changeFieldOrderUsersEntries').val(v);
-
-            // alert(v);
 
             v++;
 
@@ -168,16 +191,15 @@ cgJsClassAdmin.createUpload.functions = {
 
         v = 0;
 
-
     },
-    fDeleteFieldAndData: function ($,arg, arg1, categoryField) {
+    fDeleteFieldAndData: function ($,fieldContainerId, idToDelete, categoryField) {
 
-        $("#" + arg).remove();
+        $("#" + fieldContainerId).remove();
         if (categoryField) {
-            $("#ausgabe1.cg_create_upload").append("<input type='hidden' name='deleteFieldnumber[deleteCategoryFields]' value=" + arg1 + ">");
+            $("#ausgabe1.cg_create_upload").append("<input type='hidden' name='deleteFieldnumber[deleteCategoryFields]' value=" + idToDelete + ">");
         }
         else {
-            $("#ausgabe1.cg_create_upload").append("<input type='hidden' name='deleteFieldnumber' value=" + arg1 + ">");
+            $("#ausgabe1.cg_create_upload").append("<input type='hidden' name='deleteFieldnumber' value=" + idToDelete + ">");
         }
 
         this.addRightFieldOrder($);

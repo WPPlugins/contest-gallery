@@ -1,5 +1,6 @@
 <?php
 
+$_POST = cg1l_sanitize_post($_POST);
 
 if(!empty($isBackendCall)){
 
@@ -38,28 +39,31 @@ fclose($fp);
 
 $CatWidget = 0;
 $ShowCatsUnchecked = 1;
-
+$ShowCatsUnfolded = 1;
 
 if(empty($_POST['ShowCatsUnchecked'])){
     $ShowCatsUnchecked = 0;
+}
+if(empty($_POST['ShowCatsUnfolded'])){
+    $ShowCatsUnfolded = 0;
 }
 
 if(!empty($_POST['CatWidget'])){
     $CatWidget = 1;
     $wpdb->update(
         "$tablename_pro_options",
-        array('CatWidget' => 1, 'ShowCatsUnchecked' => $ShowCatsUnchecked),
+        array('CatWidget' => 1, 'ShowCatsUnchecked' => $ShowCatsUnchecked, 'ShowCatsUnfolded' => $ShowCatsUnfolded),
         array('GalleryID' => $GalleryID),
-        array('%d','%d'),
+        array('%d','%d','%d'),
         array('%d')
     );
 }
 else{
     $wpdb->update(
         "$tablename_pro_options",
-        array('CatWidget' => 0, 'ShowCatsUnchecked' => $ShowCatsUnchecked),
+        array('CatWidget' => 0, 'ShowCatsUnchecked' => $ShowCatsUnchecked, 'ShowCatsUnfolded' => $ShowCatsUnfolded),
         array('GalleryID' => $GalleryID),
-        array('%d','%d'),
+        array('%d','%d','%d'),
         array('%d')
     );
 }
@@ -148,19 +152,24 @@ if(!empty($options[$GalleryID])){
     $options[$GalleryID]['pro']['ShowOther'] = $ShowOther;
     $options[$GalleryID]['pro']['CatWidget'] = $CatWidget;
     $options[$GalleryID]['pro']['ShowCatsUnchecked'] = $ShowCatsUnchecked;
+    $options[$GalleryID]['pro']['ShowCatsUnfolded'] = $ShowCatsUnfolded;
     $options[$GalleryID.'-u']['pro']['ShowOther'] = $ShowOther;
     $options[$GalleryID.'-u']['pro']['CatWidget'] = $CatWidget;
     $options[$GalleryID.'-u']['pro']['ShowCatsUnchecked'] = $ShowCatsUnchecked;
+    $options[$GalleryID.'-u']['pro']['ShowCatsUnfolded'] = $ShowCatsUnfolded;
     $options[$GalleryID.'-nv']['pro']['ShowOther'] = $ShowOther;
     $options[$GalleryID.'-nv']['pro']['CatWidget'] = $CatWidget;
     $options[$GalleryID.'-nv']['pro']['ShowCatsUnchecked'] = $ShowCatsUnchecked;
+    $options[$GalleryID.'-nv']['pro']['ShowCatsUnfolded'] = $ShowCatsUnfolded;
     $options[$GalleryID.'-w']['pro']['ShowOther'] = $ShowOther;
     $options[$GalleryID.'-w']['pro']['CatWidget'] = $CatWidget;
     $options[$GalleryID.'-w']['pro']['ShowCatsUnchecked'] = $ShowCatsUnchecked;
+    $options[$GalleryID.'-w']['pro']['ShowCatsUnfolded'] = $ShowCatsUnfolded;
 }else{
     $options['pro']['ShowOther'] = $ShowOther;
     $options['pro']['CatWidget'] = $CatWidget;
     $options['pro']['ShowCatsUnchecked'] = $ShowCatsUnchecked;
+    $options['pro']['ShowCatsUnfolded'] = $ShowCatsUnfolded;
 }
 
 // set image data, das ganze gesammelte

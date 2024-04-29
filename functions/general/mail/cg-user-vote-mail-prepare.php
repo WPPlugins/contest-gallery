@@ -17,7 +17,9 @@ if (!function_exists('contest_gal1ery_user_vote_mail_prepare')) {
         if (!empty($options['pro']['InformUserVote'])) {
             $InformUserVoteMailInterval = $options['pro']['InformUserVoteMailInterval'];
 
-            $wpUserIdOfVotedImage = $wpdb->get_var("SELECT WpUserId FROM $tablename WHERE id = '$pictureID'  ORDER BY id DESC LIMIT 1");
+            $rowObject = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$pictureID'  ORDER BY id DESC LIMIT 1");
+            $wpUserIdOfVotedImage = $rowObject->WpUserId;
+            $WpPage = $rowObject->WpPage;
 
             if (!empty($wpUserIdOfVotedImage)) {
 
@@ -129,11 +131,18 @@ if (!function_exists('contest_gal1ery_user_vote_mail_prepare')) {
                             }else{
                                 $UserEntries .= '(<b>+' . $userVotesData->CountStotalCount . '</b>) '.$userVotesData->NamePic . '<br/>';
                             }
-                            if (!empty($selectSQLemailUserVote->URL)) {
-                                $UserEntries .= '<a href="' . $selectSQLemailUserVote->URL . "#!gallery/$galeryID/file/" . $userVotesData->id . "/" . $userVotesData->NamePic . '" target="_blank">' . $selectSQLemailUserVote->URL . "#!gallery/$galeryID/file/" . $userVotesData->id . "/" . $userVotesData->NamePic . '</a><br/><br/>';
-                            } else {
-                                $UserEntries .= "Missing URL in options to provide full gallery link ...#!gallery/$galeryID/file/" . $userVotesData->id . "/" . $userVotesData->NamePic . '<br/><br/>';
+
+                            if(!empty($WpPage)){
+                                $WpPagePermalink = get_permalink($WpPage);
+                                $UserEntries .= '<a href="' . $WpPagePermalink . '" target="_blank">' . $WpPagePermalink . '</a><br/><br/>';
+                            }else{
+                                if (!empty($selectSQLemailUserVote->URL)) {
+                                    $UserEntries .= '<a href="' . $selectSQLemailUserVote->URL . "#!gallery/$galeryID/file/" . $userVotesData->id . "/" . $userVotesData->NamePic . '" target="_blank">' . $selectSQLemailUserVote->URL . "#!gallery/$galeryID/file/" . $userVotesData->id . "/" . $userVotesData->NamePic . '</a><br/><br/>';
+                                } else {
+                                    $UserEntries .= "Missing URL in options to provide full gallery link ...#!gallery/$galeryID/file/" . $userVotesData->id . "/" . $userVotesData->NamePic . '<br/><br/>';
+                                }
                             }
+
                         }
 
                         $Msg = str_ireplace($posUserInfo, $UserEntries, $InformUserContent);

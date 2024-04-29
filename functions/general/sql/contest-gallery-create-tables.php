@@ -35,16 +35,19 @@ if(!function_exists('contest_gal1ery_create_table')){
         $tablename_registry_and_login_options = $wpdb->base_prefix . "$i"."contest_gal1ery_registry_and_login_options";
         $tablename_google_options = $wpdb->base_prefix . "$i"."contest_gal1ery_google_options";
         $tablename_google_users = $wpdb->base_prefix . "$i"."contest_gal1ery_google_users";
+        $tablename_wp_pages = $wpdb->base_prefix . "$i"."contest_gal1ery_wp_pages";
+      //  $tablename_general = $wpdb->base_prefix . "$i"."contest_gal1ery_general";
 
+        $charset_collate = $wpdb->get_charset_collate();
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_categories'") != $tablename_categories){
             $sql = "CREATE TABLE $tablename_categories (
-		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
 		GalleryID INT (20),
 	    Name VARCHAR(1000),
 	    Field_Order INT(3),
         Active TINYINT
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -52,18 +55,19 @@ if(!function_exists('contest_gal1ery_create_table')){
 
         // WpUpload DEFAULT 0 was added 13.09.2020
         // WpUserId DEFAULT 0 was added 13.09.2020
+        // IP VARCHAR 256 instead of 99 since 21.3.6
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename'") != $tablename){
             $sql = "CREATE TABLE $tablename (
-		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		rowid INT(99),
+		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		rowid INT(20),
 		Timestamp INT(20),
-		NamePic VARCHAR(1000),
+		NamePic VARCHAR(512),
 		ImgType VARCHAR(5),
 		CountC INT(11) DEFAULT 0,
 		CountR INT(11) DEFAULT 0,
 		CountS INT(11) DEFAULT 0,
 		Rating INT(17)  DEFAULT 0,
-		GalleryID INT(99),
+		GalleryID INT(20),
 		Active INT(1) DEFAULT 0,
 		Informed INT(1) DEFAULT 0,
 		WpUpload INT(11) DEFAULT 0,
@@ -85,7 +89,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		addCountR10 INT(11) DEFAULT 0,
 		Category INT(20) DEFAULT 0,
 		Exif TEXT DEFAULT '',
-		IP VARCHAR(99),
+		IP VARCHAR(256),
 		CountR1 INT(11) DEFAULT 0,
 		CountR2 INT(11) DEFAULT 0,
 		CountR3 INT(11) DEFAULT 0,
@@ -103,8 +107,12 @@ if(!function_exists('contest_gal1ery_create_table')){
 		IsProfileImage TINYINT DEFAULT 0,
 		MultipleFiles TEXT DEFAULT '',
 		CountCtoReview TINYINT DEFAULT 0,
-		PositionNumber TINYINT DEFAULT 0
-		) DEFAULT CHARACTER SET utf8";
+		PositionNumber TINYINT DEFAULT 0,
+		WpPage BIGINT(20) DEFAULT 0,
+		WpPageUser BIGINT(20) DEFAULT 0,
+		WpPageNoVoting BIGINT(20) DEFAULT 0,
+		WpPageWinner BIGINT(20) DEFAULT 0
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -120,10 +128,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_ip'") != $tablename_ip){
             $sql = "CREATE TABLE $tablename_ip (
-		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		pid INT (99),
+		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		pid INT(20),
 		IP VARCHAR (99),
-		GalleryID INT (99),
+		GalleryID INT(20),
 		Rating INT (1),
 		RatingS INT (1),
 		WpUserId INT (11),
@@ -133,15 +141,15 @@ if(!function_exists('contest_gal1ery_create_table')){
         CookieId VARCHAR (99),
         Category INT (11) DEFAULT 0,
         CategoriesOn TINYINT DEFAULT 0
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
         }
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_comments'") != $tablename_comments){
             $sql = "CREATE TABLE $tablename_comments (
-		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		pid INT (99) DEFAULT 0,
+		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		pid INT(20) DEFAULT 0,
 		GalleryID INT (6) DEFAULT 0,
 		Name VARCHAR(1000) DEFAULT '',
 		Date VARCHAR(50) DEFAULT '',
@@ -151,7 +159,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		WpUserId INT (11) DEFAULT 0,
 		ReviewTstamp INT(11) DEFAULT 0,
 		Active TINYINT DEFAULT 0
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -161,7 +169,7 @@ if(!function_exists('contest_gal1ery_create_table')){
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_email'") != $tablename_email){
             $sql = "CREATE TABLE $tablename_email (
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT (99),
+		GalleryID INT(20),
 		Admin VARCHAR(200),
 		Header VARCHAR(200),
 		Reply VARCHAR(200),
@@ -169,7 +177,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		BCC VARCHAR(200),
 		URL VARCHAR(2000),
 		Content TEXT
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -187,6 +195,15 @@ if(!function_exists('contest_gal1ery_create_table')){
 		HeightGallery INT (5) DEFAULT 0,
 		DistancePics INT (5) DEFAULT 0,
 		DistancePicsV INT (5) DEFAULT 0,
+        MinResJPGon INT(1) DEFAULT 0,
+		MinResPNGon INT(1) DEFAULT 0,
+		MinResGIFon INT(1) DEFAULT 0,
+        MinResJPGwidth INT(20) DEFAULT 0,
+		MinResJPGheight INT(20) DEFAULT 0,
+		MinResPNGwidth INT(20) DEFAULT 0,
+		MinResPNGheight INT(20) DEFAULT 0,
+		MinResGIFwidth INT(20) DEFAULT 0,
+		MinResGIFheight INT(20) DEFAULT 0,
 		MaxResJPGon INT(1) DEFAULT 0,
 		MaxResPNGon INT(1) DEFAULT 0,
 		MaxResGIFon INT(1) DEFAULT 0,
@@ -267,8 +284,13 @@ if(!function_exists('contest_gal1ery_create_table')){
 		MaxResICOwidth INT(20) DEFAULT 0,
 		MaxResICOheight INT(20) DEFAULT 0,
 		ActivatePostMaxMBfile TINYINT DEFAULT 0,
-		PostMaxMBfile INT(20) DEFAULT 0
-		) DEFAULT CHARACTER SET utf8";
+		PostMaxMBfile INT(20) DEFAULT 0,
+        VersionDecimal DECIMAL(65,2) DEFAULT 0,
+		WpPageParent BIGINT(20) DEFAULT 0,
+		WpPageParentUser BIGINT(20) DEFAULT 0,
+		WpPageParentNoVoting BIGINT(20) DEFAULT 0,
+		WpPageParentWinner BIGINT(20) DEFAULT 0
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -296,7 +318,7 @@ if(!function_exists('contest_gal1ery_create_table')){
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_email_admin'") != $tablename_email_admin){
             $sql = "CREATE TABLE $tablename_email_admin (
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT (99),
+		GalleryID INT(20),
 		Admin VARCHAR(200),
 		AdminMail VARCHAR(200),
 		Header VARCHAR(200),
@@ -305,7 +327,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		BCC VARCHAR(200),
 		URL TEXT,
 		Content TEXT
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -353,7 +375,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		BCC TEXT DEFAULT '',
 		Content TEXT DEFAULT '',
 		ContentInfoWithoutFileSource TINYINT DEFAULT 0
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -363,8 +385,8 @@ if(!function_exists('contest_gal1ery_create_table')){
                 // Determine email of blog admin and variables for email table
                 $from = get_option('blogname');
                 $reply = get_option('admin_email');
-                $Subject = 'Your file was published';
-                $ContentAdminMail = 'Dear Sir or Madam<br/><br/>Your file was published<br/><br/>$info$';
+                $Subject = 'Your entry was successful';
+                $ContentAdminMail = 'Dear Sir or Madam<br/><br/>Your entry was published<br/><br/>$info$';
 
                 foreach ($collectIDs as $key => $value) {
 
@@ -401,7 +423,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Content TEXT DEFAULT '',
 		URL TEXT DEFAULT '',
 		MailInterval VARCHAR(30) DEFAULT ''
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -449,7 +471,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Content TEXT DEFAULT '',
 		URL TEXT DEFAULT '',
 		MailInterval VARCHAR(30) DEFAULT ''
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -491,7 +513,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Tstamp INT (11) DEFAULT 0,
 		WpUserId INT (11) DEFAULT 0,
 		Content TEXT DEFAULT ''
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -504,7 +526,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Tstamp INT (11) DEFAULT 0,
 		WpUserId INT (11) DEFAULT 0,
 		Content TEXT DEFAULT ''
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -524,7 +546,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		CommNoteReply TEXT,
 		CommNoteSubject TEXT,
 		CommNoteContent TEXT
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -540,47 +562,47 @@ if(!function_exists('contest_gal1ery_create_table')){
             //IF(SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = "$tablename_options_visual" LIMIT 1){
             $sql = "CREATE TABLE $tablename_options_visual(
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT(99),
-		CommentsAlignGallery VARCHAR(20),
-		RatingAlignGallery VARCHAR(20),
+		GalleryID INT(20),
+		CommentsAlignGallery VARCHAR(20) DEFAULT '',
+		RatingAlignGallery VARCHAR(20) DEFAULT '',
 		Field1IdGalleryView INT(20),
-		Field1AlignGalleryView VARCHAR(20),
+		Field1AlignGalleryView VARCHAR(20) DEFAULT '',
 		Field2IdGalleryView INT(20),
-		Field2AlignGalleryView VARCHAR(20),
+		Field2AlignGalleryView VARCHAR(20) DEFAULT '',
 		Field3IdGalleryView INT(20),
-		Field3AlignGalleryView VARCHAR(20),
+		Field3AlignGalleryView VARCHAR(20) DEFAULT '',
 		ThumbViewBorderWidth INT(20),
 		ThumbViewBorderRadius INT(20),		
-		ThumbViewBorderColor VARCHAR(20),
-		ThumbViewBorderOpacity VARCHAR(20),
+		ThumbViewBorderColor VARCHAR(20) DEFAULT '',
+		ThumbViewBorderOpacity VARCHAR(20) DEFAULT '',
 		HeightViewBorderWidth INT(20),
 		HeightViewBorderRadius INT(20),
-		HeightViewBorderColor VARCHAR(20),
-		HeightViewBorderOpacity VARCHAR(20),
+		HeightViewBorderColor VARCHAR(20) DEFAULT '',
+		HeightViewBorderOpacity VARCHAR(20) DEFAULT '',
 		HeightViewSpaceWidth INT(20),
 		HeightViewSpaceHeight INT(20),
 		RowViewBorderWidth INT(20),
 		RowViewBorderRadius INT(20),
-		RowViewBorderColor VARCHAR(20),
-		RowViewBorderOpacity VARCHAR(20),
+		RowViewBorderColor VARCHAR(20) DEFAULT '',
+		RowViewBorderOpacity VARCHAR(20) DEFAULT '',
 		RowViewSpaceWidth INT(20),
 		RowViewSpaceHeight INT(20),
 		TitlePositionGallery TINYINT,
 		RatingPositionGallery TINYINT,
 		CommentPositionGallery TINYINT,
 		ActivateGalleryBackgroundColor TINYINT,
-		GalleryBackgroundColor VARCHAR(20),
-		GalleryBackgroundOpacity VARCHAR(20),
+		GalleryBackgroundColor VARCHAR(20) DEFAULT '',
+		GalleryBackgroundOpacity VARCHAR(20) DEFAULT '',
 		FormRoundBorder INT(11),
-		FormBorderColor VARCHAR(256),
-		FormButtonColor VARCHAR(256),
+		FormBorderColor VARCHAR(256) DEFAULT '',
+		FormButtonColor VARCHAR(256) DEFAULT '',
 		FormButtonWidth INT(11),
 		FormInputWidth INT(11),
         OriginalSourceLinkInSlider TINYINT,
         PreviewInSlider TINYINT,
-        FeControlsStyle VARCHAR(20),
-        AllowSortOptions VARCHAR(256),
-        GalleryStyle VARCHAR(256),
+        FeControlsStyle VARCHAR(20) DEFAULT '',
+        AllowSortOptions VARCHAR(256) DEFAULT '',
+        GalleryStyle VARCHAR(256) DEFAULT '',
 		BlogLook TINYINT DEFAULT 0,
 		BlogLookOrder TINYINT DEFAULT 0,
 		BlogLookFullWindow TINYINT DEFAULT 0,
@@ -589,18 +611,26 @@ if(!function_exists('contest_gal1ery_create_table')){
 		SliderThumbNav TINYINT DEFAULT 0,
 		BorderRadius TINYINT DEFAULT 0,
 		CopyImageLink TINYINT DEFAULT 0,
-		CommentsDateFormat VARCHAR(20),
-		FeControlsStyleUpload VARCHAR(20),
-		FeControlsStyleRegistry VARCHAR(20),
-		FeControlsStyleLogin VARCHAR(20),
+		CommentsDateFormat VARCHAR(20) DEFAULT '',
+		FeControlsStyleUpload VARCHAR(20) DEFAULT '',
+		FeControlsStyleRegistry VARCHAR(20) DEFAULT '',
+		FeControlsStyleLogin VARCHAR(20) DEFAULT '',
 		BorderRadiusUpload TINYINT DEFAULT 0,
 		BorderRadiusRegistry TINYINT DEFAULT 0,
 		BorderRadiusLogin TINYINT DEFAULT 0,
 		ThankVote TINYINT DEFAULT 0,
 		GeneralID TINYINT DEFAULT 0,
 		CopyOriginalFileLink TINYINT DEFAULT 0,
-		ForwardOriginalFile TINYINT DEFAULT 0
-		) DEFAULT CHARACTER SET utf8";
+		ForwardOriginalFile TINYINT DEFAULT 0,
+        ShareButtons TEXT DEFAULT '',
+        TextBeforeWpPageEntry TEXT DEFAULT '',
+        TextAfterWpPageEntry TEXT DEFAULT '',
+        ForwardToWpPageEntry TINYINT DEFAULT 0,
+        ForwardToWpPageEntryInNewTab TINYINT DEFAULT 0,
+        ShowBackToGalleryButton TINYINT DEFAULT 0,
+        BackToGalleryButtonText TEXT DEFAULT '',
+        TextDeactivatedEntry TEXT DEFAULT ''
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
 
 
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
@@ -625,7 +655,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 								SliderThumbNav,BorderRadius,
 								CopyImageLink,CommentsDateFormat,
 								FeControlsStyleUpload,FeControlsStyleRegistry,FeControlsStyleLogin,
-								 BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin,ThankVote,GeneralID
+								 BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin,ThankVote,GeneralID,
+								 CopyOriginalFileLink,ForwardOriginalFile,ShareButtons,
+								 TextBeforeWpPageEntry,TextAfterWpPageEntry,ForwardToWpPageEntry,ForwardToWpPageEntryInNewTab,
+								 ShowBackToGalleryButton,BackToGalleryButtonText,TextDeactivatedEntry
 								 )
 								VALUES ( %s,%d,%s,%s,
 								%s,%s,%s,%s,%s,%s,
@@ -637,7 +670,10 @@ if(!function_exists('contest_gal1ery_create_table')){
 								%d,%d,
 								%d,%s,
 								%s,%s,%s,
-								%d,%d,%d,%d,%d
+								%d,%d,%d,%d,%d,
+								%d,%d,%s,
+								%s,%s,%d,%d,
+							    %d,%s,%s
 								)
 							",
                         '',$value,'left','left',
@@ -650,7 +686,10 @@ if(!function_exists('contest_gal1ery_create_table')){
                         1,1,
                         1,'YYYY-MM-DD',
                         'white','white','white',
-                        1,1,1,1,0
+                        1,1,1,1,0,
+                        1,1,'',
+                        '','',0,0,
+                        1,'',''
                     ) );
 
                 }
@@ -664,12 +703,12 @@ if(!function_exists('contest_gal1ery_create_table')){
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_options_input'") != $tablename_options_input){
             $sql = "CREATE TABLE $tablename_options_input(
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT(99),
+		GalleryID INT(20),
 		Forward TINYINT,
 		Forward_URL VARCHAR(999),
 		Confirmation_Text TEXT,
 		ShowFormAfterUpload TINYINT DEFAULT 0
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -678,18 +717,19 @@ if(!function_exists('contest_gal1ery_create_table')){
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_entries'") != $tablename_entries){
             $sql = "CREATE TABLE $tablename_entries (
-		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		pid INT(99),
-		f_input_id INT (99),
-		GalleryID INT(99),
+		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		pid INT(20),
+		f_input_id INT(20),
+		GalleryID INT(20),
 		Field_Type VARCHAR(10),
 		Field_Order INT(3),
 		Short_Text VARCHAR(999),
 		Long_Text TEXT,
-		ConfMailId INT (99) DEFAULT 0,
+		ConfMailId INT(20) DEFAULT 0,
 		Checked TINYINT DEFAULT 0,
-		InputDate DateTime DEFAULT '0000-00-00 00:00:00'
-		) DEFAULT CHARACTER SET utf8";
+		InputDate DateTime DEFAULT '0000-00-00 00:00:00',
+		Tstamp INT(11) DEFAULT 0
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -699,8 +739,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 
             if($wpdb->get_var("SHOW TABLES LIKE '$tablename_pro_options'") != $tablename_pro_options){
                 $sql = "CREATE TABLE $tablename_pro_options (
-			id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-			GalleryID INT(99),
+			id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+			GalleryID INT(20),
 			ForwardAfterRegUrl VARCHAR(999),
 			ForwardAfterRegText TEXT,
 			ForwardAfterLoginUrlCheck TINYINT,
@@ -738,6 +778,7 @@ if(!function_exists('contest_gal1ery_create_table')){
             RegUserGalleryOnly TINYINT,
 			RegUserGalleryOnlyText TEXT,
 			RegUserMaxUpload INT(11) DEFAULT 0,
+			RegUserMaxUploadPerCategory INT(11) DEFAULT 0,
 			IsModernFiveStar TINYINT DEFAULT 0,
 			GalleryUploadOnlyUser TINYINT DEFAULT 0,
 			FbLikeNoShare TINYINT DEFAULT 0,
@@ -746,6 +787,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 			PreselectSort VARCHAR(30) DEFAULT '',
 			UploadRequiresCookieMessage VARCHAR(1000) DEFAULT '',
 			ShowCatsUnchecked TINYINT DEFAULT 0,
+			ShowCatsUnfolded TINYINT DEFAULT 0,
 			RegMailOptional TINYINT DEFAULT 0,
 			CustomImageName TINYINT DEFAULT 0,
 			CustomImageNamePath VARCHAR(200) DEFAULT '',
@@ -765,8 +807,13 @@ if(!function_exists('contest_gal1ery_create_table')){
 			AllowUploadICO TINYINT DEFAULT 0,
 			AdditionalFiles TINYINT DEFAULT 0,
 			AdditionalFilesCount TINYINT DEFAULT 0,
-			ReviewComm TINYINT DEFAULT 0
-			) DEFAULT CHARACTER SET utf8";
+			ReviewComm TINYINT DEFAULT 0,
+            BackToGalleryButtonURL TEXT DEFAULT '',
+            WpPageParentRedirectURL TEXT DEFAULT '',
+            RedirectURLdeletedEntry TEXT DEFAULT '',
+            InformAdminAllowActivateDeactivate TINYINT DEFAULT 0,
+            InformAdminActivationURL TEXT DEFAULT ''
+			) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
                 cg_echo_last_sql_error($isShowError,$lastError);
@@ -778,10 +825,10 @@ if(!function_exists('contest_gal1ery_create_table')){
                     $ForwardAfterRegText = <<<HEREDOC
 Thank you for your registration<br/>Check your email account to confirm your email and complete the registration. If you don't see any message then plz check also the spam folder.
 HEREDOC;
-                    $ForwardAfterLoginText = 'You are now logged in. Have fun with photo contest.';
+                    $ForwardAfterLoginText = 'You are now logged in. Have fun with contest.';
                     $TextEmailConfirmation = 'Thank you for your registration by clicking on the link below: <br/><br/> $regurl$';
-                    $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the photo contest.';
-                    $RegUserUploadOnlyText = 'You have to be registered and logged in to upload your files.';
+                    $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the contest.';
+                    $RegUserUploadOnlyText = 'You have to be registered and logged in to to add an entry.';
                     $RegUserGalleryOnly = 0;
                     $RegUserGalleryOnlyText = 'You have to be registered and logged in to see the gallery.';
 
@@ -798,11 +845,11 @@ HEREDOC;
                     $IsModernFiveStar = 0;
 
                     // input options
-                    $GalleryUploadTextBefore = "<h2>Welcome to the contest</h2><p>Upload your file to be a part of the contest</p>";
+                    $GalleryUploadTextBefore = "<h2>Welcome to the contest</h2><p>Do your entry to be a part of the contest</p>";
                     $GalleryUploadTextBefore = htmlentities($GalleryUploadTextBefore, ENT_QUOTES);
                     $GalleryUploadTextAfter = '';
 
-                    $GalleryUploadConfirmationText = "<p>Your file upload was successful.<br/>We will activate your file soon.<br/>Your file has to be approved.</p>";
+                    $GalleryUploadConfirmationText = "<p>Your entry was successful.<br/>We will activate your file soon.<br/>Your file has to be approved.</p>";
                     $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES);
 
                     $ShowNickname = 0;
@@ -825,6 +872,7 @@ HEREDOC;
                     $PreselectSort = '';
                     $UploadRequiresCookieMessage = 'Please allow cookies to upload';
                     $ShowCatsUnchecked = 1;
+                    $ShowCatsUnfolded = 1;
                     $RegMailOptional = 0;
 
                     $CustomImageName = 0;
@@ -854,6 +902,9 @@ HEREDOC;
 
                     $AdditionalFiles = 0;
                     $AdditionalFilesCount = 1;
+                    $BackToGalleryButtonURL = '';
+                    $WpPageParentRedirectURL = '';
+                    $RedirectURLdeletedEntry = '';
 
                     foreach ($collectIDs as $key => $value) {
                         $wpdb->query( $wpdb->prepare(
@@ -869,12 +920,14 @@ HEREDOC;
                                 VotesInTime,VotesInTimeQuantity,VotesInTimeIntervalReadable,VotesInTimeIntervalSeconds,VotesInTimeIntervalAlertMessage,ShowExif,
 								HideRegFormAfterLogin,HideRegFormAfterLoginShowTextInstead,HideRegFormAfterLoginTextToShow,
 								RegUserGalleryOnly,RegUserGalleryOnlyText,RegUserMaxUpload,IsModernFiveStar,GalleryUploadOnlyUser,FbLikeNoShare,VoteNotOwnImage,PreselectSort,
-								UploadRequiresCookieMessage,ShowCatsUnchecked,RegMailOptional,
+								UploadRequiresCookieMessage,ShowCatsUnchecked,ShowCatsUnfolded,RegMailOptional,
 								CustomImageName,CustomImageNamePath,FbLikeOnlyShare,DeleteFromStorageIfDeletedInFrontend,VotePerCategory,VotesPerCategory,
                                 VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
                                 CommNoteActive,GeneralID,ShowProfileImage,
                                 AllowUploadJPG,AllowUploadPNG,AllowUploadGIF,AllowUploadICO,
-                                AdditionalFiles,AdditionalFilesCount)
+                                AdditionalFiles,AdditionalFilesCount,BackToGalleryButtonURL,WpPageParentRedirectURL,RedirectURLdeletedEntry,
+                                 InformAdminAllowActivateDeactivate, InformAdminActivationURL
+                                )
                                 VALUES (%s,%d,%s,%s,
                                 %d,%s,
                                 %d,%s,
@@ -887,11 +940,12 @@ HEREDOC;
                                 %d,%s,%d,%d,
                                 %d,%d,%d,%s,
                                 %s,%d,%d,
-                                %d,%s,%d,%d,%d,%d,
+                                %d,%s,%d,%d,%d,%d,%d,
                                 %d,%d,%s,%s,
                                 %d,%d,%d,
                                 %d,%d,%d,%d,
-                                %d,%d
+                                %d,%d,%s,%s,%s,
+                                %d,%s
                                 )
                             ",
                             '',$value,'',$ForwardAfterRegText,
@@ -904,12 +958,13 @@ HEREDOC;
                             $HideRegFormAfterLogin,$HideRegFormAfterLoginShowTextInstead,$HideRegFormAfterLoginTextToShow,
                             $RegUserGalleryOnly,$RegUserGalleryOnlyText,$RegUserMaxUpload,$IsModernFiveStar,
                             $GalleryUploadOnlyUser,$FbLikeNoShare,$VoteNotOwnImage,$PreselectSort,
-                            $UploadRequiresCookieMessage,$ShowCatsUnchecked,$RegMailOptional,
+                            $UploadRequiresCookieMessage,$ShowCatsUnchecked,$ShowCatsUnfolded,$RegMailOptional,
                             $CustomImageName,$CustomImageNamePath,$FbLikeOnlyShare,$DeleteFromStorageIfDeletedInFrontend,$VotePerCategory,$VotesPerCategory,
                             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
                             $CommNoteActive,$GeneralID,$ShowProfileImage,
                             $AllowUploadJPG,$AllowUploadPNG,$AllowUploadGIF,$AllowUploadICO,
-                            $AdditionalFiles,$AdditionalFilesCount
+                            $AdditionalFiles,$AdditionalFilesCount,$BackToGalleryButtonURL,$WpPageParentRedirectURL,'',
+                            0,''
                         ) );
                     }
                 }
@@ -917,10 +972,10 @@ HEREDOC;
 
             if($wpdb->get_var("SHOW TABLES LIKE '$tablename_create_user_entries'") != $tablename_create_user_entries){
                 $sql = "CREATE TABLE $tablename_create_user_entries (
-			id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-			GalleryID INT(99) DEFAULT 0,
-			wp_user_id INT(99) DEFAULT 0,
-			f_input_id INT (99) DEFAULT 0,
+			id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+			GalleryID INT(20) DEFAULT 0,
+			wp_user_id INT(20) DEFAULT 0,
+			f_input_id INT(20) DEFAULT 0,
 			Field_Type VARCHAR(100) DEFAULT '',
 			Field_Content TEXT DEFAULT '',
 			activation_key VARCHAR(200) DEFAULT '',
@@ -928,7 +983,7 @@ HEREDOC;
 			Version VARCHAR(20) DEFAULT '',
 			GeneralID TINYINT DEFAULT 0,
             Tstamp INT (11) DEFAULT 0
-			) DEFAULT CHARACTER SET utf8";
+			) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
                 cg_echo_last_sql_error($isShowError,$lastError);
@@ -936,8 +991,8 @@ HEREDOC;
 
             if($wpdb->get_var("SHOW TABLES LIKE '$tablename_create_user_form'") != $tablename_create_user_form){
                 $sql = "CREATE TABLE $tablename_create_user_form (
-			id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-			GalleryID INT(99),
+			id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+			GalleryID INT(20),
 			Field_Type VARCHAR(100),
 			Field_Order INT(3),
 			Field_Name VARCHAR(200),
@@ -949,7 +1004,7 @@ HEREDOC;
             ReCaKey VARCHAR(200) DEFAULT '',
             ReCaLang VARCHAR(20) DEFAULT '',
             GeneralID TINYINT DEFAULT 0
-			) DEFAULT CHARACTER SET utf8";
+			) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);
                 cg_echo_last_sql_error($isShowError,$lastError);
@@ -1031,8 +1086,8 @@ HEREDOC;
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_form_input'") != $tablename_form_input){
             $sql = "CREATE TABLE $tablename_form_input (
-		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT(99),
+		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		GalleryID INT(20),
 		Field_Type VARCHAR(10),
 		Field_Order INT(3),
 		Field_Content TEXT,
@@ -1042,8 +1097,13 @@ HEREDOC;
 		ReCaKey VARCHAR(200) DEFAULT '',
 		ReCaLang VARCHAR(20) DEFAULT '',
 		Version VARCHAR(20) DEFAULT '',
-		WatermarkPosition VARCHAR(99) DEFAULT ''
-		) DEFAULT CHARACTER SET utf8";
+		WatermarkPosition VARCHAR(99) DEFAULT '',
+		IsForWpPageTitle TINYINT DEFAULT 0,
+		IsForWpPageDescription TINYINT DEFAULT 0,
+		SubTitle TINYINT DEFAULT 0,
+		ThirdTitle TINYINT DEFAULT 0,
+        WpAttachmentDetailsType VARCHAR(20) DEFAULT ''
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -1052,13 +1112,13 @@ HEREDOC;
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_form_output'") != $tablename_form_output){
             $sql = "CREATE TABLE $tablename_form_output (
-		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		f_input_id INT (99),
-		GalleryID INT(99),
+		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		f_input_id INT(20),
+		GalleryID INT(20),
 		Field_Type VARCHAR(10),
 		Field_Order INT(3),
 		Field_Content TEXT
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -1068,7 +1128,7 @@ HEREDOC;
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mail_confirmation'") != $tablename_mail_confirmation){
             $sql = "CREATE TABLE $tablename_mail_confirmation (
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT (99),
+		GalleryID INT(20),
 		Admin VARCHAR(200),
 		Header VARCHAR(200),
 		Reply VARCHAR(200),
@@ -1078,7 +1138,7 @@ HEREDOC;
 		SendConfirm TINYINT,
 		ConfirmationText TEXT,
 		URL VARCHAR(999)
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -1133,7 +1193,7 @@ HEREDOC;
                 Blacklist TEXT,
                 SendToImageOff TINYINT,
                 SendToNotConfirmedUsers TINYINT NULL DEFAULT 1
-                ) DEFAULT CHARACTER SET utf8";
+                ) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
                     require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                     dbDelta($sql);
 
@@ -1180,7 +1240,7 @@ HEREDOC;
                 Timestamp INT (11),
                 Date VARCHAR(100),
                 Content TEXT
-                ) DEFAULT CHARACTER SET utf8";
+                ) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
                     require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                     dbDelta($sql);
                 }
@@ -1191,7 +1251,7 @@ HEREDOC;
                 WpMailUserID INT (11),
                 CgMailUserID INT (11),
                 CgSendedMailID INT(11)
-                ) DEFAULT CHARACTER SET utf8";
+                ) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
                     require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                     dbDelta($sql);
                 }
@@ -1201,13 +1261,13 @@ HEREDOC;
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_mails_collected'") != $tablename_mails_collected){
             $sql = "CREATE TABLE $tablename_mails_collected (
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT(99),
+		GalleryID INT(20),
 		Mail VARCHAR (200),
 		Hash VARCHAR (100),
 		Confirmed TINYINT,
 		Timestamp INT(11),		
 		Link VARCHAR(1000)
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -1216,7 +1276,7 @@ HEREDOC;
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_registry_and_login_options'") != $tablename_registry_and_login_options){
             $sql = "CREATE TABLE $tablename_registry_and_login_options (
 		id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-		GalleryID INT(99) DEFAULT 0,
+		GalleryID INT(20) DEFAULT 0,
 		GeneralID TINYINT DEFAULT 0,
         LogoutLink VARCHAR(1000) DEFAULT '',
         BackToGalleryLink VARCHAR(1000) DEFAULT '',
@@ -1230,7 +1290,7 @@ HEREDOC;
         EditProfileGroups TEXT DEFAULT '',
         TextBeforeRegFormBeforeLoggedIn TEXT DEFAULT '',
         PermanentTextWhenLoggedIn TEXT DEFAULT ''
-		) DEFAULT CHARACTER SET utf8";
+		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -1238,7 +1298,7 @@ HEREDOC;
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_google_options'") != $tablename_google_options){
             $sql = "CREATE TABLE $tablename_google_options (
-    		id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
             GeneralID TINYINT DEFAULT 0,
             ClientId VARCHAR(1000) DEFAULT '',
             ButtonTextOnLoad VARCHAR(1000) DEFAULT '',
@@ -1246,7 +1306,7 @@ HEREDOC;
             BorderRadius TINYINT DEFAULT 0,
 		    FeControlsStyle VARCHAR(20) DEFAULT '',
 		    TextBeforeGoogleSignInButton TEXT DEFAULT ''
-            ) DEFAULT CHARACTER SET utf8";
+            ) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
@@ -1257,7 +1317,7 @@ HEREDOC;
 
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_google_users'") != $tablename_google_users){
             $sql = "CREATE TABLE $tablename_google_users (
-            id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
             GoogleId VARCHAR(1000) DEFAULT '',
             Email VARCHAR(1000) DEFAULT '',
             NickName VARCHAR(1000) DEFAULT '',
@@ -1265,11 +1325,38 @@ HEREDOC;
             FamilyName VARCHAR(1000) DEFAULT '',
             ImageUrl VARCHAR(1000) DEFAULT '',
             WpUserId INT (11) DEFAULT 0
-            ) DEFAULT CHARACTER SET utf8";
+            ) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
         }
+
+        // in all found examples index name is another then colum name
+        if($wpdb->get_var("SHOW TABLES LIKE '$tablename_wp_pages'") != $tablename_wp_pages){
+            $sql = "CREATE TABLE $tablename_wp_pages (
+            id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            WpPage BIGINT(20) DEFAULT 0,
+            INDEX WpPage_index (WpPage)
+            ) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
+        }
+
+        // was never created, only for remembering
+        // wp_term_taxonomy_id is the main table of wordpress for saving tag posts relations, there is also term_id saved for wp_terms
+        // and most important the term_taxonomy_id is saved in wp_term_relationships where also wp_post ids are saved which can be  filtered
+        // WordPress Pages area via get_query_var( 'tag__not_in' )
+        /*if($wpdb->get_var("SHOW TABLES LIKE '$tablename_general'") != $tablename_general){
+            $sql = "CREATE TABLE $tablename_general (
+            id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            GeneralID BIGINT(20) DEFAULT 0,
+            CgpTagTermTaxonomyIds TEXT DEFAULT ''
+            ) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql);
+            cg_echo_last_sql_error($isShowError,$lastError);
+        }*/
 
         //ADD first first Gallery
 
@@ -1280,13 +1367,9 @@ HEREDOC;
             mkdir($checkUploads,0755);
         }
 
-        // check database update requirements here
-
-// Pauschal codes hinzufügen damit später alles glatt läuft:
-        //add_option("p_cgal1ery_reg_code",1);
-        //add_option("p_c1_k_g_r_9",1);
-
-// Update Tables if already created --- END
+        if(!is_dir($uploads['basedir'].'/contest-gallery/gallery-general')){
+            mkdir($uploads['basedir'].'/contest-gallery/gallery-general',0755,true);
+        }
 
         return $lastError;
 

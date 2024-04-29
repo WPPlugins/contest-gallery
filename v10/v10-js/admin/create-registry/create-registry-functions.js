@@ -8,6 +8,8 @@ cgJsClassAdmin.createRegistry.vars = {
 cgJsClassAdmin.createRegistry.functions = {
     load: function ($, $formLinkObject, $response) {
 
+        cgJsClassAdmin.index.vars.isCreateRegistryAreaLoaded = true;
+
         cgJsClassAdmin.index.functions.setEditors($, $response.find('#ausgabe1.cg_registry_form_container .cg-wp-editor-template'));
 
         cgJsClassAdmin.createRegistry.functions.cgCheckHideField($);
@@ -50,51 +52,63 @@ cgJsClassAdmin.createRegistry.functions = {
 
             $("#ausgabe1.cg_registry_form_container").sortable({
                 handle: ".cg_drag_area",
-                cursor: "move", placeholder: "ui-state-highlight",
+                cursor: "move",
+                placeholder: "ui-state-highlight",
+                scrollSpeed: 5,
                 start: function (event, ui) {
 
-                    var $element = $(ui.item);
+                    var $element = ui.item;
 
+                    $element.css('height','unset');
+                    $element.find('.cg_view_options_row:not(.cg_view_options_row_title)').addClass('cg_hide');
+                    $element.find('.cg_view_options_row_title').addClass('cg_border_bottom_thin_solid_default_color');
+                    $element.closest('.formField').find('.cg_view_options_row_marker').removeClass('cg_hide').find('.cg_view_options_row_marker_content').text($element.closest('.formField').find('.cg_view_option_input_field_title').val());
+                    $element.css('height',$element.height()+'px');
                     // condition for html fields. Deactivate by start first and reinitinalize by stop again later
-                    var $cgWpEditorContainer = $element.find('.cg-wp-editor-template');
+                    var $cgWpEditorContainer = $element.find('.cg-wp-editor-container');
                     if ($cgWpEditorContainer.length) {
+
                         if(cgJsClassAdmin.index.vars.wpVersion>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){
-                            tinymce.EditorManager.execCommand('mceRemoveEditor', true, $cgWpEditorContainer.attr('id'));
+                            tinymce.EditorManager.execCommand('mceRemoveEditor', true, $cgWpEditorContainer.attr('data-wp-editor-id'));
                         }
+
                     }
                     // condition for html fields. Deactivate by start first and reinitinalize by stop again later --- END
-
-                    $element.closest('#ausgabe1').find('.ui-state-highlight').addClass($element.get(0).classList.value).html($element.html());
+                    var $placeholder =  ui.placeholder;
+                    $placeholder.height($element.height()).addClass($element.get(0).classList.value).html($element.html());
 
                 },
                 stop: function (event, ui) {
 
                     var $element = $(ui.item);
-
+                    $element.css('height','');
+                    if($('#cgCollapse').hasClass('cg_uncollapsed')){
+                        $element.find('.cg_view_options_row:not(.cg_view_options_row_title)').removeClass('cg_hide');
+                        $element.find('.cg_view_options_row_title').removeClass('cg_border_bottom_thin_solid_default_color');
+                        $element.closest('.formField').find('.cg_view_options_row_marker').addClass('cg_hide');
+                    }
                     // condition for html fields. Reinitialize after deactivating when start
-                    var $cgWpEditorTemplate = $element.find('.cg-wp-editor-template');
-                    if ($cgWpEditorTemplate.length) {
+                    var $cgWpEditorContainer = $element.find('.cg-wp-editor-container');
+                    if ($cgWpEditorContainer.length) {
                         if(cgJsClassAdmin.index.vars.wpVersion>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){
-                            tinymce.EditorManager.execCommand('mceAddEditor', true, $cgWpEditorTemplate.attr('id'));
+                            tinymce.EditorManager.execCommand('mceAddEditor', true, $cgWpEditorContainer.attr('data-wp-editor-id'));
                         }
                     }
                     // condition for html fields. Reinitialize after deactivating when start--- END
 
-                   // if (document.readyState === "complete") {
+                    // if (document.readyState === "complete") {
                     setTimeout(function () {
                         cgJsClassAdmin.createRegistry.functions.cgSortOrder($);
                         cgJsClassAdmin.createRegistry.functions.cgCheckHideField($);
                     },10);
 
-                   // }
+                    // }
 
                 }
             });
 
 
         });
-
-
 
         // Use as url for images
 
@@ -125,6 +139,36 @@ cgJsClassAdmin.createRegistry.functions = {
             $('#ausgabe1.cg_registry_form_container .switch-tmce:visible').click();// !IMPORTANT: click only unvisible otherwise breaks functionality of further elements
         },10);
 
+        $('#ausgabe1 .formField').each(function () {
+            if($(this).find('.cg_view_option_hide_upload_field .cg_view_option_checkbox input').prop('checked')){
+                $(this).addClass('cg_form_field_disabled');
+                $(this).find('.cg_view_option:not(.cg_view_option_not_disable,.cg_view_option_hide_upload_field )').addClass('cg_disabled');
+            }else{
+                $(this).removeClass('cg_form_field_disabled');
+                $(this).find('.cg_view_option:not(.cg_view_option_not_disable,.cg_view_option_hide_upload_field )').removeClass('cg_disabled');
+            }
+        });
+
+        cgJsClassAdmin.options.vars.cg_registry_form_container_offset = $('#ausgabe1.cg_registry_form_container').offset().top;
+        cgJsClassAdmin.options.vars.$cgRegFormSelect = $('#cgRegFormSelect');
+        cgJsClassAdmin.options.vars.$wpadminbar = $('#wpadminbar');
+        cgJsClassAdmin.options.vars.$cg_registry_form_container = $('#ausgabe1.cg_registry_form_container');
+        cgJsClassAdmin.options.vars.wpadminbarHeight  = cgJsClassAdmin.options.vars.$wpadminbar.height();
+
+    },
+    collapseFields: function () {
+        var $cg_registry_form_container = cgJsClassAdmin.options.vars.$cg_registry_form_container;
+        $cg_registry_form_container.find('.formField .cg_view_options_row:not(.cg_view_options_row_title)').addClass('cg_hide');
+        $cg_registry_form_container.find('.formField .cg_view_options_row_title').addClass('cg_border_bottom_thin_solid_default_color cg_view_options_row_uncollapse').removeClass('cg_view_options_row_collapse').attr('title','Uncollapse');
+        $cg_registry_form_container.find('.cg_view_option_input_field_title').each(function (){
+            jQuery(this).closest('.formField').find('.cg_view_options_row_marker').removeClass('cg_hide').find('.cg_view_options_row_marker_content').text(jQuery(this).val());
+        });
+    },
+    uncollapseFields: function () {
+        var $cg_registry_form_container = cgJsClassAdmin.options.vars.$cg_registry_form_container;
+        $cg_registry_form_container.find('.formField .cg_view_options_row:not(.cg_view_options_row_title)').removeClass('cg_hide');
+        $cg_registry_form_container.find('.formField .cg_view_options_row_title').removeClass('cg_border_bottom_thin_solid_default_color cg_view_options_row_uncollapse').addClass('cg_view_options_row_collapse').attr('title','Collapse');
+        $cg_registry_form_container.find('.formField .cg_view_options_row_marker').addClass('cg_hide');
     },
     cgSortOrder: function ($) {
 
@@ -134,32 +178,23 @@ cgJsClassAdmin.createRegistry.functions = {
 
             v++;
 
-            //$(this).find('.fieldnumber').val(v);
             $(this).find('.Field_Type').attr("name", "Field_Type[" + v + "]");
             $(this).find('.Field_Order').attr("name", "Field_Order[" + v + "]");
             $(this).find('.Field_Name').attr("name", "Field_Name[" + v + "]");
             $(this).find('.Field_Id').attr("name", "Field_Id[" + v + "]");
-            $(this).find('.cg_actualID').attr("name", "actualID[" + v + "]");
             $(this).find('.Field_Content').attr("name", "Field_Content[" + v + "]");
             $(this).find('.Min_Char').attr("name", "Min_Char[" + v + "]");
             $(this).find('.Max_Char').attr("name", "Max_Char[" + v + "]");
             $(this).find('.necessary-check').attr("name", "Necessary[" + v + "]");
-            $(this).find('.necessary-hidden').attr("name", "Necessary[" + v + "]");
-
-
-            //$(this).find('.changeFieldOrderUsersEntries').val(v);
-
-            // alert(v);
+            $(this).find('.necessary-hide').attr("name", "Hide[" + v + "]");
 
         });
 
-        v = 0;
-
     },
-    fDeleteFieldAndData: function ($, arg, arg1) {
+    fDeleteFieldAndData: function ($, fieldContainerId, idToDelete) {
 
-        $("#" + arg + "").remove();
-        $("#ausgabe1.cg_registry_form_container").append("<input type='hidden' name='deleteFieldnumber' value=" + arg1 + ">");
+        $("#" + fieldContainerId + "").remove();
+        $("#ausgabe1.cg_registry_form_container").append("<input type='hidden' name='deleteFieldnumber' value=" + idToDelete + ">");
 
         this.cgSortOrder($);
 

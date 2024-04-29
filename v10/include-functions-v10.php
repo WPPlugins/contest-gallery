@@ -19,7 +19,9 @@ if(!function_exists('cg_options_tabcontent_v10')){
         #wp_enqueue_style( 'cg_options_tabcontent_v10', plugins_url('/v10-admin/options/cg_options_tabcontent.css', __FILE__), false , cg_get_version_for_scripts() );
         wp_enqueue_style( 'cg_wp_styles_v10', plugins_url('/v10-css/wp-styles.css', __FILE__), false , cg_get_version_for_scripts() );
         wp_enqueue_style( 'cg_options_style_v10', plugins_url('/v10-css/cg_options_style.css', __FILE__), false , cg_get_version_for_scripts() );
+
         wp_enqueue_style( 'cg_backend_gallery', plugins_url('/v10-css/backend/cg_backend_gallery.css', __FILE__), false, cg_get_version_for_scripts() );
+
         wp_enqueue_style( 'cg_main_menu_css', plugins_url('/v10-css/backend/cg_main_menu.css', __FILE__), false, cg_get_version_for_scripts() );
 
         if (!empty($_GET['users_management'])) {
@@ -43,6 +45,17 @@ add_action( 'wp_ajax_cg_check_wp_admin_upload_v10', 'cg_check_wp_admin_upload_v1
 if(!function_exists('cg_check_wp_admin_upload_v10')){
 
     function cg_check_wp_admin_upload_v10(){
+
+        contest_gal1ery_db_check();
+
+        $cgVersion = cg_get_version_for_scripts();
+
+        if (!empty($_POST['cgVersionScripts'])) {
+            if ($cgVersion != $_POST['cgVersionScripts']) {
+                echo 'newversion';// has to be done this way, with echo and exit, not return!
+                exit();
+            }
+        }
 
         global $wpdb;
 
@@ -84,4 +97,3 @@ if(!function_exists('post_cg_registry')){
 }
 
 
-?>

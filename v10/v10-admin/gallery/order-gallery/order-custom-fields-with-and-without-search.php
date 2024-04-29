@@ -28,7 +28,7 @@ if(empty($_POST['cg_show_only_winners']) AND empty($_POST['cg_show_only_active']
 
 // partial connect with max two tables at same time, otherwise load to long!!!
 $searchStringUnion = "
-                    SELECT * FROM (
+                    SELECT * FROM (   
                            SELECT DISTINCT $tablename.id
                            FROM $tablename,
                             $tablenameentries
@@ -124,7 +124,7 @@ if (strpos($order, 'cg_input_') !== false or strpos($order, 'cg_textarea_') !== 
                                                    $tablenameentries
                                                WHERE $tablename.GalleryID = %d 
                                                AND $tablenameentries.GalleryID = %d 
-                                               AND $tablename.id = $tablenameentries.pid 
+                                               AND $tablename.id = $tablenameentries.pid
                                                AND $tablenameentries.f_input_id = %d 
                                                $selectWinnersOnly$selectActiveOnly$selectInactiveOnly 
                                             UNION
@@ -140,12 +140,12 @@ if (strpos($order, 'cg_input_') !== false or strpos($order, 'cg_textarea_') !== 
                                                       ) AS $textType, $tablename.*
                                                FROM $tablename,
                                                    $tablenameentries
-                                               WHERE $tablename.id != $tablenameentries.pid 
+                                               WHERE $tablename.id != $tablenameentries.pid
                                                    AND $tablename.GalleryID = %d 
                                                    $selectWinnersOnly$selectActiveOnly$selectInactiveOnly                                     
                                              ) A
-                                        group by id 
-                                        order by $textType $orderDirection, rowid $orderDirection 
+                                        group by id
+                                        order by $textType $orderDirection, rowid $orderDirection
                                         LIMIT %d, %d ";
 
         $selectSQL = $wpdb->get_results($wpdb->prepare($selectSQLQuery,[
@@ -160,7 +160,7 @@ if (strpos($order, 'cg_input_') !== false or strpos($order, 'cg_textarea_') !== 
                                             WHERE
                                                 $tablename.id IN
                                          ($searchStringUnion) A
-                                                group by id)
+                                                group by id
                                             ";
 
         $countSearchSQL = $wpdb->get_var($wpdb->prepare($countSearchSQLQuery,$searchStringUnionPrepareArray));
@@ -168,15 +168,15 @@ if (strpos($order, 'cg_input_') !== false or strpos($order, 'cg_textarea_') !== 
         $selectSQLQuery = "SELECT DISTINCT $tablenameentries.$textType, $tablename.*
                                             FROM
                                                 $tablename
-                                            LEFT JOIN $tablenameentries 
+                                            LEFT JOIN $tablenameentries
                                             ON $tablename.id = $tablenameentries.pid AND $tablenameentries.f_input_id = %d 
                                             WHERE
                                                 $tablename.id IN 
                                          (
                                          $searchStringUnion
                                          ) A
-                                        group by id) group by id 
-                                        ORDER BY $textType $orderDirection, rowid $orderDirection 
+                                        group by id) group by id
+                                        ORDER BY $textType $orderDirection, rowid $orderDirection
                                         LIMIT %d, %d 
                                         ";
 
@@ -226,8 +226,8 @@ if (strpos($order, 'cg_categories_') !== false) {
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly
                                                   )  
                                              ) A
-                                        group by id 
-                                        order by Name $orderDirection, rowid $orderDirection 
+                                        group by id
+                                        order by Name $orderDirection, rowid $orderDirection
                                         LIMIT %d, %d
                                         ";
 
@@ -243,7 +243,7 @@ if (strpos($order, 'cg_categories_') !== false) {
                                             WHERE
                                                 $tablename.id IN
                                          ($searchStringUnion) A
-                                                group by id)
+                                                group by id
                                             ";
 
         $countSearchSQL = $wpdb->get_var($wpdb->prepare($countSearchSQLQuery, $searchStringUnionPrepareArray));
@@ -310,7 +310,7 @@ if (strpos($order, 'cg_email_registered_users') !== false) {
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly)  
                                              ) A
                                         group by id
-                                        order by user_email $orderDirection, rowid $orderDirection 
+                                        order by user_email $orderDirection, rowid $orderDirection
                                         LIMIT %d, %d
                                         ";
 
@@ -403,13 +403,12 @@ if (strpos($order, 'wp_username') !== false) {
                                             WHERE
                                                 $tablename.id IN
                                          ($searchStringUnion) A
-                                                group by id)
+                                                group by id
                                             ";
 
         $countSearchSQL = $wpdb->get_var($wpdb->prepare($countSearchSQLQuery,$searchStringUnionPrepareArray));
 
-        $selectSQLQuery = $wpdb->get_results("
-                                        SELECT DISTINCT $wpUsers.user_login, $tablename.*
+        $selectSQLQuery = "SELECT DISTINCT $wpUsers.user_login, $tablename.*
                                             FROM
                                                 $tablename
                                             LEFT JOIN $wpUsers
@@ -419,8 +418,7 @@ if (strpos($order, 'wp_username') !== false) {
                                          ($searchStringUnion) A
                                         group by id) group by id
                                         ORDER BY user_login $orderDirection, rowid $orderDirection 
-                                        LIMIT $start, $step
-                                        ");
+                                        LIMIT $start, $step";
 
         $searchStringUnionPrepareArray[] = $start;
         $searchStringUnionPrepareArray[] = $step;

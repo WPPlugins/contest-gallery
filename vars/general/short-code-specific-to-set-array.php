@@ -9,5 +9,8 @@ return ['AllowSortOptions','PicsPerSite','FullSizeGallery','FullSize','Search','
     'VoteMessageSuccessActive','VoteMessageWarningActive','VoteMessageSuccessText','VoteMessageWarningText','ShowTextUntilAnImageAdded','HideCommentNameField','RatingVisibleForGalleryNoVoting','CommNoteActive',
     'EnableSwitchStyleGalleryButton','SwitchStyleGalleryButtonOnlyTopControls','EnableSwitchStyleImageViewButton',
     'SwitchStyleImageViewButtonOnlyImageView','ShowAlways','RegUserGalleryOnly','RegUserGalleryOnlyText','EnableEmojis','CheckLoginComment','ThankVote',
-    'CopyOriginalFileLink','ForwardOriginalFile,InformUserVote,InformUserVote,InformUserComment,InformUserCommentMailInterval'
+    'CopyOriginalFileLink','ForwardOriginalFile','InformUserVote','InformUserVote','InformUserComment','InformUserCommentMailInterval',
+    'ShareButtons','BackToGalleryButtonText','BackToGalleryButtonURL','TextBeforeWpPageEntry','TextAfterWpPageEntry',
+    'ShowBackToGalleryButton','WpPageParentRedirectURL','RedirectURLdeletedEntry','TextDeactivatedEntry','ForwardToWpPageEntry','ForwardToWpPageEntryInNewTab',
+    'AdditionalCssGalleryPage','AdditionalCssEntryLandingPage','WpPageParent','WpPageParentUser','WpPageParentNoVoting','WpPageParentWinner'
 ];

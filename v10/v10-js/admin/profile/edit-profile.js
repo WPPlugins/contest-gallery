@@ -22,6 +22,7 @@ jQuery(document).ready(function($){
             processData: false
         }).done(function (response) {
 
+
             $form.find('input[name="action"]').prop('disabled',false);
             $form.find('#post_cg_check_nickname_edit_profile').prop('disabled',true);
 

@@ -17,10 +17,10 @@ if(!function_exists('cg1l_sanitize_post')){
                         }
                         $value = implode( "\n", $value);
                         $POST[$key] = $value;*/
-                        $POST[$key] = sanitize_textarea_field($value);// sanitize_textarea_field is like sanitize_text_field but preserves new lines (\n) and other whitespace, which are legitimate input in textarea elements.
+                        $POST[$key] = str_ireplace(['onmouseover','autofocus','onfocus','style=','style =','style  ='],'',sanitize_textarea_field($value));
                         // source https://developer.wordpress.org/reference/functions/sanitize_textarea_field/
                     }else{
-                        $POST[$key] = sanitize_text_field($value);
+                        $POST[$key] = str_ireplace(['onmouseover','autofocus','onfocus','style=','style =','style  ='],'',sanitize_text_field($value));
                     }
                 }
             }

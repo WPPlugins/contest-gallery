@@ -1,13 +1,15 @@
 <?php
 
 ?>
+<pre>
     <script  data-cg-processing="true">
 
-        var index = <?php echo json_encode($galeryIDuser) ?>;
+        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
         cgJsData[index].cgJsCountSuser = {};
         cgJsData[index].lastVotedUserImageId = 0;
 
     </script>
+    </pre>
 <?php
 
 if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
@@ -31,7 +33,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                     $i = 1;
 
                     ?>
-
+<pre>
                     <script  data-cg-processing="true">
 
                     <?php
@@ -39,7 +41,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                     foreach($countSuserId as $object){
                         ?>
 
-                        var index = <?php echo json_encode($galeryIDuser) ?>;
+                        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
                         var pid = <?php echo json_encode($object->pid);?>;
                         // wenn es bishierher gekommen ist, dann hat der user bereits das bild bewertet
                         // sollte es wieder eine id sein die der user schon mal bewertet hat, ann wir dieser eine 1 hinzugefügt
@@ -63,7 +65,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                       ?>
 
                     </script>
-
+</pre>
                     <?php
 
                 }
@@ -91,14 +93,14 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                 if(count($countSuserCookie)){
 
                     ?>
-
+<pre>
                     <script  data-cg-processing="true">
 
                         <?php
 
                         foreach($countSuserCookie as $object){
                             ?>
-                                var index = <?php echo json_encode($galeryIDuser) ?>;
+                                var index = <?php echo json_encode($galeryIDuserForJs) ?>;
                                 var pid = <?php echo json_encode($object->pid);?>;
                                 // wenn es bishierher gekommen ist, dann hat der user bereits das bild bewertet
                                 // sollte es wieder eine id sein die der user schon mal bewertet hat, ann wir dieser eine 1 hinzugefügt
@@ -119,7 +121,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                     ?>
 
                     </script>
-
+</pre>
                     <?php
 
                 }
@@ -147,11 +149,12 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
             if(count($countSuserIp)){
 
                 ?>
+                    <pre>
                 <script  data-cg-processing="true">
                     <?php
                 foreach($countSuserIp as $object){
                     ?>
-                        var index = <?php echo json_encode($galeryIDuser) ?>;
+                        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
                         var pid = <?php echo json_encode($object->pid);?>;
                         // wenn es bishierher gekommen ist, dann hat der user bereits das bild bewertet
                         // sollte es wieder eine id sein die der user schon mal bewertet hat, ann wir dieser eine 1 hinzugefügt
@@ -169,7 +172,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                 }
                 ?>
                 </script>
-
+</pre>
                 <?php
 
             }
@@ -192,11 +195,12 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
             if(count($countSuserIp)){
 
                 ?>
+                <pre>
                 <script  data-cg-processing="true">
                     <?php
                 foreach($countSuserIp as $object){
                     ?>
-                        var index = <?php echo json_encode($galeryIDuser) ?>;
+                        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
                         var pid = <?php echo json_encode($object->pid);?>;
                         // wenn es bishierher gekommen ist, dann hat der user bereits das bild bewertet
                         // sollte es wieder eine id sein die der user schon mal bewertet hat, ann wir dieser eine 1 hinzugefügt
@@ -213,9 +217,8 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                     <?php
                 }
                 ?>
-
                 </script>
-
+</pre>
                 <?php
 
             }

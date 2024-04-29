@@ -252,8 +252,10 @@ foreach($collectImageIDs as $key => $imageID){
                     }
                 }
             }else{
-                $UserEntries .= "<br/><strong>$File_Field_Title:</strong><br/>";
-                $UserEntries .= $selectImageData;
+                if(!empty($selectImageData)){// otherwise must be contact entry
+                    $UserEntries .= "<br/><strong>$File_Field_Title:</strong><br/>";
+                    $UserEntries .= $selectImageData;
+                }
             }
         }
 

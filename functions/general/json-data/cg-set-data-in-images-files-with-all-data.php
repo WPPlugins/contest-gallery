@@ -51,15 +51,12 @@ if(!function_exists('cg_set_data_in_images_files_with_all_data')){
 
         }
 
-        $jsonFile = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' . $galleryID . '/json/' . $galleryID . '-images.json';
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, json_encode($imagesDataArray));
-        fclose($fp);
+        if(empty($imagesDataArray) || !is_array($imagesDataArray)){// then data was corrected without having activated images
+            $imagesDataArray = [];
+        }
 
         $tstampFile = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$galleryID.'/json/'.$galleryID.'-gallery-tstamp.json';
-        $fp = fopen($tstampFile, 'w');
-        fwrite($fp, time());
-        fclose($fp);
+        file_put_contents($tstampFile,json_encode(time()));
 
     }
 }

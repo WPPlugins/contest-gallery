@@ -1,7 +1,7 @@
 <?php
 
 echo <<<HEREDOC
-<div class='cg_view_container'>
+<div class='cg_view_container cg_view_container_translations'>
 HEREDOC;
 
 echo <<<HEREDOC

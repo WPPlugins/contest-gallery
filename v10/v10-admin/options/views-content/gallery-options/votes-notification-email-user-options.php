@@ -25,7 +25,7 @@ echo <<<HEREDOC
         <br><span class="cg_view_options_rows_container_title_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span></span></p>
         $mailExceptionUserVoteMail
         <div class='cg_view_options_row'>
-            <div class="cg_view_option cg_view_option_100_percent $cgProFalse" id="cgInformUserVoteContainer">
+            <div class="cg_view_option cg_view_option_100_percent $cgProFalse  cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px" id="cgInformUserVoteContainer">
                 <div class="cg_view_option_title">
                     <p>Inform frontend user when votes were done for his files
                         <br><span class="cg_view_option_title_note">Files has to be added by a registered user</span><br>
@@ -124,7 +124,7 @@ echo <<<HEREDOC
                     </div>
                 </div>
         </div>
-        <div class='cg_view_options_row'>
+        <div class='cg_view_options_row $cgHideUrlEntryFieldsForMails'>
                 <div class='cg_view_option cg_view_option_full_width cg_inform_user_vote cg_border_top_none $cgProFalse' id="InformUsersURLContainer" >
                     <div class='cg_view_option_title'>
                         <p>URL<br><span class="cg_view_option_title_note">URL of same page where a cg_gallery... shortcode of this gallery is inserted, so where votes will be done</span></p>
@@ -139,7 +139,7 @@ echo <<<HEREDOC
                     <div class='cg_view_option_title cg_copyable'>
                         <p>Mail content<br><span class="cg_view_option_title_note">Use <span style="font-weight:bold;">\$info$</span>
                          in the editor if you like to display added number of votes in the interval and to attach URLs to files where votes were done.<br>Maximum 10 URLs will be displayed in a mail.<br>
-                        <span style="font-weight: bold;"></span>Do not forget to setup URL where gallery shortcode is inserted (above).</span></p>
+                        <span class="$cgHideUrlEntryFieldsForMails"><span style="font-weight: bold;">NOTE:</span> Do not forget to setup URL where gallery shortcode is inserted (above).</span></span></p>
                     </div>
                     <div class='cg_view_option_html'>
                         <textarea class='cg-wp-editor-template' id='InformUserVoteContent'  name='InformUserVoteContent'>$ContentUserVoteContent</textarea>

@@ -3,13 +3,13 @@
 extract( shortcode_atts( array(
     'id' => ''
 ), $atts ) );
-$galeryID = trim($atts['id']);
+$galeryID = absint(trim($atts['id']));
 
 global $wpdb;
 
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 
-$optionsSQL = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id='$galeryID'");
+$optionsSQL = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id= %d ",[$galeryID]));
 
 if(empty($optionsSQL)){
     @ob_start();// Wichtig!!! Anonsten kommt es zu Fehler im Backend beim speichern!

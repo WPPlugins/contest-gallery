@@ -5,49 +5,125 @@ cgJsClassAdmin.index.vars = {
     // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
     //cgVersionLocalStorageName: '',
     isIE: false,
+    isShortcodeIntervalDatetpickerLoaded: false,
     wpVersion: '',
     wpVersionForTinyMCE: 480, // as integer (4.8)
     cgVersion: 0, // cgVersionCurrent will be set after first backend load
-    cgVersionForUrlJs: '' // cgVersionForUrlJs will be set after first backend load
+    cgVersionForUrlJs: '', // cgVersionForUrlJs will be set after first backend load,
+    isOptionsAreaLoaded: '',
+    isCreateUploadAreaLoaded: '',
+    cgOptionsJson: null,
+    isShortcodeIntervalConfActive: {}
 };
 
 cgJsClassAdmin.index.functions = {
+    resize: function ($wpBodyContent,$cg_main_container) {
+        if($wpBodyContent.width()>=1000){
+            var marginLeft=($wpBodyContent.width()-1000)/2;
+            if($wpBodyContent.width()>1200){
+                marginLeft = marginLeft - 35;
+            }
+            $cg_main_container.css('width','');
+            $cg_main_container.css('margin-left',marginLeft+'px');
+        }else if($wpBodyContent.width()<1000 && $wpBodyContent.width()>=790){
+            $cg_main_container.width($wpBodyContent.width());
+            $cg_main_container.css('margin-left','5px');
+        }else if($wpBodyContent.width()<790){
+            $cg_main_container.width(790);
+            $cg_main_container.css('margin-left','0');
+        }
+    },
     load: function () {
 
     },
+    cgMainContainerEmpty: function ($cg_main_container) {
+        $cg_main_container.find('*').each(function (){
+            if(jQuery(this).hasClass('cg_do_not_remove_when_main_empty') ||
+                jQuery(this).find('.cg_do_not_remove_when_main_empty').length ||
+                jQuery(this).closest('.cg_do_not_remove_when_main_empty').length
+            ){
+
+            }else{
+                jQuery(this).remove();
+            }
+        });
+    },
     cgLoadBackendLoader: function (isShowNoLoader,isDoNotEmptyContent) {
-        var $wpBodyContent = jQuery('#wpbody-content');
+
+        var $cg_main_container = jQuery('#cg_main_container');
 
         // do this first, it will be removed when empty
-        var cgBackendHashVal = $wpBodyContent.find('#cgBackendHash').val();
+        var cgBackendHashVal = $cg_main_container.find('#cgBackendHash').val();
 
         if(!isDoNotEmptyContent){
-            $wpBodyContent.empty();
+            $cg_main_container.find('*').each(function (){
+                if(jQuery(this).hasClass('cg_do_not_remove_when_ajax_load_ignore')){
+                    jQuery(this).remove();
+                }else if(jQuery(this).hasClass('cg_do_not_remove_when_ajax_load') ||
+                    jQuery(this).find('.cg_do_not_remove_when_ajax_load').length ||
+                    jQuery(this).closest('.cg_do_not_remove_when_ajax_load').length
+                ){
+
+                }else{
+                    jQuery(this).remove();
+                }
+            });
         }
 
-        if(!isShowNoLoader){
-            var $cgBackendLoader = '<div id="cgBackendLoader" class="cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery">' +
-                '<div class="cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery">' +
-                '</div>' +
-                '</div>';
-            $wpBodyContent.append($cgBackendLoader);
+        if(!$cg_main_container.find('#cgBackendLoader').length){
+            var $cgBackendLoader = "<div id='cgBackendLoader' class='cg-skeleton-box-container'>"+
+                "<div class='cg-skeleton-box' style='height:50px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "<div class='cg-skeleton-box' style='height:100px;'></div>"+
+                "</div>";
+            $cg_main_container.append($cgBackendLoader);
         }
 
         return cgBackendHashVal;
     },
-    cgLoadBackend: function ($formLinkObject,isSaveData,isShowNoLoader,isDoNotEmptyContent) {
+    cgLoadBackend: function ($formLinkObject,isSaveData,isShowNoLoader,isDoNotEmptyContent,isCopyGallery) {
 
-        var cgBackendHashVal = cgJsClassAdmin.index.functions.cgLoadBackendLoader(isShowNoLoader,isDoNotEmptyContent);
+        var cg_picture_id_to_scroll = 0;
+
+        if($formLinkObject.hasClass('cg_load_backend_link_back_to_gallery') && jQuery('#cgVotes').length){
+            var cg_picture_id_to_scroll = jQuery('#cg_picture_id').val();
+        }
+
+        if($formLinkObject.hasClass('cg_load_backend_link_back_to_gallery') && jQuery('#cgShowCommentsPicture').length){
+            var cg_picture_id_to_scroll = jQuery('#cg_picture_id').val();
+        }
 
         var urlString = '';
 
         var GET_Data;
 
+        var submitMessage = '';
+
+        // clone because the original will be removed on loader load
+        //var $formLinkObject = $formLinkObject.clone();
+
         if($formLinkObject.is('form')){
+            if($formLinkObject.attr('data-cg-submit-message')){
+                submitMessage = $formLinkObject.attr('data-cg-submit-message');
+            }
             GET_Data = $formLinkObject.attr('action');
         }else{// then must be link
             GET_Data = $formLinkObject.attr('href');
         }
+
+        // hide and move form object because the container will be emptied
+     //   $formLinkObject.addClass('cg_hide');
+        //jQuery('body').append($formLinkObject);
 
         GET_Data = GET_Data.replace(/(\r\n|\n|\r)/gm, "");// replace linebreaks
         GET_Data = GET_Data.replace(/\s/g, "");// replace empty space
@@ -67,6 +143,14 @@ cgJsClassAdmin.index.functions = {
 
         formPostData.append('action', 'post_contest_gallery_action_ajax');
 
+        if(!isCopyGallery){
+            // execute here, because all content will be removed
+            var cgBackendHashVal = cgJsClassAdmin.index.functions.cgLoadBackendLoader(isShowNoLoader,isDoNotEmptyContent);
+        }else{
+            var $cg_main_container = jQuery('#cg_main_container');
+            var cgBackendHashVal = $cg_main_container.find('#cgBackendHash').val();
+        }
+
         formPostData.append('cgBackendHash',cgBackendHashVal);
 
         // remove hash from string if exists
@@ -84,9 +168,8 @@ cgJsClassAdmin.index.functions = {
             //var newUrlForHistory = location.protocol + '//' + location.host + location.pathname + location.search + location.hash;
             //window.location.href = newUrlForHistory;
         }
-
         // window.history.replaceState({'action':urlString},'',location.pathname+location.hash);
-        cgJsClassAdmin.index.functions.cgLoadBackendAjax(urlString,formPostData,$formLinkObject);
+        cgJsClassAdmin.index.functions.cgLoadBackendAjax(urlString,formPostData,$formLinkObject,submitMessage,cg_picture_id_to_scroll);
     },
     cgGetVersionForUrlJs: function (){
         return cgJsClassAdmin.index.vars.cgVersionForUrlJs;
@@ -94,170 +177,67 @@ cgJsClassAdmin.index.functions = {
     cgSetVersionForUrlJs: function (cgVersionForUrlJs){
         cgJsClassAdmin.index.vars.cgVersionForUrlJs = cgVersionForUrlJs;
     },
-    cgLoadBackendAjax: function (urlString,formPostData,$formLinkObject) {
-
-        if(!$formLinkObject){
-            $formLinkObject = jQuery('<div></div>');
+    isInvalidNonce: function ($,response){
+        if(response.indexOf('cg_nonce_invalid')>-1){
+            // This prevents the page from scrolling down to where it was previously.
+            if ('scrollRestoration' in history) {
+                history.scrollRestoration = 'manual';
+            }
+            // This is needed if the user scrolls down during page load and you want to make sure the page is scrolled to the top once it's fully loaded. This has Cross-browser support.
+            window.scrollTo(0,0);
+            jQuery('body').addClass('cg_pointer_events_none cg_overflow_y_hidden');
+            $('#cg_main_container').prepend('<p id="cgNewGalleryVersionDetected">WP nonce security token not set or not valid anymore. You will be forwarded...</p>');
+            var version = response.split('###cg_version###')[1];
+            setTimeout(function (){
+                location.href = '?page='+version+'/index.php';
+            },5000);
+            return true;
         }
+        return false;
+    },
+    setCgNonce: function ($){
 
-        // AJAX Call - Submit Form
-        jQuery.ajax({
-            url: 'admin-ajax.php'+urlString,
-            method: 'post',
-            data: formPostData,
-            dataType: null,
-            contentType: false,
-            processData: false
-        }).done(function(response) {
+        var version = cgJsClassAdmin.index.functions.cgGetVersionForUrlJs();
+        var cg_nonce = $('#cg_nonce').val();
+        var $cg_main_container = $('#cg_main_container');
 
-            cgJsClassAdmin.index.functions.noteIfIsIE();
-
-            // cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
-            //console.log('urlString');
-            //console.log(urlString);
-
-            var $response = jQuery(new DOMParser().parseFromString(response, 'text/html'));
-            var cgVersionCurrent = $response.find('#cgVersion').val();
-
-            cgJsClassAdmin.index.functions.cgSetVersionForUrlJs($response.find('#cgGetVersionForUrlJs').val());
-
-            if(cgJsClassAdmin.index.vars.cgVersion===0){
-                cgJsClassAdmin.index.vars.cgVersion = cgVersionCurrent;
+        $cg_main_container.find('a[href*="page='+version+'/index.php"]').each(function (){
+            var href = $(this).attr('href');
+            if(href.indexOf('cg_nonce=')===-1){
+                var hrefWithNonce = href+'&cg_nonce='+cg_nonce;
+                $(this).attr('href',hrefWithNonce);
             }
-
-            // check first some indexdb error
-            /*if(cgJsClassAdmin.index.indexeddb.error && localStorage.getItem('cgVersionLocalStorage')!=cgVersionCurrent && sessionStorage.getItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName)!=cgVersionCurrent){
-
-                var $wpBodyContent = jQuery('#wpbody-content');
-
-                $wpBodyContent.prepend('<p id="cgNewGalleryVersionDetected">New Contest Gallery version detected. Page needs to be reloaded. <br>Reload will be initiated ...</p>');
-
-                // set always this as backup! Before set in indexedDB
-                localStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
-
-                // indexed DB has to be reseted then!
-                cgJsClassAdmin.index.indexeddb.deleteAndRecreateIndexedDB();
-
-                // set this so user can continue working in backend
-                sessionStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
-
-                setTimeout(function () {
-                    location.reload();
-                },1000);
-
-            }*///if(!cgJsClassAdmin.index.indexeddb.error && (!cgJsClassAdmin.index.indexeddb.cgVersion || cgJsClassAdmin.index.indexeddb.cgVersion!=cgVersionCurrent && !cgJsClassAdmin.index.indexeddb.error)){
-            // if cgJsClassAdmin.index.vars.cgVersion !== 0, then it must be loaded already and then can be can be checked for new version
-            // if it is 0 then it was just loaded and scripts are new and can simply continue
-            if(cgJsClassAdmin.index.vars.cgVersion !== 0 && (cgJsClassAdmin.index.vars.cgVersion!=cgVersionCurrent)){
-
-                var $wpBodyContent = jQuery('#wpbody-content');
-
-                $wpBodyContent.prepend('<p id="cgNewGalleryVersionDetected">New Contest Gallery version detected. Page needs to be reloaded. <br>Reload will be initiated ...</p>');
-
-                setTimeout(function () {
-                    // set always this as backup! Before set in indexedDB
-                    // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
-                    //localStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
-                    //cgJsClassAdmin.index.indexeddb.setAdminData(cgVersionCurrent,true);
-                    location.reload();
-                },4000);
-
-            }else{
-
-                // set always this as backup! Before set in indexedDB
-
-                // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
-                //localStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
-
-                // IMPORTANT!!!! Has to be set everytime here!!!!!
-                // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
-                //cgJsClassAdmin.index.indexeddb.setAdminData(cgVersionCurrent);
-
-                var $wpBodyContent = jQuery('#wpbody-content').empty();
-
-                $wpBodyContent.empty();
-                //  var htmlDom = new DOMParser().parseFromString(response, 'text/html');
-                //   var html = htmlDom.firstChild.innerHTML;
-
-                $wpBodyContent.find('#cgBackendLoader').remove();
-
-                $wpBodyContent.append($response.find('body').html());// stats with html and contains body. Body content has to be inserted. Otherwise error because html can not be inserted in html.
-                jQuery('#cgGalleryLoader').addClass('cg_hide');
-
-                if($formLinkObject.hasClass('cg_load_backend_copy_gallery')){
-
-                    if($wpBodyContent.find('#cgProcessedImages').length){
-                        $formLinkObject.find('.cg_copy_start').val($wpBodyContent.find('#cgProcessedImages').val());
-                        $formLinkObject.find('.option_id_next_gallery').val($wpBodyContent.find('#cgNextIdGallery').val());
-                        cgJsClassAdmin.index.functions.cgLoadBackend($formLinkObject,true,true,true);
-                    }else{
-                        if($wpBodyContent.find('#cgGalleryBackendDataManagement').length){
-                            cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
-                            location.hash = '#option_id='+$wpBodyContent.find('#cgNextIdGallery').val()+'&edit_gallery=true';
-
-                            cgJsClassAdmin.gallery.load.init(jQuery,false,$formLinkObject);
-                        }
-                    }
-
-                }else{
-
-                    // setTimeout removed since 14.0.4
-                 //  if(jQuery("#cgOptionsLoader").length){
-                        setTimeout(function () {
-                            jQuery("#cgOptionsLoader").addClass('cg_hide');
-                            //jQuery("#cg_main_options").addClass('cg_fade_in_0_2');
-                            jQuery("#cg_main_options").removeClass('cg_hidden');
-                            jQuery("#cg_save_all_options").removeClass('cg_hidden');
-                        },50);
-               //    }
-
-                    if($wpBodyContent.find('#cgGalleryBackendDataManagement').length){
-                        cgJsClassAdmin.gallery.load.init(jQuery,false,$formLinkObject);
-                    }
-
-                    if($wpBodyContent.find('#cg_main_options').length){
-                        cgJsClassAdmin.options.functions.loadOptionsArea(jQuery,$formLinkObject,$response);
-                    }
-
-                    if($wpBodyContent.find('#ausgabe1.cg_create_upload').length){
-                        cgJsClassAdmin.createUpload.functions.load(jQuery,$formLinkObject,$response);
-                    }
-
-                    if($wpBodyContent.find('#ausgabe1.cg_registry_form_container').length){
-                        cgJsClassAdmin.createRegistry.functions.load(jQuery,$formLinkObject,$response);
-                    }
-
-                    if($wpBodyContent.find('#mainTable.cg-main-table').length){
-                        cgJsClassAdmin.mainMenu.functions.load(jQuery,$formLinkObject,$response);
-                    }
-
-                    if($wpBodyContent.find('#cgImgThumbContainerMain').length){
-                        jQuery("#cg_rotate_image").addClass('cg_hidden');
-                        setTimeout(function (){// is set to go sure content loaded when adding height to rotate container
-                        cgJsClassAdmin.gallery.functions.cgRotateOnLoad(jQuery);
-                            jQuery("#cg_rotate_image").removeClass('cg_hidden');
-                        },200);
-                    }
-
-                    jQuery("#cg_changes_saved").fadeOut(4000);
-                    //cgJsClassAdmin.gallery.vars.cgLoadOptions(jQuery);
-                    //window.scrollTo(0,0);
-
-                }
-
-            }
-
-            cgJsClassAdmin.index.functions.noteIfIsIE();
-
-
-        }).fail(function(xhr, status, error) {
-
-            cgJsClassAdmin.index.functions.noteIfIsIE();
-
-
-        }).always(function() {
-
         });
+
+        $cg_main_container.find('form').each(function (){
+            if($(this).find('#cgNonce').length){
+                $(this).find('#cgNonce').replaceWith($('<input type="hidden" id="cgNonce" name="cg_nonce" value="'+cg_nonce+'" />'))
+            }else{
+                $(this).prepend($('<input type="hidden" id="cgNonce" name="cg_nonce" value="'+cg_nonce+'" />'))
+            }
+            var action = $(this).attr('action');
+            if(action.indexOf('cg_nonce=')===-1){
+                var hrefWithNonce = action+'&cg_nonce='+cg_nonce;
+                $(this).attr('action',hrefWithNonce);
+            }
+        });
+    },
+    newVersionReload: function () {
+
+        var $cg_main_container = jQuery('#cg_main_container');
+
+        $cg_main_container.prepend('<p id="cgNewGalleryVersionDetected">New Contest Gallery version detected. Page needs to be reloaded. <br>Reload will be initiated ...</p>');
+
+        jQuery('body').get(0).scrollIntoView();
+        jQuery('body').addClass('cg_pointer_events_none cg_overflow_y_hidden');
+
+        setTimeout(function () {
+            // set always this as backup! Before set in indexedDB
+            // since 25.12.2020, simple version check, no localStorage or IndexedDB check anymore
+            //localStorage.setItem(cgJsClassAdmin.index.vars.cgVersionLocalStorageName, cgVersionCurrent);
+            //cgJsClassAdmin.index.indexeddb.setAdminData(cgVersionCurrent,true);
+            location.reload();
+        },4000);
     },
     versionToLowForTinymce: '<p class="cg-version-to-low-for-tinymce">WordPress version 4.8 and higher is required to display this textarea as modern TinyMCE editor</p>',
     getWpVersionAsInteger: function () {
@@ -267,13 +247,15 @@ cgJsClassAdmin.index.functions = {
         if(wpVersionInt.toString().length==1){// then must be version like 5. Add further 00;
             wpVersionInt = wpVersionInt*100;
         }else if(wpVersionInt.toString().length==2){// then must be version like 5-5. Add further 0;
-            wpVersionInt = parseInt(wpVersionInt*10);
+            wpVersionInt = parseInt(parseInt(wpVersionInt)*10);
         }
 
         return wpVersionInt;
 
     },
     initializeEditor: function(id){
+  /*      console.trace();
+        debugger*/
 
         if(cgJsClassAdmin.index.functions.getWpVersionAsInteger()>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){// then tinymce can be initialized
 
@@ -307,21 +289,31 @@ cgJsClassAdmin.index.functions = {
 
         if(cgJsClassAdmin.index.functions.getWpVersionAsInteger()>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){// then tinymce can be initialized
 
+            var i = 0;
             $textareas.each(function () {// do only for visible first
-
-                cgJsClassAdmin.index.functions.initializeEditor($(this).attr('id'));
-
+                var $element = $(this);
+                setTimeout(function (){
+                    cgJsClassAdmin.index.functions.initializeEditor($element.attr('id'));
+                },i)
+                i++;
             });
+
+            console.log('textareas');
+            console.log(i);
 
         }else{// let textarea as textarea and show message
 
             $textareas.each(function () {// do only for visible first
 
-               $(cgJsClassAdmin.index.functions.versionToLowForTinymce).insertAfter('#'+$(this).attr('id'));// have to be id, does not work with object!
+                $(cgJsClassAdmin.index.functions.versionToLowForTinymce).insertAfter('#'+$(this).attr('id'));// have to be id, does not work with object!
 
             });
 
         }
+
+        /*        setTimeout(function (){
+                    jQuery('.wp-editor-wrap').find('iframe').css('height','100px');
+                },100);*/
 
     },
     checkIfIsIE: function () {
@@ -347,7 +339,7 @@ cgJsClassAdmin.index.functions = {
 
         if(cgJsClassAdmin.index.vars.isIE){
             jQuery('#cgIeWarning').remove();
-            jQuery('#wpbody-content').prepend('<p id="cgIeWarning" style="width:937px;text-align:center;">' +
+            jQuery('#cg_main_container').prepend('<p id="cgIeWarning" style="width:100%;text-align:center;">' +
                 '<b>You are using Internet Explorer which will not be supported anymore by Microsoft.</b><br>' +
                 'For proper backend functionality please use latest versions of currently supported browsers:<br>' +
                 'Chrome, Firefox, Edge, Opera' +
@@ -362,7 +354,11 @@ cgJsClassAdmin.index.functions = {
         );
 
     },
-    cgGoTo: function ($cgTranslationOther,timeout,isDoNotScrollTo,isRemoveScroll) {
+    cgGoTo: function ($cgTranslationOther,timeout,isDoNotScrollTo,scrollOffset) {
+
+        if(!scrollOffset){
+            scrollOffset = 300;
+        }
 
         if(!timeout){
             timeout = 0;
@@ -373,7 +369,7 @@ cgJsClassAdmin.index.functions = {
             //    console.trace();
             if(!isDoNotScrollTo){
                 jQuery('html, body').animate({
-                    scrollTop: $cgTranslationOther.offset().top - 300+'px'
+                    scrollTop: $cgTranslationOther.offset().top - scrollOffset+'px'
                 }, 0, function () {
                     //   jQuery('body,html').addClass('cg_no_scroll');
                     //    alert(3);

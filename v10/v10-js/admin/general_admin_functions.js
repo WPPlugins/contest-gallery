@@ -10,6 +10,12 @@ jQuery(document).ready(function($){
             $(this).append('<span class="cg_tooltiptext">Edit gallery name</span>');
         }else if($(this).hasClass('td_gallery_translation_edit')){
             $(this).append('<span class="cg_tooltiptext">Copy translation</span>');
+        }else if($(this).hasClass('td_gallery_info_shortcode_conf')){
+            $(this).append('<span class="cg_tooltiptext">Shortcode interval configuration</span>');
+        }else if($(this).hasClass('td_gallery_info_shortcode_conf_status_on')){
+            $(this).append('<span class="cg_tooltiptext">Shortcode is on in interval</span>');
+        }else if($(this).hasClass('td_gallery_info_shortcode_conf_status_off')){
+            $(this).append('<span class="cg_tooltiptext">Shortcode is off out of interval</span>');
         }else{
             $(this).append('<span class="cg_tooltiptext">Copy shortcode</span>');
         }
@@ -17,12 +23,10 @@ jQuery(document).ready(function($){
     });
 
     $(document).on('mouseleave','.cg_tooltip',function () {
-
         $(this).find('.cg_tooltiptext').remove();
-
     });
 
-    $(document).on('click','.cg_tooltip',function () {
+    $(document).on('click','.cg_tooltip:not(.td_gallery_info_shortcode_conf)',function () {
         if($(this).hasClass('td_gallery_translation_edit')){
             var $containerWithToCopyValue = $(this).parent().clone();
             $containerWithToCopyValue.find('span,br').remove();

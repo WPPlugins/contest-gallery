@@ -21,8 +21,12 @@ if(!function_exists('cg_json_upload_form_info_data_files')){
             mkdir($jsonUpload,0755,true);
         }
 
-        $f_InputForGallery = $wpdb->get_var("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = $GalleryID ORDER BY id DESC LIMIT 1");
-        $f_TagInGallery = $wpdb->get_var("SELECT Field2IdGalleryView FROM $tablename_options_visual WHERE GalleryID = $GalleryID ORDER BY id DESC LIMIT 1");
+        $optionsVisual = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE GalleryID = $GalleryID");
+
+        $f_InputForGallery = $optionsVisual->Field1IdGalleryView;
+        $f_TagInGallery = $optionsVisual->Field2IdGalleryView;
+        $SubTitle = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = $GalleryID AND SubTitle = 1");
+        $ThirdTitle = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = $GalleryID AND ThirdTitle = 1");
 
         $Field1IdGalleryViewToSelect = '';
 
@@ -36,7 +40,17 @@ if(!function_exists('cg_json_upload_form_info_data_files')){
             $Field2IdGalleryViewToSelect = " OR (GalleryID=$GalleryID AND id=$f_TagInGallery)";
         }
 
-        $singleViewOrderDataJson = $wpdb->get_results("SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_form_input WHERE (GalleryID = $GalleryID AND Show_Slider = 1 AND Active = 1)$Field1IdGalleryViewToSelect$Field2IdGalleryViewToSelect ORDER BY Field_Order DESC");
+        $SubTitleToSelect = '';
+        if(!empty($SubTitle)){
+            $SubTitleToSelect = " OR (GalleryID=$GalleryID AND id=$SubTitle)";
+        }
+
+        $ThirdTitleToSelect = '';
+        if(!empty($ThirdTitle)){
+            $ThirdTitleToSelect = " OR (GalleryID=$GalleryID AND id=$ThirdTitle)";
+        }
+
+        $singleViewOrderDataJson = $wpdb->get_results("SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_form_input WHERE (GalleryID = $GalleryID AND Show_Slider = 1 AND Active = 1)$Field1IdGalleryViewToSelect$Field2IdGalleryViewToSelect$SubTitleToSelect$ThirdTitleToSelect ORDER BY Field_Order DESC");
 
         $watermarkPositionRowForDataJson = $wpdb->get_row("SELECT id, WatermarkPosition FROM $tablename_form_input WHERE GalleryID = $GalleryID AND WatermarkPosition != '' AND Active = 1");
 

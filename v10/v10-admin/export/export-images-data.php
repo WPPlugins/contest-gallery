@@ -41,19 +41,19 @@ if(!function_exists('cg_images_data_csv_export')){
 
         $selectAllGalleryVotes = $wpdb->get_results($wpdb->prepare( "
                 SELECT pid, Rating, RatingS
-                 FROM  $tablename_ip 
+                 FROM  $tablename_ip
                  WHERE GalleryID = %d 
 				ORDER BY pid DESC
         ",[$GalleryID]));
 
-        /*        $selectAllGalleryVotesSqlArray = [];
+/*        $selectAllGalleryVotesSqlArray = [];
 
-                foreach ($selectAllGalleryVotes as $row){
-                    $selectAllGalleryVotesSqlArray[$row->id] = [];
-                    $selectAllGalleryVotesSqlArray[$row->id]['pid'] = $row->id;
-                    $selectAllGalleryVotesSqlArray[$row->id]['Rating'] = $row->Rating;
-                    $selectAllGalleryVotesSqlArray[$row->id]['RatingS'] = $row->RatingS;
-                }*/
+        foreach ($selectAllGalleryVotes as $row){
+            $selectAllGalleryVotesSqlArray[$row->id] = [];
+            $selectAllGalleryVotesSqlArray[$row->id]['pid'] = $row->id;
+            $selectAllGalleryVotesSqlArray[$row->id]['Rating'] = $row->Rating;
+            $selectAllGalleryVotesSqlArray[$row->id]['RatingS'] = $row->RatingS;
+        }*/
 /*
         $addVotesArray = [];
 
@@ -266,6 +266,18 @@ if(!function_exists('cg_images_data_csv_export')){
         $csvData[$i][$r]='Winner';
         $r++;
         $csvData[$i][$r]='Informed';
+        $r++;
+        $csvData[$i][$r]='EXIF: DateTimeOriginal';
+        $r++;
+        $csvData[$i][$r]='EXIF: MakeAndModel';
+        $r++;
+        $csvData[$i][$r]='EXIF: ApertureFNumber';
+        $r++;
+        $csvData[$i][$r]='EXIF: ExposureTime';
+        $r++;
+        $csvData[$i][$r]='EXIF: ISOSpeedRatings';
+        $r++;
+        $csvData[$i][$r]='EXIF: FocalLength';
         $r++;
 
         //Bestimmung der Spalten Namen
@@ -628,6 +640,53 @@ if(!function_exists('cg_images_data_csv_export')){
             $r++;
             $csvData[$i][$r]=$value->Informed;
             $r++;
+            $DateTimeOriginal = '';
+            $MakeAndModel = '';
+            $ApertureFNumber = '';
+            $ExposureTime = '';
+            $ISOSpeedRatings = '';
+            $FocalLength = '';
+            if(!empty($value->Exif)){
+                $ExifData = unserialize($value->Exif);
+                if(is_array($ExifData)){
+                    if(!empty($ExifData['DateTimeOriginal'])){
+                        $DateTimeOriginal = $ExifData['DateTimeOriginal'];
+                        $DateTimeOriginal = explode(' ',$DateTimeOriginal);
+                        $DateTimeOriginal = $DateTimeOriginal[0];
+                        $DateTimeOriginal = str_replace(':','-',$DateTimeOriginal);
+                    }
+                    if(!empty($ExifData['MakeAndModel'])){
+                        $MakeAndModel = $ExifData['MakeAndModel'];
+                    }else if($ExifData['Model']){
+                        $MakeAndModel = $ExifData['Model'];
+                    }
+                    if($ExifData['ApertureFNumber']){
+                        $ApertureFNumber = $ExifData['ApertureFNumber'];
+                    }
+                    if($ExifData['ExposureTime']){
+                        $ExposureTime = $ExifData['ExposureTime'];
+                    }
+                    if($ExifData['ISOSpeedRatings']){
+                        $ISOSpeedRatings = $ExifData['ISOSpeedRatings'];
+                    }
+                    if($ExifData['FocalLength']){
+                        $FocalLength = $ExifData['FocalLength'];
+                    }
+                }
+            }
+            $csvData[$i][$r]=$DateTimeOriginal;
+            $r++;
+            $csvData[$i][$r]=$MakeAndModel;
+            $r++;
+            $csvData[$i][$r]=$ApertureFNumber;
+            $r++;
+            $csvData[$i][$r]=$ExposureTime;
+            $r++;
+            $csvData[$i][$r]=$ISOSpeedRatings;
+            $r++;
+            $csvData[$i][$r]=$FocalLength;
+            $r++;
+
             //       var_dump($r);
 
             $selectSQLentries = $wpdb->get_results( "SELECT * FROM $tablenameentries WHERE pid = '$pidCSV' ORDER BY Field_Order ASC");

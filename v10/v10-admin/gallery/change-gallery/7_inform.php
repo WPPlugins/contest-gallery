@@ -30,11 +30,16 @@ if ($informORnot == 1) {
 
                     $post_title = $_POST['cg_image_name'][$value];
 
-                    if ($urlCheck == 1 and $url == true) {
+                    if ($urlCheck == 1) {
 
-                        $url1 = $url . "#!gallery/$GalleryID/image/$value/$post_title";
+                        if(!empty($galeryrow->WpPageParent)){
+                            $WpPage = $wpdb->get_var($wpdb->prepare("SELECT WpPage FROM $tablename WHERE id = %d",[$key]));
+                            $url1 = get_permalink($WpPage);
+                        }else{
+                            $url1 = $url . "#!gallery/$GalleryID/image/$value/$post_title";
+                        }
+
                         $replacePosUrl = '$url$';
-
                         $Msg = str_ireplace($replacePosUrl, $url1, $contentMail);
 
                     }else{

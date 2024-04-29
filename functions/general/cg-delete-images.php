@@ -26,11 +26,7 @@ if(!function_exists('cg_delete_images')){
 
 // Wordpress Uploadordner bestimmen. Array wird zur�ck gegeben.
         $upload_dir = wp_upload_dir();
-
-        $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images.json";
-        $fp = fopen($jsonFile, 'r');
-        $imageArray = json_decode(fread($fp, filesize($jsonFile)),true);
-        fclose($fp);
+	    $imageArray = [];
 
         if(file_exists($upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
 
@@ -53,6 +49,9 @@ if(!function_exists('cg_delete_images')){
         }
 
         foreach($deleteValuesArray as $key => $value){
+            // important!!! do not remove!!! might come from $_POST['cg_delete'] and has to be absint for sure!!!
+            // found by patchstack.com
+            $value = absint($value);
             /*echo '<input type="hidden" disabled name="imageUnlinkOrigin[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.'.$value->ImgType.'" class="image-delete">';
             echo '<input type="hidden" disabled name="imageUnlink300[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'-300width.'.$value->ImgType.'" class="image-delete">';
             echo '<input type="hidden" disabled name="imageUnlink624[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'-624width.'.$value->ImgType.'" class="image-delete">';
@@ -140,6 +139,18 @@ if(!function_exists('cg_delete_images')){
                 }
             }
 
+            if(!empty($imageData->WpPage)){
+                wp_delete_post($imageData->WpPage,true);
+            }
+            if(!empty($imageData->WpPageUser)){
+                wp_delete_post($imageData->WpPageUser,true);
+            }
+            if(!empty($imageData->WpPageNoVoting)){
+                wp_delete_post($imageData->WpPageNoVoting,true);
+            }
+            if(!empty($imageData->WpPageWinner)){
+                wp_delete_post($imageData->WpPageWinner,true);
+            }
 
             $deleteQuery = 'DELETE FROM ' . $tablename . ' WHERE';
             $deleteQuery .= ' id = %d';
@@ -184,7 +195,7 @@ if(!function_exists('cg_delete_images')){
                 $deleteParameters
             ));
 
-            if((!empty($_POST['cgDeleteOriginalImageSourceAlso']) OR $DeleteFromStorageIfDeletedInFrontend) AND !$isConsecutiveDeletionOfDeletedWpUploads){
+            if(((!empty($_POST['cgDeleteOriginalImageSourceAlso']) OR $DeleteFromStorageIfDeletedInFrontend) AND !$isConsecutiveDeletionOfDeletedWpUploads) && !empty($imageData->WpUpload)){
                 wp_delete_attachment($imageData->WpUpload);
                 $deletedWpUploads[] = $imageData->WpUpload;
             }
@@ -206,33 +217,23 @@ if(!function_exists('cg_delete_images')){
 
         // korrekturskript ENDE
 
-        $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images.json";
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, json_encode($imageArray));
-        fclose($fp);
+	    // images.json was used in older versions before 22.0.0, irrelevant now, but still will checked in many paces, has to be removed in the fture
+        if(empty($imageArray) || !is_array($imageArray)){// then data was corrected without having activated images
+            $imageArray = [];
+        }
 
         // !IMPORTANT otherwise indexed db will be not reloaded
         $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-gallery-tstamp.json";
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, json_encode(time()));
-        fclose($fp);
+        file_put_contents($jsonFile, json_encode(time()));
 
         if(file_exists($upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
-
             $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json";
-            $fp = fopen($jsonFile, 'w');
-            fwrite($fp, json_encode($imagesInfoValuesArray));
-            fclose($fp);
-
+            file_put_contents($jsonFile,json_encode($imagesInfoValuesArray));
         }
 
         if(file_exists($upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json")){
-
             $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
-            $fp = fopen($jsonFile, 'w');
-            fwrite($fp, json_encode($imagesSortValuesArray));
-            fclose($fp);
-
+            file_put_contents($jsonFile,json_encode($imagesSortValuesArray));
         }
 
         return $deletedWpUploads;
@@ -291,14 +292,16 @@ if(!function_exists('cg_delete_images_of_deleted_wp_uploads')){
                 $MultipleFilesNewArray =[];
                 $MultipleFilesArray = unserialize($rowObject->MultipleFiles);
                 $newOrder = 1;
-
-                foreach ($MultipleFilesArray as $order => $array){// als with realIdSource must be already deleted before
-                    if(!empty($array['isRealIdSource']) && in_array($array['WpUpload'],$deletedWpUploads)){
-                        $hasRealIdDeleted = true;
+                
+                if(!empty($MultipleFilesArray)){//check for sure if really exists and unserialize went right, because might happen that "" was in database from earlier versions
+                    foreach ($MultipleFilesArray as $order => $array){// als with realIdSource must be already deleted before
+                        if(!empty($array['isRealIdSource']) && in_array($array['WpUpload'],$deletedWpUploads)){
+                            $hasRealIdDeleted = true;
+                        }
+                        if(in_array($array['WpUpload'],$deletedWpUploads)){continue;}
+                        $MultipleFilesNewArray[$newOrder] = $array;
+                        $newOrder++;
                     }
-                    if(in_array($array['WpUpload'],$deletedWpUploads)){continue;}
-                    $MultipleFilesNewArray[$newOrder] = $array;
-                    $newOrder++;
                 }
 
                 /*                var_dump($MultipleFilesNewArray);

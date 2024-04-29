@@ -29,6 +29,16 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
+                        <p>$language_NoEntriesFound$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_NoEntriesFound]" maxlength="100" value="$translations[$l_NoEntriesFound]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
                         <p>$language_RandomSortSorting$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
@@ -165,16 +175,6 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_YouHaveAlreadyVotedThisPictures$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_YouHaveAlreadyVotedThisPictures]" maxlength="100" value="$translations[$l_YouHaveAlreadyVotedThisPictures]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
                         <p>$language_YouHaveAlreadyVotedThisCategory$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
@@ -219,6 +219,16 @@ echo <<<HEREDOC
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_OnlyRegisteredUsersCanVote]" maxlength="100" value="$translations[$l_OnlyRegisteredUsersCanVote]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_ThisEntryIsNotAWinner$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_ThisEntryIsNotAWinner]" maxlength="100" value="$translations[$l_ThisEntryIsNotAWinner]">
                     </div>
                 </div>
         </div>

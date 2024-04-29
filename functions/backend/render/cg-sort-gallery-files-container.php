@@ -8,7 +8,7 @@ if(!function_exists('cg_sort_gallery_files_container')){
 
             echo "<div id='cgSortGalleryFilesExplanation'>For <b>\"Custom\"</b> sorting. Available here in backend<br>and can be activated for frontend in  <b>\"Gallery view options\"</b><br>
 for <b>cg_gallery, cg_gallery_no_voting</b> and <b>cg_gallery_winner</b> shortcodes.".(((float)($galleryDBversion)<19) ? "<br><b>Please consider \"Preselect order on page load option\" also.</b>" : '')."
-<br>New added files appears at the top.</div>";
+<br>New added entries appears at the top.</div>";
             echo "<div class='cg-lds-dual-ring-gallery-hide cg_hide'></div>";
 
 // sort files hidden form
@@ -20,7 +20,7 @@ for <b>cg_gallery, cg_gallery_no_voting</b> and <b>cg_gallery_winner</b> shortco
         </form>
 
         <div  id="cg_sort_files_form_submit_button_container" class="cg_hide">
-            <div  id="cg_sort_files_form_submit_button" class="cg_backend_button_gallery_action">Change sorting</div>
+            <div  id="cg_sort_files_form_submit_button" class="cg_backend_button_gallery_action">Save sorting</div>
         </div>
         <?php
         echo "</div>";

@@ -22,7 +22,9 @@ else{
     $jsonOptions =json_decode(fread($fp,filesize($optionsFile)),true);
     fclose($fp);
 
+    $jsonOptionsInterval = (!empty($jsonOptions['interval'])) ? $jsonOptions['interval'] : [];
     $jsonOptions = (!empty($jsonOptions[$GalleryID])) ? $jsonOptions[$GalleryID] : $jsonOptions;
+    $jsonOptions['interval'] = $jsonOptionsInterval;
 
 }
 
@@ -111,6 +113,10 @@ $jsonOptions['general']['MaxResPNGon'] = $MaxResPNGon;
 $jsonOptions['general']['MaxResGIFon'] = $MaxResGIFon;
 $jsonOptions['general']['MaxResICOon'] = $MaxResICOon;
 
+$jsonOptions['general']['MinResJPGon'] = $MinResJPGon;
+$jsonOptions['general']['MinResPNGon'] = $MinResPNGon;
+$jsonOptions['general']['MinResGIFon'] = $MinResGIFon;
+
 $jsonOptions['general']['MaxResJPGwidth'] = $MaxResJPGwidth;
 $jsonOptions['general']['MaxResJPGheight'] = $MaxResJPGheight;
 $jsonOptions['general']['MaxResPNGwidth'] = $MaxResPNGwidth;
@@ -119,6 +125,13 @@ $jsonOptions['general']['MaxResGIFwidth'] = $MaxResGIFwidth;
 $jsonOptions['general']['MaxResGIFheight'] = $MaxResGIFheight;
 $jsonOptions['general']['MaxResICOwidth'] = $MaxResICOwidth;
 $jsonOptions['general']['MaxResICOheight'] = $MaxResICOheight;
+
+$jsonOptions['general']['MinResJPGwidth'] = $MinResJPGwidth;
+$jsonOptions['general']['MinResJPGheight'] = $MinResJPGheight;
+$jsonOptions['general']['MinResPNGwidth'] = $MinResPNGwidth;
+$jsonOptions['general']['MinResPNGheight'] = $MinResPNGheight;
+$jsonOptions['general']['MinResGIFwidth'] = $MinResGIFwidth;
+$jsonOptions['general']['MinResGIFheight'] = $MinResGIFheight;
 
 $jsonOptions['general']['OnlyGalleryView'] = $OnlyGalleryView;
 $jsonOptions['general']['SinglePicView'] = $SinglePicView;
@@ -196,13 +209,26 @@ $jsonOptions['general']['PostMaxMBfile'] = $PostMaxMBfile;
 
 $jsonOptions['general']['BulkUploadQuantity'] = $BulkUploadQuantity;
 $jsonOptions['general']['BulkUploadMinQuantity'] = $BulkUploadMinQuantity;
-$jsonOptions['general']['Version'] = $dbVersion;
+
+if($dbVersion>=21){
+    $jsonOptions['general']['Version'] = $VersionForScripts;
+    $jsonOptions['general']['VersionDecimal'] = $VersionDecimal;
+}else{
+    $jsonOptions['general']['Version'] = $dbVersion;
+    $jsonOptions['general']['VersionDecimal'] = 0;
+}
+
 $jsonOptions['general']['SliderLook'] = $SliderLook;
 $jsonOptions['general']['SliderLookOrder'] = $SliderLookOrder;
 $jsonOptions['general']['ContestStart'] = $ContestStart;
 $jsonOptions['general']['ContestStartTime'] = $ContestStartTime;
 
 $jsonOptions['general']['InformAdmin'] = $InformAdmin;
+
+$jsonOptions['general']['WpPageParent'] = $WpPageParent;
+$jsonOptions['general']['WpPageParentUser'] = $WpPageParentUser;
+$jsonOptions['general']['WpPageParentNoVoting'] = $WpPageParentNoVoting;
+$jsonOptions['general']['WpPageParentWinner'] = $WpPageParentWinner;
 
 $jsonOptions['general']['ShowExifModel'] = $ShowExifModel;
 $jsonOptions['general']['ShowExifApertureFNumber'] = $ShowExifApertureFNumber;
@@ -254,6 +280,7 @@ $jsonOptions['pro']['SliderFullWindow'] = $SliderFullWindow;
 $jsonOptions['pro']['CatWidget'] = $CatWidget;
 $jsonOptions['pro']['ShowOther'] = $ShowOther;
 $jsonOptions['pro']['ShowCatsUnchecked'] = $ShowCatsUnchecked;
+$jsonOptions['pro']['ShowCatsUnfolded'] = $ShowCatsUnfolded;
 
 $jsonOptions['pro']['HideRegFormAfterLogin'] = $HideRegFormAfterLogin;
 $jsonOptions['pro']['HideRegFormAfterLoginShowTextInstead'] = $HideRegFormAfterLoginShowTextInstead;
@@ -262,6 +289,7 @@ $jsonOptions['pro']['HideRegFormAfterLoginTextToShow'] = $HideRegFormAfterLoginT
 $jsonOptions['pro']['RegUserGalleryOnly'] = $RegUserGalleryOnly;
 $jsonOptions['pro']['RegUserGalleryOnlyText'] = $RegUserGalleryOnlyText;
 $jsonOptions['pro']['RegUserMaxUpload'] = $RegUserMaxUpload;
+$jsonOptions['pro']['RegUserMaxUploadPerCategory'] = $RegUserMaxUploadPerCategory;
 $jsonOptions['pro']['IsModernFiveStar'] = $IsModernFiveStar;
 $jsonOptions['pro']['VoteNotOwnImage'] = $VoteNotOwnImage;
 $jsonOptions['pro']['PreselectSort'] = $PreselectSort;
@@ -299,6 +327,16 @@ $jsonOptions['visual']['ThankVote'] = $ThankVote;
 
 $jsonOptions['visual']['EnableSwitchStyleGalleryButton'] = $EnableSwitchStyleGalleryButton;
 $jsonOptions['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = $SwitchStyleGalleryButtonOnlyTopControls;
+$jsonOptions['visual']['ShareButtons'] = $ShareButtons;
+$jsonOptions['visual']['TextBeforeWpPageEntry'] = $TextBeforeWpPageEntry;
+$jsonOptions['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
+$jsonOptions['visual']['ForwardToWpPageEntry'] = $ForwardToWpPageEntry;
+$jsonOptions['visual']['ForwardToWpPageEntryInNewTab'] = $ForwardToWpPageEntryInNewTab;
+$jsonOptions['visual']['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
+$jsonOptions['visual']['BackToGalleryButtonText'] = $BackToGalleryButtonText;
+$jsonOptions['visual']['TextDeactivatedEntry'] = $TextDeactivatedEntry;
+$jsonOptions['visual']['AdditionalCssEntryLandingPage'] = $AdditionalCssEntryLandingPage;
+$jsonOptions['visual']['AdditionalCssGalleryPage'] = $AdditionalCssGalleryPage;
 
 $jsonOptions['visual']['EnableSwitchStyleImageViewButton'] = $EnableSwitchStyleImageViewButton;
 $jsonOptions['visual']['SwitchStyleImageViewButtonOnlyImageView'] = $SwitchStyleImageViewButtonOnlyImageView;
@@ -308,5 +346,8 @@ $jsonOptions['pro']['InformUserVote'] = $InformUserVote;// is in contest_gal1ery
 $jsonOptions['pro']['InformUserVoteMailInterval'] = $InformUserVoteMailInterval;// is in contest_gal1ery_mail_user_vote table
 $jsonOptions['pro']['InformUserComment'] = $InformUserComment;// is in contest_gal1ery_mail_user_vote table
 $jsonOptions['pro']['InformUserCommentMailInterval'] = $InformUserCommentMailInterval;// is in contest_gal1ery_mail_user_vote table
+$jsonOptions['pro']['BackToGalleryButtonURL'] = $BackToGalleryButtonURL;
+$jsonOptions['pro']['WpPageParentRedirectURL'] = $WpPageParentRedirectURL;
+$jsonOptions['pro']['RedirectURLdeletedEntry'] = $RedirectURLdeletedEntry;
 /*$jsonOptions['pro']['BulkUploadType'] = $BulkUploadType;
 $jsonOptions['pro']['UploadFormAppearance'] = $UploadFormAppearance;*/

@@ -12,8 +12,15 @@ if(!function_exists('contest_gal1ery_check_confirmation_link')){
         ), $atts ) );
         $galeryID = trim($atts['id']);
 
+        $entryId = 0;
+        if(!empty($atts['entryId'])){
+            $entryId = $atts['entryId'];
+        }
+
         $wp_upload_dir = wp_upload_dir();
         $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
+
+        $shortcode_name = 'cg_mail_confirm';
 
         ob_start();
 

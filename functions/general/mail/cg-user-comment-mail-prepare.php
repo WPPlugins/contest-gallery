@@ -11,7 +11,10 @@ if (!function_exists('contest_gal1ery_user_comment_mail_prepare'))   {
         $wp_users = $wpdb->prefix . "users";
 
         $InformUserCommentMailInterval = $options['pro']['InformUserCommentMailInterval'];
-        $wpUserIdOfCommentedFile = $wpdb->get_var("SELECT WpUserId FROM $tablename WHERE id = $pictureID  ORDER BY id DESC LIMIT 1");
+        $rowObject = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$pictureID'  ORDER BY id DESC LIMIT 1");
+        $wpUserIdOfCommentedFile = $rowObject->WpUserId;
+        $WpPage = $rowObject->WpPage;
+
         $lastTstampFor = $wpdb->get_var("SELECT Tstamp FROM $tablename_user_comment_mails WHERE WpUserId = $wpUserIdOfCommentedFile  AND GalleryID = $galeryID ORDER BY id DESC LIMIT 1");
         $tstampToCompare=1*60*60;
         if($InformUserCommentMailInterval=='1m'){$tstampToCompare=1*60;}// for testing
@@ -84,10 +87,15 @@ if (!function_exists('contest_gal1ery_user_comment_mail_prepare'))   {
                         $counter = 0;
                         foreach ($filesAndCommentsCounterSinceTstampArray as $fileId => $fileCommentCounterArray){
                             $UserEntries .= '(<b>+'.$fileCommentCounterArray['counter'].'</b>) '.$fileCommentCounterArray['NamePic'].'<br/>';
-                            if(!empty($selectSQLemailUserComment->URL)){
-                                $UserEntries .= '<a href="'.$selectSQLemailUserComment->URL."#!gallery/$galeryID/file/".$fileCommentCounterArray['id']."/".$fileCommentCounterArray['NamePic'].'" target="_blank">'.$selectSQLemailUserComment->URL."#!gallery/$galeryID/file/".$fileCommentCounterArray['id']."/".$fileCommentCounterArray['NamePic'].'</a><br/><br/>';
+                            if(!empty($WpPage)){
+                                $WpPagePermalink = get_permalink($WpPage);
+                                $UserEntries .= '<a href="' . $WpPagePermalink . '" target="_blank">' . $WpPagePermalink . '</a><br/><br/>';
                             }else{
-                                $UserEntries .=  "Missing URL in options to provide full gallery link ...#!gallery/$galeryID/file/".$fileCommentCounterArray['id']."/".$fileCommentCounterArray['NamePic'].'<br/><br/>';
+                                if(!empty($selectSQLemailUserComment->URL)){
+                                    $UserEntries .= '<a href="'.$selectSQLemailUserComment->URL."#!gallery/$galeryID/file/".$fileCommentCounterArray['id']."/".$fileCommentCounterArray['NamePic'].'" target="_blank">'.$selectSQLemailUserComment->URL."#!gallery/$galeryID/file/".$fileCommentCounterArray['id']."/".$fileCommentCounterArray['NamePic'].'</a><br/><br/>';
+                                }else{
+                                    $UserEntries .=  "Missing URL in options to provide full gallery link ...#!gallery/$galeryID/file/".$fileCommentCounterArray['id']."/".$fileCommentCounterArray['NamePic'].'<br/><br/>';
+                                }
                             }
                             $counter++;
                             //max 10 urls should be displayed

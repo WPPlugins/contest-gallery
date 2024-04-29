@@ -1,5 +1,10 @@
 <?php
 
+/*echo "<pre>";
+print_r(debug_backtrace(3));
+echo "</pre>";
+die;*/
+
 // PLUGIN VERSION CHECK HERE
 
 contest_gal1ery_db_check();
@@ -17,11 +22,22 @@ if(!$cgProVersion){
     $cgProFalse = '';
     $cgProFalseText = '';
     $cgProFalseContainer = '';
-    $cgProVersionLink = '';
+    $cgProVersionLink = 'You are using PRO version';
+}
+
+// avoiding XSS script like for option_id && image_id
+// see vulnerability report patchscan.com
+//http://localhost/wp-admin/admin.php?page=contest-gallery%2Findex.php#users_management=true&option_id=a"><script>alert(2)</script>
+//https://patchstack.com/database/report-preview/18b2d6c1-1bdf-4a1d-a7f4-fc056d466716
+if(isset($_GET['option_id'])){
+    $_GET['option_id'] = absint($_GET['option_id']);
+}
+if(isset($_GET['image_id'])){
+    $_GET['image_id'] = absint($_GET['image_id']);
 }
 
 if(!empty($_POST['option_id'])){
-    $_GET['option_id'] = $_POST['option_id'];
+    $_GET['option_id'] = absint($_POST['option_id']);
 }
 
 if(!empty($_POST['edit_gallery'])){

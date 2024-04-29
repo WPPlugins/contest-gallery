@@ -1,11 +1,127 @@
 <?php
 
+if(!function_exists('cg_check_nonce')){
+    function cg_check_nonce(){
+        $cg_nonce = '';
+        if(isset($_POST['cg_nonce'])){
+            $cg_nonce = $_POST['cg_nonce'];
+        }else if(isset($_GET['cg_nonce'])){
+            $cg_nonce = $_GET['cg_nonce'];
+        }
+        if(empty($cg_nonce) || !wp_verify_nonce($cg_nonce, 'cg_nonce')){
+            echo '###cg_version###'.cg_get_version().'###cg_version###';
+            echo '###cg_nonce_invalid###';
+            die;
+        }
+    }
+}
+
+if(!function_exists('cg_create_nonce')){
+    function cg_create_nonce(){
+        $nonce = wp_create_nonce('cg_nonce');
+        echo "<input type='hidden' id='cg_nonce' value='$nonce' class='cg_do_not_remove_when_ajax_load cg_do_not_remove_when_main_empty' />";
+    }
+}
+
+if(!function_exists('cg_create_version_input')){
+    function cg_create_version_input(){
+        echo "<input type='hidden' id='cgGetVersionForUrlJs' value='".cg_get_version()."'  class='cg_do_not_remove_when_ajax_load cg_do_not_remove_when_main_empty' />";
+    }
+}
+
+
+if(!function_exists('cg_copy_table_row')){
+    function cg_copy_table_row($tableNameStringPart,$oldID, $valueCollect = [], $cgCopyType = '', $columns = null){
+
+        //
+        //$nextGalleryID=0,$cgCopyType='',$newPid = 0
+         //$f_input_id
+
+        global $wpdb;
+        $tableName = $wpdb->prefix . $tableNameStringPart;
+
+        // if cg_copy_table_row in a loop then does not need to get $columns again and again
+        if(empty($columns)){
+        $columns = $wpdb->get_results( "SHOW COLUMNS FROM $tableName" );
+        }
+
+        $columnsString = 'NULL';
+
+        $ratingFieldsArray = ['CountC','CountR','CountS','Rating','addCountS','addCountR1','addCountR2','addCountR3','addCountR4','addCountR5','addCountR6','addCountR7','addCountR8','addCountR9','addCountR10','CountR1','CountR2','CountR3','CountR4','CountR5','CountR6','CountR7','CountR8','CountR9','CountR10'
+        ];
+
+        foreach ($columns as $rowObject){
+            if($rowObject->Field=='id'){continue;}// should be always the first one
+            if($cgCopyType=='cg_copy_type_options_and_images'  && $tableNameStringPart=='contest_gal1ery' && in_array($rowObject->Field,$ratingFieldsArray)){// all rating has to be set on 0
+                // has to be simply in quotes then ""
+                $columnsString .= ', "0"';
+            } else if(!empty($valueCollect[$tableNameStringPart]) && !empty($valueCollect[$tableNameStringPart][$rowObject->Field])){
+                // has to be simply in quotes then ""#
+                if(is_serialized($valueCollect[$tableNameStringPart][$rowObject->Field])){
+                    $columnsString .= ', \''.$valueCollect[$tableNameStringPart][$rowObject->Field].'\'';
+                }else{
+                    $columnsString .= ', "'.$valueCollect[$tableNameStringPart][$rowObject->Field].'"';
+                }
+            }else{
+            $columnsString .= ', '.$rowObject->Field;
+        }
+        }
+
+        if($tableNameStringPart=='contest_gal1ery_options'){
+            $query = "INSERT INTO $tableName 
+    SELECT $columnsString 
+    FROM $tableName
+    WHERE id = $oldID";
+            $wpdb->query($query);
+            $nextId = $wpdb->insert_id;
+            return $nextId;
+        }else if(
+                $tableNameStringPart=='contest_gal1ery' ||
+                $tableNameStringPart=='contest_gal1ery_f_input' ||
+                $tableNameStringPart=='contest_gal1ery_f_output' ||
+                $tableNameStringPart=='contest_gal1ery_categories' ||
+                $tableNameStringPart=='contest_gal1ery_comments_notification_options' ||
+                $tableNameStringPart=='contest_gal1ery_entries'
+        ){
+            $query = "INSERT INTO $tableName 
+    SELECT $columnsString 
+    FROM $tableName
+    WHERE id = $oldID";
+
+            /*if($tableNameStringPart=='contest_gal1ery_f_input'){
+                var_dump($tableName);
+                echo "<br>";
+                var_dump($oldID);
+                echo "<br>";
+                var_dump($columnsString);
+                echo "<br>";
+                var_dump($query);
+                echo "<br>";
+            }*/
+
+            $wpdb->query($query);
+            $nextId = $wpdb->insert_id;
+
+
+            return $nextId;
+        }else{
+            $query = "INSERT INTO $tableName 
+    SELECT $columnsString 
+    FROM $tableName
+    WHERE GalleryID = $oldID";
+            $wpdb->query($query);
+            $nextId = $wpdb->insert_id;
+            return $nextId;
+        }
+    }
+}
+
 if(!function_exists('cg_check_headers_sent')){
     function cg_check_headers_sent(){
         if(headers_sent()){
             ?>
             <script data-cg-processing="true">
-                cgJsClass.gallery.function.message.show('Some other plugin have already sent headers. Login not possible.');
+                cgJsClass.gallery.function.message.show(undefined,'Some other plugin have already sent headers. Login not possible.');
             </script>
             <?php
             return true;
@@ -110,6 +226,7 @@ if(!function_exists('cg_echo_last_sql_error')){
         return $lastError;
     }
 }
+
 if(!function_exists('cg_get_time_based_on_wp_timezone_conf')){
     function cg_get_time_based_on_wp_timezone_conf($unixtstmp,$format){// unixtime always gmt+0/utc+0
 
@@ -118,6 +235,15 @@ if(!function_exists('cg_get_time_based_on_wp_timezone_conf')){
         $dt->modify("$minutes minutes");
         return $dt->format($format);
 
+    }
+}
+
+if(!function_exists('cg_get_date_time_object_based_on_wp_timezone_conf')){
+    function cg_get_date_time_object_based_on_wp_timezone_conf($unixtstmp){// unixtime always gmt+0/utc+0
+        $dt = DateTime::createFromFormat('U', $unixtstmp);// this always creates gmt+0/utc+0
+        $minutes = get_option('gmt_offset')*60;
+        $dt->modify("$minutes minutes");
+        return $dt;
     }
 }
 
@@ -155,7 +281,7 @@ if(!function_exists('cg_set_json_data_of_row_objects')){
 
         }
 
-        cg_set_data_in_images_files_with_all_data($galeryID,$imagesArray,true);
+        //cg_set_data_in_images_files_with_all_data($galeryID,$imagesArray,true);
 
         cg_create_no_script_html($imagesArray,$galeryID);
 
@@ -171,6 +297,36 @@ if(!function_exists('cg_set_cookie')){
         $cookieValue = md5(uniqid('cg',true)).time();
         setcookie('contest-gal1ery-'.$galeryID.'-'.$type, $cookieValue, time() + (20 * 365 * 24 * 60 * 60), "/");
         return $cookieValue;
+    }
+}
+
+if(!function_exists('cg_create_contest_gallery_plugin_tag')){
+    function cg_create_contest_gallery_plugin_tag(){
+
+        $tag = wp_insert_term(
+            'Contest Gallery Plugin Tag', // the term
+            'post_tag', // the taxonomy
+            array(
+                'description'=> 'Do not remove. Will be recreated if required as long Contest Gallery plugin is activated. Tag for categorizing Contest Gallery Plugin entry pages. Helps to sort out entry pages in backend "Pages" area.  Will be removed when Contest Gallery plugin will be deleted.',
+                'slug' => 'contest-gallery-plugin-tag'
+            )
+        );
+
+     //   wp_set_post_tags()
+
+        return $tag;
+    }
+}
+
+if(!function_exists('cg_check_if_development')){
+    function cg_check_if_development(){
+        return false;
+        if(is_dir(plugin_dir_path( __FILE__  ).'../../../contest-gallery-js-and-css')){
+            return true;
+        }else{
+            return false;
+        }
+
     }
 }
 

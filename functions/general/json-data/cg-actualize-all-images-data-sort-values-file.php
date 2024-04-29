@@ -165,7 +165,7 @@ if(!function_exists('cg_actualize_all_images_data_sort_values_file')){
 
         $actualizingFilePath = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-sort-values-json-data-file.txt';
 
-        if(!file_exists($actualizingFilePath) OR $isActualizeInstant){
+        if(!file_exists($actualizingFilePath) OR $isActualizeInstant OR filesize($actualizingFilePath) == 0) {
 
             if(file_exists($wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-sort-values-tstamp.json')){
                 $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-sort-values-tstamp.json';

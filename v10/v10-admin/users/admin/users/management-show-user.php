@@ -74,10 +74,10 @@ if($GalleryName){$GalleryNameOrId="$GalleryName";}
 else {$GalleryNameOrId = "id $GalleryID";}
 
 
-echo "<div style='width:935px;background-color:#fff;border: thin solid black;padding-bottom:15px;' id='cg-search-results-container'>";
-echo "<div  id='cgManagementShowUsers' style='clear:both;padding:20px;margin:20px;padding-top:20px;border:thin solid black;padding-right: 20px;'>";
+echo "<div style='width:100%;background-color:#fff;padding-bottom:15px;box-shadow: 2px 4px 12px rgba(0,0,0,.08);border-radius: 8px;' id='cg-search-results-container'>";
+echo "<div  id='cgManagementShowUsers' style='clear:both;padding: 25px 20px 10px;'>";
 
-echo "<form method='POST' action='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$wpUserId&edit_registration_entries=true' class='cg_load_backend_submit'>";
+echo "<form method='POST' action='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$wpUserId&edit_registration_entries=true'  data-cg-submit-message='Changes Saved' class='cg_load_backend_submit'>";
 echo "<input type='hidden' name='get-data-management' value='true' >";
 
 if(!empty($_GET['wp_user_meta_entries']) OR !empty($_POST['wp_user_meta_entries'])){
@@ -109,13 +109,13 @@ if(!empty($selectProfileImage)){
 
     $WpUpload = $wpdb->get_var($wpdb->prepare( "SELECT WpUpload FROM $tablename WHERE WpUserId = %d AND IsProfileImage = 1",[$wpUserId]));
 
-    if(!empty($WpUpload)){
+        if(!empty($WpUpload)){
             echo "<input type='hidden' name='cg_input_image_upload_file_to_delete_wp_id' value='$WpUpload' id='cg_input_image_upload_file_to_delete_wp_id' disabled />";
             $imgSrcLarge=wp_get_attachment_image_src($WpUpload, 'large');
             if(!empty($imgSrcLarge)){
                 $imgSrcLarge=$imgSrcLarge[0];
                 echo "<div id='cg_input_image_upload_file_preview' >";
-                    echo "<div id='cg_input_image_upload_file_preview_img' style='background: url($imgSrcLarge) no-repeat center center;'>";
+                    echo "<div id='cg_input_image_upload_file_preview_img' style='background: url($imgSrcLarge) no-repeat;'>";
                     echo "</div>";
                 echo "</div>";
                 echo "<input type='button' id='cg_input_image_upload_file_to_delete_button' class='button cg-button-remove-profile-image cg-button-remove-profile-image-management-show-user' value='$language_RemoveProfileImage'>";

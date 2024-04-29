@@ -26,7 +26,12 @@ if(!empty($_POST['cg_delete'])){
     $MultipleFilesToDelete = [];
     if(count($filesWithDeletedWpUploadsInMultipleFiles)){
         foreach ($filesWithDeletedWpUploadsInMultipleFiles as $rowObject){
-            $MultipleFilesToDelete[$rowObject->id] = unserialize($rowObject->MultipleFiles);
+            if($rowObject->MultipleFiles!='""'){
+                $MultipleFiles = unserialize($rowObject->MultipleFiles);
+                if(!empty($MultipleFiles)){ //check for sure if really exists and unserialize went right, because might happen that "" was in database from earlier versions
+                    $MultipleFilesToDelete[$rowObject->id] = $MultipleFiles;
+                }
+            }
         }
     }
 

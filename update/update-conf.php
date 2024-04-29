@@ -21,7 +21,8 @@ return array(
         'Long_Text' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
         'ConfMailId' => array('COLUMN_TYPE' => 'INT(99)','DEFAULT' => 0),// Update ab 26.04.2020 afterwards
         'Checked' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 26.04.2020
-        'InputDate' => array('COLUMN_TYPE' => 'DateTime','DEFAULT' => '"0000-00-00 00:00:00"')// Update ab 14.06.2020, better then null, for all mysql versions and windows server: 0000-00-00 00:00:00
+        'InputDate' => array('COLUMN_TYPE' => 'DateTime','DEFAULT' => '"0000-00-00 00:00:00"'),// Update ab 14.06.2020, better then null, for all mysql versions and windows server: 0000-00-00 00:00:00
+        'Tstamp' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0)// Update ab 20.01.2023
     ),
     $tablename => array(
         'CountS' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update ab 11.06.2016
@@ -62,7 +63,11 @@ return array(
         'IsProfileImage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 26.12.2021
         'MultipleFiles' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 28.07.2022
         'CountCtoReview' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 11.09.2022
-        'PositionNumber' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 23.09.2022
+        'PositionNumber' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 23.09.2022
+        'WpPage' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
+        'WpPageUser' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
+        'WpPageNoVoting' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
+        'WpPageWinner' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update ab 31.12.2022
     ),
     $tablename_ip => array(
         'RatingS' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 0),// Update ab 11.06.2016
@@ -78,6 +83,9 @@ return array(
     $tablename_options => array(
         'HideUntilVote' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0), // first update
         'ActivateUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),
+        'MinResJPGon' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//  Update ab 26.08.2023
+        'MinResPNGon' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//  Update ab 26.08.2023
+        'MinResGIFon' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//  Update ab 26.08.2023
         'ContestEnd' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),
         'ContestEndTime' => array('COLUMN_TYPE' => 'VARCHAR(100)','DEFAULT' => '""'),
         'ShowAlways' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),
@@ -87,12 +95,18 @@ return array(
         'ForwardToURL' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),//  Update ab 05.02.2016
         'ForwardFrom' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),
         'ForwardType' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),
-        'MaxResJPGwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 800),//  Update ab 27.02.2016
-        'MaxResJPGheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 600),
-        'MaxResPNGwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 800),
-        'MaxResPNGheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 600),
-        'MaxResGIFwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 800),
-        'MaxResGIFheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 600),
+        'MaxResJPGwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),//  Update ab 27.02.2016
+        'MaxResJPGheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MaxResPNGwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MaxResPNGheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MaxResGIFwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MaxResGIFheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MinResJPGwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),//  Update ab 26.08.2023
+        'MinResJPGheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MinResPNGwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MinResPNGheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MinResGIFwidth' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
+        'MinResGIFheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 0),
         'ActivatePostMaxMB' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 05.03.2016
         'PostMaxMB' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2),
         'ActivateBulkUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),
@@ -131,6 +145,11 @@ return array(
         'MaxResICOheight' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2000),// Update ab 01.05.2022, DEFAULT is 2000, because when updating always has to be activated at beginning, but when create table is 0 !!!
         'ActivatePostMaxMBfile' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 06.05.2022
         'PostMaxMBfile' => array('COLUMN_TYPE' => 'INT(20)','DEFAULT' => 2),
+        'VersionDecimal' => array('COLUMN_TYPE' => 'DECIMAL(65,2)','DEFAULT' => 0),// Update ab 31.12.2022
+        'WpPageParent' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
+        'WpPageParentUser' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
+        'WpPageParentNoVoting' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
+        'WpPageParentWinner' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update ab 31.12.2022
     ),
     $tablename_options_visual => array(
         'ThumbViewBorderOpacity' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => 1), // first update
@@ -175,7 +194,15 @@ return array(
         'ThankVote' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 25.09.2021
         'GeneralID' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 18.11.2021
         'CopyOriginalFileLink' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 20.10.2022
-        'ForwardOriginalFile' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 20.10.2022
+        'ForwardOriginalFile' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 20.10.2022
+        'ShareButtons' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 20.10.2022
+        'TextBeforeWpPageEntry' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 20.10.2022
+        'TextAfterWpPageEntry' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 20.10.2022
+        'ForwardToWpPageEntry' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 20.10.2022
+        'ForwardToWpPageEntryInNewTab' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 20.10.2022
+        'ShowBackToGalleryButton' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 20.10.2022
+        'BackToGalleryButtonText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 20.10.2022
+        'TextDeactivatedEntry' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 20.10.2022
     ),
     $tablename_form_input => array(
         'Show_Slider' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016
@@ -185,7 +212,12 @@ return array(
         'ReCaLang' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 08.04.2019
         'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 23.06.2019 <<< Feld aber schon länger vorhanden
         'Version' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 27.04.2020
-        'WatermarkPosition' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""')// Update ab 02.01.2022
+        'WatermarkPosition' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""'),// Update ab 02.01.2022
+        'IsForWpPageTitle' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016
+        'IsForWpPageDescription' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016
+        'SubTitle' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 17.01.2023
+        'ThirdTitle' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 17.01.2023
+        'WpAttachmentDetailsType' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 28.05.2023
     ),
     $tablename_form_output => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 23.02.2019
@@ -220,6 +252,7 @@ return array(
         'RegUserGalleryOnly' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 06.10.2019
         'RegUserGalleryOnlyText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 06.10.2019
         'RegUserMaxUpload' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 25.11.2019
+        'RegUserMaxUploadPerCategory' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 25.11.2019
         'IsModernFiveStar' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 01.03.2020
         'GalleryUploadOnlyUser' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 05.03.2020
         'FbLikeNoShare' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 26.03.2020
@@ -228,6 +261,7 @@ return array(
         'PreselectSort' => array('COLUMN_TYPE' => 'VARCHAR(30)','DEFAULT' => '""'),// Update 03.05.2020 // might need 30 var char because of length of some sorting strings
         'UploadRequiresCookieMessage' => array('COLUMN_TYPE' => 'VARCHAR(1000)','DEFAULT' => '""'),// Update 19.05.2020 // might need 30 var char because of length of some sorting strings
         'ShowCatsUnchecked' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 07.06.2020
+        'ShowCatsUnfolded' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 05.08.2023
         'RegMailOptional' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 13.07.2020
         'CustomImageName' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),//Update 03.09.2020
         'CustomImageNamePath' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),//Update 03.09.2020
@@ -247,7 +281,12 @@ return array(
         'AllowUploadICO' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 01.05.2022, DEFAULT is 1, because when updating always has to be activated at beginning, but when create table is 0 !!!
         'AdditionalFiles' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 06.08.2022
         'AdditionalFilesCount' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 06.08.2022
-        'ReviewComm' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update ab 08.09.2022
+        'ReviewComm' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 08.09.2022
+        'BackToGalleryButtonURL' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 31.12.2022
+        'WpPageParentRedirectURL' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 31.12.2022
+        'RedirectURLdeletedEntry' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 31.12.2022
+        'InformAdminAllowActivateDeactivate' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 09.03.2023
+        'InformAdminActivationURL' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 09.03.2023
     ),
     $tablename_create_user_entries => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019

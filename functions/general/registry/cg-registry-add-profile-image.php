@@ -89,7 +89,7 @@ if(!function_exists('cg_registry_add_profile_image')){
 
         $dateiname = $post_title;
 
-        $userIP = cg_get_user_ip();
+        $userIP = sanitize_text_field(cg_get_user_ip());
 
         // updating string after all the 0 at the end does not work. That is why Version is not inserted there
         // default 0 to countr1-5 was added lately on 15.05.2020

@@ -52,7 +52,10 @@ cgJsClassAdmin.createUpload.tinymce = {
                         editor.selection.collapse(false);
                     });
                 }
-            });*/
+            });
+
+
+            */
 
 
 

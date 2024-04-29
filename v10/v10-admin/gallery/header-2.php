@@ -1,10 +1,10 @@
 <?php
+
 if($cgVersion<7){
-    echo "<div style='width:937px;text-align:center;font-size:20px;'>";
+    echo "<div style='width:100%;text-align:center;font-size:20px;'>";
     echo "<p style='font-size:16px;'>    
         <strong>Please create a new gallery</strong><br> Galleries created before update to version 7 have old logic and will not supported anymore.<br> You can also copy an old gallery.</p></div>";
 }
-
 
 if(!empty($categories)){
 
@@ -15,7 +15,7 @@ if(!empty($categories)){
     echo "<input type='hidden' name='cgGalleryHash' value='".md5(wp_salt( 'auth').'---cngl1---'.$GalleryID)."'>";
     echo "<input type='hidden' name='GalleryID' value='$GalleryID'>";
 
-    echo "<table style='border: thin solid black;width:937px;$CatWidgetColor;' id='cgCatWidgetTable'>";
+    echo "<table style='$CatWidgetColor;' id='cgCatWidgetTable'>";
     echo "<tr>";
     // !IMPORTANT Has to be here for action call!!!!
     echo "<input type='hidden' name='action' value='post_cg_gallery_save_categories_changes'>";
@@ -27,18 +27,22 @@ if(!empty($categories)){
     </div>
 </div>';
 
-    echo "<p id='cg_changes_saved_categories' style='font-size:18px;display:none;'><strong>Changes saved</strong></p>";
-$editCategoriesLink = '<a class="cg_load_backend_link" href="?page='.cg_get_version().'/index.php&define_upload=true&option_id='.$GalleryID.'&cg_go_to=cgSelectCategoriesField">
-<span>here...</span></a>';
-    echo "<div style='float:left;display:inline;width:50%;height:30px;padding-bottom: 24px;line-height: 24px;'>
-<strong>Show categories in gallery frontend</strong>. Categories can be edited $editCategoriesLink
-<br><strong>NOTE:</strong> files of unchecked categories will be not displayed in frontend</div>";
+    //echo "<p id='cg_changes_saved_categories' style='font-size:18px;display:none;'><strong>Changes saved</strong></p>";
+$editCategoriesLink = '<a id="cgEditGalleriesButton" href="?page='.cg_get_version().'/index.php&define_upload=true&option_id='.$GalleryID.'&cg_go_to=cgSelectCategoriesField">
+<span>Edit categories</span></a>';
+    echo "<div style='float:left;display:inline-block;'>
+$editCategoriesLink
+</div>";
     echo "<div style='float:right;display:inline;width:50%;height:30px;text-align:right;line-height: 24px;'>
 <strong style='margin-right:10px;'>Show categories widget in frontend</strong><input type='checkbox' name='CatWidget' id='CatWidget' value='on' $CatWidgetChecked /><br>
-Show categories unchecked on page load<span style='margin-right:10px;'></span><input type='checkbox' name='ShowCatsUnchecked' id='ShowCatsUnchecked' value='on' $ShowCatsUnchecked />
+Show categories unchecked on page load<span style='margin-right:10px;'></span><input type='checkbox' name='ShowCatsUnchecked' id='ShowCatsUnchecked' value='on' $ShowCatsUnchecked /><br>
+Show categories unfolded<span style='margin-right:10px;'></span><input type='checkbox' name='ShowCatsUnfolded' id='ShowCatsUnfolded' value='on' $ShowCatsUnfolded />
 </div>";
     echo "<input type='hidden' name='Category[Continue]'/>";
 
+    echo "<div style='clear:left;width: 100%;' >";
+        echo "<br><strong>NOTE:</strong> files of unchecked categories will be not displayed in frontend";
+    echo "</div>";
     echo "<div style='clear:left;display:flex;flex-wrap: wrap;width: 100%;' id='cgCategoriesCheckContainer'>";
 
     $countCategories = count($categories);
@@ -149,7 +153,7 @@ Show categories unchecked on page load<span style='margin-right:10px;'></span><i
 <div id="cgCategoryTotalActiveImagesValue" style="font-weight:bold;padding-right: 10px;font-size: 16px;color:'.$totalCountActiveImagesStyleColor.';">'.$totalCountActiveImages.'</div>
 </div>
 <div style="width: 50%;display:flex;justify-content: flex-end;">
-<span class="cg_save_categories_form cg_image_action_href"><span class="cg_image_action_span" style="text-align:center;padding: 5px 10px;font-weight:bold;">Save categories changes</span></span>
+<span class="cg_save_categories_form cg_image_action_href"><span class="cg_backend_button_gallery_action" style="min-width: 220px;font-weight: bold;">Save categories changes</span></span>
 </div>
                 </div>';
     echo "</div>";
@@ -170,6 +174,35 @@ cg_preview_images_to_delete_container($GalleryID);
 cg_sort_gallery_files_container($GalleryID,$optionsSQL->Version);
 
 cg_multiple_files_for_post_container();
+
+$assign_fields_png = plugins_url('/../../../v10/v10-css/assign-fields.png', __FILE__);
+
+?>
+<script>
+    cgJsClassAdmin.gallery.vars.assign_fields_png = <?php echo json_encode($assign_fields_png);?>;
+    cgJsClassAdmin.gallery.vars.categories = <?php echo json_encode($categories);?>;
+    if(cgJsClassAdmin.gallery.vars.categories){
+        var categoriesObject = {};
+        cgJsClassAdmin.gallery.vars.categories.forEach(function (value,index){
+            categoriesObject[value.id] = value.Name;
+        });
+        cgJsClassAdmin.gallery.vars.categories = categoriesObject;
+    }else{
+        cgJsClassAdmin.gallery.vars.categories = {};
+    }
+
+    cgJsClassAdmin.gallery.vars.upload_form_inputs = <?php echo json_encode($upload_form_inputs);?>;
+
+    var newInputsObjectByOrder = {};
+
+    cgJsClassAdmin.gallery.vars.upload_form_inputs.forEach(function (value,index){
+        newInputsObjectByOrder[value.Field_Order] = value;
+    });
+
+    cgJsClassAdmin.gallery.vars.upload_form_inputs = newInputsObjectByOrder;
+
+</script>
+<?php
 
 // form start has to be done after get data!!!
 echo "<form id='cgGalleryForm' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true' method='POST'>";
@@ -227,7 +260,7 @@ if($isAjaxCall){
 
 $cgVersionScripts = cg_get_version_for_scripts();
 
-echo "<input type='hidden' name='cgVersionScripts' id='cgVersionCgSortableContainer' value='$cgVersionScripts'>";
+echo "<input type='hidden' name='cgVersionScripts' id='cgVersionScripts' value='$cgVersionScripts'>";
 
 echo "<div class='cgViewControl $cg_hide_is_new_gallery' id='cgViewControl'>";
 
@@ -432,7 +465,7 @@ HEREDOC;
 
 $heredoc = <<<HEREDOC
 	<span class="cg-info-icon"><strong>info</strong></span>
-<span class="cg-info-container cg-info-container-gallery-order" style="display: none;">Custom fields can be added in "Edit upload form".
+<span class="cg-info-container cg-info-container-gallery-order" style="display: none;">Custom fields can be added in "Edit contact form".
 <br>Supported custom fields for sorting are:<br><b>Input, Textarea, Select, Select categories, Date, Email</b></span>
 HEREDOC;
 echo $heredoc;
@@ -466,18 +499,18 @@ echo "</div>";
 echo "<div id='cg_sort_files_div'>";
 
 ?>
-        <div style="margin-left: 20px; display: flex; align-items: center; justify-content: center;" id="cg_sort_files_form_button" class="cg_backend_button_gallery_action cg_hide">Sort added files</div>
+        <div style="margin-left: 20px; display: flex; align-items: center; justify-content: center;font-weight:bold;" id="cg_sort_files_form_button" class="cg_backend_button_gallery_action cg_hide">Sort entries</div>
 <?php
 echo "</div>";
 
 
 echo "<div id='cgPicsPerSite' class='cg_pics_per_site'>";
 echo"<div class='cg_show_all_pics_text'>&nbsp;&nbsp;Show pics per Site:</div>";
-echo "<div data-cg-step-value='10' class='cg_step' id='cg_step_10'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a></div>";
-echo "<div data-cg-step-value='20' class='cg_step' id='cg_step_20'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a></div>";
-echo "<div data-cg-step-value='30' class='cg_step' id='cg_step_30'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a></div>";
+echo "<div data-cg-step-value='10' class='cg_hover_effect cg_step' id='cg_step_10'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=10&start=$i&edit_gallery=true\">10</a></div>";
+echo "<div data-cg-step-value='20' class='cg_hover_effect cg_step' id='cg_step_20'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=20&start=$i&edit_gallery=true\">20</a></div>";
+echo "<div data-cg-step-value='30' class='cg_hover_effect cg_step' id='cg_step_30'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=30&start=$i&edit_gallery=true\">30</a></div>";
 if($max_input_vars>=2000){
-    echo "<div data-cg-step-value='50' class='cg_step' id='cg_step_50'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=50&start=$i&edit_gallery=true\">50</a></div>";
+    echo "<div data-cg-step-value='50' class='cg_hover_effect cg_step' id='cg_step_50'><a href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=50&start=$i&edit_gallery=true\">50</a></div>";
 }
 ?>
 
@@ -519,9 +552,8 @@ $checkCookieIdOrIP = '';
 }*/
 
 echo '<span class="cg-info-icon"><strong>info</strong></span>
-    <span class="cg-info-container cg-info-container-gallery-user" style="display: none;">Search by fields content, categories,
-file name, file id, EXIF data (if available), user email, user nickname'.$checkCookieIdOrIP.'<br><br><strong>Pay attention!<br>Database queries with searched value takes longer then without searched value</strong></span>';
-
+    <span class="cg-info-container cg-info-container-gallery-user" style="display: none;margin-top: 55px !important;margin-left: 180px !important;">Search by fields content, categories,
+file name, entry id, EXIF data (if available), user email, user nickname'.$checkCookieIdOrIP.'<br><br><strong>Pay attention!<br>Database queries with searched value takes longer then without searched value</strong></span>';
 ?>
 
     <script>
@@ -583,27 +615,27 @@ echo "<div>Show inactive only:</div><div><input type='checkbox' id='cgShowOnlyIn
 echo "</div>";
 
 echo "<div class='cg_image_checkbox_container_view_control '>
-<div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_activate_all\">
+<div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_activate_all\">
 <div class=\"cg_image_checkbox_action\">Activate all</div>
 <div class=\"cg_image_checkbox_icon\"></div>
 </div>
 
-<div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_deactivate_all\">
+<div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_deactivate_all\">
 <div class=\"cg_image_checkbox_action\">Deactivate all</div>
 <div class=\"cg_image_checkbox_icon\"></div>
 </div>
 
-<div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_delete_all\" >
+<div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_delete_all\" >
 <div class=\"cg_image_checkbox_action\">Delete all</div>
 <div class=\"cg_image_checkbox_icon\" style=\"margin-left: 50px;\"></div>
 </div>
 
-<div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_winner_all\">
+<div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_winner_all\">
 <div class=\"cg_image_checkbox_action\">Winner all</div>
 <div class=\"cg_image_checkbox_icon\"></div>
 </div>
 
-<div class=\"cg_image_action_href cg_image_checkbox cg_image_checkbox_not_winner_all\">
+<div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_not_winner_all\">
 <div class=\"cg_image_checkbox_action\">Not winner all</div>
 <div class=\"cg_image_checkbox_icon\"></div>
 </div>
@@ -626,7 +658,7 @@ if(!empty($isAjaxGalleryCall) && empty($_POST['cgBackendHash'])){// if ajax send
 
     echo "<div id='cgStepsNavigationTop'></div>";
 
-    echo "<ul id='cgSortable' style='width:895px;padding:20px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: thin solid black;margin-top:0px;'>";
+    echo "<ul id='cgSortable' style='width:100%;padding:20px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0px;border: thin solid black;margin-top:0px;'>";
 
     echo "<p style='text-align: center;'><b>New Contest Gallery Version detected. Please refresh this page one time manually.</b></p>";
 

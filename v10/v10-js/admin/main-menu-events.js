@@ -15,6 +15,7 @@ jQuery(document).ready(function ($) {
     $(document).on('click','#cgCopyMessageClose',function (e) {
         $('body').removeClass('cg_upload_modal_opened');
         $('#cgCopyMessageContainer').addClass('cg_hide');
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
     });
 
     $(document).on('click','.cg_copy_submit',function (e) {
@@ -65,6 +66,8 @@ jQuery(document).ready(function ($) {
             $('#cg_copy_for_v14_explanation').addClass('cg_hide');
         }
 
+        cgJsClassAdmin.gallery.functions.showCgBackendBackgroundDrop();
+
     });
 
     $(document).on('click','#cgCopyMessageSubmit',function (e) {
@@ -75,10 +78,7 @@ jQuery(document).ready(function ($) {
         $('#cgCopyMessageContainer').addClass('cg_hide');
         $('#mainTable').addClass('cg_hide');
         $('#cgCopyInProgressOnSubmit').removeClass('cg_hide');
-
-        cgJsClassAdmin.index.functions.cgLoadBackend(cgJsClassAdmin.mainMenu.vars.formLinkObject,true);
-
-
+        cgJsClassAdmin.index.functions.cgLoadBackend(cgJsClassAdmin.mainMenu.vars.formLinkObject.clone(),true);
     });
 
     $(document).on('click','#cgPurchaseLinkAndProVersionKeyEnterButton',function (e) {

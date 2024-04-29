@@ -1,5 +1,6 @@
 <?php
 
+
 /*                echo "SELECT
                                                 DISTINCT $tablename.*
                                                 FROM
@@ -126,6 +127,8 @@ if(empty($_POST['cg_show_only_winners']) AND empty($_POST['cg_show_only_active']
 //    var_dump("$selectWinnersOnly$selectActiveOnly$selectInactiveOnly" );
 //  var_dump("$search" );
 
+$searchIntval = absint($search);
+
 // partial connect with max two tables at same time, otherwise load to long!!!
 $countSearchSQLQuery = "SELECT COUNT(*) AS NumberOfRows FROM (
                                                 $checkCookieIdOrIP
@@ -190,20 +193,22 @@ $countSearchSQLQuery = "SELECT COUNT(*) AS NumberOfRows FROM (
                                                 WHERE 
                                                   $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                                                  $tablename.id LIKE %s 
+                                                  $tablename.id LIKE %s
                                                   ) A";
 
 $countSearchSQL = $wpdb->get_var($wpdb->prepare($countSearchSQLQuery,[
-    $GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
+    $GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$searchIntval.'%',
     $GalleryID,'%'.$search.'%',
     $GalleryID,$GalleryID,$GalleryID,'%'.$search.'%',
     $GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
     $GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%',
-    $GalleryID,'%'.$search.'%'
+    $GalleryID,'%'.$searchIntval.'%'
 ]));
 
+
+
 // partial connect with max two tables at same time, otherwise load to long!!!
-$selectSQL = $wpdb->get_results( "SELECT * FROM (
+$selectSQLquery = "SELECT * FROM (
                                                 $checkCookieIdOrIP
                                                 SELECT 
                                                 DISTINCT $tablename.*$orderByCount
@@ -267,20 +272,26 @@ $selectSQL = $wpdb->get_results( "SELECT * FROM (
                                                 WHERE 
                                                   $tablename.GalleryID = %d  
                                                   $selectWinnersOnly$selectActiveOnly$selectInactiveOnly AND  
-                                                  $tablename.id LIKE %s 
+                                                  $tablename.id LIKE %s
                                                   ) A
                                                  group by id order by %s $direction LIMIT %d, %d
-                                            ");
+                                            ";
 
-$countSearchSQL = $wpdb->get_var($wpdb->prepare($countSearchSQLQuery,[
-    $GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
+$selectSQL = $wpdb->get_results($wpdb->prepare($selectSQLquery,[
+    $GalleryID,$GalleryID,'%'.$search.'%','%'.$search.'%','%'.$searchIntval.'%',
     $GalleryID,'%'.$search.'%',
     $GalleryID,$GalleryID,$GalleryID,'%'.$search.'%',
     $GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%',
     $GalleryID,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%',
-    $GalleryID,'%'.$search.'%',
+    $GalleryID,'%'.$searchIntval.'%',
     $orderBy,$start,$step
 ]));
+
+
+//echo "<br>";
+//echo $wpdb->last_query;
+//echo "<br>";
+
 
 //  echo "<br>";
 //   echo "<br>";

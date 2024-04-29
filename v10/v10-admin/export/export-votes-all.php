@@ -104,17 +104,21 @@ if(!function_exists('cg_votes_csv_export_all')){
                 $tablename.id as pid, $tablename.WpUpload, 
                 $tablename_ip.id as ipId, $tablename_ip.pid, $tablename_ip.Tstamp, $tablename_ip.VoteDate, $tablename_ip.IP, $tablename_ip.Rating, $tablename_ip.RatingS, $tablename_ip.WpUserId, $tablename_ip.OptionSet, $tablename_ip.CookieId, $tablename_ip.Category, $tablename_ip.CategoriesOn 
                 FROM $tablename, $tablename_ip, $wpPosts, $wpUsers WHERE 
-				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
+				(($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
 				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
-				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename_ip.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString))  
+				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = $wpPosts.ID AND $tablename_ip.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString))) 
+				OR 
+				(($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = 0 AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
+				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = 0 AND $tablename.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)) OR 
+				($tablename_ip.GalleryID = %d AND $tablename_ip.pid = $tablename.id AND $tablename.WpUpload = 0 AND $tablename_ip.WpUserId = $wpUsers.ID AND ($tablename_ip.RatingS = 1$multipleRatingQueryString)))  
 				GROUP BY $tablename_ip.id 
 				ORDER BY $tablename_ip.id DESC
-                 ",[$GalleryID,$GalleryID,$GalleryID]));
+                 ",[$GalleryID,$GalleryID,$GalleryID,$GalleryID,$GalleryID,$GalleryID]));
 
         $csvData = array();
 
         $csvData[0][0] = 'gallery id: '.$GalleryID;
-        $csvData[1][0] = 'file id';
+        $csvData[1][0] = 'entry id';
         $csvData[1][1] = 'file name';
         $csvData[1][2] = 'file url';
         $csvData[1][3] = 'User recognition method';
@@ -136,9 +140,9 @@ if(!function_exists('cg_votes_csv_export_all')){
 
             $csvData[$i][$r] = $value->pid;
             $r++;
-            $csvData[$i][$r] = $value->post_title;
+            $csvData[$i][$r] = (!empty($value->WpUpload)) ? $value->post_title : '';// check by WpUpload is better
             $r++;
-            $csvData[$i][$r] = $value->guid;
+            $csvData[$i][$r] = (!empty($value->WpUpload)) ? $value->guid : '';// check by WpUpload is better
             $r++;
             $csvData[$i][$r] = $value->OptionSet;
             $r++;

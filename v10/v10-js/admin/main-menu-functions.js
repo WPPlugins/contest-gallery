@@ -9,9 +9,8 @@ cgJsClassAdmin.mainMenu.vars = {
 
 cgJsClassAdmin.mainMenu.functions = {
     load: function ($,$formLinkObject,$response) {
-        cgJsClassAdmin.mainMenu.vars.$cgMainMenuMainTable = $('#mainTable.cg-main-table');
+        cgJsClassAdmin.mainMenu.vars.$cgMainMenuMainTable = $('#cgMainMenuTable');
         cgJsClassAdmin.mainMenu.vars.$cgGoTopOptions = $('#cgGoTopOptions');
-        cgJsClassAdmin.mainMenu.vars.windowHeight = $(window).height();
         cgJsClassAdmin.options.vars.$cgGoTopOptions = null;
         cgJsClassAdmin.options.vars.windowHeight = null;
     },

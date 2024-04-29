@@ -13,25 +13,29 @@ if($is_user_logged_in){
 
 
 ?>
+<pre>
     <script data-cg-processing="true">
 
-        var index = <?php echo json_encode($galeryIDuser) ?>;
+        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
         cgJsData[index].onlyLoggedInUserImages = true;
         cgJsData[index].wpUserImageIds = [];
 
     </script>
+    </pre>
 <?php
 
 if(!empty($wpUserImageIds)){
     if(count($wpUserImageIds)){
         foreach($wpUserImageIds as $row){
             ?>
+            <pre>
             <script data-cg-processing="true">
 
-                var index = <?php echo json_encode($galeryIDuser) ?>;
-                cgJsData[index].wpUserImageIds.push(<?php echo json_encode($row->id) ?>);
+                var index = <?php echo json_encode($galeryIDuserForJs) ?>;
+                cgJsData[index].wpUserImageIds.push(<?php echo json_encode(intval($row->id)) ?>);// intval so later indexOf check goes right
 
             </script>
+            </pre>
             <?php
         }
     }

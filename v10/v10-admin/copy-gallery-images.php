@@ -14,6 +14,8 @@ $galleryJsonImagesFolder = $uploadFolder['basedir'] . '/contest-gallery/gallery-
 $galleryJsonInfoDir = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' . $nextIDgallery . '/json/image-info';
 $galleryJsonCommentsDir = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' . $nextIDgallery . '/json/image-comments';
 
+$tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
+$options = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$nextIDgallery'" );
 
 $imagesToProcess = $wpdb->get_var( $wpdb->prepare(
     "
@@ -51,6 +53,26 @@ $galleryToCopy = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename WHE
 // var_dump($galleryToCopy);
 //die;
 
+$collectForPostTitle = '';
+$WpUploadsArray = [];
+foreach ($galleryToCopy as $rowObject){
+    $WpUpload = $rowObject->WpUpload;
+    if($collectForPostTitle == ''){
+        $collectForPostTitle .= "ID = $WpUpload";
+    }else{
+        $collectForPostTitle .= " OR ID = $WpUpload";
+    }
+}
+
+
+$post_titles_array = [];
+$WpPostTitles = $wpdb->get_results( "SELECT DISTINCT ID, post_title FROM $table_posts WHERE ($collectForPostTitle)");
+foreach ($WpPostTitles as $WpPostTitle){
+    $post_titles_array[$WpPostTitle->ID] = $WpPostTitle->post_title;
+}
+
+$IsForWpPageTitleInputId = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$idToCopy' AND IsForWpPageTitle=1");
+
 // get $collectInputIdsArray
 $fp = fopen($galleryUpload . '/json/' . $nextIDgallery . '-collect-cat-ids-array.json', 'r');
 $collectCatIdsArray =json_decode(fread($fp,filesize($galleryUpload . '/json/' . $nextIDgallery . '-collect-cat-ids-array.json')),true);
@@ -64,7 +86,6 @@ if($cgVersion<7 && !empty($_POST['copy_v7'])){
 $valueCollect = array();
 $collectImageIdsArray = array();
 $collectActiveImageIdsArray = array();
-$collectImageActiveIdsArray = array();
 $imageRatingArray = array();
 $imagesDataArray = array();
 
@@ -73,13 +94,15 @@ $newIdsToCopyStringCollect = '';
 
 $Version = cg_get_version_for_scripts();
 
-foreach($galleryToCopy as $key => $value){
+$tableNameForColumns = $wpdb->prefix . 'contest_gal1ery';
+$columns = $wpdb->get_results( "SHOW COLUMNS FROM $tableNameForColumns" );
+foreach($galleryToCopy as $key => $rowObject){
 
     $imageRatingArray = array();
 
-    $WpUpload = $value->WpUpload;
-    $Active = $value->Active;
-    $lastImageIdOld = $value->id;
+    $WpUpload = $rowObject->WpUpload;
+    $Active = $rowObject->Active;
+    $lastImageIdOld = $rowObject->id;
 
     if(empty($oldIdsToCopyStringCollect)){
         $oldIdsToCopyStringCollect = "$tablename_entries.pid = $lastImageIdOld";
@@ -87,14 +110,22 @@ foreach($galleryToCopy as $key => $value){
         $oldIdsToCopyStringCollect .= " OR $tablename_entries.pid = $lastImageIdOld";
     }
 
-
-    foreach($value as $key1 => $value1){
+    $prevId = 0;
+    $WpUpload = 0;
+    foreach($rowObject as $key1 => $value1){
 
         if ($key1 == 'id') {
+            $prevId = $value1;
             $value1 = '';
+        }
+        if ($key1 == 'rowid') {
+            $value1 = 0;
         }
         if ($key1 == 'GalleryID') {
             $value1 = $nextIDgallery;
+        }
+        if ($key1 == 'WpUpload') {
+            $WpUpload = $value1;
         }
 
         // if only options and images then set to 0
@@ -132,7 +163,7 @@ foreach($galleryToCopy as $key => $value){
 
     }
 
-    $wpdb->insert(
+    /*$wpdb->insert(
         $tablename,
         $valueCollect,
         array(
@@ -151,12 +182,110 @@ foreach($galleryToCopy as $key => $value){
             '%s', '%s', '%s', '%s', '%s', // addCountR6-10 added for multiple stars rating. Everything has to be string %s so copying work because of that!
             '%s' // Added PositionNumber
         )
-    );
+    );*/
 
+    //$nextId = cg_copy_table_row('contest_gal1ery',$rowObject->id,$nextIDgallery,$cgCopyType,0,$columns);
+
+    $nextId = cg_copy_table_row('contest_gal1ery',$rowObject->id,['contest_gal1ery' => $valueCollect],$cgCopyType,$columns);
+
+    // $collectImageIdsArray will be collected in next step at the bottom
+    $nextId = $wpdb->insert_id;
+
+    $WpPageTitle = '';
+    if(!empty($IsForWpPageTitleInputId)){
+        $ShortText = $wpdb->get_var("SELECT Short_Text FROM $tablename_entries WHERE pid = '$prevId' AND f_input_id=$IsForWpPageTitleInputId");
+        if(!empty($ShortText)){
+            $WpPageTitle = $ShortText;
+        }
+    }
+
+    if(!empty($WpPageTitle)){
+        $post_title = $WpPageTitle;
+    }else{
+        $post_title = '';
+        if(isset($post_titles_array[$WpUpload])){
+        $post_title = $post_titles_array[$WpUpload];
+    }
+    }
+
+    // cg_gallery shortcode
+    $array = [
+        'post_title'=> $post_title,
+        'post_type'=>'contest-gallery',
+        'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+            "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+            "[cg_gallery id=\"$nextIDgallery\" entry_id=\"$nextId\"]"."\r\n".
+            "<!-- /wp:shortcode -->",
+        'post_mime_type'=>'contest-gallery-plugin-page',
+        'post_status'=>'publish',
+        'post_parent'=>$options->WpPageParent
+    ];
+
+    $WpPage = wp_insert_post($array);
+
+    // cg_gallery_user shortcode
+    $array = [
+        'post_title'=> $post_title,
+        'post_type'=>'contest-gallery',
+        'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+            "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+            "[cg_gallery_user id=\"$nextIDgallery\" entry_id=\"$nextId\"]"."\r\n".
+            "<!-- /wp:shortcode -->",
+        'post_mime_type'=>'contest-gallery-plugin-page',
+        'post_status'=>'publish',
+        'post_parent'=>$options->WpPageParentUser
+    ];
+
+    $WpPageUser = wp_insert_post($array);
+
+    // cg_gallery_no_voting shortcode
+    $array = [
+        'post_title'=> $post_title,
+        'post_type'=>'contest-gallery',
+        'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+            "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+            "[cg_gallery_no_voting id=\"$nextIDgallery\" entry_id=\"$nextId\"]"."\r\n".
+            "<!-- /wp:shortcode -->",
+        'post_mime_type'=>'contest-gallery-plugin-page',
+        'post_status'=>'publish',
+        'post_parent'=>$options->WpPageParentNoVoting
+    ];
+
+    $WpPageNoVoting = wp_insert_post($array);
+
+    // cg_gallery_winner shortcode
+    $array = [
+        'post_title'=> $post_title,
+        'post_type'=>'contest-gallery',
+        'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+            "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+            "[cg_gallery_winner id=\"$nextIDgallery\" entry_id=\"$nextId\"]"."\r\n".
+            "<!-- /wp:shortcode -->",
+        'post_mime_type'=>'contest-gallery-plugin-page',
+        'post_status'=>'publish',
+        'post_parent'=>$options->WpPageParentWinner
+    ];
+
+    $WpPageWinner = wp_insert_post($array);
+    $wpdb->update(
+        "$tablename",
+        array('WpPage' => $WpPage,'WpPageUser' => $WpPageUser,'WpPageNoVoting' => $WpPageNoVoting,'WpPageWinner' => $WpPageWinner),
+        array('id' => $nextId),
+        array('%d','%d','%d','%d'),
+        array('%d')
+    );
 
     if($Active==1){
 
-        $rowObject = $wpdb->get_row($wpdb->prepare("SELECT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE $tablename.GalleryID=%d AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload ORDER BY $tablename.id DESC LIMIT 0, 1",[$nextIDgallery]));
+        if(!empty($WpUpload)){
+            $rowObject = $wpdb->get_row($wpdb->prepare("SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
+                                              ($tablename.GalleryID=%d AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload)
+                                          GROUP BY $tablename.id ORDER BY $tablename.id DESC LIMIT 0, 1",[$nextIDgallery]));
+        }else{
+            $rowObject = $wpdb->get_row($wpdb->prepare("SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
+                                              ($tablename.GalleryID=%d AND $tablename.Active='1' AND $tablename.WpUpload = 0) 
+                                          GROUP BY $tablename.id ORDER BY $tablename.id DESC LIMIT 0, 1",[$nextIDgallery]));
+        }
 
         $imagesDataArray = cg_create_json_files_when_activating($nextIDgallery,$rowObject,$thumbSizesWp,$uploadFolder,$imagesDataArray);
 
@@ -166,8 +295,6 @@ foreach($galleryToCopy as $key => $value){
     }else{
 
         $lastImageId = $wpdb->get_var("SELECT id FROM $tablename ORDER BY id DESC LIMIT 0, 1");
-
-
         $collectImageIdsArray[$lastImageIdOld] = $lastImageId;
 
     }
@@ -176,7 +303,7 @@ foreach($galleryToCopy as $key => $value){
 
 }
 
-cg_set_data_in_images_files_with_all_data($nextIDgallery,$imagesDataArray);
+//cg_set_data_in_images_files_with_all_data($nextIDgallery,$imagesDataArray);
 
 // since 17.0.0 not used anymore, no share button anymore
 //cg_create_fb_sites($idToCopy,$nextIDgallery);// IMAGE ID Will be considered in this case. Thats why it is done so!
@@ -235,17 +362,29 @@ $valueCollect = array();
 
 $pidBefore = '';
 
+/*echo "<pre>";
+print_r($galleryToCopy);
+echo "</pre>";*/
+
+/*
+echo "<pre>";
+print_r($collectImageIdsArray);
+echo "</pre>";*/
+
 if(!empty($galleryToCopy)){
 
-    foreach ($galleryToCopy as $key => $value) {
+    $tableNameForColumns = $wpdb->prefix . 'contest_gal1ery_entries';
+    $columns = $wpdb->get_results( "SHOW COLUMNS FROM $tableNameForColumns" );
 
-        if(!empty($value->InputDate) AND $value->InputDate!='0000-00-00 00:00:00'){
+    foreach ($galleryToCopy as $key => $rowObject) {
+
+        if(!empty($rowObject->InputDate) AND $rowObject->InputDate!='0000-00-00 00:00:00'){
             // simply continue processing then
-        } else if ($value->Short_Text == '' && $value->Long_Text == '') {// to reduce amount of copy
+        } else if ($rowObject->Short_Text == '' && $rowObject->Long_Text == '') {// to reduce amount of copy
             continue;
         }
 
-        foreach ($value as $key1 => $value1) {
+        foreach ($rowObject as $key1 => $value1) {
 
             if ($key1 == 'id') {
                 $value1 = '';
@@ -266,26 +405,38 @@ if(!empty($galleryToCopy)){
 
         }
 
-        $wpdb->insert(
+        /*$wpdb->insert(
             $tablename_entries,
             $valueCollect,
             array(
                 '%s', '%d', '%d', '%d',
-                '%s', '%d', '%s', '%s', '%d', '%d', '%s'// InputDate was last
+                '%s', '%d', '%s', '%s', '%d', '%d', '%s', '%d'// InputDate was last
             )
-        ); // the last two are
+        ); // the last two are*/
 
+     /*   echo "<pre>";
+        print_r($collectInputIdsArray);
+        echo "</pre>";
 
-        if ($value->pid != $pidBefore) {
+        var_dump($rowObject->pid);*/
+
+        $nextPid = (!empty($collectImageIdsArray[$rowObject->pid])) ? $collectImageIdsArray[$rowObject->pid] : 0;
+       // var_dump('$nextPid');
+        //var_dump($nextPid);
+        //$nextId = cg_copy_table_row('contest_gal1ery_entries',$rowObject->id,$nextIDgallery,$cgCopyType,$nextPid,$columns,$collectInputIdsArray[$lastInputIdOld]);
+
+        $nextId = cg_copy_table_row('contest_gal1ery_entries',$rowObject->id,['contest_gal1ery_entries' => $valueCollect],'',$columns);
+
+        if ($rowObject->pid != $pidBefore) {
 
             if ($pidBefore == '') {
-                $pidBefore = $value->pid;
+                $pidBefore = $rowObject->pid;
                 continue;
             }
 
         }
 
-        $pidBefore = $value->pid;
+        $pidBefore = $rowObject->pid;
 
         $valueCollect = array();
 
@@ -311,7 +462,8 @@ var_dump ($newIdsToCopyStringCollect);
 echo "<br>";
 
 die;*/
-do_action('cg_json_upload_form_info_data_files',$nextIDgallery,$newIdsToCopyStringCollect);
+//do_action('cg_json_upload_form_info_data_files',$nextIDgallery,$newIdsToCopyStringCollect);
+cg_json_upload_form_info_data_files_new($nextIDgallery);
 
 if($cgCopyType=='cg_copy_type_all'){
 

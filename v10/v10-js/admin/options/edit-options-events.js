@@ -434,6 +434,20 @@ jQuery(document).ready(function($){
         cgJsClassAdmin.options.functions.cg_AllowGalleryScript(true,$,$(this).find('.AllowGalleryScript:not(.cg_shortcode_checkbox_clone)'));
     });
 
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .AllowGalleryScriptContainer",function ( ) {
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        var $AllowGalleryScriptContainer = $view.find('.AllowGalleryScriptContainer');
+        var $element  = $AllowGalleryScriptContainer;
+        $AllowGalleryScriptContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_AllowGalleryScript(true,$,$element.find('.AllowGalleryScript:not(.cg_shortcode_checkbox_clone)'));
+        $AllowGalleryScriptContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.FullSizeImageOutGallery').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked');
+        $view.find('.OnlyGalleryView').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+    });
+
 // Check if slider is activated or not --- END
 
 
@@ -441,7 +455,23 @@ jQuery(document).ready(function($){
 
     $(document).on('click',".SliderFullWindowContainer",function (e) {
         //cgViewOptionCheck(this,e);
-        cgJsClassAdmin.options.functions.cg_SliderFullWindow(true,$,$(this).find('.SliderFullWindow:not(.cg_shortcode_checkbox_clone)'));
+        if(!$(this).closest('#cgBackendGalleryDynamicMessage').length){
+            cgJsClassAdmin.options.functions.cg_SliderFullWindow(true,$,$(this).find('.SliderFullWindow:not(.cg_shortcode_checkbox_clone)'));
+        }
+    });
+
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .SliderFullWindowContainer",function ( ) {
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        var $SliderFullWindowContainer = $view.find('.SliderFullWindowContainer');
+        var $element  = $SliderFullWindowContainer;
+        $SliderFullWindowContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_SliderFullWindow(true,$,$element.find('.SliderFullWindow:not(.cg_shortcode_checkbox_clone)'));
+        $SliderFullWindowContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.FullSizeImageOutGallery').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked');
+        $view.find('.OnlyGalleryView').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
     });
 
 // Check if SliderFullWindow is activated or not --- END
@@ -453,15 +483,103 @@ jQuery(document).ready(function($){
         cgJsClassAdmin.options.functions.cg_BlogLookFullWindow(true,$,$(this).find('.BlogLookFullWindow:not(.cg_shortcode_checkbox_clone)'));
     });
 
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .BlogLookFullWindowContainer",function ( ) {
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        var $BlogLookFullWindowContainer = $view.find('.BlogLookFullWindowContainer');
+        var $element  = $BlogLookFullWindowContainer;
+        $BlogLookFullWindowContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_BlogLookFullWindow(true,$,$element.find('.BlogLookFullWindow:not(.cg_shortcode_checkbox_clone)'));
+        $BlogLookFullWindowContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.FullSizeImageOutGallery').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked');
+        $view.find('.OnlyGalleryView').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+    });
+
 // Check if BlogLookFullWindow is activated or not --- END
 
+// Check if BlogLookFullWindow is activated or not
 
+    $(document).on('click',".ForwardToWpPageEntryContainer",function (e) {
+        //cgViewOptionCheck(this,e);
+        cgJsClassAdmin.options.functions.cg_ForwardToWpPageEntry(true,$,$(this).find('.ForwardToWpPageEntry:not(.cg_shortcode_checkbox_clone)'));
+    });
+
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .ForwardToWpPageEntryContainer",function ( ) {
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        var $ForwardToWpPageEntryContainer = $view.find('.ForwardToWpPageEntryContainer');
+        var $element  = $ForwardToWpPageEntryContainer;
+        $ForwardToWpPageEntryContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_ForwardToWpPageEntry(true,$,$element.find('.ForwardToWpPageEntry:not(.cg_shortcode_checkbox_clone)'));
+        $ForwardToWpPageEntryContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.FullSizeImageOutGallery').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');;
+        $view.find('.OnlyGalleryView').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+    });
+
+// Check if BlogLookFullWindow is activated or not --- END
 
 // Check if Full Size Image is activated or not
 
     $(document).on('click',".FullSizeImageOutGalleryContainer",function (e) {
-        //cgViewOptionCheck(this,e);
-        cgJsClassAdmin.options.functions.cg_FullSizeImageOutGallery(true,$,$(this).find('.FullSizeImageOutGallery:not(.cg_shortcode_checkbox_clone)'));
+
+        if($(this).closest('.cg_view').hasClass('cg_FullSizeImageOutGallery_checked')){
+
+            var cgGalleryDbVersion = parseInt($('#cgGalleryDbVersion').val());
+            var customPostTypeHide = '';
+            if(cgGalleryDbVersion<21){
+                customPostTypeHide = 'cg_hide';
+            }
+
+            // find ForwardToWpPageEntryContainer
+            var $message = $("" +
+                "<div class='cg_main_options' id='cgMessageViewSelect' >\n" +
+                "   <div class='cg_view_options_rows_container'>\n" +
+                "        <p class='cg_view_options_rows_container_title' style='font-size: 26px;'>Select another view</p>\n" +
+                "     </div>" +
+                " </div>");
+
+            $message.append(cgJsClassAdmin.options.vars.cg_view_options_row_open_file_image_style);
+            $message.find('.ForwardToWpPageEntryContainer').addClass(customPostTypeHide);
+
+            var cg_view_options_row_OnlyGalleryView = '<div class="cg_view_options_rows_container">\n' +
+                '<p class="cg_view_options_rows_container_title">Only gallery view</p>\n' +
+                '<div class="cg_view_options_row">\n' +
+                '            <div class="cg_view_option cg_view_option_100_percent OnlyGalleryViewContainer cg_border_radius_8_px  ">\n' +
+                '                <div class="cg_view_option_title">\n' +
+                '                    <p>Make entries unclickable<br>Good for displaying entries only<br><span class="cg_view_option_title_note">Files images can not be clicked. Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>\n' +
+                '                </div>\n' +
+                '                <div class="cg_view_option_radio cg_margin_top_5 cg_view_option_unchecked">\n' +
+                '                    <input type="radio" name="OnlyGalleryView" class="OnlyGalleryView">\n' +
+                '                </div>\n' +
+                '            </div>\n' +
+                '       </div>\n' +
+                ' </div>';
+
+            $message.append(cg_view_options_row_OnlyGalleryView);
+
+            cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage($message,undefined,'cg_backend_action_container');
+
+        }else{
+            cgJsClassAdmin.options.functions.cg_FullSizeImageOutGallery(true,$,$(this).find('.FullSizeImageOutGallery:not(.cg_shortcode_checkbox_clone)'));
+        }
+
+    });
+
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .FullSizeImageOutGalleryContainer",function ( ) {
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+        var $FullSizeImageOutGalleryContainer = $view.find('.FullSizeImageOutGalleryContainer');
+        var $element  = $FullSizeImageOutGalleryContainer;
+        $FullSizeImageOutGalleryContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_FullSizeImageOutGallery(true,$,$element.find('.FullSizeImageOutGallery:not(.cg_shortcode_checkbox_clone)'));
+        $FullSizeImageOutGalleryContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.OnlyGalleryView').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
     });
 
 // Check if Full Size Image is activated or not --- END
@@ -478,10 +596,61 @@ jQuery(document).ready(function($){
 // Check if only gallery view is activated or not
 
     $(document).on('click',".OnlyGalleryViewContainer",function (e) {
-        //cgViewOptionCheck(this,e);
-        cgJsClassAdmin.options.functions.cg_OnlyGalleryView(true,$,$(this).find('.OnlyGalleryView:not(.cg_shortcode_checkbox_clone)'));
+
+
+        if($(this).closest('.cg_view').hasClass('cg_OnlyGalleryView_checked')){
+
+            var cgGalleryDbVersion = parseInt($('#cgGalleryDbVersion').val());
+            var customPostTypeHide = '';
+            if(cgGalleryDbVersion<21){
+                customPostTypeHide = 'cg_hide';
+            }
+
+            var $message = $("" +
+                "<div class='cg_main_options' id='cgMessageViewSelect' >\n" +
+                "   <div class='cg_view_options_rows_container'>\n" +
+                "        <p class='cg_view_options_rows_container_title' style='font-size: 26px;'>Select another view</p>\n" +
+                "     </div>" +
+                " </div>");
+
+            $message.append(cgJsClassAdmin.options.vars.cg_view_options_row_open_file_image_style);
+            $message.find('.ForwardToWpPageEntryContainer').addClass(customPostTypeHide);
+
+            var cg_view_options_row_OnlyGalleryView = '<div class="cg_view_options_rows_container">\n' +
+                '<p class="cg_view_options_rows_container_title">Original source link only</p>\n' +
+            '<div class="cg_view_options_row">\n' +
+                '<div class="cg_view_option cg_view_option_100_percent FullSizeImageOutGalleryContainer   cg_border_radius_8_px">\n' +
+                '                <div class="cg_view_option_title">\n' +
+                '                    <p>Forward directly to original source after clicking an entry from in a gallery<br><span class="cg_view_option_title_note">Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>\n' +
+                '                </div>\n' +
+                '                <div class="cg_view_option_radio cg_margin_top_5 cg_view_option_unchecked">\n' +
+                '                    <input type="radio" name="FullSizeImageOutGallery" class="FullSizeImageOutGallery">\n' +
+                '                </div>\n' +
+                '            </div>\n' +
+                '       </div>\n' +
+                ' </div>';
+
+            $message.append(cg_view_options_row_OnlyGalleryView);
+
+            cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage($message,undefined,'cg_backend_action_container');
+
+        }else{
+            cgJsClassAdmin.options.functions.cg_OnlyGalleryView(true,$,$(this).find('.OnlyGalleryView:not(.cg_shortcode_checkbox_clone)'));
+        }
     });
 
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .OnlyGalleryViewContainer",function ( ) {
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+        var $OnlyGalleryViewContainer = $view.find('.OnlyGalleryViewContainer');
+        var $element  = $OnlyGalleryViewContainer;
+        $OnlyGalleryViewContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_OnlyGalleryView(true,$,$element.find('.OnlyGalleryView:not(.cg_shortcode_checkbox_clone)'));
+        $OnlyGalleryViewContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.FullSizeImageOutGallery').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+    });
 
 // Check if only gallery view is activated or not --- END
 
@@ -631,7 +800,7 @@ jQuery(document).ready(function($){
 //JPG
 
 
-    $(document).on('click',"#MaxResJPGonContainer",function(e){
+    $(document).on('click',"#MaxResJPGonContainer,#MinResJPGonContainer",function(e){
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_allowResJPG($);
     });
@@ -639,7 +808,7 @@ jQuery(document).ready(function($){
 
 //PNG
 
-    $(document).on('click',"#MaxResPNGonContainer",function(e){
+    $(document).on('click',"#MaxResPNGonContainer,#MinResPNGonContainer",function(e){
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_allowResPNG($);
 
@@ -648,7 +817,7 @@ jQuery(document).ready(function($){
 
 //GIF
 
-    $(document).on('click',"#MaxResGIFonContainer",function(e){
+    $(document).on('click',"#MaxResGIFonContainer,#MinResGIFonContainer",function(e){
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_allowResGIF($);
     });
@@ -685,6 +854,14 @@ jQuery(document).ready(function($){
 
 // Check Background color --- ENDE
 
+    // this one has to be at the top of view option click events
+    $(document).on('click',".cg_view_options_and_order_checkbox_container",function(e){
+        debugger
+        if(!$(this).closest('.cg_view').find('.cg_view_options_and_order_checkbox.cg_view_option_checked').length && !$(this).find('.cg_view_options_and_order_checkbox').prop('checked')){
+            cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('At least one view option has to be selected');
+        }
+    });
+
     $(document).on('click',".HeightLookContainer",function(e){
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_HeightLook(true,$,$(this).find('.HeightLook'));
@@ -714,8 +891,8 @@ jQuery(document).ready(function($){
     $(document).on('click',".BlogLookContainer",function(e){
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_BlogLook(true,$,$(this).find('.BlogLook'));
-
     });
+
 
 // Check if Height Look fields are checked or not
 
@@ -743,20 +920,29 @@ jQuery(document).ready(function($){
 
 // Check if forward upload fields are checked or not
 
-
     $(document).on('click',"#cg_confirm_textContainer",function(e){
-        //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_confirm_after_upload($);
-
     });
-
 
     $(document).on('click',"#forwardContainer",function(e){
-        //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_forward_after_upload($);
-
     });
 
+// checkAfterContactSubmit
+
+    $(document).on('click',"#ConOptForwardAfterContactActiveContainer",function(e){
+        var $ConOptShowConfirmTextAfterContactActiveContainer = $('#ConOptShowConfirmTextAfterContactActiveContainer');
+        $ConOptShowConfirmTextAfterContactActiveContainer.find('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+        $ConOptShowConfirmTextAfterContactActiveContainer.find('#ConOptShowConfirmTextAfterContactActive').prop('checked',false);
+        cgJsClassAdmin.options.functions.checkAfterContactSubmit($);
+    });
+
+    $(document).on('click',"#ConOptShowConfirmTextAfterContactActiveContainer",function(e){
+        var $ConOptForwardAfterContactActiveContainer = $('#ConOptForwardAfterContactActiveContainer');
+        $ConOptForwardAfterContactActiveContainer.find('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+        $ConOptForwardAfterContactActiveContainer.find('#ConOptForwardAfterContactActive').prop('checked',false);
+        cgJsClassAdmin.options.functions.checkAfterContactSubmit($);
+    });
 
 // Check if forward upload fields are checked or not  --- END
 
@@ -797,24 +983,25 @@ jQuery(document).ready(function($){
     $(document).on('click',"#mConfirmSendConfirmContainer",function(e){
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_mail_confirm_email($);
-
     });
 
-
 // Check mail confirm email --- ENDE
-
 
 // Check image activation email
 
     $(document).on('click',"#InformUsersContainer",function(e){
         //cgViewOptionCheck(this,e);
         cgJsClassAdmin.options.functions.cg_image_activation_email($);
-
     });
-
 
 // Check image activation email --- ENDE
 
+// Check contact entry user email
+    $(document).on('click',"#ConOptInformUserActiveContainer",function(e){
+        //cgViewOptionCheck(this,e);
+        cgJsClassAdmin.options.functions.cg_contact_entry_user_email($);
+    });
+// Check contact entry user email --- ENDE
 
 // Check show text instead of upload form or not
 
@@ -969,7 +1156,6 @@ jQuery(document).ready(function($){
         cgJsClassAdmin.options.functions.cg_HideRegFormAfterLoginShowTextInstead($);
     });
 
-
     /*Tab actions*/
 
     $(document).on('click','#cgGoTopOptions',function (e) {
@@ -983,10 +1169,8 @@ jQuery(document).ready(function($){
     });
 
     $(document).on('click','#cg_main_options_tab .cg_view_select',function (e) {
-        //cgViewOptionCheck(this,e);
-        clickTime = new Date().getTime();
-        //  var viewHelper = $(this).find('a').attr('data-href');
-        var viewId = $(this).find('a').attr('data-view');
+
+        var viewId = $(this).find('.cg_view_select_link').attr('cg-data-view');
         var $view = $(viewId);
         var viewOffsetTop = $view.offset().top;
         var heightWpadminbar = $('#wpadminbar').height();
@@ -1002,7 +1186,7 @@ jQuery(document).ready(function($){
         var $cg_main_options_content = $('#cg_main_options_content');
         $cg_main_options_tab.find('.cg_view_select').removeClass('cg_selected');
         $cg_main_options_content.find('.cg_view_header').removeClass('cg_selected');
-        $cg_main_options_tab.addClass('cg_sticky');
+        $cg_main_options_tab.addClass('cg_sticky').width(cgJsClassAdmin.index.vars.$cg_main_container.width()-2);
         $(window).scrollTop(totalOffset);
         var $element = $(this);
         $element.addClass('cg_selected');
@@ -1022,49 +1206,90 @@ jQuery(document).ready(function($){
         //  },10);
     });
 
+    var isCgUploadFieldsSelectSet = false;
+    var isCgRegistryFieldsSelectSet = false;
+
     $( window ).scroll(function() {
 
-        var $cgGoTopOptions = cgJsClassAdmin.options.vars.$cgGoTopOptions;
+        var windowHeight = cgJsClassAdmin.index.vars.windowHeight;
+        var windowScrollTop = $(window).scrollTop();
+
+        if(cgJsClassAdmin.index.vars.$cgGoTopOptions){
+            if(windowScrollTop>=windowHeight){//then Downscroll
+                var marginRight = parseInt(cgJsClassAdmin.index.vars.$cg_main_container.css('margin-right'));
+                if(marginRight>=0){
+                    cgJsClassAdmin.index.vars.$cgGoTopOptions.css('right',(marginRight+10)+'px');
+                }else{
+                    cgJsClassAdmin.index.vars.$cgGoTopOptions.css('right',10+'px');
+                }
+                cgJsClassAdmin.index.vars.$cgGoTopOptions.removeClass('cg_hide');
+            }else{
+                cgJsClassAdmin.index.vars.$cgGoTopOptions.addClass('cg_hide');
+            }
+        }
+
+        var $wpadminbar = cgJsClassAdmin.options.vars.$wpadminbar;
+
+        if(cgJsClassAdmin.index.vars.isCreateUploadAreaLoaded){
+            var $cgUploadFieldsSelect = cgJsClassAdmin.options.vars.$cgUploadFieldsSelect;
+            var windowScrollTop = $(window).scrollTop();
+
+            // console.log('windowScrollTop');
+            // console.log(windowScrollTop);
+
+            if((windowScrollTop+50)>cgJsClassAdmin.options.vars.cg_create_upload_container_offset){
+                isCgUploadFieldsSelectSet = true;
+                //$cgUploadFieldsSelect.addClass('cg_sticky').css({'border-right':'unset','top':cgJsClassAdmin.options.vars.wpadminbarHeight+'px','width':(cgJsClassAdmin.index.vars.$cg_main_container.width()-1)+'px'});
+                $cgUploadFieldsSelect.addClass('cg_sticky').css({'top':cgJsClassAdmin.options.vars.wpadminbarHeight+'px','width':(cgJsClassAdmin.index.vars.$cg_main_container.width())+'px'});
+            }else{
+                //$cgUploadFieldsSelect.removeClass('cg_sticky').css({'top':'','border-right':''} );
+                $cgUploadFieldsSelect.removeClass('cg_sticky');
+                isCgUploadFieldsSelectSet = false;
+            }
+            return;
+        }
+
+        if(cgJsClassAdmin.index.vars.isCreateRegistryAreaLoaded){
+            var $cgRegFormSelect = cgJsClassAdmin.options.vars.$cgRegFormSelect;
+            var windowScrollTop = $(window).scrollTop();
+            if((windowScrollTop+50)>cgJsClassAdmin.options.vars.cg_registry_form_container_offset){
+                isCgRegistryFieldsSelectSet = true;
+                //$cgRegFormSelect.addClass('cg_sticky').css({'border-right':'unset','top':cgJsClassAdmin.options.vars.wpadminbarHeight+'px','width':(cgJsClassAdmin.index.vars.$cg_main_container.width()-1)+'px'});
+                $cgRegFormSelect.addClass('cg_sticky').css({'top':cgJsClassAdmin.options.vars.wpadminbarHeight+'px','width':(cgJsClassAdmin.index.vars.$cg_main_container.width()+2)+'px'});
+            }else{
+                //$cgRegFormSelect.removeClass('cg_sticky').css({'top':'','border-right':''} );
+                $cgRegFormSelect.removeClass('cg_sticky').css({'top':''} );
+                isCgRegistryFieldsSelectSet = false;
+            }
+            return;
+        }
+
         var $cg_main_options_tab = cgJsClassAdmin.options.vars.$cg_main_options_tab;
         var $cgMainMenuMainTable = cgJsClassAdmin.mainMenu.vars.$cgMainMenuMainTable;
         var $cg_main_options = cgJsClassAdmin.options.vars.$cg_main_options;
         var $cg_main_options_content = cgJsClassAdmin.options.vars.$cg_main_options_content;
         var $cg_view_select_objects = cgJsClassAdmin.options.vars.$cg_view_select_objects;
-        var $wpadminbar = cgJsClassAdmin.options.vars.$wpadminbar;
         var lastScrollTop = cgJsClassAdmin.options.vars.lastScrollTop;
         var clickTime = cgJsClassAdmin.options.vars.clickTime;
         var cg_short_code_multiple_pics_configuration_cg_sticky_removed = false;
         var cg_short_code_single_pic_configuration_buttons_cg_sticky_removed = false;
 
-        if($cg_main_options_tab){
-            var windowHeight = cgJsClassAdmin.options.vars.windowHeight;
-        var height_cg_main_options_tab = $cg_main_options_tab.height();
-        var heightWpadminbar = $wpadminbar.height();
-        var windowScrollTop = $(window).scrollTop();
-        var view2_offset_top = $cg_main_options.find('#view2').offset().top;
-        var view3_offset_top = $cg_main_options.find('#view3').offset().top;
-        }
-
-        if($cgMainMenuMainTable){
-            $cgGoTopOptions = cgJsClassAdmin.mainMenu.vars.$cgGoTopOptions;
-            var windowHeight = cgJsClassAdmin.mainMenu.vars.windowHeight;
+        if(cgJsClassAdmin.index.vars.isOptionsAreaLoaded){
+            var windowHeight = cgJsClassAdmin.index.vars.windowHeight;
+            var height_cg_main_options_tab = $cg_main_options_tab.height();
+            var heightWpadminbar = $wpadminbar.height();
             var windowScrollTop = $(window).scrollTop();
+            var view2_offset_top = $cg_main_options.find('#view2').offset().top;
+            var view3_offset_top = $cg_main_options.find('#view3').offset().top;
         }
 
-        if($cgGoTopOptions){
-            if(windowScrollTop>=windowHeight){//then Downscroll
-                $cgGoTopOptions.removeClass('cg_hide');
-            }else{
-                $cgGoTopOptions.addClass('cg_hide');
-            }
-        }
 
-        if(!$cg_main_options_tab){
+        if(!$cg_main_options_tab || !$cg_main_options_tab.length){
             return;
         }
 
         if(windowScrollTop>=$cg_main_options_content.offset().top && windowScrollTop>=lastScrollTop){//then Downscroll
-            $cg_main_options_tab.addClass('cg_sticky').css('top',heightWpadminbar+'px');
+            $cg_main_options_tab.addClass('cg_sticky').css({'top':heightWpadminbar+'px','border-right':'unset'}).width(cgJsClassAdmin.index.vars.$cg_main_container.width()-2);
         }
 
         if(windowScrollTop<$cg_main_options_content.offset().top && windowScrollTop<lastScrollTop){//then Downscroll
@@ -1098,10 +1323,19 @@ jQuery(document).ready(function($){
         }
 
         $cg_view_select_objects.each(function () {
+
             var $cg_view_select = $(this);
-            var $viewHeader = $cg_main_options_content.find($cg_view_select.attr('data-view'));
+            var $viewHeader = $cg_main_options_content.find($cg_view_select.attr('cg-data-view'));
             var viewCount = parseInt($cg_view_select.attr('data-count'));
             var $viewDiv = $cg_main_options.find('.cgViewHelper'+viewCount+':visible').first();
+
+            if(!$viewHeader.length){
+                return;
+            }
+            if(!$viewDiv.length){
+                return;
+            }
+
             var cg_view_offsetTop = $viewHeader.offset().top;
             var elementPositionRelatedToWindow = cg_view_offsetTop-windowScrollTop+$viewHeader.outerHeight()+$viewDiv.outerHeight()-height_cg_main_options_tab-heightWpadminbar;
             if(elementPositionRelatedToWindow > 0 && windowScrollTop>=lastScrollTop){//then Downscroll
@@ -1113,13 +1347,13 @@ jQuery(document).ready(function($){
                     if($cg_main_options_tab.hasClass('cg_sticky')){
                         if(viewCount==1){
                             if(!cg_short_code_multiple_pics_configuration_cg_sticky_removed){
-                                $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').addClass('cg_sticky');
+                                $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').addClass('cg_sticky').width(cgJsClassAdmin.index.vars.$cg_main_container.width()-2);
                             }
                             $cg_main_options.find('.cg_short_code_single_pic_configuration_buttons').removeClass('cg_sticky');
                         }else if(viewCount==2){
                             $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').removeClass('cg_sticky');
                             if(!cg_short_code_single_pic_configuration_buttons_cg_sticky_removed){
-                                $cg_main_options.find('.cg_short_code_single_pic_configuration_buttons').addClass('cg_sticky');
+                                $cg_main_options.find('.cg_short_code_single_pic_configuration_buttons').addClass('cg_sticky').width(cgJsClassAdmin.index.vars.$cg_main_container.width()-2);
                             }
                         }else{
                             $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').removeClass('cg_sticky');
@@ -1139,13 +1373,13 @@ jQuery(document).ready(function($){
                     if($cg_main_options_tab.hasClass('cg_sticky')){
                         if(viewCount==1){
                             if(!cg_short_code_multiple_pics_configuration_cg_sticky_removed){
-                                $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').addClass('cg_sticky');
+                                $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').addClass('cg_sticky').width(cgJsClassAdmin.index.vars.$cg_main_container.width()-2);
                             }
                             $cg_main_options.find('.cg_short_code_single_pic_configuration_buttons').removeClass('cg_sticky');
                         }else if(viewCount==2){
                             $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').removeClass('cg_sticky');
                             if(!cg_short_code_single_pic_configuration_buttons_cg_sticky_removed){
-                                $cg_main_options.find('.cg_short_code_single_pic_configuration_buttons').addClass('cg_sticky');
+                                $cg_main_options.find('.cg_short_code_single_pic_configuration_buttons').addClass('cg_sticky').width(cgJsClassAdmin.index.vars.$cg_main_container.width()-2);
                             }
                         }else{
                             $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').removeClass('cg_sticky');
@@ -1684,6 +1918,7 @@ jQuery(document).ready(function($){
                 processData: false
             }).done(function (response) {
 
+
                 $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoaderMessage').addClass('cg_hide');
                 $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoader').addClass('cg_hide');
 
@@ -1813,7 +2048,7 @@ jQuery(document).ready(function($){
 
         var cgGoogleSignInTestUri = $cgGoogleSignInTestClientIdForDomain.attr('href').split('#')[0];
             console.log(cgGoogleSignInTestUri)
-        $cgGoogleSignInTestClientIdForDomain.attr('href',cgGoogleSignInTestUri+'#'+$(this).val())
+        $cgGoogleSignInTestClientIdForDomain.attr('href',cgGoogleSignInTestUri+'#'+$(this).val().trim())
 
     });
 
@@ -1858,5 +2093,53 @@ jQuery(document).ready(function($){
         cgJsClassAdmin.options.functions.informUserUpload($,$element.find('#InformUserUpload'));
     });
 
+    // cg_share_button
+    $(document).on('click','.cg_share_button_option',function (e) {
+        var $cg_view = $(this).closest('.cg_view');
+        var ShareButtonsHiddenInput = '';
+
+        $cg_view.find('.cg_share_button').each(function (){
+                if($(this).prop('checked')){
+                    if(!ShareButtonsHiddenInput){
+                        ShareButtonsHiddenInput += $(this).val();
+                    }else{
+                        ShareButtonsHiddenInput += ','+$(this).val();
+                    }
+                }
+        });
+        $cg_view.find('.ShareButtonsHiddenInput').val(ShareButtonsHiddenInput);
+    });
+
+    // CgEntriesOwnSlugName
+    var CgEntriesOwnSlugNameOnLoad = $('#CgEntriesOwnSlugName').val();
+    $(document).on('input','#CgEntriesOwnSlugName',function (e) {
+        if($(this).val()==CgEntriesOwnSlugNameOnLoad){
+            $('#CgEntriesOwnSlugNameChanged').prop('disabled',true);
+        }else{
+            $('#CgEntriesOwnSlugNameChanged').prop('disabled',false);
+        }
+    });
+
+    // cgGoToShortcodesIntervalConfigurationOptions
+    $(document).on('click','#cgGoToShortcodesIntervalConfigurationOptions',function (e) {
+        $('#wpwrap').get(0).scrollIntoView();
+        var $td_gallery_info_shortcode_conf = $('.td_gallery_info_shortcode_conf');
+        $td_gallery_info_shortcode_conf.addClass('cg_blink');
+        setTimeout(function (){
+            $td_gallery_info_shortcode_conf.removeClass('cg_blink');
+        },2000);
+    });
+
+    // cgInformAdminAllowActivateDeactivateContainer
+    $(document).on('click','#cgInformAdminAllowActivateDeactivateContainer',function (e) {
+        var $checkbox = $(this).find('.cg_view_option_checkbox input');
+
+        var $cgInformAdminActivationURLContainer = $('#cgInformAdminActivationURLContainer');
+        if($checkbox.prop('checked')){
+            $cgInformAdminActivationURLContainer.removeClass('cg_disabled_override');
+        }else{
+            $cgInformAdminActivationURLContainer.addClass('cg_disabled_override');
+        }
+    });
 
 });

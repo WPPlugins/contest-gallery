@@ -3,7 +3,7 @@
 if(!function_exists('cg_total_images_shown_in_frontend_zero')){
     function cg_total_images_shown_in_frontend_zero(){
 
-        echo "<div id='cgTotalActivatedImagesShownInFrontendZero' class='cg_hide cg_backend_action_container cg_overflow_y_hidden'><span class='cg_message_close'></span>
+        echo "<div id='cgTotalActivatedImagesShownInFrontendZero' class='cg_hide cg_backend_action_container cg_overflow_y_hidden cg_height_auto'><span class='cg_message_close'></span>
 <p><strong>There are no checked categories with activated files.</strong><br><br>
 There will be no files displayed in frontend<br>unless files for checked categories will be added and activated.<br>
 </p>";

@@ -16,11 +16,6 @@ if(!function_exists('cg_actualize_all_images_data_deleted_images')){
 
             if(!empty($imageIds)){
 
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json';
-                $fp = fopen($jsonFile, 'r');
-                $imagesArray = json_decode(fread($fp, filesize($jsonFile)),true);
-                fclose($fp);
-
                 $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
                 $fp = fopen($jsonFile, 'r');
                 $imagesInfosArray = json_decode(fread($fp, filesize($jsonFile)),true);
@@ -46,12 +41,6 @@ if(!function_exists('cg_actualize_all_images_data_deleted_images')){
                         unlink($jsonFile);
                     }
 
-                    if(!empty($imagesArray)){
-                        if(!empty($imagesArray[$imageId])){
-                            unset($imagesArray[$imageId]);
-                        }
-                    }
-
                     if(!empty($imagesInfosArray)){
                         if(!empty($imagesInfosArray[$imageId])){
                             unset($imagesInfosArray[$imageId]);
@@ -65,11 +54,6 @@ if(!function_exists('cg_actualize_all_images_data_deleted_images')){
                     }
 
                 }
-
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images.json';
-                $fp = fopen($jsonFile, 'w');
-                fwrite($fp, json_encode($imagesArray));
-                fclose($fp);
 
                 $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
                 $fp = fopen($jsonFile, 'w');

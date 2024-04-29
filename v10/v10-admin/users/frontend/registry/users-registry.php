@@ -18,6 +18,8 @@ if(!empty($atts)){
     ), $atts));
     $GalleryID = trim($atts['id']);
 }
+$GalleryID = absint($GalleryID);
+
 $is_frontend = true;
 include(__DIR__ . "/../../../../../check-language.php");
 

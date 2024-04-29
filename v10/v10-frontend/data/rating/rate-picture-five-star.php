@@ -1,7 +1,7 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
-$galeryID = intval(sanitize_text_field($_REQUEST['gid']));
+$galeryID = intval(sanitize_text_field($_REQUEST['gid']));// is gidReal
 $pictureID = intval(sanitize_text_field($_REQUEST['pid']));
 $rateValue = intval(sanitize_text_field($_REQUEST['value']));
 $minusVoteNow = intval(sanitize_text_field($_REQUEST['minusVoteNow']));
@@ -31,6 +31,8 @@ $wp_upload_dir = wp_upload_dir();
 $options = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
 $fp = fopen($options, 'r');
 $options =json_decode(fread($fp,filesize($options)),true);
+
+$optionsSource = $options;
 
 if(!empty($options[$galeryID])){
     $options = $options[$galeryID];
@@ -82,7 +84,7 @@ if (($rateValue>10 or $rateValue<1) or ($galleryHash != $galleryHashToCompare)){
         cgJsClass.gallery.function.message.close(true);
 
         cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
-        cgJsClass.gallery.function.message.show(message);
+        cgJsClass.gallery.function.message.show(galeryIDuser,message);
 
     </script>
     <?php
@@ -92,8 +94,9 @@ if (($rateValue>10 or $rateValue<1) or ($galleryHash != $galleryHashToCompare)){
 else {
 
     $explodeHash = explode('---cngl1---',$galleryHashDecoded);
-    if($explodeHash[1]==$galeryID.'-u'){
-        ?>
+    //if($explodeHash[1]==$galeryID.'-u'){
+    if(strpos($explodeHash[1],$galeryID.'-u')!==false){
+            ?>
         <script data-cg-processing="true">
 
             var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
@@ -104,15 +107,16 @@ else {
             cgJsClass.gallery.function.message.close(true);
 
             cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
-            cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouCanNotVoteInOwnGallery);
+            cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouCanNotVoteInOwnGallery);
 
         </script>
         <?php
 
         return;
     }
-    if($explodeHash[1]==$galeryID.'-nv'){
-        ?>
+    //if($explodeHash[1]==$galeryID.'-nv'){
+    if(strpos($explodeHash[1],$galeryID.'-nv')!==false){
+            ?>
         <script data-cg-processing="true">
 
             var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
@@ -129,7 +133,23 @@ else {
         return;
     }
 
-    if($explodeHash[1]==$galeryID.'-w'){
+    //if($explodeHash[1]==$galeryID.'-w'){
+    if(strpos($explodeHash[1],$galeryID.'-w')!==false){
+            return;
+    }
+
+    $intervalConf = cg_shortcode_interval_check($galeryID,$optionsSource,'cg_gallery');
+    if(!$intervalConf['shortcodeIsActive']){
+        ?>
+        <script data-cg-processing="true">
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+            var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
+        </script>
+        <?php
+        cg_shortcode_interval_check_show_ajax_message($intervalConf,$galeryIDuser);
         return;
     }
 
@@ -160,8 +180,14 @@ else {
     $HideUntilVote = $options['general']['HideUntilVote'];
     $RatingOutGallery = $options['general']['RatingOutGallery'];
     $ContestStart = (!empty($options['general']['ContestStart'])) ? $options['general']['ContestStart'] : 0;
+    if(floatval($options['general']['Version'])>=21.1){
+        $ContestStart = 0;
+    }
     $ContestStartTime = (!empty($options['general']['ContestStartTime'])) ? $options['general']['ContestStartTime'] : 0;
     $ContestEnd = $options['general']['ContestEnd'];
+    if(floatval($options['general']['Version'])>=21.1){
+        $ContestEnd = 0;
+    }
     $ContestEndTime = $options['general']['ContestEndTime'];
 
     // ThankVote correction added 16.01.2021
@@ -218,7 +244,7 @@ else {
         mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes',0755,true);
     }
 
-    $ratingFileData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingFileData,$IsModernFiveStar);
+    //$ratingFileData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingFileData,$IsModernFiveStar);
 
     if(empty($ratingFileData['Category'])){// repair here for sure
         $ratingFileData['Category'] = 0;
@@ -252,12 +278,12 @@ else {
 
             var ContestStartTimeFromPhp = <?php echo json_encode($ContestStartTime);?>;
             var ContestStart = <?php echo json_encode($ContestStart);?>;
-            var gid = <?php echo json_encode($galeryID);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView);
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView);
 
         </script>
         <?php
@@ -275,14 +301,14 @@ else {
             var ContestStartTimeFromPhp = <?php echo json_encode($ContestStartTime);?>;
             var ActualTimeSecondsFromPhp = <?php echo json_encode($time);?>;
             var ContestStart = <?php echo json_encode($ContestStart);?>;
-            var gid = <?php echo json_encode($galeryID);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
 
-            cgJsClass.gallery.function.general.time.photoContestStartTimeCheck(gid,ActualTimeSecondsFromPhp,ContestStartTimeFromPhp,ContestStart);
-            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView);
+            cgJsClass.gallery.function.general.time.photoContestStartTimeCheck(galeryIDuser,ActualTimeSecondsFromPhp,ContestStartTimeFromPhp,ContestStart);
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView);
 
         </script>
         <?php
@@ -298,13 +324,13 @@ else {
             var ContestEndTimeFromPhp = <?php echo json_encode($ContestEndTime);?>;
             var ActualTimeSecondsFromPhp = <?php echo json_encode($time);?>;
             var ContestEnd = <?php echo json_encode($ContestEnd);?>;
-            var gid = <?php echo json_encode($galeryID);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-            cgJsClass.gallery.function.general.time.photoContestEndTimeCheck(gid,ActualTimeSecondsFromPhp,ContestEndTimeFromPhp,ContestEnd);
-            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView);
+            cgJsClass.gallery.function.general.time.photoContestEndTimeCheck(galeryIDuser,ActualTimeSecondsFromPhp,ContestEndTimeFromPhp,ContestEnd);
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView);
 
         </script>
         <?php
@@ -312,12 +338,13 @@ else {
         return;
     }
 
-    $userIP = cg_get_user_ip();
+    $userIP = sanitize_text_field(cg_get_user_ip());
     if(empty($userIP) OR $userIP == 'unknown'){
         ?>
         <script data-cg-processing="true">
             cgJsClass.gallery.function.message.close(true);
-            cgJsClass.gallery.function.message.show("IP could not be identified, code 506. Please contact administrator.");
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+            cgJsClass.gallery.function.message.show(galeryIDuser,"IP could not be identified, code 506. Please contact administrator.");
         </script>
         <?php
         echo 'IP could not be identified, code 506. Please contact administrator.';
@@ -342,15 +369,15 @@ else {
             ?>
             <script data-cg-processing="true">
 
-                var gid = <?php echo json_encode($galeryID);?>;
+                var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
                 var pictureID = <?php echo json_encode($pictureID);?>;
                 var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
                 var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
                 cgJsClass.gallery.function.message.close(true);
 
-                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ItIsNotAllowedToVoteForYourOwnPicture);
+                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
+                cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].ItIsNotAllowedToVoteForYourOwnPicture);
 
             </script>
 
@@ -369,16 +396,20 @@ else {
             ?>
             <script data-cg-processing="true">
 
-                var gid = <?php echo json_encode($galeryID);?>;
+                var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
                 var pictureID = <?php echo json_encode($pictureID);?>;
                 var CheckCookieAlertMessage = <?php echo json_encode($CheckCookieAlertMessage);?>;
                 var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
                 var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
                     cgJsClass.gallery.function.message.close(true);
-                    cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
-                    cgJsClass.gallery.function.message.show(CheckCookieAlertMessage);
+                    cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
+                cgJsClass.gallery.function.message.show(galeryIDuser,CheckCookieAlertMessage);
                     cgJsClass.gallery.vars.cookiesNotAllowed = true;
+
+                // cookie value will be get via getCookie before request
+                //var cookieValue = <?php //echo json_encode($cookieValue);?>;
+                //cgJsClass.gallery.vars.cookieValue = cookieValue;
 
             </script>
 
@@ -693,19 +724,19 @@ else {
                 var ratingFileData = <?php echo json_encode($ratingFileData);?>;
                 var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
                 var isSetUserVoteToNull = <?php echo json_encode($isSetUserVoteToNull);?>;
+                var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
 
-
-                if(cgJsClass.gallery.function.general.time.photoContestEndTimeCheck(gid,ContestEndTimeFromPhp,ContestEnd)==true){
+                if(cgJsClass.gallery.function.general.time.photoContestEndTimeCheck(galeryIDuser,ContestEndTimeFromPhp,ContestEnd)==true){
                     var Rating = <?php echo json_encode($lastVotedIpRow->Rating);?>;
                     Rating = parseInt(Rating);
 
-                    cgJsClass.gallery.rating.setRatingFiveStar(pictureID,-1,-Rating,false,gid,false,false,ratingFileData,isFromSingleView,isSetUserVoteToNull);
+                    cgJsClass.gallery.rating.setRatingFiveStar(pictureID,-1,-Rating,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,isSetUserVoteToNull);
 
                 }else{
-                    cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView,isSetUserVoteToNull);
+                    cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,isSetUserVoteToNull);
                 }
 
-                cgJsData[gid].vars.allVotesUsed = 0;
+                cgJsData[galeryIDuser].vars.allVotesUsed = 0;
 
             </script>
             <?php
@@ -725,12 +756,12 @@ else {
             ?>
             <script data-cg-processing="true">
 
-                var gid = <?php echo json_encode($galeryID);?>;
+                var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
                 var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
                 var pictureID = <?php echo json_encode($pictureID);?>;
                 var ratingFileData = <?php echo json_encode($ratingFileData);?>;
                 var isSetUserVoteToNull = <?php echo json_encode(true);?>;
-                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView,isSetUserVoteToNull);
+                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,isSetUserVoteToNull);
 
             </script>
             <?php
@@ -777,12 +808,12 @@ else {
             ?>
             <script data-cg-processing="true">
 
-                var gid = <?php echo json_encode($galeryID);?>;
+                var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
                 var pictureID = <?php echo json_encode($pictureID);?>;
                 var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
                 var ratingFileData = <?php echo json_encode($ratingFileData);?>;
 
-                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,true,ratingFileData,isFromSingleView);
+                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,true,ratingFileData,isFromSingleView);
 
 
             </script>
@@ -816,24 +847,24 @@ else {
         ?>
         <script data-cg-processing="true">
 
-            var gid = <?php echo json_encode($galeryID);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
-            cgJsData[gid].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
-            cgJsData[gid].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
 
             cgJsClass.gallery.function.message.close(true);
 
-            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
 
-            if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
-                cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
+            if(cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive==1){
+                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText);
             }else{
-                if(cgJsData[gid].vars.rawData[pictureID].MultipleFilesParsed){
-                    cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPictures);
+                if(cgJsData[galeryIDuser].vars.rawData[pictureID].MultipleFilesParsed){
+                    cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouHaveAlreadyVotedThisPicture);
                 }else{
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisPicture);
+                    cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouHaveAlreadyVotedThisPicture);
             }
             }
 
@@ -853,26 +884,26 @@ else {
         ?>
         <script data-cg-processing="true">
 
-            var gid = <?php echo json_encode($galeryID);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
-            cgJsData[gid].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
-            cgJsData[gid].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
 
             cgJsClass.gallery.function.message.close(true);
 
-            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
 
-            if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
-                cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
-            }else if(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage){
-                cgJsClass.gallery.function.message.showPro(cgJsData[gid].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage);
+            if(cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive==1){
+                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText);
+            }else if(cgJsData[galeryIDuser].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage){
+                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].vars.language.pro.VotesPerUserAllVotesUsedHtmlMessage);
             }else{
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].AllVotesUsed);
+                cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].AllVotesUsed);
             }
 
-            cgJsData[gid].vars.allVotesUsed = 1;
+            cgJsData[galeryIDuser].vars.allVotesUsed = 1;
 
         </script>
         <?php
@@ -883,21 +914,21 @@ else {
         ?>
         <script data-cg-processing="true">
 
-            var gid = <?php echo json_encode($galeryID);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
-            cgJsData[gid].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
-            cgJsData[gid].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
 
             cgJsClass.gallery.function.message.close(true);
 
-            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
 
-            if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
-                cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
+            if(cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive==1){
+                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText);
             }else{
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveAlreadyVotedThisCategory);
+                cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouHaveAlreadyVotedThisCategory);
             }
            // cgJsData[gid].vars.allVotesUsed = 1;
 
@@ -917,21 +948,21 @@ else {
         ?>
         <script data-cg-processing="true">
 
-            var gid = <?php echo json_encode($galeryID);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
-            cgJsData[gid].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
-            cgJsData[gid].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive = <?php echo json_encode($VoteMessageWarningActive);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageWarningText = <?php echo json_encode($VoteMessageWarningText);?>;
 
             cgJsClass.gallery.function.message.close(true);
 
-            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
 
-            if(cgJsData[gid].options.pro.VoteMessageWarningActive==1){
-                cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageWarningText);
+            if(cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive==1){
+                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText);
             }else{
-                cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveNoMoreVotesInThisCategory);
+                cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouHaveNoMoreVotesInThisCategory);
             }
            // cgJsData[gid].vars.allVotesUsed = 1;
 
@@ -1010,14 +1041,14 @@ else {
         ?>
         <script data-cg-processing="true">
 
-            var gid = <?php echo json_encode($galeryID);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
             var pictureID = <?php echo json_encode($pictureID);?>;
             var ratingFileData = <?php echo json_encode($ratingFileData);?>;
             var cookieVotingJustActivated = <?php echo json_encode($cookieVotingJustActivated);?>;
             var ThankVote = <?php echo json_encode($ThankVote);?>;
             var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
-            cgJsData[gid].options.pro.VoteMessageSuccessActive = <?php echo json_encode($VoteMessageSuccessActive);?>;
-            cgJsData[gid].options.pro.VoteMessageSuccessText = <?php echo json_encode($VoteMessageSuccessText);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageSuccessActive = <?php echo json_encode($VoteMessageSuccessActive);?>;
+            cgJsData[galeryIDuser].options.pro.VoteMessageSuccessText = <?php echo json_encode($VoteMessageSuccessText);?>;
 
              if(!cookieVotingJustActivated){
                 var rateValue = <?php echo json_encode($rateValue);?>;
@@ -1029,16 +1060,16 @@ else {
 
                  cgJsClass.gallery.function.message.close(true);
 
-                 cgJsData[gid].lastVotedUserImageId = pictureID;
-                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,1,parseInt(rateValue),false,gid,false,false,ratingFileData,isFromSingleView,undefined,undefined,isSomeMessageWillBeShown);
+                 cgJsData[galeryIDuser].lastVotedUserImageId = pictureID;
+                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,1,parseInt(rateValue),false,galeryIDuser,false,false,ratingFileData,isFromSingleView,undefined,undefined,isSomeMessageWillBeShown);
 
 
-                 if(cgJsData[gid].options.pro.VoteMessageSuccessActive==1){
-                    cgJsClass.gallery.function.message.showPro(cgJsData[gid].options.pro.VoteMessageSuccessText);
+                 if(cgJsData[galeryIDuser].options.pro.VoteMessageSuccessActive==1){
+                    cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageSuccessText);
                 }else{
 
                      if(ThankVote==1){
-                        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].ThankYouForVoting);
+                        cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].ThankYouForVoting);
                     }
 
                 }
@@ -1046,8 +1077,8 @@ else {
             }else{
                  cgJsClass.gallery.function.message.close(true);
                  // isSomeMessageWillBeShown always set in that case then!
-                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,gid,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
-                cgJsClass.gallery.function.message.show('Check Cookie voting activated');
+                cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
+                cgJsClass.gallery.function.message.show(galeryIDuser,'Check Cookie voting activated');
             }
 
         </script>

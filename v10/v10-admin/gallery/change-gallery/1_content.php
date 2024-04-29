@@ -6,8 +6,6 @@
 
 if (!empty($content)) {
 
-    //echo "<br>content";
-
     // 1. Title des Feldes
     // 2. ID des Feldes in F_INPUT
     // 3. Feld Reihenfolge
@@ -38,9 +36,12 @@ if (!empty($content)) {
      ELSE rowid END WHERE id IN (26957,1387,1386,1385,74,10,9,8,7,6)";*/
 
     $isSetShortText = false;
+    $isUpdateShortText = false;
     $isSetLongText = false;
+    $isUpdateLongText = false;
     $isSetInputDate = false;
     $imagesInfoArray = array();
+    $inputTstamp = time();
 
     foreach($content as $key => $arrayValue){
 
@@ -48,10 +49,13 @@ if (!empty($content)) {
         $imageInfoArray = array();
         $i = 0;
 
-        foreach($arrayValue as $arrayKey => $value){
-
             // 2. Bild-ID und Uniuqe Form ID
-            $imageId=absint(sanitize_text_field($key));
+	    $imageId=absint($key);
+		if(in_array($key,$infoPidsArray)===false){
+			$infoPidsArray[] = $imageId;
+		}
+
+        foreach($arrayValue as $arrayKey => $value){
 
             // 3. ID des Feldes in F_INPUT
             $formFieldId=$arrayKey;
@@ -68,13 +72,14 @@ if (!empty($content)) {
 
             $imageInfoArray[$formFieldId]['field-content'] = '';
 
+            $imageInfoArray[$formFieldId]['Tstamp'] = $inputTstamp;
+
             // !IMPORTANT HERE TO RESET
             $field_content = '';
 
             // 6. Content
             if (($field_type=='text-f' OR $field_type=='email-f' OR $field_type=='select-f' OR $field_type=='url-f') && array_key_exists('short-text',$value)){
-                $field_content = stripslashes($value['short-text']);
-                $field_content = sanitize_text_field(htmlspecialchars($field_content, ENT_QUOTES));
+                $field_content = contest_gal1ery_htmlentities_and_preg_replace($value['short-text']);
                 $checkEntries = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablenameentries WHERE pid = '$imageId' AND f_input_id = '$formFieldId' LIMIT 1");
 
                 $imageInfoArray[$formFieldId]['field-content'] = $field_content;
@@ -86,16 +91,16 @@ if (!empty($content)) {
                         "
 									INSERT INTO $tablenameentries
 									( id, pid, f_input_id, GalleryID, 
-									Field_Type, Field_Order, Short_Text, Long_Text)
+									Field_Type, Field_Order, Short_Text, Long_Text, Tstamp)
 									VALUES ( %s,%d,%d,%d,
-									%s,%d,%s,%s ) 
+									%s,%d,%s,%s,%d ) 
 								",
                         '',$imageId,$formFieldId,$GalleryID,
-                        $field_type,$field_order,$field_content,''
+                        $field_type,$field_order,$field_content,'',$inputTstamp
                     ) );
 
                     if(!empty($formFieldId)){
-                        $isSetShortText = true;
+                        $isUpdateShortText = true;
                     }
 
                 }
@@ -126,8 +131,7 @@ if (!empty($content)) {
 
             // 5. Content
             if (($field_type=='comment-f') && array_key_exists('long-text',$value)) {
-                $field_content = stripslashes($value['long-text']);
-                $field_content = nl2br(htmlspecialchars($field_content, ENT_QUOTES));
+                $field_content = contest_gal1ery_htmlentities_and_preg_replace_textarea($value['long-text']);
                 $field_content = $sanitize_textarea_field($field_content);
 
                 $imageInfoArray[$formFieldId]['field-content'] = $field_content;
@@ -141,16 +145,16 @@ if (!empty($content)) {
                         "
 									INSERT INTO $tablenameentries
 									( id, pid, f_input_id, GalleryID, 
-									Field_Type, Field_Order, Short_Text, Long_Text)
+									Field_Type, Field_Order, Short_Text, Long_Text, Tstamp)
 									VALUES ( %s,%d,%d,%d,
-									%s,%d,%s,%s ) 
+									%s,%d,%s,%s,%d ) 
 								",
                         '',$imageId,$formFieldId,$GalleryID,
-                        $field_type,$field_order,'',$field_content
+                        $field_type,$field_order,'',$field_content,$inputTstamp
                     ) );
 
                     if(!empty($formFieldId)){
-                        $isSetLongText = true;
+                        $isUpdateLongText = true;
                     }
 
                 }
@@ -183,8 +187,7 @@ if (!empty($content)) {
             // 5. Content date-f
             if (($field_type=='date-f') && array_key_exists('date-field',$value)) {
 
-                $field_content = stripslashes($value['date-field']);
-                $field_content = nl2br(htmlspecialchars($field_content, ENT_QUOTES));
+                $field_content = contest_gal1ery_htmlentities_and_preg_replace($value['date-field']);
                 $field_content = $sanitize_textarea_field($field_content);
 
                 $imageInfoArray[$formFieldId]['field-content'] = $field_content;
@@ -220,16 +223,16 @@ if (!empty($content)) {
                         "
 									INSERT INTO $tablenameentries
 									( id, pid, f_input_id, GalleryID, 
-									Field_Type, Field_Order, Short_Text, Long_Text, InputDate)
+									Field_Type, Field_Order, Short_Text, Long_Text, InputDate, Tstamp)
 									VALUES ( %s,%d,%d,%d,
-									%s,%d,%s,%s,%s ) 
+									%s,%d,%s,%s,%s,%d ) 
 								",
                         '',$imageId,$formFieldId,$GalleryID,
-                        $field_type,$field_order,'','',$newDateTimeString
+                        $field_type,$field_order,'','',$newDateTimeString,$inputTstamp
                     ) );
 
                     if(!empty($formFieldId)){
-                        $isSetInputDate = true;
+                        //$isSetInputDate = true;
                     }
 
                 }
@@ -258,10 +261,38 @@ if (!empty($content)) {
 
             }
 
-            if(empty($isFromFrontendGalleryImageEdit)){
-                if(!in_array($formFieldId,$fieldsForFrontendArray)){
-                    unset($imageInfoArray[$formFieldId]);
+            if(!empty($IsForWpPageTitleInputId) && $formFieldId==$IsForWpPageTitleInputId){
+                $entryRow = $wpdb->get_var($wpdb->prepare("SELECT WpPage, WpPageUser, WpPageNoVoting, WpPageWinner FROM $tablename WHERE id = %d",[$imageId]));
+
+                if(!empty($entryRow->WpPage)){
+                    $post_update = array(
+                        'ID'         => $entryRow->WpPage,
+                        'post_title' => $field_content
+                    );
+                    wp_update_post( $post_update );
                 }
+                if(!empty($entryRow->WpPageUser)){
+                    $post_update = array(
+                        'ID'         => $entryRow->WpPageUser,
+                        'post_title' => $field_content
+                    );
+                    wp_update_post( $post_update );
+                }
+                if(!empty($entryRow->WpPageNoVoting)){
+                    $post_update = array(
+                        'ID'         => $entryRow->WpPageNoVoting,
+                        'post_title' => $field_content
+                    );
+                    wp_update_post( $post_update );
+                }
+                if(!empty($entryRow->WpPageWinner)){
+                    $post_update = array(
+                        'ID'         => $entryRow->WpPageWinner,
+                        'post_title' => $field_content
+                    );
+                    wp_update_post( $post_update );
+                }
+
             }
 
             $i++;
@@ -275,7 +306,7 @@ if (!empty($content)) {
         // key($rowids[$imageId])==1 bedeutet, dass es schon aktiviert war und jetzt hier nochmal geschickt wird einfach
         // beutet, dass es jetzt gerade aktiviert wird!!!! !empty($activate[$imageId])
 
-        if(($isSetShortText OR $isSetLongText OR $isSetInputDate) or !empty($activate[$imageId])){
+        /*if(($isSetShortText OR $isSetLongText OR $isSetInputDate OR $isUpdateShortText OR $isUpdateLongText) or !empty($activate[$imageId])){
 
             if(file_exists($jsonUploadImageInfoDir.'/image-info-'.$imageId.'.json')){
 
@@ -310,7 +341,7 @@ if (!empty($content)) {
             fwrite($fp, json_encode($imageInfoFileDataArray));
             fclose($fp);
 
-        }
+        }*/
 
     }
 
@@ -328,6 +359,7 @@ if (!empty($content)) {
         $querySETrow .= $querySETaddRow;
 
         $wpdb->query($wpdb->prepare($querySETrow,$queryArgsArray1));
+
     }
 
     // for long text
@@ -342,6 +374,7 @@ if (!empty($content)) {
         $querySETrowLongText .= $querySETaddRowLongText;
 
         $wpdb->query($wpdb->prepare($querySETrowLongText,$queryArgsArray2));
+
     }
 
     // for date field
@@ -358,6 +391,7 @@ if (!empty($content)) {
         $wpdb->query($wpdb->prepare($querySETrowInputDate,$queryArgsArray3));
     }
 
+	/*
     if(!empty($imagesInfoArray)){
 
         if(file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
@@ -389,7 +423,7 @@ if (!empty($content)) {
         print_r($allImagesInfoDataArray);
 
         echo "</pre>";*/
-
+		/*
         $actualizingFilePath = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-info-json-data-file.txt';
 
         // then will be currently actualized in cg_actualize_all_images_data_info_file
@@ -406,6 +440,10 @@ if (!empty($content)) {
             fclose($fp);
        // }
 
+    }*/
+
+	if(empty($isFromFrontendGalleryImageEdit)){
+		cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray);
     }
 
 }

@@ -67,6 +67,13 @@ if(!function_exists('cgRemoveFiles')){
 
         contest_gal1ery_rm_uploads_content($dir);
 
+        ###PRO###
+        $dir = plugin_dir_path( __FILE__ );
+        if(is_dir($dir.'../contest-gallery-google-sign-in-library')){
+            cg_remove_folder_recursively($dir.'../contest-gallery-google-sign-in-library');
+        }
+        ###PRO---END###
+
     }
 }
 
@@ -99,6 +106,14 @@ if(!function_exists('cgDropTables')){
         $tablename_registry_and_login_options = $wpdb->base_prefix . "$i"."contest_gal1ery_registry_and_login_options";
         $tablename_google_options = $wpdb->base_prefix . "$i"."contest_gal1ery_google_options";
         $tablename_google_users = $wpdb->base_prefix . "$i"."contest_gal1ery_google_users";
+        $tablename_wp_pages = $wpdb->base_prefix . "$i"."contest_gal1ery_wp_pages";
+        $posts = $wpdb->base_prefix . "$i"."posts";
+        $tablename_mail_user_comment = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_user_comment";
+        $tablename_mail_user_upload = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_user_upload";
+        $tablename_mail_user_vote = $wpdb->base_prefix . "$i"."contest_gal1ery_mail_user_vote";
+        $tablename_user_comment_mails = $wpdb->base_prefix . "$i"."contest_gal1ery_user_comment_mails";
+        $tablename_user_vote_mails = $wpdb->base_prefix . "$i"."contest_gal1ery_user_vote_mails";
+
 
         $sqlWpOptionsDelete = 'DELETE FROM ' . $wpOptions . ' WHERE';
         $sqlWpOptionsDelete .= ' option_name = %s';
@@ -132,6 +147,12 @@ if(!function_exists('cgDropTables')){
         $sql20 = "DROP TABLE $tablename_registry_and_login_options";
         $sql21 = "DROP TABLE $tablename_google_options";
         $sql22 = "DROP TABLE $tablename_google_users";
+        $sql23 = "DROP TABLE $tablename_wp_pages";
+        $sql24 = "DROP TABLE $tablename_mail_user_comment";
+        $sql25 = "DROP TABLE $tablename_mail_user_upload";
+        $sql26 = "DROP TABLE $tablename_mail_user_vote";
+        $sql27 = "DROP TABLE $tablename_user_comment_mails";
+        $sql28 = "DROP TABLE $tablename_user_vote_mails";
 
         $wpdb->query($sql);
         $wpdb->query($sql1);
@@ -157,6 +178,35 @@ if(!function_exists('cgDropTables')){
         $wpdb->query($sql20);
         $wpdb->query($sql21);
         $wpdb->query($sql22);
+
+        // delete all sub pages of contest-gallery parent custom types before
+        $WpPages = $wpdb->get_results( "SELECT WpPage FROM $tablename_wp_pages" );
+        $collect = '';
+        $hasCgWpCustomPostTypesToDelete = false;
+        foreach ($WpPages as $WpPageRow){
+            if(!$collect){
+                $hasCgWpCustomPostTypesToDelete = true;
+                $collect .= '((ID='.$WpPageRow->WpPage.' AND post_mime_type="contest-gallery-plugin-page" && post_type="contest-gallery") OR (post_parent='.$WpPageRow->WpPage.' AND post_mime_type="contest-gallery-plugin-page" && post_type="contest-gallery"))';
+            }else{
+                $hasCgWpCustomPostTypesToDelete = true;
+                $collect .= ' OR ((ID='.$WpPageRow->WpPage.' AND post_mime_type="contest-gallery-plugin-page" && post_type="contest-gallery") OR (post_parent='.$WpPageRow->WpPage.' AND post_mime_type="contest-gallery-plugin-page" && post_type="contest-gallery"))';
+            }
+        }
+
+        if($collect && $hasCgWpCustomPostTypesToDelete && count($WpPages)){
+            $posts = $wpdb->get_results( "SELECT DISTINCT ID FROM $posts WHERE ($collect)" );
+            foreach ($posts as $post){
+                wp_delete_post($post->ID,true);
+            }
+        }
+
+        $wpdb->query($sql23);
+
+        $wpdb->query($sql24);
+        $wpdb->query($sql25);
+        $wpdb->query($sql26);
+        $wpdb->query($sql27);
+        $wpdb->query($sql28);
 
         cg_delete_blog_option($i,"p_cgal1ery_reg_code");
         cg_delete_blog_option($i,"p_c1_k_g_r_9");
@@ -186,6 +236,7 @@ if(!function_exists('cgDropTables')){
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_fail_domain_switched");
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_key_activation_time");
         cg_delete_blog_option($i,"p_cgal1ery_pro_version_key_expiration_time");
+        cg_delete_blog_option($i,"CgEntriesOwnSlugName");
 
     }
 }

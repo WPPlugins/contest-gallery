@@ -30,7 +30,7 @@ $cgV14UserGroupRoleNote = '';
 if(intval($galleryDbVersion)>=14){
     $cgV14UserGroupRoleNote = '<br><span class="cg_view_option_title_note">
                             <span class="cg_color_red">NOTE:</span> For galleries created or copied after version 14 new "Contest Gallery User since v14" will be used.<br>
-                            <b>It allows to edit user profile when logged in.</b>
+                            <b>"Contest Gallery User since v14" allows to edit Contest Gallery registration form fields in user profile when logged in.<br>You can add further groups below which can edit Contest Gallery registration form fields in user profile.</b>
                             </span>';
 }else{
     $cgV14UserGroupRoleNote = '<br><span class="cg_view_option_title_note">
@@ -52,6 +52,7 @@ echo <<<HEREDOC
                 <div class="cg_view_option_select">
                     <select name='RegistryUserRole'>
 HEREDOC;
+echo "<option value=''>No role</option>";
 
 $roles = get_editable_roles();
 
@@ -60,12 +61,12 @@ $roles = get_editable_roles();
 // show as last!!!!
 if(intval($galleryDbVersion)>=14){
     $wordPressRolesAndContestGalleryRoleKeys = ["contest_gallery_user_since_v14","subscriber", "contributor", "editor", "author", "administrator"];
-    $cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user_since_v14') ? 'selected' : '';
-    echo "<option value='contest_gallery_user_since_v14' $cgRegistryUserRoleSelected>Contest Gallery User since v14</option>";
+    //$cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user_since_v14') ? 'selected' : '';
+    //echo "<option value='contest_gallery_user_since_v14' $cgRegistryUserRoleSelected>Contest Gallery User since v14</option>";
 }else{
     $wordPressRolesAndContestGalleryRoleKeys = ["contest_gallery_user","subscriber", "contributor", "editor", "author", "administrator"];
-    $cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user') ? 'selected' : '';
-    echo "<option value='contest_gallery_user' $cgRegistryUserRoleSelected>Contest Gallery User</option>";
+    //$cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user') ? 'selected' : '';
+    //echo "<option value='contest_gallery_user' $cgRegistryUserRoleSelected>Contest Gallery User</option>";
 }
 
 foreach($roles as $keyOfRole => $roleValues){
@@ -78,14 +79,15 @@ foreach($roles as $keyOfRole => $roleValues){
             continue;
         }
     }
-    if(in_array($keyOfRole,$wordPressRolesAndContestGalleryRoleKeys)){
-        continue;
-    }
+   // if(in_array($keyOfRole,$wordPressRolesAndContestGalleryRoleKeys)){
+       // continue;
+   // }
     $otherRegistryUserRoleSelected = ($RegistryUserRole==$keyOfRole) ? 'selected' : '';
     echo "<option value='$keyOfRole' $otherRegistryUserRoleSelected>".$roleValues['name']."</option>";
     // subscriber, contributor, editor, author, administrator
 }
 
+/*
 $subscriberRegistryUserRoleSelected = ($RegistryUserRole=='subscriber') ? 'selected' : '';
 echo "<option value='subscriber' $subscriberRegistryUserRoleSelected>Subscriber</option>";
 $contributorRegistryUserRoleSelected = ($RegistryUserRole=='contributor') ? 'selected' : '';
@@ -106,7 +108,7 @@ if(empty($cgRegistryUserRoleSelected) and
     empty($administratorRegistryUserRoleSelected)
 ){
     echo "<option value='' selected>No role</option>";
-}
+}*/
 
 echo <<<HEREDOC
                     </select>
@@ -127,9 +129,9 @@ if(intval($galleryDbVersion)<14){
 
 echo <<<HEREDOC
     <div class="cg_view_options_row">
-            <div class="cg_view_option cg_view_option_full_width cg_border_top_bottom_none $beforeSinceV14Disabled" style="margin-bottom: -20px;">
+            <div class="cg_view_option cg_border_border_bottom_left_radius_8_px cg_view_option_full_width cg_border_top_bottom_none $beforeSinceV14Disabled" style="margin-bottom: -20px;">
                 <div class="cg_view_option_title ">
-                    <p>Role groups which can edit fields from "Registration form"<br>in "Edit profile" when logged in$beforeSinceV14Explanation</p>
+                    <p>Role groups which can edit Contest Gallery "Registration form" fields<br>in "Edit profile" when logged in.$beforeSinceV14Explanation</p>
                 </div>                    
         </div>
     </div>
@@ -228,7 +230,6 @@ HEREDOC;
 echo <<<HEREDOC
         </div>
 HEREDOC;
-
 
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
@@ -366,7 +367,7 @@ if(strpos($mailExceptions,'User registration e-mail') !== false){
 
 echo <<<HEREDOC
         <div class='cg_view_options_row'>
-            <div class="cg_view_option cg_view_option_full_width" id="RegMailAddressorContainer">
+            <div class="cg_view_option cg_view_option_full_width cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px" id="RegMailAddressorContainer">
                 <div class="cg_view_option_title">
                     <p>Header (like your company name or something like that, not an e-mail)</p>
                 </div>

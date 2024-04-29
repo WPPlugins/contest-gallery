@@ -29,6 +29,20 @@ $wp_upload_dir = wp_upload_dir();
 $options = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
 $fp = fopen($options, 'r');
 $options =json_decode(fread($fp,filesize($options)),true);
+
+$optionsSource = $options;
+$intervalConf = cg_shortcode_interval_check($galeryID,$optionsSource,'cg_gallery');
+if(!$intervalConf['shortcodeIsActive']){
+    ?>
+    <script data-cg-processing="true">
+        cgJsClass.gallery.comment.removeLastComment();
+    </script>
+    <?php
+    cg_shortcode_interval_check_show_ajax_message($intervalConf,$galeryIDuser);
+    return;
+}
+
+
 if(!empty($options[$galeryIDuser])){
     $options = $options[$galeryIDuser];
 }
@@ -48,7 +62,7 @@ if(!is_dir($scriptCheckFolderDay)){
 
 $scriptCheckFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/script-exec-check';
 
-$userIP = cg_get_user_ip();
+$userIP = sanitize_text_field(cg_get_user_ip());
 $userIPforFile = str_replace(':','_',$userIP);
 
 $userIpFileWithTime = $scriptCheckFolderDay.'/'.$userIPforFile;
@@ -58,7 +72,8 @@ if(is_file($userIpFileWithTime)){
     if(time()-9<$fileTime){
         ?>
         <script data-cg-processing="true">// if this exists then everything is fine. Will check if this exits or not
-            cgJsClass.gallery.function.message.show('code 617 - stop flooding');
+            var gid = <?php echo json_encode($galeryIDuser); ?>;
+            cgJsClass.gallery.function.message.show(gid,'Stop flooding');
         </script>
         <?php
         echo "code 617 - stop flodding";
@@ -78,18 +93,18 @@ foreach(glob($scriptCheckFolder.'/*') as $dayFolder){
 // check script execution to avoid flooding via reload by developer tools --- END
 
 // set already here maybe required for not logged in message
-$pictureID = intval(sanitize_text_field($_REQUEST['pid']));
+$pictureID = absint(sanitize_text_field($_REQUEST['pid']));
 
 if(isset($options['pro']['CheckLoginComment']) && $options['pro']['CheckLoginComment']==1 AND !is_user_logged_in()){
     ?>
     <script data-cg-processing="true">// if this exists then everything is fine. Will check if this exits or not
 
-        var gid = <?php echo json_encode($galeryID);?>;
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
         var pictureID = <?php echo json_encode($pictureID);?>;
         jQuery(".cg-center-image-comments-div-recently-added").remove();
 
-        cgJsClass.gallery.comment.setComment(pictureID,-1,gid);
-        cgJsClass.gallery.function.message.show(cgJsClass.gallery.language[gid].YouHaveToBeLoggedInToComment);
+        cgJsClass.gallery.comment.setComment(pictureID,-1,galeryIDuser);
+        cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouHaveToBeLoggedInToComment);
 
     </script>
     <?php
@@ -124,7 +139,7 @@ $tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_commen
 $tablename_user_comment_mails = $wpdb->prefix . "contest_gal1ery_user_comment_mails";
 $wp_users = $wpdb->prefix . "users";
 
-$userIP = cg_get_user_ip();
+$userIP = sanitize_text_field(cg_get_user_ip());
 
 $WpUserId=0;
 if(is_user_logged_in()){
@@ -240,7 +255,7 @@ $wpdb->update(
     array('%d')
 );
 
-$ratingCommentsData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingCommentsData,false);
+//$ratingCommentsData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingCommentsData,false);
 
 $fp = fopen($dataFile, 'w');
 fwrite($fp,json_encode($ratingCommentsData));
@@ -259,16 +274,34 @@ fclose($fp);
 // cg_actualize_all_images_data_sort_values_file will be done regullary when sites reload.
 //do_action('cg_actualize_all_images_data_sort_values_file',$galeryID);
 
+$commentsDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/*.json');
+$jsonCommentsData = [];
+foreach ($commentsDataJsonFiles as $jsonFile) {
+    $jsonFileData = json_decode(file_get_contents($jsonFile),true);
+    if(!empty($jsonFileData)){
+        $stringArray= explode('/image-comments-',$jsonFile);
+        $imageId = substr(substr($jsonFile,strrpos($jsonFile,'-')+1, 30),0,-5);
+     //   if(empty($jsonImagesData[$imageId])){// then must be from some old installation and uses some old json files, logic will be only used in v10-get-data.php
+    //        continue;
+       // }else{
+            $jsonCommentsData[$imageId] = $jsonFileData;
+     //   }
+    }
+}
+
 ?>
 
     <script data-cg-processing="true">// if this exists then everything is fine. Will check if this exits or not
 
-        var gid = <?php echo json_encode($galeryID);?>;
+        var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
         var pictureID = <?php echo json_encode($pictureID);?>;
         var Active = <?php echo json_encode($Active);?>;
         var ratingCommentsDataFromJustCommented = <?php echo json_encode($ratingCommentsData);?>;
+
+        cgJsData[galeryIDuser].jsonCommentsData = <?php echo json_encode($jsonCommentsData); ?>;
+        cgJsClass.gallery.comment.setComments(galeryIDuser);
         if(Active!=2){
-        cgJsClass.gallery.comment.setComment(pictureID,0,gid,false,false,false,ratingCommentsDataFromJustCommented);
+            cgJsClass.gallery.comment.setComment(pictureID,0,galeryIDuser,false,false,false,ratingCommentsDataFromJustCommented);
         }
 
     </script>
@@ -316,8 +349,17 @@ if(!empty($options['pro']['CommNoteActive'])){
     // #toDo check if multisite working
     $adminUrl = get_site_url()."/wp-admin/admin.php";
     $post_title = $imageData['post_title'];
+
+    $WpPage = $wpdb->get_var("SELECT WpPage FROM $tablename WHERE id = '$pictureID'  ORDER BY id DESC LIMIT 1");
+
+    if(!empty($WpPage)){
+        $WpPagePermalink = get_permalink($WpPage);
+        $urlFrontend = '<a href="'.$WpPagePermalink.'" >'.$WpPagePermalink.'</a>';
+    }else{
     $urlFrontend = $cgPageUrl."#!gallery/$galeryIDuser/image/$pictureID/$post_title";
     $urlFrontend = '<a href="'.$urlFrontend.'" >'.$urlFrontend.'</a>';
+    }
+
     $urlBackend = $adminUrl."?page=".cg_get_version()."/index.php#option_id=$galeryID&show_comments=true&id=$pictureID";
     $urlBackend = '<a href="'.$urlBackend.'" >'.$urlBackend.'</a>';
 
