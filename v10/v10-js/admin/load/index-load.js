@@ -16,6 +16,7 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
     }
 
     cgJsClassAdmin.index.vars.$cg_main_container.addClass('cg_pointer_events_none');
+
     // AJAX Call - Submit Form
     $.ajax({
         url: 'admin-ajax.php'+urlString,
@@ -70,7 +71,7 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
                 cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage(submitMessage,true);
             }
 
-            cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+            cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
             $cg_main_container.find('#cgBackendLoader').remove();
 
             $cg_main_container.append($response.find('body').html());// stats with html and contains body. Body content has to be inserted. Otherwise error because html can not be inserted in html.
@@ -81,15 +82,17 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
                 if($cg_main_container.find('#cgProcessedImages').length){
                     $formLinkObject.find('.cg_copy_start').val($cg_main_container.find('#cgProcessedImages').val());
                     $formLinkObject.find('.option_id_next_gallery').val($cg_main_container.find('#cgNextIdGallery').val());
-                    cgJsClassAdmin.index.functions.cgLoadBackend($formLinkObject,true,true,true,true);
+                    $('.cg_first_in_progress').remove();
+                    cgJsClassAdmin.index.functions.cgLoadBackend($formLinkObject,true,true,true,true,true);
                 }else{
                     if($cg_main_container.find('#cgGalleryBackendDataManagement').length){
                         cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
-                        location.hash = '#option_id='+$cg_main_container.find('#cgNextIdGallery').val()+'&edit_gallery=true';
+                        location.hash = '#option_id='+$cg_main_container.find('#cgNextIdGallery').val()+'&edit_gallery=true&cg_nonce='+$('#cg_nonce').val();
+                        $('.cg_first_in_progress').remove();
                         cgJsClassAdmin.gallery.load.init($,false,$formLinkObject,undefined,undefined,cg_picture_id_to_scroll);
+                        cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Gallery copied',true);
                     }
                 }
-
             }else{
 
                 // setTimeout removed since 14.0.4
@@ -157,6 +160,25 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
 
 //       setTimeout(function (){
             // bind this event as next before anything else
+
+        var $cg_nav_menu_row_container = jQuery('#cg_nav_menu_row_container');
+        $cg_nav_menu_row_container.find('.cg_backend_button_general').removeClass('cg_active');
+
+        if(location.href.indexOf('define_upload=true')>-1){
+            $cg_nav_menu_row_container.find('#cgNavMenuContactForm .cg_backend_button_general').addClass('cg_active');
+        }else if(location.href.indexOf('create_user_form=true')>-1){
+            $cg_nav_menu_row_container.find('#cgNavMenuRegForm .cg_backend_button_general').addClass('cg_active');
+        }else if(location.href.indexOf('users_management=true')>-1){
+            $cg_nav_menu_row_container.find('#cgNavMenuUsersManagement .cg_backend_button_general').addClass('cg_active');
+        }else if(location.href.indexOf('cg_edit_translations=true')>-1){
+            $cg_nav_menu_row_container.find('#cgNavMenuEditTranslations .cg_backend_button_general').addClass('cg_active');
+        }else if(location.href.indexOf('cg_edit_ecommerce=true')>-1){
+            $cg_nav_menu_row_container.find('#cgNavMenuEditEcommerce .cg_backend_button_general').addClass('cg_active');
+        }else if(location.href.indexOf('edit_options=true')>-1){
+            $cg_nav_menu_row_container.find('#cgEditOptionsButton .cg_backend_button_general').addClass('cg_active');
+        }else if(location.href.indexOf('cg_orders=true')>-1 || location.href.indexOf('cg_show_order=true')>-1){
+            $cg_nav_menu_row_container.find('#cgNavMenuEcommerceOrders .cg_backend_button_general').addClass('cg_active');
+        }
 
         cgJsClassAdmin.index.functions.setCgNonce($);
 

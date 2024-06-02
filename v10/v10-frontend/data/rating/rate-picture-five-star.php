@@ -114,7 +114,7 @@ else {
 
         return;
     }
-    //if($explodeHash[1]==$galeryID.'-nv'){
+
     if(strpos($explodeHash[1],$galeryID.'-nv')!==false){
             ?>
         <script data-cg-processing="true">
@@ -133,7 +133,32 @@ else {
         return;
     }
 
-    //if($explodeHash[1]==$galeryID.'-w'){
+	if(isset($optionsSource[$galeryID.'-ec'])){
+		$RatingVisibleForGalleryEcommerce = $optionsSource[$galeryID.'-ec']['general']['RatingVisibleForGalleryEcommerce'];
+		$AllowRatingForGalleryEcommerce = $optionsSource[$galeryID.'-ec']['general']['AllowRatingForGalleryEcommerce'];
+	}else{
+		$RatingVisibleForGalleryEcommerce = $optionsSource['general']['RatingVisibleForGalleryEcommerce'];
+		$AllowRatingForGalleryEcommerce = $optionsSource['general']['AllowRatingForGalleryEcommerce'];
+	}
+
+	if(strpos($explodeHash[1],$galeryID.'-ec')!==false &&
+	   $RatingVisibleForGalleryEcommerce!=1  &&
+	   $AllowRatingForGalleryEcommerce!=1){
+		?>
+        <script data-cg-processing="true">
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            var isFromSingleView = <?php echo json_encode($isFromSingleView);?>;
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+
+            cgJsClass.gallery.function.message.close(true);
+
+            cgJsClass.gallery.rating.setRatingFiveStar(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView);
+        </script>
+		<?php
+		return;
+	}
+
     if(strpos($explodeHash[1],$galeryID.'-w')!==false){
             return;
     }

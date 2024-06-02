@@ -32,9 +32,14 @@ cgJsClassAdmin.mainMenu.functions = {
         }
 
     },
-    cgCheckDelete: function (arg,version,buttonObject) {
+    cgCheckDelete: function (arg,version,buttonObject,EcommerceDownloadEntries) {
 
         var del = arg;
+
+        var ecomText = '';
+        if(EcommerceDownloadEntries>0){
+            ecomText = "\r\nOriginal downloads for selling will be moved back to WordPress media library. Sold downloads will be not available anymore on order summary page for customers.";
+        }
 
         if(version>=7){
             var deleteText = '';}
@@ -42,10 +47,8 @@ cgJsClassAdmin.mainMenu.functions = {
             var deleteText = ' All uploaded pictures will be irrevocable deleted.';
         }
 
-        if (confirm("Are you sure you want to delete this gallery (id "+del+")?"+deleteText+"")) {
-
+        if (confirm("Are you sure you want to delete this gallery (id "+del+")?"+deleteText+""+ecomText+"")) {
             cgJsClassAdmin.index.functions.cgLoadBackend(jQuery(buttonObject).closest('form'),true);
-
             return true;
         } else {
             //alert("Clicked Cancel");

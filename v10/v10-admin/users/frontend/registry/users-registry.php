@@ -7,18 +7,18 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+/*
 if(empty($atts['id'])){
     "<p>Please provide a gallery id to the Contest Gallery shortcode</p>";
     return;
-}
-
+}*/
+$GalleryID = 0;
 if(!empty($atts)){
     extract(shortcode_atts(array(
         'id' => ''
     ), $atts));
-    $GalleryID = trim($atts['id']);
+    $GalleryID = absint(trim($atts['id']));
 }
-$GalleryID = absint($GalleryID);
 
 $is_frontend = true;
 include(__DIR__ . "/../../../../../check-language.php");
@@ -32,18 +32,18 @@ $tablename_registry_and_login_options = $wpdb->prefix . "contest_gal1ery_registr
 $cg_current_page_id = get_the_ID();
 $currentPageUrl = get_permalink($cg_current_page_id);
 
-$optionsNormal = $wpdb->get_row("SELECT RegistryUserRole, Version FROM $tablename_options WHERE id='$GalleryID'");
-$RegistryUserRole = $optionsNormal->RegistryUserRole;
-$galleryDbVersion = $optionsNormal->Version;
 
-if(intval($galleryDbVersion)>=14){
-    $registry_and_login_options = $wpdb->get_row("SELECT RegistryUserRole, TextBeforeRegFormBeforeLoggedIn FROM $tablename_registry_and_login_options WHERE GeneralID='1'");//get row here to not rewrite RegistryUserRole if not exists
-    // then use galleries v14 or higher logic
-    if(!empty($registry_and_login_options)){
+if(!empty($GalleryID)){// in case very old gallery created before 14
+	$optionsNormal = $wpdb->get_row("SELECT RegistryUserRole, Version FROM $tablename_options WHERE id='$GalleryID'");
+	$RegistryUserRole = $optionsNormal->RegistryUserRole;
+	$galleryDbVersion = $optionsNormal->Version;
+}
+
+if(empty($galleryDbVersion) || intval($galleryDbVersion)>=14){
+    $registry_and_login_options = $wpdb->get_row("SELECT RegistryUserRole, TextBeforeRegFormBeforeLoggedIn FROM $tablename_registry_and_login_options WHERE GeneralID='1'");//get row
         $RegistryUserRole = $registry_and_login_options->RegistryUserRole;
         $galleryDbVersion = cg_get_db_version();
-    }
-}else{
+}else{// then $GalleryID must be sent
     $registry_and_login_options = $wpdb->get_row("SELECT TextBeforeRegFormBeforeLoggedIn FROM $tablename_registry_and_login_options WHERE GalleryID='$GalleryID'");
 }
 

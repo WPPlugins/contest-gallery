@@ -1,10 +1,10 @@
 <?php
 
+
 echo <<<HEREDOC
 <div class="cg_view cgMultiplePicsOptions cg_short_code_multiple_pics_configuration_cg_gallery_no_voting_container cg_short_code_multiple_pics_configuration_container cgViewHelper1 cg_hide">
 <p style="text-align: center;font-size: 14px;margin-bottom: 15px;margin-top:0;"><b>NOTE:</b> Sort by voting and preselect by voting is not possible. Current voting status is not visible by default for cg_gallery_no_voting shortcode.</p>
 <div class='cg_view_container'>
-
 HEREDOC;
 
 if(!empty($jsonOptions[$GalleryID.'-nv']['visual']['AllowSortOptions'])){
@@ -12,6 +12,7 @@ if(!empty($jsonOptions[$GalleryID.'-nv']['visual']['AllowSortOptions'])){
 }else{
     $AllowSortOptionsArrayCgGalleryNoVoting = array();
 }
+
 if(!empty($jsonOptions[$GalleryID.'-nv']['general']['RatingVisibleForGalleryNoVoting'])){
     $RatingVisibleForGalleryNoVoting = '1';
 }else{
@@ -84,7 +85,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_full_width cgAllowSortOptionsContainerMain'>
         <div class='cg_view_option_title'>
-        <p>Allow sort options<br><span class="cg_view_option_title_note">To make rating sort options available please activate "Make current voting status visible" option above</span><span class="cgAllowSortDependsOnMessage cg_hide" >Allow sort has to be activated</span></p>
+        <p>Allow sort options<br><span class="cg_view_option_title_note">To make rating sort options available activate "Make current voting status visible" option above</span><span class="cgAllowSortDependsOnMessage cg_hide" >Allow sort has to be activated</span></p>
         </div>
         <div>
 HEREDOC;
@@ -94,8 +95,6 @@ $cgDateDescSortCheck = (in_array('date-desc',$AllowSortOptionsArrayCgGalleryNoVo
 $cgDateAscSortCheck = (in_array('date-asc',$AllowSortOptionsArrayCgGalleryNoVoting)) ? '' : 'cg_unchecked';
 $cgRateDescSortCheck = (in_array('rate-desc',$AllowSortOptionsArrayCgGalleryNoVoting)) ? '' : 'cg_unchecked';
 $cgRateAscSortCheck = (in_array('rate-asc',$AllowSortOptionsArrayCgGalleryNoVoting)) ? '' : 'cg_unchecked';
-$cgRateDescAverageSortCheck = (in_array('rate-average-desc',$AllowSortOptionsArrayCgGalleryNoVoting)) ? '' : 'cg_unchecked';
-$cgRateAscAverageSortCheck = (in_array('rate-average-asc',$AllowSortOptionsArrayCgGalleryNoVoting)) ? '' : 'cg_unchecked';
 $cgRateDescSumSortCheck = (in_array('rate-sum-desc', $AllowSortOptionsArrayCgGalleryNoVoting)) ? '' : 'cg_unchecked';
 $cgRateAscSumSortCheck = (in_array('rate-sum-asc', $AllowSortOptionsArrayCgGalleryNoVoting)) ? '' : 'cg_unchecked';
 $cgCommentDescSortCheck = (in_array('comment-desc',$AllowSortOptionsArrayCgGalleryNoVoting)) ? '' : 'cg_unchecked';
@@ -118,8 +117,6 @@ echo <<<HEREDOC
         <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='date-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='rate-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='rate-asc' class='cg-allow-sort-input' />
-        <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='rate-average-desc' class='cg-allow-sort-input' />
-        <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='rate-average-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='rate-sum-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='rate-sum-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_no_voting][visual][AllowSortOptionsArray][]' value='comment-desc' class='cg-allow-sort-input' />
@@ -130,12 +127,10 @@ echo <<<HEREDOC
         <label class="cg-allow-sort-option $cgCustomSortCheck" data-cg-target="custom"><span class="cg-allow-sort-option-cat">Custom</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgDateDescSortCheck" data-cg-target="date-desc"><span class="cg-allow-sort-option-cat">Date desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
-            <label class="cg-allow-sort-option $cgRateDescSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
-            <label class="cg-allow-sort-option $cgRateAscSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
-            <label class="cg-allow-sort-option $cgRateDescAverageSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs cg_disabled_forever" data-cg-target="rate-average-desc"><span  style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating average desc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
-            <label class="cg-allow-sort-option $cgRateAscAverageSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs cg_disabled_forever" data-cg-target="rate-average-asc"><span  style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating average asc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
-           <label class="cg-allow-sort-option $cgRateDescSumSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-sum-desc"><span class="cg-allow-sort-option-cat">Rating sum desc</span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
-        <label class="cg-allow-sort-option $cgRateAscSumSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-sum-asc"><span class="cg-allow-sort-option-cat">Rating sum asc</span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
+            <label class="cg-allow-sort-option $cgRateDescSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon "></span></label>
+            <label class="cg-allow-sort-option $cgRateAscSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon "></span></label>
+           <label class="cg-allow-sort-option $cgRateDescSumSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-sum-desc"><span class="cg-allow-sort-option-cat">Rating sum desc</span><span class="cg-allow-sort-option-icon "></span></label>
+        <label class="cg-allow-sort-option $cgRateAscSumSortCheck $cgGalleryNoVotingRatingDisabled $cgGalleryNoVotingRatingInputs" data-cg-target="rate-sum-asc"><span class="cg-allow-sort-option-cat">Rating sum asc</span><span class="cg-allow-sort-option-icon "></span></label>
         <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgCommentAscSortCheck" data-cg-target="comment-asc"><span class="cg-allow-sort-option-cat">Comments asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRandomSortCheck" data-cg-target="random"><span class="cg-allow-sort-option-cat">Random</span><span class="cg-allow-sort-option-icon"></span></label>
@@ -151,7 +146,7 @@ echo <<<HEREDOC
 
     <div class='cg_view_option cg_view_option_flex_flow_column cg_border_top_none PreselectSortContainer'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Preselect order<br>on page load<br>To make rating sort options available please activate "Make current voting status visible" option above</span><span class="cgPreselectSortMessage cg_view_option_title_note">Random sort has to be deactivated</span></p>
+            <p>Preselect order<br>on page load<br>To make rating sort options available activate "Make current voting status visible" option above</span><span class="cgPreselectSortMessage cg_view_option_title_note">Random sort has to be deactivated</span></p>
         </div>
         <div class='cg_view_option_select'>
         <select name='multiple-pics[cg_gallery_no_voting][pro][PreselectSort]' class='PreselectSort'>
@@ -162,8 +157,6 @@ $PreselectSort_date_descend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['P
 $PreselectSort_date_ascend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='date_ascend') ? 'selected' : '';
 $PreselectSort_rating_descend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_descend') ? 'selected' : '';
 $PreselectSort_rating_ascend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_ascend') ? 'selected' : '';
-$PreselectSort_rating_descend_average_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_descend_average') ? 'selected' : '';
-$PreselectSort_rating_ascend_average_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_ascend_average') ? 'selected' : '';
 $PreselectSort_rating_sum_descend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_sum_descend') ? 'selected' : '';
 $PreselectSort_rating_sum_ascend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='rating_sum_ascend') ? 'selected' : '';
 $PreselectSort_comments_descend_selected = ($jsonOptions[$GalleryID.'-nv']['pro']['PreselectSort']=='comments_descend') ? 'selected' : '';

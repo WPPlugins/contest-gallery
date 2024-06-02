@@ -1,5 +1,18 @@
 Contest Gallery
 
+= V22.0.0 =
+* NEW: "cg_gallery_ecommerce" shortcode, sell entries via PayPal.
+* NEW: Sell entries as shipping, download or service.
+* NEW: Watermark image files for selling as download.
+* NEW: "Edit ecommerce" options.
+* NEW: Configure currency, PayPal payment methods add PayPal Client ID and Secret for PayPal live or sandbox selling.
+* NEW: Configure checkout options, checkout notes, agreements and allowed shipping countries.
+* NEW: Configure order summary page options.
+* NEW: Configure order confirmation mail.
+* NEW: Configure invoice options and possible invoice number logic.
+* NEW: Show and export ecommerce orders.
+* NEW: All translations are now general and valid for all galleries.
+
 = V21.3.8 =
 * FIXED: Some entries might get not visible in frontend. If it is the case then go "Edit options" >>> "Status, repair..." >>> "Repair frontend".
 * FIXED: Disabling "Show image EXIF data" in frontend, still show EXIF data.
@@ -7,7 +20,7 @@ Contest Gallery
 = V21.3.7 =
 * FIXED: Entries might not displayed in frontend after resaving in backend, if certain contact form configuration.
 * FIXED: Entries information could not be updated in backend if frontend repair option was used.
-* FIXED: Check by cookie for contact form logic improved. Works also now on cached sites.
+* FIXED: Check by cookie for contact form logic improved, so works also now on cached sites.
 
 = V21.3.6 =
 * FIXED: Security issue - found by patchstack.com team.
@@ -31,7 +44,7 @@ Contest Gallery
 
 = V21.3.1 =
 * FIXED: Gallery appears with not required borders in some cases.
-* FIXED: Security issue - possible Cross Site Scripting (XSS) - found by patchstack team.
+* FIXED: Security issue - possible Cross Site Scripting (XSS) - found by patchstack.com team.
 
 = V21.3.0 =
 * FIXED: Nested frontend output in pre tags in case WordPress wpautop function is used, so output is correctly visible.

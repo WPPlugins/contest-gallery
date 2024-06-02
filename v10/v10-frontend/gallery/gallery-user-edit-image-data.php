@@ -115,7 +115,8 @@ else {
         $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
         $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 
-        $Field1IdGalleryView = $wpdb->get_var("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = $galeryID");
+	    $galeryrow = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d",[$galeryID]));
+	    $Field1IdGalleryView = $wpdb->get_var("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = $galeryID");
 
         $Field1IdGalleryViewToSelect = '';
 
@@ -199,14 +200,15 @@ else {
         }
 
 /*
-        echo "<pre>";
-        print_r($content);
-        echo "</pre>";*/
+echo "<pre>";
+    print_r($content);
+echo "</pre>";
+*/
 
         if($isSetContent){
 	        $infoPidsArray = [];
-            include(__DIR__.'/../../v10-admin/gallery/change-gallery/1_content.php');
-	        cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray);
+	        include(__DIR__.'/../../v10-admin/gallery/change-gallery/1_content.php');
+	        cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray,true);
         }
 
         $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$galeryID."/json/image-data/image-data-".$pictureID.".json";
@@ -242,9 +244,8 @@ else {
 	        $imageInfoFileDataArray = json_decode(file_get_contents($filePath),true);
         }
         if(empty($imageInfoFileDataArray)){
-            $imageInfoFileDataArray = null;
+	        $imageInfoFileDataArray = null;
         }
-
         ?>
         <script data-cg-processing="true">
             //  alert(1);

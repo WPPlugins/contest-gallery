@@ -194,10 +194,12 @@ input.cg_button_new_gallery:hover{
     color: black;
 }
 
-.td_gallery_info_content {
+
+.td_gallery_info_content{
     border-right: thin solid #dedede;
     box-sizing: border-box;
 }
+
 
 .td_gallery_info_name{
     display: flex;

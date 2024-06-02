@@ -35,7 +35,6 @@ if(empty($jsonOptions)){
     $jsonOptions['pro'] = array();
 }
 
-
 $ForwardAfterRegText = $ForwardAfterRegText;
 
 $ForwardAfterLoginUrlCheck = 0;
@@ -229,6 +228,7 @@ $jsonOptions['general']['WpPageParent'] = $WpPageParent;
 $jsonOptions['general']['WpPageParentUser'] = $WpPageParentUser;
 $jsonOptions['general']['WpPageParentNoVoting'] = $WpPageParentNoVoting;
 $jsonOptions['general']['WpPageParentWinner'] = $WpPageParentWinner;
+$jsonOptions['general']['WpPageParentEcommerce'] = $WpPageParentEcommerce;
 
 $jsonOptions['general']['ShowExifModel'] = $ShowExifModel;
 $jsonOptions['general']['ShowExifApertureFNumber'] = $ShowExifApertureFNumber;
@@ -310,6 +310,8 @@ $jsonOptions['pro']['VoteMessageWarningText'] = $VoteMessageWarningText;
 $jsonOptions['visual']['CommentsDateFormat'] = $CommentsDateFormat;
 $jsonOptions['general']['HideCommentNameField'] = $HideCommentNameField;
 $jsonOptions['general']['RatingVisibleForGalleryNoVoting'] = $RatingVisibleForGalleryNoVoting;
+$jsonOptions['general']['RatingVisibleForGalleryEcommerce'] = $RatingVisibleForGalleryEcommerce;
+$jsonOptions['general']['AllowRatingForGalleryEcommerce'] = $AllowRatingForGalleryEcommerce;
 
 $jsonOptions['pro']['CommNoteActive'] = $CommNoteActive;
 $jsonOptions['pro']['ReviewComm'] = $ReviewComm;

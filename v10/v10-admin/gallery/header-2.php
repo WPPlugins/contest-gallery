@@ -15,6 +15,7 @@ if(!empty($categories)){
     echo "<input type='hidden' name='cgGalleryHash' value='".md5(wp_salt( 'auth').'---cngl1---'.$GalleryID)."'>";
     echo "<input type='hidden' name='GalleryID' value='$GalleryID'>";
 
+
     echo "<table style='$CatWidgetColor;' id='cgCatWidgetTable'>";
     echo "<tr>";
     // !IMPORTANT Has to be here for action call!!!!
@@ -169,43 +170,65 @@ cg_total_images_shown_in_frontend_zero();
     echo "</form>";
 }
 
+cg_backend_gallery_render_reload_entry_loader();
+
+cg_ask_if_should_be_removed_from_sale_if_multiple();
+
 cg_preview_images_to_delete_container($GalleryID);
 
 cg_sort_gallery_files_container($GalleryID,$optionsSQL->Version);
 
 cg_multiple_files_for_post_container();
 
+cg_sell_ecommerce_container_warnings();
+
+cg_service_keys_file_will_be_deleted();
+cg_download_keys_file_will_be_deleted();
+cg_download_and_service_keys_files_will_be_deleted();
+cg_sell_ecommerce_entry_can_not_be_deleted();
+
+cg_sell_ecommerce_download_can_not_be_removed();
+
+cg_sell_ecommerce_container($GalleryID, $ecommerceOptions,$cgProFalse);
+
+cg_download_ecommerce_form($GalleryID, $ecommerceOptions);
+
+cg_deactivate_ecommerce_form($GalleryID);
+
 $assign_fields_png = plugins_url('/../../../v10/v10-css/assign-fields.png', __FILE__);
 
 ?>
-<script>
-    cgJsClassAdmin.gallery.vars.assign_fields_png = <?php echo json_encode($assign_fields_png);?>;
-    cgJsClassAdmin.gallery.vars.categories = <?php echo json_encode($categories);?>;
-    if(cgJsClassAdmin.gallery.vars.categories){
-        var categoriesObject = {};
-        cgJsClassAdmin.gallery.vars.categories.forEach(function (value,index){
-            categoriesObject[value.id] = value.Name;
+    <script>
+        cgJsClassAdmin.gallery.vars.assign_fields_png = <?php echo json_encode($assign_fields_png);?>;
+        cgJsClassAdmin.gallery.vars.categories = <?php echo json_encode($categories);?>;
+        if(cgJsClassAdmin.gallery.vars.categories){
+            var categoriesObject = {};
+            cgJsClassAdmin.gallery.vars.categories.forEach(function (value,index){
+                categoriesObject[value.id] = value.Name;
+            });
+            cgJsClassAdmin.gallery.vars.categories = categoriesObject;
+        }else{
+            cgJsClassAdmin.gallery.vars.categories = {};
+        }
+
+        cgJsClassAdmin.gallery.vars.upload_form_inputs = <?php echo json_encode($upload_form_inputs);?>;
+
+        var newInputsObjectByOrder = {};
+
+        cgJsClassAdmin.gallery.vars.upload_form_inputs.forEach(function (value,index){
+            newInputsObjectByOrder[value.Field_Order] = value;
         });
-        cgJsClassAdmin.gallery.vars.categories = categoriesObject;
-    }else{
-        cgJsClassAdmin.gallery.vars.categories = {};
-    }
 
-    cgJsClassAdmin.gallery.vars.upload_form_inputs = <?php echo json_encode($upload_form_inputs);?>;
+        cgJsClassAdmin.gallery.vars.upload_form_inputs = newInputsObjectByOrder;
 
-    var newInputsObjectByOrder = {};
-
-    cgJsClassAdmin.gallery.vars.upload_form_inputs.forEach(function (value,index){
-        newInputsObjectByOrder[value.Field_Order] = value;
-    });
-
-    cgJsClassAdmin.gallery.vars.upload_form_inputs = newInputsObjectByOrder;
-
-</script>
+    </script>
 <?php
 
 // form start has to be done after get data!!!
 echo "<form id='cgGalleryForm' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&step=$step&start=$start&edit_gallery=true' method='POST'>";
+
+echo "<input type='hidden' id='cgWpUploadToReplace' name='cgWpUploadToReplace' value=''>";
+echo "<input type='hidden' id='cgNewWpUploadWhichReplace' name='cgNewWpUploadWhichReplace' value=''>";
 
 $totalCountActiveImagesForHiddenInput = 0;
 

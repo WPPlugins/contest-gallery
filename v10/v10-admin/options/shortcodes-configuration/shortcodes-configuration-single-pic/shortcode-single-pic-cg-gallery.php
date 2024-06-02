@@ -11,7 +11,7 @@ if(floatval($galleryDbVersion)<15.05){
 
     $gallerySlideOutDeprecated = '<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> deprecated,<br>not available in future galleries</span>';
 
-    echo <<<HEREDOC
+echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Gallery slide out, slider view or blog view</p>
         <div class='cg_view_options_row'>
@@ -58,7 +58,7 @@ HEREDOC;
     if(floatval($galleryDbVersion)>=21){
         $AvailableEntryViewOptions = 'Slider view, blog view or forward to entry landing page';
         $EventuallyPadding = 'padding-bottom:20px;';
-        $ForwardToWpPageEntryOptions = <<<HEREDOC
+$ForwardToWpPageEntryOptions = <<<HEREDOC
  <div class='cg_view_option_radio_multiple_container ForwardToWpPageEntryContainer'>
         <div class='cg_view_option_radio_multiple_title'>
             Forward to entry landing page
@@ -68,7 +68,7 @@ HEREDOC;
         </div>
 </div>
 HEREDOC;
-        $ForwardToWpPageEntryInNewTabOptions = <<<HEREDOC
+$ForwardToWpPageEntryInNewTabOptions = <<<HEREDOC
         <div class="cg_view_options_row ForwardToWpPageEntryInNewTabContainer cg_hide">
                 <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" >
                     <div class="cg_view_option_title">
@@ -80,10 +80,10 @@ HEREDOC;
                 </div>
         </div>
 HEREDOC;
-    }
+ }
 
 
-    echo <<<HEREDOC
+     echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>$AvailableEntryViewOptions</p>
         <div class='cg_view_options_row'>
@@ -92,20 +92,20 @@ HEREDOC;
                         <p>Open file image style<br><span class="cg_view_option_title_note">Select how an entry should be opened on click in a gallery</span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
-                        <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
-                            <div class='cg_view_option_radio_multiple_title'>
-                                Full window slider
-                            </div>
-                            <div class='cg_view_option_radio_multiple_input'>
-                                <input type="radio" name="SliderFullWindow" class="SliderFullWindow cg_view_option_radio_multiple_input_field"  $SliderFullWindow   />
-                            </div>
-                        </div>
                         <div class='cg_view_option_radio_multiple_container BlogLookFullWindowContainer'>
                             <div class='cg_view_option_radio_multiple_title'>
                                 Full window blog view
                             </div>
                             <div class='cg_view_option_radio_multiple_input'>
                                 <input type="radio" name="BlogLookFullWindow" class="BlogLookFullWindow cg_view_option_radio_multiple_input_field"  $BlogLookFullWindow  />
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Full window slider
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="SliderFullWindow" class="SliderFullWindow cg_view_option_radio_multiple_input_field"  $SliderFullWindow   />
                             </div>
                         </div>
                        $ForwardToWpPageEntryOptions
@@ -220,7 +220,7 @@ echo <<<HEREDOC
                         <p>Hide enter "Name" in comments area for not logged in users<br>
                         <span class="cg_view_option_title_note">
                         Only comment textarea will be visible and required to enter<br>Comment form translations (for name, comment etc.)<br>can be found
-<a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="TranslationsCommentFormArea">here</a>
+<a class=" cg_no_outline_and_shadow_on_focus" href="{$editTranslationLink}TranslationsCommentFormArea" target="_blank">here</a>
 <br><strong><span class="cg_color_red">NOTE:</span> If logged in user comment then "Nickname" (WordPress profile field) and "Profile image" (available in "Edit registration form") will be shown</strong>
 </span></p>
                     </div>
@@ -719,8 +719,8 @@ $beforeSinceV14Disabled = '';
 
 // is ok if it works for old galleries also, only registered user has to have new since v14 role  or role configured in reg options since v14
 if(intval($galleryDbVersion)<14 AND empty($cgProFalse)){
-    //  $beforeSinceV14Disabled = 'cg_disabled';
-    //  $beforeSinceV14Explanation = '<br><span class="cg_color_red">NOTE: </span> Available only for galleries created or copied in plugin version 14 or higher';
+  //  $beforeSinceV14Disabled = 'cg_disabled';
+  //  $beforeSinceV14Explanation = '<br><span class="cg_color_red">NOTE: </span> Available only for galleries created or copied in plugin version 14 or higher';
 }
 
 echo <<<HEREDOC
@@ -751,7 +751,7 @@ if(floatval($galleryDbVersion)>=21){
     </div>
 HEREDOC;
 
-    $BackToGalleryButtonTextRow = <<<HEREDOC
+$BackToGalleryButtonTextRow = <<<HEREDOC
     <div class='cg_view_options_row'>
         <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
             <div class='cg_view_option_title '>
@@ -831,15 +831,15 @@ HEREDOC;
 
 
 // only json option, not in database available
-    if(!isset($jsonOptions[$GalleryID]['visual']['AdditionalCssEntryLandingPage'])){
-        $AdditionalCssEntryLandingPage = "body {\r\n&nbsp;&nbsp;font-family: sans-serif;\r\n&nbsp;&nbsp;font-size: 16px;\r\n&nbsp;&nbsp;background-color: white;\r\n&nbsp;&nbsp;color: black;\r\n}";
-    }else{
+if(!isset($jsonOptions[$GalleryID]['visual']['AdditionalCssEntryLandingPage'])){
+    $AdditionalCssEntryLandingPage = "body {\r\n&nbsp;&nbsp;font-family: sans-serif;\r\n&nbsp;&nbsp;font-size: 16px;\r\n&nbsp;&nbsp;background-color: white;\r\n&nbsp;&nbsp;color: black;\r\n}";
+}else{
 
-        $AdditionalCssEntryLandingPage = cg_stripslashes_recursively($jsonOptions[$GalleryID]['visual']['AdditionalCssEntryLandingPage']);
+    $AdditionalCssEntryLandingPage = cg_stripslashes_recursively($jsonOptions[$GalleryID]['visual']['AdditionalCssEntryLandingPage']);
 
-    }
+}
 
-    $AdditionalCssEntryLandingPageRow = <<<HEREDOC
+$AdditionalCssEntryLandingPageRow = <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
         <div class='cg_view_option_title '>
@@ -891,6 +891,8 @@ echo <<<HEREDOC
     </div>
 
     <div class='cg_view_options_rows_container'>
+
+
         <p class='cg_view_options_rows_container_title'>Only gallery view</p>
 
         <div class='cg_view_options_row'>

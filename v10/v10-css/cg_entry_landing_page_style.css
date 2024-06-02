@@ -14,3 +14,7 @@ body[data-cg-is-logged-in="true"]{
     font-weight: bold;
     text-align: center;
 }
+
+#wp-admin-bar-edit{
+    display: none !important;
+}

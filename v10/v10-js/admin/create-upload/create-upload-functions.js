@@ -103,6 +103,11 @@ cgJsClassAdmin.createUpload.functions = {
             cgJsClassAdmin.index.functions.cgGoTo($selectCategoriesField,undefined,undefined,200);
         }
 
+        if(location.hash.indexOf('cgSales') >= 0 || location.search.indexOf('cgSales') >= 0){
+            var $selectCategoriesField = jQuery('#cgSales');
+            cgJsClassAdmin.index.functions.cgGoTo($selectCategoriesField,undefined,undefined,200);
+        }
+
         $('#cgCreateUploadSortableArea .formField, .imageUploadField.formField').each(function () {
             if($(this).find('.cg_view_option_hide_upload_field .cg_view_option_checkbox input').prop('checked')){
                 $(this).addClass('cg_form_field_disabled');

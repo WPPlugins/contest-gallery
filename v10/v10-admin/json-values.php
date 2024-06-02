@@ -258,9 +258,9 @@ $ShowExifApertureFNumber = 1;
 $ShowExifExposureTime = 1;
 $ShowExifISOSpeedRatings = 1;
 $ShowExifFocalLength = 1;
-###NORMAL###
-$ShowExifDateTimeOriginal = 0;
-###NORMAL---END###
+###PRO###
+$ShowExifDateTimeOriginal = 1;
+###PRO---END###
 $ShowExifDateTimeOriginalFormat = 'YYYY-MM-DD';
 $CommentsDateFormat = 'YYYY-MM-DD';
 
@@ -268,6 +268,8 @@ $VoteMessageSuccessActive = 0;
 $VoteMessageWarningActive = 0;
 $HideCommentNameField = 0;
 $RatingVisibleForGalleryNoVoting = 0;
+$RatingVisibleForGalleryEcommerce = 1;
+$AllowRatingForGalleryEcommerce = 1;
 
 $VoteMessageSuccessText = '';
 $VoteMessageWarningText = '';
@@ -309,6 +311,7 @@ $InformUserVoteMailInterval = '24h';
 $InformUserComment = 0;
 $InformUserCommentMailInterval = '24h';
 if(cg_get_version()=='contest-gallery-pro'){$AdditionalFilesCount = 9;}
+
 
 // version 21 release values here
 include ('json-values-21-version-release.php');

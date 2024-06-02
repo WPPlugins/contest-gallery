@@ -11,48 +11,48 @@ echo "</div>";
     <script type="text/javascript">
 
 
-        var galeryID = "<?php echo $galeryIDuser; ?>";
+            var galeryID = "<?php echo $galeryIDuser; ?>";
 
-        var cgRecaptchaCallbackUploadFormRendered = false;
+            var cgRecaptchaCallbackUploadFormRendered = false;
 
-        if(typeof cgRecaptchaCallbackRendered == 'undefined'){
+            if(typeof cgRecaptchaCallbackRendered == 'undefined'){
 
-            cgRecaptchaCallbackRendered = true;
-            cgRecaptchaCallbackUploadFormRendered = true;
+                cgRecaptchaCallbackRendered = true;
+                cgRecaptchaCallbackUploadFormRendered = true;
 
-            cgOnloadCallbackInGallery = function() {
+                cgOnloadCallbackInGallery = function() {
 
-                var ReCaKey = "<?php echo (!empty($fieldGoogleRecaptcha['ReCaKey'])) ? $fieldGoogleRecaptcha['ReCaKey'] : '1' ; ?>";
-                var cgRecaptchaNotValidInGalleryFormError = "<?php echo 'cgRecaptchaNotValidInGalleryFormError'.$galeryIDuser.''; ?>";
-                var cgRecaptchaInGalleryForm = "<?php echo 'cgRecaptchaForm'.$galeryIDuser.''; ?>";
+                    var ReCaKey = "<?php echo (!empty($fieldGoogleRecaptcha['ReCaKey'])) ? $fieldGoogleRecaptcha['ReCaKey'] : '1' ; ?>";
+                    var cgRecaptchaNotValidInGalleryFormError = "<?php echo 'cgRecaptchaNotValidInGalleryFormError'.$galeryIDuser.''; ?>";
+                    var cgRecaptchaInGalleryForm = "<?php echo 'cgRecaptchaForm'.$galeryIDuser.''; ?>";
 
-                // callback when clicking recaptcha
-                cgCaRoReCallbackInGallery = function() {
+                    // callback when clicking recaptcha
+                    cgCaRoReCallbackInGallery = function() {
 
-                    /*                    var element = document.getElementById(cgRecaptchaNotValidInGalleryFormError);
-                                        //element.parentNode.removeChild(element);
-                                        element.classList.remove("cg_recaptcha_not_valid_in_gallery_form_error");
-                                        element.classList.add("cg_hide");*/
-                    // jQuery must be already available when google api makes callback
-                    // multiple recaptcha buttons can not appear anymore because of global $cgGlobalGoogleRecaptchaRendered check integrated in 21.0.0
-                    var $element = jQuery('#'+cgRecaptchaNotValidInGalleryFormError);
-                    $element.addClass("cg_recaptcha_not_valid_in_gallery_form_error_success cg_hide");
-                    $element.closest(".cg_form_div").removeClass('cg_form_div_error');
+                        /*                    var element = document.getElementById(cgRecaptchaNotValidInGalleryFormError);
+                                            //element.parentNode.removeChild(element);
+                                            element.classList.remove("cg_recaptcha_not_valid_in_gallery_form_error");
+                                            element.classList.add("cg_hide");*/
+                        // jQuery must be already available when google api makes callback
+                        // multiple recaptcha buttons can not appear anymore because of global $cgGlobalGoogleRecaptchaRendered check integrated in 21.0.0
+                        var $element = jQuery('#'+cgRecaptchaNotValidInGalleryFormError);
+                        $element.addClass("cg_recaptcha_not_valid_in_gallery_form_error_success cg_hide");
+                        $element.closest(".cg_form_div").removeClass('cg_form_div_error');
+                    };
+
+                    if(typeof cgRecaptchaFormNormalRendered == 'undefined'){
+                        cgRecaptchaFormNormalRendered = true;
+                        grecaptcha.render(cgRecaptchaInGalleryForm, {
+                            'sitekey' : ReCaKey,
+                            'callback' : 'cgCaRoReCallbackInGallery'
+                        });
+                    }
+
                 };
 
-                if(typeof cgRecaptchaFormNormalRendered == 'undefined'){
-                    cgRecaptchaFormNormalRendered = true;
-                    grecaptcha.render(cgRecaptchaInGalleryForm, {
-                        'sitekey' : ReCaKey,
-                        'callback' : 'cgCaRoReCallbackInGallery'
-                    });
-                }
+            }
 
-            };
-
-        }
-
-</script>
+    </script>
 </pre>
 <pre>
     <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadCallbackInGallery&render=explicit&hl=<?php echo (!empty($fieldGoogleRecaptcha['ReCaLang'])) ? $fieldGoogleRecaptcha['ReCaLang'] : 'en'; ?>"

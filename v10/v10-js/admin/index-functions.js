@@ -87,11 +87,12 @@ cgJsClassAdmin.index.functions = {
                 "<div class='cg-skeleton-box' style='height:100px;'></div>"+
                 "</div>";
             $cg_main_container.append($cgBackendLoader);
+            jQuery('#cgBackendLoader').get(0).scrollIntoView();
         }
 
         return cgBackendHashVal;
     },
-    cgLoadBackend: function ($formLinkObject,isSaveData,isShowNoLoader,isDoNotEmptyContent,isCopyGallery) {
+    cgLoadBackend: function ($formLinkObject,isSaveData,isShowNoLoader,isDoNotEmptyContent,isCopyGallery,isCopyGalleryNextProcess) {
 
         var cg_picture_id_to_scroll = 0;
 
@@ -111,10 +112,13 @@ cgJsClassAdmin.index.functions = {
 
         // clone because the original will be removed on loader load
         //var $formLinkObject = $formLinkObject.clone();
-
+        var isEditOptionsSubmit = false;
         if($formLinkObject.is('form')){
             if($formLinkObject.attr('data-cg-submit-message')){
                 submitMessage = $formLinkObject.attr('data-cg-submit-message');
+            }
+            if($formLinkObject.attr('id')=='cgEditOptionsForm' && $formLinkObject.find('#AllowedCountriesContainer').length){
+                isEditOptionsSubmit = true;
             }
             GET_Data = $formLinkObject.attr('action');
         }else{// then must be link
@@ -136,27 +140,78 @@ cgJsClassAdmin.index.functions = {
         var formPostData;
 
         if($formLinkObject.is('form')){
+            if($formLinkObject.find('.cg_edit_ecommerce').length){
+                var $Tax = jQuery('#TaxPercentageDefault');
+                if($Tax.length){
+                    if($Tax.val()!=''){
+                        var input_val = $Tax.val();
+                        var decimal_pos = input_val.indexOf(cgJsClassAdmin.gallery.currencyInputFunctions.priceDivider);
+                        input_val = cgJsClassAdmin.gallery.currencyInputFunctions.correctInputVal(decimal_pos,input_val,true);
+                        $Tax.val(input_val);
+                    }
+                    var $Shipping = jQuery('#Shipping');
+                    if($Shipping.val()!=''){
+                        var input_val = $Shipping.val();
+                        var decimal_pos = input_val.indexOf(cgJsClassAdmin.gallery.currencyInputFunctions.priceDivider);
+                        input_val = cgJsClassAdmin.gallery.currencyInputFunctions.correctInputVal(decimal_pos,input_val,true);
+                        $Shipping.val(input_val);
+                    }
+                }
+            }
+
+            // convert currency first for saving
+            var form = $formLinkObject.get(0);
             formPostData = new FormData(form);
         }else{// then must be link
             formPostData = new FormData();
         }
-
         formPostData.append('action', 'post_contest_gallery_action_ajax');
-
+        debugger
         if(!isCopyGallery){
-            // execute here, because all content will be removed
-            var cgBackendHashVal = cgJsClassAdmin.index.functions.cgLoadBackendLoader(isShowNoLoader,isDoNotEmptyContent);
+        // execute here, because all content will be removed
+        var cgBackendHashVal = cgJsClassAdmin.index.functions.cgLoadBackendLoader(isShowNoLoader,isDoNotEmptyContent);
         }else{
-            var $cg_main_container = jQuery('#cg_main_container');
-            var cgBackendHashVal = $cg_main_container.find('#cgBackendHash').val();
+           // var $cg_main_container = jQuery('#cg_main_container');
+           // var cgBackendHashVal = $cg_main_container.find('#cgBackendHash').val();
+            var cgBackendHashVal = cgJsClassAdmin.index.functions.cgLoadBackendLoader(isShowNoLoader,isDoNotEmptyContent);
+            jQuery('#cgBackendBackgroundDrop').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
+            if(!isCopyGalleryNextProcess){
+                jQuery('<h2 class="cg_first_in_progress">In progress ...</h2><p class="cg_first_in_progress">Do not cancel</p>').insertBefore(jQuery('#cgBackendBackgroundDrop'));
+            }
+           jQuery('body').removeClass('cg_no_scroll');
+           jQuery('#cg_main_container').get(0).scrollIntoView();
         }
 
         formPostData.append('cgBackendHash',cgBackendHashVal);
+
+        if(isEditOptionsSubmit && cgJsClassAdmin.options.vars.AllowedCountriesTranslations ){
+            cgJsClassAdmin.options.vars.AllowedCountriesTranslations.length = 1;// otherwise will be not iterated
+            debugger
+            for(var index in cgJsClassAdmin.options.vars.AllowedCountriesTranslations){
+                if(!cgJsClassAdmin.options.vars.AllowedCountriesTranslations.hasOwnProperty(index)){
+                    break;
+                }
+                debugger
+                if(cgJsClassAdmin.options.vars.AllowedCountriesTranslations[index]){
+                    debugger
+                    for(var index1 in cgJsClassAdmin.options.vars.AllowedCountriesTranslations[index]){
+                        if(!cgJsClassAdmin.options.vars.AllowedCountriesTranslations[index].hasOwnProperty(index1)){
+                            break;
+                        }
+                        debugger
+                        var value1 = cgJsClassAdmin.options.vars.AllowedCountriesTranslations[index][index1];
+                        formPostData.append('AllowedCountriesTranslations['+index+']['+index1+']',value1);
+                    }
+                }
+           }
+
+        }
 
         // remove hash from string if exists
         if(urlString.indexOf('#')>=0){
             urlString = urlString.split('#')[0];
         }
+
 
         if(!isSaveData){
             cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
@@ -168,6 +223,7 @@ cgJsClassAdmin.index.functions = {
             //var newUrlForHistory = location.protocol + '//' + location.host + location.pathname + location.search + location.hash;
             //window.location.href = newUrlForHistory;
         }
+
         // window.history.replaceState({'action':urlString},'',location.pathname+location.hash);
         cgJsClassAdmin.index.functions.cgLoadBackendAjax(urlString,formPostData,$formLinkObject,submitMessage,cg_picture_id_to_scroll);
     },
@@ -243,11 +299,14 @@ cgJsClassAdmin.index.functions = {
     getWpVersionAsInteger: function () {
 
         var wpVersion = jQuery('#cgWordPressVersion').val();
-        var wpVersionInt = parseInt(wpVersion.replace('.','').replace('.','').replace('.','').replace('.','').replace('.','').replace('-RC1',''));
-        if(wpVersionInt.toString().length==1){// then must be version like 5. Add further 00;
-            wpVersionInt = wpVersionInt*100;
-        }else if(wpVersionInt.toString().length==2){// then must be version like 5-5. Add further 0;
-            wpVersionInt = parseInt(parseInt(wpVersionInt)*10);
+        var wpVersionInt = 0;
+        if(wpVersion){
+            wpVersionInt = parseInt(wpVersion.replace('.','').replace('.','').replace('.','').replace('.','').replace('.','').replace('-RC1',''));
+            if(wpVersionInt.toString().length==1){// then must be version like 5. Add further 00;
+                wpVersionInt = wpVersionInt*100;
+            }else if(wpVersionInt.toString().length==2){// then must be version like 5-5. Add further 0;
+                wpVersionInt = parseInt(parseInt(wpVersionInt)*10);
+            }
         }
 
         return wpVersionInt;
@@ -257,32 +316,33 @@ cgJsClassAdmin.index.functions = {
   /*      console.trace();
         debugger*/
 
-        if(cgJsClassAdmin.index.functions.getWpVersionAsInteger()>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){// then tinymce can be initialized
+        if(cgJsClassAdmin.index.functions.getWpVersionAsInteger()){
+            if(cgJsClassAdmin.index.functions.getWpVersionAsInteger()>=cgJsClassAdmin.index.vars.wpVersionForTinyMCE){// then tinymce can be initialized
 
-            if(wp.editor.hasOwnProperty('remove') && wp.editor.hasOwnProperty('initialize')){
-            wp.editor.remove(id);
-            wp.editor.initialize(id, {
-                tinymce: true,
-                quicktags: true
-            });
+                if(wp.editor.hasOwnProperty('remove') && wp.editor.hasOwnProperty('initialize')){
+                    wp.editor.remove(id);
+                    wp.editor.initialize(id, {
+                        tinymce: true,
+                        quicktags: true
+                    });
+                }else{
+                    wp.oldEditor.remove(id);
+                    wp.oldEditor.initialize(id, {
+                        tinymce: true,
+                        quicktags: true
+                    });
+                }
+
             }else{
-                wp.oldEditor.remove(id);
-                wp.oldEditor.initialize(id, {
-                    tinymce: true,
-                    quicktags: true
-                });
-            }
-
-        }else{
-           // setTimeout(function () {
+                // setTimeout(function () {
                 jQuery(cgJsClassAdmin.index.functions.versionToLowForTinymce).insertAfter('#'+id);// have to be id, does not work with object!
-               // debugger
-           // },100);
+                // debugger
+                // },100);
+            }
+            setTimeout(function (){
+                jQuery('.wp-editor-wrap').find('iframe').css('height','100px');
+            },100);
         }
-
-        setTimeout(function (){
-            jQuery('.wp-editor-wrap').find('iframe').css('height','100px');
-        },100);
 
     },
     setEditors: function($, $textareas){
@@ -353,6 +413,12 @@ cgJsClassAdmin.index.functions = {
             null, '', location.pathname + location.search.replace(/[\?&]cg_go_to=[^&]+/, '').replace(/^&/, '?')
         );
 
+    },
+    isImageType: function (ImgType) {
+        if(ImgType=='jpg' || ImgType=='jpeg' || ImgType=='png' || ImgType=='gif'){
+            return true;
+        }
+        return false;
     },
     cgGoTo: function ($cgTranslationOther,timeout,isDoNotScrollTo,scrollOffset) {
 

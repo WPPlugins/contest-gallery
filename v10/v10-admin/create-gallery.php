@@ -145,11 +145,25 @@ if(!empty($_POST['cg_create'])){
 
     $WpPageParentWinner = wp_insert_post($array);
 
+    // cg_gallery_ecommerce shortcode
+    $array = [
+        'post_title'=>'Contest Gallery ID '.$nextIDgallery.' ecommerce',
+        'post_type'=>'contest-gallery',
+        'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+            "<!--This is a comment: cg_galley... shortcode is required to display Contest Gallery on a Contest Gallery Custom Post Type page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode also on any other of your pages.-->"."\r\n".
+            "[cg_gallery_ecommerce id=\"$nextIDgallery\"]"."\r\n".
+            "<!-- /wp:shortcode -->",
+        'post_mime_type'=>'contest-gallery-plugin-page',
+        'post_status'=>'publish',
+    ];
+
+    $WpPageParentEcommerce = wp_insert_post($array);
+
     $wpdb->update(
         "$tablenameOptions",
-        array('WpPageParent' => $WpPageParent,'WpPageParentUser' => $WpPageParentUser,'WpPageParentNoVoting' => $WpPageParentNoVoting,'WpPageParentWinner' => $WpPageParentWinner),
+        array('WpPageParent' => $WpPageParent,'WpPageParentUser' => $WpPageParentUser,'WpPageParentNoVoting' => $WpPageParentNoVoting,'WpPageParentWinner' => $WpPageParentWinner,'WpPageParentEcommerce' => $WpPageParentEcommerce),
         array('id' => $nextIDgallery),
-        array('%d','%d','%d','%d'),
+        array('%d','%d','%d','%d','%d'),
         array('%d')
     );
 
@@ -195,6 +209,17 @@ if(!empty($_POST['cg_create'])){
 					)
 				",
         '',$WpPageParentWinner
+    ) );
+
+    $wpdb->query( $wpdb->prepare(
+        "
+				INSERT INTO $tablename_wp_pages
+					( id,WpPage
+					 )
+					VALUES ( %s,%d
+					)
+				",
+        '',$WpPageParentEcommerce
     ) );
 
     $tag = get_term_by('slug', ' contest-gallery-plugin-tag','post_tag');
@@ -541,13 +566,15 @@ if(!empty($_POST['cg_create'])){
     $wpdb->query( $wpdb->prepare(
         "
 							INSERT INTO $tablename_form_input
-							( id, GalleryID, Field_Type, Field_Order, Field_Content,Show_Slider,Use_as_URL,Active,IsForWpPageTitle)
-							VALUES ( %s,%d,%s,%d,%s,%d,%d,%d,%d )
+							( id, GalleryID, Field_Type, Field_Order, Field_Content,Show_Slider,Use_as_URL,Active,IsForWpPageTitle,EcommerceTitle)
+							VALUES ( %s,%d,%s,%d,%s,%d,%d,%d,%d,%d )
 						",
-        '',$nextIDgallery,'text-f',2,$nfFieldsArray,1,0,1,1
+        '',$nextIDgallery,'text-f',2,$nfFieldsArray,1,0,1,1,1
     ) );
 
-    $textIdFormInput = $wpdb->get_var( "SELECT id FROM $tablename_form_input WHERE GalleryID='$nextIDgallery' AND Field_Type='text-f' ");
+    //$textIdFormInput = $wpdb->get_var( "SELECT id FROM $tablename_form_input WHERE GalleryID='$nextIDgallery' AND Field_Type='text-f' ");
+	$textIdFormInput = $wpdb->insert_id;
+	$EcommerceTitleToSet = $textIdFormInput;
 
     // Dann next ID hier einfügen zum anezgein in der Gallerie das Feld!!!!
     $wpdb->update(
@@ -709,6 +736,7 @@ if(!empty($_POST['cg_create'])){
         $jsonOptions['visual']['Field3IdGalleryView'] = $textIdFormInput;
         $jsonOptions['visual']['IsForWpPageTitleID'] = $textIdFormInput;
         $jsonOptions['visual']['IsForWpPageDescriptionID'] = $commentIdFormInput;
+        $jsonOptions['visual']['EcommerceTitle'] = $EcommerceTitleToSet;
 
         $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-options.json', 'w');
         fwrite($fp, json_encode($jsonOptions));

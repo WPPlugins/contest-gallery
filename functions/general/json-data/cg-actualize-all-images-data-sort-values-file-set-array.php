@@ -1,6 +1,7 @@
 <?php
 
 add_action('cg_actualize_all_images_data_sort_values_file_set_array','cg_actualize_all_images_data_sort_values_file_set_array');
+
 if(!function_exists('cg_actualize_all_images_data_sort_values_file_set_array')){
     function cg_actualize_all_images_data_sort_values_file_set_array($allImagesArray,$imageDataArray,$imageId,$IsModernFiveStar = false, $isResetViaManipulationAddedVotesOneStar = false, $isResetViaManipulationAddedVotesMultipleStars = false){
         $allImagesArray[$imageId]['id'] = $imageId;

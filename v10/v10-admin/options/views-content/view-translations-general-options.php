@@ -6,6 +6,9 @@ HEREDOC;
 
 echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
+<p class="cg_view_options_rows_container_title">
+    <strong>NOTE:</strong> Translations general are valid for all galleries.<br>
+</p>
          <p class='cg_view_options_rows_container_title' style="line-height:25px;"><strong>Translations here will replace language files translations.</strong><br>HTML tags can not be used in translations.</p>
 </div>
 HEREDOC;

@@ -18,6 +18,10 @@ $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
 $table_posts = $wpdb->prefix ."posts";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $contest_gal1ery_options_input = $wpdb->prefix . "contest_gal1ery_options_input";
+$tablenameEcommerceOptions = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
+$tablenameEcommerceEntries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
+$tablename_ecommerce_options = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
+
 
 $wp_upload_dir = wp_upload_dir();
 $upload_folder_url = $wp_upload_dir['baseurl']; // Pfad zum Bilderordner angeben
@@ -69,12 +73,14 @@ $isOnlyGalleryWinner = false;
 $isOnlyGalleryUser = false;
 $isOnlyUploadForm = false;// since 20.0 always isOnlyContactForm
 $isOnlyContactForm = false;
+$isOnlyGalleryEcommerce = false;
+$isOnlyUploadFormEcommerce = false;
 
 if(strpos($galeryIDuser,'-')!==false){
 
     $galeryIDuserArray = explode('-',$galeryIDuser);
 
-    if($galeryIDuserArray[1]!=='w' && $galeryIDuserArray[1]!=='u' && $galeryIDuserArray[1]!=='nv' && $galeryIDuserArray[1]!=='uf'  && $galeryIDuserArray[1]!=='cf'){
+    if($galeryIDuserArray[1]!=='w' && $galeryIDuserArray[1]!=='u' && $galeryIDuserArray[1]!=='nv' && $galeryIDuserArray[1]!=='uf'  && $galeryIDuserArray[1]!=='cf'  && $galeryIDuserArray[1]!=='ec'){
         echo "Some sort of manipulation 786543532"; die;
     }else{
         $galeryIDuser = $galeryID.'-'.$galeryIDuserArray[1];
@@ -94,6 +100,10 @@ if(strpos($galeryIDuser,'-')!==false){
         if($galeryIDuserArray[1]==='cf'){
             $isOnlyContactForm = true;
             $galeryIDuser = $galeryID.'-cf';
+        }
+        if($galeryIDuserArray[1]==='ec'){
+            $isOnlyGalleryEcommerce = true;
+            $galeryIDuser = $galeryID.'-ec';
         }
     }
 }else{
@@ -279,8 +289,16 @@ $queryDataArray = [];
 if(!empty($queryData)){
     foreach ($queryData as $rowObject){
         $queryDataArray[$rowObject->id] = [];
-        if(!empty($rowObject->Exif)){$queryDataArray[$rowObject->id]['Exif'] = unserialize($rowObject->Exif);}
-        if(!empty($rowObject->MultipleFiles) && $rowObject->MultipleFiles!='""'){$queryDataArray[$rowObject->id]['MultipleFiles'] = unserialize($rowObject->MultipleFiles);}
+        if(!empty($rowObject->Exif)){
+	        if(strlen($rowObject->Exif)>10){
+		        $queryDataArray[$rowObject->id]['Exif'] = unserialize($rowObject->Exif);
+	        }else{// otherwise some sort of corrupt string
+		        $queryDataArray[$rowObject->id]['Exif'] = '';
+	        }
+        }
+        if(!empty($rowObject->MultipleFiles) && $rowObject->MultipleFiles!='""'){
+            $queryDataArray[$rowObject->id]['MultipleFiles'] = unserialize($rowObject->MultipleFiles);
+        }
     }
 }
 
@@ -306,8 +324,6 @@ foreach ($nicknames as $wpUser){
 }
 //}
 
-
-
 if($isShowProfileImageForOneOfGalleries  OR ($isAllowCommentsForOneOfTheGalleries && !empty($fromCommentsWpUserIdsArray))){
     // collect not required here! simply all users with profile image can be get
     $profileImages = $wpdb->get_results( "SELECT WpUserId, WpUpload FROM $tablename WHERE IsProfileImage = '1' AND WpUserId >= '1'");
@@ -323,10 +339,70 @@ if((!empty($profileImages) AND $isShowProfileImageForOneOfGalleries) OR (!empty(
     }
 }
 
+// get data for ecommerce sale
+
+$ClientIdLive = '';
+$ClientIdSandbox = '';
+$CurrencyShort = '';
+$CurrencyPosition = '';
+$PriceDivider = '';
+$currenciesArray = false;
+
+// collect ecommerce files data
+$collectForEcommerce = '';
+
+// will be converted in cgJsData[gid].vars.queryDataEcommerce in init-get-json
+$ecommerceOptions = [];
+$ecommerceCountries = [];
+$ecommerceCountriesStatesCodes = [];
+
+if((!empty($isOnlyGalleryEcommerce) || !empty($isOnlyUploadFormEcommerce)) && intval($options['general']['Version'])>=22){
+
+    $ecommerceCountries = cg_get_countries();
+
+    $countriesWithRequiredStatesForShipping = [
+	    'AR' => 'argentina',
+	    'BR' => 'brazil',
+	    'CA' => 'canada',
+	    'C2' => 'china',
+	    'IN' => 'india',
+	    'ID' => 'indonesia',
+	    'IT' => 'italy',
+	    'JP' => 'japan',
+	    'MX' => 'mexico',
+	    'US' => 'usa'
+    ];
+
+    foreach($countriesWithRequiredStatesForShipping as $countryKey => $countryValue){
+	    $ecommerceCountriesStatesCodes[$countryKey] =  cg_get_country_states_codes($countryValue);
+    }
+
+    //$cgEcommerceUniqueDataLoaded = true;
+    $currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
+
+    $ecommerceOptions = json_decode(json_encode($wpdb->get_row( "SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1")),true);
+
+    if(!empty($ecommerceOptions['AllowedCountries'])){
+        $ecommerceOptions['AllowedCountries'] = unserialize($ecommerceOptions['AllowedCountries']);
+    }
+    if(!empty($ecommerceOptions['AllowedCountriesTranslations'])){
+        $ecommerceOptions['AllowedCountriesTranslations'] = unserialize($ecommerceOptions['AllowedCountriesTranslations']);
+    }
+
+	$ecommerceFilesData = cg_get_ecommerce_files_data($galeryID);
+
+    unset($ecommerceOptions['PayPalLiveSecret']);
+    unset($ecommerceOptions['PayPalSandboxSecret']);
+
+}
 
 include('data/variables-javascript.php');
 
 include('data/check-language-javascript.php');
+
+include('data/check-language-javascript-ecommerce.php');
+
+include('data/check-language-javascript-general.php');
 
 $options = (!empty($options[$galeryIDuser])) ? $options[$galeryIDuser] : $options;
 $isModernOptions = (!empty($options[$galeryIDuser])) ? true : false;
@@ -337,7 +413,11 @@ if($options['general']['AllowRating']>=12  && empty($isOnlyContactForm)) {
         !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting
     )
     {
-        include ('data/rating/configuration-five-star.php');
+        if(!empty($isOnlyGalleryEcommerce) && empty($options['general']['RatingVisibleForGalleryEcommerce'])){
+            // do nothing
+        }else{
+	        include ('data/rating/configuration-five-star.php');
+        }
     }
 }
 
@@ -347,7 +427,11 @@ if(($options['general']['AllowRating']==1 OR $options['general']['AllowRating']>
         !empty($isOnlyGalleryNoVoting) && $RatingVisibleForGalleryNoVoting
     )
     {
-        include ('data/rating/configuration-five-star.php');
+	    if(!empty($isOnlyGalleryEcommerce) && empty($options['general']['RatingVisibleForGalleryEcommerce'])){
+		    // do nothing
+	    }else{
+		    include ('data/rating/configuration-five-star.php');
+	    }
     }
 }
 
@@ -366,15 +450,15 @@ if(!empty($isOnlyGalleryUser)  && empty($isOnlyContactForm)) {
 
 // has to be checked if interval is active and off
 if(!empty($orderGalleries)){
-?>
+    ?>
 <pre>
-<script data-cg-processing="true">
-    var index = <?php echo json_encode($galeryIDuserForJs) ?>;
-    cgJsData[index].vars.orderGalleries = <?php echo json_encode($orderGalleries) ?>;
-</script>
+    <script data-cg-processing="true">
+        var index = <?php echo json_encode($galeryIDuserForJs) ?>;
+        cgJsData[index].vars.orderGalleries = <?php echo json_encode($orderGalleries) ?>;
+    </script>
 </pre>
 
-<?php
+    <?php
 }
 
 include('data/variables-javascript-general.php');
@@ -562,7 +646,13 @@ if(!$isOnlyUploadForm && !$isOnlyContactForm){
     if(!empty($queryData)){
         foreach ($queryData as $rowObject){
             $queryDataArray[$rowObject->id] = [];
-            if(!empty($rowObject->Exif)){$queryDataArray[$rowObject->id]['Exif'] = unserialize($rowObject->Exif);}
+            if(!empty($rowObject->Exif)){
+	            if(strlen($rowObject->Exif)>10){
+		            $queryDataArray[$rowObject->id]['Exif'] = unserialize($rowObject->Exif);
+	            }else{// otherwise some sort of corrupt string
+		            $queryDataArray[$rowObject->id]['Exif'] = '';
+	            }
+            }
             if(!empty($rowObject->MultipleFiles) && $rowObject->MultipleFiles!='""'){$queryDataArray[$rowObject->id]['MultipleFiles'] = unserialize($rowObject->MultipleFiles);}
         }
     }
@@ -626,17 +716,17 @@ if(!$isOnlyUploadForm && !$isOnlyContactForm){
     }
 
     ?>
-<pre>
-    <script data-cg-processing="true">
+    <pre>
+        <script data-cg-processing="true">
 
-        var gid = <?php echo json_encode($galeryIDuserForJs); ?>;
-        if(typeof cgJsData == 'undefined' ){ // required in JavaScript for first initialisation cgJsData = cgJsData || {}; would not work;
-            cgJsData = {};
-            cgJsData[gid] = {};
-        }
-        cgJsData[gid].jsonCommentsData = <?php echo json_encode($jsonCommentsData); ?>;
+            var gid = <?php echo json_encode($galeryIDuserForJs); ?>;
+            if(typeof cgJsData == 'undefined' ){ // required in JavaScript for first initialisation cgJsData = cgJsData || {}; would not work;
+                cgJsData = {};
+                cgJsData[gid] = {};
+            }
+            cgJsData[gid].jsonCommentsData = <?php echo json_encode($jsonCommentsData); ?>;
 
-    </script>
+        </script>
     </pre>
     <?php
 
@@ -656,14 +746,12 @@ if(!$isOnlyUploadForm && !$isOnlyContactForm){
     ?>
 <pre>
     <script data-cg-processing="true">
-
         var gid = <?php echo json_encode($galeryIDuserForJs); ?>;
         if(typeof cgJsData == 'undefined' ){ // required in JavaScript for first initialisation cgJsData = cgJsData || {}; would not work;
             cgJsData = {};
             cgJsData[gid] = {};
         }
         cgJsData[gid].jsonInfoData = <?php echo json_encode($jsonInfoData); ?>;
-
     </script>
     </pre>
     <?php

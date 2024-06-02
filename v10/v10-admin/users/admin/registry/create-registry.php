@@ -86,8 +86,6 @@ if(intval($galleryDbVersion)<14 AND empty($cgProFalse)){
 }
 
 
-
-
 $heredoc = <<<HEREDOC
 	<select name="dauswahl" id="dauswahl" >
 		$optGroupWpFields
@@ -127,7 +125,7 @@ if (!empty($_POST['submit'])) {
 
 echo '<div id="cg_main_options" class="cg_main_options" style="box-shadow: unset;border-radius: unset;">';
 
-echo "<form name='create_user_form' enctype='multipart/form-data'  data-cg-submit-message='Changes Saved'  class='cg_load_backend_submit' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&create_user_form=true' id='cg_create_user_form' method='post'>";
+echo "<form name='create_user_form' enctype='multipart/form-data'  data-cg-submit-message='Changes saved'  class='cg_load_backend_submit' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&create_user_form=true' id='cg_create_user_form' method='post'>";
 wp_nonce_field( 'cg_admin');
 echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
@@ -357,7 +355,7 @@ foreach ($selectFormInput as $key => $value) {
 
 <div id="submitUploadRegFormContainer"  >
     <input type="hidden" name="submit" value="true"/>
-<input id="submitForm" class="cg_backend_button_gallery_action" type="submit" value="Save form" style="font-weight:bold;text-align:center;width:180px;float:right;margin-right:10px;margin-bottom:10px;">
+<input id="submitForm" class="cg_backend_button_gallery_action" type="submit" value="Save form" style="font-weight:bold;text-align:center;width:150px;float:right;margin-right:10px;margin-bottom:10px;">
 </div>
 <br/>
 

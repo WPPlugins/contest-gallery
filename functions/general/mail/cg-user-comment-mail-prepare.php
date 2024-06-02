@@ -33,7 +33,7 @@ if (!function_exists('contest_gal1ery_user_comment_mail_prepare'))   {
             if(empty($lastTstampFor)){$lastTstampFor = time()-$tstampToCompare;}
 
             $selectSQLemailUserComment = $wpdb->get_row( "SELECT * FROM $tablename_mail_user_comment WHERE GalleryID = '$galeryID'" );
-            $InformUserContent = contest_gal1ery_convert_for_html_output($selectSQLemailUserComment->Content);
+            $InformUserContent = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->Content);
 
             // insert first to reduce chance of multiple processing
             $wpdb->query( $wpdb->prepare(

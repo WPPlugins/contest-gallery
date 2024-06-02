@@ -1,9 +1,19 @@
 <?php
-//echo "<pre>";
+//$fileDataForPostArray = json_decode(stripslashes(sanitize_text_field($_POST['cg_multiple_files_for_post'][3136])),true);
+// echo "<pre>";
 //print_r($_POST);
-//echo "</pre>";
+// echo "</pre>";
+// echo "<pre>";
+//print_r($_POST['cgSellContainer']);
+// echo "</pre>";
 
-/*error_reporting(E_ALL); 
+/*
+echo "<pre>";
+print_r($_POST['cg_multiple_files_for_post']);
+echo "</pre>";
+*/
+//die;
+/*error_reporting(E_ALL);
 ini_set('display_errors', 'On');*/
 
 /*echo "<pre>";
@@ -45,6 +55,7 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
+$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 
 $GalleryID = absint($GalleryID);
 $infoPidsArray = [];
@@ -90,9 +101,15 @@ $thumbSizesWp['large_size_w'] = get_option("large_size_w");
 $uploadFolder = wp_upload_dir();
 
 // DELTE PICS FIRST
-
 //echo "DELETE PICS!<br>";
+$isRemoveEcommerceEntryWpUploadIdsExecuted = false;
 include(__DIR__.'/../delete-pics.php');
+
+// should be done after delete pics, $_POST['removeEcommerceEntryWpUploadIds'] will be collected in delete-pics
+// can not be deleted anymore if is for sale!!!
+//if(!$isRemoveEcommerceEntryWpUploadIdsExecuted){
+//cg_move_gallery_changes_file_from_ecommerce_sale_folder($GalleryID);
+//}
 
 $activate = '';
 if (!empty($_POST['cg_activate'])) {
@@ -114,7 +131,7 @@ if (!empty($_POST['cg_row'])) {
 $content = array();
 
 if (!empty($_POST['content'])) {
-	$_POST['content'] = cg1l_sanitize_post($_POST['content']);
+    $_POST['content'] = cg1l_sanitize_post($_POST['content']);
     $content = $_POST['content'];
 }else{
     $_POST['content'] = array();
@@ -126,7 +143,6 @@ if (empty($_POST['imageCategory'])) {
 
 // unset rowids if Deleted!!!!
 if (!empty($_POST['cg_delete'])) {
-
     foreach ($_POST['cg_delete'] as $key => $value) {
         unset($rowids[$key]);
         unset($content[$key]);
@@ -134,9 +150,7 @@ if (!empty($_POST['cg_delete'])) {
         // activate or deactivate can't be send if delete is send! But unset to go sure :)
         unset($_POST['cg_activate'][$key]);
         unset($_POST['cg_deactivate'][$key]);
-
     }
-
 }
 
 if (!is_dir($jsonUpload)) {
@@ -324,6 +338,9 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
     $querySETaddRowMultipleFiles = ' ELSE MultipleFiles END WHERE (id) IN (';
 
     $hasRealIdDeleted = false;
+    $realIdWhereSourceChanged = 0;
+    $newWpUploadWhenSourceChanged = 0;
+    $newPostTitleWhenSourceChanged = '';
     $queryHasRealIdDeleted = 'INSERT INTO '.$tablename.' (id, NamePic, ImgType, WpUpload, Width, Height, rThumb, Exif) VALUES ';
     $queryArgsArray = [];
     $queryAddArgsArray = [];
@@ -338,25 +355,64 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
 
             $fileDataForPostArray = json_decode(stripslashes(sanitize_text_field($fileDataForPost)),true);
             $hasRealId = false;
+            $realIdWpUpload = 0;
+            $hasRealIdToReplace = false;
+
+            $fileDataForPostArrayLength = count($fileDataForPostArray);
 
             foreach ($fileDataForPostArray as $order => $array){
-
                 if(!empty($array['isRealIdSource'])){
                     $hasRealId = true;
                 }
-
-                if(!empty($fileDataForPostArray[$order]['ImgType']) && cg_is_is_image($fileDataForPostArray[$order]['ImgType']) && empty($fileDataForPostArray[$order]['Exif']) && empty($fileDataForPostArray[$order]['IsExifDataChecked'])){
-                    $fileDataForPostArray[$order]['Exif'] = cg_create_exif_data($fileDataForPostArray[$order]['WpUpload']);
-                    if(empty($fileDataForPostArray[$order]['Exif'])){$fileDataForPostArray[$order]['Exif']='';}
-                    $fileDataForPostArray[$order]['IsExifDataChecked'] = true;
-                }
-
-                $fileDataForPostArray[$order]['WpUpload'] = absint($fileDataForPostArray[$order]['WpUpload']);// absint this value for sure for later queries when files will be deleted to check in serialized MultipleFiles
-
             }
+
+            if(!empty($_POST['cgWpUploadToReplace'])){
+                // var_dump('will be replaced');
+                $cgNewWpUploadWhichReplace = $_POST['cgNewWpUploadWhichReplace'];
+                $ecommerceEntry = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_entries WHERE pid = '$id'");
+                $hasFileToReplaceAndMove = false;
+                // var_dump('$cgNewWpUploadWhichReplace');
+                // var_dump($cgNewWpUploadWhichReplace);
+                // var_dump('$ecommerceEntry->WpUploadFilesForSale');
+                //var_dump($ecommerceEntry->WpUploadFilesForSale);
+                if(!empty($ecommerceEntry) && !empty($ecommerceEntry->WpUploadFilesForSale) && in_array($_POST['cgWpUploadToReplace'],unserialize($ecommerceEntry->WpUploadFilesForSale))!==false){
+
+                    $removedWpUploadIdsFromSale = [$_POST['cgWpUploadToReplace']];
+                    // var_dump('$removedWpUploadIdsFromSale');
+                    // var_dump($removedWpUploadIdsFromSale);
+                    cg_move_file_from_ecommerce_sale_folder($id, $GalleryID, $ecommerceEntry->id, $removedWpUploadIdsFromSale);
+                    $sqlObjectFile = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$id'");
+                    $WpUploadFilesForSale = unserialize($ecommerceEntry->WpUploadFilesForSale);
+                    unset($WpUploadFilesForSale[array_search($_POST['cgWpUploadToReplace'], $WpUploadFilesForSale)]);
+                    $WpUploadFilesForSale[] = $cgNewWpUploadWhichReplace;
+                    $sqlObjectFile->MultipleFiles = serialize($fileDataForPostArray);// has to be set here
+                    // var_dump('$sqlObjectFile->MultipleFiles');
+                    // echo "<pre>";
+                    // 	print_r($sqlObjectFile->MultipleFiles);
+                    // echo "</pre>";
+                    // var_dump('$WpUploadFilesForSale');
+                    // var_dump($WpUploadFilesForSale);
+
+
+                    cg_move_file_ecommerce_sale_folder($id, $GalleryID,$sqlObjectFile,$ecommerceEntry,$WpUploadFilesForSale,$removedWpUploadIdsFromSale);
+
+
+                }
+            }
+
+            // var_dump('$hasRealId');
+            // var_dump($hasRealId);
 
             if(!$hasRealId){// then realId must be deleted
                 $hasRealIdDeleted = true;
+                $realIdWhereSourceChanged = $id;
+                $newPostTitleWhenSourceChanged = $fileDataForPostArray[1]['NamePic'];
+                $newWpUploadWhenSourceChanged = $fileDataForPostArray[1]['WpUpload'];
+                // var_dump('$fileDataForPostArray');
+
+                // echo "<pre>";
+                // print_r($fileDataForPostArray);
+                // echo "</pre>";
 
                 $queryHasRealIdDeleted .= "(%d,%s,%s,%d,%d,%d,%d,%s),";
                 $queryArgsArray1[] = $id;
@@ -372,10 +428,27 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
                 $fileDataForPostArrayNew['WpUpload'] = $fileDataForPostArray[1]['WpUpload'];
                 $fileDataForPostArrayNew['isRealIdSource'] = true;
                 $fileDataForPostArray[1] = $fileDataForPostArrayNew;
+
+                // var_dump('$fileDataForPostArray new');
+
+                // echo "<pre>";
+                // print_r($fileDataForPostArray);
+                // echo "</pre>";
+
             }
 
             if(count($fileDataForPostArray)>1){
-                $fileDataForPost = serialize($fileDataForPostArray);
+                $fileDataForPostCorrected = [];
+                $iCorrect = 1;
+                ksort($fileDataForPostArray);
+
+                // order might not be 1,2,3... anymore... has to be corrected
+                // but has to be sorted by key! so from 1 to 10 and so on
+                foreach ($fileDataForPostArray as $order => $fileDataForPostArrayPart){
+                    $fileDataForPostCorrected[$iCorrect] = $fileDataForPostArrayPart;
+                    $iCorrect++;
+                }
+                $fileDataForPost = serialize($fileDataForPostCorrected);
             }else{
                 //$fileDataForPost = '""';
                 $fileDataForPost = '';// now with prepare can be really empty
@@ -385,6 +458,7 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
             //$fileDataForPost = '""';
             $fileDataForPost = '';// now with prepare can be really empty
         }
+
         $querySETrowMultipleFiles .= " WHEN (id = %d) THEN %s";
         $querySETaddRowMultipleFiles .= "(%d), ";
         $queryArgsArray[] = $id;
@@ -409,8 +483,24 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
     if(!empty($hasRealIdDeleted)){
         $queryHasRealIdDeleted = substr($queryHasRealIdDeleted, 0, -1);
         $queryHasRealIdDeleted .= " ON DUPLICATE KEY UPDATE NamePic = VALUES(NamePic), ImgType = VALUES(ImgType), WpUpload = VALUES(WpUpload), Width = VALUES(Width), Height = VALUES(Height),  rThumb = VALUES(rThumb), Exif = VALUES(Exif)";
-
         $wpdb->query($wpdb->prepare($queryHasRealIdDeleted,$queryArgsArray1));
+
+        if(intval($galeryrow->Version)>=22){
+            $IsForWpPageTitleInputId = $wpdb->get_var("SELECT id FROM $tablename_form_input WHERE GalleryID = '$GalleryID' AND IsForWpPageTitle = '1'");
+            $hasWpPageTitleInputIfSourceChanged = false;
+            // var_dump('$IsForWpPageTitleInputId');
+            // var_dump($IsForWpPageTitleInputId);
+            if(!empty($IsForWpPageTitleInputId)){
+                $Short_Text_if_realIdSourceChanged = $wpdb->get_var("SELECT Short_Text FROM $tablenameentries WHERE f_input_id = '$IsForWpPageTitleInputId' AND pid = '$realIdWhereSourceChanged' AND GalleryID = '$GalleryID'");
+                // var_dump('$Short_Text_if_realIdSourceChanged');
+                // var_dump($Short_Text_if_realIdSourceChanged);
+                if(!empty($Short_Text_if_realIdSourceChanged)){
+                    $hasWpPageTitleInputIfSourceChanged = true;
+                }
+            }
+
+        }
+
     }
 
 }
@@ -536,52 +626,50 @@ if ($Manipulate == 1) {
         for ($forCounter = 1;$forCounter<=10;$forCounter++){
             if (!empty($_POST['addCountR'.$forCounter])) {
 
-                    $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR'.$forCounter.' = CASE';
-                    $querySETaddRowAddCount = ' ELSE addCountR'.$forCounter.' END WHERE (id) IN (';
-                    $queryArgsArray = [];
-                    $queryAddArgsArray = [];
-                    $queryArgsCounter = 0;
+                $querySETrowAddCount = 'UPDATE ' . $tablename . ' SET addCountR'.$forCounter.' = CASE';
+                $querySETaddRowAddCount = ' ELSE addCountR'.$forCounter.' END WHERE (id) IN (';
+                $queryArgsArray = [];
+                $queryAddArgsArray = [];
+                $queryArgsCounter = 0;
 
-                    foreach ($_POST['addCountR'.$forCounter] as $key => $value) {
+                foreach ($_POST['addCountR'.$forCounter] as $key => $value) {
 
-                        $_POST['addCountChange'][$key] = $key;
+                    $_POST['addCountChange'][$key] = $key;
 
-                        $key = absint($key);
-                        $value = absint($value);
+                    $key = absint($key);
+                    $value = absint($value);
 
-                        $querySETrowAddCount .= " WHEN (id = %d) THEN %d";
-                        $querySETaddRowAddCount .= "(%d), ";
-                        $queryArgsArray[] = $key;
-                        $queryArgsArray[] = $value;
-                        $queryAddArgsArray[] = $key;
-                        $queryArgsCounter++;
+                    $querySETrowAddCount .= " WHEN (id = %d) THEN %d";
+                    $querySETaddRowAddCount .= "(%d), ";
+                    $queryArgsArray[] = $key;
+                    $queryArgsArray[] = $value;
+                    $queryAddArgsArray[] = $key;
+                    $queryArgsCounter++;
 
-                    }
+                }
 
-                    // ic = i counter
-                    for ($ic = 0;$ic<$queryArgsCounter;$ic++){
-                        $queryArgsArray[] =$queryAddArgsArray[$ic];
-                    }
+                // ic = i counter
+                for ($ic = 0;$ic<$queryArgsCounter;$ic++){
+                    $queryArgsArray[] =$queryAddArgsArray[$ic];
+                }
 
-                    $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
-                    $querySETaddRowAddCount .= ")";
+                $querySETaddRowAddCount = substr($querySETaddRowAddCount, 0, -2);
+                $querySETaddRowAddCount .= ")";
 
-                    $querySETrowAddCount .= $querySETaddRowAddCount;
+                $querySETrowAddCount .= $querySETaddRowAddCount;
 
-                    $wpdb->query($wpdb->prepare($querySETrowAddCount,$queryArgsArray));
+                $wpdb->query($wpdb->prepare($querySETrowAddCount,$queryArgsArray));
 
-                    }
             }
+        }
 
     }
 }
 
 // Insert fields content
-
 include('1_content.php');
 
 // Insert fields content fb like
-
 include('1_content-fb-like.php');
 
 // Insert fields content --- END
@@ -596,7 +684,7 @@ include('2_deactivate.php');
 include('4_activate.php');
 
 // !IMPORTANT: have to be done before 5_create-no-script-html
-include('5_set-image-array.php');
+//include('5_set-image-array.php');
 
 //do_action('cg_json_upload_form_info_data_files',$GalleryID,null);
 

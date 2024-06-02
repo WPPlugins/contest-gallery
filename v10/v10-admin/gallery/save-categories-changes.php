@@ -1,5 +1,4 @@
 <?php
-
 $_POST = cg1l_sanitize_post($_POST);
 
 if(!empty($isBackendCall)){
@@ -165,6 +164,10 @@ if(!empty($options[$GalleryID])){
     $options[$GalleryID.'-w']['pro']['CatWidget'] = $CatWidget;
     $options[$GalleryID.'-w']['pro']['ShowCatsUnchecked'] = $ShowCatsUnchecked;
     $options[$GalleryID.'-w']['pro']['ShowCatsUnfolded'] = $ShowCatsUnfolded;
+    $options[$GalleryID.'-ec']['pro']['ShowOther'] = $ShowOther;
+    $options[$GalleryID.'-ec']['pro']['CatWidget'] = $CatWidget;
+    $options[$GalleryID.'-ec']['pro']['ShowCatsUnchecked'] = $ShowCatsUnchecked;
+    $options[$GalleryID.'-ec']['pro']['ShowCatsUnfolded'] = $ShowCatsUnfolded;
 }else{
     $options['pro']['ShowOther'] = $ShowOther;
     $options['pro']['CatWidget'] = $CatWidget;

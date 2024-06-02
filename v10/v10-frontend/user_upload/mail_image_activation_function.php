@@ -15,7 +15,7 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
 
         $url = trim(sanitize_text_field($selectSQLemail->URL));
 
-        $contentMail = contest_gal1ery_convert_for_html_output($selectSQLemail->Content);
+        $contentMail = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->Content);
         $Msg = $contentMail;
 
         $posUrl = "\$url\$";
@@ -31,6 +31,8 @@ if (!function_exists('contest_gal1ery_mail_image_activation'))   {
                     $url1 = get_permalink($rowObject->WpPageNoVoting);
                 }else if(strpos($galeryIDuser,'-w')!==false){
                     $url1 = get_permalink($rowObject->WpPageWinner);
+                }else if(strpos($galeryIDuser,'-ec')!==false){
+                    $url1 = get_permalink($rowObject->WpPageEcommerce);
                 }else{
                     $url1 = get_permalink($rowObject->WpPage);
                 }

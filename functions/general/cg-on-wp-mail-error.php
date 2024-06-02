@@ -8,13 +8,14 @@ if(!function_exists('cg_on_wp_mail_error')){
 
         global $cgMailAction;
         global $cgMailGalleryId;
+        global $cgIsGeneral;
 
         $uploadFolder = wp_upload_dir();
-        $galleryLogsFolder = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$cgMailGalleryId.'/logs';
-        $galleryErrorsFolder = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$cgMailGalleryId.'/logs/errors';
 
-        if(!is_dir($galleryLogsFolder)){
-            mkdir($galleryLogsFolder,0755,true);
+        if(!empty($cgIsGeneral) || $cgMailGalleryId==0){
+            $galleryErrorsFolder = $uploadFolder['basedir'].'/contest-gallery/gallery-general/logs/errors';
+        }else{
+            $galleryErrorsFolder = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$cgMailGalleryId.'/logs/errors';
         }
 
         if(!is_dir($galleryErrorsFolder)){
@@ -49,7 +50,11 @@ HEREDOC;
         }
 
         $errorsFileContent = date('Y-m-d H:i:s')." (server-time)\r\n";
-        $errorsFileContent = $errorsFileContent.$cgMailAction." - Gallery ID $cgMailGalleryId\r\n";
+		if(!empty($cgMailGalleryId)){
+			$errorsFileContent = $errorsFileContent.$cgMailAction." - Gallery ID $cgMailGalleryId\r\n";
+		}else{
+			$errorsFileContent = $errorsFileContent.$cgMailAction."\r\n";
+		}
         $errorsFileContent = $errorsFileContent.'ERROR: '.$wp_error->errors['wp_mail_failed'][0]."\r\n";
 
         if(!empty($wp_error->errors['wp_mail_failed'][1])){

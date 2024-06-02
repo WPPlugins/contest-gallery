@@ -24,14 +24,12 @@ if (!empty($_GET['corrections_and_improvements']) OR !empty($_POST['corrections_
 //------------------------------------------------------------
 // ----------------------------------------------------------- Change options of gallery ----------------------------------------------------------
 //------------------------------------------------------------
-
 if (!empty($_GET['edit_options']) OR !empty($_POST['edit_options']) OR !empty($_POST['changeSize']) OR !empty($_GET['reset_users_votes'])) {
 //wp_enqueue_script( 'jquery.minicolors', plugins_url( '/js/color-picker/jquery.minicolors.js', __FILE__ ), array('jquery'), false, true );
 //wp_enqueue_script( 'jquery.minicolors.min', plugins_url( '/js/color-picker/jquery.minicolors.min.js', __FILE__ ), array('jquery'), false, true );
 //wp_enqueue_script( 'jquery_frontend_color_picker', plugins_url( '/js/color-picker/jquery_frontend_color_picker.js', __FILE__ ), array('jquery'), false, true );
 
     add_filter( 'mce_css', 'cg_plugin_mce_css_to_add' );
-
     require_once('v10-admin/options/edit-options.php');
 
 }
@@ -43,6 +41,16 @@ if (!empty($_GET['edit_options']) OR !empty($_POST['edit_options']) OR !empty($_
 if (!empty($_GET['show_votes']) && !empty($_GET['image_id']) && !empty($_GET['option_id'])){
 
     require_once('v10-admin/votes/show-votes.php');
+
+}
+
+//------------------------------------------------------------
+// ----------------------------------------------------------- Change options of gallery ----------------------------------------------------------
+//------------------------------------------------------------
+
+if (!empty($_GET['cg_change_invoice']) && !empty($_GET['cg_order']) && !empty($_GET['option_id'])){
+
+    require_once('v10-admin/ecommerce/change-invoice.php');
 
 }
 
@@ -75,9 +83,20 @@ if (!empty($_GET['create_user_form'])) {
 
 if (!empty($_GET['users_management'])) {
     include('v10-admin/users/admin/users/management.php');
-
 }
 
+
+//------------------------------------------------------------
+// ----------------------------------------------------------- WordPress show sale orders or sale order ----------------------------------------------------------
+//------------------------------------------------------------
+
+if (!empty($_GET['cg_orders'])) {
+    include('v10-admin/ecommerce/sale-orders.php');
+}
+
+if (!empty($_GET['cg_order_id'])) {
+    include('v10-admin/ecommerce/show-order.php');
+}
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- Change email text for informing users ----------------------------------------------------------
@@ -121,7 +140,6 @@ if (!empty($_GET['edit_gallery'])) {
 
     if (!empty($_POST['submit']) AND !empty($_POST['changeGalery']) AND !empty($_POST['chooseAction1'])) {
 
-
         //echo "change";
         require_once('v10-admin/gallery/change-gallery/0_change-gallery.php');
         require_once('v10-admin/gallery/gallery.php');
@@ -133,9 +151,7 @@ if (!empty($_GET['edit_gallery'])) {
     //------------------------------------------------------------
 
     else{
-
         require_once('v10-admin/gallery/gallery.php');
-
     }
 
 

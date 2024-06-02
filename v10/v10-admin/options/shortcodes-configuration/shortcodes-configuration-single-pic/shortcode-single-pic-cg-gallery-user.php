@@ -64,11 +64,11 @@ HEREDOC;
     $TextAfterWpPageEntryRow = '';
     $EventuallyPadding = '';
     $ForwardToWpPageEntryInNewTabOptions = '';
-    if(floatval($galleryDbVersion)>=21){
-        $EventuallyPadding = 'padding-bottom:20px;';
-        $ForwardToWpPageEntry = (!empty($jsonOptions[$GalleryID.'-u']['visual']['ForwardToWpPageEntry'])) ? 'checked' : '';
-        $ForwardToWpPageEntryInNewTab = (!empty($jsonOptions[$GalleryID.'-u']['visual']['ForwardToWpPageEntryInNewTab'])) ? '1' : '0';
-        $ForwardToWpPageEntryOptions = <<<HEREDOC
+if(floatval($galleryDbVersion)>=21){
+    $EventuallyPadding = 'padding-bottom:20px;';
+    $ForwardToWpPageEntry = (!empty($jsonOptions[$GalleryID.'-u']['visual']['ForwardToWpPageEntry'])) ? 'checked' : '';
+    $ForwardToWpPageEntryInNewTab = (!empty($jsonOptions[$GalleryID.'-u']['visual']['ForwardToWpPageEntryInNewTab'])) ? '1' : '0';
+    $ForwardToWpPageEntryOptions = <<<HEREDOC
  <div class='cg_view_option_radio_multiple_container ForwardToWpPageEntryContainer'>
         <div class='cg_view_option_radio_multiple_title'>
             Forward to entry landing page
@@ -78,7 +78,7 @@ HEREDOC;
         </div>
 </div>
 HEREDOC;
-        $ForwardToWpPageEntryInNewTabOptions = <<<HEREDOC
+    $ForwardToWpPageEntryInNewTabOptions = <<<HEREDOC
 <div class="cg_view_options_row ForwardToWpPageEntryInNewTabContainer cg_hide">
          <div class='cg_view_option cg_view_option_100_percent cg_border_top_none  '>
                 <div class='cg_view_option_title'>
@@ -90,7 +90,7 @@ HEREDOC;
         </div>
 </div>
 HEREDOC;
-    }
+}
 
     echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
@@ -101,20 +101,20 @@ HEREDOC;
                         <p>Open file image style<br><span class="cg_view_option_title_note">Select how a file image should be opened on click in a gallery</span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
-                        <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
-                            <div class='cg_view_option_radio_multiple_title'>
-                                Full window slider
-                            </div>
-                            <div class='cg_view_option_radio_multiple_input'>
-                                <input type="radio" name="multiple-pics[cg_gallery_user][pro][SliderFullWindow]" class="SliderFullWindow cg_view_option_radio_multiple_input_field"  $SliderFullWindow   />
-                            </div>
-                        </div>
                         <div class='cg_view_option_radio_multiple_container BlogLookFullWindowContainer'>
                             <div class='cg_view_option_radio_multiple_title'>
                                 Full window blog view
                             </div>
                             <div class='cg_view_option_radio_multiple_input'>
                                 <input type="radio" name="multiple-pics[cg_gallery_user][visual][BlogLookFullWindow]" class="BlogLookFullWindow cg_view_option_radio_multiple_input_field"  $BlogLookFullWindow  />
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
+                            <div class='cg_view_option_radio_multiple_title'>
+                                Full window slider
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="multiple-pics[cg_gallery_user][pro][SliderFullWindow]" class="SliderFullWindow cg_view_option_radio_multiple_input_field"  $SliderFullWindow   />
                             </div>
                         </div>
                         $ForwardToWpPageEntryOptions
@@ -863,7 +863,7 @@ if(floatval($galleryDbVersion)>=21){
 </div>
 HEREDOC;
 
-    $BackToGalleryButtonTextRow = <<<HEREDOC
+$BackToGalleryButtonTextRow = <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
         <div class='cg_view_option_title '>
@@ -943,13 +943,13 @@ HEREDOC;
 HEREDOC;
 
 // only json option, not in database available
-    if(!isset($jsonOptions[$GalleryID.'-u']['visual']['AdditionalCssEntryLandingPage'])){
-        $AdditionalCssEntryLandingPage = "body {\r\n&nbsp;&nbsp;font-family:sans-serif;\r\n&nbsp;&nbsp;font-size:16px;\r\n&nbsp;&nbsp;background-color:white;\r\n&nbsp;&nbsp;color:black;\r\n}";
-    }else{
-        $AdditionalCssEntryLandingPage = cg_stripslashes_recursively($jsonOptions[$GalleryID.'-u']['visual']['AdditionalCssEntryLandingPage']);
-    }
+if(!isset($jsonOptions[$GalleryID.'-u']['visual']['AdditionalCssEntryLandingPage'])){
+    $AdditionalCssEntryLandingPage = "body {\r\n&nbsp;&nbsp;font-family:sans-serif;\r\n&nbsp;&nbsp;font-size:16px;\r\n&nbsp;&nbsp;background-color:white;\r\n&nbsp;&nbsp;color:black;\r\n}";
+}else{
+    $AdditionalCssEntryLandingPage = cg_stripslashes_recursively($jsonOptions[$GalleryID.'-u']['visual']['AdditionalCssEntryLandingPage']);
+}
 
-    $AdditionalCssEntryLandingPageRow = <<<HEREDOC
+$AdditionalCssEntryLandingPageRow = <<<HEREDOC
     <div class='cg_view_options_row'>
         <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
             <div class='cg_view_option_title '>
@@ -963,7 +963,7 @@ HEREDOC;
 HEREDOC;
 
     echo <<<HEREDOC
-        <div class='cg_view_options_row_container EntryLadingPageOptionsParentContainer' style="border-bottom: thin solid #dedede;">
+        <div class='cg_view_options_row_container EntryLadingPageOptionsParentContainer cg_border_border_bottom_left_radius_8_px cg_border_border_bottom_right_radius_8_px' style="border-bottom: thin solid #dedede;">
             <p class="cg_view_options_row_container_title" >Entry landing page options</p>
             $ShowBackToGalleryButtonRow
             $BackToGalleryButtonTextRow

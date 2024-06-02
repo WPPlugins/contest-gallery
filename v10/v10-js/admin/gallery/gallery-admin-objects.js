@@ -1,24 +1,27 @@
 var cgJsClassAdmin = cgJsClassAdmin || {};
 cgJsClassAdmin.gallery = cgJsClassAdmin.gallery|| {};
+cgJsClassAdmin.gallery.reload = cgJsClassAdmin.gallery.reload || {};
 cgJsClassAdmin.gallery.vars = cgJsClassAdmin.gallery.vars|| {};
+cgJsClassAdmin.gallery.vars.ecommerce = cgJsClassAdmin.gallery.vars.ecommerce|| {};
 cgJsClassAdmin.gallery.functions = cgJsClassAdmin.gallery.functions|| {};
 cgJsClassAdmin.gallery.vars = {
     $cg_backend_info_container: null,
     allowedFileEndings: ['jpg','jpeg','gif','png','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx'],// ico not allowed anymore since wp 6.0, status 02 Jul 2022
-    realIdSourcesDeleted: [],
+    multipleFilesNewAdded: {},
     multipleFilesForPost: {},
+    multipleFilesForPostBeforeClone: {},
     addValue: 0,
     hasAdditionalFiles: false,
+    base64andAltFileValues: {},
+    base64andAltFileTypes: {},
+    WpUploadFilesForSaleArrayLoaded: [],
     setStarOnStarOffSrc: function(){
-
         this.setStarOnSrc = jQuery('#cg_rating_star_on').val();
         this.setStarOffSrc = jQuery('#cg_rating_star_off').val();
-
     },
     setStarOnSrc: '',
     setStarOffSrc: '',
     setRating0:function (container) {
-
         container.find('.cg_rating_star_1').attr('src',this.setStarOffSrc);
         container.find('.cg_rating_star_2').attr('src',this.setStarOffSrc);
         container.find('.cg_rating_star_3').attr('src',this.setStarOffSrc);

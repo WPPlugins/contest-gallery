@@ -258,7 +258,6 @@ HEREDOC;
         <p>Allowed file types</p>
         </div>
         <div class='cg_view_option_select' id="cgSelectFileTypeRealContainer">
-            
         </div>
         <div class="cg_view_option_title cg_view_option_input_full_width" style="flex-flow: column;">
                 <div  style='margin-top: 6px;'>Hold <b>SHIFT</b> to select multiple types<br>Hold <b>STRG/CMD</b> to add remove single type</div>
@@ -272,7 +271,7 @@ HEREDOC;
         }
         echo <<<HEREDOC
         </div>
-    </div>    
+    </div>
      <div class='cg_view_option cg_view_option_flex_flow_column cg_border_right_none'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
         <p>Field title</p>
@@ -286,7 +285,7 @@ HEREDOC;
         <p>
             Max file size and<br>allowed image  types
         </p>
-        <div class='cg-config' style='margin-top:-5px;'><a href='?page=$cg_get_version/index.php&edit_options=true&option_id=$GalleryID&cg_go_to=cgActivatePostMaxMBfileContainerRow' target='_blank'>Config</a></div>
+        <div class='cg-config' style='margin-top:-5px;'><a href='?page=$cg_get_version/index.php&edit_options=true&option_id=$GalleryID&cg_go_to=cgActivatePostMaxMBfileContainerRow' target='_blank'><b>Config here</b></a></div>
         </div>
     </div>
 </div>

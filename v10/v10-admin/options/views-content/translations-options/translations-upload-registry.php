@@ -2,7 +2,7 @@
 
 echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
-         <p class='cg_view_options_rows_container_title'>Upload/Registration form</p>
+         <p class='cg_view_options_rows_container_title'>Upload/Registration/Comment form</p>
 HEREDOC;
 echo <<<HEREDOC
          <div class='cg_view_options_row'>
@@ -350,10 +350,10 @@ echo <<<HEREDOC
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_sendButton<br><span style="font-weight:normal;">(Submit contact form button text)</span>$cgShortcodeCopy</p>
+                        <p>$language_Send<br><span style="font-weight:normal;">(Submit button text for upload/registration/comment form)</span>$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_sendButton]" maxlength="100" value="$translations[$l_sendButton]">
+                        <input type="text" name="translations[$l_Send]" maxlength="100" value="$translations[$l_Send]">
                     </div>
                 </div>
         </div>

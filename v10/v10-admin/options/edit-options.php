@@ -9,6 +9,8 @@ $GalleryID = absint($_GET['option_id']);
 $upload_dir = wp_upload_dir();
 $uploadFolder = wp_upload_dir();
 $plugin_dir_path = plugin_dir_path(__FILE__);
+$editTranslationLink = '?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$GalleryID.'&cg_edit_translations=true&cg_go_to=';
+
 
 $isEditOptions = true;
 
@@ -21,6 +23,7 @@ $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablename_mail_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
 $tablename_mail_user_upload = $wpdb->prefix . "contest_gal1ery_mail_user_upload";
+$tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
 $tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
 $tablename_mail_user_vote = $wpdb->prefix . "contest_gal1ery_mail_user_vote";
 $tablenameemail = $wpdb->prefix . "contest_gal1ery_mail";
@@ -103,6 +106,163 @@ if($ButtonStyle=='dark'){
 }
 
 $commentsNotificationOptions = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_comments_notification_options WHERE GalleryID = %d",[$GalleryID]));
+
+if(floatval($galleryDbVersion)>=22){
+
+    $selectSQLecommerceOptions = cg_get_ecommerce_options();
+    $PayPalDisableFunding = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalDisableFunding);
+    $PayPalSandboxClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalSandboxClientId);
+    $PayPalLiveClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalLiveClientId);
+    $PayPalLiveSecret = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalLiveSecret);
+    $PayPalSandboxSecret = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalSandboxSecret);
+    $CurrencyShort = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CurrencyShort);
+    $CurrencyPosition = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CurrencyPosition);
+    $PriceDivider = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PriceDivider);
+    $CheckoutAgreementOne = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CheckoutAgreementOne);
+    $CheckoutAgreementTwo = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CheckoutAgreementTwo);
+    $CheckoutAgreementThree = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CheckoutAgreementThree);
+    $CheckoutNoteTop = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CheckoutNoteTop);
+    $CheckoutNoteBottom = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CheckoutNoteBottom);
+    $OrderConfirmationMail = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMail);
+	$RegUserPurchaseOnly = ($selectSQLecommerceOptions->RegUserPurchaseOnly==1) ? 'checked' : '';
+	$RegUserPurchaseOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->RegUserPurchaseOnlyText);
+	$RegUserPurchaseOnlyTextDisabled = ($selectSQLecommerceOptions->RegUserPurchaseOnly==1) ? '' : 'cg_disabled';
+	$RegUserOrderSummaryOnly = ($selectSQLecommerceOptions->RegUserOrderSummaryOnly==1) ? 'checked' : '';
+	$RegUserOrderSummaryOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->RegUserOrderSummaryOnlyText);
+	$RegUserOrderSummaryOnlyTextDisabled = ($selectSQLecommerceOptions->RegUserOrderSummaryOnly==1) ? '' : 'cg_disabled';
+
+	$SendOrderConfirmationMail = ($selectSQLecommerceOptions->SendOrderConfirmationMail==1) ? 'checked' : '';
+	$OrderConfirmationMailHeader = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailHeader);
+    $OrderConfirmationMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailReply);
+    $OrderConfirmationMailBcc = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailBcc);
+    $OrderConfirmationMailCc = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailCc);
+    $OrderConfirmationMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailSubject);
+    $OCMailOrderSummaryURL = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OCMailOrderSummaryURL);
+    $BorderRadiusOrder = ($selectSQLecommerceOptions->BorderRadiusOrder==1) ? 'checked' : '';
+    $FeControlsStyleWhiteOrder = ($selectSQLecommerceOptions->FeControlsStyleOrder=='white' OR empty($selectSQLecommerceOptions->FeControlsStyleOrder)) ? 'checked' : '';
+    $FeControlsStyleBlackOrder = ($selectSQLecommerceOptions->FeControlsStyleOrder=='black') ? 'checked' : '';
+    $ForwardAfterPurchaseUrl = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->ForwardAfterPurchaseUrl);
+    $Tax = $selectSQLecommerceOptions->TaxPercentageDefault;
+    $Shipping = $selectSQLecommerceOptions->ShippingGross;
+    $AllowedCountries = (!empty($selectSQLecommerceOptions->AllowedCountries)) ? unserialize($selectSQLecommerceOptions->AllowedCountries) : [];
+    $AllowedCountriesTranslations = (!empty($selectSQLecommerceOptions->AllowedCountriesTranslations)) ? unserialize($selectSQLecommerceOptions->AllowedCountriesTranslations) : [];
+
+    //var_dump('1231256657567');
+    //var_dump($Tax);
+    if($Tax==0.0){
+        $Tax='';
+    }
+    if($Shipping==0.0){
+        $Shipping='';
+    }
+    $CreateInvoice = ($selectSQLecommerceOptions->CreateInvoice==1) ? 'checked' : '';
+    $cg_invoice_disabled = ($CreateInvoice=='checked') ? '' : 'cg_disabled';
+    $cg_invoice_disabled_one = ($CreateInvoice=='checked') ? '' : 'cg_disabled_one';
+    $SendInvoice = ($selectSQLecommerceOptions->SendInvoice==1) ? 'checked' : '';
+    $EnvironmentSandbox = ($selectSQLecommerceOptions->Environment=='sandbox') ? 'checked' : '';
+    $EnvironmentLive = ($selectSQLecommerceOptions->Environment=='live') ? 'checked' : '';
+
+    $selectSQLecommerceInvoiceOptions = cg_get_ecommerce_invoice_options();
+    $CreateAndSetInvoiceNumber = ($selectSQLecommerceInvoiceOptions->CreateAndSetInvoiceNumber==1) ? 'checked' : '';
+
+    $ResetCustomNumberNextInvoiceTest = ($selectSQLecommerceInvoiceOptions->ResetCustomNumberNextInvoiceTest==1) ? 'checked' : '';
+
+    $ResetCustomNumberNextInvoiceLive = ($selectSQLecommerceInvoiceOptions->ResetCustomNumberNextInvoiceLive==1) ? 'checked' : '';
+    $UseNewInvoiceNumberLogic = ($selectSQLecommerceInvoiceOptions->UseNewInvoiceNumberLogic==1) ? 'checked' : '';
+
+    $InvoiceNumberLogicSelectLive = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceInvoiceOptions->InvoiceNumberLogicSelectLive);
+    $InvoiceNumberLogicOwnPrefixLive = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceInvoiceOptions->InvoiceNumberLogicOwnPrefixLive);
+    $InvoiceNumberLogicCustomNumberLive = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceInvoiceOptions->InvoiceNumberLogicCustomNumberLive);
+
+    $InvoiceNumberLogicSelectTest = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceInvoiceOptions->InvoiceNumberLogicSelectTest);
+    $InvoiceNumberLogicOwnPrefixTest = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceInvoiceOptions->InvoiceNumberLogicOwnPrefixTest);
+    $InvoiceNumberLogicCustomNumberTest = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceInvoiceOptions->InvoiceNumberLogicCustomNumberTest);
+
+    $InvoiceNote = unserialize($selectSQLecommerceInvoiceOptions->InvoiceNote);
+    if(empty($InvoiceNote)){$InvoiceNote = [];}
+    $InvoicerHeaderData = cg_stripslashes_recursively($selectSQLecommerceInvoiceOptions->InvoicerHeaderData);
+
+	// mysql> SELECT * FROM SelectNonEmptyValues WHERE Name IS NOT NULL AND TRIM(Name) <> '';
+	$lastInvoiceNumberTest = $wpdb->get_var($wpdb->prepare( "SELECT InvoiceNumber FROM $tablename_ecommerce_orders WHERE id > %d AND IsTest = 1 AND InvoiceNumber IS NOT NULL AND TRIM(InvoiceNumber) <> '' ORDER BY id DESC LIMIT 1",[0]));
+	$lastInvoiceNumberLogicCustomNumberTest = $wpdb->get_var($wpdb->prepare( "SELECT InvoiceNumberLogicCustomNumber FROM $tablename_ecommerce_orders WHERE id > %d AND IsTest = 1 AND InvoiceNumberLogicCustomNumber IS NOT NULL AND TRIM(InvoiceNumberLogicCustomNumber) <> '' ORDER BY id DESC LIMIT 1",[0]));
+
+	//$wpdb->show_errors(); //setting the Show or Display errors option to true
+
+	//var_dump($wpdb->print_error());
+
+	$cg_disabled_override_custom_number_reset_test = '';
+	if(empty($lastInvoiceNumberTest)){
+		$cg_disabled_override_custom_number_reset_test = 'cg_disabled_override';
+		$lastInvoiceNumberTest = 'no invoice with invoice number so far generated';
+	}
+	$cg_disabled_override_custom_number_test = 'cg_disabled_override';
+	$cg_disabled_override_custom_number_input_test = 'disabled';
+	$cg_custom_number_generated_note_test = '';
+	$cg_originally_configurated_custom_number_test = '';
+	if(!empty($InvoiceNumberLogicCustomNumberTest)){
+		$cg_originally_configurated_custom_number_test = '<br>Originally configurated custom number: <b>'.$InvoiceNumberLogicCustomNumberTest.'</b>';
+	}
+	$InvoiceNumberLogicCustomNumberPreviousIncreasedTest = '';
+	$InvoiceNumberLogicCustomNumberIsGeneratedTest = 0;
+	if(empty($lastInvoiceNumberLogicCustomNumberTest)){
+		$cg_disabled_override_custom_number_reset_test = 'cg_disabled_override';
+		$cg_disabled_override_custom_number_test = '';
+		$cg_disabled_override_custom_number_input_test = '';
+		$lastInvoiceNumberLogicCustomNumberTest = 'no invoice with custom number so far generated';
+	}else{
+		$InvoiceNumberLogicCustomNumberIsGeneratedTest = 1;
+		$cg_custom_number_generated_note_test = '<br><span class="cg_font_weight_500 cg_color_red">NOTE:</span> Invoice with a custom number already generated. Check "Reset current custom number logic..." below to to edit.';
+		$cg_disabled_override_custom_number_reset_test = '';
+		$InvoiceNumberLogicCustomNumberPreviousIncreasedTest = cg_increase_number($lastInvoiceNumberLogicCustomNumberTest);
+		$InvoiceNumberLogicCustomNumberPreviousIncreasedTest = $InvoiceNumberLogicCustomNumberPreviousIncreasedTest['InvoiceNumberLogicCustomNumber'];
+		if($ResetCustomNumberNextInvoiceTest){
+			$cg_disabled_override_custom_number_test = '';
+			$cg_disabled_override_custom_number_input_test = '';
+		}else{
+			$InvoiceNumberLogicCustomNumberTest = cg_increase_number($lastInvoiceNumberLogicCustomNumberTest);
+			$InvoiceNumberLogicCustomNumberTest = $InvoiceNumberLogicCustomNumberTest['InvoiceNumberLogicCustomNumber'];
+		}
+	}
+
+	$lastInvoiceNumberLive = $wpdb->get_var($wpdb->prepare( "SELECT InvoiceNumber FROM $tablename_ecommerce_orders WHERE id > %d AND IsTest = 0 AND InvoiceNumber IS NOT NULL AND TRIM(InvoiceNumber) <> ''  ORDER BY id DESC LIMIT 1",[0]));
+	$lastInvoiceNumberLogicCustomNumberLive = $wpdb->get_var($wpdb->prepare( "SELECT InvoiceNumberLogicCustomNumber FROM $tablename_ecommerce_orders WHERE id > %d AND IsTest = 0 AND InvoiceNumberLogicCustomNumber IS NOT NULL AND TRIM(InvoiceNumberLogicCustomNumber) <> '' ORDER BY id DESC LIMIT 1",[0]));
+
+	$InvoiceNumberLogicCustomNumberIsGeneratedLive = 0;
+	$cg_disabled_override_custom_number_reset_live = '';
+	if(empty($lastInvoiceNumberLive)){
+		$cg_disabled_override_custom_number_reset_live = 'cg_disabled_override';
+		$lastInvoiceNumberLive = 'no invoice with invoice number generated';
+	}
+	$cg_disabled_override_custom_number_live = 'cg_disabled_override';
+	$cg_disabled_override_custom_number_input_live = 'disabled';
+	$cg_custom_number_generated_note_live = '';
+	$cg_originally_configurated_custom_number_live = '';
+	if(!empty($InvoiceNumberLogicCustomNumberLive)){
+		$cg_originally_configurated_custom_number_live = '<br>Originally configurated custom number: <b>'.$InvoiceNumberLogicCustomNumberLive.'</b>';
+	}
+	$InvoiceNumberLogicCustomNumberPreviousIncreasedLive = '';
+	$InvoiceNumberLogicCustomNumberIsGeneratedLive = 0;
+	if(empty($lastInvoiceNumberLogicCustomNumberLive)){
+		$cg_disabled_override_custom_number_reset_live = 'cg_disabled_override';
+		$cg_disabled_override_custom_number_live = '';
+		$cg_disabled_override_custom_number_input_live = '';
+		$lastInvoiceNumberLogicCustomNumberLive = 'no invoice with custom number so far generated';
+	}else{
+		$InvoiceNumberLogicCustomNumberIsGeneratedLive = 1;
+		$cg_custom_number_generated_note_live = '<br><span class="cg_font_weight_500 cg_color_red">NOTE:</span> Invoice with a custom number already generated. Check "Reset current custom number logic..." below to to edit.';
+		$cg_disabled_override_custom_number_reset_live = '';
+		$InvoiceNumberLogicCustomNumberPreviousIncreasedLive = cg_increase_number($lastInvoiceNumberLogicCustomNumberLive);
+		$InvoiceNumberLogicCustomNumberPreviousIncreasedLive = $InvoiceNumberLogicCustomNumberPreviousIncreasedLive['InvoiceNumberLogicCustomNumber'];
+		if($ResetCustomNumberNextInvoiceLive){
+			$cg_disabled_override_custom_number_live = '';
+			$cg_disabled_override_custom_number_input_live = '';
+		}else{
+			$InvoiceNumberLogicCustomNumberLive = cg_increase_number($lastInvoiceNumberLogicCustomNumberLive);
+			$InvoiceNumberLogicCustomNumberLive = $InvoiceNumberLogicCustomNumberLive['InvoiceNumberLogicCustomNumber'];
+		}
+	}
+
+}
 
 foreach($commentsNotificationOptions as $commentsNotificationOption){
 
@@ -461,10 +621,12 @@ $WpPageParent = $selectSQL1 ->WpPageParent;
 $WpPageParentUser = $selectSQL1 ->WpPageParentUser;
 $WpPageParentNoVoting = $selectSQL1 ->WpPageParentNoVoting;
 $WpPageParentWinner = $selectSQL1 ->WpPageParentWinner;
+    $WpPageParentEcommerce = $selectSQL1 ->WpPageParentEcommerce;
     $WpPageParentPermalink = ($WpPageParent) ? get_permalink($WpPageParent) : '';
     $WpPageParentUserPermalink = ($WpPageParentUser) ? get_permalink($WpPageParentUser) : '';
     $WpPageParentNoVotingPermalink = ($WpPageParentNoVoting) ? get_permalink($WpPageParentNoVoting) : '';
     $WpPageParentWinnerPermalink = ($WpPageParentWinner) ? get_permalink($WpPageParentWinner) : '';
+    $WpPageParentEcommercePermalink = ($WpPageParentEcommerce) ? get_permalink($WpPageParentEcommerce) : '';
 
 
 //print_r($selectSQL2);
@@ -739,9 +901,15 @@ if(empty($jsonOptions[$galeryID.'-u'])){
     $jsonOptionsNew[$galeryNR.'-nv'] = $jsonOptions;
     $jsonOptionsNew[$galeryNR.'-w'] = $jsonOptions;
     $jsonOptionsNew[$GalleryID.'-u']['visual']['ShareButtons'] = '';// unset share buttons for gallery user, because logged in
+    $jsonOptionsNew[$galeryNR.'-ec'] = $jsonOptions;
 
     $jsonOptions = $jsonOptionsNew;
     $isModernOptionsNew = true;
+
+}else{// has to be done extra, was added later 2022-06-12
+    if(empty($jsonOptions[$galeryNR.'-ec'])){
+        $jsonOptions[$galeryNR.'-ec'] = $jsonOptions[$galeryNR.'-w'];
+    }
 }
 
 // JSON options KORREKTUR SCRIPT HIER --- END
@@ -780,6 +948,15 @@ if(file_exists($fileMailExceptions)){
 }
 // get mail exception logs --- END
 
+// get mail exception logs general
+$mailExceptionsGeneral = '';
+$fileName = md5(wp_salt( 'auth').'---cnglog---'.'0');// gallery id 0 is for general id
+$fileMailExceptionsGeneral = $uploadFolder['basedir'].'/contest-gallery/gallery-general/logs/errors/mail-'.$fileName.'.log';
+if(file_exists($fileMailExceptionsGeneral)){
+    $mailExceptionsGeneral = file_get_contents($fileMailExceptionsGeneral);
+}
+// get mail exception logs general --- END
+
 $cg_get_version = cg_get_version();
 
 $get_site_url = get_site_url();
@@ -805,7 +982,17 @@ if(floatval($galleryDbVersion)>=12.10){
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
-echo "<form action='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$galeryNR' method='post'  data-cg-submit-message='Options saved'  class='cg_load_backend_submit cg_load_backend_submit_save_data'>";
+echo "<form id='cgEditOptionsForm' action='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$galeryNR' method='post'  data-cg-submit-message='Options saved'  class='cg_load_backend_submit cg_load_backend_submit_save_data'>";
+
+echo '<input type="hidden" name="cgDbVersion" value="'.$galleryDbVersion.'" >';
+
+if(!empty($_POST['cg_edit_translations']) || !empty($_GET['cg_edit_translations'])){
+    echo '<input type="hidden" name="cg_edit_translations" class="cg_edit_translations" value="true" >';
+}
+
+if(!empty($_POST['cg_edit_ecommerce']) || !empty($_GET['cg_edit_ecommerce'])){
+    echo '<input type="hidden" name="cg_edit_ecommerce" class="cg_edit_ecommerce" value="true" >';
+}
 
 wp_nonce_field( 'cg_admin');
 

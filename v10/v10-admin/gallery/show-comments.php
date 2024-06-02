@@ -458,7 +458,7 @@ $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$ga
 
           usort($select_comments_array, "cgSortArray");
 
-         echo "<form style='width:100%;' action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid'  data-cg-submit-message='Changes Saved'  method='POST' class='cg_load_backend_submit'>";
+         echo "<form style='width:100%;' action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid'  data-cg-submit-message='Changes saved'  method='POST' class='cg_load_backend_submit'>";
 
           echo '<input type="hidden" name="cg_picture_id" id="cg_picture_id" value="'.$pid.'">';
 

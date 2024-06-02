@@ -1,6 +1,7 @@
 cgJsClassAdmin.gallery.load = cgJsClassAdmin.gallery.functions || {};
 cgJsClassAdmin.gallery.load = {
     init: function($,isAddImages,$formLinkObject,isImagesAdded,addedImagesResponse,cg_picture_id_to_scroll){
+
         if(isAddImages){
             $('#cg_uploading_gif').hide();
             $('#cg_uploading_div').hide();
@@ -10,6 +11,12 @@ cgJsClassAdmin.gallery.load = {
 
         if(!document.getElementById('cgGalleryForm')){
             return;
+        }
+
+        // reset here, cg_view_option can be init again
+        // do only if sell container in header will be completely new loaded
+        if(!isAddImages){
+            cgJsClassAdmin.index.vars.isSellConfEventsLoaded = false;
         }
 
 //    $('#cgViewControl').removeClass('cg_hide');
@@ -121,6 +128,7 @@ cgJsClassAdmin.gallery.load = {
             processData: false
         }).done(function(response) {
 
+
             if(cgJsClassAdmin.index.functions.isInvalidNonce($,response)){
                 return;
             }
@@ -136,9 +144,15 @@ cgJsClassAdmin.gallery.load = {
             // to go sure remove it on every load
             $('#cgDeleteOriginalImageSourceAlso').remove();
 
+            var $response = jQuery(new DOMParser().parseFromString(response, 'text/html'));
+            $response.find('script[data-cg-processing="true"]').each(function () {
+                var script = jQuery(this).html();
+                eval(script);
+            });
+
             if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
 
-            cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+            cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
 
             if(addedImagesResponse && addedImagesResponse.indexOf('cg-pro-version-only')!=-1){
                 cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the selected file types is PRO version only');

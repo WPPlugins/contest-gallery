@@ -44,8 +44,8 @@ if(!function_exists('contest_gal1ery_users_login')){
         }
        
         ob_start();
-        echo "<pre class='cg_main_pre cg_10 cg_20' >";
-         include(__DIR__.'/../v10/v10-admin/users/frontend/login/users-login.php');
+        echo "<pre class='cg_main_pre  cg_10 cg_20'  >";
+        include(__DIR__.'/../v10/v10-admin/users/frontend/login/users-login.php');
         echo "</pre>";
         $contest_gal1ery_users_login = ob_get_clean();
 

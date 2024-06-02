@@ -43,17 +43,30 @@ if (!empty($content)) {
     $imagesInfoArray = array();
     $inputTstamp = time();
 
+	// var_dump('$content here');
+	// var_dump($content);
+	// echo "<pre>";
+	// print_r($content);
+	// echo "</pre>";
+
     foreach($content as $key => $arrayValue){
 
         //reset Array first
         $imageInfoArray = array();
         $i = 0;
 
-            // 2. Bild-ID und Uniuqe Form ID
-	    $imageId=absint($key);
-		if(in_array($key,$infoPidsArray)===false){
-			$infoPidsArray[] = $imageId;
-		}
+        // 2. Bild-ID und Uniuqe Form ID
+        $imageId=absint($key);
+
+	    if(!empty($realIdWhereSourceChanged) && $realIdWhereSourceChanged==$imageId){
+			//var_dump('$content continue');
+			// because if replace or add empty content fields will be saved
+		//	continue;
+	    }
+
+        if(in_array($key,$infoPidsArray)===false){
+            $infoPidsArray[] = $imageId;
+        }
 
         foreach($arrayValue as $arrayKey => $value){
 
@@ -215,7 +228,7 @@ if (!empty($content)) {
 
                 }
 
-              //  var_dump($newDateTimeString);
+                //  var_dump($newDateTimeString);
 
                 if(!$checkEntries){
 
@@ -258,39 +271,56 @@ if (!empty($content)) {
 
                 }
 
-
             }
 
-            if(!empty($IsForWpPageTitleInputId) && $formFieldId==$IsForWpPageTitleInputId){
-                $entryRow = $wpdb->get_var($wpdb->prepare("SELECT WpPage, WpPageUser, WpPageNoVoting, WpPageWinner FROM $tablename WHERE id = %d",[$imageId]));
+			// is for version before 22 wp_update_post and post_title and change guid all that will be done in
+	        // cg_json_upload_form_info_data_files_new
+            if(intval($galeryrow->Version)<22 && !empty($IsForWpPageTitleInputId) && $formFieldId==$IsForWpPageTitleInputId){
+                $entryRow = $wpdb->get_row($wpdb->prepare("SELECT WpPage, WpPageUser, WpPageNoVoting, WpPageWinner, WpPageEcommerce FROM $tablename WHERE id = %d",[$imageId]));
+
+                // example: $field_content = '____------e/$%//\\\'"$%&/-.,;rr_r_____f----f.l-----a___la___----';
+                $field_content = cg_pre_process_name_for_url_name($field_content);
+                $field_content = cg_check_first_char_for_url_name_after_pre_processing($field_content);
+                $field_content = cg_check_last_char_for_url_name_after_pre_processing($field_content);
+
+	            $field_content_original = $field_content;
+	            $field_content_modified = $field_content;
 
                 if(!empty($entryRow->WpPage)){
-                    $post_update = array(
+		                $post_update = array(
                         'ID'         => $entryRow->WpPage,
-                        'post_title' => $field_content
+			                'post_title' => $field_content_original
                     );
-                    wp_update_post( $post_update );
+		                wp_update_post( $post_update );
                 }
                 if(!empty($entryRow->WpPageUser)){
-                    $post_update = array(
+		                $post_update = array(
                         'ID'         => $entryRow->WpPageUser,
-                        'post_title' => $field_content
+			                'post_title' => $field_content_original
                     );
-                    wp_update_post( $post_update );
+		                wp_update_post( $post_update );
                 }
                 if(!empty($entryRow->WpPageNoVoting)){
-                    $post_update = array(
+						$post_update = array(
                         'ID'         => $entryRow->WpPageNoVoting,
-                        'post_title' => $field_content
+							'post_title' => $field_content_original
                     );
-                    wp_update_post( $post_update );
+						wp_update_post( $post_update );
                 }
                 if(!empty($entryRow->WpPageWinner)){
-                    $post_update = array(
+						$post_update = array(
                         'ID'         => $entryRow->WpPageWinner,
-                        'post_title' => $field_content
+							'post_title' => $field_content_original
                     );
-                    wp_update_post( $post_update );
+						wp_update_post( $post_update );
+                }
+
+                if(!empty($entryRow->WpPageEcommerce)){
+					$post_update = array(
+                        'ID'         => $entryRow->WpPageEcommerce,
+						'post_title' => $field_content_original
+                    );
+					wp_update_post( $post_update );
                 }
 
             }
@@ -391,16 +421,14 @@ if (!empty($content)) {
         $wpdb->query($wpdb->prepare($querySETrowInputDate,$queryArgsArray3));
     }
 
-	/*
+    /*
     if(!empty($imagesInfoArray)){
 
         if(file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
-
             $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
             $fp = fopen($jsonFile, 'r');
             $allImagesInfoDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
             fclose($fp);
-
         }else{
             $allImagesInfoDataArray = array();
         }
@@ -423,27 +451,35 @@ if (!empty($content)) {
         print_r($allImagesInfoDataArray);
 
         echo "</pre>";*/
-		/*
-        $actualizingFilePath = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-info-json-data-file.txt';
+    /*
+    $actualizingFilePath = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-info-json-data-file.txt';
 
-        // then will be currently actualized in cg_actualize_all_images_data_info_file
-        // this file will be unliked after full execution in cg_actualize_all_images_data_info_file
-        //if(!file_exists($actualizingFilePath)){ currently not using 23.09.2020
-            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
-            $fp = fopen($jsonFile, 'w');
-            fwrite($fp, json_encode($allImagesInfoDataArray));
-            fclose($fp);
+    // then will be currently actualized in cg_actualize_all_images_data_info_file
+    // this file will be unliked after full execution in cg_actualize_all_images_data_info_file
+    //if(!file_exists($actualizingFilePath)){ currently not using 23.09.2020
+        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
+        $fp = fopen($jsonFile, 'w');
+        fwrite($fp, json_encode($allImagesInfoDataArray));
+        fclose($fp);
 
-            $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-image-info-tstamp.json';
-            $fp = fopen($tstampFile, 'w');
-            fwrite($fp, json_encode(time()));
-            fclose($fp);
-       // }
+        $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-image-info-tstamp.json';
+        $fp = fopen($tstampFile, 'w');
+        fwrite($fp, json_encode(time()));
+        fclose($fp);
+   // }
 
-    }*/
+}*/
 
-	if(empty($isFromFrontendGalleryImageEdit)){
-		cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray);
+	if(empty($isFromFrontendGalleryImageEdit) && !empty($infoPidsArray)){
+        if(!empty($hasRealIdDeleted)){
+            // has to actualize all then
+            cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray,true,false,true);
+            // has to be done extra here, check with not empty required
+            cg_json_upload_form_info_data_files_new($GalleryID,[$realIdWhereSourceChanged],true,false,true);
+        }else{
+            cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray,true);
+        }
     }
+
 
 }

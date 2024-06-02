@@ -1,6 +1,17 @@
 <?php
 if(!function_exists('cg_shortcode_interval_check')){
     function cg_shortcode_interval_check($GalleryID,$options,$cg_gallery_shortcode_type){
+
+	    $wp_upload_dir = wp_upload_dir();
+
+	    if($cg_gallery_shortcode_type=='cg_users_reg' || $cg_gallery_shortcode_type=='cg_google_sign_in' || $cg_gallery_shortcode_type=='cg_users_login'){
+		    $optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/interval-conf.json';
+            if(!file_exists($optionsPath)){
+                file_put_contents($optionsPath,json_encode(['interval' => ['cg_users_reg' => [],'cg_google_sign_in' => [],'cg_users_login' => []]]));
+            }
+		    $options = json_decode(file_get_contents($optionsPath),true);
+	    }
+
         $isActive = true;
         $shortcodeCheckIsActivated = false;
         $intervalStartDate = null;

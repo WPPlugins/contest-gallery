@@ -48,8 +48,11 @@ if(!$isOnlyPlaceHolder){
     if($IsForWpPageTitle==1){$checkedIsForWpPageTitle='checked';}
     else{$checkedIsForWpPageTitle='';}
 
-    $IsForWpPageDescription = $inputRow->IsForWpPageDescription;
+    $EcommerceTitle = $inputRow->EcommerceTitle;
+    if($EcommerceTitle==1){$checkedEcommerceTitle='checked';}
+    else{$checkedEcommerceTitle='';}
 
+    $IsForWpPageDescription = $inputRow->IsForWpPageDescription;
     if($IsForWpPageDescription==1){$checkedIsForWpPageDescription='checked';}
     else{$checkedIsForWpPageDescription='';}
 
@@ -161,19 +164,60 @@ echo <<<HEREDOC
 HEREDOC;
 
 $useForEntry = '';
-if(floatval($dbGalleryVersion)>=21){
+if(floatval($dbGalleryVersion)>=22){
+$useForEntry = <<<HEREDOC
+<div class='cg_view_options_row'>
+    <div  class='cg_view_option  cg_border_right_none cg_border_bottom_none cg_entry_page_title' >
+        <div class='cg_view_option_title cg_view_option_title_full_width'>
+            <p>
+                Use as entry page title (only 1 allowed)<br>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page title, <b>page link slug</b> and og page title<br>(og = open graph tag for social media share)</span>
+                <br>if not set file name or the word "entry" will be taken
+            </p>
+        </div>
+        <div class="cg_view_option_checkbox">
+              <input type="checkbox" name="upload[$id][IsForWpPageTitle]" class="IsForWpPageTitleCheckbox $checkedIsForWpPageTitle"  $checkedIsForWpPageTitle>
+              <input type="hidden" class="IsForWpPageTitleHidden $checkedIsForWpPageTitle cg_version_22_and_higher" >
+        </div>
+    </div>
+    <div  class='cg_view_option  cg_border_bottom_none cg_border_right_none cg_entry_page_description'>
+        <div class='cg_view_option_title cg_view_option_title_full_width'>
+            <p>
+                Use as entry page description (only 1 allowed)<br>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page description and og page description<br>(og = open graph tag for social media share)</span>
+            </p>
+        </div>
+        <div class="cg_view_option_checkbox">
+              <input  type="checkbox" name="upload[$id][IsForWpPageDescription]" $checkedIsForWpPageDescription>
+        </div>
+    </div>
+    <div  class='cg_view_option  cg_border_bottom_none cg_entry_ecommerce_title'>
+        <div class='cg_view_option_title cg_view_option_title_full_width'>
+            <p>
+                Use as ecommerce title (only 1 allowed)<br>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> appears as product title when basket is opened</span>
+            </p>
+        </div>
+        <div class="cg_view_option_checkbox">
+              <input  type="checkbox" name="upload[$id][EcommerceTitle]" $checkedEcommerceTitle>
+        </div>
+    </div>
+</div>
+HEREDOC;
+}else if(floatval($dbGalleryVersion)>=21){
 $useForEntry = <<<HEREDOC
 <div class='cg_view_options_row'>
     <div  class='cg_view_option cg_view_option_50_percent cg_border_right_none cg_border_bottom_none cg_entry_page_title' >
         <div class='cg_view_option_title cg_view_option_title_full_width'>
             <p>
                 Use as entry page title (only 1 allowed)<br>
-                <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page title, page link slug and og page title<br>(og = open graph tag for social media share)</span>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page title, <b>page link slug</b> and og page title<br>(og = open graph tag for social media share)</span>
                 <br>if not set file name or the word "entry" will be taken
             </p>
         </div>
         <div class="cg_view_option_checkbox">
-              <input type="checkbox" name="upload[$id][IsForWpPageTitle]" $checkedIsForWpPageTitle>
+              <input type="checkbox" name="upload[$id][IsForWpPageTitle]" class="IsForWpPageTitleCheckbox $checkedIsForWpPageTitle" $checkedIsForWpPageTitle>
+                      <input type="hidden" class="IsForWpPageTitleHidden $checkedIsForWpPageTitle" >
         </div>
     </div>
     <div  class='cg_view_option cg_view_option_50_percent cg_border_bottom_none cg_entry_page_description'>
@@ -281,7 +325,7 @@ echo <<<HEREDOC
             <input  class="cg_view_option_input_field_title" type="text" name="upload[$id][title]" value='$valueFieldTitle' size="30">
         </div>
     </div>
-     <div class='cg_view_option cg_border_bottom_none cg_view_option_flex_flow_column'>
+     <div class='cg_view_option cg_border_bottom_none cg_border_right_none cg_view_option_flex_flow_column'>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Input placeholder</p>
         </div>

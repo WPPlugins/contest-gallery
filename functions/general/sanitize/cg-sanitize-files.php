@@ -131,8 +131,8 @@ if(!function_exists('cg1l_sanitize_files')){
                         $type != 'audio/ogg' && $type != 'audio/wav' && $type != 'video/mp4' && $type != 'video/quicktime' && $type != 'video/webm' && $type != 'video/x-ms-wmv' && $type != 'video/avi' &&
                         $type != 'application/vnd.ms-powerpoint' && $type != 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
                 ){
-                $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key]);
-            }
+                    $getimagesize = getimagesize($FILES[$keyFiles]['tmp_name'][$key]);
+                }
             }
 
             if(empty($getimagesize) &&

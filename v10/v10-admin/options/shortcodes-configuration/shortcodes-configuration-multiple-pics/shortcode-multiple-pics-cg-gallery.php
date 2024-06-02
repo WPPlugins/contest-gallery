@@ -67,18 +67,16 @@ echo <<<HEREDOC
         <div>
 HEREDOC;
 
-$cgCustomSortCheck = (in_array('custom', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgDateDescSortCheck = (in_array('date-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgDateAscSortCheck = (in_array('date-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgRateDescSortCheck = (in_array('rate-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgRateAscSortCheck = (in_array('rate-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgRateDescAverageSortCheck = (in_array('rate-average-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgRateAscAverageSortCheck = (in_array('rate-average-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgRateDescSumSortCheck = (in_array('rate-sum-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgRateAscSumSortCheck = (in_array('rate-sum-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgCommentDescSortCheck = (in_array('comment-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgCommentAscSortCheck = (in_array('comment-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
-$cgRandomSortCheck = (in_array('random', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgCustomSortCheck = (in_array('custom', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgDateDescSortCheck = (in_array('date-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgDateAscSortCheck = (in_array('date-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgRateDescSortCheck = (in_array('rate-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgRateAscSortCheck = (in_array('rate-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgRateDescSumSortCheck = (in_array('rate-sum-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgRateAscSumSortCheck = (in_array('rate-sum-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgCommentDescSortCheck = (in_array('comment-desc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgCommentAscSortCheck = (in_array('comment-asc', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
+        $cgRandomSortCheck = (in_array('random', $AllowSortOptionsArray)) ? '' : 'cg_unchecked';
 
 echo <<<HEREDOC
         <input type='hidden' name='AllowSortOptionsArray[]' value='custom' class='cg-allow-sort-input' />
@@ -86,8 +84,6 @@ echo <<<HEREDOC
         <input type='hidden' name='AllowSortOptionsArray[]' value='date-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='rate-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='rate-asc' class='cg-allow-sort-input' />
-        <input type='hidden' name='AllowSortOptionsArray[]' value='rate-average-desc' class='cg-allow-sort-input' />
-        <input type='hidden' name='AllowSortOptionsArray[]' value='rate-average-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='rate-sum-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='rate-sum-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='AllowSortOptionsArray[]' value='comment-desc' class='cg-allow-sort-input' />
@@ -100,8 +96,6 @@ echo <<<HEREDOC
         <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateDescSortCheck" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateAscSortCheck" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
-        <label  class="cg-allow-sort-option $cgRateDescAverageSortCheck cg_disabled" data-cg-target="rate-average-desc"><span style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating average desc<br><strong>for multiple stars<br>deprecated</strong></span></label>
-        <label class="cg-allow-sort-option $cgRateAscAverageSortCheck cg_disabled" data-cg-target="rate-average-asc"><span style="margin-left: 3px;"  class="cg-allow-sort-option-cat">Rating average asc<br><strong>for multiple stars<br>deprecated</strong></span></label>
         <label class="cg-allow-sort-option $cgRateDescSumSortCheck" data-cg-target="rate-sum-desc"><span class="cg-allow-sort-option-cat">Rating sum desc<br><small><strong>for multiple stars voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateAscSumSortCheck" data-cg-target="rate-sum-asc"><span class="cg-allow-sort-option-cat">Rating sum asc<br><small><strong>for multiple stars voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
@@ -127,17 +121,15 @@ echo <<<HEREDOC
 HEREDOC;
 
 
-$PreselectSort_custom_selected = ($PreselectSort == 'custom') ? 'selected' : '';
-$PreselectSort_date_descend_selected = ($PreselectSort == 'date_descend') ? 'selected' : '';
-$PreselectSort_date_ascend_selected = ($PreselectSort == 'date_ascend') ? 'selected' : '';
-$PreselectSort_rating_descend_selected = ($PreselectSort == 'rating_descend') ? 'selected' : '';
-$PreselectSort_rating_ascend_selected = ($PreselectSort == 'rating_ascend') ? 'selected' : '';
-$PreselectSort_rating_descend_average_selected = ($PreselectSort == 'rating_descend_average') ? 'selected' : '';
-$PreselectSort_rating_ascend_average_selected = ($PreselectSort == 'rating_ascend_average') ? 'selected' : '';
-$PreselectSort_rating_sum_descend_selected = ($PreselectSort == 'rating_sum_descend') ? 'selected' : '';
-$PreselectSort_rating_sum_ascend_selected = ($PreselectSort == 'rating_sum_ascend') ? 'selected' : '';
-$PreselectSort_comments_descend_selected = ($PreselectSort == 'comments_descend') ? 'selected' : '';
-$PreselectSort_comments_ascend_selected = ($PreselectSort == 'comments_ascend') ? 'selected' : '';
+        $PreselectSort_custom_selected = ($PreselectSort == 'custom') ? 'selected' : '';
+        $PreselectSort_date_descend_selected = ($PreselectSort == 'date_descend') ? 'selected' : '';
+        $PreselectSort_date_ascend_selected = ($PreselectSort == 'date_ascend') ? 'selected' : '';
+        $PreselectSort_rating_descend_selected = ($PreselectSort == 'rating_descend') ? 'selected' : '';
+        $PreselectSort_rating_ascend_selected = ($PreselectSort == 'rating_ascend') ? 'selected' : '';
+        $PreselectSort_rating_sum_descend_selected = ($PreselectSort == 'rating_sum_descend') ? 'selected' : '';
+        $PreselectSort_rating_sum_ascend_selected = ($PreselectSort == 'rating_sum_ascend') ? 'selected' : '';
+        $PreselectSort_comments_descend_selected = ($PreselectSort == 'comments_descend') ? 'selected' : '';
+        $PreselectSort_comments_ascend_selected = ($PreselectSort == 'comments_ascend') ? 'selected' : '';
 
 
 echo <<<HEREDOC
@@ -243,11 +235,11 @@ echo <<<HEREDOC
         <div class='cg_view_option_checkbox'>
 HEREDOC;
 
-if ($isModernOptionsNew) {
-    if ($GalleryUploadOnlyUser) {
-        $GalleryUpload = '';
-    }
-}
+            if ($isModernOptionsNew) {
+                if ($GalleryUploadOnlyUser) {
+                    $GalleryUpload = '';
+                }
+            }
 
 if(!empty($jsonOptions[$GalleryID]['general']['ShowTextUntilAnImageAdded'])){
     $ShowTextUntilAnImageAdded = contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID]['general']['ShowTextUntilAnImageAdded']);
@@ -257,7 +249,7 @@ if(!empty($jsonOptions[$GalleryID]['general']['ShowTextUntilAnImageAdded'])){
 
 $ShowAlwaysContainer = '';
 if(floatval($galleryDbVersion)<21){
-    $ShowAlwaysContainer = <<<HEREDOC
+$ShowAlwaysContainer = <<<HEREDOC
 <div class='cg_view_options_row cg_go_to_target' data-cg-go-to-target="ShowAlwaysContainer">
     <div class='cg_view_option cg_view_option_100_percent cg_border_top_none'>
         <div class='cg_view_option_title'>
@@ -325,7 +317,7 @@ echo <<<HEREDOC
 HEREDOC;
 
 if(floatval($galleryDbVersion)>=21){
-    echo <<<HEREDOC
+echo <<<HEREDOC
     <div class='cg_view_options_row'>
         <div class='cg_view_option cg_view_option_full_width cg_border_top_none '>
             <div class='cg_view_option_title '>
@@ -339,13 +331,13 @@ if(floatval($galleryDbVersion)>=21){
 HEREDOC;
 
 // only json option, not in database available
-    if(!isset($jsonOptions[$GalleryID]['visual']['AdditionalCssGalleryPage'])){
-        $AdditionalCssGalleryPage = "body {\r\n&nbsp;&nbsp;font-family: sans-serif;\r\n&nbsp;&nbsp;font-size: 16px;\r\n&nbsp;&nbsp;background-color: white;\r\n&nbsp;&nbsp;color: black;\r\n}";
-    }else{
-        $AdditionalCssGalleryPage = cg_stripslashes_recursively($jsonOptions[$GalleryID]['visual']['AdditionalCssGalleryPage']);
-    }
+if(!isset($jsonOptions[$GalleryID]['visual']['AdditionalCssGalleryPage'])){
+    $AdditionalCssGalleryPage = "body {\r\n&nbsp;&nbsp;font-family: sans-serif;\r\n&nbsp;&nbsp;font-size: 16px;\r\n&nbsp;&nbsp;background-color: white;\r\n&nbsp;&nbsp;color: black;\r\n}";
+}else{
+    $AdditionalCssGalleryPage = cg_stripslashes_recursively($jsonOptions[$GalleryID]['visual']['AdditionalCssGalleryPage']);
+}
 
-    echo <<<HEREDOC
+echo <<<HEREDOC
     <div class='cg_view_options_row'>
         <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
             <div class='cg_view_option_title '>
@@ -397,7 +389,7 @@ foreach ($order as $key => $value) {
 
         $showSliderViewOptionSet = true;
 
-        echo <<<HEREDOC
+echo <<<HEREDOC
 
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
@@ -524,7 +516,7 @@ HEREDOC;
         // since 21.2.0 no HeightLook anymore
         continue;
 
-        echo <<<HEREDOC
+echo <<<HEREDOC
         <div class='cg_options_sortableContainer'>
             <div class='cg_options_sortableDiv'>
             <div class="cg_options_order">$i.</div>

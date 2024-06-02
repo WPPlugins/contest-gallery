@@ -81,8 +81,6 @@ $cgDateDescSortCheck = (in_array('date-desc',$AllowSortOptionsArrayCgGalleryWinn
 $cgDateAscSortCheck = (in_array('date-asc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
 $cgRateDescSortCheck = (in_array('rate-desc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
 $cgRateAscSortCheck = (in_array('rate-asc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
-$cgRateDescAverageSortCheck = (in_array('rate-average-desc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
-$cgRateAscAverageSortCheck = (in_array('rate-average-asc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
 $cgRateDescSumSortCheck = (in_array('rate-sum-desc', $AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
 $cgRateAscSumSortCheck = (in_array('rate-sum-asc', $AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
 $cgCommentDescSortCheck = (in_array('comment-desc',$AllowSortOptionsArrayCgGalleryWinner)) ? '' : 'cg_unchecked';
@@ -97,8 +95,6 @@ echo <<<HEREDOC
         <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='date-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-asc' class='cg-allow-sort-input' />
-        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-average-desc' class='cg-allow-sort-input' />
-        <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-average-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-sum-desc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='rate-sum-asc' class='cg-allow-sort-input' />
         <input type='hidden' name='multiple-pics[cg_gallery_winner][visual][AllowSortOptionsArray][]' value='comment-desc' class='cg-allow-sort-input' />
@@ -111,8 +107,6 @@ echo <<<HEREDOC
         <label class="cg-allow-sort-option $cgDateAscSortCheck" data-cg-target="date-asc"><span class="cg-allow-sort-option-cat">Date asc</span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateDescSortCheck" data-cg-target="rate-desc"><span class="cg-allow-sort-option-cat">Rating desc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateAscSortCheck" data-cg-target="rate-asc"><span class="cg-allow-sort-option-cat">Rating asc<br><small><strong>for one star voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
-        <label class="cg-allow-sort-option $cgRateDescAverageSortCheck cg_disabled" data-cg-target="rate-average-desc"><span class="cg-allow-sort-option-cat">Rating average desc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
-        <label class="cg-allow-sort-option $cgRateAscAverageSortCheck cg_disabled" data-cg-target="rate-average-asc"><span class="cg-allow-sort-option-cat">Rating average asc<br><strong>for multiple stars<br>deprecated</strong></span><span class="cg-allow-sort-option-icon cg_hide"></span></label>
         <label class="cg-allow-sort-option $cgRateDescSumSortCheck" data-cg-target="rate-sum-desc"><span  style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating sum desc<br><small><strong>for multiple stars voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgRateAscSumSortCheck" data-cg-target="rate-sum-asc"><span  style="margin-left: 3px;" class="cg-allow-sort-option-cat">Rating sum asc<br><small><strong>for multiple stars voting</strong></small></span><span class="cg-allow-sort-option-icon"></span></label>
         <label class="cg-allow-sort-option $cgCommentDescSortCheck" data-cg-target="comment-desc"><span class="cg-allow-sort-option-cat">Comments desc</span><span class="cg-allow-sort-option-icon"></span></label>
@@ -141,8 +135,6 @@ $PreselectSort_date_descend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['Pr
 $PreselectSort_date_ascend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='date_ascend') ? 'selected' : '';
 $PreselectSort_rating_descend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='rating_descend') ? 'selected' : '';
 $PreselectSort_rating_ascend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='rating_ascend') ? 'selected' : '';
-$PreselectSort_rating_descend_average_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='rating_descend_average') ? 'selected' : '';
-$PreselectSort_rating_ascend_average_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='rating_ascend_average') ? 'selected' : '';
 $PreselectSort_rating_sum_descend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='rating_sum_descend') ? 'selected' : '';
 $PreselectSort_rating_sum_ascend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='rating_sum_ascend') ? 'selected' : '';
 $PreselectSort_comments_descend_selected = ($jsonOptions[$GalleryID.'-w']['pro']['PreselectSort']=='comments_descend') ? 'selected' : '';
@@ -379,13 +371,13 @@ if(floatval($galleryDbVersion)>=21){
 HEREDOC;
 
 // only json option, not in database available
-    if(!isset($jsonOptions[$GalleryID.'-w']['visual']['AdditionalCssGalleryPage'])){
-        $AdditionalCssGalleryPage = "body {\r\n&nbsp;&nbsp;font-family: sans-serif;\r\n&nbsp;&nbsp;font-size: 16px;\r\n&nbsp;&nbsp;background-color: white;\r\n&nbsp;&nbsp;color: black;\r\n}";
-    }else{
-        $AdditionalCssGalleryPage = cg_stripslashes_recursively($jsonOptions[$GalleryID.'-w']['visual']['AdditionalCssGalleryPage']);
-    }
+if(!isset($jsonOptions[$GalleryID.'-w']['visual']['AdditionalCssGalleryPage'])){
+    $AdditionalCssGalleryPage = "body {\r\n&nbsp;&nbsp;font-family: sans-serif;\r\n&nbsp;&nbsp;font-size: 16px;\r\n&nbsp;&nbsp;background-color: white;\r\n&nbsp;&nbsp;color: black;\r\n}";
+}else{
+    $AdditionalCssGalleryPage = cg_stripslashes_recursively($jsonOptions[$GalleryID.'-w']['visual']['AdditionalCssGalleryPage']);
+}
 
-    echo <<<HEREDOC
+echo <<<HEREDOC
     <div class='cg_view_options_row'>
         <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
             <div class='cg_view_option_title '>

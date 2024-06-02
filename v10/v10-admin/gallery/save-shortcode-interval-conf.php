@@ -18,12 +18,21 @@ if(!empty($isBackendCall)){
 
 }
 
-
 $GalleryID = absint($_POST['GalleryID']);
 
 $wp_upload_dir = wp_upload_dir();
-$optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-$options = json_decode(file_get_contents($optionsPath),true);
+
+if($_POST['shortcodeType']=='cg_users_reg' || $_POST['shortcodeType']=='cg_google_sign_in' || $_POST['shortcodeType']=='cg_users_login'){
+	$optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/interval-conf.json';
+	$options = json_decode(file_get_contents($optionsPath),true);
+	if(!file_exists($optionsPath)){
+		file_put_contents($optionsPath,json_encode(['interval' => ['cg_users_reg' => [],'cg_google_sign_in' => [],'cg_users_login' => []]]));
+	}
+    $options = json_decode(file_get_contents($optionsPath),true);
+}else{
+	$optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+	$options = json_decode(file_get_contents($optionsPath),true);
+}
 
 if(!isset($options['interval'])){
     $options['interval'] = [];
@@ -44,6 +53,23 @@ if(!$intervalConf['shortcodeIsActive']){
 }
 
 $shortcodesToCheck = ['cg_gallery','cg_gallery_user','cg_gallery_no_voting','cg_gallery_winner','cg_users_contact','cg_users_reg','cg_users_login','cg_google_sign_in'];
+
+if($_POST['shortcodeType']=='cg_users_reg' || $_POST['shortcodeType']=='cg_google_sign_in' || $_POST['shortcodeType']=='cg_users_login'){
+    // get real options and combine
+	$optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+	$optionsReal = json_decode(file_get_contents($optionsPath),true);
+	if(!isset($optionsReal['interval'])){
+		$optionsReal['interval'] = [];
+	}
+	// because of 22.0.0 update
+	if(isset($optionsReal['interval']['cg_users_reg'])){unset($optionsReal['interval']['cg_users_reg']);}
+	if(isset($optionsReal['interval']['cg_users_login'])){unset($optionsReal['interval']['cg_users_login']);}
+	if(isset($optionsReal['interval']['cg_google_sign_in'])){unset($optionsReal['interval']['cg_google_sign_in']);}
+    // array merge interval of options here!!!!
+	$intervalOptionsMerged = array_merge($options['interval'], $optionsReal['interval']);
+	$options = $optionsReal;
+	$options['interval'] = $intervalOptionsMerged;
+}
 
 ?>
 <script data-cg-processing="true">

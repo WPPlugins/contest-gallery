@@ -4,7 +4,7 @@ global $cgGlobalGoogleRecaptchaRendered;
 
 include ('gallery-upload-form-options.php');
 
-echo "<div   id='mainCGdivUploadForm$galeryIDuserForJs' class='mainCGdivUploadForm $mainCGdivShowUncollapsed $mainCGdivContactEntriesOnly $mainCGdivUploadNotRequired $mainCGdivUploadFormBulk $mainCGdivUploadFormAdditionalFiles mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle $BorderRadiusClassUploadForm' data-cg-gid='$galeryIDuserForJs' data-cg-real-gid='$galeryID'>";
+echo "<div id='mainCGdivUploadForm$galeryIDuserForJs' class='mainCGdivUploadForm $mainCGdivShowUncollapsed $mainCGdivContactEntriesOnly $mainCGdivUploadNotRequired $mainCGdivUploadFormBulk $mainCGdivUploadFormAdditionalFiles mainCGdivUploadFormAjax cg_hide $cgFeControlsStyle $BorderRadiusClassUploadForm' data-cg-gid='$galeryIDuserForJs' data-cg-real-gid='$galeryID'>";
 
 $jsonUploadFormSortedByFieldOrder = array();
 
@@ -86,6 +86,10 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
         echo contest_gal1ery_convert_for_html_output($options['pro']['RegUserUploadOnlyText']);
     } else{
 
+        if($options['pro']['RegUserUploadOnly']==2 && !isset($_COOKIE['contest-gal1ery-'.$galeryID.'-upload'])){
+            cg_set_cookie($galeryID,'upload'); // since 19.1.4 will be set via PHP if not exists
+        }
+
         if($isNormalVersion){
             echo "<div id='cgGalleryUploadNormalVersionBulkNote$galeryIDuserForJs' class='cgGalleryUploadNormalVersionBulkNote' data-cg-gid='$galeryIDuserForJs'>";
             echo "<span style='color:red;'><b>NOTE:</b></span> since plugin version 16.0.0 bulk upload is only available in PRO version";
@@ -134,7 +138,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
                         >";
                         echo "<p class='cg_input_error cg_hide cg_input_error cg_hide_image_upload'></p>";// Fehlermeldung erscheint hier
                         echo "<label class='$fileUploadHide cg_input_image_upload_label' for='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk' data-cg-gid='$galeryIDuserForJs' >$imageFieldFieldTitle</label>";
-                echo "<input type='file' class='cg_input_image_upload_id_in_gallery_upload_bulk cg_input_image_upload_input' data-cg-gid='$galeryIDuserForJs' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk' name='data[]' multiple />";// Content Feld
+		                echo "<input type='file' class='cg_input_image_upload_id_in_gallery_upload_bulk cg_input_image_upload_input' data-cg-gid='$galeryIDuserForJs' id='cg_input_image_upload_id_in_gallery$galeryIDuser$uniqueIdAdditionBulk' name='data[]' multiple />";// Content Feld
                         echo "<div class='cg_form_div_image_upload_preview cg_hide' data-cg-gid='$galeryIDuserForJs' ></div>";
                         echo "</div>";
                     echo "</div>";
@@ -569,7 +573,7 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
             echo "<hr class='cg_form_div_multiple_hr cg_hide'>";
         }
 
-        $buttonText = $language_sendButton;
+        $buttonText = $language_Send;
 
         echo "<input type='submit' name='cg_form_submit' class='cg_users_upload_submit $cg_form_submit_bulk_upload' data-cg-gid='$galeryIDuserForJs' value='$buttonText'>";
             echo "<p class='cg_input_error cg_hide'></p>";
@@ -587,7 +591,20 @@ if((time()>=$ContestEndTime && $ContestEnd==1) OR $ContestEnd==2){
 }
 
 echo "</div>";
+if(!empty($isOnlyUploadFormPayPal)){
 
+    $selectSQLpaypalUploadOptions = $wpdb->get_row( "SELECT * FROM $tablename_paypal_upload_options WHERE GalleryID = $realGid");
+    $Price = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLpaypalUploadOptions->Price);
+    $SaleTitlePayPalUpload = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLpaypalUploadOptions->SaleTitle);
+    $SaleDescriptionPayPalUpload = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLpaypalUploadOptions->SaleDescription);
+
+    echo "<div class='mainCGdivUploadFormPayPalButton $cgFeControlsStyle $BorderRadiusClassUploadForm' id='mainCGdivUploadFormPayPalButton$galeryIDuser' data-cg-gid='$galeryIDuser'>";
+        echo "PayPal button here!!!";
+        echo "<input type='hidden' class='mainCGdivUploadFormPayPalPrice' id='mainCGdivUploadFormPayPalSaleTitle$galeryIDuser' value='$Price' >";
+        echo "<input type='hidden' class='mainCGdivUploadFormPayPalSaleTitle' id='mainCGdivUploadFormPayPalSaleTitle$galeryIDuser' value='$SaleTitlePayPalUpload' >";
+        echo "<input type='hidden' class='mainCGdivUploadFormPayPalSaleDescription' id='mainCGdivUploadFormPayPalSaleDescription$galeryIDuser' value='$SaleDescriptionPayPalUpload' >";
+    echo "</div>";
+}
 echo "</div>";
 
 ?>

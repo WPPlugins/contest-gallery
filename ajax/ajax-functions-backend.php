@@ -81,14 +81,44 @@ if (!function_exists('post_cg_gallery_view_control_backend')) {
 
 // view control backend ---- END
 
-// view control backend
-
 add_action('wp_ajax_post_cg_gallery_save_categories_changes', 'post_cg_gallery_save_categories_changes');
 
 if (!function_exists('post_cg_gallery_save_categories_changes')) {
     function post_cg_gallery_save_categories_changes()
     {
+        contest_gal1ery_db_check();
 
+        $isBackendCall = true;
+        $isAjaxCall = true;
+
+	    if (defined('DOING_AJAX') && DOING_AJAX) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array('administrator', (array)$user->roles) ||
+                in_array('editor', (array)$user->roles) ||
+                in_array('author', (array)$user->roles)
+            ) {
+	            include(__DIR__.'/../v10/v10-admin/gallery/save-categories-changes.php');
+            } else {
+                echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2></div>";
+                exit();
+            }
+
+            exit();
+        } else {
+            exit();
+        }
+    }
+}
+
+add_action('wp_ajax_post_cg_change_invoice', 'post_cg_change_invoice');
+
+if (!function_exists('post_cg_change_invoice')) {
+    function post_cg_change_invoice()
+    {
         contest_gal1ery_db_check();
 
         $isBackendCall = true;
@@ -110,7 +140,7 @@ if (!function_exists('post_cg_gallery_save_categories_changes')) {
                 in_array('editor', (array)$user->roles) ||
                 in_array('author', (array)$user->roles)
             ) {
-                include(__DIR__.'/../v10/v10-admin/gallery/save-categories-changes.php');
+                include(__DIR__.'/../v10/v10-admin/ecommerce/change-invoice-processing.php');
             } else {
                 echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2></div>";
                 exit();
@@ -122,8 +152,6 @@ if (!function_exists('post_cg_gallery_save_categories_changes')) {
         }
     }
 }
-
-// view control backend ---- END
 
 // sort files
 
@@ -166,7 +194,56 @@ if (!function_exists('post_cg_gallery_sort_files')) {
         }
     }
 }
+// sort files ---- END
 
+// sort files
+add_action('wp_ajax_post_cg_test_ecom_keys', 'post_cg_test_ecom_keys');
+if (!function_exists('post_cg_test_ecom_keys')) {
+    function post_cg_test_ecom_keys()
+    {
+        contest_gal1ery_db_check();
+
+        if (defined('DOING_AJAX') && DOING_AJAX) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array('administrator', (array)$user->roles) ||
+                in_array('editor', (array)$user->roles) ||
+                in_array('author', (array)$user->roles)
+            ) {
+
+                $isTest = false;
+                $cg_client = sanitize_text_field($_GET['cg_client']);
+                $cg_secret = sanitize_text_field($_GET['cg_secret']);
+                if(intval($_GET['cg_test_env'])==1){
+                    $isTest = true;
+                }
+
+                if(empty($cg_secret)){// cause without secret an access token will be at least generated, but can not be used for further requests
+                    $accessToken='error' ;
+                }else{
+                    $accessToken = cg_paypal_get_access_token($cg_client,$cg_secret,$isTest);
+                }
+
+                if($accessToken!='error' && $accessToken!='no-internet'){
+                    echo '###cgkeytrue###';
+                }else{
+                    echo '###cgkeyfalse###';
+                }
+
+            } else {
+                echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2></div>";
+                exit();
+            }
+
+            exit();
+        } else {
+            exit();
+        }
+    }
+}
 // sort files ---- END
 
 // save json
@@ -214,6 +291,231 @@ if (!function_exists('post_cg_shortcode_interval_conf')) {
 // save json ---- END
 
 // AJAX Script für set comment ---- ENDE
+
+
+// show paypal transaction response
+
+add_action('wp_ajax_post_cg_show_paypal_api_response', 'post_cg_show_paypal_api_response');
+
+if (!function_exists('post_cg_show_paypal_api_response')) {
+    function post_cg_show_paypal_api_response()
+    {
+
+        contest_gal1ery_db_check();
+
+        $isBackendCall = true;
+        $isAjaxCall = true;
+
+        $isAjaxCategoriesCall = true;
+
+        global $wp_version;
+        $sanitize_textarea_field = ($wp_version < 4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+        if (defined('DOING_AJAX') && DOING_AJAX) {
+            $user = wp_get_current_user();
+            if (
+                is_super_admin($user->ID) ||
+                in_array('administrator', (array)$user->roles) ||
+                in_array('editor', (array)$user->roles) ||
+                in_array('author', (array)$user->roles)
+            ) {
+                include(__DIR__.'/../v10/v10-admin/ecommerce/show-paypal-api-response.php');
+            } else {
+                echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2></div>";
+                exit();
+            }
+            exit();
+        } else {
+            exit();
+        }
+    }
+}
+
+// show paypal transaction response ---- END
+
+
+// set for paypal sell
+add_action( 'wp_ajax_post_cg_set_for_paypal_sell', 'post_cg_set_for_paypal_sell' );
+if(!function_exists('post_cg_set_for_paypal_sell')){
+    function post_cg_set_for_paypal_sell() {
+
+        $_POST = cg1l_sanitize_post($_POST);
+
+        contest_gal1ery_db_check();
+
+        $isBackendCall = true;
+        $isAjaxCall = true;
+
+        $isAjaxCategoriesCall = true;
+
+        global $wp_version;
+        $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array( 'administrator', (array) $user->roles ) ||
+                in_array( 'editor', (array) $user->roles ) ||
+                in_array( 'author', (array) $user->roles )
+            ) {
+
+                cg_ecommerce_sale_conf();
+
+                die;
+
+            }else{
+                echo "MISSINGRIGHTS - This area can be edited only as administrator, editor or author.";
+                exit();
+            }
+
+            exit();
+        }
+        else {
+            exit();
+        }
+    }
+}
+// set for paypal sell --- END
+
+// download paypal original source
+add_action( 'wp_ajax_post_cg_download_original_source_for_ecommerce_sale', 'post_cg_download_original_source_for_ecommerce_sale' );
+if(!function_exists('post_cg_download_original_source_for_ecommerce_sale')){
+    function post_cg_download_original_source_for_ecommerce_sale() {
+
+        $_POST = cg1l_sanitize_post($_POST);
+
+        contest_gal1ery_db_check();
+
+        $isBackendCall = true;
+        $isAjaxCall = true;
+
+        $isAjaxCategoriesCall = true;
+
+        global $wp_version;
+        $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array( 'administrator', (array) $user->roles ) ||
+                in_array( 'editor', (array) $user->roles ) ||
+                in_array( 'author', (array) $user->roles )
+            ) {
+
+                cg_download_file_ecommerce_sale();
+
+                die;
+
+            }else{
+                echo "MISSINGRIGHTS - This area can be edited only as administrator, editor or author.";
+                exit();
+            }
+
+            exit();
+        }
+        else {
+            exit();
+        }
+    }
+}
+
+// deactivate paypal sale
+add_action( 'wp_ajax_post_cg_deactivate_ecommerce_sale', 'post_cg_deactivate_ecommerce_sale' );
+if(!function_exists('post_cg_deactivate_ecommerce_sale')){
+    function post_cg_deactivate_ecommerce_sale() {
+
+        $_POST = cg1l_sanitize_post($_POST);
+
+        contest_gal1ery_db_check();
+
+        $isBackendCall = true;
+        $isAjaxCall = true;
+
+        $isAjaxCategoriesCall = true;
+
+        global $wp_version;
+        $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array( 'administrator', (array) $user->roles ) ||
+                in_array( 'editor', (array) $user->roles ) ||
+                in_array( 'author', (array) $user->roles )
+            ) {
+
+                cg_deactivate_ecommerce_sale();
+
+                die;
+
+            }else{
+                echo "MISSINGRIGHTS - This area can be edited only as administrator, editor or author.";
+                exit();
+            }
+
+            exit();
+        }
+        else {
+            exit();
+        }
+    }
+}
+
+// set for paypal sell
+add_action( 'wp_ajax_post_cg_paypal_invoicing', 'post_cg_paypal_invoicing' );
+if(!function_exists('post_cg_paypal_invoicing')){
+    function post_cg_paypal_invoicing() {
+
+        $_POST = cg1l_sanitize_post($_POST);
+
+        contest_gal1ery_db_check();
+
+        $isBackendCall = true;
+        $isAjaxCall = true;
+
+        $isAjaxCategoriesCall = true;
+
+        global $wp_version;
+        $sanitize_textarea_field = ($wp_version<4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array( 'administrator', (array) $user->roles ) ||
+                in_array( 'editor', (array) $user->roles ) ||
+                in_array( 'author', (array) $user->roles )
+            ) {
+
+                cg_get_paypal_data();
+
+                die;
+
+            }else{
+                echo "MISSINGRIGHTS - This area can be edited only as administrator, editor or author.";
+                exit();
+            }
+
+            exit();
+        }
+        else {
+            exit();
+        }
+    }
+}
+// set for paypal sell --- END
+
 // check nickname
 add_action( 'wp_ajax_post_cg_check_nickname_edit_profile', 'post_cg_check_nickname_edit_profile' );
 if(!function_exists('post_cg_check_nickname_edit_profile')){

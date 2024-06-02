@@ -1,5 +1,18 @@
 <?php
 
+add_action('wp_ajax_nopriv_post_cg_check_if_online', 'post_cg_check_if_online');
+add_action('wp_ajax_post_cg_check_if_online', 'post_cg_check_if_online');
+if (!function_exists('post_cg_check_if_online')) {
+
+    function post_cg_check_if_online()
+    {
+        if (defined('DOING_AJAX') && DOING_AJAX) {
+            return '###IS_ONLINE###';
+        } else {
+            exit();
+        }
+    }
+}
 
 add_action( 'wp_ajax_nopriv_post_cg_load_v10', 'post_cg_load_v10' );
 add_action( 'wp_ajax_post_cg_load_v10', 'post_cg_load_v10' );
@@ -31,13 +44,17 @@ if (!function_exists('post_cg_set_frontend_cookie')) {
 
         if (defined('DOING_AJAX') && DOING_AJAX) {
 
+			if(!empty($_REQUEST['gid'])){
             $galeryID = intval(sanitize_text_field($_REQUEST['gid']));// is gidReal
+			}
 
 	        if(!empty($_POST['cgIsUpload'])){
 		        if(!isset($_COOKIE['contest-gal1ery-'.$galeryID.'-upload'])) {
 			        cg_set_cookie($galeryID,'upload');
 			        // thats it cookie is set... after that cookie is available in browser
 		        }
+	        }else if(!empty($_POST['cgOrderIdHash'])){
+		        setcookie('cg_order',  cg_hash_function('---cg_order---'.sanitize_text_field($_POST['cgOrderIdHash'])), time() + ( 7 * 24 * 60 * 60), "/");
 	        }else{
             if(!isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
                 cg_set_cookie($galeryID,'voting');
@@ -285,31 +302,6 @@ if(!function_exists('post_cg_login')){
 
 }
 
-###PRO###
-
-// PRO version add google sign in user
-add_action( 'wp_ajax_nopriv_post_cg_google_sign_in_add_user', 'post_cg_google_sign_in_add_user' );
-add_action( 'wp_ajax_post_cg_google_sign_in_add_user', 'post_cg_google_sign_in_add_user' );
-if(!function_exists('post_cg_google_sign_in_add_user')){
-
-    function post_cg_google_sign_in_add_user() {
-
-        global $wpdb;
-
-        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
-
-            include(__DIR__.'/../v10/v10-frontend/google/google-sign-in-add-user.php');
-            exit();
-
-        }
-        else {
-            exit();
-        }
-    }
-
-}
-// PRO version add google sign in user ---- END
-
 // PRO version info recognized
 add_action( 'wp_ajax_nopriv_post_cg_pro_version_info_recognized', 'post_cg_pro_version_info_recognized' );
 add_action( 'wp_ajax_post_cg_pro_version_info_recognized', 'post_cg_pro_version_info_recognized' );
@@ -338,5 +330,95 @@ if(!function_exists('post_cg_pro_version_info_recognized')){
 }
 // PRO version info recognized ---- END
 
+// PRO version show paypal checkout
+add_action( 'wp_ajax_nopriv_post_cg_ecommerce_checkout', 'post_cg_ecommerce_checkout' );
+add_action( 'wp_ajax_post_cg_ecommerce_checkout', 'post_cg_ecommerce_checkout' );
+if(!function_exists('post_cg_ecommerce_checkout')){
 
-###PRO-END###
+    function post_cg_ecommerce_checkout() {
+
+        global $wpdb;
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            include(__DIR__.'/../functions/ecommerce/frontend/checkout/ecommerce-checkout.php');
+            exit();
+
+        }
+        else {
+            exit();
+        }
+    }
+
+}
+// PRO version show paypal checkout ---- END
+
+// PRO version show paypal checkout
+add_action( 'wp_ajax_nopriv_post_cg_ecommerce_payment_processing', 'post_cg_ecommerce_payment_processing' );
+add_action( 'wp_ajax_post_cg_ecommerce_payment_processing', 'post_cg_ecommerce_payment_processing' );
+if(!function_exists('post_cg_ecommerce_payment_processing')){
+
+    function post_cg_ecommerce_payment_processing() {
+        global $wpdb;
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            include (__DIR__.'/../v10/v10-frontend/ecommerce/ecommerce-payment-processing.php');
+            exit();
+
+        }
+        else {
+            exit();
+        }
+
+    }
+
+}
+// PRO version show paypal checkout ---- END
+
+// PRO version show paypal checkout
+add_action( 'wp_ajax_nopriv_post_cg_get_raw_data_from_galleries', 'post_cg_get_raw_data_from_galleries' );
+add_action( 'wp_ajax_post_cg_get_raw_data_from_galleries', 'post_cg_get_raw_data_from_galleries' );
+if(!function_exists('post_cg_get_raw_data_from_galleries')){
+    function post_cg_get_raw_data_from_galleries() {
+
+        global $wpdb;
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+            include (__DIR__.'/../v10/v10-frontend/ecommerce/ecommerce-get-raw-data-from-galleries.php');
+            exit();
+
+        }
+        else {
+            exit();
+        }
+
+    }
+
+}
+// PRO version show paypal checkout ---- END
+
+
+
+// PRO get sale id data
+add_action( 'wp_ajax_post_cg_ecommerce_download_keys_file', 'post_cg_ecommerce_download_keys_file' );
+if(!function_exists('post_cg_ecommerce_download_keys_file')){
+
+    function post_cg_ecommerce_download_keys_file() {
+
+        global $wpdb;
+
+        if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            exit();
+
+        }
+        else {
+            exit();
+        }
+
+    }
+
+}
+// PRO get sale id data ---- END
+
+

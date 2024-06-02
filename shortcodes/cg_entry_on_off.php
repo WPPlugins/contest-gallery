@@ -20,14 +20,14 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
         $GalleryID = trim($atts['id']);
 
         // PLUGIN VERSION CHECK HERE --- END
-        wp_enqueue_style( 'cg_v10_css_cg_gallery', plugins_url('/../v10/v10-css-min/cg_gallery.min.css', __FILE__), false, cg_get_version_for_scripts() );
-        wp_enqueue_script( 'cg_v10_js_cg_gallery', plugins_url( '/../v10/v10-js-min/cg_gallery.min.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
-        wp_localize_script( 'cg_v10_js_cg_gallery', 'post_cg_pro_version_info_recognized_wordpress_ajax_script_function_name', array(
-            'cg_pro_version_info_recognized_ajax_url' => admin_url( 'admin-ajax.php' )
-        ));
-        wp_localize_script( 'cg_v10_js_cg_gallery', 'post_cg_login_wordpress_ajax_script_function_name', array(
-            'cg_login_ajax_url' => admin_url( 'admin-ajax.php' )
-        ));
+            wp_enqueue_style( 'cg_v10_css_cg_gallery', plugins_url('/../v10/v10-css-min/cg_gallery.min.css', __FILE__), false, cg_get_version_for_scripts() );
+            wp_enqueue_script( 'cg_v10_js_cg_gallery', plugins_url( '/../v10/v10-js-min/cg_gallery.min.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
+            wp_localize_script( 'cg_v10_js_cg_gallery', 'post_cg_pro_version_info_recognized_wordpress_ajax_script_function_name', array(
+                'cg_pro_version_info_recognized_ajax_url' => admin_url( 'admin-ajax.php' )
+            ));
+            wp_localize_script( 'cg_v10_js_cg_gallery', 'post_cg_login_wordpress_ajax_script_function_name', array(
+                'cg_login_ajax_url' => admin_url( 'admin-ajax.php' )
+            ));
 
         global $wpdb;
 
@@ -130,6 +130,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                         $WpPageUser = $objectRow->WpPageUser;
                         $WpPageNoVoting = $objectRow->WpPageNoVoting;
                         $WpPageWinner = $objectRow->WpPageWinner;
+                        $WpPageEcommerce = $objectRow->WpPageEcommerce;
 
                         $uploadFolder = wp_upload_dir();
                         $thumbSizesWp = array();
@@ -143,7 +144,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                         // take care of order!
                         //cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
                         //cg_json_upload_form_info_data_files($GalleryID,null);
-                        cg_json_upload_form_info_data_files_new($GalleryID);
+                       cg_json_upload_form_info_data_files_new($GalleryID);
 
                         echo "<div class='cg_entry_on_off_link_header'>";
                             echo "<p>Entry ID $id successful activated</p>";
@@ -153,7 +154,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
 
                         if(get_post_status( $WpPage ) == 'trash'){
                             echo "<div class='cg_entry_on_off_link'>";
-                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
+                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
                                 echo "cg_gallery <b>moved to trash</b> - can be restored";
                                 echo "</a>";
                             echo "</div>";
@@ -161,7 +162,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                             $permalink = get_permalink($WpPage);
                             if($permalink===false){
                                 echo "<div class='cg_entry_on_off_link'>";
-                                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
+                                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
                                     echo "cg_gallery <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
                                     echo "</a>";
                                 echo "</div>";
@@ -175,7 +176,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                         }
                         if(get_post_status( $WpPageUser ) == 'trash'){
                             echo "<div class='cg_entry_on_off_link'>";
-                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
+                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
                                 echo "cg_gallery_user <b>moved to trash</b> - can be restored";
                                 echo "</a>";
                             echo "</div>";
@@ -183,7 +184,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                             $permalink = get_permalink($WpPageUser);
                             if($permalink===false){
                                 echo "<div class='cg_entry_on_off_link'>";
-                                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
+                                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
                                     echo "cg_gallery_user <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
                                     echo "</a>";
                                 echo "</div>";
@@ -197,7 +198,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                         }
                         if(get_post_status( $WpPageNoVoting ) == 'trash'){
                             echo "<div class='cg_entry_on_off_link'>";
-                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
+                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
                                 echo "cg_gallery_no_voting <b>moved to trash</b> - can be restored";
                                 echo "</a>";
                             echo "</div>";
@@ -205,7 +206,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                             $permalink = get_permalink($WpPageNoVoting);
                             if($permalink===false){
                                 echo "<div class='cg_entry_on_off_link'>";
-                                        echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
+                                        echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
                                         echo "cg_gallery_no_voting <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
                                         echo "</a>";
                                 echo "</div>";
@@ -219,7 +220,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                         }
                         if(get_post_status( $WpPageWinner ) == 'trash'){
                             echo "<div class='cg_entry_on_off_link'>";
-                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
+                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
                                 echo "cg_gallery_winner <b>moved to trash</b> - can be restored";
                                 echo "</a>";
                             echo "</div>";
@@ -227,7 +228,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                             $permalink = get_permalink($WpPageWinner);
                             if($permalink===false){
                                 echo "<div class='cg_entry_on_off_link'>";
-                                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
+                                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
                                     echo "cg_gallery_winner <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
                                     echo "</a>";
                                 echo "</div>";
@@ -237,6 +238,31 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                                     echo "cg_gallery_winner";
                                     echo "</a>";
                                 echo "</div>";
+                            }
+                        }
+
+                        if(floatval($galleryDBversion)>=22){
+                            if(get_post_status( $WpPageEcommerce ) == 'trash'){
+                                echo "<div class='cg_entry_on_off_link'>";
+                                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
+                                echo "cg_gallery_ecommerce <b>moved to trash</b> - can be restored";
+                                echo "</a>";
+                                echo "</div>";
+                            }else{
+                                $permalink = get_permalink($WpPageEcommerce);
+                                if($permalink===false){
+                                    echo "<div class='cg_entry_on_off_link'>";
+                                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
+                                    echo "cg_gallery_ecommerce <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                                    echo "</a>";
+                                    echo "</div>";
+                                }else{
+                                    echo "<div class='cg_entry_on_off_link'>";
+                                    echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
+                                    echo "cg_gallery_ecommerce";
+                                    echo "</a>";
+                                    echo "</div>";
+                                }
                             }
                         }
 

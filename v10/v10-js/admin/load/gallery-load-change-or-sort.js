@@ -22,7 +22,6 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
         var $cgStepsNavigationTop = $('#cgStepsNavigationTop').addClass('cg_hide');
         var $cgStepsNavigationBottom = $('#cgStepsNavigationBottom').addClass('cg_hide');
 
-
         var form = document.getElementById('cgGalleryForm');
         var $form = $(form);
         $form.find('.cg_disabled_send').prop('disabled',true).removeClass('cg_input_vars_count');
@@ -84,16 +83,27 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
                 var $cg_main_container = jQuery('#cg_main_container');
                 cgJsClassAdmin.index.functions.cgMainContainerEmpty($cg_main_container);
                 cgJsClassAdmin.index.functions.newVersionReload();
+
                 return;
+
             }
+
+
+
+            var $response = jQuery(new DOMParser().parseFromString(response, 'text/html'));
+            $response.find('script[data-cg-processing="true"]').each(function () {
+                var script = jQuery(this).html();
+                eval(script);
+            });
 
             if(isFormSubmit){
                 $('#cgGalleryFormSubmit').prop('disabled',false);
                 cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Changes saved',true);
             }
 
+
             if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
-            cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+            cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
             cgJsClassAdmin.gallery.vars.selectChanged = false;
             cgJsClassAdmin.gallery.vars.inputsChanged = false;
 

@@ -4,6 +4,7 @@ $imageId = $_GET['image_id'];
 $GalleryID = $_GET['option_id'];
 $gid = $_GET['option_id'];
 
+
 // Tabellennamen ermitteln, GalleryID wurde als Shortcode bereits �bermittelt.
 global $wpdb;
 

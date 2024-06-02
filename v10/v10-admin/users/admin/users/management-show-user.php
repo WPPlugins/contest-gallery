@@ -77,7 +77,7 @@ else {$GalleryNameOrId = "id $GalleryID";}
 echo "<div style='width:100%;background-color:#fff;padding-bottom:15px;box-shadow: 2px 4px 12px rgba(0,0,0,.08);border-radius: 8px;' id='cg-search-results-container'>";
 echo "<div  id='cgManagementShowUsers' style='clear:both;padding: 25px 20px 10px;'>";
 
-echo "<form method='POST' action='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$wpUserId&edit_registration_entries=true'  data-cg-submit-message='Changes Saved' class='cg_load_backend_submit'>";
+echo "<form method='POST' action='?page=".cg_get_version()."/index.php&users_management=true&option_id=$GalleryID&wp_user_id=$wpUserId&edit_registration_entries=true'  data-cg-submit-message='Changes saved' class='cg_load_backend_submit'>";
 echo "<input type='hidden' name='get-data-management' value='true' >";
 
 if(!empty($_GET['wp_user_meta_entries']) OR !empty($_POST['wp_user_meta_entries'])){

@@ -16,7 +16,25 @@ if(!function_exists('cg_shortcode_interval_configuration_container')){
 
         $optionsJsonPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
         $optionsJson = json_decode(file_get_contents($optionsJsonPath),true);
-        $optionsJsonSource = $optionsJson;
+	    if(!isset($optionsJson['interval'])){
+		    $optionsJson['interval'] = [];
+	    }
+
+        // because of 22.0.0 update
+	    if(isset($optionsJson['interval']['cg_users_reg'])){unset($optionsJson['interval']['cg_users_reg']);}
+	    if(isset($optionsJson['interval']['cg_users_login'])){unset($optionsJson['interval']['cg_users_login']);}
+	    if(isset($optionsJson['interval']['cg_google_sign_in'])){unset($optionsJson['interval']['cg_google_sign_in']);}
+
+	    $optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/interval-conf.json';
+	    if(!file_exists($optionsPath)){
+		    if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json')){
+			    mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json',0755,true);
+		    }
+		    file_put_contents($optionsPath,json_encode(['interval' => ['cg_users_reg' => [],'cg_google_sign_in' => [],'cg_users_login' => []]]));
+	    }
+	    $optionsIntervalGeneral = json_decode(file_get_contents($optionsPath),true);
+	    $intervalOptionsMerged = array_merge($optionsIntervalGeneral['interval'], $optionsJson['interval']);
+	    $optionsJson['interval'] = $intervalOptionsMerged;
 
         ?>
         <script>

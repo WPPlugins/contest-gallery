@@ -12,11 +12,14 @@ $domainBackend = 'contest-gallery';
 
 $wp_upload_dir = wp_upload_dir();
 
-if(empty($galeryID) AND !empty($GalleryID)){
-    $galeryID = $GalleryID;
-}
-
+// translations-previous.json will be definetly generated in cg_convert_previous_translation_to_general_translations
+cg_convert_previous_translation_to_general_translations($wp_upload_dir);
+$translationsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/translations-previous.json';
+/*if(file_exists($translationsFileGeneralPrevious)){
+	$translationsFile = $translationsFileGeneralPrevious;
+}else{
 $translationsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-translations.json';
+}*/
 
 $translations = array();
 if(empty($translation['pro'])){$translations['pro'] = array();}
@@ -50,7 +53,6 @@ $language_VotesPerUserAllVotesUsedHtmlMessage = $translations['pro']['VotesPerUs
 //PRO json translations --- END
 
 // Gallery icons
-
 __('Participation form');$l_ImageUpload = "Participation form"; $language_ImageUpload = (!empty($translations[$l_ImageUpload]) && $is_frontend) ? $translations[$l_ImageUpload] : ((empty(trim(__($l_ImageUpload,$domain)))) ? __($l_ImageUpload,$domainDefault) : __($l_ImageUpload,$domain)); if(empty($translations[$l_ImageUpload])){$translations[$l_ImageUpload]='';}
 
 __('Minimize participation form');$l_MinimizeUploadForm = "Minimize participation form"; $language_MinimizeUploadForm = (!empty($translations[$l_MinimizeUploadForm]) && $is_frontend) ? $translations[$l_MinimizeUploadForm] : ((empty(trim(__($l_MinimizeUploadForm,$domain)))) ? __($l_MinimizeUploadForm,$domainDefault) : __($l_MinimizeUploadForm,$domain)); if(empty($translations[$l_MinimizeUploadForm])){$translations[$l_MinimizeUploadForm]='';}
@@ -123,6 +125,8 @@ __('Download original file');$l_DownloadOriginalFile = "Download original file";
 
 __('Download');$l_Download = "Download"; $language_Download = (!empty($translations[$l_Download]) && $is_frontend) ? $translations[$l_Download] : ((empty(trim(__($l_Download,$domain)))) ? __($l_Download,$domainDefault) : __($l_Download,$domain)); if(empty($translations[$l_Download])){$translations[$l_Download]='';}
 
+__('Service');$l_Service = "Service"; $language_Service = (!empty($translations[$l_Service]) && $is_frontend) ? $translations[$l_Service] : ((empty(trim(__($l_Service,$domain)))) ? __($l_Service,$domainDefault) : __($l_Service,$domain)); if(empty($translations[$l_Service])){$translations[$l_Service]='';}
+
 __('Delete entry');$l_DeleteImage = "Delete entry"; $language_DeleteImage = (!empty($translations[$l_DeleteImage]) && $is_frontend) ? $translations[$l_DeleteImage] : ((empty(trim(__($l_DeleteImage,$domain)))) ? __($l_DeleteImage,$domainDefault) : __($l_DeleteImage,$domain)); if(empty($translations[$l_DeleteImage])){$translations[$l_DeleteImage]='';}
 
 __('Delete entries');$l_DeleteImages = "Delete entries"; $language_DeleteImages = (!empty($translations[$l_DeleteImages]) && $is_frontend) ? $translations[$l_DeleteImages] : ((empty(trim(__($l_DeleteImages,$domain)))) ? __($l_DeleteImages,$domainDefault) : __($l_DeleteImages,$domain)); if(empty($translations[$l_DeleteImages])){$translations[$l_DeleteImages]='';}
@@ -173,10 +177,6 @@ __('Rating ascend');$l_RatingAscend = "Rating ascend"; $language_RatingAscend = 
 __('Rating quantity descend');$l_RatingQuantityDescend = "Rating quantity descend"; $language_RatingQuantityDescend = (!empty($translations[$l_RatingQuantityDescend]) && $is_frontend) ? $translations[$l_RatingQuantityDescend] : ((empty(trim(__($l_RatingQuantityDescend,$domain)))) ? __($l_RatingQuantityDescend,$domainDefault) : __($l_RatingQuantityDescend,$domain)); if(empty($translations[$l_RatingQuantityDescend])){$translations[$l_RatingQuantityDescend]='';}
 
 __('Rating quantity ascend');$l_RatingQuantityAscend = "Rating quantity ascend"; $language_RatingQuantityAscend = (!empty($translations[$l_RatingQuantityAscend]) && $is_frontend) ? $translations[$l_RatingQuantityAscend] : ((empty(trim(__($l_RatingQuantityAscend,$domain)))) ? __($l_RatingQuantityAscend,$domainDefault) : __($l_RatingQuantityAscend,$domain)); if(empty($translations[$l_RatingQuantityAscend])){$translations[$l_RatingQuantityAscend]='';}
-
-__('Rating average descend');$l_RatingAverageDescend = "Rating average descend"; $language_RatingAverageDescend = (!empty($translations[$l_RatingAverageDescend]) && $is_frontend) ? $translations[$l_RatingAverageDescend] : ((empty(trim(__($l_RatingAverageDescend,$domain)))) ? __($l_RatingAverageDescend,$domainDefault) : __($l_RatingAverageDescend,$domain)); if(empty($translations[$l_RatingAverageDescend])){$translations[$l_RatingAverageDescend]='';}
-
-__('Rating average ascend');$l_RatingAverageAscend = "Rating average ascend"; $language_RatingAverageAscend = (!empty($translations[$l_RatingAverageAscend]) && $is_frontend) ? $translations[$l_RatingAverageAscend] : ((empty(trim(__($l_RatingAverageAscend,$domain)))) ? __($l_RatingAverageAscend,$domainDefault) : __($l_RatingAverageAscend,$domain)); if(empty($translations[$l_RatingAverageAscend])){$translations[$l_RatingAverageAscend]='';}
 
 __('Rating sum descend');$l_RatingSumDescend = "Rating sum descend"; $language_RatingSumDescend = (!empty($translations[$l_RatingSumDescend]) && $is_frontend) ? $translations[$l_RatingSumDescend] : ((empty(trim(__($l_RatingSumDescend,$domain)))) ? __($l_RatingSumDescend,$domainDefault) : __($l_RatingSumDescend,$domain)); if(empty($translations[$l_RatingSumDescend])){$translations[$l_RatingSumDescend]='';}
 
@@ -390,9 +390,7 @@ __('Please fill out');$l_PleaseFillOut= "Please fill out";$language_PleaseFillOu
 
 __('Passwords do not match');$l_PasswordsDoNotMatch= "Passwords do not match";$language_PasswordsDoNotMatch = (!empty($translations[$l_PasswordsDoNotMatch]) && $is_frontend) ? $translations[$l_PasswordsDoNotMatch] : ((empty(trim(__($l_PasswordsDoNotMatch,$domain)))) ? __($l_PasswordsDoNotMatch,$domainDefault) : __($l_PasswordsDoNotMatch,$domain)); if(empty($translations[$l_PasswordsDoNotMatch])){$translations[$l_PasswordsDoNotMatch]='';}
 
-__('Upload');$l_sendUpload= "Upload";$language_sendUpload = (!empty($translations[$l_sendUpload]) && $is_frontend) ? $translations[$l_sendUpload] : ((empty(trim(__($l_sendUpload,$domain)))) ? __($l_sendUpload,$domainDefault) : __($l_sendUpload,$domain)); if(empty($translations[$l_sendUpload])){$translations[$l_sendUpload]='';}
-
-__('Send');$l_sendButton = "Send";$language_sendButton = (!empty($translations[$l_sendButton]) && $is_frontend) ? $translations[$l_sendButton] : ((empty(trim(__($l_sendButton,$domain)))) ? __($l_sendButton,$domainDefault) : __($l_sendButton,$domain)); if(empty($translations[$l_sendButton])){$translations[$l_sendButton]='';}
+__('Upload');$l_sendUpload="Upload";$language_sendUpload = (!empty($translations[$l_sendUpload]) && $is_frontend) ? $translations[$l_sendUpload] : ((empty(trim(__($l_sendUpload,$domain)))) ? __($l_sendUpload,$domainDefault) : __($l_sendUpload,$domain)); if(empty($translations[$l_sendUpload])){$translations[$l_sendUpload]='';}
 
 __('Register');$l_sendRegistry= "Register";$language_sendRegistry = (!empty($translations[$l_sendRegistry]) && $is_frontend) ? $translations[$l_sendRegistry] : ((empty(trim(__($l_sendRegistry,$domain)))) ? __($l_sendRegistry,$domainDefault) : __($l_sendRegistry,$domain)); if(empty($translations[$l_sendRegistry])){$translations[$l_sendRegistry]='';}
 

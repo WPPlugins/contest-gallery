@@ -89,7 +89,27 @@ else {
 
         </script>
         <?php
+        return;
+    }
+	if(isset($optionsSource[$galeryID.'-ec'])){
+		$RatingVisibleForGalleryEcommerce = $optionsSource[$galeryID.'-ec']['general']['RatingVisibleForGalleryEcommerce'];
+		$AllowRatingForGalleryEcommerce = $optionsSource[$galeryID.'-ec']['general']['AllowRatingForGalleryEcommerce'];
+	}else{
+		$RatingVisibleForGalleryEcommerce = $optionsSource['general']['RatingVisibleForGalleryEcommerce'];
+		$AllowRatingForGalleryEcommerce = $optionsSource['general']['AllowRatingForGalleryEcommerce'];
+	}
 
+    if(strpos($explodeHash[1],$galeryID.'-ec')!==false &&
+       $RatingVisibleForGalleryEcommerce!=1 &&
+       $AllowRatingForGalleryEcommerce!=1){
+        ?>
+        <script data-cg-processing="true">
+            var ratingFileData = <?php echo json_encode($ratingFileData);?>;
+            var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
+            var pictureID = <?php echo json_encode($pictureID);?>;
+            cgJsClass.gallery.rating.setRatingOneStar(pictureID,0,false,galeryIDuser,false,false,ratingFileData);
+        </script>
+        <?php
         return;
     }
 

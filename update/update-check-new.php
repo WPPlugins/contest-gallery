@@ -25,6 +25,11 @@ $tablename_categories = $wpdb->base_prefix . "$i"."contest_gal1ery_categories";
 $tablename_registry_and_login_options = $wpdb->base_prefix . "$i"."contest_gal1ery_registry_and_login_options";
 $tablename_google_options = $wpdb->base_prefix . "$i"."contest_gal1ery_google_options";
 $tablename_google_users = $wpdb->base_prefix . "$i"."contest_gal1ery_google_users";
+$tablename_ecommerce_entries = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_entries";
+$tablename_ecommerce_invoice_options = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_invoice_options";
+$tablename_ecommerce_options = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_options";
+$tablename_ecommerce_orders = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_orders";
+$tablename_ecommerce_orders_items = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_orders_items";
 
 $columnsToRepairArray = array();
 
@@ -50,6 +55,7 @@ if(isset($tableStatus[0]) && isset($tableStatus[0]->Collation) && $tableStatus[0
 }
 
 // check here required because might be done twice because of corrections-and-improvements logic
+
 $databaseTablesAndColumnsArrayOfObjects = array();
 $dtacaoo = $databaseTablesAndColumnsArrayOfObjects;
 
@@ -71,6 +77,17 @@ $dtacaoo[$tablename_mail_confirmation] = $wpdb->get_results( "SHOW COLUMNS FROM 
 $dtacaoo[$tablename_registry_and_login_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_registry_and_login_options" );
 $dtacaoo[$tablename_google_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_google_options" );
 $dtacaoo[$tablename_google_users] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_google_users" );
+$dtacaoo[$tablename_ecommerce_entries] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ecommerce_entries" );
+$dtacaoo[$tablename_ecommerce_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ecommerce_options" );
+$dtacaoo[$tablename_ecommerce_invoice_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ecommerce_invoice_options" );
+$dtacaoo[$tablename_ecommerce_orders] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ecommerce_orders" );
+$dtacaoo[$tablename_ecommerce_orders_items] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ecommerce_orders_items" );
+
+
+/*
+echo "<pre>";
+print_r($dtacaoo);
+echo "</pre>";*/
 
 
 foreach($updateArray as $tableName => $tableData){
@@ -129,12 +146,11 @@ foreach($updateArray as $tableName => $tableData){
                 $isBothTinyInt = true;
             }
 
-
             // if both tinyint then no changes needed
             if($columnType!=$columnTypeToCompare && !$isBothTinyInt){
                 if(!empty($isJustCheck)){
                     if($columnTypeToCompare=='int' && strpos($columnType,'int')!==false){// for new mysql 8 always simply int will be created not int(11) for example
-
+                    }else if($columnTypeToCompare=='bigint' && strpos($columnType,'bigint')!==false){// for new mysql 8 always simply bigint will be created not bigint(20) for example
                     }else{
                         if(empty($columnsToRepairArray[$tableName])){$columnsToRepairArray[$tableName] = array();}
                         if(empty($columnsToRepairArray['hasColumnsToImprove'])){$columnsToRepairArray['hasColumnsToImprove'] = true;}
@@ -154,7 +170,6 @@ foreach($updateArray as $tableName => $tableData){
                         }
                     }
                 }
-
             }
 
         }

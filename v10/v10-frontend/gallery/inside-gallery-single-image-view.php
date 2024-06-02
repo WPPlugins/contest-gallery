@@ -110,12 +110,42 @@ echo <<<HEREDOC
                                           <div class="cg-image-image-href-to-copy cg_gallery_control_element" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_CopyGalleryEntryLink"></div>
                                     </div>
                                 </div>
-                            </div>
+                            </div>                 
+                          
+                            <div id="cgCenterSale$galeryIDuser" class="cg-center-sale cg_hide" data-cg-gid="$galeryIDuser">
+                                    <div class="cg-center-sale-price-container">
+                                        <div class="cg-center-sale-price">
+                                            <div class="cg-center-sale-price-left-symbol">
+                                            </div>
+                                            <div class="cg-center-sale-price-left">
+                                            </div>
+                                            <div class="cg-center-sale-price-right">
+                                            </div>
+                                            <div class="cg-center-sale-price-right-symbol">
+                                            </div>
+                                            <div class="cg-center-sale-price-type">
+                                            </div>
+                                        </div>
+                                    </div>
+                                <div class="cg-center-sale-buy-now-and-add-to-basket-container">
+                                    <div class="cg-center-sale-buy-now" data-cg-gid="$galeryIDuser">
+                                            Buy now
+                                        </div>
+                                        <div class="cg-center-sale-add-to-basket" data-cg-gid="$galeryIDuser">
+                                            Add to basket
+                                        </div>
+                                </div>
+                                <div class="cg-center-sale-product-info cg_hide">
+                                        <div class="cg-center-sale-product-info-title">
+                                        </div>
+                                        <div class="cg-center-sale-product-info-description">
+                                        </div>
+                                    </div>
+                            </div>                            
                         </div>
-                
                 </div> 
 HEREDOC;
-
+                        
 echo <<<HEREDOC
                         <div id="cgCenterInfoDiv$galeryIDuserForJs" class="cg-center-info-div">
                         
@@ -229,6 +259,9 @@ echo <<<HEREDOC
                                 </div>
                                 
                             </div>
+                            
+                            
+                            
                         </div>
 HEREDOC;
 
@@ -238,6 +271,7 @@ echo <<<HEREDOC
         </div>
     </div>
 </div>
+
 HEREDOC;
 
 $heredoc = <<<HEREDOC

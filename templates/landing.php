@@ -3,6 +3,7 @@ global $post;
 global $wpdb;
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
+$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 $tablename_wp_pages = $wpdb->prefix . "contest_gal1ery_wp_pages";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
@@ -14,6 +15,7 @@ global $cgGalleryIDuser;
 $blogname = get_option('blogname');
 $postId = $post->ID;
 $permalink = get_permalink($postId);
+$rowObject = null;
 /*
     $isParentPage = false;
     if(empty($postParent)){
@@ -24,7 +26,7 @@ $permalink = get_permalink($postId);
         $WpPageParent = $wpdb->get_var( "SELECT id FROM $tablename_wp_pages WHERE WpPage = $postParent LIMIT 1" );
     }*/
 if(!empty($cgWpPageParent)){
-    $options = $wpdb->get_row( "SELECT id,WpPageParent,WpPageParentUser,WpPageParentNoVoting,WpPageParentWinner FROM $tablename_options WHERE WpPageParent = $cgWpPageParent OR WpPageParentUser = $cgWpPageParent OR WpPageParentNoVoting = $cgWpPageParent OR WpPageParentWinner = $cgWpPageParent LIMIT 1" );
+    $options = $wpdb->get_row( "SELECT id,WpPageParent,WpPageParentUser,WpPageParentNoVoting,WpPageParentWinner,WpPageParentEcommerce FROM $tablename_options WHERE WpPageParent = $cgWpPageParent OR WpPageParentUser = $cgWpPageParent OR WpPageParentNoVoting = $cgWpPageParent OR WpPageParentWinner = $cgWpPageParent OR WpPageParentEcommerce = $cgWpPageParent  LIMIT 1" );
     $cgGalleryID = $options->id;
     $shortCodeType = 'cg_gallery';
     if($options->WpPageParentUser==$cgWpPageParent){
@@ -33,6 +35,8 @@ if(!empty($cgWpPageParent)){
         $shortCodeType = 'cg_gallery_no_voting';
     }else if($options->WpPageParentWinner==$cgWpPageParent){
         $shortCodeType = 'cg_gallery_winner';
+    }else if($options->WpPageParentEcommerce==$cgWpPageParent){
+        $shortCodeType = 'cg_gallery_ecommerce';
     }
     if(!empty($isCgParentPage)){
         global $cgGalleryID;
@@ -157,17 +161,36 @@ if(!empty($cgEntryId)){
 	    $realId = $rowObject->id;
 	    $WpUpload = $rowObject->WpUpload;
 
-        if(cg_is_is_image($ImgType)){
-            $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
-            echo '<meta property="og:image" content="'.$imgSrcLarge[0].'">'."\r\n";
+	    if(cg_is_is_image($ImgType)){
+
+	        // DELETE GALLERY
+	        $isEcommerceDownload = $wpdb->get_var("SELECT COUNT(*) AS NumberOfRows FROM $tablename_ecommerce_entries WHERE pid = '$realId' AND IsDownload='1' ");
+
+            if($rowObject->EcommerceEntry && $isEcommerceDownload){
+                $WpUploadFilesPostMeta = unserialize($wpdb->get_var("SELECT WpUploadFilesPostMeta FROM $tablename_ecommerce_entries WHERE pid = '$realId'"));
+
+                if(isset($WpUploadFilesPostMeta[$WpUpload])){
+	                $attached_file_dir = substr($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file'],0,strrpos($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file'],'/'));// folder without / at the end
+	                $wp_upload_dir = wp_upload_dir();
+                    $fileName = $WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['file'];
+	                $largeSource = $wp_upload_dir['baseurl'].'/'.$attached_file_dir.((isset($WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['sizes']['large']['file'])) ? $WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['sizes']['large']['file'] : $fileName);
+	                echo '<meta property="og:image" content="'.$largeSource.'">'."\r\n";
+                }else{
+	                $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
+	                echo '<meta property="og:image" content="'.$imgSrcLarge[0].'">'."\r\n";
+                }
+            }else{
+                $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
+                echo '<meta property="og:image" content="'.$imgSrcLarge[0].'">'."\r\n";
+            }
         }else if(cg_is_alternative_file_type_video($ImgType)){
             $fileData = wp_get_attachment_metadata($rowObject->WpUpload);
             $videoHeight = (!empty($fileData['height'])) ? $fileData['height'] : 0;
             $videoWidth = (!empty($fileData['width'])) ? $fileData['width'] : 0;
             if(!empty($rowObject->guid)){
-            $guid = $rowObject->guid;
-            echo '<meta property="og:video" content="'.$guid.'?t=0.001">'."\r\n";
-            echo '<meta property="og:video:type" content="'.$fileData['mime_type'].'">'."\r\n";
+	            $guid = $rowObject->guid;
+	            echo '<meta property="og:video" content="'.$guid.'?t=0.001">'."\r\n";
+	            echo '<meta property="og:video:type" content="'.$fileData['mime_type'].'">'."\r\n";
 	            echo '<meta property="og:width" content="'.$videoWidth.'">'."\r\n";
 	            echo '<meta property="og:height" content="'.$videoHeight.'">'."\r\n";
             }
@@ -204,7 +227,7 @@ if(!empty($cgEntryId)){
 
     $is_loggedn_in = 'false';
     if(is_user_logged_in()){
-        $is_loggedn_in = 'true';
+	    $is_loggedn_in = 'true';
     }
 
     ?>

@@ -46,9 +46,15 @@ if(!$isOnlyPlaceHolder){
     else{$checkedShowTag='';}
 
     $IsForWpPageDescription = $inputRow->IsForWpPageDescription;
-
     if($IsForWpPageDescription==1){$checkedIsForWpPageDescription='checked';}
     else{$checkedIsForWpPageDescription='';}
+
+    $EcommerceDescription = $inputRow->EcommerceDescription;
+
+    $checkedEcommerceDescription = '';
+    if($EcommerceDescription==1){$checkedEcommerceDescription='checked';}
+    else{$EcommerceDescription='';}
+
 
     $SubTitle = $inputRow->SubTitle;
 
@@ -163,7 +169,34 @@ HEREDOC;
 
 
 $useForEntry = '';
-if(floatval($dbGalleryVersion)>=21){
+if(floatval($dbGalleryVersion)>=22){
+    $useForEntry = <<<HEREDOC
+<div class='cg_view_options_row'>
+    <div  class='cg_view_option cg_entry_page_description cg_view_option_100_percent  cg_border_bottom_none '>
+        <div class='cg_view_option_title  cg_view_option_title_full_width'>
+            <p>
+                Use as entry page description (only 1 allowed)<br>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page description and og page description<br>(og = open graph tag for social media share)</span>
+            </p>
+        </div>
+        <div class="cg_view_option_checkbox">
+              <input type="checkbox" name="upload[$id][IsForWpPageDescription]" $checkedIsForWpPageDescription>
+        </div>
+    </div>
+    <div  class='cg_view_option cg_entry_ecommerce_description cg_hide cg_border_bottom_none '>
+        <div class='cg_view_option_title  cg_view_option_title_full_width'>
+            <p>
+                Use as ecommerce description (only 1 allowed)<br>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> appears as product description when basket is opened</span>
+            </p>
+        </div>
+        <div class="cg_view_option_checkbox">
+              <input  type="checkbox" name="upload[$id][EcommerceDescription]" $checkedEcommerceDescription>
+        </div>
+    </div>
+</div>
+HEREDOC;
+}else if(floatval($dbGalleryVersion)>=21){
     $useForEntry = <<<HEREDOC
 <div class='cg_view_options_row'>
     <div  class='cg_view_option cg_entry_page_description cg_view_option_100_percent cg_border_bottom_none '>
@@ -235,7 +268,7 @@ echo <<<HEREDOC
         </div>
     </div> 
     <div  class='$cgProFalse cg_view_option cg_view_option_50_percent  cg_border_bottom_none cg_view_option_flex_flow_column '>
-        <div class='cg_view_option_title cg_view_option_title_full_width'>
+        <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Use to add to WordPress post field</p>
         </div>
           <div class="cg_view_option_select cg_view_option_input_full_width" style="margin-bottom: 6px;">
@@ -247,7 +280,7 @@ echo <<<HEREDOC
                     <option value='description' $WpAttachmentDetailsTypeDescriptionChecked>Description</option>
                 </select>
         </div>
-    </div> 
+     </div>
 </div>
 HEREDOC;
 

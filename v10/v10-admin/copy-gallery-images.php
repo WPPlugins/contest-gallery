@@ -20,9 +20,7 @@ $options = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$nextIDg
 $imagesToProcess = $wpdb->get_var( $wpdb->prepare(
     "
 						SELECT COUNT(*) AS NumberOfRows
-						FROM $tablename 
-						WHERE GalleryID = %d
-					",
+						FROM $tablename WHERE EcommerceEntry = 0 AND GalleryID = %d",
     $idToCopy
 ));
 
@@ -49,7 +47,7 @@ if($cg_processed_images<$imagesToProcess){
 }
 
 // Important, order by ID asc!!!! last pictures first, then ids gets descending!
-$galleryToCopy = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename WHERE GalleryID = %d ORDER BY id ASC LIMIT %d, 100",[$idToCopy,$cg_copy_start]));
+$galleryToCopy = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tablename WHERE GalleryID = %d AND EcommerceEntry = 0 ORDER BY id ASC LIMIT %d, 100",[$idToCopy,$cg_copy_start]));
 // var_dump($galleryToCopy);
 //die;
 
@@ -66,7 +64,11 @@ foreach ($galleryToCopy as $rowObject){
 
 
 $post_titles_array = [];
-$WpPostTitles = $wpdb->get_results( "SELECT DISTINCT ID, post_title FROM $table_posts WHERE ($collectForPostTitle)");
+$WpPostTitles = [];
+if(!empty($collectForPostTitle)){
+    $WpPostTitles = $wpdb->get_results( "SELECT DISTINCT ID, post_title FROM $table_posts WHERE ($collectForPostTitle)");
+}
+
 foreach ($WpPostTitles as $WpPostTitle){
     $post_titles_array[$WpPostTitle->ID] = $WpPostTitle->post_title;
 }
@@ -158,33 +160,8 @@ foreach($galleryToCopy as $key => $rowObject){
                 $value1 = $Version;
             }
         }
-
         $valueCollect[$key1] = $value1;
-
     }
-
-    /*$wpdb->insert(
-        $tablename,
-        $valueCollect,
-        array(
-            '%s', '%s', '%s',
-            '%s', '%s',
-            '%s', '%s', '%s', '%s',
-            '%s', '%s', '%s',
-            '%s', '%s', '%s', '%s', '%s', '%s',
-            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s',
-            '%s', '%s', '%s', '%s', '%s', // CountR1-5 added since modern five star rating
-            '%s', // Added Version
-            '%s', // Added CountCtoReview
-            '%s', '%s', // Added CheckSet and CookieId
-            '%s', '%s', '%s',// Added Winner, IsProfileImage, MultipleFiles
-            '%s', '%s', '%s', '%s', '%s',// CountR6-10 added for multiple stars rating. Everything has to be string %s so copying work because of that!
-            '%s', '%s', '%s', '%s', '%s', // addCountR6-10 added for multiple stars rating. Everything has to be string %s so copying work because of that!
-            '%s' // Added PositionNumber
-        )
-    );*/
-
-    //$nextId = cg_copy_table_row('contest_gal1ery',$rowObject->id,$nextIDgallery,$cgCopyType,0,$columns);
 
     $nextId = cg_copy_table_row('contest_gal1ery',$rowObject->id,['contest_gal1ery' => $valueCollect],$cgCopyType,$columns);
 
@@ -204,8 +181,8 @@ foreach($galleryToCopy as $key => $rowObject){
     }else{
         $post_title = '';
         if(isset($post_titles_array[$WpUpload])){
-        $post_title = $post_titles_array[$WpUpload];
-    }
+            $post_title = $post_titles_array[$WpUpload];
+        }
     }
 
     // cg_gallery shortcode
@@ -267,11 +244,27 @@ foreach($galleryToCopy as $key => $rowObject){
     ];
 
     $WpPageWinner = wp_insert_post($array);
+
+    // cg_gallery_ecommerce shortcode
+    $array = [
+        'post_title'=> $post_title,
+        'post_type'=>'contest-gallery',
+        'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+            "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+            "[cg_gallery_ecommerce id=\"$nextIDgallery\" entry_id=\"$nextId\"]"."\r\n".
+            "<!-- /wp:shortcode -->",
+        'post_mime_type'=>'contest-gallery-plugin-page',
+        'post_status'=>'publish',
+        'post_parent'=>$options->WpPageParentEcommerce
+    ];
+
+    $WpPageEcommerce = wp_insert_post($array);
+
     $wpdb->update(
         "$tablename",
-        array('WpPage' => $WpPage,'WpPageUser' => $WpPageUser,'WpPageNoVoting' => $WpPageNoVoting,'WpPageWinner' => $WpPageWinner),
+        array('WpPage' => $WpPage,'WpPageUser' => $WpPageUser,'WpPageNoVoting' => $WpPageNoVoting,'WpPageWinner' => $WpPageWinner,'WpPageEcommerce' => $WpPageEcommerce),
         array('id' => $nextId),
-        array('%d','%d','%d','%d'),
+        array('%d','%d','%d','%d','%d'),
         array('%d')
     );
 
@@ -279,11 +272,11 @@ foreach($galleryToCopy as $key => $rowObject){
 
         if(!empty($WpUpload)){
             $rowObject = $wpdb->get_row($wpdb->prepare("SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
-                                              ($tablename.GalleryID=%d AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload)
+                                              ($tablename.GalleryID=%d  AND $tablename.EcommerceEntry = 0 AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload)
                                           GROUP BY $tablename.id ORDER BY $tablename.id DESC LIMIT 0, 1",[$nextIDgallery]));
         }else{
             $rowObject = $wpdb->get_row($wpdb->prepare("SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
-                                              ($tablename.GalleryID=%d AND $tablename.Active='1' AND $tablename.WpUpload = 0) 
+                                              ($tablename.GalleryID=%d  AND $tablename.EcommerceEntry = 0 AND $tablename.Active='1' AND $tablename.WpUpload = 0) 
                                           GROUP BY $tablename.id ORDER BY $tablename.id DESC LIMIT 0, 1",[$nextIDgallery]));
         }
 
@@ -294,7 +287,7 @@ foreach($galleryToCopy as $key => $rowObject){
 
     }else{
 
-        $lastImageId = $wpdb->get_var("SELECT id FROM $tablename ORDER BY id DESC LIMIT 0, 1");
+        $lastImageId = $wpdb->get_var("SELECT id FROM $tablename WHERE EcommerceEntry = 0 ORDER BY id DESC LIMIT 0, 1");
         $collectImageIdsArray[$lastImageIdOld] = $lastImageId;
 
     }
@@ -414,14 +407,14 @@ if(!empty($galleryToCopy)){
             )
         ); // the last two are*/
 
-     /*   echo "<pre>";
-        print_r($collectInputIdsArray);
-        echo "</pre>";
+        /*   echo "<pre>";
+           print_r($collectInputIdsArray);
+           echo "</pre>";
 
-        var_dump($rowObject->pid);*/
+           var_dump($rowObject->pid);*/
 
         $nextPid = (!empty($collectImageIdsArray[$rowObject->pid])) ? $collectImageIdsArray[$rowObject->pid] : 0;
-       // var_dump('$nextPid');
+        // var_dump('$nextPid');
         //var_dump($nextPid);
         //$nextId = cg_copy_table_row('contest_gal1ery_entries',$rowObject->id,$nextIDgallery,$cgCopyType,$nextPid,$columns,$collectInputIdsArray[$lastInputIdOld]);
 
@@ -445,9 +438,7 @@ if(!empty($galleryToCopy)){
 }
 
 
-
 // insert entries json
-
 foreach ($collectActiveImageIdsArray as $oldImageId => $newImageId){
 
     if(empty($newIdsToCopyStringCollect)){
@@ -463,7 +454,9 @@ echo "<br>";
 
 die;*/
 //do_action('cg_json_upload_form_info_data_files',$nextIDgallery,$newIdsToCopyStringCollect);
-cg_json_upload_form_info_data_files_new($nextIDgallery);
+cg_json_upload_form_info_data_files_new($nextIDgallery,[],true);
+// has to be done twice for correct url order
+cg_json_upload_form_info_data_files_new($nextIDgallery,[],true);
 
 if($cgCopyType=='cg_copy_type_all'){
 

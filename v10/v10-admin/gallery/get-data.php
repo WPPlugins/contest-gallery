@@ -8,10 +8,15 @@ AUFBAU
 global $wpdb;
 
 $tablename = $wpdb->prefix . "contest_gal1ery";
+$tablenameEcommerceEntries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablename_google_users = $wpdb->prefix . "contest_gal1ery_google_users";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
+$tablename_ecommerce_options = $wpdb->base_prefix ."contest_gal1ery_ecommerce_options";
+$tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
+$tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
+$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 
 $isNewGallery = false;
 
@@ -91,7 +96,6 @@ if(isset($_POST['cg_order'])){
     $order = 'date_desc';
 }
 
-
 // since point based system sorting by average is deprecated
 /*if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $checkTablenameIPentries>=1){
     $orderByAverage = '<option value="rating_desc_average" id="cg_rating_desc_average">Rating average descend without manipulation (longer loading possible if many images or votes)</option>
@@ -142,9 +146,16 @@ $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
 $tablename_create_user_entries = $wpdb->prefix . "contest_gal1ery_create_user_entries";
 $tablename_f_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+$tablenameEcommerceOptions = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
 $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
 $table_posts = $wpdb->prefix."posts";
 $wpUsers = $wpdb->base_prefix . "users";
+
+$ecommerceOptions = $wpdb->get_row("SELECT * FROM $tablenameEcommerceOptions WHERE GeneralID = '1'");
+$CurrencyShort = $ecommerceOptions->CurrencyShort;
+$CurrencyPosition = $ecommerceOptions->CurrencyPosition;
+$PriceDivider = $ecommerceOptions->PriceDivider;
+$ShippingOptionValue = $ecommerceOptions->ShippingGross;
 
 $categories = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_categories WHERE GalleryID = %d ORDER BY Field_Order",[$GalleryID]));
 
@@ -201,6 +212,10 @@ $optionsSQL = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHE
     $GalleryID
 ]));
 
+if((float)$optionsSQL->Version>=22){
+    $ecommerce_options = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1");
+}
+
 $AllowRating = $optionsSQL->AllowRating;
 if($AllowRating==1){// this is required for the coming for loops
     $AllowRating = 15;
@@ -217,7 +232,7 @@ $galleryDbVersion = $optionsSQL->Version;
 $fieldsToSelectString = "id, rowid, Timestamp, NamePic, ImgType, CountC, CountCtoReview, CountR, CountS, Rating, GalleryID, Active, Informed, WpUpload,
              Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR6, addCountR7, 
              addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, 
-             Version, CheckSet, CookieId, Winner, MultipleFiles, WpPage, WpPageUser, WpPageNoVoting, WpPageWinner";
+             Version, CheckSet, CookieId, Winner, MultipleFiles, WpPage, WpPageUser, WpPageNoVoting, WpPageWinner, WpPageCommerce";
 if($isAjaxCall){
     // dann wurde die seite gerade aufgerufen oder ein reload gemacht nach dem neue gallery kreiert worden ist
     if($isNewGallery){
@@ -249,10 +264,29 @@ if($isAjaxCall){
 
 }
 
+$saleItemsCountArray = [];
+if(!empty($selectSQL)){
+    $collectedIds = '';
+    foreach($selectSQL as $rowObject){
+        $id = $rowObject->id;
+        if(!$collectedIds){
+            $collectedIds .= "pid = $id";
+        }else{
+            $collectedIds .= " or pid = $id";
+        }
+    }
+    $saleItems = $wpdb->get_results( "SELECT pid FROM $tablename_ecommerce_orders_items WHERE $collectedIds");
+
+    foreach ($saleItems as $saleItem){
+        if(!isset($saleItemsCountArray[$saleItem->pid])){
+            $saleItemsCountArray[$saleItem->pid] = 0;
+        }
+        $saleItemsCountArray[$saleItem->pid]++;
+    }
+}
 // check if an tablename ip entry exists
 // seems to be fastest query https://stackoverflow.com/questions/1676551/best-way-to-test-if-a-row-exists-in-a-mysql-table#answer-10688065
 $checkTablenameIPentries = count($wpdb->get_results( "SELECT 1 FROM $tablenameIP WHERE id >0 LIMIT 1" ));
-
 
 if($search===''){
 
@@ -353,6 +387,7 @@ if($isAjaxCall){
 
     $allEntriesByImageIdArrayWithContent = array();
     $wpUsersIdsArray = array();
+    $ecommerceFilesArray = array();
     $googleUsersIdsArray = array();
     $wpUsersIdsWithNotConfirmedMailArray = array();
 
@@ -404,17 +439,22 @@ if($isAjaxCall){
         // wp posts ids create here
         if(!in_array($imageRow->WpUpload,$wpPostIdsArray)){
             if(!empty($imageRow->MultipleFiles) && $imageRow->MultipleFiles!='""'){
-                $MultipleFilesUnserialized = unserialize($imageRow->MultipleFiles);
-                foreach ($MultipleFilesUnserialized as $MultipleFile){
-                    if(!empty($MultipleFile->isRealIdSource)){
-                        continue;
-                    }else{
-                        $wpPostIdsArray[] = $MultipleFile['WpUpload'];
+                    $MultipleFilesUnserialized = unserialize($imageRow->MultipleFiles);
+                    foreach ($MultipleFilesUnserialized as $MultipleFile){
+                        if(!empty($MultipleFile->isRealIdSource)){
+                            continue;
+                        }else{
+                            $wpPostIdsArray[] = $MultipleFile['WpUpload'];
+                        }
                     }
-                }
             }else{
-            $wpPostIdsArray[] = $imageRow->WpUpload;
+                $wpPostIdsArray[] = $imageRow->WpUpload;
+            }
         }
+
+        // ecommerce files array here
+        if(!empty($imageRow->EcommerceEntry) && !in_array($imageRow->EcommerceEntry,$ecommerceFilesArray)){
+            $ecommerceFilesArray[] = $imageRow->EcommerceEntry;
         }
 
     }
@@ -501,6 +541,31 @@ if($isAjaxCall){
         $wpUsersIdsWithNotConfirmedMailArray[] = $notConfirmedUser->wp_user_id;
     }
 
+    $allEcommerceFilesByIdArray = array();
+    $currenciesArray = [];
+    // ecommerce entries select here
+    $selectEcommerceFilesQuery = "SELECT * FROM $tablenameEcommerceEntries WHERE";
+
+    if((float)$optionsSQL->Version>=22){
+        // ecommerce files select here
+        foreach ($ecommerceFilesArray as $ecommerceFileId){
+            $selectEcommerceFilesQuery .= " (ID = $ecommerceFileId) OR";
+        }
+        $selectEcommerceFilesQuery = substr($selectEcommerceFilesQuery,0,-3);
+        $selectEcommerceFilesQuery .= " ORDER BY ID DESC";
+        $allEcommerceFiles = $wpdb->get_results($selectEcommerceFilesQuery);
+
+        foreach($allEcommerceFiles as $ecommerceFile){
+            if(empty($allEcommerceFilesByIdArray[$ecommerceFile->pid])){
+                $allEcommerceFilesByIdArray[$ecommerceFile->pid] =  json_decode(json_encode($ecommerceFile), true);
+            }
+        }
+
+        if(function_exists('cg_get_ecommerce_currencies_array_formatted_by_short_key')){
+            $currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
+        }
+    }
+
     // wp users select here
     $selectWpUsersQuery = "SELECT ID, user_login, user_nicename, user_email, display_name FROM $wpUsers WHERE";
 
@@ -525,22 +590,22 @@ if($isAjaxCall){
     $allWpPostsByWpUploadIdArray = array();
 
     if(!empty($wpPostIdsArray)){// check has to be done otherwise might lead to error on some servers!!
-    $selectWpPostsQuery = "SELECT guid, post_title, post_name, post_content, post_excerpt, post_mime_type, ID FROM $table_posts WHERE";
+        $selectWpPostsQuery = "SELECT guid, post_title, post_name, post_content, post_excerpt, post_mime_type, ID FROM $table_posts WHERE";
 
-    foreach ($wpPostIdsArray as $postId){
-        $selectWpPostsQuery .= " (ID = $postId) OR";
-    }
-
-    $selectWpPostsQuery = substr($selectWpPostsQuery,0,-3);
-    $selectWpPostsQuery .= " ORDER BY ID DESC";
-    $allWpPosts = $wpdb->get_results($selectWpPostsQuery);
-
-
-    foreach($allWpPosts as $wpPostRow){
-        if(empty($allWpPostsByWpUploadIdArray[$wpPostRow->ID])){
-            $allWpPostsByWpUploadIdArray[$wpPostRow->ID] =  json_decode(json_encode($wpPostRow), true);
+        foreach ($wpPostIdsArray as $postId){
+            $selectWpPostsQuery .= " (ID = $postId) OR";
         }
-    }
+
+        $selectWpPostsQuery = substr($selectWpPostsQuery,0,-3);
+        $selectWpPostsQuery .= " ORDER BY ID DESC";
+        $allWpPosts = $wpdb->get_results($selectWpPostsQuery);
+
+
+        foreach($allWpPosts as $wpPostRow){
+            if(empty($allWpPostsByWpUploadIdArray[$wpPostRow->ID])){
+                $allWpPostsByWpUploadIdArray[$wpPostRow->ID] =  json_decode(json_encode($wpPostRow), true);
+            }
+        }
     }
 
     // wp users select here --- END
@@ -588,13 +653,6 @@ foreach ($selectFormInput as $value) {
     if($selectFieldType=='date-f'){
         $dateFieldFormatTypesArray[$id] = $selectContentField["format"] ;
     }
-
-    /*        if($value->Field_Type=='selectc-f'){
-
-                $selectCategoriesArray = html_entity_decode($selectContentField["content"]);
-                $selectCategoriesArray = preg_split('/\r\n|\r|\n/', $selectCategoriesArray);
-
-            }*/
 
 }
 
@@ -845,10 +903,6 @@ echo "<br/>Name3: ";
 echo $name3uploadForm;
 echo "<br/>";*/
 
-
-
-
-
 // Determine name fields names of upload Form --- END
 
 // Determine if User should be informed or not
@@ -856,64 +910,6 @@ echo "<br/>";*/
 //	$disabledInform = ($Inform==0) ? 'disabled' : '';
 
 // Determine if User should be informed or not END
-
-
-/* creates a compressed zip file */
-if(!function_exists('cg_action_create_zip')){
-    function cg_action_create_zip($files = array(),$destination = '',$overwrite = false) {
-
-        if(!class_exists('ZipArchive')){
-            echo "The Zip extension for php is not installed on your server. Please contact your server provider in order to install you the Zip extension for php.";
-            return false;
-        }
-
-        //if the zip file already exists and overwrite is false, return false
-        if(file_exists($destination) && !$overwrite) { return false; }
-        //vars
-        $valid_files = array();
-        //if files were passed in...
-        if(is_array($files)) {
-            //cycle through each file
-            foreach($files as $file) {
-                //make sure the file exists
-                if(file_exists($file)) {
-                    $valid_files[] = $file;
-                }
-            }
-        }
-
-
-
-        //if we have good files...
-        if(count($valid_files)) {
-            //create the archive
-            $zip = new ZipArchive();
-            if($zip->open($destination,$overwrite ? ZIPARCHIVE::OVERWRITE : ZIPARCHIVE::CREATE) !== true) {
-                return false;
-            }
-            //add the files
-            foreach($valid_files as $file) {
-
-                if (file_exists($file) && is_file($file)){
-                    $zip->addFile($file, $file);
-                }
-            }
-            //debug
-            //echo 'The zip archive contains ',$zip->numFiles,' files with a status of ',$zip->status;
-            //close the zip -- done!
-            $zip->close();
-
-            //check to make sure the file exists
-            return file_exists($destination);
-        }
-        else
-        {
-            return false;
-        }
-    }
-
-}
-
 
 // Maximal m�glich eingestellter Upload wird ermittelt
 $upload_max_filesize = contest_gal1ery_return_mega_byte(ini_get('upload_max_filesize'));

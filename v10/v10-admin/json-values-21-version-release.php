@@ -25,3 +25,4 @@ $WpPageParent = 0;
 $WpPageParentUser = 0;
 $WpPageParentNoVoting = 0;
 $WpPageParentWinner = 0;
+$WpPageParentEcommerce = 0;

@@ -91,7 +91,6 @@ jQuery(document).ready(function($){
     $(document).on('click','.cg_load_backend_link',function (e) {
         e.preventDefault();
         cgJsClassAdmin.index.functions.cgLoadBackend($(this));
-
     });
 
 

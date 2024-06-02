@@ -67,7 +67,9 @@ return array(
         'WpPage' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
         'WpPageUser' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
         'WpPageNoVoting' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
-        'WpPageWinner' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update ab 31.12.2022
+        'WpPageWinner' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
+        'EcommerceEntry' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 18.11.2022
+        'WpPageEcommerce' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update ab 17.03.2023
     ),
     $tablename_ip => array(
         'RatingS' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 0),// Update ab 11.06.2016
@@ -149,7 +151,8 @@ return array(
         'WpPageParent' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
         'WpPageParentUser' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
         'WpPageParentNoVoting' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
-        'WpPageParentWinner' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update ab 31.12.2022
+        'WpPageParentWinner' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
+        'WpPageParentEcommerce' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update ab 31.12.2022
     ),
     $tablename_options_visual => array(
         'ThumbViewBorderOpacity' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => 1), // first update
@@ -213,10 +216,12 @@ return array(
         'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update ab 23.06.2019 <<< Feld aber schon länger vorhanden
         'Version' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 27.04.2020
         'WatermarkPosition' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""'),// Update ab 02.01.2022
-        'IsForWpPageTitle' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016
-        'IsForWpPageDescription' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016
+        'IsForWpPageTitle' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2023
+        'IsForWpPageDescription' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2023
         'SubTitle' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 17.01.2023
         'ThirdTitle' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 17.01.2023
+        'EcommerceTitle' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 30.03.2023
+        'EcommerceDescription' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 30.03.2023
         'WpAttachmentDetailsType' => array('COLUMN_TYPE' => 'VARCHAR(20)','DEFAULT' => '""'),// Update ab 28.05.2023
     ),
     $tablename_form_output => array(

@@ -180,24 +180,67 @@ jQuery(document).ready(function ($) {
         var id = $(this).closest('.formField').attr('id');
 
         $("#cgCreateUploadSortableArea .cg_view_option.cg_entry_page_title").each(function () {
-
             var idToCompare = $(this).closest('.formField').attr('id');
-
             if(id != idToCompare){
                 $(this).find('.cg_view_option_checkbox').removeClass("cg_view_option_checked").addClass('cg_view_option_unchecked');
                 $(this).find('.cg_view_option_checkbox input').prop("checked", false);
             }
-
         });
+
+        if($('#cgIsV22OrHigher').val()=='1'){
+            if($(this).find('.IsForWpPageTitleCheckbox').prop('checked')){
+                $('#cgIsForWpPageTitleChecked').removeClass('cg_hide').addClass('cg_active');
+                $('#cgBackendBackgroundDrop').removeClass('cg_hide').addClass('cg_active');
+            }else{
+                $('#cgIsForWpPageTitleUnchecked').removeClass('cg_hide').addClass('cg_active');
+                $('#cgBackendBackgroundDrop').removeClass('cg_hide').addClass('cg_active');
+            }
+
+            if($('#ausgabe1.cg_create_upload').find('.IsForWpPageTitleCheckbox:checked').length){
+                var $IsForWpPageTitleHidden = $('#ausgabe1.cg_create_upload').find('.IsForWpPageTitleCheckbox:checked').parent().find('.IsForWpPageTitleHidden');
+                if($IsForWpPageTitleHidden.hasClass('checked')){
+                    $('#isFromEditContactFormIsForWpPageTitleChangedOrHasToBeActualized').val('');// then again checked what was already checked then no changes
+                }else{
+                    $('#isFromEditContactFormIsForWpPageTitleChangedOrHasToBeActualized').val(id);// then new IsForWpPageTitleCheckbox checked so changes
+                }
+            }else{
+                if($("#ausgabe1.cg_create_upload .IsForWpPageTitleHidden.checked").length){
+                    $('#isFromEditContactFormIsForWpPageTitleChangedOrHasToBeActualized').val(id);// then slugs has to be changes to filenames back
+                }else{
+                    $('#isFromEditContactFormIsForWpPageTitleChangedOrHasToBeActualized').val('');
+                }
+            }
+        }
+
     });
 
 
+    $(document).on('click', '#ausgabe1.cg_create_upload .cg_entry_ecommerce_title', function (e) {
+        var id = $(this).closest('.formField').attr('id');
+        $("#cgCreateUploadSortableArea .cg_view_option.cg_entry_ecommerce_title").each(function () {
+            var idToCompare = $(this).closest('.formField').attr('id');
+            if(id != idToCompare){
+                $(this).find('.cg_view_option_checkbox').removeClass("cg_view_option_checked").addClass('cg_view_option_unchecked');
+                $(this).find('.cg_view_option_checkbox input').prop("checked", false);
+            }
+        });
+    });
+
     $(document).on('click', '#ausgabe1.cg_create_upload .cg_entry_page_description', function (e) {
         var id = $(this).closest('.formField').attr('id');
-
         $("#cgCreateUploadSortableArea .cg_view_option.cg_entry_page_description").each(function () {
             var idToCompare = $(this).closest('.formField').attr('id');
+            if(id != idToCompare){
+                $(this).find('.cg_view_option_checkbox').removeClass("cg_view_option_checked").addClass('cg_view_option_unchecked');
+                $(this).find('.cg_view_option_checkbox input').prop("checked", false);
+            }
+        });
+    });
 
+    $(document).on('click', '#ausgabe1.cg_create_upload .cg_entry_ecommerce_description', function (e) {
+        var id = $(this).closest('.formField').attr('id');
+        $("#cgCreateUploadSortableArea .cg_view_option.cg_entry_ecommerce_description").each(function () {
+            var idToCompare = $(this).closest('.formField').attr('id');
             if(id != idToCompare){
                 $(this).find('.cg_view_option_checkbox').removeClass("cg_view_option_checked").addClass('cg_view_option_unchecked');
                 $(this).find('.cg_view_option_checkbox input').prop("checked", false);
@@ -245,6 +288,11 @@ jQuery(document).ready(function ($) {
 
         var categoryField = false;
 
+        var slugsWillBeChangedText = '';
+        if($(this).closest('.formField').find('.IsForWpPageTitleHidden.checked.cg_version_22_and_higher').length){
+            slugsWillBeChangedText = ' URL slugs will be changed because "Use as entry page title" was checked.';
+        }
+
         if ($(this).hasClass('cg_is_category_main_field')) {
             categoryField = true;
         }
@@ -260,10 +308,10 @@ jQuery(document).ready(function ($) {
                 } else if ($(this).attr('data-field-type') == 'fbd') {
                     infoDeleteText = "All Contest Gallery user information connected to this field will be deleted. Facebook share button image descriptions will be not deleted.";
                 } else {
-                    infoDeleteText = "All Contest Gallery user information connected to this field will be deleted.";
+                    infoDeleteText = "All Contest Gallery user information connected to this field will be deleted."+slugsWillBeChangedText;
                 }
             } else {
-                infoDeleteText = "All Contest Gallery user information connected to this field will be deleted.";
+                infoDeleteText = "All Contest Gallery user information connected to this field will be deleted."+slugsWillBeChangedText;
             }
         }
 
@@ -373,12 +421,7 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click', "#cg_create_upload_add_field.cg_upload_dauswahl", function () {
 
-        var cg_info_show_slider_title = 'Show as info in single file view';
-        var cg_info_show_gallery_title = 'Show as title in gallery view (only 1 allowed)';
-        var cg_tag_show_gallery_title = 'Show as HTML title attribute in gallery (only 1 allowed)';
-
         // User Fields here
-
         if ($('#dauswahl').val() == "cb") {// CHECK AGREEMENT!!!!!!!
 
             if ($('select[name="dauswahl"] :selected').hasClass('cg-pro-false')) {
@@ -438,86 +481,60 @@ jQuery(document).ready(function ($) {
         }
 
         if ($('#dauswahl').val() == "kf") {
-
-
-
             if ($('#cgCreateUploadSortableArea .textareaField').length == 10) {
                 alert("This field can be produced maximum 10 times");
             }else {
                 cloneAndAppendNewField('textareaField');
             }
-
         }
-
         if ($('#dauswahl').val() == "se") {
-
-
-
             if ($('#cgCreateUploadSortableArea .selectField').length == 10) {
                 alert("This field can be produced maximum 10 times");
             }else {
                 cloneAndAppendNewField('selectField');
             }
-
         }
-
         if ($('#dauswahl').val() == "sec") {
-
-
-
             if ($('#cgCreateUploadSortableArea .selectCategoriesField').length == 1) {
                 alert("This field can be produced maximum 1 time");
             }else {
                 cloneAndAppendNewField('selectCategoriesField');
             }
-
         }
 
         if ($('#dauswahl').val() == "ef") {
-
             if ($('select[name="dauswahl"] :selected').hasClass('cg-pro-false')) {
                 alert('Only available in PRO version');
                 return;
             }
-
-
-
             if ($('#cgCreateUploadSortableArea .emailField').length == 1) {
                 alert("This field can be produced only 1 time");
             }
             else {
                 cloneAndAppendNewField('emailField');
             }
-
         }
 
         if ($('#dauswahl').val() == "ht") {
-
             if ($('select[name="dauswahl"] :selected').hasClass('cg-pro-false')) {
                 alert('Only available in PRO version');
                 return;
             }
-
-
-
             if ($('#cgCreateUploadSortableArea .htmlField').length >= 10) {
                 alert("This field can be produced maximum 10 times");
             }
             else {
                 cloneAndAppendNewField('htmlField');
             }
-
         }
 
         if ($('#dauswahl').val() == "caRo") {
-
             if ($('#cgCreateUploadSortableArea .captchaRoField').length >= 1) {
                 alert("This field can be produced maximum 1 time");
             }
             else {
                 cloneAndAppendNewField('captchaRoField');
             }
-
         }
 
         if ($('#dauswahl').val() == "caRoRe") {

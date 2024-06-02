@@ -6,10 +6,13 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
+$GalleryID = 0;
+if(!empty($atts)){
 	extract( shortcode_atts( array(
-			'id' => ''
-		), $atts ) );
+		'id' => ''
+	), $atts ) );
 	$GalleryID = trim($atts['id']);
+}
 
 /*
 session_start();
@@ -59,11 +62,14 @@ $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_registry_and_login_options = $wpdb->prefix . "contest_gal1ery_registry_and_login_options";
 $tablenameWpUsers = $wpdb->base_prefix . "users";
 
-$galleryDbVersion = $wpdb->get_var( "SELECT Version FROM $tablename_options WHERE id='$GalleryID'");
+$galleryDbVersion = 0;
+if(!empty($GalleryID)){
+	$galleryDbVersion = $wpdb->get_var( "SELECT Version FROM $tablename_options WHERE id='$GalleryID'");
+}
 
 $LostPasswordMailActive = 0;
 
-if(intval($galleryDbVersion)>=14){
+if((!empty($galleryDbVersion) && intval($galleryDbVersion)>=14) || empty($GalleryID)){
     $registry_and_login_options = $wpdb->get_row("SELECT * FROM $tablename_registry_and_login_options WHERE GeneralID='1'");//get row here to not rewrite RegistryUserRole if not exists
     $LostPasswordMailActive = $registry_and_login_options->LostPasswordMailActive;
     $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output($registry_and_login_options->TextBeforeLoginForm);
@@ -86,7 +92,8 @@ if(!empty($_GET['cg_login_check'])){
 else{
 	
 	if(!is_user_logged_in()){
-		
+	//if(true){
+
 		ob_start();
 
 	/*	$resultsFieldNames = $wpdb->get_results("SELECT Field_Name,Field_Type FROM $tablenameCreateUserForm WHERE GalleryID = '$GalleryID' && (Field_Type='main-mail' || Field_Type='password')");
@@ -103,7 +110,7 @@ else{
             }
         }*/
 
-        if(intval($galleryDbVersion)>=14){
+		if((!empty($galleryDbVersion) && intval($galleryDbVersion)>=14) || empty($GalleryID)){
             $ForwardAfterLoginUrlValues = $wpdb->get_row("SELECT ForwardAfterLoginUrlCheck, ForwardAfterLoginUrl FROM $tablename_pro_options WHERE GeneralID = '1'");
         }else{
             $ForwardAfterLoginUrlValues = $wpdb->get_row("SELECT ForwardAfterLoginUrlCheck, ForwardAfterLoginUrl FROM $tablename_pro_options WHERE GalleryID = '$GalleryID'");

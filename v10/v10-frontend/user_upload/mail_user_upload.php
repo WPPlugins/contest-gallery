@@ -71,7 +71,7 @@ foreach($collectImageIDs as $key => $imageID){
         $UserEntries .= $categoryName."<br/>";
     }
 
-    $contentMail = contest_gal1ery_convert_for_html_output($selectSQLemailUserUpload->Content);
+    $contentMail = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->Content);
 
     $posUserInfo = "\$info\$";
 

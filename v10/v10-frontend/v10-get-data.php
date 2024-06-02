@@ -8,10 +8,14 @@ global $galeryIDset;
 global $galeryIDuset;
 global $galeryIDnvset;
 global $galeryIDwset;
+global $galeryIDecset;
 global $galeryIDextender;
 global $galeryIDuextender;
 global $galeryIDnvextender;
 global $galeryIDwextender;
+global $galeryIDecextender;
+
+//global $cgEcommerceUniqueDataLoaded;
 
 if(!empty($galeryIDset)){
     if(!isset($galeryIDextender)){
@@ -90,12 +94,19 @@ if(!empty($isReallyGallery)){
 $isUserGallery = false;
     $isOnlyGalleryNoVoting = false;
     $isOnlyGalleryWinner = false;
+$isOnlyGalleryEcommerce = false;
+$isEcommerceTest = false;
 $isOnlyUploadForm = false;// since 20.0.0 is always is only contact form
 $isOnlyContactForm = false;
 $WpPageShortCodeType = 'WpPage';
 $WpPageParentShortCodeType = 'WpPageParent';
 $cg_gallery_shortcode_type = 'cg_gallery';
 $hasWpPageParent = false;
+$isEcommerceTest = false;
+$ecommerceFilesData = '';
+if((!empty($_GET['test'])) || (!empty($atts) && !empty($atts['test']))){
+	$isEcommerceTest = true;
+}
 if(!empty($isReallyGalleryUser)){
     $isUserGallery = true; // will be used both :)
     $isOnlyGalleryUser = true;// will be used both :)
@@ -133,6 +144,21 @@ if(!empty($isReallyGalleryUser)){
     $WpPageShortCodeType = 'WpPageWinner';
     $WpPageParentShortCodeType = 'WpPageParentWinner';
     $cg_gallery_shortcode_type = 'cg_gallery_winner';
+}else if(!empty($isReallyGalleryEcommerce)){
+    $isOnlyGalleryEcommerce = true;
+    $galeryIDshort = 'ec';
+    $galeryIDuser = $galeryID.'-ec';
+    $galeryIDuserForJs = $galeryIDuser;
+    if(!empty($galeryIDecset)){
+        $galeryIDuserForJs = $galeryIDuser.'-ext-'.$galeryIDecextender;
+    }
+    $galeryIDecset = true;
+    $WpPageShortCodeType = 'WpPageEcommerce';
+    $WpPageParentShortCodeType = 'WpPageParentEcommerce';
+    $cg_gallery_shortcode_type = 'cg_gallery_ecommerce';
+    if(!empty($_GET['test']) && $_GET['test']=='true'){
+        $isEcommerceTest = true;
+    }
 }else if(!empty($isReallyUploadForm)){
     $isOnlyContactForm = true;
     $galeryIDshort = 'cf';
@@ -177,6 +203,11 @@ if(intval($options['general']['Version'])>=21){
     }
 }
 
+if(intval($options['general']['Version'])<22 && (!empty($isOnlyGalleryEcommerce) || !empty($isOnlyUploadFormEcommerce))){
+        echo "<p style='margin: 40px auto;text-align: center;font-weight: bold;'>Ecommerce shortcodes are only allowed to be used for galleries created or copied in plugin version 22 and later</p>";
+        return;
+}
+
 $isModernOptions = (!empty($options[$galeryIDuser])) ? true : false;
 
 $RatingVisibleForGalleryNoVoting = (!empty($options['general']['RatingVisibleForGalleryNoVoting'])) ? true : false;
@@ -196,16 +227,33 @@ $wp_upload_dir = wp_upload_dir();
 
 $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/*.json');
 $jsonImagesData = [];
+$isNotActivatedForSelling = false;
 foreach ($imageDataJsonFiles as $jsonFile) {
     $jsonFileData = json_decode(file_get_contents($jsonFile),true);
     $stringArray= explode('/image-data-',$jsonFile);
     $imageId = substr(substr($jsonFile,strrpos($jsonFile,'-')+1, 30),0,-5);
     // can only happen if database was cleared but json files were not deleted and old files from old "installation" are still there
-    //$jsonFileData = cg_check_and_repair_image_file_data($galeryID,$imageId,$jsonFileData,$IsModernFiveStar,true);
+    /*if(empty($jsonImagesDataReserve[$imageId])){
+        continue;
+    }*/
+    if($isOnlyGalleryEcommerce && empty($jsonFileData['EcommerceEntry'])){
+        if(!empty($entryId) && ($entryId ==  $imageId)){
+	        $isNotActivatedForSelling = true;
+        }
+        continue;
+    }else{
+	    //$jsonFileData = cg_check_and_repair_image_file_data($galeryID,$imageId,$jsonFileData,$IsModernFiveStar,true);
     if(empty($jsonFileData['Category'])){// repair here for sure
         $jsonFileData['Category'] = 0;
     }
     $jsonImagesData[$imageId] = $jsonFileData;
+}
+}
+
+// don't change the order with deactivated check, this is so far the best order logic combination
+if(!empty($isReallyGalleryEcommerce) && $isNotActivatedForSelling){
+			echo '<p style="text-align: center;margin-top: 50px;font-size: 22px;"><b>Not activated for selling</b></p>';
+			return;
 }
 
 // simple check here, user might have different purposes on entry page, so other gallery shortcodes might be also inserted here
@@ -215,6 +263,8 @@ if(!empty($entryId) && !empty($cgEntryId) && $entryId==$cgEntryId && empty($json
 }
 
 include(__DIR__ ."/../../check-language.php");
+include(__DIR__ ."/../../check-language-general.php");
+include(__DIR__ ."/../../check-language-ecommerce.php");
 
 ###NORMAL###
 cg_reset_to_normal_version_options_if_required($galeryID,$wp_upload_dir);
@@ -227,6 +277,13 @@ if(!empty($entryId) && !empty($cgEntryId) && $entryId==$cgEntryId && $isOnlyGall
     echo "<p class='mainCGentryNotWinnerMessage' >$language_ThisEntryIsNotAWinner</p>";
     return;
 }
+}
+
+if($intervalConf['shortcodeIsActive']){
+    if(!empty($entryId) && !empty($cgEntryId) && $entryId==$cgEntryId && $isOnlyGalleryEcommerce && !empty($jsonImagesData[$entryId]) && empty($jsonImagesData[$entryId]['EcommerceEntry'])){
+        echo "<p class='mainCGentryNotEntryMessage' >Not set for sale</p>";
+        return;
+    }
 }
 
 $isCgWpPageEntryLandingPage = false;
@@ -502,7 +559,17 @@ if($isShowGallery == true){
     echo "<div id='mainCGdivHelperParent$galeryIDuserForJs' class='mainCGdivHelperParent cg_display_block $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
     echo "<div id='cgLdsDualRingDivGalleryHide$galeryIDuserForJs' class='cg_hide cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-parent $BorderRadiusClass $cgFeControlsStyle'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle'></div></div>";
 
-    echo "<div id='mainCGdiv$galeryIDuserForJs' class='mainCGdiv $cgFeControlsStyle $BorderRadiusClass' data-cg-gid='$galeryIDuserForJs'>";
+        $isOnlyGalleryEcommerceClass = '';
+        if($isOnlyGalleryEcommerce){
+            $isOnlyGalleryEcommerceClass = 'isOnlyGalleryEcommerceClass';
+        }
+
+        $isCgWpPageEntryLandingPageClass = '';
+        if($isCgWpPageEntryLandingPage){
+            $isCgWpPageEntryLandingPageClass = 'isCgWpPageEntryLandingPageClass';
+        }
+
+        echo "<div id='mainCGdiv$galeryIDuserForJs' class='mainCGdiv $isOnlyGalleryEcommerceClass $isCgWpPageEntryLandingPageClass $cgFeControlsStyle $BorderRadiusClass' data-cg-gid='$galeryIDuserForJs'>";
 
     $options['visual']['BlogLook'] = (!empty($options['visual']['BlogLook']) )? $options['visual']['BlogLook'] : 0;
     $BlogLookOrder = (!empty($options['visual']['BlogLookOrder']) )? $options['visual']['BlogLookOrder'] : 5;
@@ -638,6 +705,15 @@ if($isShowGallery == true){
         }else{
             $entryPermalink = get_permalink(wp_get_post_parent_id($jsonImagesData[$entryId][$WpPageShortCodeType]));
         }
+            if(!empty($isEcommerceTest)){
+                if(strpos($entryPermalink,'test=true')===false){
+                    if(strpos($entryPermalink,'?')!==false){
+	                    $entryPermalink = $entryPermalink.'&test=true';
+                    }else{
+	                    $entryPermalink = $entryPermalink.'?test=true';
+                    }
+                }
+            }
         echo "<div class='mainCGBackToGalleryButtonHrefContainer cg_hide'>";
             echo "<a href='$entryPermalink' class='mainCGBackToGalleryButtonHref' data-cg-gid='$galeryIDuserForJs'>";
                 echo "<div id='mainCGBackToGalleryButton$galeryIDuserForJs' class=' mainCGBackToGalleryButton'>".contest_gal1ery_convert_for_html_output_without_nl2br($options['visual']['BackToGalleryButtonText'])."</div>";

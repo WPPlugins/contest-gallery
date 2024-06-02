@@ -1035,9 +1035,7 @@ if(!$isManipulated){
                                             $newDateTimeString = $newDateTimeObject->format("Y-m-d H:i:s");
                                         }
                                     }catch (Exception $e) {
-
                                         $newDateTimeString = '0000-00-00 00:00:00';
-
                                     }
 
                                     $wpdb->query( $wpdb->prepare(
@@ -1055,9 +1053,11 @@ if(!$isManipulated){
 
                                 if($ft=='nf'){
                                     //$wpdb->insert( $tablenameentries, array( 'id' => '', 'pid' => $nextId, 'f_input_id' => $f_input_id, 'GalleryID' => $galeryID, "Field_Type" => 'text-f', 'Field_Order' => $field_order, 'Short_Text' => $content, 'Long_Text' => '') );
+
                                     if($f_input_id==$IsForWpPageTitle && !empty($content)){
                                         $WpPageTitle = $content;
                                     }
+
                                     $wpdb->query( $wpdb->prepare(
                                         "
                                     INSERT INTO $tablenameentries
@@ -1094,7 +1094,7 @@ if(!$isManipulated){
                                                         'post_content' => $content
                                                     );
                                                     wp_update_post( $post_update );
-                                                }
+                                }
                                             }
                                         }
                                     }
@@ -1327,7 +1327,6 @@ if(!$isManipulated){
                                 $f_input_id=false;
                                 $field_order=false;
                                 $i=0;
-
                                 continue;
                             }
 
@@ -1340,7 +1339,7 @@ if(!$isManipulated){
                 }
 
                 if(!$post_title){
-                    $post_title = 'entry';
+                    $post_title = 'entry';// if ImgType con
                 }
 
                 if(!empty($selectSQL1->WpPageParent)){
@@ -1401,11 +1400,28 @@ if(!$isManipulated){
                         'post_status'=>'publish',
                         'post_parent'=>$selectSQL1->WpPageParentWinner
                     ];
-
                     $WpPageWinner = wp_insert_post($array);
+
+                    // cg_gallery_ecommerce shortcode
+                    $WpPageEcommerce = 0;
+                    if(intval($cgVersion)>=22){
+                        $array = [
+                            'post_title'=> ($WpPageTitle) ? $WpPageTitle : $post_title,
+                            'post_type'=>'contest-gallery',
+                            'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+                                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+                                "[cg_gallery_ecommerce id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
+                                "<!-- /wp:shortcode -->",
+                            'post_mime_type'=>'contest-gallery-plugin-page',
+                            'post_status'=>'publish',
+                            'post_parent'=>$selectSQL1->WpPageParentEcommerce
+                        ];
+                        $WpPageEcommerce = wp_insert_post($array);
+                    }
+
                     $wpdb->update(
                         "$tablename1",
-                        array('WpPage' => $WpPage,'WpPageUser' => $WpPageUser,'WpPageNoVoting' => $WpPageNoVoting,'WpPageWinner' => $WpPageWinner),
+                        array('WpPage' => $WpPage,'WpPageUser' => $WpPageUser,'WpPageNoVoting' => $WpPageNoVoting,'WpPageWinner' => $WpPageWinner,'WpPageEcommerce' => $WpPageEcommerce),
                         array('id' => $nextId),
                         array('%d','%d','%d','%d'),
                         array('%d')
@@ -1420,6 +1436,8 @@ if(!$isManipulated){
                             $newImagesPermalinksArray[$nextId] = get_permalink($WpPageNoVoting);
                         }else if(strpos($galeryIDuser,'-w')!==false){
                             $newImagesPermalinksArray[$nextId] = get_permalink($WpPageWinner);
+                        }else if(strpos($galeryIDuser,'-ec')!==false && intval($cgVersion)>=22){
+                            $newImagesPermalinksArray[$nextId] = get_permalink($WpPageEcommerce);
                         } else{
                             $newImagesPermalinksArray[$nextId] = get_permalink($WpPage);
                         }
@@ -1651,7 +1669,7 @@ if(!$isManipulated){
                 foreach ($imagesArray as $pid => $imagesArrayValues){
 	                $pidsArray[] = $pid;
                 }
-	            cg_json_upload_form_info_data_files_new($galeryID,$pidsArray);
+	            cg_json_upload_form_info_data_files_new($galeryID,$pidsArray,true);
             }
 
             foreach ($newImagesPermalinksArray as $nextEntryId => $entryPermalink){

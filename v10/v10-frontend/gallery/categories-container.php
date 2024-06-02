@@ -17,6 +17,7 @@ $heredoc = <<<HEREDOC
     <div class="cg-cat-select-area-show-more cg_hide" data-cg-tooltip="$language_ShowAllCategories"></div>
     <div class="cg-cat-select-area-show-less cg_hide"  data-cg-tooltip="$language_ShowLessCategories"></div>
 </div>
+
 HEREDOC;
 
 echo $heredoc;

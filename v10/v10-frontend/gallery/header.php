@@ -4,6 +4,7 @@
 
 //$selectGalleryLookOrder = $wpdb->get_results( "SELECT ThumbLookOrder, HeightLookOrder, RowLookOrder  FROM $tablenameOptions WHERE id = '$galeryID'" );
 
+
 $ContestEnd = $options['general']['ContestEnd'];
 if(floatval($options['general']['Version'])>=21.1){
     $ContestEnd = 0;
@@ -75,21 +76,30 @@ if($isOnlyUploadForm || $isOnlyContactForm){
         include('gallery-upload-form.php');
     echo "</div>";
 }else{
+
+
 if(true){
 //if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or $Search==1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1){
 
-    if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1 or $Search==1 ){
+    if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1 or $Search==1 OR !empty($isOnlyGalleryEcommerce)){
 
         echo "<div class='cg_gallery_view_sort_control' id='cgGalleryViewSortControl$galeryIDuserForJs' >";
 
         $pluginsUrl = plugins_url();
 
         echo "<div class='cg_sort_div'>";
-        if($isInGalleryUpload  && empty($isOnlyGalleryWinner)){
-
-            echo "<div data-cg-tooltip='$language_ImageUpload' class='cg-gallery-upload cg_gallery_control_element cg_hover_effect $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
-
+        if($isInGalleryUpload  && empty($isOnlyGalleryWinner) && empty($isOnlyGalleryEcommerce)){
+            echo "<div data-cg-tooltip='$language_ImageUpload' class='cg-gallery-upload cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
             echo "</div>";
+        }
+
+        if(!empty($isOnlyGalleryEcommerce)){
+            echo'<div class="cg-sale-basket-open-parent" >';
+                echo'<div class="cg-sale-basket-open" data-cg-tooltip="'.$language_ShoppingCart.'" data-cg-gid="'.$galeryIDuserForJs.'">';
+                echo'<div class="cg-sale-basket-icon"></div>';
+                echo'<div class="cg-sale-items-count" >&nbsp;(<span id="cgSaleBasketItemsCount cg-sale-items-count" >0</span>)</div>';
+                echo'</div>';
+            echo'</div>';
         }
 
         if($Search==1){
@@ -97,6 +107,7 @@ if(true){
             echo "<input  type='text' id='cgSearchInput$galeryIDuserForJs' autocomplete='off' placeholder='$language_Search' class='cg_search_input' data-cg-gid='$galeryIDuserForJs' />";
             echo "</div>";
         }
+
 
         if($AllowSort == 1 OR $options['general']['RandomSortButton']==1){
 
@@ -144,14 +155,6 @@ if(true){
                                 if(in_array('rate-asc',$AllowSortOptionsArray) && $options['general']['AllowRating']==2){
                                     echo '<option value="rate-asc"  class="cg_rating_ascend" >'.$language_RatingAscend.'</option>';
                                 }
-
-/*                                if(in_array('rate-average-desc',$AllowSortOptionsArray)){
-                                    echo '<option value="8" class="cg_rating_descend_average" '.$selected.'>'.$language_RatingAverageDescend.'</option>';
-                                }
-
-                                if(in_array('rate-average-asc',$AllowSortOptionsArray)){
-                                    echo '<option value="9"  class="cg_rating_ascend_average" '.$selected.'>'.$language_RatingAverageAscend.'</option>';
-                                }*/
 
                                 if(in_array('rate-sum-desc',$AllowSortOptionsArray)){
                                     echo '<option value="rate-sum-desc" class="cg_rating_descend_sum" '.$selected.'>'.$language_RatingSumDescend.'</option>';

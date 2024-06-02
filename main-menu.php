@@ -14,6 +14,7 @@ global $wpdb;
 
 $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
+$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 
 $cg_order = 'DESC';
 if(!empty($_GET['cg_order']) && $_GET['cg_order']=='asc'){
@@ -247,7 +248,7 @@ foreach($selectSQL as $value){
 
     echo "<div class='td_gallery_info_content'>";
 
-    echo "<div class='td_gallery_info_name'><p>Gallery name<br>$GalleryName</p><a class='cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&edit_options=true&option_id=".$option_id."&cg_go_to=cgEditGalleryNameLink\" ><div class='td_gallery_info_name_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div></a></div>";
+        echo "<div class='td_gallery_info_name'><p>Gallery name<br>$GalleryName</p><a class='cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&edit_options=true&option_id=".$option_id."&cg_go_to=cgEditGalleryNameRow\" ><div class='td_gallery_info_name_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div></a></div>";
     echo "<div class='td_gallery_info_shortcode'><p>Gallery shortcode<br><strong><span class='td_gallery_info_name_span'>[cg_gallery id=\"".$option_id."\"]</span></strong></p><div class='td_gallery_info_shortcode_edit cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip'></div></div>";
     // echo "<div class='cg_shortcode_parent tg_gallery_info_shortcode'>Shortcode: <span class='cg_main_menu_shortcode cg_shortcode_copy_text'>[cg_gallery id=\"".$option_id."\"]</span><div class=\"cg_shortcode_copy cg_shortcode_copy_gallery cg_tooltip\"></div></div>";
 
@@ -313,11 +314,17 @@ foreach($selectSQL as $value){
 
 
     // COPY GALLERY
+	    $ecommerceEntriesCount = $wpdb->get_var(
+		    "
+		SELECT COUNT(*) AS NumberOfRows FROM $tablename  WHERE GalleryID = $option_id AND EcommerceEntry > 0 
+		 LIMIT 1"
+	    );
 
     // NO cg_load_backend_submit class here for form!!!!
     echo '<div class="cg_button_copy"><p><form action="?page='.cg_get_version().'/index.php&edit_gallery=true" method="POST" class="cg_load_backend_copy_gallery" >';
     echo '<input type="hidden" name="cg_copy" value="true" >';
     echo '<input type="hidden" name="cg_copy_id" value="'.$option_id.'" >';
+        echo '<input type="hidden" class="cg_ecommerce_entries_count" value="'.$ecommerceEntriesCount.'" >';
     echo '<input type="hidden" name="cg_copy_start" class="cg_copy_start" value="0" >';
     echo '<input type="hidden" name="option_id_next_gallery" class="option_id_next_gallery" value="0" >';
     echo '<input type="hidden" name="id_to_copy" value="'.$option_id.'" >';
@@ -344,10 +351,11 @@ foreach($selectSQL as $value){
         data-cg-copy-fb-on="'.$FbLike.'" data-cg-copy-for-v14-explanation="'.$cgCopyForV14ExplanationRequired.'" data-cg-copy-id="'.$option_id.'"></form></p></div>';
 
     // DELETE GALLERY
+	    $EcommerceDownloadEntries = $wpdb->get_var("SELECT COUNT(*) AS NumberOfRows FROM $tablename_ecommerce_entries WHERE GalleryID = '$option_id' AND IsDownload='1' ");
 
     echo '<div class="cg_button_delete"><p><form action="?page='.cg_get_version().'/index.php" method="GET"  class="cg_load_backend_submit" >
             <input type="hidden" name="option_id" value="'.$option_id.'">';
-    echo '<input  type="hidden" name="cg_delete_gallery" value="true"><input class=\'cg_backend_button\' type="button" value="Delete gallery" onClick="return cgJsClassAdmin.mainMenu.functions.cgCheckDelete('.$option_id.','.(intval($Version)).',this)"></form></p></div>';
+        echo '<input  type="hidden" name="cg_delete_gallery" value="true"><input class=\'cg_backend_button\' type="button" value="Delete gallery" onClick="return cgJsClassAdmin.mainMenu.functions.cgCheckDelete('.$option_id.','.(intval($Version)).',this,'.$EcommerceDownloadEntries.')"></form></p></div>';
 
     echo "</div>";
     echo "</div>";
@@ -389,12 +397,13 @@ echo "</p>";
 echo "<p class='cg_copy_type_all_container'>";
 echo "<input type='radio' class='cg_copy_type' id='cg_copy_type_all' name='cg_copy_type' value='cg_copy_type_all' />";
 echo "<label for='cg_copy_type_all' class='cg_copy_type_all_label'>Copy everything (options, forms, files, votes and comments)
+<span id='cg_copy_without_ecom_entries' class='cg_hide'><br><br><strong><span class='cg_color_red'>NOTE:</span> Entries which are set for selling will be not copied.</strong><br></span>
 <span id='cg_copy_for_v14_explanation' class='cg_hide'><br><br><strong><span class='cg_color_red'>NOTE:</span> \"Registration options\", \"Login options\" and \"Registration form\"  will be not copied. For new galleries created or copied since plugin version 14 \"Registration options\", \"Login options\" and \"Registration form\" are general for all galleries.</strong><br></span>
 <span id='cg_copy_type_all_fb_hint' class='cg_hide'><br><strong> Facebook likes and shares will be not copied</strong></span>
 </label>";
 echo "</p>";
 echo "<p  id=\"cgCopyMessageSubmitContainer\" >";
-echo '<input class=\'cg_backend_button cg_backend_button_gallery_action\' value="Copy" type="button" id="cgCopyMessageSubmit" data-cg-copy-id="" style="text-align:center;width:70px;background:linear-gradient(0deg, #f1f1f1 50%, #f1f1f1 50%);margin-left:auto;">';
+echo '<input class=\'cg_backend_button cg_backend_button_gallery_action\' value="Copy" type="button" id="cgCopyMessageSubmit" data-cg-copy-id="" style="text-align:center;width:70px;background:#f1f1f1;margin-left:auto;">';
 echo "</p>";
 
 echo "</div>";

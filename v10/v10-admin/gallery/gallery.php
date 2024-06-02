@@ -1,4 +1,5 @@
 <?php
+
 if(!defined('ABSPATH')){exit;}
 
 if(!isset($_POST['contest_gal1ery_post_create_data_csv'])){
@@ -8,7 +9,6 @@ if(!isset($_POST['contest_gal1ery_post_create_data_csv'])){
 if(!isset($_POST['chooseAction1'])){
     $_POST['chooseAction1'] = false;
 }
-
 
 if(!isset($_POST['informId'])){
     $_POST['informId'] = false;
@@ -53,7 +53,6 @@ if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$Gall
 
 // check if image-info-values-file-exists
 //  CHECK FIRST  ---- END !!!!
-
 if(!empty($_POST['cgGalleryFormSubmit']) && !empty($_POST['cgIsRealFormSubmit'])){
     include('change-gallery/0_change-gallery.php');
 }
@@ -119,7 +118,6 @@ if($IsModernFiveStar==0 && (($AllowRating>=12 && $AllowRating<=20))){
 
 }
 
-
 include("header-2.php");
 
 
@@ -135,7 +133,7 @@ if($isAjaxCall){
 
 // -------------------------------Ausgabe der eingetragenen Felder. Hauptdiv id=sortable. Sortierbare Felder div id=cgSortableDiv
 
-    echo '<input type="hidden" name="option_id" value="'. $GalleryID .'">';
+    echo '<input type="hidden" name="option_id"  value="'. $GalleryID .'">';
     //echo "<div id='sortable' style='width:935px;border: thin solid black;background-color:#fff;padding-bottom:50px;padding-left:20px;padding-right:20px;padding-top:20px;'>";
     echo "<input type='hidden' name='changeGalery' value='changeGalery'>";
 
@@ -151,7 +149,7 @@ if($isAjaxCall){
     }
 
     if(!empty($_POST['cgGalleryFormSubmit'])){
-   //     echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
+        //     echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
     }
 
     echo "<div id='cgNoImagesFound' class='cg_hide'>No entries found</div>";
@@ -163,9 +161,12 @@ if($isAjaxCall){
 
     $uploadFolder = wp_upload_dir();
 
+    $addedEcommerceImageForDownload = [];
+
     foreach($selectSQL as $value){
 
         $id = $value->id;
+        $realId = $id;
         $rowid = $value->rowid;
         $ImgType = $value->ImgType;
         $ImgTypeToShow = $ImgType;
@@ -209,8 +210,43 @@ if($isAjaxCall){
         $WpPageUser = $value->WpPageUser;
         $WpPageNoVoting = $value->WpPageNoVoting;
         $WpPageWinner = $value->WpPageWinner;
+        $WpPageEcommerce = $value->WpPageEcommerce;
         if($value->MultipleFiles=='""'){
             $value->MultipleFiles = '';
+        }
+        $SaleType = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleType']  : '';
+        $EcommerceEntry = $value->EcommerceEntry;
+        $EcommerceEntryAndWpUploadIds = [];
+        $addedEcommerceImageForDownload[$id] = [];
+        if(!empty($EcommerceEntry) && cg_is_is_image($ImgType) && $SaleType=='download'){
+            $addedEcommerceImageForDownload[$id][$WpUpload] = 'base64here';
+        }
+        $Price = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['Price'] : 0;
+        $CurrencyShort = (!empty($value->EcommerceEntry) && (float)$optionsSQL->Version>=22) ? $ecommerce_options->CurrencyShort : 'USD';
+        $CurrencySymbol = (!empty($value->EcommerceEntry) && (float)$optionsSQL->Version>=22) ? $currenciesArray[$CurrencyShort] : '$';
+        $CurrencyPosition = (!empty($value->EcommerceEntry)) ? $ecommerce_options->CurrencyPosition : 0;
+        $PriceDivider = (!empty($value->EcommerceEntry)) ? $ecommerce_options->PriceDivider  : '';
+        $WatermarkSettings = (!empty($value->EcommerceEntry) && !empty($allEcommerceFilesByIdArray[$id]['WatermarkSettings'])) ? json_encode(unserialize($allEcommerceFilesByIdArray[$id]['WatermarkSettings']))  : '';
+        $WpUploadFilesForSale = (!empty($value->EcommerceEntry) && !empty($allEcommerceFilesByIdArray[$id]['WpUploadFilesForSale'])) ? json_encode(unserialize($allEcommerceFilesByIdArray[$id]['WpUploadFilesForSale']))  : '';
+        $WpUploadFilesForSaleArray = (!empty($value->EcommerceEntry) && !empty($allEcommerceFilesByIdArray[$id]['WpUploadFilesForSale'])) ? unserialize($allEcommerceFilesByIdArray[$id]['WpUploadFilesForSale'])  : [];
+
+        $SaleTitle = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleTitle']  : '';
+        $SaleDescription = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleDescription']  : '';
+        $SaleAmountMin = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleAmountMin']  : '';
+        $SaleAmountMax = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleAmountMax']  : 10;
+        $HasTax = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['HasTax']  : 0;
+        $IsShipping = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['IsShipping']  : 0;
+        $IsAlternativeShipping = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['IsAlternativeShipping']  : 0;
+        $DownloadKeysCsvName = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['DownloadKeysCsvName']  : 0;
+        $ServiceKeysCsvName = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['ServiceKeysCsvName']  : 0;
+        $Tax = (!empty($value->EcommerceEntry)) ? strval($allEcommerceFilesByIdArray[$id]['TaxPercentage'])  : '';// not required to floatval value
+        $AlternativeShipping = (!empty($value->EcommerceEntry)) ? strval($allEcommerceFilesByIdArray[$id]['AlternativeShipping'])  : '';// not required to floatval value
+        if(empty($Tax)){
+            $Tax = 0;
+        }
+
+        if(empty($AlternativeShipping)){
+            $AlternativeShipping = 0;
         }
 
         $getEntriesMail = '';
@@ -245,40 +281,66 @@ if($isAjaxCall){
                 $post_mime_type = '';
                 $post_mime_type_fist_part = '';
             }else{
-            $image_url = $allWpPostsByWpUploadIdArray[$WpUpload]['guid'];
-            $image_url_to_show = $image_url;
-            $post_title = $allWpPostsByWpUploadIdArray[$WpUpload]['post_title'];
-            $post_name = $allWpPostsByWpUploadIdArray[$WpUpload]['post_name'];
-            $post_description = $allWpPostsByWpUploadIdArray[$WpUpload]['post_content'];
-            $post_excerpt = $allWpPostsByWpUploadIdArray[$WpUpload]['post_excerpt'];
-            $post_mime_type = $allWpPostsByWpUploadIdArray[$WpUpload]['post_mime_type'];
-            $post_mime_type_fist_part = substr($post_mime_type,0,strrpos($post_mime_type,'/'));
-        }
+                $image_url = $allWpPostsByWpUploadIdArray[$WpUpload]['guid'];
+                $image_url_to_show = $image_url;
+                $post_title = $allWpPostsByWpUploadIdArray[$WpUpload]['post_title'];
+                $post_name = $allWpPostsByWpUploadIdArray[$WpUpload]['post_name'];
+                $post_description = $allWpPostsByWpUploadIdArray[$WpUpload]['post_content'];
+                $post_excerpt = $allWpPostsByWpUploadIdArray[$WpUpload]['post_excerpt'];
+                $post_mime_type = $allWpPostsByWpUploadIdArray[$WpUpload]['post_mime_type'];
+                $post_mime_type_fist_part = substr($post_mime_type,0,strrpos($post_mime_type,'/'));
+            }
 
         }
 
         if(function_exists('exif_read_data')){
             if(!empty($exifData)){
-                $exifData = unserialize($exifData);
+                if(strlen($exifData)>10){
+                    $exifData = unserialize($exifData);
+                }else{// otherwise some sort of corrupt string
+                    $exifData = '';
+                }
                 if(!empty($exifData)){
-                $exifDataStringForInput = json_encode($exifData);
+                    $exifDataStringForInput = json_encode($exifData);
                 }
             }else{
                 $exifData = false;
             }
         }
 
+        $isEcommerceEntryAndDownload = 0;
+        $isFirstFileIsEcommerceDownload = 0;
+
+        if(!empty($EcommerceEntry) && $SaleType=='download'){
+            $isEcommerceEntryAndDownload = 1;
+        }
 
         if(!empty($value->MultipleFiles) && $value->MultipleFiles!='""'){
             $MultipleFilesUnserialized = unserialize($value->MultipleFiles);
             if(!empty($MultipleFilesUnserialized)){//check for sure if really exists and unserialize went right, because might happen that "" was in database from earlier versions
                 $MultipleFiles = $MultipleFilesUnserialized;
+
                 foreach ($MultipleFiles as $MultipleFileKey => $MultipleFile){
                     if(empty($allWpPostsByWpUploadIdArray[$MultipleFile['WpUpload']])){
                         $MultipleFiles[$MultipleFileKey]['WpUploadRemoved'] = true;
                     }
                 }
-            $MultipleFilesString = json_encode($MultipleFiles);
+
+                foreach ($MultipleFiles as $MultipleFilesOrder => $MultipleFileArray){
+                    //$MultipleFiles[$MultipleFilesOrder]['isEcommerceEntryAndDownload'] = $isEcommerceEntryAndDownload;
+                    //$MultipleFiles[$MultipleFilesOrder]['EcommerceEntry'] = $EcommerceEntry;
+                    if(!empty($EcommerceEntry)){
+                        if(!empty($MultipleFiles[$MultipleFilesOrder]['isRealIdSource'])){
+                            $EcommerceEntryAndWpUploadIds[] = $WpUpload;
+                        }else{
+                            $EcommerceEntryAndWpUploadIds[] = $MultipleFiles[$MultipleFilesOrder]['WpUpload'];
+                        }
+                    }
+                }
+                if(!empty($EcommerceEntryAndWpUploadIds)){
+                    $MultipleFilesString = json_encode($EcommerceEntryAndWpUploadIds);
+                }
+                $MultipleFilesString = json_encode($MultipleFiles);
             }
             // then data of first image has to be displayed
             foreach ($MultipleFiles as $MultipleFilesOrder => $MultipleFileArray){
@@ -289,16 +351,48 @@ if($isAjaxCall){
                     break;
                 }
             }
+
+            foreach ($MultipleFiles as $MultipleFilesOrder => $MultipleFileArray){
+                if(!empty($MultipleFileArray['isRealIdSource'])){
+                    if(!empty($EcommerceEntry) && cg_is_is_image($ImgType) && $SaleType=='download' && in_array($WpUpload,$WpUploadFilesForSaleArray)!==false){
+                        $addedEcommerceImageForDownload[$id][$WpUpload] = 'base64here';
+                    }
+                    if(!empty($EcommerceEntry) && $SaleType=='download' && in_array($WpUpload,$WpUploadFilesForSaleArray)!==false){
+                        if($MultipleFilesOrder==1){
+                            $isFirstFileIsEcommerceDownload = 1;
+                        }
+                    }
+                }else{
+                    if(!empty($EcommerceEntry) && cg_is_is_image($MultipleFileArray['ImgType']) && $SaleType=='download'  && in_array($MultipleFileArray['WpUpload'],$WpUploadFilesForSaleArray)!==false){
+                        $addedEcommerceImageForDownload[$id][$MultipleFileArray['WpUpload']] = 'base64here';
+                    }
+                    if(!empty($EcommerceEntry) && $SaleType=='download' && in_array($WpUpload,$WpUploadFilesForSaleArray)!==false){
+                        if($MultipleFilesOrder==1){
+                            $isFirstFileIsEcommerceDownload = 1;
+                        }
+                    }
+                }
+            }
+
+        }else{
+
+            $isFirstFileIsEcommerceDownload = 0;
+
+            if(!empty($EcommerceEntry) && $SaleType=='download'){
+                $isFirstFileIsEcommerceDownload = 1;
+            }
+
         }
 
         if(!empty($anotherFirstMultipleFile)){
             $exifData = false;
 
-          //  $WpUpload = $MultipleFiles[1]['WpUpload'];
+            //  $WpUpload = $MultipleFiles[1]['WpUpload'];
 
             $WpUploadToShow = $MultipleFiles[1]['WpUpload'];
-/*            var_dump('$WpUploadToShow');
-            var_dump($WpUploadToShow);*/
+            $post_title = $allWpPostsByWpUploadIdArray[$WpUploadToShow]['post_title'];
+            /*            var_dump('$WpUploadToShow');
+                        var_dump($WpUploadToShow);*/
             $image_url_to_show = $MultipleFiles[1]['guid'];
             $ImgTypeToShow = $MultipleFiles[1]['ImgType'];
             $NamePicToShow = $MultipleFiles[1]['NamePic'];
@@ -333,20 +427,26 @@ if($isAjaxCall){
 
         if($Active == 1){
             $cg_sortable_div_status = 'cg_sortable_div_active';
-        }
-        else{
+        }else{
             $cg_sortable_div_status = 'cg_sortable_div_inactive';
         }
-        echo "<li id='div$id' class='cgSortableDiv cg_sortable_div $cg_sortable_div_status'>";
-        echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
+        if($EcommerceEntry>=1){
+            $cg_is_for_sale = 'cg_is_for_sale';
+            $cg_ecom_not_ecom = 'cg_ecom';
+        }else{
+            $cg_is_for_sale = '';
+            $cg_ecom_not_ecom = 'cg_not_ecom';
+        }
+
+        echo "<li id='div$id' data-cg-real-id='$id' class='cgSortableDiv cg_sortable_div $cg_is_for_sale $cg_sortable_div_status'>";
+        echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
         // hidden inputs zur bestimmung der Reihenfolge
         echo "<input type='hidden' name='cg_row[$id]'  class='rowId cg_input_vars_count' disabled value='$rowid'>"; // Zur Feststellung der Reihenfolge, wird vom Javascript verarbeitet
         // hidden inputs zur bestimmung der Reihenfolge ENDE
 
         // ------ Bild wird mittig und passend zum Div angezeigt
-
 
         // destination of the uploaded original image
 
@@ -364,29 +464,55 @@ if($isAjaxCall){
 
         $imgSrcLarge = '';
         $imgSrcMedium = '';
+        $imgSrcFullWidth = 0;
+        $imgSrcFullHeight = 0;
         $WidthThumb = 160;
         $HeightThumb = 106;
         $WidthThumbImageShouldBe = 160+100;// eventually user settings very low, this why this check and + 100 because to go sure quality is always good
         $imgSrcMediumRealIdSrc = '';
         $imgSrcLargeRealIdSrc = '';
+        $imgSrcLargeToShow = '';
+//var_dump($EcommerceEntry);
+//var_dump($image_url_to_show);
 
-        if(!empty($allWpPostsByWpUploadIdArray[$WpUpload])){
         if(cg_is_is_image($ImgTypeToShow)){
-            $imgSrcMedium=wp_get_attachment_image_src($WpUploadToShow, 'medium');
-            $imgSrcMedium=$imgSrcMedium[0];
-            $imgSrcMediumRealIdSrc = $imgSrcMedium;
-            $imgSrcLarge = wp_get_attachment_image_src($WpUploadToShow, 'large');
-            $imgSrcLarge=$imgSrcLarge[0];
-            $imgSrcLargeToShow=$imgSrcLarge;
-            $imgSrcLargeRealIdSrc = $imgSrcLarge;
+            if(!empty($EcommerceEntry)){
+                $imgSrcMedium=$image_url_to_show;
+                $imgSrcMediumRealIdSrc = $image_url_to_show;
+                $imgSrcLarge = $image_url_to_show;
+                $imgSrcFull = $image_url_to_show;
+                $imgSrcFullWidth = $value->Width;
+                $imgSrcFullHeight = $value->Height;
+                $imgSrcLargeToShow=$image_url_to_show;
+                $imgSrcLargeRealIdSrc = $image_url_to_show;
+            }else{
+                $imgSrcMedium=wp_get_attachment_image_src($WpUploadToShow, 'medium');
+                $imgSrcMedium=($imgSrcMedium) ? $imgSrcMedium[0] : '';
+                $imgSrcMediumRealIdSrc = $imgSrcMedium;
+                $imgSrcLarge = wp_get_attachment_image_src($WpUploadToShow, 'large');
+                $imgSrcLarge=($imgSrcLarge) ? $imgSrcLarge[0] : '';
+                $imgSrcFull = wp_get_attachment_image_src($WpUploadToShow, 'full');
+                $imgSrcFullWidth = ($imgSrcFull) ? $imgSrcFull[1] : '';
+                $imgSrcFullHeight = ($imgSrcFull) ? $imgSrcFull[2] : '';
+                $imgSrcLargeToShow=$imgSrcLarge;
+                $imgSrcLargeRealIdSrc = $imgSrcLarge;
+            }
             if(!empty($anotherFirstMultipleFile) && cg_is_is_image($ImgTypeToShow)){
-                $imgSrcLargeToShow = wp_get_attachment_image_src($WpUploadToShow, 'large');
-                $imgSrcLargeToShow=$imgSrcLargeToShow[0];
+                if(!empty($EcommerceEntry)){
+                    $imgSrcLargeToShow=$image_url_to_show;
+                }else{
+                    $imgSrcLargeToShow = wp_get_attachment_image_src($WpUploadToShow, 'large');
+                    $imgSrcLargeToShow=$imgSrcLargeToShow[0];
+                }
             }
         }else if(cg_is_is_image($ImgType) && !empty($anotherFirstMultipleFile)){
-            $imgSrcLarge = wp_get_attachment_image_src($WpUpload, 'large');
-            $imgSrcLarge=$imgSrcLarge[0];
-        }
+            if(!empty($EcommerceEntry)){
+                $imgSrcLarge = $image_url_to_show;
+                $imgSrcLargeToShow=$image_url_to_show;
+            }else{
+                $imgSrcLarge = wp_get_attachment_image_src($WpUpload, 'large');
+                $imgSrcLarge=$imgSrcLarge[0];
+            }
         }
 
         // ----------- Ermitteln der Sprache des Blogs, um das Upload Datum in richtiger schreibweise anzuzeigen
@@ -398,46 +524,64 @@ if($isAjaxCall){
 
         $fileHeight = (!empty($heightOriginalImg)) ? $heightOriginalImg : '';
         $fileWidth = (!empty($widthOriginalImg)) ? $widthOriginalImg : '';
+        $cg_ecom_video = '';
 
         if(!empty($allWpPostsByWpUploadIdArray[$WpUpload])){
-        if(cg_is_alternative_file_type_video($ImgType)){
-            $fileData = wp_read_video_metadata(get_attached_file($WpUpload));
-            $fileHeight = $fileData['height'];
-            $fileWidth = $fileData['width'];
+            if(cg_is_alternative_file_type_video($ImgType)){
+                $fileData = wp_read_video_metadata(get_attached_file($WpUpload));
+                if($EcommerceEntry){
+                    $fileHeight = 0;
+                    $fileWidth = 0;
+                    $cg_ecom_video = 'cg_ecom_video';
+                }else{
+                    $fileHeight = $fileData['height'];
+                    $fileWidth = $fileData['width'];
+                }
+            }
+
+            if(!empty($anotherFirstMultipleFile) && cg_is_is_image($ImgType)){
+                if(!empty($EcommerceEntry)){
+                    $imgSrcMediumRealIdSrc=$image_url;
+                    $imgSrcLargeRealIdSrc=$image_url;
+                }else{
+                    $imgSrcMediumRealIdSrc=wp_get_attachment_image_src( $WpUpload, 'medium');
+                    $imgSrcMediumRealIdSrc=$imgSrcMediumRealIdSrc[0];
+                    $imgSrcLargeRealIdSrc = wp_get_attachment_image_src( $WpUpload, 'large');
+                    $imgSrcLargeRealIdSrc=$imgSrcLargeRealIdSrc[0];
+                }
+            }
         }
 
-        if(!empty($anotherFirstMultipleFile) && cg_is_is_image($ImgType)){
-            $imgSrcMediumRealIdSrc=wp_get_attachment_image_src( $WpUpload, 'medium');
-            $imgSrcMediumRealIdSrc=$imgSrcMediumRealIdSrc[0];
-            $imgSrcLargeRealIdSrc = wp_get_attachment_image_src( $WpUpload, 'large');
-            $imgSrcLargeRealIdSrc=$imgSrcLargeRealIdSrc[0];
-        }
-        }
-
-       echo "<div class='cg_backend_info_container' data-cg-real-id='$id' data-cg-post_name='$post_name'  data-cg-post_title='$post_title' 
+        echo "<div class='cg_backend_info_container $cg_ecom_not_ecom' data-cg-real-id='$id' data-cg-post_name='$post_name'  data-cg-post_title='$post_title' 
              data-cg-post_content='$post_description'  data-cg-post_excerpt='$post_excerpt'   data-cg-post_mime_type='$post_mime_type'  
              data-cg-original-source='$image_url' data-cg-type-short='$ImgType'  data-cg-type='$post_mime_type_fist_part'
              data-cg-url-image-large='$imgSrcLargeRealIdSrc'  data-cg-url-image-medium='$imgSrcMediumRealIdSrc'  
              data-cg-file-height='$fileHeight' data-cg-file-width='$fileWidth'  data-cg-exif='$exifDataStringForInput' data-cg-wp-upload='$WpUpload' 
             >";
+
         // Add additional files released in v18 and available for all galleries copied or created since v17
         if((float)$optionsSQL->Version>=17){
-        echo "<div class='cg_hover_effect cg_add_multiple_files_to_post_prev ".(($ImgTypeToShow=='con' || (cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this post'></div>";
-        echo "<div class='cg_hover_effect cg_add_multiple_files_to_post ".(($ImgTypeToShow=='con' || (cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this post'></div>";
+            echo "<div class='cg_add_multiple_files_to_post_text cg_hide_override'>Add files</div>";
+            echo "<div class='cg_hover_effect cg_add_multiple_files_to_post_prev cg_hide_override cg_visibility_hidden ".(($ImgTypeToShow=='con' || (cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this entry'></div>";
+            echo "<div class='cg_hover_effect cg_add_multiple_files_to_post cg_hide_override ".(($ImgTypeToShow=='con' || (cg_get_version()=='contest-gallery' && count($MultipleFiles)>=10) || (cg_get_version()=='contest-gallery-pro' && count($MultipleFiles)>=10)) ? 'cg_hide' : '')."' title='Add additional files to this entry'></div>";
             echo "<div data-cg-rThumb='$rThumb' class='cg_hover_effect cg_rotate_image_backend ".(((cg_is_is_image($ImgTypeToShow))) ? '' : 'cg_hide')."' title='Rotate image'></div>";
         }
         echo "<input type='hidden' class='cg_disabled_send cg_multiple_files_for_post cg_input_vars_count' name='cg_multiple_files_for_post[$id]' value='$MultipleFilesString' >";
         echo "<input type='hidden' class='cg_disabled_send cg_input_vars_count cg_rThumb' name='cg_rThumb[$id]' value='$rThumb' >";
 
+        if($ImgType!='con'){
+            echo "<div class='cg_manage_multiple_files' >Add, manage, or replace file/s</div>";
+        }
+
         // Add additional files released in v18 and available for all galleries copied or created since v17
         if((float)$optionsSQL->Version>=17){
             if(!empty($MultipleFiles)){
                 $MultipleFilesCount = count($MultipleFiles)-1;
-                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post_prev' title='Manage additional files of this file'></div>";
-                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post' title='Manage additional files of this file'>+$MultipleFilesCount</div>";
+                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post_prev' title='Manage additional files of this entry'></div>";
+                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post' title='Manage additional files of this entry'>+$MultipleFilesCount</div>";
             }else{
-                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post_prev cg_hide' title='Manage additional files of this file'></div>";
-                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post cg_hide' title='Manage additional files of this file'></div>";
+                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post_prev cg_hide' title='Manage additional files of this entry'></div>";
+                echo "<div class='cg_hover_effect cg_manage_multiple_files_for_post cg_hide' title='Manage additional files of this entry'></div>";
             }
         }
 
@@ -456,6 +600,18 @@ if($isAjaxCall){
             }
 
             echo '<span class="cg-info-container cg-info-container-gallery-user" style="display: none;margin-left:-31px !important;'.$checkCookieIdOrIPMarginLeft.'">Searched value is in one of the following fields: file name, exif data, entry id, user email, username'.$checkCookieIdOrIP.'<br><br><b>NOTE:</b> searching in frontend always search for nickname... not username</span>';
+
+            echo "<input type='hidden' class='cg_wp_upload_id' value='$WpUpload'>";
+            echo "<input type='hidden' class='cg_real_id' value='$id'>";
+            echo "<input type='hidden' class='cg_table_id' value='$id'>";
+            echo "<input type='hidden' class='cg_type' value='$post_mime_type_fist_part'>";
+            echo "<input type='hidden' class='cg_image_type_to_show' value='$ImgTypeToShow'>";
+            echo "<input type='hidden' class='cg_image_src_large_to_show' value='$imgSrcLargeToShow'>";
+
+            echo "<input type='hidden' class='cg_ecommerce_entry' value='$EcommerceEntry'>";
+
+            echo "<input type='hidden' class='IsImageType' value='".(cg_is_is_image($ImgType) ? '1' : '0')."'>";
+
             echo "<input type='hidden' class='cg_wp_post_title' value='$post_title'>";
             echo "<input type='hidden' class='cg_wp_post_name' value='$post_name'>";
             echo "<input type='hidden' class='cg_wp_post_content' value='$post_description'>";
@@ -472,49 +628,183 @@ if($isAjaxCall){
         if((float)$optionsSQL->Version<17){
             if($ImgType=='jpg' OR $ImgType=='jpeg' OR $ImgType=='png' OR $ImgType=='gif' OR $ImgType=='ico'){
                 echo "<div class='cg_backend_rotate_image'>";
-	            echo "Deprecated.... copy this gallery to use modern rotate options method";
-	            /*echo "<a class='cg_image_action_href cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&cg_image_rotate=true&cg_image_id=$id&cg_image_wp_id=$WpUpload\"><span class='cg_image_action_span'>Rotate Image</span></a>";*/
+                echo "Deprecated.... copy this gallery to use modern rotate options method";
+                /*echo "<a class='cg_image_action_href cg_load_backend_link' href=\"?page=".cg_get_version()."/index.php&option_id=$GalleryID&cg_image_rotate=true&cg_image_id=$id&cg_image_wp_id=$WpUpload\"><span class='cg_image_action_span'>Rotate Image</span></a>";*/
                 echo "</div>";
             }else{
                 echo "<div style='padding:0;margin-top: 10px;'></div>";
             }
         }
 
-        echo '<div class="cg_backend_image_full_size_target" data-file-type="'.$ImgTypeToShow.'"  data-name-pic="'.$NamePicToShow.'" data-original-src="'.$sourceOriginalImgShow.'" >';
+        if($EcommerceEntry>0){
+            $currencyChar = $currenciesArray[$CurrencyShort];
 
-            if(empty($allWpPostsByWpUploadIdArray[$WpUpload]) && $ImgTypeToShow!='con'){
-                echo '<div class="cg_backend_image_full_size_target_empty" >';
-                echo "</div>";
-            }else if(cg_is_alternative_file_type_file($ImgTypeToShow)){
-                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
-                    echo '<div class="cg_backend_image_full_size_target_'.$ImgTypeToShow.' cg_backend_image_full_size_target_alternative_file_type" data-cg-file-type="'.$ImgTypeToShow.'"></div>';
-                echo '</a>';
-            }else if(cg_is_alternative_file_type_video($ImgTypeToShow)){
-                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
-                    echo '<video width="160" height="106"  >';
-                        echo '<source src="'.$sourceOriginalImgShow.'" type="video/mp4">';
-                        echo '<source src="'.$sourceOriginalImgShow.'" type="video/'.$ImgTypeToShow.'">';
-                    echo '</video>';
-                echo '</a>';
-            }else if($ImgTypeToShow=='con'){
-                echo '<div class="cg_backend_image cg_backend_image_con_entry"><span>Contact form entry<br>ID: '.$id.'</span></div>';
-            }else{
-                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size" alt="Show full size">
-                <div class="cg'.$rThumbToShow.'degree cg_backend_image" style="background: url('.$imgSrcLargeToShow.') no-repeat center" ></div></a>';
+            $priceStringToShow = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$Price);
+
+            $SaleString = '';
+            if($SaleType=='download'){
+                $SaleString = 'Download';
             }
+            if($SaleType=='shipping'){
+                $SaleString = 'Shipping';
+            }
+            if($SaleType=='service'){
+                $SaleString = 'Service';
+            }
+
+            $ShippingCostsString = '';
+            $ShippingPriceStringToShowContainer = '';
+            if($IsShipping){
+                $ShippingCostsString = 'Shipping';
+                if($IsAlternativeShipping){
+                    $AlternativeShippingForShipping = $AlternativeShipping;
+                    if($PriceDivider==','){
+                        $AlternativeShippingForShipping = str_replace(strval($AlternativeShipping),'.',',');
+                    }
+                    $shippingPriceStringToShow = $currencyChar.$AlternativeShippingForShipping;
+                    if($CurrencyPosition=='right'){
+                        $shippingPriceStringToShow = $AlternativeShippingForShipping.$currencyChar;
+                    }
+                    $ShippingPriceStringToShowContainer .= "<br><span class='cg_sale_shipping' >Extra shipping ($shippingPriceStringToShow)</span>";
+                }else{
+                    if($PriceDivider==','){
+                        $ShippingOptionValue = str_replace($ShippingOptionValue,'.',',');
+                    }
+                    $shippingPriceStringToShow = $currencyChar.$ShippingOptionValue;
+                    if($CurrencyPosition=='right'){
+                        $shippingPriceStringToShow = strval($ShippingOptionValue).$currencyChar;
+                    }
+                    $ShippingPriceStringToShowContainer .= "<br><span class='cg_sale_shipping' >Default shipping ($shippingPriceStringToShow)</span>";
+                }
+            }else{
+                $ShippingPriceStringToShowContainer .= "<br><span class='cg_sale_shipping cg_hide' ></span>";
+            }
+            $ShippingPriceStringToShowContainer = ''; // so far do not show
+            echo '<div class="cg_for_sale_price_container"><span class="cg_for_sale_price_string">'.$SaleString.'</span><br><span class="cg_for_sale_price">'.$priceStringToShow.'</span>'.$ShippingPriceStringToShowContainer.'</div>';
+
+        }else{
+            $SaleString = 'Sale download or shipping';
+            echo '<div class="cg_for_sale_price_container cg_hide"><span class="cg_for_sale_price_string">'.$SaleString.'</span><br><span class="cg_for_sale_price"></span></div>';
+        }
+
+        if(isset($saleItemsCountArray[$id])){
+            echo '<a target="_blank" href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&cg_orders=true&cg_item_ids='.$id.'&cg_go_to=cgSales">'.
+                '<div class="cg_for_sale_price_container cg_go_to_sales" style="top:125px;"><span class="cg_for_sale_price_string">Sales</span><br><span class="cg_for_sale_price">'.$saleItemsCountArray[$id].'</span></div>'.
+                '</a>';
+        }
+
+        if($EcommerceEntry){
+            $EcommerceEntryAndWpUploadIdsJson = json_encode($EcommerceEntryAndWpUploadIds);
+            echo "<input type='hidden' disabled class='ecommerceEntryAndDownload' name='ecommerceEntryAndDownload[$id][$EcommerceEntry]'  value='$EcommerceEntryAndWpUploadIdsJson'>";
+            echo "<input type='hidden' disabled class='removeEcommerceEntryWpUploadIds' name='removeEcommerceEntryWpUploadIds[$id][$EcommerceEntry]'  value=''>";
+        }
+
+        echo "<input type='hidden' class='isEcommerceEntryAndDownload' value='$isEcommerceEntryAndDownload'>";
+        echo "<input type='hidden' class='Price' value='$Price'>";
+        echo "<input type='hidden' class='CurrencyShort' value='$CurrencyShort'>";
+        echo "<input type='hidden' class='CurrencySymbol' value='$CurrencySymbol'>";
+        echo "<input type='hidden' class='CurrencyPosition' value='$CurrencyPosition'>";
+        echo "<input type='hidden' class='PriceDivider' value='$PriceDivider'>";
+        echo "<input type='hidden' class='WatermarkSettings' value='$WatermarkSettings'>";
+        echo "<input type='hidden' class='WpUploadFilesForSale' value='$WpUploadFilesForSale'>";
+        echo "<input type='hidden' class='SaleTitle' value='$SaleTitle'>";
+        echo "<input type='hidden' class='SaleDescription' value='$SaleDescription'>";
+        echo "<input type='hidden' class='SaleType' value='$SaleType'>";
+        echo "<input type='hidden' class='SaleAmountMin' value='$SaleAmountMin'>";
+        echo "<input type='hidden' class='SaleAmountMax' value='$SaleAmountMax'>";
+        echo "<input type='hidden' class='HasTax' value='$HasTax'>";
+        echo "<input type='hidden' class='Tax' value='$Tax'>";
+        echo "<input type='hidden' class='AlternativeShipping' value='$AlternativeShipping'>";
+        echo "<input type='hidden' class='IsShipping' value='$IsShipping'>";
+        echo "<input type='hidden' class='IsAlternativeShipping' value='$IsAlternativeShipping'>";
+        echo "<input type='hidden' class='imgSrcFullWidth' value='$imgSrcFullWidth'>";
+        echo "<input type='hidden' class='imgSrcFullHeight' value='$imgSrcFullHeight'>";
+
+        echo '<div class="cg_backend_image_full_size_target '.$cg_ecom_video.'" data-file-type="'.$ImgTypeToShow.'"  data-name-pic="'.$NamePicToShow.'" data-original-src="'.$sourceOriginalImgShow.'" >';
+
+        if(empty($allWpPostsByWpUploadIdArray[$WpUpload]) && $ImgTypeToShow!='con'){
+            echo '<div class="cg_backend_image_full_size_target_empty" >';
+            echo "</div>";
+        }else if(cg_is_alternative_file_type_file($ImgTypeToShow)){
+            echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
+            echo '<div class="cg_backend_image_full_size_target_'.$ImgTypeToShow.' cg_backend_image_full_size_target_alternative_file_type" data-cg-file-type="'.$ImgTypeToShow.'"><span class="cg_post_title">'.$post_title.'</span></div>';
+            echo '</a>';
+        }else if(cg_is_alternative_file_type_video($ImgTypeToShow)){
+            if($isFirstFileIsEcommerceDownload){
+                echo '<div class="cg_backend_image_full_size_target_'.$ImgTypeToShow.'  cg_backend_image_full_size_target_child_video " data-cg-file-type="'.$ImgTypeToShow.'"><span class="cg_post_title">'.$post_title.'</span></div>';
+            }else{
+                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
+                echo '<video width="160" height="106"  >';
+                echo '<source src="'.$sourceOriginalImgShow.'?time='.time().'" type="video/mp4">';
+                echo '<source src="'.$sourceOriginalImgShow.'?time='.time().'" type="video/'.$ImgTypeToShow.'">';
+                echo '</video>';
+                echo '</a><span class="cg_post_title cg_video">'.$post_title.'</span>';
+            }
+        }else if($ImgTypeToShow=='con'){
+            echo '<div class="cg_backend_image cg_backend_image_con_entry"><span>Contact form entry<br>Entry ID: '.$id.'</span></div>';
+        }else{
+            echo '<a href="'.$sourceOriginalImgShow.'?time='.time().'" target="_blank" title="Show full size" alt="Show full size">
+                <div class="cg'.$rThumbToShow.'degree cg_backend_image" style="background: url('.($imgSrcLargeToShow.'?time='.time()).') no-repeat center" ></div></a>';
+        }
         echo "</div>";
         echo '<div class="cg_backend_info_upload_date_container cg_backend_rotate_css_based cg_hide">';
-            echo "<div class=\"cg_image_action_href\" style=\"/* float:right; */width: 131px;margin: 15px auto 5px;\"><div class=\"cg_image_action_span\" style=\"
+        echo "<div class=\"cg_image_action_href\" style=\"/* float:right; */width: 131px;margin: 15px auto 5px;\"><div class=\"cg_image_action_span\" style=\"
         width: 121px; text-align: center;\"><b>NOTE:</b> Image rotation is CSS based. The original image source will not be rotated.</div>";
-            echo '</div>';
+        echo '</div>';
         echo '</div>';
         echo '<div class="cg_backend_info_upload_date_container cg_backend_save_changes cg_hide">';
-            echo "<div class=\"cg_image_action_href cg_go_to_save_button\" style=\"/* float:right; */width: 131px;margin: 15px auto 5px;\"><div class=\"cg_image_action_span\" style=\"
+        echo "<div class=\"cg_image_action_href cg_go_to_save_button\" style=\"/* float:right; */width: 131px;margin: 15px auto 5px;\"><div class=\"cg_image_action_span\" style=\"
         width: 121px; text-align: center;\">Save changes</div>";
-            echo '</div>';
+        echo '</div>';
         echo '</div>';
         echo '<div class="cg_backend_info_upload_date_container">
-<span class="cg_backend_info_details_small">ID: '.$id.'<br>Added on<br>'.$uploadTime.'</span>';
+<span class="cg_backend_info_details_small"><b>Entry ID: '.$id.'</b><br>Added on<br>'.$uploadTime.'</span>';
+
+        $cg_ecommerce_sale_download_original_source_container_cg_hide = ($EcommerceEntry>0) ? '' : 'cg_hide';
+
+        echo '<div class="cg_ecommerce_sale_download_original_source_container '.$cg_ecommerce_sale_download_original_source_container_cg_hide.'" style="margin-top: 10px;
+    margin-bottom: 10px;">';
+
+        //    window.location = window.location.origin+window.location.pathname+window.location.search+'&cg_download_original_source_for_ecommerce_sale=true'+'&cgGalleryID='+GalleryID+'&cg_real_id='+cg_real_id
+        if($isEcommerceEntryAndDownload){
+            if(!empty($value->MultipleFiles) && $value->MultipleFiles!='""' && count($EcommerceEntryAndWpUploadIds)){
+                echo '<a class="cg_image_action_href cg_download_multiple_files_zip" href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&cg_download_original_source_for_ecommerce_sale=true&cg_real_id='.$id.'&cg_download_cookie=cg_download_cookie_'.$id.'" data-cg-download-cookie="cg_download_cookie_'.$id.'" >';
+                echo '<div class="cg_image_action_span" style="width: 130px;padding: 5px;margin: 5px auto;">';
+                echo 'Download originals for selling';
+                echo "</div>";
+                echo "</a>";
+            }else{
+                echo '<a class="cg_image_action_href" href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&cg_download_original_source_for_ecommerce_sale=true&cg_real_id='.$id.'" >';
+                echo '<div class="cg_image_action_span" style="width: 130px;padding: 5px;margin: 5px auto;">';
+                echo 'Download original for selling';
+                echo "</div>";
+                echo "</a>";
+            }
+        }
+
+        if(!empty($DownloadKeysCsvName)){
+            echo "<input type='hidden' class='cg_download_keys_csv_name' value='".$DownloadKeysCsvName."'>";
+            echo '<a class="cg_image_action_href cg_download_keys_csv_url " href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&cg_download_keys_for_ecommerce_sale=true&cg_real_id='.$id.'" >';
+            echo '<div class="cg_image_action_span" style="width: 130px;padding: 5px;margin: 5px auto;">';
+            echo 'Download Keys';
+            echo "</div>";
+            echo "</a>";
+        }
+
+        if(!empty($ServiceKeysCsvName)){
+            echo "<input type='hidden' class='cg_service_keys_csv_name' value='".$ServiceKeysCsvName."'>";
+            echo '<a class="cg_image_action_href cg_service_keys_csv_url " href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&cg_service_keys_for_ecommerce_sale=true&cg_real_id='.$id.'" >';
+            echo '<div class="cg_image_action_span" style="width: 130px;padding: 5px;margin: 5px auto;">';
+            echo 'Service Keys';
+            echo "</div>";
+            echo "</a>";
+        }
+
+        echo '<div class="cg_ecommerce_sale_download_original_source_helper">';
+        echo "</div>";
+        echo "</div>";
+        echo '<div class="cg_backend_info_upload_date_container">
+<span class="cg_backend_info_details_small">Added on (server-time)<br>'.$uploadTime.'</span>';
 
         if($RegUserUploadOnly==3){
             echo '<span class="cg_backend_info_details_small">IP '.$IP.'</span>';
@@ -526,6 +816,7 @@ if($isAjaxCall){
                 echo "<input type='hidden' class='cg_cookie_id_or_ip' value='".$CookieId."'>";
             }
         }
+        echo '</div>';
         echo '</div>';
 
 // eventually for future versions
@@ -682,29 +973,29 @@ if($isAjaxCall){
                 //echo "<br>averageStars: $averageStars<br>";
             }else{$countRtotalCheck=0; $averageStarsRounded = 0;}
 
-           // var_dump(intval($countR));
-          //  var_dump(intval($rating));
-           // var_dump(intval($value->CountRtotalSumAdd));
+            // var_dump(intval($countR));
+            //  var_dump(intval($rating));
+            // var_dump(intval($value->CountRtotalSumAdd));
 
             for($iR=1;$iR<=$AllowRating-10;$iR++){
                 ${'starTest'.$iR} = 'cg_gallery_rating_div_one_star_off';
             }
 
-/*            $starTest1 = 'cg_gallery_rating_div_one_star_off';
-            $starTest2 = 'cg_gallery_rating_div_one_star_off';
-            $starTest3 = 'cg_gallery_rating_div_one_star_off';
-            $starTest4 = 'cg_gallery_rating_div_one_star_off';
-            $starTest5 = 'cg_gallery_rating_div_one_star_off';*/
+            /*            $starTest1 = 'cg_gallery_rating_div_one_star_off';
+                        $starTest2 = 'cg_gallery_rating_div_one_star_off';
+                        $starTest3 = 'cg_gallery_rating_div_one_star_off';
+                        $starTest4 = 'cg_gallery_rating_div_one_star_off';
+                        $starTest5 = 'cg_gallery_rating_div_one_star_off';*/
 
             for($iR=1;$iR<=$AllowRating-10;$iR++){
                 ${'star'.$iR.'Class'} = 'cg_backend_star_off';
             }
 
-/*            $star1Class = 'cg_backend_star_off';
-            $star2Class = 'cg_backend_star_off';
-            $star3Class = 'cg_backend_star_off';
-            $star4Class = 'cg_backend_star_off';
-            $star5Class = 'cg_backend_star_off';*/
+            /*            $star1Class = 'cg_backend_star_off';
+                        $star2Class = 'cg_backend_star_off';
+                        $star3Class = 'cg_backend_star_off';
+                        $star4Class = 'cg_backend_star_off';
+                        $star5Class = 'cg_backend_star_off';*/
 
             for($iR=1;$iR<=$AllowRating-10;$iR++){
                 if($iR==$AllowRating-10){// then must be last one!
@@ -740,7 +1031,6 @@ if($isAjaxCall){
             if($Manipulate==1){
 
                 $countManipulateMultiplicatedHide = '';
-
                 if($countManipulateCummulated<1){
                     $countManipulateMultiplicatedHide = 'cg_hide';
                 }
@@ -754,17 +1044,17 @@ if($isAjaxCall){
                 // CONTINUE HERE!!!!
                 echo '<div class="cg_stars_overview">';
 
-                    echo "<div class='cg_backend_star_number'>".$iR."</div>";
-                    echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
-                    echo "<div class='cg_stars_overview_countR cg_rating_value_countR".$iR."' >".${'countR'.$iR}."</div>";
-                    echo "<div class='cg_stars_overview_equal' > = </div>";
-                    echo "<div class='cg_stars_overview_rating_cummulated' > ".${'ratingCummulated'.$iR}." </div>";
+                echo "<div class='cg_backend_star_number'>".$iR."</div>";
+                echo "<div class='cg_backend_star cg_backend_five_star cg_backend_star_on'></div>";
+                echo "<div class='cg_stars_overview_countR cg_rating_value_countR".$iR."' >".${'countR'.$iR}."</div>";
+                echo "<div class='cg_stars_overview_equal' > = </div>";
+                echo "<div class='cg_stars_overview_rating_cummulated' > ".${'ratingCummulated'.$iR}." </div>";
 
-                    if($Manipulate==1){
-                        $cg_hide = (${'addCountR'.$iR}>=1) ? '' : 'cg_hide';
-                        ${'addCountR'.$iR.'multiplicated'} = ${'addCountR'.$iR} * $iR;
-                        echo "<div class='cg_rating_value_countR_additional_votes cg_rating_value_countR_additional_votes_".$iR." $cg_hide'>".${'addCountR'.$iR.'multiplicated'}."</div>";
-                    }
+                if($Manipulate==1){
+                    $cg_hide = (${'addCountR'.$iR}>=1) ? '' : 'cg_hide';
+                    ${'addCountR'.$iR.'multiplicated'} = ${'addCountR'.$iR} * $iR;
+                    echo "<div class='cg_rating_value_countR_additional_votes cg_rating_value_countR_additional_votes_".$iR." $cg_hide'>".${'addCountR'.$iR.'multiplicated'}."</div>";
+                }
 
                 echo "</div>";
             }
@@ -882,7 +1172,7 @@ if($isAjaxCall){
             echo "<input type='hidden' class='cg_value_origin_5_star_countBeforeInput' value='$countR' >";
 
             for($iR=$AllowRating-10;$iR>=1;$iR--){
-                    echo "<input type='hidden' class='cg_value_origin_5_star_addCountR$iR cg_value_origin_5_star_to_cumulate cg_input_vars_count cg_disabled_send' value='".${'addCountR'.$iR}."' name='addCountR".$iR."[$id]' >";
+                echo "<input type='hidden' class='cg_value_origin_5_star_addCountR$iR cg_value_origin_5_star_to_cumulate cg_input_vars_count cg_disabled_send' value='".${'addCountR'.$iR}."' name='addCountR".$iR."[$id]' >";
                 echo "<input type='hidden' class='cg_value_origin_5_only_value_$iR' value='".${'countR'.$iR.'origin'}."' >";
             }
 
@@ -991,7 +1281,7 @@ if($isAjaxCall){
                         echo "<div class='cg_image_title_container' >";
                         echo "$formvalue:<br/>";
                         echo "<input type='text' value='$getEntries1' name='content[$id][$formFieldId][short-text]'  maxlength='1000' class='cg_image_title cg_short_text cg_input_vars_count cg_disabled_send cg_input_by_search_sort_$formFieldId'>";
-                        echo "<img src='$titleIcon' title='Insert original WordPress file title if exists' alt='Insert original WordPress file title if exists' class='$hideWpFileInfoToInsert cg_title_icon' />";
+                        echo "<img src='$titleIcon' title='Insert original WordPress title' alt='Insert original WordPress file title' class='$hideWpFileInfoToInsert cg_title_icon' />";
                         echo "<input type='hidden' class='post_title' value='$post_title' >";
 
                         echo "</div>";
@@ -1246,7 +1536,6 @@ if($isAjaxCall){
 
                         $i=0;
 
-
                     }
 
                     if($formvalue=='comment-f'){$fieldtype="kf"; $i=1; continue;}
@@ -1350,114 +1639,41 @@ if($isAjaxCall){
 
             if(function_exists('exif_read_data')){
 
-                    echo '<div class="cg_image_title_container cg_exif_data_container '.((($ImgType=='jpg' OR $ImgType=='jpeg' OR $ImgType=='png' OR $ImgType=='gif' OR $ImgType=='ico')) ? '' : 'cg_hide').'">Available EXIF data:';
-                        echo '<div class="cg-center-image-exif-data">';
-                        echo '<span class="'.((!$exifData) ? '' : 'cg_hide').' cg-center-image-exif-no-data">Image has no EXIF data</span>';
-                        echo '<span class="cg_hide cg-center-image-exif-data-not-checked">EXIF data will be checked after "Save changes"</span>';
+                echo '<div class="cg_image_title_container cg_exif_data_container '.((($ImgType=='jpg' OR $ImgType=='jpeg' OR $ImgType=='png' OR $ImgType=='gif' OR $ImgType=='ico')) ? '' : 'cg_hide').'">Available EXIF data:';
+                echo '<div class="cg-center-image-exif-data">';
+                echo '<span class="'.((!$exifData) ? '' : 'cg_hide').' cg-center-image-exif-no-data">Image has no EXIF data</span>';
+                echo '<span class="cg_hide cg-center-image-exif-data-not-checked">EXIF data will be checked after "Save changes"</span>';
 
-                        $DateTimeOriginal = '';
-                        if(!empty($exifData['DateTimeOriginal'])){
-                            $DateTimeOriginal = $exifData['DateTimeOriginal'];
-                            $DateTimeOriginal = explode(' ',$DateTimeOriginal);
-                            $DateTimeOriginal = $DateTimeOriginal[0];
-                            $DateTimeOriginal = str_replace(':','-',$DateTimeOriginal);
-                        }
+                $DateTimeOriginal = '';
+                if(!empty($exifData['DateTimeOriginal'])){
+                    $DateTimeOriginal = $exifData['DateTimeOriginal'];
+                    $DateTimeOriginal = explode(' ',$DateTimeOriginal);
+                    $DateTimeOriginal = $DateTimeOriginal[0];
+                    $DateTimeOriginal = str_replace(':','-',$DateTimeOriginal);
+                }
 
-                        echo '<div class="'.((!empty($exifData['DateTimeOriginal'])) ? '' : 'cg_hide').' cg-exif cg-exif-date-time-original cg-exif '.$cgProFalse.'"><span class="cg-exif-date-time-original-img cg-exif-img"></span><span class="cg-exif-date-time-original-text cg-exif-text">'.$DateTimeOriginal.'</span></div>';
+                echo '<div class="'.((!empty($exifData['DateTimeOriginal'])) ? '' : 'cg_hide').' cg-exif cg-exif-date-time-original cg-exif '.$cgProFalse.'"><span class="cg-exif-date-time-original-img cg-exif-img"></span><span class="cg-exif-date-time-original-text cg-exif-text">'.$DateTimeOriginal.'</span></div>';
 
-                        $MakeAndModel = '';
-                        if(!empty($exifData['MakeAndModel'])){// Make And Model or only Model might be available
-                            $MakeAndModel = $exifData['MakeAndModel'];
-                        } else if(!empty($exifData['Model'])){// Make And Model or only Model might be available
-                            $MakeAndModel = $exifData['Model'];
-                        }
+                $MakeAndModel = '';
+                if(!empty($exifData['MakeAndModel'])){// Make And Model or only Model might be available
+                    $MakeAndModel = $exifData['MakeAndModel'];
+                } else if(!empty($exifData['Model'])){// Make And Model or only Model might be available
+                    $MakeAndModel = $exifData['Model'];
+                }
 
-                        echo '<div class="'.((!empty($exifData['MakeAndModel'])) ? '' : 'cg_hide').' cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.$MakeAndModel.'</span></div>';
+                echo '<div class="'.((!empty($exifData['MakeAndModel'])) ? '' : 'cg_hide').' cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.$MakeAndModel.'</span></div>';
 
-                        $ApertureFNumber = '';
-                        echo '<div class="'.((!empty($exifData['ApertureFNumber'])) ? '' : 'cg_hide').' cg-exif cg-exif-aperturefnumber cg-exif"><span class="cg-exif-aperturefnumber-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.((!empty($exifData['ApertureFNumber'])) ? $exifData['ApertureFNumber'] : '').'</span></div>';
-                            echo '<div class="'.((!empty($exifData['ExposureTime'])) ? '' : 'cg_hide').' cg-exif cg-exif-exposuretime cg-exif"><span class="cg-exif-exposuretime-img cg-exif-img"></span><span class="cg-exif-exposuretime-text cg-exif-text">'.((!empty($exifData['ExposureTime'])) ? $exifData['ExposureTime'] : '').'</span></div>';
-                            echo '<div class="'.((!empty($exifData['ISOSpeedRatings'])) ? '' : 'cg_hide').' cg-exif cg-exif-isospeedratings cg-exif"><span class="cg-exif-isospeedratings-img cg-exif-img"></span><span class="cg-exif-isospeedratings-text cg-exif-text">'.((!empty($exifData['ISOSpeedRatings'])) ? $exifData['ISOSpeedRatings'] : '').'</span></div>';
-                            echo '<div class="'.((!empty($exifData['FocalLength'])) ? '' : 'cg_hide').' cg-exif cg-exif-focallength cg-exif"><span class="cg-exif-focallength-img cg-exif-img"></span><span class="cg-exif-focallength-text cg-exif-text">'.((!empty($exifData['FocalLength'])) ? $exifData['FocalLength'] : '').'</span></div>';
-                        echo '</div>';
+                $ApertureFNumber = '';
+                echo '<div class="'.((!empty($exifData['ApertureFNumber'])) ? '' : 'cg_hide').' cg-exif cg-exif-aperturefnumber cg-exif"><span class="cg-exif-aperturefnumber-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.((!empty($exifData['ApertureFNumber'])) ? $exifData['ApertureFNumber'] : '').'</span></div>';
+                echo '<div class="'.((!empty($exifData['ExposureTime'])) ? '' : 'cg_hide').' cg-exif cg-exif-exposuretime cg-exif"><span class="cg-exif-exposuretime-img cg-exif-img"></span><span class="cg-exif-exposuretime-text cg-exif-text">'.((!empty($exifData['ExposureTime'])) ? $exifData['ExposureTime'] : '').'</span></div>';
+                echo '<div class="'.((!empty($exifData['ISOSpeedRatings'])) ? '' : 'cg_hide').' cg-exif cg-exif-isospeedratings cg-exif"><span class="cg-exif-isospeedratings-img cg-exif-img"></span><span class="cg-exif-isospeedratings-text cg-exif-text">'.((!empty($exifData['ISOSpeedRatings'])) ? $exifData['ISOSpeedRatings'] : '').'</span></div>';
+                echo '<div class="'.((!empty($exifData['FocalLength'])) ? '' : 'cg_hide').' cg-exif cg-exif-focallength cg-exif"><span class="cg-exif-focallength-img cg-exif-img"></span><span class="cg-exif-focallength-text cg-exif-text">'.((!empty($exifData['FocalLength'])) ? $exifData['FocalLength'] : '').'</span></div>';
+                echo '</div>';
 
-                    echo '</div>';
+                echo '</div>';
 
             }
 
-            if(!empty($WpPage)){
-                echo "<div class='cg_entry_pages_container' >";
-                    echo "<div style='margin-bottom: 5px;'>";
-                        echo "Pages for this entry:";
-                    echo "</div>";
-                    echo "<div class='cg_entry_pages'>";
-                        if(get_post_status( $WpPage ) == 'trash'){
-                            echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
-                                echo "cg_gallery <b>moved to trash</b> - can be restored";
-                            echo "</a>";
-                        }else{
-                            $permalink = get_permalink($WpPage);
-                            if($permalink===false){
-                                echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
-                                echo "cg_gallery <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
-                                echo "</a>";
-                            }else{
-                                echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
-                                echo "cg_gallery";
-                                echo "</a>";
-                            }
-                        }
-                        if(get_post_status( $WpPageUser ) == 'trash'){
-                            echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
-                                echo "cg_gallery_user <b>moved to trash</b> - can be restored";
-                            echo "</a>";
-                        }else{
-                            $permalink = get_permalink($WpPageUser);
-                            if($permalink===false){
-                                echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
-                                echo "cg_gallery_user <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
-                                echo "</a>";
-                            }else{
-                                echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
-                                echo "cg_gallery_user";
-                                echo "</a>";
-                            }
-                        }
-                        if(get_post_status( $WpPageNoVoting ) == 'trash'){
-                            echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
-                                echo "cg_gallery_no_voting <b>moved to trash</b> - can be restored";
-                            echo "</a>";
-                        }else{
-                            $permalink = get_permalink($WpPageNoVoting);
-                            if($permalink===false){
-                                echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
-                                echo "cg_gallery_no_voting <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
-                                echo "</a>";
-                            }else{
-                                echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
-                                echo "cg_gallery_no_voting";
-                                echo "</a>";
-                            }
-                        }
-                        if(get_post_status( $WpPageWinner ) == 'trash'){
-                            echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url'>";
-                                echo "cg_gallery_winner <b>moved to trash</b> - can be restored";
-                            echo "</a>";
-                        }else{
-                            $permalink = get_permalink($WpPageWinner);
-                            if($permalink===false){
-                                echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0'>";
-                                echo "cg_gallery_winner <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
-                                echo "</a>";
-                            }else{
-                                echo "<a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
-                                echo "cg_gallery_winner";
-                                echo "</a>";
-                            }
-                        }
-                    echo "</div>";
-                echo "</div>";
-            }
 
             if ($r>=4) {
                 echo "</div>"; //Bild-Uploadfeld immer dabei, dasswegen r>=4 zum Schluss.
@@ -1465,23 +1681,120 @@ if($isAjaxCall){
 
             else{
 
-                echo "&nbsp;";
+                echo "";
 
             }
-
-
 
         }
 
         else{
 
-            echo "&nbsp;";
+            echo "";
 
+        }
+
+        if(!empty($WpPage)){
+            echo "<div class='cg_entry_pages_container' >";
+            echo "<div style='margin-bottom: 5px;'>";
+            echo "Pages for this entry:";
+            echo "</div>";
+            echo "<div class='cg_entry_pages'>";
+            if(get_post_status( $WpPage ) == 'trash'){
+                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
+                echo "cg_gallery <b>moved to trash</b> - can be restored";
+                echo "</a>";
+            }else{
+                $permalink = cg_get_guid($WpPage);
+                if($permalink===false){
+                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
+                    echo "cg_gallery <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                    echo "</a>";
+                }else{
+                    echo "<span data-cg-shortcode='[cg_gallery id=\"$GalleryID\" entry_id=\"$id\"]'><a href='".$permalink."' target='_blank' class='cg_entry_page_url''>";
+                    echo "cg_gallery";
+                    echo "</a> <span class='td_gallery_info_shortcode_edit cg_tooltip'></span></span>";
+                }
+            }
+            if(get_post_status( $WpPageUser ) == 'trash'){
+                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
+                echo "cg_gallery_user <b>moved to trash</b> - can be restored";
+                echo "</a>";
+            }else{
+                $permalink = cg_get_guid($WpPageUser);
+                if($permalink===false){
+                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
+                    echo "cg_gallery_user <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                    echo "</a>";
+                }else{
+                    echo "<span data-cg-shortcode='[cg_gallery_user id=\"$GalleryID\" entry_id=\"$id\"]'><a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
+                    echo "cg_gallery_user";
+                    echo "</a> <span class='td_gallery_info_shortcode_edit cg_tooltip'></span></span>";
+                }
+            }
+            if(get_post_status( $WpPageNoVoting ) == 'trash'){
+                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
+                echo "cg_gallery_no_voting <b>moved to trash</b> - can be restored";
+                echo "</a>";
+            }else{
+                $permalink = cg_get_guid($WpPageNoVoting);
+                if($permalink===false){
+                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
+                    echo "cg_gallery_no_voting <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                    echo "</a>";
+                }else{
+                    echo "<span data-cg-shortcode='[cg_gallery_no_voting id=\"$GalleryID\" entry_id=\"$id\"]'><a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
+                    echo "cg_gallery_no_voting";
+                    echo "</a> <span class='td_gallery_info_shortcode_edit cg_tooltip'></span></span>";
+                }
+            }
+            if(get_post_status( $WpPageWinner ) == 'trash'){
+                echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
+                echo "cg_gallery_winner <b>moved to trash</b> - can be restored";
+                echo "</a>";
+            }else{
+                $permalink = cg_get_guid($WpPageWinner);
+                if($permalink===false){
+                    echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
+                    echo "cg_gallery_winner <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                    echo "</a>";
+                }else{
+                    echo "<span data-cg-shortcode='[cg_gallery_winner id=\"$GalleryID\" entry_id=\"$id\"]'><a href='".$permalink."' target='_blank' class='cg_entry_page_url'>";
+                    echo "cg_gallery_winner";
+                    echo "</a> <span class='td_gallery_info_shortcode_edit cg_tooltip'></span></span>";
+                }
+            }
+            if(floatval($galleryDbVersion)>=22){
+                if(get_post_status( $WpPageEcommerce ) == 'trash'){
+                    echo "<a href='".get_bloginfo('wpurl') . "/wp-admin/edit.php?post_status=trash&post_type=contest-gallery' target='_blank' class='cg_entry_page_url cg_display_inline_block'>";
+                    echo "cg_gallery_ecommerce <b>moved to trash</b> - can be restored";
+                    echo "</a>";
+                }else{
+                    $permalink = cg_get_guid($WpPageEcommerce);
+                    if($permalink===false){
+                        echo "<a href='#' target='_blank' class='cg_entry_page_url cg_disabled_background_color_e0e0e0 cg_display_inline_block'>";
+                        echo "cg_gallery_ecommerce <b>deleted</b> - can be corrected in \"Edit options\" >>> \"Status, repair...\"";
+                        echo "</a>";
+                    }else{
+                        if($ImgTypeToShow!='con'){
+                            echo "<span data-cg-shortcode='[cg_gallery_ecommerce id=\"$GalleryID\" entry_id=\"$id\"]'><a href='".$permalink."' target='_blank' class='cg_entry_page_url '>";
+                            echo "cg_gallery_ecommerce";
+                            echo "</a> <span class='td_gallery_info_shortcode_edit cg_tooltip'></span></span>";
+                            echo "<span data-cg-shortcode='[cg_gallery_ecommerce id=\"$GalleryID\" entry_id=\"$id\" test=\"true\"]'><a href='".$permalink."?test=true' target='_blank' class='cg_entry_page_url '>";
+                            echo "cg_gallery_ecommerce test";
+                            echo "</a> <span class='td_gallery_info_shortcode_edit cg_tooltip'></span></span>";
+                        }else{
+                            echo "<span>cg_gallery_ecommerce and \"Sell settings\" are not available for simple contact entries</span>";
+                        }
+                    }
+                }
+            }
+
+            echo "</div>";
+            echo "</div>";
         }
 
         echo "</div>";
         echo "<div class='cg_backend_status_container'>";
-
 
         if($Active == 1){
             $Status = 'cg_status_activated';
@@ -1490,7 +1803,7 @@ if($isAjaxCall){
             $Status = 'cg_status_deactivated';
         }
 
-        echo "<div class='informdiv $Status' style='margin-bottom:18px;'>";
+        echo "<div class='informdiv $Status $cg_is_for_sale' style='margin-bottom:18px;'>";
 
         if($Active == 1){
             echo "<div class='cg_status_activated cg_status' style=\"
@@ -1522,36 +1835,43 @@ if($isAjaxCall){
     <span class="cg-info-container cg-info-container-gallery-user" style="top: 34px; margin-left: -237px; display: none;">Use cg_gallery_winner shortcode to display only winners</span>
     </div>';
 
-if($Active!=1){
-    echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_activate '.$ActiveStatus.'">
+        if($Active!=1){
+            echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_activate '.$ActiveStatus.'">
 <div class="cg_image_checkbox_action" >Activate</div>
 <div class="cg_image_checkbox_icon"></div>
 <input type="hidden" class="cg_image_checkbox_checkbox cg_input_vars_count"  disabled name="cg_activate['.$id.']" value="'.$id.'">
 </div>';
-}else{
-    echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_deactivate '.$DeactivateStatus.'">
+        }else{
+            echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_deactivate '.$DeactivateStatus.'">
 <div class="cg_image_checkbox_action" >Deactivate</div>
 <div class="cg_image_checkbox_icon"></div>
 <input type="hidden" class="cg_image_checkbox_checkbox cg_input_vars_count" disabled name="cg_deactivate['.$id.']" value="'.$id.'">
 </div>';
-}
+        }
 
 
-echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_delete" style="margin-bottom: 40px;">
+        echo '<div class="cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_delete" style="margin-bottom: 40px;">
 <div class="cg_image_checkbox_action">Delete</div>
 <div class="cg_image_checkbox_icon" style="margin-left: 50px;"></div>
 <input type="hidden" class="cg_image_checkbox_checkbox cg_input_vars_count cg_delete"  disabled name="cg_delete['.$id.']" value="'.$id.'">
 </div>';
 
-if($countSelectSQL>1){
-    echo "<div class=\"cg_hover_effect cg_image_action_href cg_go_to_save_button\" style=\"/* float:right; */width: 100px;\"><div class=\"cg_image_action_span\" style=\"
+        if($countSelectSQL>1){
+            echo "<div class=\"cg_hover_effect cg_image_action_href cg_go_to_save_button\" style=\"/* float:right; */width: 100px;\"><div class=\"cg_image_action_span\" style=\"
     width: 117px;
     text-align: center;
 \">Go save</div>";
 
-}
+        }
 
-echo '</div>';
+        echo '</div>';
+
+        if((float)$optionsSQL->Version>=22 && $ImgTypeToShow!='con'){
+            echo "<hr style='margin-top: 20px;'>";
+            echo "<div class=\"cg_sell\" >";
+            echo "<div class='cg_sell_button cg_sell_activate_button cg_sale_settings' data-cg-real-id='$id' >Sell settings</div>";
+            echo '</div>';
+        }
 
         if($Informed==1){echo "<br><br><b>Informed about activated image</b>";}
 
@@ -1561,7 +1881,50 @@ echo '</div>';
 
         echo "</div>";
 
+        // has to be done here so cgAddedEcommerceImageForDownload img tag appears
+        if(!empty($addedEcommerceImageForDownload[$realId])){
+            foreach ($addedEcommerceImageForDownload[$realId] as $WpUpload  => $base64hasToBeCreated){
+                $WpUploadFilesPostMeta = $wpdb->get_var("SELECT WpUploadFilesPostMeta FROM $tablename_ecommerce_entries WHERE pid = '$realId'");
+                if(!empty($WpUploadFilesPostMeta)){
+                    $WpUploadFilesPostMeta = unserialize($WpUploadFilesPostMeta);
+                }
+                if(!empty($WpUploadFilesPostMeta[$WpUpload])){
+                    $tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
+
+                    // #2 use collected data to move files to contest gallery folder
+                    $ecommerceFileFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/ecommerce/real-id-'.$realId;
+                    $ecommerceFileFolderWpUploadFolder = $ecommerceFileFolder.'/wp-upload-id-'.$WpUpload;
+                    if(!empty($WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['sizes']['large'])){
+                        $filename = $WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['sizes']['large']['file'];
+                    }else{
+                        $filename = substr($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file'],strrpos($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file'],'/')+1,strlen($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file']));
+                    }
+
+                    $source = $ecommerceFileFolderWpUploadFolder.'/'.$filename;
+
+                    // Read image path, convert to base64 encoding
+                    $imageData=trim(base64_encode(file_get_contents($source)));
+
+                    //var_dump('$source');
+                    //var_dump($source);
+
+                    //var_dump('mime_content_type($source)');
+                    //var_dump(mime_content_type($source));
+
+                    // Format the image SRC: data:{mime};base64,{data};
+                    $src = 'data:'.mime_content_type($source).';base64,'.$imageData;
+                    //$src =   $imageData;
+
+                    $addedEcommerceImageForDownload[$realId][$WpUpload] = $src;
+
+                    // has to be done this way, otherwise base64 src uncorrect for the watermark library
+                    echo '<img id="cgAddedEcommerceImageForDownload'.$realId.'_'.$WpUpload.'" src="' . $src . '" class="cg_hide">';
+                }
+            }
+        }
+
         echo "</div>";
+
         echo "</li>";
 
 
@@ -1570,6 +1933,16 @@ echo '</div>';
     echo "</ul>";
 
     echo "<div id='cgGallerySubmit'>";
+
+    ?>
+    <script data-cg-processing="true">
+        cgJsClassAdmin.gallery.vars.addedEcommerceImageForDownload = <?php echo json_encode($addedEcommerceImageForDownload); ?>;
+    </script>
+    <script data-cg-processing-for-reload-entry="true">
+        cgJsClassAdmin.gallery.vars.addedEcommerceImageForDownloadForReloadEntry = <?php echo json_encode($addedEcommerceImageForDownload); ?>;
+    </script>
+    <?php
+
 
     echo "<input type='hidden' name='chooseAction1' value='1'/>";
 
@@ -1623,10 +1996,12 @@ echo '</div>';
     }
     echo "<br>";
 
+
 }
 
 echo '</form>';
 echo '</div>';
+
 
 
 ?>

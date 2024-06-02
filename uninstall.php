@@ -12,6 +12,9 @@ include('functions/general/option/cg-update-blog-option.php');
 include('functions/general/option/cg-get-blog-option.php');
 include('functions/general/option/cg-delete-blog-option.php');
 include('functions/general/cg-remove-folder-recursively.php');
+include('functions/ecommerce/backend/gallery/cg-move-file-from-ecommerce-sell-folder.php');
+
+if(include('uninstall-check.php')){return;}
 
 if(!function_exists('contest_gal1ery_rm_uploads_content')){
     function contest_gal1ery_rm_uploads_content($dir){
@@ -114,6 +117,11 @@ if(!function_exists('cgDropTables')){
         $tablename_user_comment_mails = $wpdb->base_prefix . "$i"."contest_gal1ery_user_comment_mails";
         $tablename_user_vote_mails = $wpdb->base_prefix . "$i"."contest_gal1ery_user_vote_mails";
 
+	    $tablename_ecommerce_entries = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_entries";
+	    $tablename_ecommerce_options = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_options";
+	    $tablename_ecommerce_invoice_options = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_invoice_options";
+	    $tablename_ecommerce_orders = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_orders";
+	    $tablename_ecommerce_orders_items = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_orders_items";
 
         $sqlWpOptionsDelete = 'DELETE FROM ' . $wpOptions . ' WHERE';
         $sqlWpOptionsDelete .= ' option_name = %s';
@@ -153,6 +161,12 @@ if(!function_exists('cgDropTables')){
         $sql26 = "DROP TABLE $tablename_mail_user_vote";
         $sql27 = "DROP TABLE $tablename_user_comment_mails";
         $sql28 = "DROP TABLE $tablename_user_vote_mails";
+        $sql29 = "DROP TABLE $tablename_ecommerce_entries";
+        $sql30 = "DROP TABLE $tablename_ecommerce_options";
+        $sql31 = "DROP TABLE $tablename_ecommerce_invoice_options";
+        $sql32 = "DROP TABLE $tablename_ecommerce_orders";
+        $sql33 = "DROP TABLE $tablename_ecommerce_orders_items";
+
 
         $wpdb->query($sql);
         $wpdb->query($sql1);
@@ -207,6 +221,11 @@ if(!function_exists('cgDropTables')){
         $wpdb->query($sql26);
         $wpdb->query($sql27);
         $wpdb->query($sql28);
+        $wpdb->query($sql29);
+        $wpdb->query($sql30);
+        $wpdb->query($sql31);
+        $wpdb->query($sql32);
+        $wpdb->query($sql33);
 
         cg_delete_blog_option($i,"p_cgal1ery_reg_code");
         cg_delete_blog_option($i,"p_c1_k_g_r_9");
@@ -252,7 +271,7 @@ if (is_multisite()) {
 
     $wpBlogs = $wpdb->prefix . "blogs";
 
-    $getBlogIDs = $wpdb->get_results( "SELECT blog_id FROM $wpBlogs ORDER BY blog_id ASC" );
+	$getBlogIDs = $wpdb->get_results( "SELECT blog_id FROM $wpBlogs ORDER BY blog_id ASC" );
     foreach($getBlogIDs as $key => $value){
         foreach($value as $key1 => $value1){
             if($value1==1){
@@ -263,8 +282,18 @@ if (is_multisite()) {
                 $i=$value1."_";
                 $r=$value1;
             }
-            cgDropTables($i);
+
+	        $tablename_ecommerce_entries = $wpdb->prefix . "$i"."contest_gal1ery_ecommerce_entries";
+
+	        $EcommerceDownloadEntries = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_entries WHERE IsDownload='1' ORDER BY GalleryID DESC");
+
+	        foreach($EcommerceDownloadEntries as $EcommerceEntry){
+		        $isAllWpUploadsSuccessfulMoved = cg_move_file_from_ecommerce_sale_folder($EcommerceEntry->pid, $EcommerceEntry->GalleryID,$EcommerceEntry->id,false,true);
+	        }
+
+	        cgDropTables($i);
             cgRemoveFiles($r);
+
         }
     }
 }
@@ -272,10 +301,21 @@ else{
 
     if(include('uninstall-check.php')){return;}
 
+	global $wpdb;
+	$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
+
+	$EcommerceDownloadEntries = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_entries WHERE IsDownload='1' ORDER BY GalleryID DESC");
+
+	foreach($EcommerceDownloadEntries as $EcommerceEntry){
+		$isAllWpUploadsSuccessfulMoved = cg_move_file_from_ecommerce_sale_folder($EcommerceEntry->pid, $EcommerceEntry->GalleryID,$EcommerceEntry->id,false,true);
+	}
+
     $i='';
     $r=1;
+	// move entry files to original folder
     cgDropTables($i);
     cgRemoveFiles($r);
+
 }
 // Löschen von Tabellen und Files von Contest Gallery --- ENDE
 

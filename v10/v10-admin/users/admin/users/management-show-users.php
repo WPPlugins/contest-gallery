@@ -62,10 +62,6 @@ if(!empty($_POST['cg-search-gallery-id']) OR !empty($_GET['cg-search-gallery-id'
 $toSelect = "$wpUsers.ID, $wpUsers.user_login, $wpUsers.user_email";
 
 if(!empty($_GET['wp_user_id'])){
-    $_GET['wp_user_id'] = absint($_GET['wp_user_id']);
-}
-
-if(!empty($_GET['wp_user_id'])){
 
     $selectWPusers = $wpdb->get_results("SELECT * FROM $wpUsers WHERE ID = '".$_GET['wp_user_id']."'");
 
@@ -91,16 +87,12 @@ if(!empty($_GET['wp_user_id'])){
             ));
 
         }else{
-
             $selectWPusers = $wpdb->get_results("SELECT $toSelect FROM $wpUsers WHERE user_login LIKE '%$cgUserName%' OR user_email LIKE '%$cgUserName%' ORDER BY $wpUsers.ID ASC LIMIT $start, $step");
-
             $rows = $wpdb->get_var(
                 "
 		SELECT COUNT(*) AS NumberOfRows
 		FROM $wpUsers WHERE user_login LIKE '%$cgUserName%' OR user_email LIKE '%$cgUserName%'"
             );
-
-
         }
 
     }else if(!empty($cgSearchGalleryId)){
@@ -114,17 +106,13 @@ if(!empty($_GET['wp_user_id'])){
         ));
 
     }else{
-
         $selectWPusers = $wpdb->get_results("SELECT $toSelect FROM $wpUsers ORDER BY $wpUsers.ID ASC LIMIT $start, $step");
-
         $rows = count($selectWPusers);
-
         $rows = $wpdb->get_var(
             "
 		SELECT COUNT(*) AS NumberOfRows
 		FROM $wpUsers"
         );
-
     }
 
 
@@ -162,7 +150,7 @@ echo '<input style="flex-grow:1;" type="text" placeholder="Username/Email"  name
 
 echo '<input type="hidden" name="cg-search-user-name-original" value="'.$cgUserName.'" />';
 
-echo "<input type='hidden' name='cg_create_user_data_csv_new_export' id='cg_create_user_data_csv_new_export' value='true' />";
+echo "<input type='hidden' disabled name='cg_create_user_data_csv_new_export' id='cg_create_user_data_csv_new_export' value='true' />";
 echo '<input type="hidden" name="cg-search-gallery-id-original" value="'.$cgSearchGalleryId.'" />';
 
 
@@ -204,7 +192,7 @@ echo '<div id="cgRegistrationSearchReset"></div>';
 
 echo "</div>";
 
-echo "<div id='cgCreateDataCSVdiv' >";
+echo "<div id='cgCreateDataCSVdiv' class='cg_export_data_div'>";
 echo "<input type='button' class='cg_backend_button_gallery_action' id='cg_create_user_data_csv_submit' value='Export users data' style='text-align:center;width:210px;margin: 1px auto;' />";
 echo "<div style='padding-top:2px;position: relative;'><span class=\"cg-info-icon\" style='font-weight:bold;margin-bottom:10px;'>info</span>
     <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"top: 25px; margin-left: 270px; display: none;\">CSV file will be exported separated by semicolon ( ; )<br></span>
@@ -212,7 +200,7 @@ echo "<div style='padding-top:2px;position: relative;'><span class=\"cg-info-ico
 echo "</div>";
 
 $nr1 = $start + 1;
-echo "<div class='cg_pics_per_site' style='margin-top:2px;width: 937px;'>";
+echo "<div class='cg_pics_per_site' style='margin-top:2px;width: 100%;'>";
 for ($i = 0; $rows > $i; $i = $i + $step) {
 
     $anf = $i + 1;
@@ -262,7 +250,7 @@ if(!empty($_GET['edit_registration_entries']) AND !empty($_GET['wp_user_id'])){
 
     $usersTableHtmlStart = <<<HEREDOC
 
-                <div id="cgUsersManagementList" >
+                <div id="cgUsersManagementList" class="cg_table_list" >
 
                     <form method="get">
                         <table class="wp-list-table widefat fixed striped users">
@@ -447,9 +435,9 @@ HEREDOC;
         }
 
     }else{
-        echo '<tr><td colspan="3"><p style="
+        echo '<tr style="background-color: white;"><td colspan="3"><p style="
     text-align: center;
-    margin-top: 15px;
+    margin-top: 30px;
     font-size: 20px;
 ">No results for this search</p></td></tr>';
     }

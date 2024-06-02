@@ -7,6 +7,7 @@
 
         cgJsClass.gallery = cgJsClass.gallery || {};
         cgJsClass.gallery.vars = cgJsClass.gallery.vars || {};
+       cgJsClass.gallery.vars.ecommerce = cgJsClass.gallery.vars.ecommerce || {};
 
        if(typeof cgJsClass.gallery.vars.isWereSet == 'undefined' ){ // check if general vars were already set
            cgJsClass.gallery.vars.isWereSet = true;
@@ -39,6 +40,14 @@
            cgJsClass.gallery.vars.large_size_w = <?php echo json_encode(get_option("large_size_w")); ?>;
            cgJsClass.gallery.vars.isCgWpPageEntryLandingPage = <?php echo json_encode($isCgWpPageEntryLandingPage); ?>;
            cgJsClass.gallery.vars.cgWpPageEntryLandingPageGid = <?php echo json_encode($cgWpPageEntryLandingPageGid); ?>;
+           cgJsClass.gallery.vars.domain = <?php echo json_encode(get_bloginfo('wpurl')); ?>;
+           cgJsClass.gallery.vars.ecommerce.currenciesArray = <?php echo json_encode($currenciesArray); ?>;
+           cgJsClass.gallery.vars.ecommerce.ecommerceOptions = <?php echo json_encode($ecommerceOptions); ?>;
+           cgJsClass.gallery.vars.ecommerce.ecommerceCountries = <?php echo json_encode($ecommerceCountries); ?>;
+           cgJsClass.gallery.vars.ecommerce.isEcommerceTest = <?php echo json_encode($isEcommerceTest); ?>;
+           cgJsClass.gallery.vars.ecommerce.isEcommerceDev = <?php echo json_encode(false); ?>;
+           cgJsClass.gallery.vars.ecommerce.is_admin = <?php echo json_encode(is_admin()); ?>;
+           cgJsClass.gallery.vars.ecommerce.ecommerceCountriesStatesCodes = <?php echo json_encode($ecommerceCountriesStatesCodes); ?>;
        }
 
 </script>

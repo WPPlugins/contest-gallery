@@ -217,6 +217,7 @@ if(empty($isOnlyGalleryNoVoting) && empty($isOnlyGalleryWinner)) {
                     <?php
                 }
                 ?>
+
                 </script>
 </pre>
                 <?php

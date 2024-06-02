@@ -411,7 +411,7 @@ jQuery(document).ready(function ($) {
                 });
 
                 $cgShortcodeIntervalConfigurationContainer.addClass('cg_hide');
-                cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDrop();
+                cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
                 cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Changes saved',true);
 
             }).fail(function (xhr, status, error) {

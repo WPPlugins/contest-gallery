@@ -30,14 +30,12 @@ if(is_dir ($plugin_dir_path.'/../../../../../../contest-gallery-pro') && strpos(
     $isProVersion = true;
 }
 
-if(!$isProVersion && isset($optionsSource['interval'])){
-    unset($optionsSource['interval']);
-}
-
 $wp_upload_dir = wp_upload_dir();
-$optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
-$optionsSource =json_decode(file_get_contents($optionsPath),true);
-$intervalConf = cg_shortcode_interval_check($GalleryID,$optionsSource,'cg_users_reg');
+$intervalConf = cg_shortcode_interval_check($GalleryID,[],'cg_users_reg');
+
+if(!$isProVersion || intval($galleryDbVersion)<14){
+	$intervalConf['shortcodeIsActive'] = true;
+}
 if(!$intervalConf['shortcodeIsActive']){
     echo contest_gal1ery_convert_for_html_output($intervalConf['TextWhenShortcodeIntervalIsOff']);
 }else{

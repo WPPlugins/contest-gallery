@@ -260,7 +260,7 @@ HEREDOC;
         echo '<div id="cgCategoryFieldDivOther">
                     <input class="cg_category_field cg_disabled" value="Other" type="text" style="margin-left: 0;" />
                      &nbsp;All uncategorized files has category <b>Other</b>. Frontend translation for <b>Other</b> in  can be found <a 
-                      href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$GalleryID.'&cg_go_to=cgTranslationOtherHashLink" target="_blank">here...</a>
+                      href="?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$GalleryID.'&cg_edit_translations=true&cg_go_to=cgTranslationOther" target="_blank">here...</a>
                     </div>';
 
         // echo '<div class="cg_delete_category_field_div"><input class="cg_category_field" type="text" /><input class="cg_delete_category_field" type="button" value="-" style="width:20px;" alt="90"></div>';

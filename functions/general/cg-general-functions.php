@@ -1,5 +1,340 @@
 <?php
 
+if(!function_exists('cg_get_filename_clean_from_url_or_url_part')){
+	function cg_get_filename_clean_from_url_or_url_part($url){
+		if(strpos($url,'/')!==false){
+			$url = substr($url,strrpos($url,'/')+1,strlen($url));
+		}
+		$filenameClean = substr($url,0,strrpos($url,'.'));
+        return $filenameClean;
+	}
+}
+
+if(!function_exists('cg_add_replace_to_url_filename')){
+	function cg_add_replace_to_url_filename($path,$url){
+		// example cg_add_replace_to_url_filename('2024/05/test.jpg','/var/www/html/contest-gallery-pro/wp-content/plugins/contest-gallery-pro/functions/general')
+		$filenameClean = cg_get_filename_clean_from_url_or_url_part($url);
+		$fileType = substr($url,strrpos($url,'.')+1,strlen($url));
+		$urlLeftPart = '';
+		if(strpos($url,'/')!==false){
+			$urlLeftPart = substr($url,0,(strrpos($url,'/')+1));
+		}
+        if(strpos($filenameClean,'-replaced')!==false){
+	        $exploded = explode('-replaced',$filenameClean);
+	        $filenameClean = $exploded[0];// then rest must be something like replaced-kasdfjaksldfj whatever, simply construct new then
+	        if(empty($filenameClean)){
+		        $filenameClean = 'xyz';// simply to have something at the begging if was -replaced... before only
+	        }
+        }
+		$add = 'replaced';
+		$urlNew = $urlLeftPart.$filenameClean.'-'.$add.'.'.$fileType;
+		$filenameCleanNew = $filenameClean.'-'.$add;
+		if(file_exists($path.'/'.$urlNew)){
+			for ($i = 2; $i <= 10000; $i++){
+				$add = 'replaced-'.$i;
+				$urlNew = $urlLeftPart.$filenameClean.'-'.$add.'.'.$fileType;
+				$filenameCleanNew = $filenameClean.'-'.$add;
+				if(!file_exists($path.'/'.$urlNew)){
+					break;
+				}
+			}
+		}
+        return [
+                'add' => $add,
+                'filenameCleanNew' => $filenameCleanNew,
+                'urlNew' => $urlNew
+        ];
+	}
+}
+
+if(!function_exists('cg_replace_url_filename_with_replaced')){
+	function cg_replace_url_filename_with_replaced($filename,$filenameNew){
+		$filenameNewRightPart = $filenameNew;
+		if(strpos($filenameNew,'/')!==false){
+			$filenameNewRightPart = substr($filenameNew,strrpos($filenameNew,'/')+1,strlen($filenameNew));
+		}
+		if(strpos($filename,'/')!==false){
+			$filenameReplacedLeftPart = substr($filename,0,(strrpos($filename,'/')+1));
+			$filenameReplaced = $filenameReplacedLeftPart.$filenameNewRightPart;
+		}else{
+			$filenameReplaced = $filenameNewRightPart;
+		}
+        return $filenameReplaced;
+	}
+}
+
+if(!function_exists('cg_get_guid')){
+    function cg_get_guid($postId){
+        global $wpdb;
+        $table_posts = $wpdb->prefix."posts";
+        $guid = $wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '$postId'");
+        return $guid;
+    }
+}
+
+if(!function_exists('cg_get_post_name')){
+    function cg_get_post_name($postId){
+        global $wpdb;
+        $table_posts = $wpdb->prefix."posts";
+        $post_name = $wpdb->get_var("SELECT post_name FROM $table_posts WHERE ID = '$postId'");
+        return $post_name;
+    }
+}
+
+if(!function_exists('cg_update_custom_post_type_name')){
+    function cg_update_custom_post_type_name($postId,$title_original,$title_modified,$postParent,$checkIfExists = false,$IsFromCopyGalleryOrActualizeAll=false){
+
+        //echo "<pre>";
+        //print_r(debug_backtrace(6));
+        //echo "</pre>";
+
+        global $cg_post_names_for_a_title;
+        global $cg_post_names_for_a_title_numbers;
+        global $cg_processed_post_titles;
+        global $wpdb;
+        $table_posts = $wpdb->prefix."posts";
+
+        if($checkIfExists){// check if exists is always for first check wpPage to determine $title_modified
+
+            // only numbers like 3333, then has to be 3333-2 otherwise wordpress will always redirect to the parent site
+            if(is_numeric($title_original)){
+                $title_original = $title_original.'-2';
+            }
+
+            if(!isset($cg_post_names_for_a_title_numbers[$title_original])){
+                $cg_post_names_for_a_title_numbers[$title_original] = [];
+            }
+
+            $postExistsCount = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $table_posts WHERE post_title = '$title_original' AND post_parent = '$postParent' AND post_type ='contest-gallery'  AND ID != $postId  LIMIT 1 ");
+
+            if($postExistsCount){
+
+                if(!isset($cg_post_names_for_a_title[$title_original])){
+                    $cg_post_names_for_a_title[$title_original] = [];
+                    $post_names = $wpdb->get_results("SELECT post_name, id FROM $table_posts WHERE post_title = '$title_original' AND post_parent = '$postParent' AND post_type ='contest-gallery' AND ID != $postId");
+                    foreach ($post_names as $post_name){
+                        $cg_post_names_for_a_title[$title_original][$post_name->id] = $post_name->post_name;
+                    }
+                }
+
+                // $cg_post_names_for_a_title_numbers result might be [0,2,3,5,6...]
+                if(count($cg_post_names_for_a_title_numbers[$title_original])===0){
+                    foreach ($cg_post_names_for_a_title[$title_original] as $id => $post_name){
+                        if($post_name==$title_original){
+                            $cg_post_names_for_a_title_numbers[$title_original][] = 0;
+                        }else{
+                            if(strpos($post_name,'-')!==false){// this condition just for understanding should be not needed
+                                $number = substr($post_name,(strrpos($post_name,'-')+1),strlen($post_name));
+                                $cg_post_names_for_a_title_numbers[$title_original][] = $number;
+                            }
+                        }
+                    }
+                }
+
+                //['aaa','aaa-2','aaa-3']
+                //['aaa-2','aaa-3']
+                // $cg_post_names_for_a_title_numbers[$title_original] result might be [0,2,3,5,6...]
+                $modifier = 0;
+                $isTitleModifiedSet = false;
+                foreach ($cg_post_names_for_a_title[$title_original]  as $id => $post_name){
+                    if($id==$postId){// then already set, then must be also in array $cg_post_names_for_a_title_numbers[$title_original]
+                        $title_modified = $post_name;
+                        $isTitleModifiedSet = true;
+                    }else{
+                        if(array_search($modifier,$cg_post_names_for_a_title_numbers[$title_original])===false){
+                            if($modifier==0){
+                                $title_modified = $title_original;
+                                $isTitleModifiedSet = true;
+                                $cg_post_names_for_a_title_numbers[$title_original][] = $modifier;
+                                $cg_post_names_for_a_title[$title_original][$postId] = $title_modified;
+                            }else{
+                                $title_modified = $title_original.'-'.$modifier;
+                                $isTitleModifiedSet = true;
+                                $cg_post_names_for_a_title_numbers[$title_original][] = $modifier;
+                                $cg_post_names_for_a_title[$title_original][$postId] = $title_modified;
+                            }
+                        }
+                    }
+                    if($modifier==0){
+                        $modifier = 2;
+                    }else{
+                        $modifier++;
+                    }
+                }
+
+                if(!$isTitleModifiedSet){
+                    $title_modified = $title_original.'-'.$modifier;
+                    $cg_post_names_for_a_title_numbers[$title_original][] = $modifier;
+                    $cg_post_names_for_a_title[$title_original][$postId] = $title_modified;
+                }
+
+            }else{
+                $title_modified = $title_original;
+            }
+        }
+
+        $guid = get_the_guid($postId);
+        $guid = substr($guid,0,-1);// because of "/" at the end
+        $guid = substr($guid,0,-(strlen($guid)-strrpos($guid,'/')));
+        $guid = $guid.'/'.$title_modified;
+
+        $post_update = array(
+            'ID'         => $postId,
+            'post_title' => $title_original // original has to be set, so count always correct above!!!
+        );
+        wp_update_post( $post_update );
+
+        $wpdb->update(
+            "$table_posts",
+            array('post_name' => $title_modified,'guid' => $guid),// $title_modified has to be set as post_name so wordpress permalinks for custom post type of this kind will be really generated... post_title can remain as original... it is easier to add count to post title if original
+            array('id' => $postId),
+            array('%s','%s'),
+            array('%d')
+        );
+
+        //$wpdb->show_errors();
+        //$wpdb->print_error();
+
+
+        return $title_modified;
+
+    }
+}
+
+if(!function_exists('cg_remove_emoji')){
+    function cg_remove_emoji($string)
+    {
+        // Match Enclosed Alphanumeric Supplement
+        $regex_alphanumeric = '/[\x{1F100}-\x{1F1FF}]/u';
+        $clear_string = preg_replace($regex_alphanumeric, '', $string);
+
+        // Match Miscellaneous Symbols and Pictographs
+        $regex_symbols = '/[\x{1F300}-\x{1F5FF}]/u';
+        $clear_string = preg_replace($regex_symbols, '', $clear_string);
+
+        // Match Emoticons
+        $regex_emoticons = '/[\x{1F600}-\x{1F64F}]/u';
+        $clear_string = preg_replace($regex_emoticons, '', $clear_string);
+
+        // Match Transport And Map Symbols
+        $regex_transport = '/[\x{1F680}-\x{1F6FF}]/u';
+        $clear_string = preg_replace($regex_transport, '', $clear_string);
+
+        // Match Supplemental Symbols and Pictographs
+        $regex_supplemental = '/[\x{1F900}-\x{1F9FF}]/u';
+        $clear_string = preg_replace($regex_supplemental, '', $clear_string);
+
+        // Match Miscellaneous Symbols
+        $regex_misc = '/[\x{2600}-\x{26FF}]/u';
+        $clear_string = preg_replace($regex_misc, '', $clear_string);
+
+        // Match Dingbats
+        $regex_dingbats = '/[\x{2700}-\x{27BF}]/u';
+        $clear_string = preg_replace($regex_dingbats, '', $clear_string);
+
+        return $clear_string;
+    }
+}
+
+if(!function_exists('cg_pre_process_name_for_url_name')){
+    function cg_pre_process_name_for_url_name($name){
+        $array = ['.',',',';','(',')','{','}','[',']','!','?','§','$','%','&','*','/','\\',' ','<','>','|','^','"','\'','#','+','´','~','~',' '];
+        // name example
+        // $name = 'e/$%//\\\'"$%&/-.,;rr_rff.lala';
+        $name = str_replace($array,'-',sanitize_text_field($name));
+        $name = preg_replace('/-+/', '-', $name);
+        $name = preg_replace('/_+/', '_', $name);
+        $name = cg_remove_emoji($name);
+        return strtolower($name);// mysql statements are caseinsensitive by default
+    }
+}
+
+if(!function_exists('cg_check_first_char_for_url_name_after_pre_processing')){
+    function cg_check_first_char_for_url_name_after_pre_processing($urlName){
+        if(substr($urlName,0,1)==='-' || substr($urlName,0,1)==='_'){
+            $urlName = substr($urlName,1,strlen($urlName));
+            return cg_check_first_char_for_url_name_after_pre_processing($urlName);
+        }else{
+            return $urlName;
+        }
+    }
+}
+
+if(!function_exists('cg_check_last_char_for_url_name_after_pre_processing')){
+    function cg_check_last_char_for_url_name_after_pre_processing($urlName){
+        if(substr($urlName,-1)==='-' || substr($urlName,-1)==='_'){
+            $urlName = substr($urlName,0,-1);
+            return cg_check_last_char_for_url_name_after_pre_processing($urlName);
+        }else{
+            return $urlName;
+        }
+    }
+}
+
+if(!function_exists('cg_convert_previous_translation_to_general_translations')){
+    function cg_convert_previous_translation_to_general_translations($wp_upload_dir){
+
+        $translationsFileGeneralPrevious = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/translations-previous.json';
+        if(!file_exists($translationsFileGeneralPrevious)){
+            $folders = glob($wp_upload_dir['basedir'] . '/contest-gallery/*');
+            $galleryIDwithMostTranslations = 0;
+            $contentCount = 0;
+            foreach ($folders as $folderPath){
+                if(strpos($folderPath,'/contest-gallery/gallery-id-')!==false){
+                    $id  = explode('/contest-gallery/gallery-id-',$folderPath);
+                    $id = $id[1];
+                    $id  = explode('/',$id);
+                    $id = $id[0];
+                    $translationsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/'.$id.'-translations.json';
+                    if(file_exists($translationsFile)){
+                        $content = json_decode(file_get_contents($translationsFile),true);
+                        $contentCountToCompare = 0;
+
+                        foreach ($content as $key => $value){
+                            if(is_string($value)){
+                                if(!empty($value)){
+                                    $contentCountToCompare++;
+                                }
+                            }else if(is_array($value)){
+                                foreach ($value as $key1 => $value1){
+                                    if(is_string($value1)){
+                                        if(!empty($value1)){
+                                            $contentCountToCompare++;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if($contentCountToCompare >= $contentCount){// is better to take from the latest gallery id if the same
+                            $contentCount = $contentCountToCompare;
+                            $galleryIDwithMostTranslations = $id;
+                        }
+                    }
+                }
+            }
+
+            if(!empty($galleryIDwithMostTranslations)){
+                $translationFileWithMostTranslations = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galleryIDwithMostTranslations.'/json/'.$galleryIDwithMostTranslations.'-translations.json';
+                file_put_contents($translationsFileGeneralPrevious,file_get_contents($translationFileWithMostTranslations));
+            }else{
+                file_put_contents($translationsFileGeneralPrevious,json_encode([]));
+            }
+
+        }
+
+    }
+}
+
+if(!function_exists('cg_remove_all_line_breaks')){
+    function cg_remove_all_line_breaks($string)
+    {
+        // $string can not be taken!!! $stringNew requires to be taken!!!
+        $stringNew = preg_replace("/(^[\r\n]*|[\r\n]+)[\s\t]*[\r\n]+/", "", $string);
+        return str_replace(PHP_EOL, '', $stringNew);
+    }
+}
+
 if(!function_exists('cg_check_nonce')){
     function cg_check_nonce(){
         $cg_nonce = '';
@@ -29,20 +364,74 @@ if(!function_exists('cg_create_version_input')){
     }
 }
 
+/* creates a compressed zip file */
+if(!function_exists('cg_action_create_zip')){
+    function cg_action_create_zip($files = array(),$destination = '',$overwrite = false) {
+        if(!class_exists('ZipArchive')){
+            echo "The Zip extension for php is not installed on your server. Please contact your server provider in order to install you the Zip extension for php.";
+            return false;
+        }
+
+        //if the zip file already exists and overwrite is false, return false
+        if(file_exists($destination) && !$overwrite) {
+            return false; }
+        //vars
+        $valid_files = array();
+
+        //if files were passed in...
+        if(is_array($files)) {
+            //cycle through each file
+            foreach($files as $file) {
+                //make sure the file exists
+                if(file_exists($file)) {
+                    $valid_files[] = $file;
+                }
+            }
+        }
+
+        //if we have good files...
+        if(count($valid_files)) {
+            //create the archive
+            $zip = new ZipArchive();
+            if($zip->open($destination,$overwrite ? ZIPARCHIVE::OVERWRITE : ZIPARCHIVE::CREATE) !== true) {
+                echo "zip could not be created";
+                return false;
+            }
+            //add the files
+            foreach($valid_files as $file) {
+                if (file_exists($file) && is_file($file)){
+                    $zip->addFile($file, basename($file));
+                }
+            }
+            //debug
+            //echo 'The zip archive contains ',$zip->numFiles,' files with a status of ',$zip->status;
+            //close the zip -- done!
+            $zip->close();
+
+            //check to make sure the file exists
+            return file_exists($destination);
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+}
 
 if(!function_exists('cg_copy_table_row')){
     function cg_copy_table_row($tableNameStringPart,$oldID, $valueCollect = [], $cgCopyType = '', $columns = null){
 
         //
         //$nextGalleryID=0,$cgCopyType='',$newPid = 0
-         //$f_input_id
+        //$f_input_id
 
         global $wpdb;
         $tableName = $wpdb->prefix . $tableNameStringPart;
 
         // if cg_copy_table_row in a loop then does not need to get $columns again and again
         if(empty($columns)){
-        $columns = $wpdb->get_results( "SHOW COLUMNS FROM $tableName" );
+            $columns = $wpdb->get_results( "SHOW COLUMNS FROM $tableName" );
         }
 
         $columnsString = 'NULL';
@@ -63,26 +452,27 @@ if(!function_exists('cg_copy_table_row')){
                     $columnsString .= ', "'.$valueCollect[$tableNameStringPart][$rowObject->Field].'"';
                 }
             }else{
-            $columnsString .= ', '.$rowObject->Field;
-        }
+                $columnsString .= ', '.$rowObject->Field;
+            }
         }
 
         if($tableNameStringPart=='contest_gal1ery_options'){
             $query = "INSERT INTO $tableName 
     SELECT $columnsString 
-    FROM $tableName
+    FROM $tableName 
     WHERE id = $oldID";
             $wpdb->query($query);
             $nextId = $wpdb->insert_id;
             return $nextId;
         }else if(
-                $tableNameStringPart=='contest_gal1ery' ||
-                $tableNameStringPart=='contest_gal1ery_f_input' ||
-                $tableNameStringPart=='contest_gal1ery_f_output' ||
-                $tableNameStringPart=='contest_gal1ery_categories' ||
-                $tableNameStringPart=='contest_gal1ery_comments_notification_options' ||
-                $tableNameStringPart=='contest_gal1ery_entries'
+            $tableNameStringPart=='contest_gal1ery' ||
+            $tableNameStringPart=='contest_gal1ery_f_input' ||
+            $tableNameStringPart=='contest_gal1ery_f_output' ||
+            $tableNameStringPart=='contest_gal1ery_categories' ||
+            $tableNameStringPart=='contest_gal1ery_comments_notification_options' ||
+            $tableNameStringPart=='contest_gal1ery_entries'
         ){
+
             $query = "INSERT INTO $tableName 
     SELECT $columnsString 
     FROM $tableName
@@ -312,7 +702,7 @@ if(!function_exists('cg_create_contest_gallery_plugin_tag')){
             )
         );
 
-     //   wp_set_post_tags()
+        //   wp_set_post_tags()
 
         return $tag;
     }

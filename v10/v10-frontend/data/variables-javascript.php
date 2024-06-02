@@ -1,4 +1,5 @@
 <?php
+
 ?>
 <pre>
     <script data-cg-processing="true">
@@ -9,6 +10,7 @@
 
             cgJsClass.gallery = cgJsClass.gallery || {};
             cgJsClass.gallery.vars = cgJsClass.gallery.vars || {};
+           cgJsClass.gallery.vars.ecommerce = cgJsClass.gallery.vars.ecommerce || {};
 
            if(typeof cgJsData == 'undefined' ){ // required in JavaScript for first initialisation cgJsData = cgJsData || {}; would not work;
                cgJsData = {};
@@ -72,7 +74,10 @@
                cgJsData[index].vars.isProVersion = <?php echo json_encode($isProVersion); ?>;
                cgJsData[index].vars.ShowFormAfterUploadOrContact = <?php echo json_encode($ShowFormAfterUploadOrContact); ?>;
                cgJsData[index].vars.imageDataLength = <?php echo json_encode($jsonImagesCount); ?>;
+               cgJsData[index].vars.shortcode_name = <?php echo json_encode($shortcode_name); ?>;
                cgJsData[index].vars.isUserGallery = <?php echo json_encode($isUserGallery); ?>;
+               cgJsData[index].vars.isOnlyGalleryEcommerce = <?php echo json_encode($isOnlyGalleryEcommerce); ?>;
+               cgJsData[index].vars.isEcommerceTest = <?php echo json_encode($isEcommerceTest); ?>;
                cgJsData[index].vars.isOnlyGalleryNoVoting = <?php echo json_encode($isOnlyGalleryNoVoting); ?>;
                cgJsData[index].vars.isOnlyGalleryWinner = <?php echo json_encode($isOnlyGalleryWinner); ?>;
                cgJsData[index].vars.isOnlyUploadForm = <?php echo json_encode($isOnlyUploadForm); ?>;
@@ -99,6 +104,8 @@
                cgJsData[index].vars.galleryShortCodeEntryId = <?php echo json_encode($entryId); ?>;
                cgJsData[index].vars.nicknames = <?php echo json_encode($nicknamesArray); ?>;
                cgJsData[index].vars.profileImages = <?php echo json_encode($profileImagesArray); ?>;
+               cgJsData[index].vars.ecommerceFilesData = <?php echo json_encode($ecommerceFilesData); ?>;
+               cgJsData[index].vars.isEcommerceTest = <?php echo json_encode($isEcommerceTest); ?>;
            }
 
     </script>

@@ -298,7 +298,7 @@ if(!function_exists('cg_edit_additional_registry_form_user_fields')){
                  echo "<input type='hidden' id='cg_language_ThisFileTypeIsNotAllowed' value='$language_ThisFileTypeIsNotAllowed'>";
                  echo "<input type='hidden' id='cg_language_TheFileYouChoosedIsToBigMaxAllowedSize' value='$language_TheFileYouChoosedIsToBigMaxAllowedSize'>";
                  echo "<input type='hidden' id='cg_language_ChooseYourImage' value='$language_ChooseYourImage'>";
-                 echo "<input type='hidden' id='cg_language_required' value='$language_required'>";
+                 echo "<input type='hidden' id='cg_language_required' value='$language_Required'>";
 
                  echo "<input type='hidden' name='action' value='post_cg_check_nickname_edit_profile' id='post_cg_check_nickname_edit_profile'>";
                  echo "<input type='hidden' name='cg_user_id' value='".$user->ID."' >";
@@ -326,7 +326,7 @@ if(!function_exists('cg_edit_additional_registry_form_user_fields')){
                         $required = '';
 
                         if($selectProfileImage->Required==1){
-                            $required = " ($language_required)";
+                            $required = " ($language_Required)";
                         }
 
                         if(!empty($WpUpload)){
@@ -382,7 +382,7 @@ if(!function_exists('cg_edit_additional_registry_form_user_fields')){
                             $cg_input_field_required = '';
 
                             if($formField->Required==1){
-                                $required = " ($language_required)";
+                                $required = " ($language_Required)";
                                 $cg_input_field_required = "cg_input_field_required";
                             }
 

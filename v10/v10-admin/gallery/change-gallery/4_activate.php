@@ -191,6 +191,7 @@
             $ids = $_POST['cg_multiple_files_for_post'];
 
             foreach($ids as $id => $value){
+
                 $id = absint($id);
                 if(in_array($id,$collectArray)!==false){
                     continue;

@@ -5,6 +5,7 @@ $GalleryID = absint($_GET['option_id']);
 global $wpdb;
 
 $tablename_contest_gal1ery_options = $wpdb->prefix . "contest_gal1ery_options";
+$tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 
 $GalleryName = $wpdb->get_var("SELECT GalleryName FROM $tablenameOptions WHERE id = '$GalleryID'");
 

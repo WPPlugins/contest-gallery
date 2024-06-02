@@ -28,8 +28,15 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
     $tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
     $tablename_user_comment_mails = $wpdb->prefix . "contest_gal1ery_user_comment_mails";
     $tablename_wp_pages = $wpdb->prefix . "contest_gal1ery_wp_pages";
+	$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 
-    $options = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$optionID'");
+	$EcommerceDownloadEntries = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_entries WHERE GalleryID = '$optionID' AND IsDownload='1' ");
+
+	foreach($EcommerceDownloadEntries as $EcommerceEntry){
+		cg_move_file_from_ecommerce_sale_folder($EcommerceEntry->pid, $EcommerceEntry->GalleryID,$EcommerceEntry->id,false,true);
+	}
+
+	$options = $wpdb->get_row("SELECT * FROM $tablenameOptions WHERE id = '$optionID'");
 
     $galleryVersion = $options->Version;
 
@@ -40,10 +47,11 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
             if(!empty($rowObject->WpPageUser)){wp_delete_post($rowObject->WpPageUser,true);}
             if(!empty($rowObject->WpPageNoVoting)){wp_delete_post($rowObject->WpPageNoVoting,true);}
             if(!empty($rowObject->WpPageWinner)){wp_delete_post($rowObject->WpPageWinner,true);}
+            if(!empty($rowObject->WpPageEcommerce)){wp_delete_post($rowObject->WpPageEcommerce,true);}
         }
     }
 
-    $wpdb->query($wpdb->prepare(
+	$wpdb->query($wpdb->prepare(
         "
 				DELETE FROM $tablename WHERE GalleryID = %d
 			",
@@ -148,6 +156,13 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         $optionID
     ));
 
+    $wpdb->query($wpdb->prepare(
+        "
+				DELETE FROM $tablename_ecommerce_entries WHERE GalleryID = %d
+			",
+        $optionID
+    ));
+
     // SINCE 11100 or so Do not delete $contest_gal1ery_create_user_entries main-user
     // maybe delete some days (IREGENDWANNMAL) users who registered multiple times with same data but and then are then confirmed after multiple registrations
     // Delete only information fields first
@@ -220,6 +235,7 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         ));
         wp_delete_post($options->WpPageParentNoVoting,true);
     }
+
     if(!empty($options->WpPageParentWinner)){
         $wpdb->query($wpdb->prepare(
             "
@@ -230,8 +246,17 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         wp_delete_post($options->WpPageParentWinner,true);
     }
 
-    $upload_dir = wp_upload_dir();
+    if(!empty($options->WpPageParentEcommerce)){
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $tablename_wp_pages WHERE WpPage = %d
+			",
+            $options->WpPageParentEcommerce
+        ));
+        wp_delete_post($options->WpPageParentEcommerce,true);
+    }
 
+    $upload_dir = wp_upload_dir();
     cg_remove_folder_recursively($upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '');
 
 }

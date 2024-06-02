@@ -35,7 +35,7 @@ echo "<input type='hidden' class='Field_Id' name='Field_Id[$i]' value='$id' >";
 
 echo "<div class='formFieldInnerDiv'>";
 
-$loginTranslationUrl = '?page='.cg_get_version().'/index.php&edit_options=true&option_id='.$GalleryID.'&cg_go_to=cgTranslationLanguagePasswordConfirm';
+$loginTranslationUrl = '?page='.cg_get_version().'/index.php&edit_options=true&cg_edit_translations=true&option_id='.$GalleryID.'&cg_go_to=cgTranslationLanguagePasswordConfirm';
 
 echo <<<HEREDOC
 <div class="cg_view_options_row cg_view_options_row_title cg_view_options_row_collapse" title="Collapse">

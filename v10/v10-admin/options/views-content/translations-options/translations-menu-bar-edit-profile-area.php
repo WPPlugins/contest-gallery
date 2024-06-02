@@ -109,10 +109,20 @@ echo <<<HEREDOC
       <div class='cg_view_options_row' >
             <div class='cg_view_option cg_view_option_full_width cg_border_top_none $beforeSinceV14Disabled' >
                 <div class='cg_view_option_title'>
-                    <p>$language_required$cgShortcodeCopy</span></p>
+                    <p>$language_Required$cgShortcodeCopy</span></p>
                 </div>
                 <div class='cg_view_option_input'>
-                    <input type="text" name="translations[general][$l_required]" maxlength="100" value="$translations[$l_required]">
+                    <input type="text" name="translations[general][$l_Required]" maxlength="100" value="$translations[$l_Required]">
+                    </div>
+                </div>
+      </div>
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none $beforeSinceV14Disabled' >
+                <div class='cg_view_option_title'>
+                    <p>$language_Remove$cgShortcodeCopy</span></p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[general][$l_Remove]" maxlength="100" value="$translations[$l_Remove]">
                     </div>
                 </div>
       </div>

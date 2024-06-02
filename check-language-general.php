@@ -58,6 +58,8 @@ __('The selected file is too large, max allowed size');$l_TheFileYouChoosedIsToB
 
 __('Select your image');$l_ChooseYourImage= "Select your image";$language_ChooseYourImage = (!empty($translations[$l_ChooseYourImage]) && $is_frontend) ? $translations[$l_ChooseYourImage] : ((empty(trim(__($l_ChooseYourImage,$domain)))) ? __($l_ChooseYourImage,$domainDefault) : __($l_ChooseYourImage,$domain)); if(empty($translations[$l_ChooseYourImage])){$translations[$l_ChooseYourImage]='';}
 
-__('required');$l_required= "required";$language_required = (!empty($translations[$l_required]) && $is_frontend) ? $translations[$l_required] : ((empty(trim(__($l_required,$domain)))) ? __($l_required,$domainDefault) : __($l_required,$domain)); if(empty($translations[$l_required])){$translations[$l_required]='';}
+__('Required');$l_Required= "Required";$language_Required = (!empty($translations[$l_Required]) && $is_frontend) ? $translations[$l_Required] : ((empty(trim(__($l_Required,$domain)))) ? __($l_Required,$domainDefault) : __($l_Required,$domain)); if(empty($translations[$l_Required])){$translations[$l_Required]='';}
+
+__('Remove');$l_Remove = "Remove";$language_Remove = (!empty($translations[$l_Remove]) && $is_frontend) ? $translations[$l_Remove] : ((empty(trim(__($l_Remove,$domain)))) ? __($l_Remove,$domainDefault) : __($l_Remove,$domain)); if(empty($translations[$l_Remove])){$translations[$l_Remove]='';}
 
 ?>

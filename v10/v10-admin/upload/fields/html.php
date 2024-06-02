@@ -62,7 +62,7 @@ echo <<<HEREDOC
             <div class="cg_view_options_row_marker cg_hide"><div class="cg_view_options_row_marker_title">Field title</div><div class="cg_view_options_row_marker_content"></div></div>
         <div class="cg_view_option cg_view_option_not_disable cg_border_bottom_none cg_view_option_100_percent">
             <div class="cg_view_option_title cg_view_option_title_header">
-                <p>HTML</p>
+                                <p>HTML - contact form<br><span class="cg_view_option_title_note">This HTML will be visible in contact form</span></p>
             </div>
         </div>
 </div>

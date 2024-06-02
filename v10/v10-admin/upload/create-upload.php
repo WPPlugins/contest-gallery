@@ -7,7 +7,25 @@ $iconsURL = plugins_url().'/'.cg_get_version().'/v10/v10-css';
 $cgRecaptchaIconUrl = $iconsURL.'/backend/re-captcha.png';
 $cgDragIcon = $iconsURL.'/backend/cg-drag-icon.png';
 
+if (is_multisite()) {
+	$CgEntriesOwnSlugName = cg_get_blog_option( get_current_blog_id(),'CgEntriesOwnSlugName');
+}else{
+	$CgEntriesOwnSlugName = get_option('CgEntriesOwnSlugName');
+}
+if(empty($CgEntriesOwnSlugName)){$CgEntriesOwnSlugName='contest-gallery';}
+$bloginfo_wpurl = get_bloginfo('wpurl');
 
+cg_backend_background_drop();
+
+$cgIsV22OrHigher = '';
+if(floatval($dbGalleryVersion)>=22){
+	cg_is_for_wp_page_title_unchecked($GalleryID,$bloginfo_wpurl,$CgEntriesOwnSlugName);
+	cg_is_for_wp_page_title_checked($GalleryID,$bloginfo_wpurl,$CgEntriesOwnSlugName);
+	$cgIsV22OrHigher = '1';
+}
+
+
+echo "<input type='hidden' id='cgIsV22OrHigher' value='$cgIsV22OrHigher'/>";
 echo "<input type='hidden' id='cgDragIcon' value='$cgDragIcon'/>";
 echo "<input type='hidden' id='cgRecaptchaIconUrl' value='$cgRecaptchaIconUrl'/>";
 echo "<input type='hidden' id='cgRecaptchaKey' value='6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'/>";
@@ -55,6 +73,7 @@ if($FbLike==1){
 
 echo "<input type='hidden' id='cgProFalseCheck' value='$cgProFalse' >";
 
+
 $heredoc = <<<HEREDOC
 	<select name="dauswahl" id="dauswahl" >
 		<optgroup label="User fields">
@@ -90,14 +109,16 @@ HEREDOC;
 
 echo $heredoc;
 
+
 if(!empty($_POST['upload'])){
  //   echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 }
 
-echo "<form class='cg_load_backend_submit'  data-cg-submit-message='Changes Saved'  name='defineUpload' enctype='multipart/form-data' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&define_upload=true' id='cgCreateUploadForm' method='post'>";
+echo "<form class='cg_load_backend_submit'  data-cg-submit-message='Changes saved'  name='defineUpload' enctype='multipart/form-data' action='?page=".cg_get_version()."/index.php&option_id=$GalleryID&define_upload=true' id='cgCreateUploadForm' method='post'>";
 wp_nonce_field( 'cg_admin');
 
 echo "<input type='hidden' name='option_id' value='$GalleryID'>";
+echo "<input type='hidden' id='isFromEditContactFormIsForWpPageTitleChangedOrHasToBeActualized' name='isFromEditContactFormIsForWpPageTitleChangedOrHasToBeActualized' value='' >";
 ?>
 
 
@@ -122,6 +143,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
         $fbtCount = 120;
         $fbdCount = 130;
         $dtCount = 140;
+        $htfCount = 150;
 
 
         // Further IDs of the div boxes
@@ -138,6 +160,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
         $fbtHiddenCount = 1200;
         $fbdHiddenCount = 1300;
         $dtHiddenCount = 1400;
+        $htfHiddenCount = 1500;
 
         // FELDBENENNUNGEN
 
@@ -188,7 +211,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
             $value->Version = $dbGalleryVersion;
             $value->WatermarkPosition = '';
             $value->WpAttachmentDetailsType = '';
-                $id = $value->id; // Unique ID des Form Feldes
+            $id = $value->id; // Unique ID des Form Feldes
 
             $dateSelect = <<<HEREDOC
     <select name='upload[$id][format]'>
@@ -211,7 +234,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
             $pleaseSelectLanguage .= "<option value='' >Please select language</option>";
             foreach($langOptions as $langKey => $lang){
                     $pleaseSelectLanguage .= "<option value='$langKey' >$lang</option>";
-                    }
+            }
             $pleaseSelectLanguage .= '</select>';
 
             $captchaNote = "<span class='cg_recaptcha_test_note' ><span>NOTE:</span><br><b>Google reCAPTCHA test key</b> is provided from Google for testing purpose.
@@ -222,61 +245,63 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
             $fieldOrder = 0;
 
-                $fieldOrder = $value->Field_Order;
-                $fieldOrderKey = "$fieldOrder";
-                $idKey = "$id";
-                    $hideChecked = "";
+            $fieldOrder = $value->Field_Order;
+            $fieldOrderKey = "$fieldOrder";
+            $idKey = "$id";
+            $hideChecked = "";
 
-                    if($id==$Field1IdGalleryView){$checked='checked';}
-                else{$checked='';}
+            if($id==$Field1IdGalleryView){$checked='checked';}
+            else{$checked='';}
 
                 $checkedSubTitle = false;
                 $checkedThirdTitle = false;
 
             $Show_Slider = 0;
 
-                    if($Show_Slider==1){$checkedShow_Slider='checked';}
-                else{$checkedShow_Slider='';}
+            if($Show_Slider==1){$checkedShow_Slider='checked';}
+            else{$checkedShow_Slider='';}
 
             $IsForWpPageTitle = 0;
-
             if($IsForWpPageTitle==1){$checkedIsForWpPageTitle='checked';}
             else{$checkedIsForWpPageTitle='';}
 
-            $IsForWpPageDescription = 0;
 
+	        $IsForWpPageDescription = 0;
             if($IsForWpPageDescription==1){$checkedIsForWpPageDescription='checked';}
             else{$checkedIsForWpPageDescription='';}
 
-                if($id==$Field2IdGalleryView){$checkedShowTag='checked';}
-                else{$checkedShowTag='';}
+            if($id==$Field2IdGalleryView){$checkedShowTag='checked';}
+            else{$checkedShowTag='';}
 
-                $checkedWatermark = "";
-                $hiddenWatermarkSelect = "cg_hidden";
-                $watermarkPosition = "top-left";
-                $watermarkPositionTopLeftChecked = "";
-                $watermarkPositionTopRightChecked = "";
-                $watermarkPositionBottomLeftChecked = "";
-                $watermarkPositionBottomRightChecked = "";
-                $watermarkPositionCenterChecked = "";
+            $checkedEcommerceTitle = "";
+            $checkedEcommerceDescription = "";
+
+            $checkedWatermark = "";
+            $hiddenWatermarkSelect = "cg_hidden";
+            $watermarkPosition = "top-left";
+            $watermarkPositionTopLeftChecked = "";
+            $watermarkPositionTopRightChecked = "";
+            $watermarkPositionBottomLeftChecked = "";
+            $watermarkPositionBottomRightChecked = "";
+            $watermarkPositionCenterChecked = "";
             $watermarkPositionDisabled = "cg_disabled_watermark";
             if(!empty(trim($value->WatermarkPosition))){
                 $watermarkPositionDisabled = "";
-                    $hiddenWatermarkSelect = "";
-                    $checkedWatermark = "checked='checked'";
-                    $watermarkPosition = $value->WatermarkPosition;
-                    if($watermarkPosition=='top-left'){
-                        $watermarkPositionTopLeftChecked = "selected";
-                    }else if($watermarkPosition=='top-right'){
-                        $watermarkPositionTopRightChecked = "selected";
-                    }else if($watermarkPosition=='bottom-left'){
-                        $watermarkPositionBottomLeftChecked = "selected";
-                    }else if($watermarkPosition=='bottom-right'){
-                        $watermarkPositionBottomRightChecked = "selected";
-                    }else if($watermarkPosition=='center'){
-                        $watermarkPositionCenterChecked = "selected";
-                    }
+                $hiddenWatermarkSelect = "";
+                $checkedWatermark = "checked='checked'";
+                $watermarkPosition = $value->WatermarkPosition;
+                if($watermarkPosition=='top-left'){
+                    $watermarkPositionTopLeftChecked = "selected";
+                }else if($watermarkPosition=='top-right'){
+                    $watermarkPositionTopRightChecked = "selected";
+                }else if($watermarkPosition=='bottom-left'){
+                    $watermarkPositionBottomLeftChecked = "selected";
+                }else if($watermarkPosition=='bottom-right'){
+                    $watermarkPositionBottomRightChecked = "selected";
+                }else if($watermarkPosition=='center'){
+                    $watermarkPositionCenterChecked = "selected";
                 }
+            }
 
             $WpAttachmentDetailsType = '';
             $WpAttachmentDetailsTypeAltChecked = '';
@@ -296,8 +321,8 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
                 }
             }
 
-                // Formularfelder unserializen
-                $fieldContent = unserialize($value->Field_Content);
+            // Formularfelder unserializen
+            $fieldContent = unserialize($value->Field_Content);
 
             $valueFieldTitle = '';
             $valueFieldPlaceholder = '';
@@ -305,36 +330,36 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
             $maxChar = '';
             $requiredChecked = '';
 
-                foreach($fieldContent as $key => $valueFieldContent){
+            foreach($fieldContent as $key => $valueFieldContent){
 
                     $valueFieldContent = contest_gal1ery_convert_for_html_output($valueFieldContent);// because of possible textarea values do not use ..._without_nl2br
 
-                    if($key=='titel'){
+                if($key=='titel'){
                     $valueFieldTitle = $valueFieldContent;
-                    }
+                }
 
-                    if($key=='content'){
+                if($key=='content'){
                     $valueFieldPlaceholder = $valueFieldContent;
-                    }
+                }
 
-                    if($key=='min-char'){
+                if($key=='min-char'){
                     $minChar = $valueFieldContent;
-                    }
+                }
 
-                    if($key=='max-char'){
+                if($key=='max-char'){
                     $maxChar = $valueFieldContent;
-                    }
+                }
 
-                    if($key=='mandatory'){
+                if($key=='mandatory'){
 
                     $requiredChecked = ($valueFieldContent=='on') ? "checked" : "";
 
-                        $nfCount++;
-                        $nfHiddenCount++;
-
-            }
+                    $nfCount++;
+                    $nfHiddenCount++;
 
                 }
+
+            }
 
             $isOnlyPlaceHolder = true;
 
@@ -352,6 +377,8 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
             include (__DIR__.'/fields/html.php');
 
+            include (__DIR__.'/fields/htmlf.php');
+
             include (__DIR__.'/fields/simple-captcha.php');
 
             include (__DIR__.'/fields/google-captcha.php');
@@ -362,7 +389,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
             $isOnlyPlaceHolder = false;
 
-                        echo "</div>";
+            echo "</div>";
 
         }
 
@@ -380,11 +407,11 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
             if($value->Field_Type == 'check-f'){// AGREEMENT FIELD
                 include (__DIR__.'/fields/check-agreement.php');
-                    }
+            }
 
             if($value->Field_Type == 'date-f'){
                 include (__DIR__.'/fields/date.php');
-                }
+            }
 
             if($value->Field_Type == 'text-f'){
                 include (__DIR__.'/fields/input.php');
@@ -396,15 +423,19 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
             if($value->Field_Type == 'email-f'){
                 include (__DIR__.'/fields/email.php');
-                    }
+            }
 
             if($value->Field_Type == 'comment-f'){
                 include (__DIR__.'/fields/textarea.php');
-                }
+            }
 
             if($value->Field_Type == 'html-f'){
                 include (__DIR__.'/fields/html.php');
-                }
+            }
+
+            if($value->Field_Type == 'htmlf-f'){
+                include (__DIR__.'/fields/htmlf.php');
+            }
 
             if($value->Field_Type == 'caRo-f'){
                 include (__DIR__.'/fields/simple-captcha.php');
@@ -412,7 +443,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
             if($value->Field_Type == 'caRoRe-f'){
                 include (__DIR__.'/fields/google-captcha.php');
-                }
+            }
 
             if($value->Field_Type == 'select-f'){
                 include (__DIR__.'/fields/select.php');
@@ -420,11 +451,11 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 
             if($value->Field_Type == 'selectc-f'){
                 include (__DIR__.'/fields/select-categories.php');
-                    }
+            }
 
-                }
+        }
 
-                echo "</div>";
+        echo "</div>";
 
         ?>
     </div>
@@ -432,7 +463,7 @@ echo "<input type='hidden' name='option_id' value='$GalleryID'>";
 </div>
 
 <div id="submitUploadRegFormContainer" >
-    <input id="submitForm" type="submit" name="submit" class="cg_backend_button_gallery_action" value="Save form" style="font-weight:bold;text-align:center;width:180px;float:right;margin-right:10px;margin-bottom:10px;">
+    <input id="submitForm" type="submit" name="submit" class="cg_backend_button_gallery_action" value="Save form" style="font-weight:bold;text-align:center;width:150px;float:right;margin-right:10px;margin-bottom:10px;">
 </div>
 <br/>
 

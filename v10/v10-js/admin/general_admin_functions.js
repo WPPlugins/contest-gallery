@@ -13,7 +13,7 @@ jQuery(document).ready(function($){
         }else if($(this).hasClass('td_gallery_info_shortcode_conf')){
             $(this).append('<span class="cg_tooltiptext">Shortcode interval configuration</span>');
         }else if($(this).hasClass('td_gallery_info_shortcode_conf_status_on')){
-            $(this).append('<span class="cg_tooltiptext">Shortcode is on in interval</span>');
+            $(this).append('<span class="cg_tooltiptext">Shortcode is on within interval</span>');
         }else if($(this).hasClass('td_gallery_info_shortcode_conf_status_off')){
             $(this).append('<span class="cg_tooltiptext">Shortcode is off out of interval</span>');
         }else{
@@ -27,18 +27,25 @@ jQuery(document).ready(function($){
     });
 
     $(document).on('click','.cg_tooltip:not(.td_gallery_info_shortcode_conf)',function () {
+
         if($(this).hasClass('td_gallery_translation_edit')){
             var $containerWithToCopyValue = $(this).parent().clone();
             $containerWithToCopyValue.find('span,br').remove();
+        } else if($(this).closest('.cg_entry_pages').length){
+            var $containerWithToCopyValue = $(this).parent();
+        } else if($(this).hasClass('cg_shortcode_copy_mail_confirm')){
+            var $containerWithToCopyValue = $(this).parent().clone();
+            $containerWithToCopyValue.find('.cg_shortcode_copy').remove();
         } else if($(this).closest('.td_gallery_info_shortcode').length){
             var $containerWithToCopyValue = $(this).closest('.td_gallery_info_shortcode').find('.td_gallery_info_name_span');
         }else{
         var $containerWithToCopyValue = $(this).parent().find('.cg_shortcode_copy_text');
         }
 
-
         if($containerWithToCopyValue.is('input')){
             var copyText = $containerWithToCopyValue.val().trim();
+        } else if($containerWithToCopyValue.attr('data-cg-shortcode')){
+            var copyText = $containerWithToCopyValue.attr('data-cg-shortcode').trim();
         }else{
             var copyText = $containerWithToCopyValue.text().trim();
         }
@@ -54,7 +61,7 @@ jQuery(document).ready(function($){
         document.body.removeChild(el);
 
         if(!$(this).hasClass('td_gallery_info_name_edit')){// otherwise will be forwarded to edit options page
-        $(this).find('.cg_tooltiptext').text('Copied');
+            $(this).find('.cg_tooltiptext').text('Copied');
         }
 
     });

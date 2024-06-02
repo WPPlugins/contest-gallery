@@ -42,24 +42,49 @@ if(!function_exists('cg_create_json_files_when_activating')){
             $rowObject->post_excerpt = '';
             $post_alt = '';
         }else{
+
+            $isEcommerceImageSale = false;
+            if(!empty($rowObject->EcommerceEntry)){
+                global $wpdb;
+                $tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
+                $EcommerceEntry = $rowObject->EcommerceEntry;
+                $IsDownload = $wpdb->get_var( "SELECT IsDownload FROM $tablename_ecommerce_entries WHERE id = $EcommerceEntry LIMIT 1" );
+                if(!empty($IsDownload)){
+                    $isEcommerceImageSale = true;
+                }
+            }
+
             $post_alt = get_post_meta($rowObject->WpUpload,'_wp_attachment_image_alt',true);
-            // posts fields
-            $imgSrcThumb=wp_get_attachment_image_src($rowObject->WpUpload, 'thumbnail');
-            $imgSrcThumb=$imgSrcThumb[0];
-            $imgSrcMedium=wp_get_attachment_image_src($rowObject->WpUpload, 'medium');
-            $imgSrcMedium=$imgSrcMedium[0];
-            $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
-            $imgSrcLarge=$imgSrcLarge[0];
-            $imgSrcFull=wp_get_attachment_image_src($rowObject->WpUpload, 'full');
-            $imgSrcFull=$imgSrcFull[0];
-            if(!empty($rowObject->Width)){
-                $imageWidth = $rowObject->Width;
-                $imageHeight = $rowObject->Height;
+            if(!empty($isEcommerceImageSale)){
+                $meta = wp_get_attachment_metadata( $rowObject->WpUpload );
+                $folderPath = substr($meta['file'],0, strrpos($meta['file'],'/'));
+                $fileName = substr($meta['file'],strrpos($meta['file'],'/')+1,strlen($meta['file']) );
+                $imgSrcFull=$uploadFolder['baseurl'].'/'.$folderPath.'/'.$fileName;
+                $imgSrcThumb=$uploadFolder['baseurl'].'/'.$folderPath.'/'.(!empty($meta['sizes']['thumbnail']['file'])) ? $meta['sizes']['thumbnail']['file'] : $fileName;
+	            $imgSrcMedium=$uploadFolder['baseurl'].'/'.$folderPath.'/'.(!empty($meta['sizes']['medium']['file'])) ? $meta['sizes']['medium']['file'] : $fileName;
+	            $imgSrcLarge=$uploadFolder['baseurl'].'/'.$folderPath.'/'.((isset($meta['sizes']['large']['file'])) ? $meta['sizes']['large']['file'] : $fileName);
+                $imageWidth = $meta['width'];
+                $imageHeight = $meta['height'];
             }else{
-                $imageWidth = $imgSrcFull[1];
-                $imageHeight = $imgSrcFull[2];
+                // posts fields
+                $imgSrcThumb=wp_get_attachment_image_src($rowObject->WpUpload, 'thumbnail');
+                $imgSrcThumb=$imgSrcThumb[0];
+                $imgSrcMedium=wp_get_attachment_image_src($rowObject->WpUpload, 'medium');
+                $imgSrcMedium=$imgSrcMedium[0];
+                $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
+                $imgSrcLarge=$imgSrcLarge[0];
+                $imgSrcFull=wp_get_attachment_image_src($rowObject->WpUpload, 'full');
+                $imgSrcFull=$imgSrcFull[0];
+                if(!empty($rowObject->Width)){
+                    $imageWidth = $rowObject->Width;
+                    $imageHeight = $rowObject->Height;
+                }else{
+                    $imageWidth = $imgSrcFull[1];
+                    $imageHeight = $imgSrcFull[2];
+                }
             }
             $guid = $imgSrcFull;
+
         }
 
 /*        $imagesDataArray[$rowObject->id]['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
@@ -124,6 +149,8 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imagesDataArray[$rowObject->id]['WpPageUser'] = intval($rowObject->WpPageUser);
         $imagesDataArray[$rowObject->id]['WpPageNoVoting'] = intval($rowObject->WpPageNoVoting);
         $imagesDataArray[$rowObject->id]['WpPageWinner'] = intval($rowObject->WpPageWinner);
+        $imagesDataArray[$rowObject->id]['WpPageEcommerce'] = intval($rowObject->WpPageEcommerce);
+        $imagesDataArray[$rowObject->id]['EcommerceEntry'] = intval($rowObject->EcommerceEntry);
 
         $imageRatingArray['rowid'] = intval($rowObject->rowid);
         $imageRatingArray['PositionNumber'] = intval($rowObject->PositionNumber);
@@ -146,6 +173,8 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imageRatingArray['WpPageUser']= intval($rowObject->WpPageUser);
         $imageRatingArray['WpPageNoVoting']= intval($rowObject->WpPageNoVoting);
         $imageRatingArray['WpPageWinner']= intval($rowObject->WpPageWinner);
+        $imageRatingArray['WpPageEcommerce']= intval($rowObject->WpPageEcommerce);
+        $imageRatingArray['EcommerceEntry']= intval($rowObject->EcommerceEntry);
 
         // rating comment save here
         $imageRatingArray['CountC'] = intval($rowObject->CountC);
@@ -272,6 +301,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         // leeres Info file wird kreiert falls noch nicht existiert
         if(!is_file($uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json")){
 
+            // images-info-values.json which collects all image-infos data will be modified every minute when page loads in the moment 29.09.2020
             $jsonFile = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json";
             $fp = fopen($jsonFile, 'w');
             fwrite($fp, json_encode(array()));

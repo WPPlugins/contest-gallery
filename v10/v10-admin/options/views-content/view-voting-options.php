@@ -122,7 +122,7 @@ echo <<<HEREDOC
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse' id="VotesPerUserAllVotesUsedHtmlMessageContainer" >
                     <div class='cg_view_option_title'>
                         <p>Show this HTML content instead of translation message when all "Votes per user" are used<br/><span class="cg_view_option_title_note">If empty then 
-<a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="l_AllVotesUsed">translation</a> will be shown</span></p>
+<a class=" cg_no_outline_and_shadow_on_focus" href="{$editTranslationLink}l_AllVotesUsed"  target="_blank">translation</a> will be shown</span></p>
                     </div>
                     <div class='cg_view_option_html'>
                         <textarea class='cg-wp-editor-template' id='VotesPerUserAllVotesUsedHtmlMessage'  name='VotesPerUserAllVotesUsedHtmlMessage'>$VotesPerUserAllVotesUsedHtmlMessage</textarea>
@@ -227,10 +227,10 @@ echo <<<HEREDOC
                 <div class='cg_view_option cg_view_option_50_percent cg_border_border_top_right_radius_8_px' >
                     <div class='cg_view_option_content'>
                       <div>
-                        <a class="cg-rating-reset" href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_votes2=true" id="cg_reset_votes2" >
+                        <a class="cg-rating-reset cg-action " href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_votes2=true" id="cg_reset_votes2" >
                         <button type="button">Reset votes completely (1 star)</button></a></div>
                         <div>
-                        <a class="cg-rating-reset cg-rating-reset-administrator-votes"
+                        <a class="cg-rating-reset cg-action  cg-rating-reset-administrator-votes"
                          href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_admin_votes2=true" id="cg_reset_admin_votes2">
                         <button type="button">Reset manually added votes only (1 star)</button></a></div>
                         <span class='cg-info-container' id='cg_reset_votes2_explanation' style='display: none;'>
@@ -255,11 +255,11 @@ echo <<<HEREDOC
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_none cg_border_bottom_none' >
                     <div class='cg_view_option_content'>
                       <div>
-                        <a class="cg-rating-reset"
+                        <a class="cg-rating-reset cg-action "
                          href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_votes=true" id="cg_reset_votes">
                         <button type="button">Reset votes completely (multiple stars)</button></a></div>
                         <div>
-                        <a class="cg-rating-reset cg-rating-reset-administrator-votes" 
+                        <a class="cg-rating-reset cg-action cg-rating-reset-administrator-votes" 
                           href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_admin_votes=true" id="cg_reset_admin_votes">
                         <button type="button">Reset manually added votes only (multiple stars)</button></a></div>
                         <span class='cg-info-container' id='cg_reset_votes_explanation' style='display: none;'>
@@ -279,7 +279,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                <div class='cg_view_option cg_view_option_100_percent' id="ThankVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show thank you for voting message after voting<br/><span class="cg_view_option_title_note">After vote is done thank you for voting message appears.<br>Translation for the message can be found  <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="l_ThankVote">here</a></span></span></p>
+                        <p>Show thank you for voting message after voting<br/><span class="cg_view_option_title_note">After vote is done thank you for voting message appears.<br>Translation for the message can be found  <a class="cg_no_outline_and_shadow_on_focus" href="{$editTranslationLink}l_ThankVote"  target="_blank">here</a></span></span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ThankVote" id="ThankVote" $ThankVote>
@@ -334,7 +334,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none $cgProFalse' id="ShowOnlyUsersVotesContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show only user votes<br/>(for cg_gallery and cg_gallery_user shortcodes)<br/><span class="cg_view_option_title_note">User see only his votes not the whole rating</span></p>
+                        <p>Show only user votes<br/>(for cg_gallery, cg_gallery_user and cg_gallery_ecommerce and shortcodes)<br/><span class="cg_view_option_title_note">User see only his votes not the whole rating</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ShowOnlyUsersVotes" id="ShowOnlyUsersVotes" $ShowOnlyUsersVotes>
@@ -342,7 +342,7 @@ echo <<<HEREDOC
                 </div>
                <div class='cg_view_option cg_view_option_50_percent cg_border_top_none $cgProFalse' id="HideUntilVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Hide rating of an entry<br/>until user voted for this entry<br/>(for cg_gallery and cg_gallery_user shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
+                        <p>Hide rating of an entry<br/>until user voted for this entry<br/>(for cg_gallery, cg_gallery_user and cg_gallery_ecommerce and shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="HideUntilVote" id="HideUntilVote" $HideUntilVote>

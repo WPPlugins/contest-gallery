@@ -1,10 +1,10 @@
 <?php
 if(!function_exists('cg_user_data_registry_csv_new_export')){
-
     function cg_user_data_registry_csv_new_export(){
-            if(!current_user_can('manage_options')){
-                echo "Logged in user have to be able to manage_options to execute export.";die;
-            }
+
+        if(!current_user_can('manage_options')){
+            echo "Logged in user have to be able to manage_options to execute export.";die;
+        }
 
         global $wpdb;
 
@@ -447,7 +447,6 @@ if(!function_exists('cg_user_data_registry_csv_new_export')){
         fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
         foreach ($csvData as $fields) {
             fputcsv($fp, $fields, ";");
-
         }
         fclose($fp);
         $masterReturn = ob_get_clean();

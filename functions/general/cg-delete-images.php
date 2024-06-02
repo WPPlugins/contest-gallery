@@ -11,6 +11,7 @@ if(!function_exists('cg_delete_images')){
         $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
         $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
         $tablenameIp = $wpdb->prefix . "contest_gal1ery_ip";
+        $tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 
 // Set table names --- END
 
@@ -151,6 +152,9 @@ if(!function_exists('cg_delete_images')){
             if(!empty($imageData->WpPageWinner)){
                 wp_delete_post($imageData->WpPageWinner,true);
             }
+            if(!empty($imageData->WpPageEcommerce)){
+                wp_delete_post($imageData->WpPageEcommerce,true);
+            }
 
             $deleteQuery = 'DELETE FROM ' . $tablename . ' WHERE';
             $deleteQuery .= ' id = %d';
@@ -163,6 +167,9 @@ if(!function_exists('cg_delete_images')){
 
             $deleteRating = 'DELETE FROM ' . $tablenameIp . ' WHERE';
             $deleteRating .= ' pid = %d';
+
+            $deleteEcommerceEntry = 'DELETE FROM ' . $tablename_ecommerce_entries . ' WHERE';
+            $deleteEcommerceEntry .= ' pid = %d';
 
             $deleteParameters = '';
             $deleteParameters .= $value;
@@ -191,6 +198,13 @@ if(!function_exists('cg_delete_images')){
             $wpdb->query( $wpdb->prepare(
                 "
                     $deleteRating
+                ",
+                $deleteParameters
+            ));
+
+            $wpdb->query( $wpdb->prepare(
+                "
+                    $deleteEcommerceEntry
                 ",
                 $deleteParameters
             ));

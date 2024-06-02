@@ -47,5 +47,6 @@ if($imageData->Active==1){
 // take care of order!
     //cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
     //cg_json_upload_form_info_data_files($GalleryID,null);
+
 }
 

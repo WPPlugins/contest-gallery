@@ -1,23 +1,24 @@
 === Photos and Files Contest Gallery – Contact Form, Upload Form, Social Share and Voting Competition Plugin for WordPress  ===
 Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
-Tags: contest, competition, voting, upload, gallery
+Tags: photo contest, competition, voting, upload, ecommerce
 Requires at least: 5.6
-Stable tag: 21.3.8
-Tested up to: 6.5.2
+Stable tag: 22.0.0
+Tested up to: 6.5.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Contest competition galleries for photos and different file types with voting commenting upload contact form and social share buttons of top networks
 
-== Description ==
 Contact form, files, photos and videos upload contest gallery plugin for WordPress.
 Allowed file types: **JPG, PNG, GIF, PDF, ZIP, WEBM, MP4, MOV, TXT, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, MP3, WAV, OGG, M4A**
-Create competition galleries (material, modern, responsive) and allow to vote and comment files or entries without file.
+Create galleries (material, modern, responsive) and allow to vote and comment files or entries without file.
 Create contact forms with or without file upload.
 Add additional files to every entry.
 Create user registration frontend forms.
 Add login form.
 Add "Google Sign-In button" to login via Google account.
+
+== Ecommerce PayPal ==
+* Sell entries as shipping, download or service via PayPal. Configure prices, shipping, taxes and currencies for  your products. Configure checkout notes and agreements. Watermark image files, add download or service keys. Selling download or service only available in PRO version.
 
 == Social Share Buttons ==
 * Facebook, WhatsApp, Twitter, Telegram, Skype, Pinterest, Reddit, XING, LinkedIn, Email, SMS, Gmail, Yahoo, Evernote, VK, OK, Douban, RenRen, Qzone, Weibu
@@ -152,14 +153,16 @@ https://www.youtube.com/watch?v=TFl11Qz3q2k
 * English
 * German
 * Dutch
+* Italian
 * Spanish
 * Portuguese
 * French
+* Polish
+* Slovakian
 * Norwegian (not complete)
 * Swedish (not complete)
 * Russian
 * Chinese
-* Slovakian
 * **Own translations can be added in backend**
 
 == Screenshots ==
@@ -226,6 +229,19 @@ As many you like :)
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/contest-gallery)
 
 == Changelog ==
+
+= V22.0.0 =
+* NEW: "cg_gallery_ecommerce" shortcode, sell entries via PayPal.
+* NEW: Sell entries as shipping, download or service.
+* NEW: Watermark image files for selling as download.
+* NEW: "Edit ecommerce" options.
+* NEW: Configure currency, PayPal payment methods add PayPal Client ID and Secret for PayPal live or sandbox selling.
+* NEW: Configure checkout options, checkout notes, agreements and allowed shipping countries.
+* NEW: Configure order summary page options.
+* NEW: Configure order confirmation mail.
+* NEW: Configure invoice options and possible invoice number logic.
+* NEW: Show and export ecommerce orders.
+* NEW: All translations are now general and valid for all galleries.
 
 = V21.3.8 =
 * FIXED: Some entries might get not visible in frontend. If it is the case then go "Edit options" >>> "Status, repair..." >>> "Repair frontend".
@@ -561,29 +577,4 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 * NEW: All kind of emojis can be added to comments form now. No not allowed emojis message anymore when using own mobile device emojis.
 * FIXED: Japanese and Korean chars could not be typed in comments and upload form.
 
-= V15.0.5 =
-* NEW: Modern skeleton loader will be shown for images on loading in frontend gallery.
-* NEW: "Open image style" "Gallery slide out" is deprecated and not available in new galleries.
-
-= V15.0.4 =
-* NEW: "Export all fields and total rating" in backend images area available.
-* FIXED: Registering twice if user registered same mail twice and then used the activation links.
-
-= V15.0.3 =
-* FIXED: Votes overview not visible on mobile in user, no voting and winner gallery clicking on vote for "Multiple stars voting".
-* FIXED: "Select vote" is not translatable for "Multiple stars voting". Now "Your vote" instead of "Select vote" appears and is translatable.
-
-= V15.0.2 =
-* NEW: Sum character is described when clicking on voting in frontend and multiple stars voting is activated. Translation of "Sum" can be found in "Edit options" >>> "Translations Gallery" or in language files translations.
-* FIXED: Opened "Select vote" modal for multiple stars voting did not adopted "Opened image color style".
-
-= V15.0.1 =
-* FIXED: Opening URL from "Image activation e-mail" did not work if another variant of cg_gallery shortcode (like cg_gallery_no_voting for example) was inserted. If different variants of same gallery shortcodes are inserted on same page the one at the top will be prioritized now.
-
-= V15.0.0 =
-* NEW: Multiple stars voting. Activate multiple stars voting and select two to ten stars with new details overview in frontend. Rating is points sum based.
-* NEW: Existing "Five star voting" is now part of the new multiple stars voting system.
-* NEW: Sorting by average and quantity is not possible anymore for multiple stars voting system in frontend. Only sorting by points sum is available.
-* NEW: "Row view" is deprecated because can't fulfill mobile requirements. If "Row view" was activated before "Height view" will be activated instead.
-
-More updates history can be found in changelog.txt in plugins directory.
+Full updates history can be found in changelog.txt in plugins directory.

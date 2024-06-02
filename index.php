@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Contact form, files, photos and videos upload contest gallery plugin for WordPress. Create contact forms for entries with or without file/image upload. Create user registration form. Create login form. Create responsive galleries and allow to vote for any kind of entries.
-Version: 21.3.8
+Version: 22.0.0
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -20,9 +20,9 @@ define('WP_DEBUG_DISPLAY', false);*/
 //exit( var_dump( $wpdb->last_query ) ); auch eine möglichkeit
 // $lastid = $wpdb->insert_id;
 
-// Query debug example
-//$wpdb->show_errors(); //setting the Show or Display errors option to true
+// Query debug example in this order
 //$wpdb->query();
+//$wpdb->show_errors(); //setting the Show or Display errors option to true
 //$wpdb->print_error();
 
 /*add_filter( 'avatar_defaults', 'wpb_new_gravatar' );
@@ -61,7 +61,7 @@ if(!function_exists('cg_add_defer_to_cg_js_files')){
     }
 }
 
-add_filter( 'clean_url', 'cg_add_defer_to_cg_js_files');// clean url is available since 2.3 WP version
+//add_filter( 'clean_url', 'cg_add_defer_to_cg_js_files');// clean url is available since 2.3 WP version
 
 include('functions/general/mail/cg-user-vote-mail.php');
 include('functions/general/mail/cg-user-vote-mail-prepare.php');
@@ -88,6 +88,8 @@ include('functions/general/registry/update/cg-registry-update-functions.php');
 include('ajax/ajax-functions-frontend.php');
 include('ajax/ajax-functions-backend.php');
 include('functions/general/cg-check-file-types.php');
+include('functions/ecommerce/cg-ecommerce-include-functions.php');
+
 /**###NORMAL###**/
 include('functions/general/normal/cg-update-to-pro.php');
 /**###NORMAL-END###**/
@@ -117,9 +119,36 @@ if(!empty($_POST['cg_export_votes'])){
 
 }
 
-if(!empty($_POST['contest_gal1ery_post_create_data_csv']) && !empty($_GET['edit_gallery']) && !empty($_GET['option_id']) &&  ($_GET['page']=='contest-gallery/index.php' OR $_GET['page']=='contest-gallery-pro/index.php')){
+if (!empty($_GET['cg_download_original_source_for_ecommerce_sale']) &&($_GET['page'] == 'contest-gallery-pro/index.php')) {
+    if (is_admin() && (!defined('DOING_AJAX') || !DOING_AJAX) && ($_GET['page'] == 'contest-gallery-pro/index.php')) {
+        include_once(ABSPATH . 'wp-admin/includes/plugin.php');
+        if (is_plugin_active(cg_get_version() . '/index.php') == false) {
+            echo "Please contact site administrator if you see this, code 1001";
+            exit();
+        }
+        include(__DIR__.'/functions/ecommerce/backend/gallery/cg-download-file-ecommerce-sale-folder.php');
+        add_action('init', 'cg_download_file_ecommerce_sale');
+        do_action('cg_download_file_ecommerce_sale');
+    }
+}
 
-    if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && ($_GET['page']=='contest-gallery/index.php' OR $_GET['page']=='contest-gallery-pro/index.php')){
+if ((!empty($_GET['cg_download_keys_for_ecommerce_sale']) || !empty($_GET['cg_service_keys_for_ecommerce_sale'])) &&($_GET['page'] == 'contest-gallery-pro/index.php')) {
+    if (is_admin() && (!defined('DOING_AJAX') || !DOING_AJAX) && ($_GET['page'] == 'contest-gallery-pro/index.php')) {
+        include_once(ABSPATH . 'wp-admin/includes/plugin.php');
+        if (is_plugin_active(cg_get_version() . '/index.php') == false) {
+            echo "Please contact site administrator if you see this, code 917";
+            exit();
+        }
+        include('functions/ecommerce/backend/gallery/cg-download-keys-ecommerce-entry.php');
+        add_action('init', 'cg_download_keys_ecommerce_entry');
+        do_action('cg_download_keys_ecommerce_entry');
+    }
+}
+
+if (!empty($_POST['contest_gal1ery_post_create_data_csv']) && !empty($_GET['edit_gallery']) && !empty($_GET['option_id']) && ($_GET['page'] == 'contest-gallery/index.php' or $_GET['page'] == 'contest-gallery-pro/index.php')) {
+
+    if (is_admin() && (!defined('DOING_AJAX') || !DOING_AJAX) && ($_GET['page'] == 'contest-gallery/index.php' or $_GET['page'] == 'contest-gallery-pro/index.php')) {
+
         include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
         if(is_plugin_active( cg_get_version().'/index.php' )==false){
             echo "Please contact site administrator if you see this, code 856";exit();
@@ -157,6 +186,23 @@ if(!empty($_POST['cg_create_user_data_csv_new_export']) && !empty($_GET['users_m
 
 }
 
+if ((!empty($_POST['cg_ecommerce_export_orders'])) && ($_GET['page'] == 'contest-gallery/index.php' or $_GET['page'] == 'contest-gallery-pro/index.php')) {
+    if (is_admin() && (!defined('DOING_AJAX') || !DOING_AJAX) && ($_GET['page'] == 'contest-gallery/index.php' or $_GET['page'] == 'contest-gallery-pro/index.php')) {
+
+        include_once(ABSPATH . 'wp-admin/includes/plugin.php');
+        if (is_plugin_active(cg_get_version() . '/index.php') == false) {
+            echo "Please contact site administrator if you see this, code 861";
+            exit();
+        }
+
+        include('functions/ecommerce/backend/gallery/cg-ecommerce-export-orders.php');
+	    add_action('init', 'cg_ecommerce_export_orders');
+	    do_action('cg_ecommerce_export_orders');
+
+    }
+
+}
+
 if(!empty($_POST['cg_action_check_and_download_mail_log_for_gallery'])){
 
     if(is_admin() && ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) && ($_GET['page']=='contest-gallery/index.php' OR $_GET['page']=='contest-gallery-pro/index.php')){
@@ -184,6 +230,8 @@ add_shortcode( 'cg_gallery_no_voting', 'contest_gal1ery_frontend_gallery_no_voti
 include(__DIR__.'/shortcodes/cg_gallery_no_voting.php');
 add_shortcode( 'cg_gallery_winner', 'contest_gal1ery_frontend_gallery_winner' );
 include(__DIR__.'/shortcodes/cg_gallery_winner.php');
+add_shortcode( 'cg_gallery_ecommerce', 'contest_gal1ery_frontend_gallery_ecommerce' );
+include(__DIR__.'/shortcodes/cg_gallery_ecommerce.php');
 add_shortcode( 'cg_users_upload', 'contest_gal1ery_users_upload' );
 include(__DIR__.'/shortcodes/cg_users_upload.php');
 add_shortcode('cg_users_contact', 'contest_gal1ery_users_contact');
@@ -199,6 +247,8 @@ add_shortcode( 'cg_users_login', 'contest_gal1ery_users_login' );
 include(__DIR__.'/shortcodes/cg_users_login.php');
 add_shortcode('cg_entry_on_off', 'contest_gal1ery_entry_on_off');
 include(__DIR__ . '/shortcodes/cg_entry_on_off.php');
+add_shortcode('cg_order_summary', 'contest_gal1ery_order_summary');
+include(__DIR__ . '/shortcodes/cg_order_summary.php');
 
 include('functions/general/sql/contest-gallery-create-tables.php');
 
@@ -333,6 +383,7 @@ include('functions/backend/render/cg-preview-images-to-delete-container.php');
 include('functions/backend/render/cg-multiple-files-for-post-container.php');
 include('functions/backend/render/cg-sort-gallery-files-container.php');
 include('functions/backend/render/cg-backend-background-drop.php');
+include('functions/backend/render/cg-backend-gallery-general.php');
 include('functions/backend/render/cg-backend-gallery-dynamic-message.php');
 include('functions/backend/render/cg-backend-render-go-top-options.php');
 include('functions/backend/render/cg-total-images-shown-in-frontend-zero.php');
@@ -437,6 +488,7 @@ if (!function_exists('cg_index_scripts_and_functions')) {
 
         include('index-scripts.php');
         include('index-functions.php');
+
     }
 }
 
@@ -490,7 +542,7 @@ if(!function_exists('cg_template_include_for_cg_post_type')){
                 $WpPageParent = $wpdb->get_var( "SELECT WpPage FROM $tablename_wp_pages WHERE WpPage = $postParent LIMIT 1" );
             }
             if(!empty($WpPageParent)){// check fo redirect here and redirect here, because template_redirect is best for it, headers not sent here
-                $optionsRowObject = $wpdb->get_row( "SELECT * FROM $tablename_options WHERE WpPageParent = $WpPageParent OR WpPageParentUser = $WpPageParent OR WpPageParentNoVoting = $WpPageParent OR WpPageParentWinner = $WpPageParent LIMIT 1" );
+                $optionsRowObject = $wpdb->get_row( "SELECT * FROM $tablename_options WHERE WpPageParent = $WpPageParent OR WpPageParentUser = $WpPageParent OR WpPageParentNoVoting = $WpPageParent OR WpPageParentWinner = $WpPageParent  OR WpPageParentEcommerce = $WpPageParent LIMIT 1" );
                 if(!empty($optionsRowObject)){
                     $GalleryID = $optionsRowObject->id;
                     $wp_upload_dir = wp_upload_dir();
@@ -499,6 +551,7 @@ if(!function_exists('cg_template_include_for_cg_post_type')){
                     else if($optionsRowObject->WpPageParentUser == $WpPageParent){$GalleryIDuser=$GalleryID.'-u';}
                     else if($optionsRowObject->WpPageParentNoVoting == $WpPageParent){$GalleryIDuser=$GalleryID.'-nv';}
                     else if($optionsRowObject->WpPageParentWinner == $WpPageParent){$GalleryIDuser=$GalleryID.'-w';}
+                    else if($optionsRowObject->WpPageParentEcommerce == $WpPageParent){$GalleryIDuser=$GalleryID.'-ec';}
 
                     $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
                     $options = json_decode(file_get_contents($optionsFile),true);
@@ -508,7 +561,7 @@ if(!function_exists('cg_template_include_for_cg_post_type')){
                     }else{
                         if(!$isParentPage){
                             $postId = $post->ID;
-                            $cgIdCalled = $wpdb->get_var( "SELECT id FROM $tablename WHERE WpPage = $postId OR WpPageUser = $postId OR WpPageNoVoting = $postId OR WpPageWinner = $postId LIMIT 1" );
+                            $cgIdCalled = $wpdb->get_var( "SELECT id FROM $tablename WHERE WpPage = $postId OR WpPageUser = $postId OR WpPageNoVoting = $postId OR WpPageWinner = $postId OR WpPageEcommerce = $postId LIMIT 1" );
                         }
                     }
 
@@ -603,11 +656,214 @@ $wp_upload_dir = wp_upload_dir();
 $rewriteRulesChangedFilePath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/rewrite-rules-changed-do-not-edit-or-remove.txt';
 //file_put_contents($rewriteRulesChangedFilePath,'changed');
 
-/*
- ** just for test if required to test wpautop
- add_filter('the_content', 'cg_wpautop_customized',200);
-function cg_wpautop_customized($content) {
-	$content = wpautop($content, true);
-	return $content;
+
+if(!function_exists('cg_download_invoice')){
+    add_action('template_redirect','cg_download_invoice');
+    function cg_download_invoice() {
+        if (isset($_GET['cg_download_invoice_order_id_hash'])) {
+
+            global $wpdb;
+            $tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
+            $OrderId = sanitize_text_field($_GET['cg_download_invoice_order_id_hash']);
+            $Order = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE OrderIdHash = '$OrderId' LIMIT 1");
+
+            if(empty($Order)){
+                echo "Order not found";die;
+            }else{
+                $wp_upload_dir = wp_upload_dir();
+                $InvoiceFilePath = $Order->InvoiceFilePath;
+                $fileUrl = str_replace('WP_UPLOAD_DIR',$wp_upload_dir['basedir'],$InvoiceFilePath);
+
+                if(!empty($Order->InvoiceNumberChanged)){
+                    $fileNameToShow = 'invoice-'.$Order->InvoiceNumberChanged.'.pdf';
+                }else if(!empty($Order->InvoiceNumber) && $Order->InvoiceEdited == '0000-00-00 00:00:00'){// might be edited but then InvoiceNumberChanged empty
+                    $fileNameToShow = 'invoice-'.$Order->InvoiceNumber.'.pdf';
+                }else{
+                    $fileNameToShow = basename($fileUrl);
+                }
+
+                if(!file_exists($fileUrl)){
+                    echo "Invoice file not found";die;
+                }else{
+                    //Define header information
+                    header('Content-Description: File Transfer');
+                    header('Content-Type: application/octet-stream');
+                    header("Cache-Control: no-cache, must-revalidate");
+                    header("Expires: 0");
+                    header('Content-Disposition: attachment; filename="'.$fileNameToShow.'"');
+                    header('Content-Length: ' . filesize($fileUrl));
+                    header('Pragma: public');
+//Clear system output buffer
+                    flush();
+//Read the size of the file
+                    readfile($fileUrl);
+//Terminate from the script
+                    die();
+                }
+            }
+        }
+    }
 }
-*/
+
+if(!function_exists('cg_download_logs')){
+    add_action('template_redirect','cg_download_logs');
+    function cg_download_logs() {
+        if (isset($_GET['cg_download_logs_order_id_hash'])) {
+
+            global $wpdb;
+            $tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
+            $OrderId = sanitize_text_field($_GET['cg_download_logs_order_id_hash']);
+            $Order = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE OrderIdHash = '$OrderId' LIMIT 1");
+
+            if(empty($Order)){
+                echo "Order not found to download logs";die;
+            }else{
+
+                $wp_upload_dir = wp_upload_dir();
+                $LogFilePath = $Order->LogFilePath;
+                $fileUrl = str_replace('WP_UPLOAD_DIR',$wp_upload_dir['basedir'],$LogFilePath);
+
+                $fileNameToShow = basename($fileUrl);
+                if(!file_exists($fileUrl)){
+                    echo "Log file not found";die;
+                }else{
+                    //Define header information
+                    header('Content-Description: File Transfer');
+                    header('Content-Type: application/octet-stream');
+                    header("Cache-Control: no-cache, must-revalidate");
+                    header("Expires: 0");
+                    header('Content-Disposition: attachment; filename="'.$fileNameToShow.'"');
+                    header('Content-Length: ' . filesize($fileUrl));
+                    header('Pragma: public');
+//Clear system output buffer
+                    flush();
+//Read the size of the file
+                    readfile($fileUrl);
+//Terminate from the script
+                    die();
+                }
+            }
+        }
+    }
+}
+
+if(!function_exists('cg_download_sale_item')){
+    add_action('template_redirect','cg_download_sale_item');
+    function cg_download_sale_item() {
+        if (isset($_GET['cg_download_file_order_id_hash']) && isset($_GET['cg_entry'])) {
+            global $wpdb;
+			$tablename = $wpdb->prefix . "contest_gal1ery";
+			$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
+            $tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
+			$tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
+			$tablePostMeta = $wpdb->prefix . "postmeta";
+            $OrderIdHash = sanitize_text_field($_GET['cg_download_file_order_id_hash']);
+            $WpUpload = absint($_GET['cg_wp_upload']);
+			$Order = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE OrderIdHash = '$OrderIdHash' LIMIT 1");
+
+			if((empty($_COOKIE['cg_order']) || $_COOKIE['cg_order']!=cg_hash_function('---cg_order---'.$OrderIdHash)) &&
+			!is_user_logged_in()){
+				echo 'Download not possible';die;
+			}
+
+			$id = $Order->id;
+			$downloadNotFound = true;
+			if(empty($Order)){
+                echo "Order not found";die;
+            }else{
+                $wp_upload_dir = wp_upload_dir();
+
+				$orderItems = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_orders_items WHERE ParentOrder = '$id' ");
+
+				foreach($orderItems as $orderItem){
+					$pid = $orderItem->pid;
+					$ecommerceEntry = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_entries WHERE pid = '$pid' ");
+					if(empty($ecommerceEntry)){
+						continue;
+					}
+					$WpUploadFilesForSale = null;
+					if($ecommerceEntry->WpUploadFilesForSale){
+						$WpUploadFilesForSale = unserialize($ecommerceEntry->WpUploadFilesForSale);
+}
+					if($WpUploadFilesForSale && in_array($WpUpload,$WpUploadFilesForSale)!==false){
+
+						// old code for copied files
+						/*$RawData = unserialize($orderItem->RawData);
+						$metaData = $RawData['ecommerceData']['WpUploadFilesPostMeta'][$WpUpload];
+                        $soldDownloadsFolder = $wp_upload_dir['basedir'].'/contest-gallery/ecommerce/sold-downloads';
+                        $soldDownloadsFolderWpUpload = $soldDownloadsFolder.'/wp-upload-id-'.$WpUpload;
+                        $filename = substr($metaData['_wp_attached_file'],strrpos($metaData['_wp_attached_file'],'/')+1,strlen($metaData['_wp_attached_file']));
+						$fileUrl = $soldDownloadsFolderWpUpload.'/'.$filename;*/
+
+						// #2 use collected data to move files to contest gallery folder
+						$ecommerceFileFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$orderItem->GalleryID.'/ecommerce/real-id-'.$orderItem->pid;
+						$ecommerceFileFolderWpUploadFolder = $ecommerceFileFolder.'/wp-upload-id-'.$WpUpload;
+						$WpMetaAttachedFile = $wpdb->get_var( "SELECT meta_value FROM $tablePostMeta WHERE meta_key = '_wp_attached_file' AND post_id='$WpUpload'" );
+						$filename = substr($WpMetaAttachedFile,strrpos($WpMetaAttachedFile,'/')+1,strlen($WpMetaAttachedFile));
+						$fileUrl = $ecommerceFileFolderWpUploadFolder.'/'.$filename;
+
+                        if(!file_exists($fileUrl)){
+                            echo "Entry file not found";die;
+                        }
+						$downloadNotFound = false;
+                        //Define header information
+                        header('Content-Description: File Transfer');
+						//header('Content-Type: image/jpg'); // not required... image might be broken because of that
+                        header("Cache-Control: no-cache, must-revalidate");
+                        header("Expires: 0");
+                        header('Content-Disposition: attachment; filename="'.basename($fileUrl).'"');
+                        header('Content-Length: ' . filesize($fileUrl));
+                        header('Pragma: public');
+//Clear system output buffer
+                        flush();
+//Read the size of the file
+                        readfile($fileUrl);
+//Terminate from the script
+                        die();
+					}
+				}
+
+				if($downloadNotFound){
+						echo "Download not available anymore";die;
+                    }
+
+            }
+        }
+    }
+}
+
+if(!function_exists('cg_ecommerce_export_orders_get')){
+    add_action('template_redirect','cg_ecommerce_export_orders_get');
+    function cg_ecommerce_export_orders_get() {
+
+        if (isset($_GET['cg_ecommerce_export_order'])) {
+	        include('functions/ecommerce/backend/gallery/cg-ecommerce-export-orders.php');
+	        cg_ecommerce_export_orders();
+        }
+    }
+}
+
+if(!function_exists('cg_download_keys_example')){
+    add_action('template_redirect','cg_download_keys_example');
+    function cg_download_keys_example() {
+        if (isset($_GET['contest-gallery-download-keys-example'])) {
+            $fileUrl = __DIR__.'/functions/ecommerce/general/keys_example.csv';
+
+            //Define header information
+            header('Content-Description: File Transfer');
+            header('Content-Type: application/octet-stream');
+            header("Cache-Control: no-cache, must-revalidate");
+            header("Expires: 0");
+            header('Content-Disposition: attachment; filename="'.basename($fileUrl).'"');
+            header('Content-Length: ' . filesize($fileUrl));
+            header('Pragma: public');
+//Clear system output buffer
+            flush();
+//Read the size of the file
+            readfile($fileUrl);
+//Terminate from the script
+            die();
+
+        }
+    }
+}

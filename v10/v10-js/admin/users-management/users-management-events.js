@@ -1,9 +1,7 @@
 jQuery(document).ready(function($){
 
     $(document).on('click','#cgRegistrationSearchReset',function () {
-
         $('#cgUsersManagement').click();
-
     });
 
     $(document).on('click','#cg_create_user_data_csv_submit',function () {
@@ -13,13 +11,12 @@ jQuery(document).ready(function($){
         var $cgUsersManagementForm = $('#cgUsersManagementForm');
         $cgUsersManagementForm.removeClass('cg_load_backend_submit');
         $cgUsersManagementForm.find('#cg_create_user_data_csv_new_export').removeAttr('disabled');
-        $cgUsersManagementForm.find('#cgRegistrationSearchSubmit').addClass('is_users_export').click();
+        $cgUsersManagementForm.find('#cgRegistrationSearchSubmit').click();
 
         setTimeout(function () {
             $cgUsersManagementForm.find('#cg_create_user_data_csv_new_export').attr('disabled','disabled');
             $cgUsersManagementForm.addClass('cg_load_backend_submit');
-            $(this).removeClass('cg_disabled_no_pointer_events');
-        },100)
+        },100);
 
     });
 

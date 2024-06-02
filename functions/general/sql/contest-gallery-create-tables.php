@@ -55,7 +55,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 
         // WpUpload DEFAULT 0 was added 13.09.2020
         // WpUserId DEFAULT 0 was added 13.09.2020
-        // IP VARCHAR 256 instead of 99 since 21.3.6
+        // IP VARCHAR 256 instead of 99 since 10.04.2023 PayPal update
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename'") != $tablename){
             $sql = "CREATE TABLE $tablename (
 		id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -109,9 +109,16 @@ if(!function_exists('contest_gal1ery_create_table')){
 		CountCtoReview TINYINT DEFAULT 0,
 		PositionNumber TINYINT DEFAULT 0,
 		WpPage BIGINT(20) DEFAULT 0,
+		WpPageTagTermTaxonomyId BIGINT(20) DEFAULT 0,
 		WpPageUser BIGINT(20) DEFAULT 0,
+		WpPageUserTagTermTaxonomyId BIGINT(20) DEFAULT 0,
 		WpPageNoVoting BIGINT(20) DEFAULT 0,
-		WpPageWinner BIGINT(20) DEFAULT 0
+		WpPageNoVotingTagTermTaxonomyId BIGINT(20) DEFAULT 0,
+		WpPageWinner BIGINT(20) DEFAULT 0,
+		WpPageWinnerTagTermTaxonomyId BIGINT(20) DEFAULT 0,
+		WpPageEcommerce BIGINT(20) DEFAULT 0,
+		WpPageEcommerceTagTermTaxonomyId BIGINT(20) DEFAULT 0,
+		EcommerceEntry BIGINT(20) DEFAULT 0
 		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -289,7 +296,8 @@ if(!function_exists('contest_gal1ery_create_table')){
 		WpPageParent BIGINT(20) DEFAULT 0,
 		WpPageParentUser BIGINT(20) DEFAULT 0,
 		WpPageParentNoVoting BIGINT(20) DEFAULT 0,
-		WpPageParentWinner BIGINT(20) DEFAULT 0
+		WpPageParentWinner BIGINT(20) DEFAULT 0,
+		WpPageParentEcommerce BIGINT(20) DEFAULT 0
 		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -1102,7 +1110,8 @@ HEREDOC;
 		IsForWpPageDescription TINYINT DEFAULT 0,
 		SubTitle TINYINT DEFAULT 0,
 		ThirdTitle TINYINT DEFAULT 0,
-        WpAttachmentDetailsType VARCHAR(20) DEFAULT ''
+        EcommerceTitle TINYINT DEFAULT 0,
+		EcommerceDescription TINYINT DEFAULT 0
 		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -1330,6 +1339,8 @@ HEREDOC;
             dbDelta($sql);
             cg_echo_last_sql_error($isShowError,$lastError);
         }
+
+        cg_create_ecommerce_tables($i,$isShowError,$lastError,$charset_collate);
 
         // in all found examples index name is another then colum name
         if($wpdb->get_var("SHOW TABLES LIKE '$tablename_wp_pages'") != $tablename_wp_pages){

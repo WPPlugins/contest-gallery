@@ -55,7 +55,7 @@ if (!function_exists('contest_gal1ery_user_vote_mail_prepare')) {
                         $lastTstampFor = time() - $tstampToCompare;
                     }
                     $selectSQLemailUserVote = $wpdb->get_row("SELECT * FROM $tablename_mail_user_vote WHERE GalleryID = '$galeryID'");
-                    $InformUserContent = contest_gal1ery_convert_for_html_output($selectSQLemailUserVote->Content);
+                    $InformUserContent = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserVote->Content);
 
                     // insert first to reduce chance of multiple processing
                     $wpdb->query($wpdb->prepare(
