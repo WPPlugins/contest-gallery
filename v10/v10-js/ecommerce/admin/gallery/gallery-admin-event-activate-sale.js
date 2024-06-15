@@ -40,15 +40,25 @@ jQuery(document).ready(function ($) {
             return;
         }
 
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.Price').val($form.find('[name="PriceResult"]').val());
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.PriceDivider').val($form.find('[name="PriceResult"]').val());
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.WatermarkPosition').val($form.find('[name="WatermarkPosition"]').val());
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.WatermarkTitle').val($form.find('[name="WatermarkTitle"]').val());
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.WatermarkSize').val($form.find('[name="WatermarkSize"]').val());
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.SaleTitle').val($form.find('[name="SaleTitle"]').val());
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.SaleDescription').val($form.find('[name="SaleDescription"]').val());
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.CurrencyShort').val($form.find('[name="CurrencyShort"]').val());
-        cgJsClassAdmin.gallery.vars.$sortableDiv.find('.CurrencyPosition').val($form.find('[name="CurrencyPosition"]').val());
+        var $sortableDiv = cgJsClassAdmin.gallery.vars.$sortableDiv;
+        var $cgSellContainer = $('#cgSellContainer');
+
+        $sortableDiv.find('.Price').val($form.find('[name="PriceResult"]').val());
+        $sortableDiv.find('.PriceDivider').val($form.find('[name="PriceResult"]').val());
+        $sortableDiv.find('.WatermarkPosition').val($form.find('[name="WatermarkPosition"]').val());
+        $sortableDiv.find('.WatermarkTitle').val($form.find('[name="WatermarkTitle"]').val());
+        $sortableDiv.find('.WatermarkSize').val($form.find('[name="WatermarkSize"]').val());
+        $sortableDiv.find('.SaleTitle').val($form.find('[name="SaleTitle"]').val());
+        $sortableDiv.find('.SaleDescription').val($form.find('[name="SaleDescription"]').val());
+        $sortableDiv.find('.CurrencyShort').val($form.find('[name="CurrencyShort"]').val());
+        $sortableDiv.find('.CurrencyPosition').val($form.find('[name="CurrencyPosition"]').val());
+        $sortableDiv.find('.MaxUploads').val($form.find('[name="MaxUploads"]').val());
+
+        if($cgSellContainer.find('#wp-cgAllUploadsUsedText-wrap').hasClass('html-active')){
+            //$cgSellContainer.find('#cgAllUploadsUsedText').val(tinymce.get('cgAllUploadsUsedText').getContent());
+        }else{
+            $cgSellContainer.find('#cgAllUploadsUsedText').val(tinymce.get('cgAllUploadsUsedText').getContent());
+        }
 
         if($form.find('.SaleType_shipping').prop('checked')){
             $form.find('#DownloadKey,#ServiceKey').val('');

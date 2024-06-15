@@ -1,5 +1,9 @@
 Contest Gallery
 
+= V22.1.0 =
+* NEW: Charge for uploads. Configure "Upload" as selling type for an entry.
+* NEW: User will be able to purchase "Upload" via PayPal and then upload files on the order summary page.
+
 = V22.0.0 =
 * NEW: "cg_gallery_ecommerce" shortcode, sell entries via PayPal.
 * NEW: Sell entries as shipping, download or service.

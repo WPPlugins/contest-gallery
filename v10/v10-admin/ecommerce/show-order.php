@@ -8,6 +8,7 @@ include(dirname(__FILE__) . "/../nav-menu.php");
 global $wpdb;
 
 $table_posts = $wpdb->prefix."posts";
+$tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
 $tablename_ecommerce_options = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
 $tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
@@ -21,7 +22,7 @@ $OrderId = absint($_GET['cg_order_id']);
 $Order = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE id = '$OrderId' LIMIT 1");
 
 if(empty($Order)){
-    echo "<div id='mainCGdivOrderContainer'>
+	echo "<div id='mainCGdivOrderContainer' class='mainCGdivOrderContainer' >
 <div style='display:flex; text-align: center; justify-content: space-between;  max-width: 600px;margin: 0 auto;'>
     <p style='text-align: center;width:100%;'><h2>Order not found</h2></p>
 </div>
@@ -41,6 +42,8 @@ if(empty($Order)){
     $RawData = [];
     $ecommerceFilesDataArray = [];
     $GalleryIDs = [];
+	$uploadedEntries = [];
+	$uploadedEntriesData = [];
 
     foreach ($OrderItems as $OrderItem){
         if(in_array($OrderItem->GalleryID,$GalleryIDs)===false){
@@ -58,11 +61,25 @@ if(empty($Order)){
         $options[$GalleryID]  = $dataForOrder[$GalleryID]['options'];
     }
 
+	$OrderItemsByEntryPid = [];
+
     foreach ($OrderItems as $OrderItem){
 
+		$OrderItemID = $OrderItem->id;
+		$OrderItemsByEntryPid[$OrderItem->pid] = $OrderItem;
         $RawDataWhenBuyed[$OrderItem->pid] = unserialize($OrderItem->RawData);
 
         $dataForOrder = cg_get_data_for_order($wp_upload_dir,$OrderItem,$RawData);
+
+		if(!empty($OrderItem->Uploaded)){
+			$uploaded = $wpdb->get_results("SELECT * FROM $tablename WHERE OrderItem = '$OrderItemID' ORDER BY id DESC");
+			foreach ($uploaded as $entry){
+				if(!isset($uploadedEntries[$OrderItemID])){
+					$uploadedEntries[$OrderItemID] = [];
+				}
+				$uploadedEntries[$OrderItemID][] = $entry->id;
+			}
+		}
 
         if(empty($dataForOrder['RawData'])){// then gallery must be deleted
             $jsonInfoData[$OrderItem->pid]  = [];
@@ -100,6 +117,10 @@ if(empty($Order)){
         }
     }
 
+	if(!empty($uploadedEntries)){
+		$uploadedEntriesData = cg_get_data_for_order_items($uploadedEntries);
+	}
+
     if(!empty($LogForDatabase)){
 
         $ecommerceOptions = json_decode(json_encode($wpdb->get_row( "SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1")),true);
@@ -117,19 +138,19 @@ if(empty($Order)){
 
         if($accessToken=='no-internet'){
             // Access Token could not be created. Wrong client id or wrong secret
-            echo "<div  id='mainCGdivOrderContainer' >
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer'>
 <p style='text-align: center;margin:10px;'>No internet connection</p>
 </div>"; return;
         }else if($accessToken=='error'){
             //Access Token could not be created. Wrong client id or wrong secret.
-            echo "<div  id='mainCGdivOrderContainer' >
+			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer' >
 <p style='text-align: center;margin:10px;'>PayPal client authentication failed</p>
 </div>"; return;
         }
 
         $PayPalOrderResponse = cg_get_paypal_order($accessToken,$Order->PayPalTransactionId,$Order->IsTest);
         if(empty($PayPalOrderResponse['status'])){
-            echo "<div  id='mainCGdivOrderContainer'>
+			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer'>
 <p style='text-align: center;margin-bottom: 0;'><b>Error getting PayPal order. Reload this page to try again.</b></p>
 </div>"; return;
         }
@@ -174,6 +195,7 @@ if(empty($Order)){
             cgJsClass.gallery.vars.ecommerce.cgOrderId = <?php echo json_encode($OrderId); ?>;
             cgJsClass.gallery.vars.ecommerce.cgOrderIdHash = <?php echo json_encode($OrderIdHash); ?>;
             cgJsClass.gallery.vars.ecommerce.OrderNumber = <?php echo json_encode($OrderNumber); ?>;
+            cgJsClass.gallery.vars.ecommerce.OrderItemsByEntryPid = <?php echo json_encode($OrderItemsByEntryPid); ?>;
 
             cgJsClass.gallery.vars.ecommerce.PayPalOrderResponse = <?php echo json_encode($PayPalOrderResponse); ?>;
 
@@ -183,6 +205,8 @@ if(empty($Order)){
             cgJsClass.gallery.vars.ecommerce.queryDataArray = <?php echo json_encode($queryDataArray);?>;// by gid
             cgJsClass.gallery.vars.ecommerce.ecommerceFilesData = <?php echo json_encode($ecommerceFilesDataArray);?>;// by realId
             cgJsClass.gallery.vars.ecommerce.RawDataWhenBuyed = <?php echo json_encode($RawDataWhenBuyed);?>;
+            cgJsClass.gallery.vars.ecommerce.uploadedEntriesData = <?php echo json_encode($uploadedEntriesData);?>;
+
             debugger
             for(var realId in cgJsClass.gallery.vars.ecommerce.rawData){
                 if(!cgJsClass.gallery.vars.ecommerce.rawData.hasOwnProperty(realId)){
@@ -259,7 +283,7 @@ if(empty($Order)){
     }
 
 
-    echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer'>
+	echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer' class='mainCGdivOrderContainer' >
 <p style='text-align: center;margin-bottom: 0;'><b>Status:</b> $status ($explanation)<br>
 All possible captured payment status can be found <a target='_blank' href='https://developer.paypal.com/docs/api/payments/v2/#definition-capture_status'>...developer.paypal.com/docs/api/payments...</a> </p>
 <div style='display:flex; text-align: center; justify-content: space-around;  max-width: 600px;margin: 0 auto;'>

@@ -569,6 +569,39 @@ echo <<<HEREDOC
 HEREDOC;
 
 echo <<<HEREDOC
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_MaximumUploads$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[ecommerce][$l_MaximumUploads]" maxlength="100" value="$translations[$l_MaximumUploads]">
+                </div>
+            </div>
+      </div>
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_Uploaded$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[ecommerce][$l_Uploaded]" maxlength="100" value="$translations[$l_Uploaded]">
+                </div>
+            </div>
+      </div>
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_AllUploadsUsed$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[ecommerce][$l_AllUploadsUsed]" maxlength="100" value="$translations[$l_AllUploadsUsed]">
+                </div>
+            </div>
+      </div>
+HEREDOC;
+
+echo <<<HEREDOC
 </div>
 HEREDOC;
 // take care next row has to be after HEREDOC in file end

@@ -19,6 +19,9 @@ cgJsClassAdmin.gallery.load = {
             cgJsClassAdmin.index.vars.isSellConfEventsLoaded = false;
         }
 
+        // reset here because has to be initiated again
+        cgJsClassAdmin.index.vars.isSellConfTinyMCEInitialized = false;
+
 //    $('#cgViewControl').removeClass('cg_hide');
         $('.cg_steps_navigation').removeClass('cg_hide');
         $('#cgSortable').removeClass('cg_hide');

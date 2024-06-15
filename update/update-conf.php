@@ -69,7 +69,8 @@ return array(
         'WpPageNoVoting' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
         'WpPageWinner' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 31.12.2022
         'EcommerceEntry' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 18.11.2022
-        'WpPageEcommerce' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update ab 17.03.2023
+        'WpPageEcommerce' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 17.03.2023
+        'OrderItem' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0)// Update ab 05.06.2024
     ),
     $tablename_ip => array(
         'RatingS' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 0),// Update ab 11.06.2016
@@ -319,6 +320,16 @@ return array(
     ),
     $tablename_google_options => array(
         'TextBeforeGoogleSignInButton' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 22.12.2021
+    ),
+    $tablename_ecommerce_entries => array(
+        'MaxUploads' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 03.06.2024
+        'AllUploadsUsedText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 03.06.2024
+        'IsUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 03.06.2024
+        'UploadGallery' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 03.06.2024
+    ),
+    $tablename_ecommerce_orders_items => array(
+        'IsUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 03.06.2024
+        'Uploaded' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 03.06.2024
     )
 )
 

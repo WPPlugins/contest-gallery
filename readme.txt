@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, competition, voting, upload, ecommerce
 Requires at least: 5.6
-Stable tag: 22.0.0
-Tested up to: 6.5.3
+Stable tag: 22.1.0
+Tested up to: 6.5.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Add login form.
 Add "Google Sign-In button" to login via Google account.
 
 == Ecommerce PayPal ==
-* Sell entries as shipping, download or service via PayPal. Configure prices, shipping, taxes and currencies for  your products. Configure checkout notes and agreements. Watermark image files, add download or service keys. Selling download or service only available in PRO version.
+* Sell entries as shipping, download or service via PayPal or charge for uploads. Configure prices, shipping, taxes and currencies for  your products. Configure checkout notes and agreements. Watermark image files, add download or service keys. Selling download or service and charging for uploads only available in PRO version.
 
 == Social Share Buttons ==
 * Facebook, WhatsApp, Twitter, Telegram, Skype, Pinterest, Reddit, XING, LinkedIn, Email, SMS, Gmail, Yahoo, Evernote, VK, OK, Douban, RenRen, Qzone, Weibu
@@ -229,6 +229,10 @@ As many you like :)
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/contest-gallery)
 
 == Changelog ==
+
+= V22.1.0 =
+* NEW: Charge for uploads. Configure "Upload" as selling type for an entry.
+* NEW: User will be able to purchase "Upload" via PayPal and then upload files on the order summary page.
 
 = V22.0.0 =
 * NEW: "cg_gallery_ecommerce" shortcode, sell entries via PayPal.

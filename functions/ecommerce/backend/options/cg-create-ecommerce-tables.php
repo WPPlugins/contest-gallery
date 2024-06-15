@@ -26,6 +26,7 @@ if(!function_exists('cg_create_ecommerce_tables')){
             IsDownload TINYINT DEFAULT 0,
             IsShipping TINYINT DEFAULT 0,
             IsService TINYINT DEFAULT 0,
+            IsUpload TINYINT DEFAULT 0,
             IsAlternativeShipping TINYINT DEFAULT 0,
             WatermarkSettings TEXT DEFAULT '',
             SaleTitle TEXT DEFAULT '',
@@ -34,7 +35,10 @@ if(!function_exists('cg_create_ecommerce_tables')){
             SaleAmountMax INT(11) DEFAULT 0,
             SaleAmountMin INT(11) DEFAULT 0,
             DownloadKeysCsvName TEXT DEFAULT '', 
-            ServiceKeysCsvName TEXT DEFAULT ''
+            ServiceKeysCsvName TEXT DEFAULT '',
+            UploadGallery INT(11) DEFAULT 0,
+            MaxUploads TEXT DEFAULT '',
+            AllUploadsUsedText TEXT DEFAULT ''
             ) $charset_collate";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -214,7 +218,8 @@ if(!function_exists('cg_create_ecommerce_tables')){
             ServiceKey TEXT DEFAULT '',
             WpUploads TEXT DEFAULT '',
             RawData TEXT DEFAULT '',
-            WpUploadFilesForSale TEXT DEFAULT ''
+            WpUploadFilesForSale TEXT DEFAULT '',
+            Uploaded INT(11) DEFAULT 0
             ) $charset_collate";
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);

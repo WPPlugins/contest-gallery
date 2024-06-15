@@ -206,6 +206,7 @@ if($isAjaxCall){
         $IP = $value->IP;
         $CookieId = $value->CookieId;
         $Informed = $value->Informed;
+		$OrderItem = $value->OrderItem;
         $WpPage = $value->WpPage;
         $WpPageUser = $value->WpPageUser;
         $WpPageNoVoting = $value->WpPageNoVoting;
@@ -230,7 +231,10 @@ if($isAjaxCall){
         $WpUploadFilesForSale = (!empty($value->EcommerceEntry) && !empty($allEcommerceFilesByIdArray[$id]['WpUploadFilesForSale'])) ? json_encode(unserialize($allEcommerceFilesByIdArray[$id]['WpUploadFilesForSale']))  : '';
         $WpUploadFilesForSaleArray = (!empty($value->EcommerceEntry) && !empty($allEcommerceFilesByIdArray[$id]['WpUploadFilesForSale'])) ? unserialize($allEcommerceFilesByIdArray[$id]['WpUploadFilesForSale'])  : [];
 
+		$UploadGallery = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['UploadGallery']  : '';
+		$MaxUploads = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['MaxUploads']  : '';
         $SaleTitle = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleTitle']  : '';
+		$AllUploadsUsedText = (!empty($value->EcommerceEntry)) ? contest_gal1ery_convert_for_html_output_without_nl2br($allEcommerceFilesByIdArray[$id]['AllUploadsUsedText'])  : '';
         $SaleDescription = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleDescription']  : '';
         $SaleAmountMin = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleAmountMin']  : '';
         $SaleAmountMax = (!empty($value->EcommerceEntry)) ? $allEcommerceFilesByIdArray[$id]['SaleAmountMax']  : 10;
@@ -559,6 +563,14 @@ if($isAjaxCall){
              data-cg-file-height='$fileHeight' data-cg-file-width='$fileWidth'  data-cg-exif='$exifDataStringForInput' data-cg-wp-upload='$WpUpload' 
             >";
 
+        if(!empty($OrderItem)){
+            $OrderId = $wpdb->get_var("SELECT ParentOrder FROM $tablename_ecommerce_orders_items WHERE id = $OrderItem");
+            $PayerEmail = $wpdb->get_var("SELECT PayerEmail FROM $tablename_ecommerce_orders WHERE id = $OrderId");
+	        echo '<a target="_blank" href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&cg_show_order=true&cg_order_id='.$OrderId.'">';
+	            echo "<div class='cg_order_item'>Upload order by<br><span  class='cg_order_item_span'>$PayerEmail</span></div>";
+            echo '</a>';
+        }
+
         // Add additional files released in v18 and available for all galleries copied or created since v17
         if((float)$optionsSQL->Version>=17){
             echo "<div class='cg_add_multiple_files_to_post_text cg_hide_override'>Add files</div>";
@@ -651,6 +663,9 @@ if($isAjaxCall){
             if($SaleType=='service'){
                 $SaleString = 'Service';
             }
+			if($SaleType=='upload'){
+				$SaleString = 'Upload';
+			}
 
             $ShippingCostsString = '';
             $ShippingPriceStringToShowContainer = '';
@@ -708,10 +723,13 @@ if($isAjaxCall){
         echo "<input type='hidden' class='WatermarkSettings' value='$WatermarkSettings'>";
         echo "<input type='hidden' class='WpUploadFilesForSale' value='$WpUploadFilesForSale'>";
         echo "<input type='hidden' class='SaleTitle' value='$SaleTitle'>";
+		echo "<input type='hidden' class='AllUploadsUsedText' value='$AllUploadsUsedText'>";
         echo "<input type='hidden' class='SaleDescription' value='$SaleDescription'>";
         echo "<input type='hidden' class='SaleType' value='$SaleType'>";
         echo "<input type='hidden' class='SaleAmountMin' value='$SaleAmountMin'>";
         echo "<input type='hidden' class='SaleAmountMax' value='$SaleAmountMax'>";
+		echo "<input type='hidden' class='UploadGallery' value='$UploadGallery'>";
+		echo "<input type='hidden' class='MaxUploads' value='$MaxUploads'>";
         echo "<input type='hidden' class='HasTax' value='$HasTax'>";
         echo "<input type='hidden' class='Tax' value='$Tax'>";
         echo "<input type='hidden' class='AlternativeShipping' value='$AlternativeShipping'>";

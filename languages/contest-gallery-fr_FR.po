@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2024-04-16 08:09+0200\n"
-"PO-Revision-Date: 2024-04-16 08:09+0200\n"
+"POT-Creation-Date: 2024-06-13 18:59+0200\n"
+"PO-Revision-Date: 2024-06-13 19:07+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -37,201 +37,213 @@ msgstr "Facture"
 msgid "Download invoice"
 msgstr "Télécharger la facture"
 
-#: check-language-ecommerce.php:50
+#: check-language-ecommerce.php:49
 msgid "Billing address different from delivery address?"
 msgstr "Adresse de facturation différente de l'adresse de livraison ?"
 
-#: check-language-ecommerce.php:53
+#: check-language-ecommerce.php:51
 msgid "Country"
 msgstr "Pays"
 
-#: check-language-ecommerce.php:55
+#: check-language-ecommerce.php:53
 msgid "Price"
 msgstr "Prix"
 
-#: check-language-ecommerce.php:57
+#: check-language-ecommerce.php:55
 msgid "Quantity"
 msgstr "Quantité"
 
-#: check-language-ecommerce.php:59
+#: check-language-ecommerce.php:57
 msgid "Shipping"
 msgstr "Expédition"
 
-#: check-language-ecommerce.php:61 check-language-ecommerce.php:63
+#: check-language-ecommerce.php:59 check-language-ecommerce.php:61
 msgid "Alternative shipping"
 msgstr "Expédition alternative"
 
-#: check-language-ecommerce.php:65
+#: check-language-ecommerce.php:63
 msgid "Alternative shipping costs"
 msgstr "Frais d'expédition alternatifs"
 
-#: check-language-ecommerce.php:67
+#: check-language-ecommerce.php:65
 msgid "Standard shipping costs"
 msgstr "Frais d'expédition standards"
 
-#: check-language-ecommerce.php:69
+#: check-language-ecommerce.php:67
 msgid "Free shipping"
 msgstr "Frais d'expédition standards"
 
-#: check-language-ecommerce.php:71 check-language.php:126
+#: check-language-ecommerce.php:69 check-language.php:126
 msgid "Download"
 msgstr "Download"
 
-#: check-language-ecommerce.php:73
+#: check-language-ecommerce.php:71
 msgid "Please check agreement"
 msgstr "Veuillez vérifier l'accord"
 
-#: check-language-ecommerce.php:75
+#: check-language-ecommerce.php:73
 msgid "Shipping country not allowed"
 msgstr "Pays d'expédition non autorisé"
 
-#: check-language-ecommerce.php:78
+#: check-language-ecommerce.php:76
 msgid "Select country"
 msgstr "Choisissez le pays"
 
-#: check-language-ecommerce.php:80
+#: check-language-ecommerce.php:78
 msgid "Shipping only possible for the following countries"
 msgstr "Expédition possible uniquement pour les pays suivants"
 
-#: check-language-ecommerce.php:82
+#: check-language-ecommerce.php:80
 msgid "Shipping address"
 msgstr "Adresse de livraison"
 
-#: check-language-ecommerce.php:86
+#: check-language-ecommerce.php:84
 msgid "Billing address"
 msgstr "Billing address"
 
-#: check-language-ecommerce.php:88
+#: check-language-ecommerce.php:86
 msgid "First Name"
 msgstr "Prénom"
 
-#: check-language-ecommerce.php:90
+#: check-language-ecommerce.php:88
 msgid "Last Name"
 msgstr "Nom de famille"
 
-#: check-language-ecommerce.php:92
+#: check-language-ecommerce.php:90
 msgid "Company"
 msgstr "Entreprise"
 
-#: check-language-ecommerce.php:94
+#: check-language-ecommerce.php:92
 msgid "Address Line 1"
 msgstr "Adresse Ligne 1"
 
-#: check-language-ecommerce.php:96
+#: check-language-ecommerce.php:94
 msgid "Address Line 2"
 msgstr "Address Line 2"
 
-#: check-language-ecommerce.php:98
+#: check-language-ecommerce.php:96
 msgid "City"
 msgstr "Ville"
 
-#: check-language-ecommerce.php:100
+#: check-language-ecommerce.php:98
 msgid "Postal Code"
 msgstr "Code Postal"
 
-#: check-language-ecommerce.php:102
+#: check-language-ecommerce.php:100
 msgid "Select state/territory"
 msgstr "Sélectionnez l'état/le territoire"
 
-#: check-language-ecommerce.php:104
+#: check-language-ecommerce.php:102
 msgid "Billing address identical to delivery address"
 msgstr "Adresse de facturation identique à l'adresse de livraison"
 
-#: check-language-ecommerce.php:106
+#: check-language-ecommerce.php:104
 msgid "Date of invoice"
 msgstr "Date de facture"
 
-#: check-language-ecommerce.php:108
+#: check-language-ecommerce.php:106
 msgid "Payment date"
 msgstr "Date de paiement"
 
-#: check-language-ecommerce.php:110
+#: check-language-ecommerce.php:108
 msgid "Paid via"
 msgstr "Payé via"
 
-#: check-language-ecommerce.php:112
+#: check-language-ecommerce.php:110
 msgid "PayPal"
 msgstr "PayPal"
 
-#: check-language-ecommerce.php:114
+#: check-language-ecommerce.php:112
 msgid "Nr."
 msgstr "N°"
 
-#: check-language-ecommerce.php:116
+#: check-language-ecommerce.php:114
 msgid "Tax rate"
 msgstr "Taux d'imposition"
 
-#: check-language-ecommerce.php:118
+#: check-language-ecommerce.php:116
 msgid "VAT Number"
 msgstr "Numéro de TVA"
 
-#: check-language-ecommerce.php:120
+#: check-language-ecommerce.php:118
 msgid "optional"
 msgstr "facultative"
 
-#: check-language-ecommerce.php:122
+#: check-language-ecommerce.php:120
 msgid "Price unit net"
 msgstr "Prix ​​unitaire net"
 
-#: check-language-ecommerce.php:124
+#: check-language-ecommerce.php:122
 msgid "Price total net"
 msgstr "Prix ​​total net"
 
-#: check-language-ecommerce.php:126
+#: check-language-ecommerce.php:124
 msgid "Total net"
 msgstr "Total net"
 
-#: check-language-ecommerce.php:128
+#: check-language-ecommerce.php:126
 msgid "Total gross"
 msgstr "Total brut"
 
-#: check-language-ecommerce.php:130
+#: check-language-ecommerce.php:128
 msgid "Total price"
 msgstr "Prix ​​total"
 
-#: check-language-ecommerce.php:132
+#: check-language-ecommerce.php:130
 msgid "Added to shopping cart"
 msgstr "Ajouté au panier"
 
-#: check-language-ecommerce.php:134
+#: check-language-ecommerce.php:132
 msgid "To shopping cart"
 msgstr "Vers le panier"
 
-#: check-language-ecommerce.php:136
+#: check-language-ecommerce.php:134
 msgid "Title"
 msgstr "Titre"
 
-#: check-language-ecommerce.php:138
+#: check-language-ecommerce.php:136
 msgid "Key"
 msgstr "Clé"
 
-#: check-language-ecommerce.php:140
+#: check-language-ecommerce.php:138
 msgid "Copy Key"
 msgstr "Copier la clé"
 
-#: check-language-ecommerce.php:142
+#: check-language-ecommerce.php:140
 msgid "No products selected"
 msgstr "Aucun produit sélectionné"
 
-#: check-language-ecommerce.php:144
+#: check-language-ecommerce.php:142
 msgid "Full order details"
 msgstr "Détails complets de la commande"
 
-#: check-language-ecommerce.php:146
+#: check-language-ecommerce.php:144
 msgid "Order number"
 msgstr "Numéro de commande"
 
-#: check-language-ecommerce.php:148
+#: check-language-ecommerce.php:146
 msgid "Your order was successful. You will be redirected."
 msgstr "Votre commande a réussi. Vous serez redirigé."
 
-#: check-language-ecommerce.php:151
+#: check-language-ecommerce.php:148
 msgid "Order failed. Please contact administrator."
 msgstr "La commande a échoué. Veuillez contacter l'administrateur."
 
-#: check-language-ecommerce.php:154
+#: check-language-ecommerce.php:150
 msgid "Checkout processing impossible. No internet connection."
 msgstr "Traitement du paiement impossible. Pas de connexion Internet."
+
+#: check-language-ecommerce.php:152
+msgid "Maximum uploads"
+msgstr "Téléchargements maximum"
+
+#: check-language-ecommerce.php:154
+msgid "Uploaded"
+msgstr "Uploaded"
+
+#: check-language-ecommerce.php:156
+msgid "All uploads used"
+msgstr "Tous les téléchargements utilisés"
 
 #: check-language-general.php:40
 #: functions/general/registry/cg-registry-functions.php:74
@@ -582,7 +594,7 @@ msgstr "Veuillez utiliser les emojis disponibles"
 msgid "Emojis are not allowed"
 msgstr "Les emojis ne sont pas autorisés"
 
-#: check-language.php:209 check-language.php:395
+#: check-language.php:209
 msgid "Send"
 msgstr "Envoi"
 
@@ -920,47 +932,47 @@ msgstr "Les mots de passe ne correspondent pas"
 msgid "Upload"
 msgstr "Téléversement"
 
-#: check-language.php:397
+#: check-language.php:395
 msgid "Register"
 msgstr "Enregistrement"
 
-#: check-language.php:399
+#: check-language.php:397
 msgid "Login"
 msgstr "Login"
 
-#: check-language.php:401
+#: check-language.php:399
 msgid "Please select"
 msgstr "Sélectionnez svp"
 
-#: check-language.php:403
+#: check-language.php:401
 msgid "You have not selected"
 msgstr "Vous n'avez pas sélectionné"
 
-#: check-language.php:405
+#: check-language.php:403
 msgid "Please confirm"
 msgstr "Confirmer SVP"
 
-#: check-language.php:407
+#: check-language.php:405
 msgid "File is not activated"
 msgstr "Le fichier n'est pas activé"
 
-#: check-language.php:409
+#: check-language.php:407
 msgid "Your email could not be confirmed."
 msgstr "Votre email ne peut pas être confirmé."
 
-#: check-language.php:411
+#: check-language.php:409
 msgid "Please enter a valid URL"
 msgstr "SVP, entrez une URL valide"
 
-#: check-language.php:413
+#: check-language.php:411
 msgid "Other"
 msgstr "Autres"
 
-#: check-language.php:416
+#: check-language.php:414
 msgid "Yes"
 msgstr "Oui"
 
-#: check-language.php:417
+#: check-language.php:415
 msgid "No"
 msgstr "Non"
 

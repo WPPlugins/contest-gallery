@@ -339,7 +339,10 @@ add_action( 'wp_ajax_post_cg_set_for_paypal_sell', 'post_cg_set_for_paypal_sell'
 if(!function_exists('post_cg_set_for_paypal_sell')){
     function post_cg_set_for_paypal_sell() {
 
+	    // has to be unsanitized because of the url eventually configured by user
+	    $AllUploadsUsedText = $_POST['cgSellContainer']['AllUploadsUsedText'];
         $_POST = cg1l_sanitize_post($_POST);
+	    $_POST['cgSellContainer']['AllUploadsUsedText'] = $AllUploadsUsedText;
 
         contest_gal1ery_db_check();
 

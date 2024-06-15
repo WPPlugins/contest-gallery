@@ -61,12 +61,18 @@ wp_enqueue_script( 'jquery-ui-sortable' );
         'cg_check_if_online_ajax_url' => admin_url( 'admin-ajax.php' )
     ));
 
-
+if(empty($isFromOrderSummary)){
 ob_start();
 echo "<pre class='cg_main_pre  cg_10 cg_20' >";
+}
+
 include("v10-frontend/v10-get-data.php");
+
+if(empty($isFromOrderSummary)){
 echo "</pre>";
 
 $frontend_gallery = ob_get_clean();
 
 apply_filters( 'cg_filter_frontend_gallery', $frontend_gallery );
+}
+

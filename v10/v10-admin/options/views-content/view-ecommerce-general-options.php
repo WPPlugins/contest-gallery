@@ -79,7 +79,7 @@ echo "</div>";
 
 echo <<<HEREDOC
         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_title_full_width cg_view_option_full_width cg_border_top_none cg_border_right_none cg_border_border_bottom_left_radius_8_px  ' id="TaxContainer" >
+                <div class='cg_view_option cg_view_option_title_full_width cg_view_option_50_percent cg_border_top_none cg_border_right_none cg_border_border_bottom_left_radius_8_px  ' id="TaxContainer" >
                     <div class='cg_view_option_title'>
                         <p>Tax default percentage</p>
                     </div>
@@ -87,7 +87,7 @@ echo <<<HEREDOC
                         <input type="text" name="TaxPercentageDefault" id="TaxPercentageDefault" value="$Tax"  maxlength="20" class="cg_currency_input cg_currency_input_tax" >
                     </div>
                 </div>
-                <div class='cg_view_option cg_border_border_bottom_left_radius_unset cg_border_border_bottom_left_radius_8_px cg_view_option_full_width cg_border_top_none ' id="ShippingContainer" >
+                <div class='cg_view_option cg_border_border_bottom_left_radius_unset cg_border_border_bottom_left_radius_8_px cg_view_option_50_percent cg_border_top_none ' id="ShippingContainer" >
                     <div class='cg_view_option_title'>
                         <p>Default shipping</p>
                     </div>

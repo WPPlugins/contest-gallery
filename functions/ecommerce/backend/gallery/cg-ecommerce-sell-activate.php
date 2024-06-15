@@ -11,7 +11,6 @@ if(!function_exists('cg_ecommerce_sale_activate')){
         print_r($_POST);
         echo "</pre>";*/
 
-        $_POST = cg1l_sanitize_post($_POST);
         if(!empty($_FILES['cgSellContainer']) && !empty($_FILES['cgSellContainer']['name']) && (!empty($_FILES['cgSellContainer']['name']['ServiceKey']) || !empty($_FILES['cgSellContainer']['name']['DownloadKey']))){
 
             if(!empty($_FILES['cgSellContainer']['name']['ServiceKey']['type']) &&  $_FILES['cgSellContainer']['name']['ServiceKey']['type']!='text/csv'){
@@ -155,9 +154,19 @@ HEREDOC;
         $IsShipping = false;
         $IsDownload = false;
         $IsService = false;
+        $IsUpload = false;
         if($SaleType=='shipping'){ $IsShipping = true;  }
         if($SaleType=='download'){ $IsDownload = true;  }
-        if($SaleType=='service'){ $IsService = true;  }
+        if($SaleType=='upload'){ $IsUpload = true;  }
+
+		$UploadGallery  = 0;
+	    $MaxUploads  = '';
+        if($IsUpload){
+			$UploadGallery = intval($_POST['cgSellContainer']['UploadGallery']);
+			$MaxUploads = $_POST['cgSellContainer']['MaxUploads'];
+        }
+
+	    $AllUploadsUsedText = (!empty(trim($_POST['cgSellContainer']['AllUploadsUsedText']))) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['cgSellContainer']['AllUploadsUsedText']) : '';
 
         if($IsDownload){
             cg_move_file_ecommerce_sale_folder($realId, $GalleryID,$sqlObjectFile,$sqlObjectFileEcommerceEntry);
@@ -215,7 +224,7 @@ HEREDOC;
 
         $SaleAmountMax = (isset($_POST['cgSellContainer']['SaleAmountMax'])) ? absint($_POST['cgSellContainer']['SaleAmountMax']) : 0;
         $SaleAmountMin = (isset($_POST['cgSellContainer']['SaleAmountMin'])) ? absint($_POST['cgSellContainer']['SaleAmountMin']) : 0;
-        if($IsDownload || $IsService){
+        if($IsDownload || $IsService || $IsUpload){
             $SaleAmountMax = 0;
             $SaleAmountMin = 0;
         }
@@ -248,8 +257,9 @@ HEREDOC;
                 'WpUploadFilesForSale' => $WpUploadFilesForSale, 'WatermarkSettings' => $WatermarkSettings,
                 'SaleTitle' => $SaleTitle,'SaleDescription' => $SaleDescription,'SaleType' => $SaleType,
                 'SaleAmountMax' => $SaleAmountMax,'SaleAmountMin' => $SaleAmountMin,'TaxPercentage' => $TaxPercentage,'AlternativeShipping' => $AlternativeShipping,
-                'IsShipping' => $IsShipping,'IsDownload' => $IsDownload,'IsService' => $IsService,'IsAlternativeShipping' => $IsAlternativeShipping,'HasTax' => $HasTax,
-                'DownloadKeysCsvName' => $DownloadKeysCsvName, 'ServiceKeysCsvName' => $ServiceKeysCsvName
+                'IsShipping' => $IsShipping,'IsDownload' => $IsDownload,'IsService' => $IsService,'IsUpload' => $IsUpload,'IsAlternativeShipping' => $IsAlternativeShipping,'HasTax' => $HasTax,
+                'UploadGallery' => $UploadGallery, 'MaxUploads' => $MaxUploads,
+                'DownloadKeysCsvName' => $DownloadKeysCsvName, 'ServiceKeysCsvName' => $ServiceKeysCsvName, 'AllUploadsUsedText' => $AllUploadsUsedText
             ),
             array('id' => $sqlObjectFile->EcommerceEntry),
             array(
@@ -257,8 +267,9 @@ HEREDOC;
                 '%s','%s',
                 '%s','%s','%s',
                 '%d','%d','%f','%f',
-                '%d','%d','%d','%d','%d',
-                '%s','%s'
+                '%d','%d','%d','%d','%d','%d',
+                '%d','%s',
+                '%s','%s','%s'
             ),
             array('%d')
         );

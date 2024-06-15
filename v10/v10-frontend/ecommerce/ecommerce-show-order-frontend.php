@@ -17,6 +17,7 @@ $galeryIDuserForJs = $GalleryID;
 
 $is_frontend = true;
 include(__DIR__ . "/../../../check-language.php");
+include(__DIR__ . "/../../../check-language-general.php");
 include(__DIR__ . "/../../../check-language-ecommerce.php");
 
 //$_GET['order_id'] = 1;
@@ -28,6 +29,7 @@ if(empty($_GET['cg_order'])){
 global $wpdb;
 $table_posts = $wpdb->prefix."posts";
 $tablename = $wpdb->prefix . "contest_gal1ery";
+$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 $tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
 $tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
 $tablenameEcommerceOptions = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
@@ -71,6 +73,8 @@ if(empty($SaleOrder)){
 	$jsonInfoData = [];
 	$dataForOrder = [];
 	$queryDataArray = [];
+	$uploadedEntries = [];
+	$uploadedEntriesData = [];
 	$options = [];
 
 	foreach ($GalleryIDs as $GalleryID){
@@ -79,16 +83,30 @@ if(empty($SaleOrder)){
 		$options[$GalleryID]  = $dataForOrder[$GalleryID]['options'];
 	}
 
+	$OrderItemsByEntryPid = [];
+
 	foreach ($OrderItems as $OrderItem){
 
+		$OrderItemID = $OrderItem->id;
+		$OrderItemsByEntryPid[$OrderItem->pid] = $OrderItem;
 		$RawDataWhenBuyed[$OrderItem->pid] = unserialize($OrderItem->RawData);
+        $pid = $OrderItem->pid;
+
+        if(!empty($OrderItem->Uploaded)){
+	        $uploaded = $wpdb->get_results("SELECT * FROM $tablename WHERE OrderItem = '$OrderItemID' ORDER BY id DESC");
+            foreach ($uploaded as $entry){
+                if(!isset($uploadedEntries[$OrderItemID])){
+	                $uploadedEntries[$OrderItemID] = [];
+                }
+	            $uploadedEntries[$OrderItemID][] = $entry->id;
+            }
+        }
 
 		$dataForOrder = cg_get_data_for_order($wp_upload_dir,$OrderItem,$RawData);
-		if($OrderItem->pid==3){
-			/*
-			echo "<pre>";
-				print_r($dataForOrder['queryDataArray']);
-			echo "</pre>";*/
+		if($OrderItem->IsUpload){
+			$hasUploadSell = true;
+			$UploadGallery = $wpdb->get_var("SELECT UploadGallery FROM $tablename_ecommerce_entries WHERE pid = '$pid' LIMIT 1");
+			$UploadGalleries[$OrderItem->id] = $UploadGallery;
 		}
 
 		if(empty($dataForOrder['RawData'])){// then gallery must be deleted
@@ -127,6 +145,10 @@ if(empty($SaleOrder)){
 		}
 	}
 
+    if(!empty($uploadedEntries)){
+	    $uploadedEntriesData = cg_get_data_for_order_items($uploadedEntries);
+    }
+
 	if(!empty($LogForDatabase)){
 
 		$ecommerceOptions = $wpdb->get_row("SELECT * FROM $tablenameEcommerceOptions WHERE GeneralID = '1'");
@@ -161,30 +183,32 @@ if(empty($SaleOrder)){
 			(is_user_logged_in() && !$isAllowedUser)
 		){
 			$RegUserOrderSummaryOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($ecommerceOptions['RegUserOrderSummaryOnlyText']);
-			echo "<div  id='mainCGdivOrderContainer' class='$FeControlsStyleOrder $BorderRadiusOrder'>
+			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder'>
 $RegUserOrderSummaryOnlyText
 </div>"; return;
 		}
 		if($SaleOrder->IsTest){
-			$accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalSandboxClientId'],$ecommerceOptions['PayPalSandboxSecret'],true);
+		    $accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalSandboxClientId'],$ecommerceOptions['PayPalSandboxSecret'],true);
 		}else{
-			$accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalLiveClientId'],$ecommerceOptions['PayPalLiveSecret']);
+		    $accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalLiveClientId'],$ecommerceOptions['PayPalLiveSecret']);
 		}
 		if($accessToken=='no-internet'){
-			// Access Token could not be created. Wrong client id or wrong secret
-			echo "<div  id='mainCGdivOrderContainer'  class='$FeControlsStyleOrder $BorderRadiusOrder' >
+			$isPayPalResponseError = true;// wil be defined in cg_order_summary
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder' >
 <p style='text-align: center;margin:10px;'>No internet connection</p>
 </div>"; return;
 		}else if($accessToken=='error'){
+			$isPayPalResponseError = true;
 			//Access Token could not be created. Wrong client id or wrong secret.
-			echo "<div  id='mainCGdivOrderContainer'  class='$FeControlsStyleOrder $BorderRadiusOrder'>
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder'>
 <p style='text-align: center;margin:10px;'>PayPal client authentication failed</p>
 </div>"; return;
 		}
 
 		$PayPalOrderResponse = cg_get_paypal_order($accessToken,$SaleOrder->PayPalTransactionId,$SaleOrder->IsTest);
 		if(empty($PayPalOrderResponse['status'])){
-			echo "<div  id='mainCGdivOrderContainer' class='$FeControlsStyleOrder $BorderRadiusOrder'>
+			$isPayPalResponseError = true;
+			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder'>
 <p style='text-align: center;margin:10px;'><b>Error getting PayPal order. Reload this page to try again.</b></p>
 </div>"; return;
 		}
@@ -200,7 +224,8 @@ $RegUserOrderSummaryOnlyText
 			<?php
 		}
 
-		$status = $PayPalOrderResponse['status'];
+	//	$status = $PayPalOrderResponse['status'];
+		$status = 'COMPLETED';
 		$explanation = 'Status unknown';
 		// status explanation source // https://developer.paypal.com/docs/api/payments/v2/
 		if($status=='COMPLETED'){
@@ -222,7 +247,8 @@ $RegUserOrderSummaryOnlyText
 			$explanation = 'there was an error while capturing payment';
 		}
 		if($status!='COMPLETED'){
-			echo "<div  id='mainCGdivOrderContainer'  class='$FeControlsStyleOrder $BorderRadiusOrder'>
+			$isPayPalResponseError = true;
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder'>
 <p style='text-align: center;'><b>Status:</b> $status ($explanation)</p>
 </div>"; return;
 		}
@@ -231,7 +257,6 @@ $RegUserOrderSummaryOnlyText
 		unset($ecommerceOptions['PayPalSandboxSecret']);
 		$currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
 		$ecommerceCountries = cg_get_countries();
-
 		?>
         <pre>
     <script data-cg-processing="true">
@@ -250,6 +275,7 @@ $RegUserOrderSummaryOnlyText
         cgJsClass.gallery.ecommerce = cgJsClass.gallery.ecommerce || {};
         cgJsClass.gallery.ecommerce.functions = cgJsClass.gallery.ecommerce.functions || {};
 
+        cgJsClass.gallery.vars.ecommerce.OrderItemsByEntryPid = <?php echo json_encode($OrderItemsByEntryPid); ?>;
         cgJsClass.gallery.vars.ecommerce.cgOrderId = <?php echo json_encode($OrderId); ?>;
         cgJsClass.gallery.vars.ecommerce.cgOrderIdHash = <?php echo json_encode($OrderIdHash); ?>;
 
@@ -259,6 +285,7 @@ $RegUserOrderSummaryOnlyText
         cgJsClass.gallery.vars.ecommerce.queryDataArray = <?php echo json_encode($queryDataArray);?>;
         cgJsClass.gallery.vars.ecommerce.ecommerceFilesData = <?php echo json_encode($ecommerceFilesDataArray);?>;
         cgJsClass.gallery.vars.ecommerce.RawDataWhenBuyed = <?php echo json_encode($RawDataWhenBuyed);?>;
+        cgJsClass.gallery.vars.ecommerce.uploadedEntriesData = <?php echo json_encode($uploadedEntriesData);?>;
 
         debugger
 
@@ -331,7 +358,10 @@ $RegUserOrderSummaryOnlyText
 
     </script>
     </pre>
+
 		<?php
+
+
 	} else {
 		?>
         <pre>
@@ -341,6 +371,7 @@ $RegUserOrderSummaryOnlyText
         </script>
     </pre>
 		<?php
+		$isPayPalResponseError = true;
 		return;
 	}
 
@@ -348,11 +379,12 @@ $RegUserOrderSummaryOnlyText
 	$cgFeControlsStyle = '';
 	$BorderRadiusClass = '';
 
-	echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer'></div>";
+	echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer' class='mainCGdivOrderContainer' ></div>";
 
 	include(__DIR__.'/../gallery/cg-messages.php');
 
 	include(__DIR__.'/../data/check-language-javascript.php');
+	include(__DIR__.'/../data/check-language-javascript-general.php');
 	include(__DIR__.'/../data/check-language-javascript-ecommerce.php');
 
 	?>

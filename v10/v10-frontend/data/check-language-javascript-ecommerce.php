@@ -62,6 +62,9 @@ debugger
            cgJsClass.gallery.language.ecommerce.InvoiceDate = <?php echo json_encode($language_InvoiceDate); ?>;
            cgJsClass.gallery.language.ecommerce.CheckoutImpossibleNoInternet = <?php echo json_encode($language_CheckoutImpossibleNoInternet); ?>;
            cgJsClass.gallery.language.ecommerce.OrderNumber = <?php echo json_encode($language_OrderNumber); ?>;
+           cgJsClass.gallery.language.ecommerce.MaximumUploads = <?php echo json_encode($language_MaximumUploads); ?>;
+           cgJsClass.gallery.language.ecommerce.Uploaded = <?php echo json_encode($language_Uploaded); ?>;
+           cgJsClass.gallery.language.ecommerce.AllUploadsUsed = <?php echo json_encode($language_AllUploadsUsed); ?>;
        }
 
 </script>

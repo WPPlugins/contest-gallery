@@ -239,6 +239,7 @@ if(!function_exists('cg_get_ecommerce_files_data')){
 			$ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesPosts'] = unserialize($ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesPosts']);
 			$ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesPostMeta'] = unserialize($ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesPostMeta']);
 			$ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesForSale'] = unserialize($ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesForSale']);
+			$ecommerceFilesData[$ecommerceFilesRow->pid]['AllUploadsUsedText'] = contest_gal1ery_convert_for_html_output_without_nl2br($ecommerceFilesData[$ecommerceFilesRow->pid]['AllUploadsUsedText']);
 		}
 
 		return $ecommerceFilesData;
@@ -290,6 +291,47 @@ if(!function_exists('cg_get_query_data_and_options')){
 			'queryDataArray' => $queryDataArray,
 		];
 
+	}
+}
+
+if(!function_exists('cg_get_data_for_order_items')){
+	function cg_get_data_for_order_items($uploadedEntries){
+
+		global $wpdb;
+		$tablename = $wpdb->prefix . "contest_gal1ery";
+		$uploadedEntriesData = [];
+
+		foreach($uploadedEntries as $OrderItemID => $entry){
+			foreach ($entry as $entryID){
+				// has to be done via database because might be deactivated
+				$entry = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$entryID' LIMIT 1");
+				$entryData = json_decode(json_encode($entry),true);
+				$entryData['gid'] = $entry->GalleryID;
+				$entryData['realGid'] = $entry->GalleryID;
+
+				if(cg_is_is_image($entry->ImgType)){
+					$imgSrcThumb=wp_get_attachment_image_src($entry->WpUpload, 'thumbnail');
+					$imgSrcThumb=$imgSrcThumb[0];
+					$imgSrcMedium=wp_get_attachment_image_src($entry->WpUpload, 'medium');
+					$imgSrcMedium=$imgSrcMedium[0];
+					$imgSrcLarge=wp_get_attachment_image_src($entry->WpUpload, 'large');
+					$imgSrcLarge=$imgSrcLarge[0];
+
+					$entryData['thumbnail'] = $imgSrcThumb;
+					$entryData['medium'] = $imgSrcMedium;
+					$entryData['large'] = $imgSrcLarge;
+				}
+
+				if(!empty($entryData['MultipleFiles']) && $entryData['MultipleFiles']!='""'){
+					$entryData['MultipleFiles'] = unserialize($entryData['MultipleFiles']);
+				}
+				if(!isset($uploadedEntriesData[$OrderItemID])){
+					$uploadedEntriesData[$OrderItemID] = [];
+				}
+				$uploadedEntriesData[$OrderItemID][$entryID] = $entryData;
+			}
+		}
+		return $uploadedEntriesData;
 	}
 }
 

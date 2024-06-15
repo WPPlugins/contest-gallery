@@ -364,6 +364,7 @@ if(true){
             $IsShipping = false;
             $IsAlternativeShipping = false;
             $IsDownload = false;
+	        $IsUpload = false;
             $Shipping = 0;
             $TaxValue = 0;
             $DownloadKey = '';
@@ -420,6 +421,10 @@ if(true){
 	            //var_dump('$IsService123');
 	            //var_dump($IsService);
 	            $IsService = true;
+            }else if($item['IsUpload']){
+	            //var_dump('$IsService123');
+	            //var_dump($IsService);
+	            $IsUpload = true;
             }else{
 	            $hasDownload = true;
                 $IsDownload = true;
@@ -532,21 +537,21 @@ if(true){
 					(
 					 id, pid, GalleryID, ParentOrder,TaxValueUnit,TaxValueTotal,
 					 PriceUnitNet, PriceUnitGross, PriceTotalNet, PriceTotalGross, 
-					 Units, SaleTitle,SaleDescription,IsShipping,IsAlternativeShipping,IsDownload,IsService,
+					 Units, SaleTitle,SaleDescription,IsShipping,IsAlternativeShipping,IsDownload,IsService,IsUpload,
 					 AlternativeShippingGross,AlternativeShippingNet,AlternateShippingTaxValue,
 					 TaxPercentage,
 					 DownloadKey,ServiceKey,WpUploads,RawData,WpUploadFilesForSale)
 					VALUES ( 
 					        %s,%d,%d,%d,%f,%f,
 					        %f,%f,%f,%f,
-					        %d,%s,%s,%d,%d,%d,%d,
+					        %d,%s,%s,%d,%d,%d,%d,%d,
 					        %f,%f,%f,
 					        %f,
 					        %s,%s,%s,%s,%s)
 				",
                 '',$realId,$GalleryID,$ParentOrder,$TaxValueUnit,$TaxValueTotal,
                 $PriceUnitNet, $PriceUnitGross, $PriceTotalNet, $PriceTotalGross,
-                intval($item['quantity']),$SaleTitle,$SaleDescription,$IsShipping,$IsAlternativeShipping,$IsDownload,$IsService,
+                intval($item['quantity']),$SaleTitle,$SaleDescription,$IsShipping,$IsAlternativeShipping,$IsDownload,$IsService,$IsUpload,
                 $AlternativeShippingGross,$AlternativeShippingNet,$AlternateShippingTaxValue,
                 $TaxPercentage,
                 $DownloadKey,$ServiceKey,$WpUploads,$RawData,$WpUploadFilesForSale

@@ -2226,11 +2226,11 @@ div.tabcontents
 	display: block;
 	opacity: 0.3;
 }
-.cg_main_options .cg_view .cg_disabled.cg-pro-false .mce-edit-area:before{
+.cg_main_options .cg_disabled.cg-pro-false .mce-edit-area:before{
 	background-color: #95ff79 !important;
 }
 
-.cg_main_options .cg_view .cg-pro-false .mce-edit-area:before{
+.cg_main_options .cg-pro-false .mce-edit-area:before{
 	content: " ";
 	position: absolute;
 	background-color: #95ff79 !important;
@@ -2240,7 +2240,7 @@ div.tabcontents
 	opacity: 0.3;
 }
 
-.cg_main_options .cg_view .cg-pro-false .mce-panel{
+.cg_main_options  .cg-pro-false .mce-panel{
 	overflow: hidden;
 }
 
@@ -4741,6 +4741,7 @@ td input, td input:focus, td input:hover{
 	flex-flow: row;
 	justify-content: center;
 	position: relative;
+	flex-wrap: wrap;
 }
 
 .cg_main_options .cg_view_container > .cg_view_options_row:first-child >.cg_view_option:first-child {
@@ -4929,7 +4930,7 @@ td input, td input:focus, td input:hover{
 }
 
 .cg_main_options .cg_view_option.cg_view_option_two_third_width{
-	width: 66.666%;
+	width: 66.3%;/*!important should not be higher otherwise will not fit in a flex-wrap: wrap;*/
 	flex-flow: column;
 }
 
@@ -6094,4 +6095,12 @@ input.cg_edit{
 	bottom: 0;
 	overflow: auto;
 	outline: 0;
+}
+
+div.mce-inline-toolbar-grp{
+	z-index: 9999999 !important;
+}
+
+#wp-link-wrap{
+	z-index: 9999999 !important;
 }

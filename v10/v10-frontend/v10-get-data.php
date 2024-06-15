@@ -76,6 +76,10 @@ if(!isset($entryId)){
     $entryId = 0;
 }
 
+if(empty($isFromOrderSummary)){// to go sure is initiated
+	$isFromOrderSummary = false;
+}
+
 // will be used from a shortcode, but doing simply absint for fun :)
 $galeryID = absint($galeryID);
 
@@ -272,14 +276,14 @@ cg_reset_to_normal_version_options_if_required($galeryID,$wp_upload_dir);
 
 $intervalConf = cg_shortcode_interval_check($galeryID,$optionsSource,$cg_gallery_shortcode_type);
 
-if($intervalConf['shortcodeIsActive']){
+if($intervalConf['shortcodeIsActive'] && empty($isFromOrderSummary)){
 if(!empty($entryId) && !empty($cgEntryId) && $entryId==$cgEntryId && $isOnlyGalleryWinner && !empty($jsonImagesData[$entryId]) && empty($jsonImagesData[$entryId]['Winner'])){
     echo "<p class='mainCGentryNotWinnerMessage' >$language_ThisEntryIsNotAWinner</p>";
     return;
 }
 }
 
-if($intervalConf['shortcodeIsActive']){
+if($intervalConf['shortcodeIsActive'] && empty($isFromOrderSummary)){
     if(!empty($entryId) && !empty($cgEntryId) && $entryId==$cgEntryId && $isOnlyGalleryEcommerce && !empty($jsonImagesData[$entryId]) && empty($jsonImagesData[$entryId]['EcommerceEntry'])){
         echo "<p class='mainCGentryNotEntryMessage' >Not set for sale</p>";
         return;
@@ -535,7 +539,7 @@ if($isShowGallery == true){
 
     die;*/
 
-    if(!$intervalConf['shortcodeIsActive']){
+    if(!$intervalConf['shortcodeIsActive'] && empty($isFromOrderSummary)){
             ?>
             <pre>
             <script data-cg-processing="true">
@@ -843,7 +847,7 @@ include('load-data-ajax.php');
 }
 else{
 
-    if(!$intervalConf['shortcodeIsActive']){
+    if(!$intervalConf['shortcodeIsActive'] && empty($isFromOrderSummary)){
         echo contest_gal1ery_convert_for_html_output($intervalConf['TextWhenShortcodeIntervalIsOff']);
     }else{
     echo "<div id='cgRegUserGalleryOnly$galeryIDuserForJs' class='cgRegUserGalleryOnly' data-cg-gid='$galeryIDuserForJs'>";

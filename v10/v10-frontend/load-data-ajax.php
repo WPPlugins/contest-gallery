@@ -346,8 +346,9 @@ $ClientIdSandbox = '';
 $CurrencyShort = '';
 $CurrencyPosition = '';
 $PriceDivider = '';
-$currenciesArray = false;
-
+if(empty($isFromOrderSummary)){// otherwise would be reseted then
+	$currenciesArray = [];
+}
 // collect ecommerce files data
 $collectForEcommerce = '';
 

@@ -208,6 +208,9 @@ if(!empty($_GET['resetInformed'])){
 
 // Reset Informed --- ENDE
 
+// for sell container upload
+$galleryIDs = $wpdb->get_results("SELECT id FROM $tablenameOptions WHERE id >= 1 ORDER BY id DESC");
+
 $optionsSQL = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d"  ,[
     $GalleryID
 ]));

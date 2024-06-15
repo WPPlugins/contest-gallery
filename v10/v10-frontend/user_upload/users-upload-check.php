@@ -20,6 +20,8 @@ $Version = cg_get_version_for_scripts();
 
 $CookieId='';
 
+$OrderItem = 0;
+
 /*
 echo "<pre>";
 print_r($_POST);
@@ -40,6 +42,10 @@ $galeryIDuser = $galeryID;
 
 $_POST = cg1l_sanitize_post($_POST);
 $_FILES = cg1l_sanitize_post($_FILES);// since 21.0.1 can be also done
+
+if(!empty($_POST['cg_order_item_id'])){
+	$OrderItem = absint($_POST['cg_order_item_id']);
+}
 
 if(isset($_POST['galeryIDuser'])){
     $galeryIDuser = $_POST['galeryIDuser'];
@@ -81,7 +87,7 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
     $optionsSource =json_decode(file_get_contents($optionsPath),true);
     $intervalConf = cg_shortcode_interval_check($galeryID,$optionsSource,'cg_users_contact');
-    if(!$intervalConf['shortcodeIsActive']){
+    if(!$intervalConf['shortcodeIsActive'] && empty($OrderItem)){
         ?>
         <script data-cg-processing="true">
             var gid = <?php echo json_encode($galeryIDuser);?>;
@@ -99,6 +105,7 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
     $tablenameProOptions = $wpdb->prefix . "contest_gal1ery_pro_options";
     $tablename1 = $wpdb->prefix . "contest_gal1ery";
     $tablename_mail_user_upload = $wpdb->prefix . "contest_gal1ery_mail_user_upload";
+    $tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
     $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 
     $proOptions = $wpdb->get_row( "SELECT * FROM $tablenameProOptions WHERE GalleryID = '$galeryID'" );
@@ -157,7 +164,7 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
         $WpUserName = $wp_get_current_user->data->user_login;
     }
 
-    if(!empty($RegUserUploadOnly)){
+    if(!empty($RegUserUploadOnly) && empty($OrderItem)){
 
         $isCountCheckHasToBeDone = false;
 
@@ -313,6 +320,7 @@ if(!$isManipulated){
     $cgMailChecked = false;
     $categoryId = 0;
     $processedFilesCounter = 0;
+    $newEntriesInserted = 0;
 
     // These files need to be included as dependencies when on the front end.
     require_once( ABSPATH . 'wp-admin/includes/image.php' );
@@ -864,19 +872,21 @@ if(!$isManipulated){
 					( id, rowid, Timestamp, NamePic,
 					ImgType, CountC, CountR, Rating,
 					GalleryID, Active, Informed, WpUpload, Width, Height, WpUserId, IP,
-			        CountR1,CountR2,CountR3,CountR4,CountR5)
+			        OrderItem)
 					VALUES ( %s,%s,%d,%s,
 					%s,%d,%s,%s,
 					%d,%s,%s,%s,%s,%s,%s,%s,
-			        %d,%d,%d,%d,%d)
+			        %d)
 				",
                     '','',$unixadd,$dateiname,
                     $post_type,0,'','',
                     $galeryID,'','',$wp_image_id,$current_width,$current_height,$WpUserId,$userIP,
-                    0,0,0,0,0
+                    $OrderItem
                 ) );
 
                 $nextId = $wpdb->insert_id;
+
+	            $newEntriesInserted++;
 
                 // Insert Upload Fields for pic if exists
                 $realIdBefore = $nextId;
@@ -1574,6 +1584,20 @@ if(!$isManipulated){
             }
 
             $processedFilesCounter++;
+
+        }
+
+        if(!empty($OrderItem)){
+
+	        $Uploaded = $wpdb->get_var( "SELECT Uploaded FROM $tablename_ecommerce_orders_items WHERE id = '$OrderItem' LIMIT 1" );
+	        $Uploaded = $Uploaded+$newEntriesInserted;
+	        $wpdb->update(
+		        "$tablename_ecommerce_orders_items",
+		        array('Uploaded' => $Uploaded),
+		        array('id' => $OrderItem),
+		        array('%d'),
+		        array('%d')
+	        );
 
         }
 

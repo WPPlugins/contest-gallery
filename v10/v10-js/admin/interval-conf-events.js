@@ -180,7 +180,6 @@ jQuery(document).ready(function ($) {
                     console.log($(this).attr('id'));
                     var id = $(this).attr('id');
                     cgJsClassAdmin.index.functions.initializeEditor(id);
-
                 });
                 cgJsClassAdmin.index.vars.isShortcodeIntervalTinyMCEInitialized = true;
             }

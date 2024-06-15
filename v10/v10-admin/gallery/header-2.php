@@ -199,6 +199,7 @@ $assign_fields_png = plugins_url('/../../../v10/v10-css/assign-fields.png', __FI
 
 ?>
     <script>
+        cgJsClassAdmin.gallery.vars.galleryIDs = <?php echo json_encode($galleryIDs);?>;
         cgJsClassAdmin.gallery.vars.assign_fields_png = <?php echo json_encode($assign_fields_png);?>;
         cgJsClassAdmin.gallery.vars.categories = <?php echo json_encode($categories);?>;
         if(cgJsClassAdmin.gallery.vars.categories){

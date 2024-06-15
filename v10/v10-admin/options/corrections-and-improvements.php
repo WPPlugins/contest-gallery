@@ -8,9 +8,9 @@
 global $wpdb;
 
 if(isset($_GET['option_id'])){
-    $GalleryID = absint($_GET['option_id']);
+	$GalleryID = absint($_GET['option_id']);
 }else if(isset($_POST['option_id'])){
-    $GalleryID = absint($_POST['option_id']);
+	$GalleryID = absint($_POST['option_id']);
 }
 
 $tablename = $wpdb->prefix . "contest_gal1ery";
@@ -58,10 +58,10 @@ $correctStatusClass2 = '';
 
 if(isset($_POST['action_correct_information_for_frontend'])){
 
-    //do_action('cg_json_upload_form_info_data_files',$GalleryID,null);
-    cg_json_upload_form_info_data_files_new($GalleryID,[],true,false,true);
-    $correctStatusText2 = 'Corrected';
-    $correctStatusClass2 = 'cg_corrected';
+	//do_action('cg_json_upload_form_info_data_files',$GalleryID,null);
+	cg_json_upload_form_info_data_files_new($GalleryID,[],true,false,true);
+	$correctStatusText2 = 'Corrected';
+	$correctStatusClass2 = 'cg_corrected';
 
 }
 $correctStatusText3 = 'Correct';
@@ -69,26 +69,26 @@ $correctStatusClass3 = '';
 
 if(isset($_POST['action_correct_not_shown_for_frontend'])){
 
-    $picsSQL = $wpdb->get_results( "SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
+	$picsSQL = $wpdb->get_results( "SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
                                               ($tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload) OR 
                                               ($tablename.GalleryID='$GalleryID' AND $tablename.Active='1' AND $tablename.WpUpload = 0) 
                                           GROUP BY $tablename.id ORDER BY $tablename.id DESC");
 
-    $imageArray = array();
-    $RatingOverviewArray = cg_get_correct_rating_overview($GalleryID);
+	$imageArray = array();
+	$RatingOverviewArray = cg_get_correct_rating_overview($GalleryID);
 
-    // add all json files and generate images array
-    foreach($picsSQL as $object){
+	// add all json files and generate images array
+	foreach($picsSQL as $object){
 
-        $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$upload_dir,$imageArray,$options->Version,$RatingOverviewArray);
+		$imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$upload_dir,$imageArray,$options->Version,$RatingOverviewArray);
 
-    }
+	}
 
-    //cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
+	//cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
 	cg_json_upload_form_info_data_files_new($GalleryID,[],true,false,true);
 
 	$correctStatusText3 = 'Corrected';
-    $correctStatusClass3 = 'cg_corrected';
+	$correctStatusClass3 = 'cg_corrected';
 
 }//>>> SEEE DIV FOR IT HERE!!!!!
 // $correctStatusText3 DIV FOR IT HERE
@@ -116,102 +116,102 @@ $correctStatusTextFull4 = 'All required columns available!';
 
 
 try {
-    if(isset($_POST['action_check_and_correct_database'])){
-        $i="";
+	if(isset($_POST['action_check_and_correct_database'])){
+		$i="";
 
-        // try all updates here!
-        include(__DIR__."/../../../update/update-check-new.php");
-        $isJustCheck = true;
-        include(__DIR__."/../../../update/update-check-new.php");
+		// try all updates here!
+		include(__DIR__."/../../../update/update-check-new.php");
+		$isJustCheck = true;
+		include(__DIR__."/../../../update/update-check-new.php");
 
-        if(!empty($columnsToRepairArray['hasColumnsToImprove'])){
+		if(!empty($columnsToRepairArray['hasColumnsToImprove'])){
 
-            // unset here so processing does not stop
-            unset($columnsToRepairArray['hasColumnsToImprove']);
+			// unset here so processing does not stop
+			unset($columnsToRepairArray['hasColumnsToImprove']);
 
-            $correctStatusTextFull4 = '<span class="cg_database_improve_title">Please contact <a href="mailto:support@contest-gallery.com">support@contest-gallery.com</a><br>Copy and send following data with MySQL version:</span>';
+			$correctStatusTextFull4 = '<span class="cg_database_improve_title">Please contact <a href="mailto:support@contest-gallery.com">support@contest-gallery.com</a><br>Copy and send following data with MySQL version:</span>';
 
-            if ( function_exists( 'mysqli_connect' ) ) {
-                $server_info = mysqli_get_server_info( $wpdb->dbh );
-            }else{
-                $server_info = mysql_get_server_info( $wpdb->dbh );
-            }
+			if ( function_exists( 'mysqli_connect' ) ) {
+				$server_info = mysqli_get_server_info( $wpdb->dbh );
+			}else{
+				$server_info = mysql_get_server_info( $wpdb->dbh );
+			}
 
-            $correctStatusTextFull4 .= '<span class="cg_database_improve_mysql_version">MySQL version '.$wpdb->db_version().' - '.$server_info.'</span>';
+			$correctStatusTextFull4 .= '<span class="cg_database_improve_mysql_version">MySQL version '.$wpdb->db_version().' - '.$server_info.'</span>';
 
-            foreach($columnsToRepairArray as $tableName => $tableData){
-                $correctStatusTextFull4 .= "<span class=\"cg_database_improve_table_name\">Table: $tableName</span><br>";
-                $correctStatusTextFull4 .= "<table><tbody>";
-                $correctStatusTextFull4 .= "<tr><th>Column</th><th>Status</th></tr>";
-                foreach($tableData as $columnData){
-                    $statusText = '';
-                    if(isset($columnData['IsNoColumn'])){
-                        $statusText = $errorsArray[$columnData['ColumnName']];
-                    }
-                    if(isset($columnData['IsColumnCouldNotBeModified'])){
-                        $statusText = $errorsArray[$columnData['ColumnName']];
-                    }
-                    $correctStatusTextFull4 .= "<tr><td>".$columnData['ColumnName']."</td><td>$statusText</td></tr>";
-                }
-                $correctStatusTextFull4 .= "</table></tbody>";
-            }
+			foreach($columnsToRepairArray as $tableName => $tableData){
+				$correctStatusTextFull4 .= "<span class=\"cg_database_improve_table_name\">Table: $tableName</span><br>";
+				$correctStatusTextFull4 .= "<table><tbody>";
+				$correctStatusTextFull4 .= "<tr><th>Column</th><th>Status</th></tr>";
+				foreach($tableData as $columnData){
+					$statusText = '';
+					if(isset($columnData['IsNoColumn'])){
+						$statusText = $errorsArray[$columnData['ColumnName']];
+					}
+					if(isset($columnData['IsColumnCouldNotBeModified'])){
+						$statusText = $errorsArray[$columnData['ColumnName']];
+					}
+					$correctStatusTextFull4 .= "<tr><td>".$columnData['ColumnName']."</td><td>$statusText</td></tr>";
+				}
+				$correctStatusTextFull4 .= "</table></tbody>";
+			}
 
-            $correctStatusText4 = 'Repair';
-            $correctStatusClass4 = '';
+			$correctStatusText4 = 'Repair';
+			$correctStatusClass4 = '';
 
-        }else{
-            $correctStatusText4 = 'Repaired';
-            $correctStatusClass4 = 'cg_corrected';
-        }
+		}else{
+			$correctStatusText4 = 'Repaired';
+			$correctStatusClass4 = 'cg_corrected';
+		}
 
-    }else{
-        $i="";
+	}else{
+		$i="";
 
-        $isJustCheck = true;
-        include(__DIR__."/../../../update/update-check-new.php");
+		$isJustCheck = true;
+		include(__DIR__."/../../../update/update-check-new.php");
 
-        if(!empty($columnsToRepairArray['hasColumnsToImprove'])){
+		if(!empty($columnsToRepairArray['hasColumnsToImprove'])){
 
-            // unset here so processing does not stop
-            unset($columnsToRepairArray['hasColumnsToImprove']);
+			// unset here so processing does not stop
+			unset($columnsToRepairArray['hasColumnsToImprove']);
 
-            $correctStatusTextFull4 = '<span class="cg_database_improve_title">Table data needs to be repaired</span>';
+			$correctStatusTextFull4 = '<span class="cg_database_improve_title">Table data needs to be repaired</span>';
 
-            foreach($columnsToRepairArray as $tableName => $tableData){
-                $correctStatusTextFull4 .= "<span class=\"cg_database_improve_table_name\">Table: $tableName</span><br>";
-                $correctStatusTextFull4 .= "<table><tbody>";
-                $correctStatusTextFull4 .= "<tr><th>Column</th><th>Status</th></tr>";
-                foreach($tableData as $columnData){
-                    $statusText = '';
-                    if(isset($columnData['IsNoColumn'])){
-                        $statusText = 'Not created';
-                    }
-                    if(isset($columnData['IsColumnCouldNotBeModified'])){
-                        $statusText = 'Modify: from '.$columnData['ColumnTypeCurrent'].' to '.$columnData['ColumnTypeRequired'].'';
-                    }
-                    $correctStatusTextFull4 .= "<tr><td>".$columnData['ColumnName']."</td><td>$statusText</td></tr>";
-                }
-                $correctStatusTextFull4 .= "</table></tbody>";
-            }
+			foreach($columnsToRepairArray as $tableName => $tableData){
+				$correctStatusTextFull4 .= "<span class=\"cg_database_improve_table_name\">Table: $tableName</span><br>";
+				$correctStatusTextFull4 .= "<table><tbody>";
+				$correctStatusTextFull4 .= "<tr><th>Column</th><th>Status</th></tr>";
+				foreach($tableData as $columnData){
+					$statusText = '';
+					if(isset($columnData['IsNoColumn'])){
+						$statusText = 'Not created';
+					}
+					if(isset($columnData['IsColumnCouldNotBeModified'])){
+						$statusText = 'Modify: from '.$columnData['ColumnTypeCurrent'].' to '.$columnData['ColumnTypeRequired'].'';
+					}
+					$correctStatusTextFull4 .= "<tr><td>".$columnData['ColumnName']."</td><td>$statusText</td></tr>";
+				}
+				$correctStatusTextFull4 .= "</table></tbody>";
+			}
 
-            $correctStatusText4 = 'Repair';
-            $correctStatusClass4 = '';
+			$correctStatusText4 = 'Repair';
+			$correctStatusClass4 = '';
 
-        }else{
+		}else{
 
-            $correctStatusText4 = 'Nothing to repair';
-            $correctStatusClass4 = 'cg_corrected';
+			$correctStatusText4 = 'Nothing to repair';
+			$correctStatusClass4 = 'cg_corrected';
 
-        }
+		}
 
-    }
+	}
 
 }catch (Exception $e) {
-    $correctStatusTextFull4 = '<span class="cg_database_improve_title">Please contact <a href="mailto:support@contest-gallery.com">support@contest-gallery.com</a><br>Copy and send following data:</span>';
-    $correctStatusTextFull4 .= '<span class="cg_database_error_message">'.$e->getMessage().'</span>';
+	$correctStatusTextFull4 = '<span class="cg_database_improve_title">Please contact <a href="mailto:support@contest-gallery.com">support@contest-gallery.com</a><br>Copy and send following data:</span>';
+	$correctStatusTextFull4 .= '<span class="cg_database_error_message">'.$e->getMessage().'</span>';
 
-    $correctStatusText4 = 'Repair';
-    $correctStatusClass4 = '';
+	$correctStatusText4 = 'Repair';
+	$correctStatusClass4 = '';
 }
 
 // Correct 5 from HERE
@@ -221,10 +221,10 @@ $correctContent5 = '';
 
 if($proOptions->IsModernFiveStar == 0 AND ($options->AllowRating == 1 OR ($options->AllowRating>=12 && $options->AllowRating<=20))){
 
-    // this is only in case five star has to be corrected, old logic, almoust irrelevant, if it has to be corrected then old FIVE star was activated, no other option was possible
-    if(isset($_POST['action_correct_to_modern_five_star'])){
+	// this is only in case five star has to be corrected, old logic, almoust irrelevant, if it has to be corrected then old FIVE star was activated, no other option was possible
+	if(isset($_POST['action_correct_to_modern_five_star'])){
 
-        $allRatingsPerPid = $wpdb->get_results( "SELECT pid, SUM(CASE 
+		$allRatingsPerPid = $wpdb->get_results( "SELECT pid, SUM(CASE 
              WHEN $tablename_ip.Rating = '1' THEN 1
              ELSE 0
            END) AS CountR1,
@@ -246,142 +246,142 @@ if($proOptions->IsModernFiveStar == 0 AND ($options->AllowRating == 1 OR ($optio
            END) AS CountR5
             FROM $tablename_ip WHERE GalleryID = '$GalleryID' AND Rating > 0 GROUP BY pid ORDER BY pid DESC, rating DESC" );
 
-        if(!empty($allRatingsPerPid)){
+		if(!empty($allRatingsPerPid)){
 
-            $querySETrowCountR1 = 'UPDATE ' . $tablename . ' SET CountR1 = CASE';
-            $querySETaddRowCountR1 = ' ELSE CountR1 END WHERE (id) IN (';
+			$querySETrowCountR1 = 'UPDATE ' . $tablename . ' SET CountR1 = CASE';
+			$querySETaddRowCountR1 = ' ELSE CountR1 END WHERE (id) IN (';
 
-            $querySETrowCountR2 = 'UPDATE ' . $tablename . ' SET CountR2 = CASE';
-            $querySETaddRowCountR2 = ' ELSE CountR1 END WHERE (id) IN (';
+			$querySETrowCountR2 = 'UPDATE ' . $tablename . ' SET CountR2 = CASE';
+			$querySETaddRowCountR2 = ' ELSE CountR1 END WHERE (id) IN (';
 
-            $querySETrowCountR3 = 'UPDATE ' . $tablename . ' SET CountR3 = CASE';
-            $querySETaddRowCountR3 = ' ELSE CountR1 END WHERE (id) IN (';
+			$querySETrowCountR3 = 'UPDATE ' . $tablename . ' SET CountR3 = CASE';
+			$querySETaddRowCountR3 = ' ELSE CountR1 END WHERE (id) IN (';
 
-            $querySETrowCountR4 = 'UPDATE ' . $tablename . ' SET CountR4 = CASE';
-            $querySETaddRowCountR4 = ' ELSE CountR1 END WHERE (id) IN (';
+			$querySETrowCountR4 = 'UPDATE ' . $tablename . ' SET CountR4 = CASE';
+			$querySETaddRowCountR4 = ' ELSE CountR1 END WHERE (id) IN (';
 
-            $querySETrowCountR5 = 'UPDATE ' . $tablename . ' SET CountR5 = CASE';
-            $querySETaddRowCountR5 = ' ELSE CountR1 END WHERE (id) IN (';
+			$querySETrowCountR5 = 'UPDATE ' . $tablename . ' SET CountR5 = CASE';
+			$querySETaddRowCountR5 = ' ELSE CountR1 END WHERE (id) IN (';
 
-            $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
-            $fp = fopen($jsonFile, 'r');
-            $sortValuesArray = json_decode(fread($fp, filesize($jsonFile)),true);
-            fclose($fp);
+			$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
+			$fp = fopen($jsonFile, 'r');
+			$sortValuesArray = json_decode(fread($fp, filesize($jsonFile)),true);
+			fclose($fp);
 
-            foreach($allRatingsPerPid as $object){
+			foreach($allRatingsPerPid as $object){
 
-                $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$object->pid.".json";
+				$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$object->pid.".json";
 
-                // check only active!!!!
-                if(file_exists($jsonFile)){
-                    $fp = fopen($jsonFile, 'r');
-                    $imageArray = json_decode(fread($fp, filesize($jsonFile)),true);
-                    fclose($fp);
+				// check only active!!!!
+				if(file_exists($jsonFile)){
+					$fp = fopen($jsonFile, 'r');
+					$imageArray = json_decode(fread($fp, filesize($jsonFile)),true);
+					fclose($fp);
 
-                    $imageArray['CountR1'] = intval($object->CountR1);
-                    $sortValuesArray[$object->pid]['CountR1'] = intval($object->CountR1);
-                    $querySETrowCountR1 .= " WHEN (id = $object->pid) THEN '".$object->CountR1."'";
-                    $querySETaddRowCountR1 .= "($object->pid), ";
+					$imageArray['CountR1'] = intval($object->CountR1);
+					$sortValuesArray[$object->pid]['CountR1'] = intval($object->CountR1);
+					$querySETrowCountR1 .= " WHEN (id = $object->pid) THEN '".$object->CountR1."'";
+					$querySETaddRowCountR1 .= "($object->pid), ";
 
-                    $imageArray['CountR2'] = intval($object->CountR2);
-                    $sortValuesArray[$object->pid]['CountR2'] = intval($object->CountR2);
-                    $querySETrowCountR2 .= " WHEN (id = $object->pid) THEN '".$object->CountR2."'";
-                    $querySETaddRowCountR2 .= "($object->pid), ";
+					$imageArray['CountR2'] = intval($object->CountR2);
+					$sortValuesArray[$object->pid]['CountR2'] = intval($object->CountR2);
+					$querySETrowCountR2 .= " WHEN (id = $object->pid) THEN '".$object->CountR2."'";
+					$querySETaddRowCountR2 .= "($object->pid), ";
 
-                    $imageArray['CountR3'] = intval($object->CountR3);
-                    $sortValuesArray[$object->pid]['CountR3'] = intval($object->CountR3);
-                    $querySETrowCountR3 .= " WHEN (id = $object->pid) THEN '".$object->CountR3."'";
-                    $querySETaddRowCountR3 .= "($object->pid), ";
+					$imageArray['CountR3'] = intval($object->CountR3);
+					$sortValuesArray[$object->pid]['CountR3'] = intval($object->CountR3);
+					$querySETrowCountR3 .= " WHEN (id = $object->pid) THEN '".$object->CountR3."'";
+					$querySETaddRowCountR3 .= "($object->pid), ";
 
-                    $imageArray['CountR4'] = intval($object->CountR4);
-                    $sortValuesArray[$object->pid]['CountR4'] = intval($object->CountR4);
-                    $querySETrowCountR4 .= " WHEN (id = $object->pid) THEN '".$object->CountR4."'";
-                    $querySETaddRowCountR4 .= "($object->pid), ";
+					$imageArray['CountR4'] = intval($object->CountR4);
+					$sortValuesArray[$object->pid]['CountR4'] = intval($object->CountR4);
+					$querySETrowCountR4 .= " WHEN (id = $object->pid) THEN '".$object->CountR4."'";
+					$querySETaddRowCountR4 .= "($object->pid), ";
 
-                    $imageArray['CountR5'] = intval($object->CountR5);
-                    $sortValuesArray[$object->pid]['CountR5'] = intval($object->CountR5);
-                    $querySETrowCountR5 .= " WHEN (id = $object->pid) THEN '".$object->CountR5."'";
-                    $querySETaddRowCountR5 .= "($object->pid), ";
+					$imageArray['CountR5'] = intval($object->CountR5);
+					$sortValuesArray[$object->pid]['CountR5'] = intval($object->CountR5);
+					$querySETrowCountR5 .= " WHEN (id = $object->pid) THEN '".$object->CountR5."'";
+					$querySETaddRowCountR5 .= "($object->pid), ";
 
-                    $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$object->pid.".json";
-                    $fp = fopen($jsonFile, 'w');
-                    fwrite($fp, json_encode($imageArray));
-                    fclose($fp);
-                }
+					$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$object->pid.".json";
+					$fp = fopen($jsonFile, 'w');
+					fwrite($fp, json_encode($imageArray));
+					fclose($fp);
+				}
 
-            }
+			}
 
-            // add 0 to all which had no rating
-            foreach($sortValuesArray as $id => $sortValues){
-                if(empty($sortValues['CountR1'])){$sortValuesArray[$id]['CountR1'] = 0;}
-                if(empty($sortValues['CountR2'])){$sortValuesArray[$id]['CountR2'] = 0;}
-                if(empty($sortValues['CountR3'])){$sortValuesArray[$id]['CountR3'] = 0;}
-                if(empty($sortValues['CountR4'])){$sortValuesArray[$id]['CountR4'] = 0;}
-                if(empty($sortValues['CountR5'])){$sortValuesArray[$id]['CountR5'] = 0;}
-            }
+			// add 0 to all which had no rating
+			foreach($sortValuesArray as $id => $sortValues){
+				if(empty($sortValues['CountR1'])){$sortValuesArray[$id]['CountR1'] = 0;}
+				if(empty($sortValues['CountR2'])){$sortValuesArray[$id]['CountR2'] = 0;}
+				if(empty($sortValues['CountR3'])){$sortValuesArray[$id]['CountR3'] = 0;}
+				if(empty($sortValues['CountR4'])){$sortValuesArray[$id]['CountR4'] = 0;}
+				if(empty($sortValues['CountR5'])){$sortValuesArray[$id]['CountR5'] = 0;}
+			}
 
-            $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
-            $fp = fopen($jsonFile, 'w');
-            fwrite($fp, json_encode($sortValuesArray));
-            fclose($fp);
+			$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
+			$fp = fopen($jsonFile, 'w');
+			fwrite($fp, json_encode($sortValuesArray));
+			fclose($fp);
 
-            $querySETaddRowCountR1 = substr($querySETaddRowCountR1,0,-2);
-            $querySETaddRowCountR1 .= ")";
-            $querySETrowCountR1 .= $querySETaddRowCountR1;
-            $wpdb->query($querySETrowCountR1);
+			$querySETaddRowCountR1 = substr($querySETaddRowCountR1,0,-2);
+			$querySETaddRowCountR1 .= ")";
+			$querySETrowCountR1 .= $querySETaddRowCountR1;
+			$wpdb->query($querySETrowCountR1);
 
-            $querySETaddRowCountR2 = substr($querySETaddRowCountR2,0,-2);
-            $querySETaddRowCountR2 .= ")";
-            $querySETrowCountR2 .= $querySETaddRowCountR2;
-            $wpdb->query($querySETrowCountR2);
+			$querySETaddRowCountR2 = substr($querySETaddRowCountR2,0,-2);
+			$querySETaddRowCountR2 .= ")";
+			$querySETrowCountR2 .= $querySETaddRowCountR2;
+			$wpdb->query($querySETrowCountR2);
 
-            $querySETaddRowCountR3 = substr($querySETaddRowCountR3,0,-2);
-            $querySETaddRowCountR3 .= ")";
-            $querySETrowCountR3 .= $querySETaddRowCountR3;
-            $wpdb->query($querySETrowCountR3);
+			$querySETaddRowCountR3 = substr($querySETaddRowCountR3,0,-2);
+			$querySETaddRowCountR3 .= ")";
+			$querySETrowCountR3 .= $querySETaddRowCountR3;
+			$wpdb->query($querySETrowCountR3);
 
-            $querySETaddRowCountR4 = substr($querySETaddRowCountR4,0,-2);
-            $querySETaddRowCountR4 .= ")";
-            $querySETrowCountR4 .= $querySETaddRowCountR4;
-            $wpdb->query($querySETrowCountR4);
+			$querySETaddRowCountR4 = substr($querySETaddRowCountR4,0,-2);
+			$querySETaddRowCountR4 .= ")";
+			$querySETrowCountR4 .= $querySETaddRowCountR4;
+			$wpdb->query($querySETrowCountR4);
 
-            $querySETaddRowCountR5 = substr($querySETaddRowCountR5,0,-2);
-            $querySETaddRowCountR5 .= ")";
-            $querySETrowCountR5 .= $querySETaddRowCountR5;
-            $wpdb->query($querySETrowCountR5);
+			$querySETaddRowCountR5 = substr($querySETaddRowCountR5,0,-2);
+			$querySETaddRowCountR5 .= ")";
+			$querySETrowCountR5 .= $querySETaddRowCountR5;
+			$wpdb->query($querySETrowCountR5);
 
-        }
+		}
 
-        $wpdb->update(
-            "$tablename_pro_options",
-            array('IsModernFiveStar' => '1'),
-            array('GalleryID' => $GalleryID),
-            array('%d'),
-            array('%d')
-        );
+		$wpdb->update(
+			"$tablename_pro_options",
+			array('IsModernFiveStar' => '1'),
+			array('GalleryID' => $GalleryID),
+			array('%d'),
+			array('%d')
+		);
 
-        $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
-        $optionsArray = json_decode(file_get_contents($jsonFile),true);
+		$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
+		$optionsArray = json_decode(file_get_contents($jsonFile),true);
 
-        $optionsArray['pro']['IsModernFiveStar'] = 1;
-        if(!empty($optionsArray[$GalleryID])){$optionsArray[$GalleryID]['pro']['IsModernFiveStar'] = 1;}
-        if(!empty($optionsArray[$GalleryID.'-u'])){$optionsArray[$GalleryID.'-u']['pro']['IsModernFiveStar'] = 1;}
-        if(!empty($optionsArray[$GalleryID.'-nv'])){$optionsArray[$GalleryID.'-nv']['pro']['IsModernFiveStar'] = 1;}
-        if(!empty($optionsArray[$GalleryID.'-w'])){$optionsArray[$GalleryID.'-w']['pro']['IsModernFiveStar'] = 1;}
+		$optionsArray['pro']['IsModernFiveStar'] = 1;
+		if(!empty($optionsArray[$GalleryID])){$optionsArray[$GalleryID]['pro']['IsModernFiveStar'] = 1;}
+		if(!empty($optionsArray[$GalleryID.'-u'])){$optionsArray[$GalleryID.'-u']['pro']['IsModernFiveStar'] = 1;}
+		if(!empty($optionsArray[$GalleryID.'-nv'])){$optionsArray[$GalleryID.'-nv']['pro']['IsModernFiveStar'] = 1;}
+		if(!empty($optionsArray[$GalleryID.'-w'])){$optionsArray[$GalleryID.'-w']['pro']['IsModernFiveStar'] = 1;}
 
-        $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
-        file_put_contents($jsonFile,json_encode($optionsArray));
+		$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
+		file_put_contents($jsonFile,json_encode($optionsArray));
 
-        // !IMPORTANT otherwise indexed db will be not reloaded
-        $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-gallery-tstamp.json";
-        file_put_contents($jsonFile, json_encode(time()));
+		// !IMPORTANT otherwise indexed db will be not reloaded
+		$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-gallery-tstamp.json";
+		file_put_contents($jsonFile, json_encode(time()));
 
-        $correctStatusText5 = 'Corrected<br>You need to reload the gallery in frontend<br>Check translation files or options for average sorting translation';
-        $correctStatusClass5 = 'cg_corrected';
+		$correctStatusText5 = 'Corrected<br>You need to reload the gallery in frontend<br>Check translation files or options for average sorting translation';
+		$correctStatusClass5 = 'cg_corrected';
 
-    }
+	}
 
-    $correctContent5 = '<div class="cg_corrections_container">
+	$correctContent5 = '<div class="cg_corrections_container">
         <div class="cg_corrections_explanation">
             <div class="cg_corrections_title">Your gallery uses old 5 stars look</div>
             <div class="cg_corrections_description">Correct it to see percentage for each star by hovering rating and to be able to sort by average rating in frontend.</div>
@@ -414,23 +414,23 @@ $cg_file_name_mail_log = $fileName;
 $file = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/logs/errors/mail-'.$fileName.'.log';
 
 if(file_exists($file)){
-    if(!empty($_POST['cg_remove_mail_exceptions_log'])){
-        unlink($file);
-    }else{
-        $correctStatusTextFull7 = 'Some mail exceptions happend';
-        $correctStatusText7 = 'Show exceptions';
-        $correctStatusClass7 = 'cg_corrections_container_exception';
-        $correctStatusDownloadClass7 = '';
-        $fp = fopen($file, 'r');
-        $correctStatusExceptions7 = fread($fp, 30000);
-        fclose($fp);
+	if(!empty($_POST['cg_remove_mail_exceptions_log'])){
+		unlink($file);
+	}else{
+		$correctStatusTextFull7 = 'Some mail exceptions happend';
+		$correctStatusText7 = 'Show exceptions';
+		$correctStatusClass7 = 'cg_corrections_container_exception';
+		$correctStatusDownloadClass7 = '';
+		$fp = fopen($file, 'r');
+		$correctStatusExceptions7 = fread($fp, 30000);
+		fclose($fp);
 
-        ob_start();
-        echo "<pre>";
-        print_r($correctStatusExceptions7);
-        echo "</pre>";
-        $correctStatusExceptionsReturn7 = ob_get_clean();
-    }
+		ob_start();
+		echo "<pre>";
+		print_r($correctStatusExceptions7);
+		echo "</pre>";
+		$correctStatusExceptionsReturn7 = ob_get_clean();
+	}
 
 }
 
@@ -442,27 +442,27 @@ if(file_exists($fileGeneral)){
 	if(!empty($_POST['cg_remove_mail_exceptions_log'])){
 		unlink($fileGeneral);
 	}else{
-        if(!empty($correctStatusExceptions7)){
-	        $cg_file_name_mail_log_general = $fileNameGeneral;
-	        $fp = fopen($fileGeneral, 'r');
-	        $exceptionGeneral = fread($fp, 30000);
-	        $correctStatusExceptionsReturn7 .= "\r\n";
-	        $correctStatusExceptionsReturn7 .= $exceptionGeneral;
-        }else{
-	        $cg_file_name_mail_log_general = $fileNameGeneral;
-	        $correctStatusTextFull7 = 'Some mail exceptions happend';
-	        $correctStatusText7 = 'Show exceptions';
-	        $correctStatusClass7 = 'cg_corrections_container_exception';
-	        $correctStatusDownloadClass7 = '';
-	        $fp = fopen($fileGeneral, 'r');
-	        $correctStatusExceptions7 = fread($fp, 30000);
-	        fclose($fp);
-	        ob_start();
-	        echo "<pre>";
-	        print_r($correctStatusExceptions7);
-	        echo "</pre>";
-	        $correctStatusExceptionsReturn7 = ob_get_clean();
-        }
+		if(!empty($correctStatusExceptions7)){
+			$cg_file_name_mail_log_general = $fileNameGeneral;
+			$fp = fopen($fileGeneral, 'r');
+			$exceptionGeneral = fread($fp, 30000);
+			$correctStatusExceptionsReturn7 .= "\r\n";
+			$correctStatusExceptionsReturn7 .= $exceptionGeneral;
+		}else{
+			$cg_file_name_mail_log_general = $fileNameGeneral;
+			$correctStatusTextFull7 = 'Some mail exceptions happend';
+			$correctStatusText7 = 'Show exceptions';
+			$correctStatusClass7 = 'cg_corrections_container_exception';
+			$correctStatusDownloadClass7 = '';
+			$fp = fopen($fileGeneral, 'r');
+			$correctStatusExceptions7 = fread($fp, 30000);
+			fclose($fp);
+			ob_start();
+			echo "<pre>";
+			print_r($correctStatusExceptions7);
+			echo "</pre>";
+			$correctStatusExceptionsReturn7 = ob_get_clean();
+		}
 	}
 
 }
@@ -470,7 +470,7 @@ if(file_exists($fileGeneral)){
 $cgGetVersion = cg_get_version();
 $pagesRepairText = '';
 if(intval($options->Version)>=21){
-    $pagesRepairText = '<br><b>If Contest Gallery Custom Type Pages were deleted then will be recreated.</b>';
+	$pagesRepairText = '<br><b>If Contest Gallery Custom Type Pages were deleted then will be recreated.</b>';
 }
 
 echo <<<HEREDOC

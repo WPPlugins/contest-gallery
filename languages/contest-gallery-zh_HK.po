@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2024-04-16 08:11+0200\n"
-"PO-Revision-Date: 2024-04-16 08:11+0200\n"
+"POT-Creation-Date: 2024-06-13 19:15+0200\n"
+"PO-Revision-Date: 2024-06-13 19:16+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_HK\n"
@@ -23,7 +23,7 @@ msgstr ""
 
 #: check-language-ecommerce.php:41
 msgid "Shopping cart"
-msgstr "購物車"
+msgstr "關閉購物車"
 
 #: check-language-ecommerce.php:43
 msgid "Close shopping cart"
@@ -37,201 +37,213 @@ msgstr "發票"
 msgid "Download invoice"
 msgstr "下載發票"
 
-#: check-language-ecommerce.php:50
+#: check-language-ecommerce.php:49
 msgid "Billing address different from delivery address?"
 msgstr "帳單地址與送貨地址不同？"
 
-#: check-language-ecommerce.php:53
+#: check-language-ecommerce.php:51
 msgid "Country"
 msgstr "國家"
 
-#: check-language-ecommerce.php:55
+#: check-language-ecommerce.php:53
 msgid "Price"
 msgstr "價格"
 
-#: check-language-ecommerce.php:57
+#: check-language-ecommerce.php:55
 msgid "Quantity"
 msgstr "數量"
 
-#: check-language-ecommerce.php:59
+#: check-language-ecommerce.php:57
 msgid "Shipping"
 msgstr "船運"
 
-#: check-language-ecommerce.php:61 check-language-ecommerce.php:63
+#: check-language-ecommerce.php:59 check-language-ecommerce.php:61
 msgid "Alternative shipping"
 msgstr "替代運輸"
 
-#: check-language-ecommerce.php:65
+#: check-language-ecommerce.php:63
 msgid "Alternative shipping costs"
 msgstr "替代運輸費用"
 
-#: check-language-ecommerce.php:67
+#: check-language-ecommerce.php:65
 msgid "Standard shipping costs"
 msgstr "標準運費"
 
-#: check-language-ecommerce.php:69
+#: check-language-ecommerce.php:67
 msgid "Free shipping"
 msgstr "免運費"
 
-#: check-language-ecommerce.php:71 check-language.php:126
+#: check-language-ecommerce.php:69 check-language.php:126
 msgid "Download"
 msgstr "下載"
 
-#: check-language-ecommerce.php:73
+#: check-language-ecommerce.php:71
 msgid "Please check agreement"
 msgstr "請檢查協議"
 
-#: check-language-ecommerce.php:75
+#: check-language-ecommerce.php:73
 msgid "Shipping country not allowed"
 msgstr "運送國家/地區不允許"
 
-#: check-language-ecommerce.php:78
+#: check-language-ecommerce.php:76
 msgid "Select country"
 msgstr "選擇國家"
 
-#: check-language-ecommerce.php:80
+#: check-language-ecommerce.php:78
 msgid "Shipping only possible for the following countries"
 msgstr "僅可運送至以下國家/地區"
 
-#: check-language-ecommerce.php:82
+#: check-language-ecommerce.php:80
 msgid "Shipping address"
 msgstr "收件地址"
 
-#: check-language-ecommerce.php:86
+#: check-language-ecommerce.php:84
 msgid "Billing address"
 msgstr "帳單地址"
 
-#: check-language-ecommerce.php:88
+#: check-language-ecommerce.php:86
 msgid "First Name"
 msgstr "名"
 
-#: check-language-ecommerce.php:90
+#: check-language-ecommerce.php:88
 msgid "Last Name"
 msgstr "姓"
 
-#: check-language-ecommerce.php:92
+#: check-language-ecommerce.php:90
 msgid "Company"
 msgstr "公司"
 
-#: check-language-ecommerce.php:94
+#: check-language-ecommerce.php:92
 msgid "Address Line 1"
 msgstr "地址第一行"
 
-#: check-language-ecommerce.php:96
+#: check-language-ecommerce.php:94
 msgid "Address Line 2"
 msgstr "地址行 2"
 
-#: check-language-ecommerce.php:98
+#: check-language-ecommerce.php:96
 msgid "City"
 msgstr "城市"
 
-#: check-language-ecommerce.php:100
+#: check-language-ecommerce.php:98
 msgid "Postal Code"
 msgstr "郵遞區號"
 
-#: check-language-ecommerce.php:102
+#: check-language-ecommerce.php:100
 msgid "Select state/territory"
 msgstr "選擇州/地區"
 
-#: check-language-ecommerce.php:104
+#: check-language-ecommerce.php:102
 msgid "Billing address identical to delivery address"
 msgstr "帳單地址與送貨地址相同"
 
-#: check-language-ecommerce.php:106
+#: check-language-ecommerce.php:104
 msgid "Date of invoice"
 msgstr "發票日期"
 
-#: check-language-ecommerce.php:108
+#: check-language-ecommerce.php:106
 msgid "Payment date"
 msgstr "付款日期"
 
-#: check-language-ecommerce.php:110
+#: check-language-ecommerce.php:108
 msgid "Paid via"
 msgstr "付費方式"
 
-#: check-language-ecommerce.php:112
+#: check-language-ecommerce.php:110
 msgid "PayPal"
 msgstr "貝寶"
 
-#: check-language-ecommerce.php:114
+#: check-language-ecommerce.php:112
 msgid "Nr."
 msgstr "編號。"
 
-#: check-language-ecommerce.php:116
+#: check-language-ecommerce.php:114
 msgid "Tax rate"
 msgstr "稅率"
 
-#: check-language-ecommerce.php:118
+#: check-language-ecommerce.php:116
 msgid "VAT Number"
 msgstr "增值稅號"
 
-#: check-language-ecommerce.php:120
+#: check-language-ecommerce.php:118
 msgid "optional"
 msgstr "選修的"
 
-#: check-language-ecommerce.php:122
+#: check-language-ecommerce.php:120
 msgid "Price unit net"
 msgstr "價格單位淨值"
 
-#: check-language-ecommerce.php:124
+#: check-language-ecommerce.php:122
 msgid "Price total net"
 msgstr "總價淨價"
 
-#: check-language-ecommerce.php:126
+#: check-language-ecommerce.php:124
 msgid "Total net"
 msgstr "總淨值"
 
-#: check-language-ecommerce.php:128
+#: check-language-ecommerce.php:126
 msgid "Total gross"
 msgstr "總毛額"
 
-#: check-language-ecommerce.php:130
+#: check-language-ecommerce.php:128
 msgid "Total price"
 msgstr "總價"
 
-#: check-language-ecommerce.php:132
+#: check-language-ecommerce.php:130
 msgid "Added to shopping cart"
 msgstr "已加入購物車"
 
-#: check-language-ecommerce.php:134
+#: check-language-ecommerce.php:132
 msgid "To shopping cart"
 msgstr "到購物車"
 
-#: check-language-ecommerce.php:136
+#: check-language-ecommerce.php:134
 msgid "Title"
 msgstr "標題"
 
-#: check-language-ecommerce.php:138
+#: check-language-ecommerce.php:136
 msgid "Key"
 msgstr "鑰匙"
 
-#: check-language-ecommerce.php:140
+#: check-language-ecommerce.php:138
 msgid "Copy Key"
 msgstr "複製鑰匙"
 
-#: check-language-ecommerce.php:142
+#: check-language-ecommerce.php:140
 msgid "No products selected"
 msgstr "沒有選擇產品"
 
-#: check-language-ecommerce.php:144
+#: check-language-ecommerce.php:142
 msgid "Full order details"
 msgstr "完整訂單詳情"
 
-#: check-language-ecommerce.php:146
+#: check-language-ecommerce.php:144
 msgid "Order number"
 msgstr "訂單編號"
 
-#: check-language-ecommerce.php:148
+#: check-language-ecommerce.php:146
 msgid "Your order was successful. You will be redirected."
 msgstr "您的訂單已成功。您將被重定向。"
 
-#: check-language-ecommerce.php:151
+#: check-language-ecommerce.php:148
 msgid "Order failed. Please contact administrator."
 msgstr "訂單失敗。請聯絡管理員。"
 
-#: check-language-ecommerce.php:154
+#: check-language-ecommerce.php:150
 msgid "Checkout processing impossible. No internet connection."
 msgstr "無法進行結帳處理。沒有網路連線。"
+
+#: check-language-ecommerce.php:152
+msgid "Maximum uploads"
+msgstr "最大上傳數量"
+
+#: check-language-ecommerce.php:154
+msgid "Uploaded"
+msgstr "已上傳"
+
+#: check-language-ecommerce.php:156
+msgid "All uploads used"
+msgstr "所有上傳已使用"
 
 #: check-language-general.php:40
 #: functions/general/registry/cg-registry-functions.php:74
@@ -582,7 +594,7 @@ msgstr "請使用可用的表情符號"
 msgid "Emojis are not allowed"
 msgstr "不允許使用表情符號"
 
-#: check-language.php:209 check-language.php:395
+#: check-language.php:209
 msgid "Send"
 msgstr "發送"
 
@@ -918,47 +930,47 @@ msgstr "密碼不匹配"
 msgid "Upload"
 msgstr "上傳"
 
-#: check-language.php:397
+#: check-language.php:395
 msgid "Register"
 msgstr "註冊"
 
-#: check-language.php:399
+#: check-language.php:397
 msgid "Login"
 msgstr "登錄"
 
-#: check-language.php:401
+#: check-language.php:399
 msgid "Please select"
 msgstr "請選擇"
 
-#: check-language.php:403
+#: check-language.php:401
 msgid "You have not selected"
 msgstr "你還沒有選擇"
 
-#: check-language.php:405
+#: check-language.php:403
 msgid "Please confirm"
 msgstr "請確認"
 
-#: check-language.php:407
+#: check-language.php:405
 msgid "File is not activated"
 msgstr "文件未激活"
 
-#: check-language.php:409
+#: check-language.php:407
 msgid "Your email could not be confirmed."
 msgstr "無法確認您的電子郵件。"
 
-#: check-language.php:411
+#: check-language.php:409
 msgid "Please enter a valid URL"
 msgstr "請輸入有效網址"
 
-#: check-language.php:413
+#: check-language.php:411
 msgid "Other"
 msgstr "其他"
 
-#: check-language.php:416
+#: check-language.php:414
 msgid "Yes"
 msgstr "是"
 
-#: check-language.php:417
+#: check-language.php:415
 msgid "No"
 msgstr "沒有"
 

@@ -1,5 +1,10 @@
 jQuery(document).ready(function ($) {
 
+    $(document).on('change','#UploadGallery',function (e) {
+        var $cgSellContainer = $('#cgSellContainer');
+        $cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLink').attr('href',$cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLinkPart').attr('href')+'&option_id='+$(this).val());
+    });
+
     $(document).on('click','.cg_file_container',function (e) {
 
         e.preventDefault();
@@ -136,6 +141,7 @@ jQuery(document).ready(function ($) {
             var $cgSellContainer = $(this).closest('#cgSellContainer');
             $cgSellContainer.find('.cg_key_upload_error_not_csv, .cg_key_upload_error_to_large').addClass('cg_hide');
             $cgSellContainer.find('#DownloadKey,#ServiceKey').val('');
+            $cgSellContainer.find('#UploadContainerRow').addClass('cg_hide');
 
             cgJsClassAdmin.gallery.functions.addRemoveCgProFalse($cgSellContainer);
 
@@ -161,6 +167,7 @@ jQuery(document).ready(function ($) {
             $cgSellContainer.find('#ShippingContainerRow').removeClass('cg_hide');
             $cgSellContainer.find('#SaleAmountContainer').removeClass('cg_hide');
             $cgSellContainer.find('#ServiceContainerRow').addClass('cg_hide');
+            $cgSellContainer.find('#UploadContainerRow').addClass('cg_hide');
             $cgSellContainer.find('.cg_download_sale').addClass('cg_hide');
             $cgSellContainer.find('.cg_key_upload_error_not_csv, .cg_key_upload_error_to_large').addClass('cg_hide');
             $cgSellContainer.find('#DownloadContainerRow').addClass('cg_hide');
@@ -173,12 +180,31 @@ jQuery(document).ready(function ($) {
             $cgSellContainer.find('#DownloadKey,#ServiceKey').val('');
             $cgSellContainer.find('#ShippingContainerRow').addClass('cg_hide');
             $cgSellContainer.find('#SaleAmountContainer').addClass('cg_hide');
+            $cgSellContainer.find('#UploadContainerRow').addClass('cg_hide');
             $cgSellContainer.find('#ServiceContainerRow').removeClass('cg_hide');
             $cgSellContainer.find('.cg_download_sale').addClass('cg_hide');
             $cgSellContainer.find('.cg_key_upload_error_not_csv, .cg_key_upload_error_to_large').addClass('cg_hide');
             $cgSellContainer.find('#DownloadContainerRow').addClass('cg_hide');
 
             cgJsClassAdmin.gallery.functions.addRemoveCgProFalse($cgSellContainer);
+        }
+    });
+
+    $(document).on('click','#SaleType_upload_option_container',function () {
+        debugger
+        if($(this).find('.cg_view_option_radio_multiple_input').hasClass('cg_view_option_checked')){
+            var $cgSellContainer = $('#cgSellContainer');
+            $cgSellContainer.find('#DownloadKey,#ServiceKey').val('');
+            $cgSellContainer.find('#ServiceContainerRow').addClass('cg_hide');
+            $cgSellContainer.find('#ShippingContainerRow').addClass('cg_hide');
+            $cgSellContainer.find('#SaleAmountContainer').addClass('cg_hide');
+            $cgSellContainer.find('#UploadContainerRow').removeClass('cg_hide');
+            $cgSellContainer.find('.cg_download_sale').addClass('cg_hide');
+            $cgSellContainer.find('.cg_key_upload_error_not_csv, .cg_key_upload_error_to_large').addClass('cg_hide');
+            $cgSellContainer.find('#DownloadContainerRow').addClass('cg_hide');
+
+            cgJsClassAdmin.gallery.functions.addRemoveCgProFalse($cgSellContainer);
+
         }
     });
 
@@ -241,9 +267,46 @@ jQuery(document).ready(function ($) {
         cgJsClassAdmin.gallery.vars.ecommerceDownloadInitiated = false;
         cgJsClassAdmin.gallery.vars.ecommerceWatermarkInitiated = false;
         cgJsClassAdmin.gallery.vars.$sortableDiv = $(this).closest('.cg_sortable_div');
+        var $sortableDiv = cgJsClassAdmin.gallery.vars.$sortableDiv;
+        $cgSellContainer.find('#UploadContainerRow').addClass('cg_hide');
+
+        // add gallery ids to UploadGallery select
+        $cgSellContainer.find('#UploadGallery').empty();
+        var highestGalleryId = 0;
+        for(var index in cgJsClassAdmin.gallery.vars.galleryIDs){
+            if(!cgJsClassAdmin.gallery.vars.galleryIDs.hasOwnProperty(index)){
+                break;
+            }
+            var id = cgJsClassAdmin.gallery.vars.galleryIDs[index].id;
+            $cgSellContainer.find('#UploadGallery').append('<option value="'+id+'"  >Gallery ID '+id+'</option>');
+            if(!highestGalleryId){
+                highestGalleryId = id;
+                $cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLink').attr('href',$cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLinkPart').attr('href')+'&option_id='+highestGalleryId);
+            }
+        }
+        //$cgSellContainer.find('#UploadGallery').val($cgSellContainer.find('#UploadGallery option:first-child').val());
+
+        // add allowed uploads to MaxUploads select
+        for(var i=1;i<=100;i++){
+            if(!cgJsClassAdmin.gallery.vars.galleryIDs.hasOwnProperty(index)){
+                break;
+            }
+            $cgSellContainer.find('#MaxUploads').append('<option value="'+i+'">'+i+'</option>');
+        }
+        $cgSellContainer.find('#MaxUploads').append('<option value="unlimited">unlimited</option>');
+        debugger
+        if($sortableDiv.find('.MaxUploads').val()>=1){
+            $cgSellContainer.find('#MaxUploads').val($sortableDiv.find('.MaxUploads').val());
+        }else{
+            $cgSellContainer.find('#MaxUploads').val(1);
+        }
+
+        if($sortableDiv.find('.UploadGallery').val()>=1){
+            $cgSellContainer.find('#UploadGallery').val($sortableDiv.find('.UploadGallery').val());
+        }
+        $cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLink').attr('href',$cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLinkPart').attr('href')+'&option_id='+$sortableDiv.find('.UploadGallery').val());
 
         //CHECK if Ecommerce
-        debugger
         var priceDivider = $cgSellContainer.find('#cgPriceDivider').val();
         cgJsClassAdmin.gallery.currencyInputFunctions.priceDivider = priceDivider;
         var CurrencyPosition = $cgSellContainer.find('#CurrencyPosition').val();
@@ -258,7 +321,6 @@ jQuery(document).ready(function ($) {
         }
         //CHECK if Ecommerce --- END
 
-        var $sortableDiv = cgJsClassAdmin.gallery.vars.$sortableDiv;
         var realId = $sortableDiv.find('.cg_real_id').val();
         var saleType = $sortableDiv.find('.SaleType').val();
         if(!saleType){
@@ -309,6 +371,8 @@ jQuery(document).ready(function ($) {
         }else{
             $cgSellContainerForm.find('#ShippingContainer').addClass('cg_disabled');
         }
+
+
 
         // reset here
         // in current status always checked
@@ -403,7 +467,6 @@ jQuery(document).ready(function ($) {
         }else{
             $cgSellContainer.find('#cgSellPrice').val(placeholderValue);
         }
-
         debugger
         cgJsClassAdmin.gallery.currencyInputFunctions.setCurNew($cgSellContainer.find('#cgSellPrice'),true);
 
@@ -474,6 +537,10 @@ jQuery(document).ready(function ($) {
             if($sortableDiv.find('.cg_service_keys_csv_name').length){
                 $cgSellContainer.find('#ServiceKeysUrlName,#cgShowServiceKeysFile').text($sortableDiv.find('.cg_service_keys_csv_name').val());
             }
+        } else if(saleType=='upload'){// will be removed later if required
+            $cgSellContainer.find('.cg_download_sale').addClass('cg_hide');
+            debugger
+            jQuery('#SaleType_upload_option_container').click();
         } else if(saleType=='download'){// will be removed later if required
             cgJsClassAdmin.gallery.functions.initDownloadSale($,$cgSellContainer,$sortableDiv,realId);
         }else if (saleType=='shipping'){
@@ -521,21 +588,27 @@ jQuery(document).ready(function ($) {
             cgJsClassAdmin.gallery.functions.initWatermarkSettings($,$cgSellContainer,$sortableDiv,realId);
         }
 
-        if(cgJsClassAdmin.index.vars.isSellConfTinyMCEInitialized){
-            $('#cgSellContainer').find('.cg_view_option_textarea').each(function (){
+        if(false && cgJsClassAdmin.index.vars.isSellConfTinyMCEInitialized){// not required beeing used in the moment, cause broken load of editor
+            $cgSellContainer.find('.cg_view_option_textarea').each(function (){
                 var id = $(this).attr('id');
                 tinymce.EditorManager.execCommand('mceRemoveEditor', true, id);
             });
         }
 
         if(!cgJsClassAdmin.index.vars.isSellConfTinyMCEInitialized){
-            $('#cgSellContainer').find('.cg_view_option_textarea').each(function (){
+            $cgSellContainer.find('.cg_view_option_textarea').each(function (){
                 console.log('initializeEditor');
                 console.log($(this).attr('id'));
                 var id = $(this).attr('id');
                 cgJsClassAdmin.index.functions.initializeEditor(id);
             });
             cgJsClassAdmin.index.vars.isSellConfTinyMCEInitialized = true;
+            setTimeout(function (){
+                tinymce.get('cgAllUploadsUsedText').setContent(($sortableDiv.find('.AllUploadsUsedText').val().length) ? $sortableDiv.find('.AllUploadsUsedText').val() : '');
+            },2000);
+            //$cgSellContainer.find('#cgAllUploadsUsedText').val(($sortableDiv.find('.AllUploadsUsedText').val().length) ? $sortableDiv.find('.AllUploadsUsedText').val() : '');
+        }else{
+            tinymce.get('cgAllUploadsUsedText').setContent(($sortableDiv.find('.AllUploadsUsedText').val().length) ? $sortableDiv.find('.AllUploadsUsedText').val() : '');
         }
 
         // will be done via click on cg_file_checkbox if firstCheckedImageOrder exists
@@ -567,6 +640,7 @@ jQuery(document).ready(function ($) {
                 cgJsClassAdmin.gallery.vars.cgSellContainer.find('#cgSetForSell').click();
             },100);
         }
+
 
     });
 

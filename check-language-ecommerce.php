@@ -151,5 +151,10 @@ __('Order failed. Please contact administrator.');$l_OrderFailedContactAdministr
 
 __('Checkout processing impossible. No internet connection.');$l_CheckoutImpossibleNoInternet = "Checkout processing impossible. No internet connection.";$language_CheckoutImpossibleNoInternet = (!empty($translations[$l_CheckoutImpossibleNoInternet]) && $is_frontend) ? $translations[$l_CheckoutImpossibleNoInternet] : ((empty(trim(__($l_CheckoutImpossibleNoInternet,$domain)))) ? __($l_CheckoutImpossibleNoInternet,$domainDefault) : __($l_CheckoutImpossibleNoInternet,$domain)); if(empty($translations[$l_CheckoutImpossibleNoInternet])){$translations[$l_CheckoutImpossibleNoInternet]='';}
 
+__('Maximum uploads');$l_MaximumUploads = "Maximum uploads";$language_MaximumUploads = (!empty($translations[$l_MaximumUploads]) && $is_frontend) ? $translations[$l_MaximumUploads] : ((empty(trim(__($l_MaximumUploads,$domain)))) ? __($l_MaximumUploads,$domainDefault) : __($l_MaximumUploads,$domain)); if(empty($translations[$l_MaximumUploads])){$translations[$l_MaximumUploads]='';}
+
+__('Uploaded');$l_Uploaded = "Uploaded";$language_Uploaded = (!empty($translations[$l_Uploaded]) && $is_frontend) ? $translations[$l_Uploaded] : ((empty(trim(__($l_Uploaded,$domain)))) ? __($l_Uploaded,$domainDefault) : __($l_Uploaded,$domain)); if(empty($translations[$l_Uploaded])){$translations[$l_Uploaded]='';}
+
+__('All uploads used');$l_AllUploadsUsed = "All uploads used";$language_AllUploadsUsed = (!empty($translations[$l_AllUploadsUsed]) && $is_frontend) ? $translations[$l_AllUploadsUsed] : ((empty(trim(__($l_AllUploadsUsed,$domain)))) ? __($l_AllUploadsUsed,$domainDefault) : __($l_AllUploadsUsed,$domain)); if(empty($translations[$l_AllUploadsUsed])){$translations[$l_AllUploadsUsed]='';}
 
 ?>

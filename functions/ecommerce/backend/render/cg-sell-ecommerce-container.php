@@ -166,7 +166,7 @@ HEREDOC;
                         </div>
                         <div class='cg_view_option_radio_multiple_container cg_one_third_width' id="SaleType_download_option_container" style="height:100%;">
                             <div class='cg_view_option_radio_multiple_title' id="SaleType_download_option">
-                                Download<br><span class="cg_view_option_title_note cg_hide" id="cgDownloadKeysFileRemoveNote">
+                                Download <br><span class="cg_view_option_title_note" style="visibility: hidden;"><b>NOTE:</b> required placeholder</span><br><span class="cg_view_option_title_note cg_hide" id="cgDownloadKeysFileRemoveNote">
                                 <a  id="cgRemoveDownloadKeysFile" href="" class="cg_event_link">Remove</a>
                                 uploaded file<br><a href="" id="cgShowDownloadKeysFile"  class="cg_event_link" >filename</a>
                                 <input type="hidden" id="cgRemoveDownloadKeysFileInput" name="cgSellContainer[RemoveDownloadKeysFile]" value="0" />
@@ -196,11 +196,19 @@ HEREDOC;
                                 <input type="radio" name="cgSellContainer[SaleType]" class="SaleType SaleType_service cg_view_option_radio_multiple_input_field"  value="service">
                             </div>
                         </div>
+                        <div class='cg_view_option_radio_multiple_container cg_one_third_width' id="SaleType_upload_option_container" style="height:100%;" >
+                            <div class='cg_view_option_radio_multiple_title' id="SaleType_upload_option">
+                                Upload <br><span class="cg_view_option_title_note"><b>NOTE:</b> charge users for upload</span>
+                            </div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="cgSellContainer[SaleType]" class="SaleType SaleType_upload cg_view_option_radio_multiple_input_field"  value="upload">
+                            </div>
+                        </div>
                 </div>
             </div>
 </div>
 HEREDOC;
-
+$cgContactFormShortcodeConfigurationAreaLinkPart = '?page='.cg_get_version().'/index.php&edit_options=true&cg_go_to=cgContactFormShortcodeConfigurationArea';
 echo <<<HEREDOC
         <div class='cg_view_options_row cg_hide' id="DownloadContainerRow">
                   <div  class='cg_view_option $cgProFalse cg_key_upload_option cg_sale_conf cg_view_option_full_width cg_border_bottom_none  cg_border_top_none' >
@@ -233,6 +241,47 @@ echo <<<HEREDOC
                     <p class="cg_error cg_hide cg_key_upload_error_not_csv" >Not a CSV file</p>
                     <p class="cg_error cg_hide cg_key_upload_error_to_large" >CSV file to large (64000Byte = 64kb) <span ></span></p>
                 </div>
+        </div>
+        <div class='cg_view_options_row cg_hide' id="UploadContainerRow">
+                  <div  class='cg_view_option $cgProFalse cg_key_upload_option cg_sale_conf cg_view_option_full_width   cg_border_bottom_none  cg_border_top_none cg_view_option_flex_flow_column' >
+                    <div class='cg_view_option_title  cg_view_option_title_full_width' >
+                        <p>
+                            <span class="cg_view_option_title_note">Select which gallery contact form user should use after purchase<br>After purchase <b>user will be forwarded to order page where the contact form will be visible and useable</b><br>
+                                <b class="cg_color_red">NOTE:</b> <b>settings of the cg_users_contact shortcode contact form will be valid</b>
+                            </span>
+                        </p>
+                    </div>
+                    <div class="cg_view_option_select" >
+                    	<select id="UploadGallery" name="cgSellContainer[UploadGallery]"></select>
+                    </div>
+                    <div class='cg_view_option_title  cg_view_option_title_full_width' style="margin-top:5px;">
+                        <p>
+                            <span class="cg_view_option_title_note">
+                            	<a class=" cg_no_outline_and_shadow_on_focus" id="cgContactFormShortcodeConfigurationAreaLink" href="$cgContactFormShortcodeConfigurationAreaLinkPart&option_id=$GalleryID" target="_blank">Go to cg_users_contact form settings</a>
+                            </span>
+                            <span class="cg_hide"><a href="$cgContactFormShortcodeConfigurationAreaLinkPart"  id="cgContactFormShortcodeConfigurationAreaLinkPart" ></a></span>
+                        </p>
+                    </div>                   
+                    <div class='cg_view_option_title  cg_view_option_title_full_width' style="margin-top:5px;">
+                        <p>
+                            <span class="cg_view_option_title_note">Select how many uploads (entries) a user can upload after purchase
+                            </span>
+                        </p>
+                    </div>
+                    <div class="cg_view_option_select" >
+                    	<select id="MaxUploads" name="cgSellContainer[MaxUploads]" style="margin-top: -5px;"></select>
+                    </div>
+                </div>
+                <div class='cg_view_option $cgProFalse cg_view_option_full_width cg_border_top_none' id="wp-cgAllUploadsUsedText-wrap-Container">
+		            <div class='cg_view_option_title'>
+		                <p>Text if all uploads were used<br><span class="cg_view_option_title_note"><b>NOTE:</b> "Confirmation text after upload" or "Forward to another URL after upload"<br>are still valid if configured for cg_users_contact shortcode form<br><b>NOTE:</b> If all uploads were used this text will be shown instead of "Confirmation after upload"</span></p>
+		            </div>
+		            <div class='cg_view_option_html cg_view_option_input_full_width' >
+		                 <div class='cg-wp-editor-container' data-wp-editor-id="cgAllUploadsUsedText"  >
+		                    <textarea class='cg-wp-editor-template cg_view_option_textarea'   id='cgAllUploadsUsedText' name="cgSellContainer[AllUploadsUsedText]"></textarea>
+		                </div>
+		            </div>
+        		</div>
         </div>
         <div class='cg_view_options_row cg_hide' id="ShippingContainerRow">
                   <div  class='cg_view_option cg_sale_conf cg_border_bottom_none cg_view_option_two_third_width cg_view_option_two_third_width_checkbox cg_border_top_none cg_border_right_none' id="IsAlternativeShippingOption" >

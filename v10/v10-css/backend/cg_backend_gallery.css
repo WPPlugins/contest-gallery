@@ -155,7 +155,7 @@
     display: none;
 }
 
-#cg_main_container #cgEcommerceCheckoutBodyContainer #cgEcommerceCheckoutBodyProductsInfosContainer
+#cg_main_container .cgEcommerceCheckoutBodyContainer #cgEcommerceCheckoutBodyProductsInfosContainer
 {
     margin: 0 auto;
     display: block;
@@ -164,8 +164,8 @@
     width: 100%;
 }
 
-#cgEcommerceCheckoutBodyProductsInfosContainer .cg-sale-title,
-#cgEcommerceCheckoutBodyProductsInfosContainer .cg-ecommerce-checkout-body-product-info-quantity-select-units
+#cgEcommerceCheckoutBodyProductsInfosContainer .cg-ecommerce-checkout-body-product-info-quantity-select-units,
+#cgEcommerceCheckoutBodyProductsInfosContainer .cg-ecommerce-shipping-info-title-upload
 {
     font-weight: 700;
 }
@@ -187,7 +187,7 @@
     font-weight: 700;
 }
 
-#cg_main_container #cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info
+#cg_main_container .cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info
 {
     position: relative;
     border-top: thin solid #d6d6d6;
@@ -196,18 +196,19 @@
     align-items: center;
     padding-top: 10px;
     padding-bottom: 10px;
+    flex-wrap: wrap;
 }
 
-#cgEcommerceCheckoutBodyContainer .cg-ecommerce-shipping-info-key-container{
+.cgEcommerceCheckoutBodyContainer .cg-ecommerce-shipping-info-key-container{
     margin-top: 10px;
 }
 
-#cgEcommerceCheckoutBodyContainer .cg-ecommerce-shipping-info-key{
+.cgEcommerceCheckoutBodyContainer .cg-ecommerce-shipping-info-key{
     overflow: hidden;
     text-overflow: ellipsis
 }
 
-#cgEcommerceCheckoutBodyContainer .cg-ecommerce-shipping-info-copy-key{
+.cgEcommerceCheckoutBodyContainer .cg-ecommerce-shipping-info-copy-key{
     border-radius: 8px;
     border: thin solid #dedede;
     font-size: 14px;
@@ -219,7 +220,7 @@
     cursor: pointer;
 }
 
-#cgEcommerceCheckoutBodyContainer .cg-ecommerce-shipping-info-copy-key:hover{
+.cgEcommerceCheckoutBodyContainer .cg-ecommerce-shipping-info-copy-key:hover{
     filter: brightness(98%);
 }
 
@@ -238,24 +239,48 @@
     transform: translateX(-50%);
 }
 
-#cg_main_container #cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info > div
+#cg_main_container .cgEcommerceCheckoutBodyContainer div.cg-ecommerce-checkout-body-product-info.cg-ecommerce-checkout-body-product-info-uploaded-entries{
+    justify-content: space-around;
+}
+
+div#cg_main_container div.cgEcommerceCheckoutBodyContainer div.cg-ecommerce-uploaded-entry{
+    width: 29%;
+    box-sizing: border-box;
+}
+
+#cg_main_container .cgEcommerceCheckoutBodyContainer .cg-ecommerce-uploaded-entry-file{
+    width: 100%;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 200px;
+}
+
+#cg_main_container .cgEcommerceCheckoutBodyContainer .cg-ecommerce-uploaded-entry-title{
+    word-break: keep-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+}
+
+#cg_main_container .cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info > div
 {
     width: 15%;
     display: flex;
     flex-flow: column;
 }
 
-#cg_main_container #cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info > .cg-ecommerce-checkout-body-product-info-content
+#cg_main_container .cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info > .cg-ecommerce-checkout-body-product-info-content
 {
     width: 30%;
 }
 
-#cg_main_container #cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info > .cg-ecommerce-shipping-info
+#cg_main_container .cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info > .cg-ecommerce-shipping-info
 {
     width: 20%;
 }
 
-#cg_main_container #cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info .cg-ecommerce-checkout-body-product-info-image
+#cg_main_container .cgEcommerceCheckoutBodyContainer .cg-ecommerce-checkout-body-product-info .cg-ecommerce-checkout-body-product-info-image
 {
     background-size: cover;
     width: 40px;
@@ -263,7 +288,7 @@
     margin-right: 10px;
 }
 
-#cg_main_container #cgEcommerceCheckoutBodyContainer #cgEcommerceCheckoutBodyPriceTotal
+#cg_main_container .cgEcommerceCheckoutBodyContainer #cgEcommerceCheckoutBodyPriceTotal
 {
     margin: 10px auto 0;
     display: block;
@@ -912,11 +937,13 @@
     color: black;
 }
 
-.cg_backend_info_container .cg_for_sale_price_container{
+.cg_backend_info_container .cg_for_sale_price_container,
+.cg_backend_info_container .cg_order_item{
     position: absolute;
     top: 75px;
     left: -45px;
     background-color: white;
+    color: black;
     border: thin solid #dedede;
     box-shadow: 2px 4px 12px rgba(0,0,0,.08);
     border-radius: 8px;
@@ -925,6 +952,24 @@
     padding: 3px 5px;
     cursor: pointer;
     min-width: 40px;
+}
+
+#cgSortable .cg_backend_info_container .cg_order_item{
+    top: -30px;
+    font-size: 11px;
+    max-width: 110px;
+    max-height: 34px;
+}
+
+#cgSortable .cg_backend_info_container .cg_order_item .cg_order_item_span{
+    font-weight: 600;
+    font-size: 11px;
+    overflow: hidden;
+    white-space: pre;
+    text-overflow: ellipsis;
+    display: inline-block;
+    max-width: 100%;
+    margin-top: -3px;
 }
 
 .cg_backend_info_container .cg_for_sale_price_container .cg_for_sale_price{
@@ -2936,7 +2981,7 @@
     text-align: center;
 }
 
-.cg-file-type-pdf,
+.cg-file-type-pdf,.cg-ecommerce-uploaded-entry-file-pdf,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_pdf,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_pdf,
 .cg-votes-image-visual-content-file-type-pdf,
@@ -2950,7 +2995,7 @@
     height: 100%;
 }
 
-.cg-file-type-zip,
+.cg-file-type-zip,.cg-ecommerce-uploaded-entry-file-zip,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_zip,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_zip,
 .cg-votes-image-visual-content-file-type-zip,
@@ -2964,7 +3009,7 @@
     height: 100%;
 }
 
-.cg-file-type-txt,
+.cg-file-type-txt,.cg-ecommerce-uploaded-entry-file-txt,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_txt,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_txt,
 .cg-votes-image-visual-content-file-type-txt,
@@ -2978,7 +3023,7 @@
     height: 100%;
 }
 
-.cg-file-type-doc,
+.cg-file-type-doc,.cg-ecommerce-uploaded-entry-file-doc,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_doc,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_doc,
 .cg-votes-image-visual-content-file-type-doc,
@@ -2992,7 +3037,7 @@
     height: 100%;
 }
 
-.cg-file-type-docx,
+.cg-file-type-docx,.cg-ecommerce-uploaded-entry-file-docx,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_docx,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_docx,
 .cg-votes-image-visual-content-file-type-docx,
@@ -3006,7 +3051,7 @@
     height: 100%;
 }
 
-.cg-file-type-xls,
+.cg-file-type-xls,.cg-ecommerce-uploaded-entry-file-xls,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_xls,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_xls,
 .cg-votes-image-visual-content-file-type-xls,
@@ -3020,7 +3065,7 @@
     height: 100%;
 }
 
-.cg-file-type-xlsx,
+.cg-file-type-xlsx,.cg-ecommerce-uploaded-entry-file-xlsx,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_xlsx,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_xlsx,
 .cg-votes-image-visual-content-file-type-xlsx,
@@ -3034,7 +3079,7 @@
     height: 100%;
 }
 
-.cg-file-type-csv,
+.cg-file-type-csv,.cg-ecommerce-uploaded-entry-file-csv,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_csv,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_csv,
 .cg-votes-image-visual-content-file-type-csv,
@@ -3048,7 +3093,7 @@
     height: 100%;
 }
 
-.cg-file-type-mp3,
+.cg-file-type-mp3,.cg-ecommerce-uploaded-entry-file-mp3,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_mp3,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_mp3,
 .cg-votes-image-visual-content-file-type-mp3,
@@ -3062,7 +3107,7 @@
     height: 100%;
 }
 
-.cg-file-type-m4a,
+.cg-file-type-m4a,.cg-ecommerce-uploaded-entry-file-m4a,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_m4a,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_m4a,
 .cg-votes-image-visual-content-file-type-m4a,
@@ -3077,7 +3122,7 @@
     height: 100%;
 }
 
-.cg-file-type-ogg,
+.cg-file-type-ogg,.cg-ecommerce-uploaded-entry-file-ogg,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_ogg,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_ogg,
 .cg-votes-image-visual-content-file-type-ogg,
@@ -3091,7 +3136,7 @@
     height: 100%;
 }
 
-.cg-file-type-wav,
+.cg-file-type-wav,.cg-ecommerce-uploaded-entry-file-wav,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_wav,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_wav,
 .cg-votes-image-visual-content-file-type-wav,
@@ -3105,7 +3150,7 @@
     height: 100%;
 }
 
-.cg-file-type-ppt,
+.cg-file-type-ppt,.cg-ecommerce-uploaded-entry-file-ppt,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_ppt,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_ppt,
 .cg-votes-image-visual-content-file-type-ppt,
@@ -3119,7 +3164,7 @@
     height: 100%;
 }
 
-.cg-file-type-pptx,
+.cg-file-type-pptx,.cg-ecommerce-uploaded-entry-file-pptx,
 #cgSortable .cg_backend_image_full_size_target .cg_backend_image_full_size_target_pptx,
 .cg_preview_files_container .cg_backend_image_full_size_target_container .cg_backend_image_full_size_target_container_pptx,
 .cg-votes-image-visual-content-file-type-pptx,
@@ -3213,6 +3258,7 @@
 }
 
 .cg-file-type-mp4,
+.cg-ecommerce-uploaded-entry-file-mp4,
 .cg_preview_files_container .cg_backend_image_full_size_target_container.cg_backend_image_full_size_target_container_video_mp4:after,
 #cgSortable .cg_backend_image_full_size_target_mp4:after,
 #cgSellSelectFilesForSale .cg_file_mp4:after,
@@ -3227,6 +3273,7 @@
 }
 
 .cg-file-type-avi,
+.cg-ecommerce-uploaded-entry-file-avi,
 .cg_preview_files_container .cg_backend_image_full_size_target_container.cg_backend_image_full_size_target_container_video_avi:after,
 #cgSortable .cg_backend_image_full_size_target_avi:after,
 #cgSellSelectFilesForSale .cg_file_avi:after,
@@ -3240,6 +3287,7 @@
 }
 
 .cg-file-type-wmv,
+.cg-ecommerce-uploaded-entry-file-wmv,
 .cg_preview_files_container .cg_backend_image_full_size_target_container.cg_backend_image_full_size_target_container_video_wmv:after,
 #cgSortable .cg_backend_image_full_size_target_wmv:after,
 #cgSellSelectFilesForSale .cg_file_wmv:after,
@@ -3253,6 +3301,7 @@
 }
 
 .cg-file-type-webm,
+.cg-ecommerce-uploaded-entry-file-webm,
 .cg_preview_files_container .cg_backend_image_full_size_target_container.cg_backend_image_full_size_target_container_video_webm:after,
 #cgSortable .cg_backend_image_full_size_target_webm:after,
 #cgSellSelectFilesForSale .cg_file_webm:after,
@@ -3266,6 +3315,7 @@
 }
 
 .cg-file-type-mov,
+.cg-ecommerce-uploaded-entry-file-mov,
 .cg_preview_files_container .cg_backend_image_full_size_target_container.cg_backend_image_full_size_target_container_video_mov:after,
 #cgSortable .cg_backend_image_full_size_target_mov:after,
 #cgSellSelectFilesForSale .cg_file_mov:after,

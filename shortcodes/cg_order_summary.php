@@ -12,6 +12,7 @@ if(!function_exists('contest_gal1ery_order_summary')){
         }
 
         $shortcode_name = 'cg_order_summary';
+	    $isFromOrderSummary = true;
 
         // PLUGIN VERSION CHECK HERE --- END
 
@@ -36,12 +37,34 @@ if(!function_exists('contest_gal1ery_order_summary')){
 	    ));
 
         ob_start();
+
+	    $hasUploadSell = false;
+	    $isPayPalResponseError = false;
+	    $UploadGalleries = [];
+	    $currenciesArray = [];// has to be setted here for sure in case no internet connection and has uploads for sale
+
 	    echo "<pre class='cg_main_pre  cg_10 cg_20' >";
 	        include(__DIR__.'/../v10/v10-frontend/ecommerce/ecommerce-show-order-frontend.php');
+			if(!empty($hasUploadSell) && empty($isPayPalResponseError)){
+				foreach ($UploadGalleries as $OrderItemID => $UploadGallery){
+					if(!empty($UploadGallery)){
+					$galeryID = $UploadGallery;
+					$GalleryID = $UploadGallery;
+					$wp_upload_dir = wp_upload_dir();
+					$optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
+					$shortcode_name = 'cg_users_contact';
+					$isReallyContactForm = true;
+					$options = json_decode(file_get_contents($optionsFile),true);
+					include(__DIR__.'/../v10/include-scripts-v10.php');
+				}
+			}
+			}
 	    echo "</pre>";
-	    $contest_gal1ery_users_registry = ob_get_clean();
 
-        return $contest_gal1ery_users_registry;
+	    $frontend_gallery = ob_get_clean();
+	    apply_filters( 'cg_filter_frontend_gallery', $frontend_gallery );
+
+	    return $frontend_gallery;
 
     }
 }
