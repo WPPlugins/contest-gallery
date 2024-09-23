@@ -43,7 +43,7 @@ $OrderIdHash = sanitize_text_field($_GET['cg_order']);
 $SaleOrder = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE OrderIdHash = '$OrderIdHash' LIMIT 1");
 
 if(empty($SaleOrder)){
-	echo "<p>Order not found</p>";
+	echo "<p style='text-align: center;'><b>Order not found</b></p>";
 }else{
 
 	$wp_upload_dir = wp_upload_dir();
@@ -183,7 +183,7 @@ if(empty($SaleOrder)){
 			(is_user_logged_in() && !$isAllowedUser)
 		){
 			$RegUserOrderSummaryOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($ecommerceOptions['RegUserOrderSummaryOnlyText']);
-			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder'>
+			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
 $RegUserOrderSummaryOnlyText
 </div>"; return;
 		}
@@ -194,13 +194,13 @@ $RegUserOrderSummaryOnlyText
 		}
 		if($accessToken=='no-internet'){
 			$isPayPalResponseError = true;// wil be defined in cg_order_summary
-			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder' >
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder' >
 <p style='text-align: center;margin:10px;'>No internet connection</p>
 </div>"; return;
 		}else if($accessToken=='error'){
 			$isPayPalResponseError = true;
 			//Access Token could not be created. Wrong client id or wrong secret.
-			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder'>
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
 <p style='text-align: center;margin:10px;'>PayPal client authentication failed</p>
 </div>"; return;
 		}
@@ -208,7 +208,7 @@ $RegUserOrderSummaryOnlyText
 		$PayPalOrderResponse = cg_get_paypal_order($accessToken,$SaleOrder->PayPalTransactionId,$SaleOrder->IsTest);
 		if(empty($PayPalOrderResponse['status'])){
 			$isPayPalResponseError = true;
-			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder'>
+			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
 <p style='text-align: center;margin:10px;'><b>Error getting PayPal order. Reload this page to try again.</b></p>
 </div>"; return;
 		}
@@ -248,7 +248,7 @@ $RegUserOrderSummaryOnlyText
 		}
 		if($status!='COMPLETED'){
 			$isPayPalResponseError = true;
-			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer $FeControlsStyleOrder $BorderRadiusOrder'>
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
 <p style='text-align: center;'><b>Status:</b> $status ($explanation)</p>
 </div>"; return;
 		}
@@ -257,10 +257,10 @@ $RegUserOrderSummaryOnlyText
 		unset($ecommerceOptions['PayPalSandboxSecret']);
 		$currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
 		$ecommerceCountries = cg_get_countries();
+
 		?>
         <pre>
     <script data-cg-processing="true">
-
         if(typeof cgJsData == 'undefined' ){ // required in JavaScript for first initialisation cgJsData = cgJsData || {}; would not work
             cgJsData = {};
         }
@@ -379,7 +379,7 @@ $RegUserOrderSummaryOnlyText
 	$cgFeControlsStyle = '';
 	$BorderRadiusClass = '';
 
-	echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer' class='mainCGdivOrderContainer' ></div>";
+	echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv' ></div>";
 
 	include(__DIR__.'/../gallery/cg-messages.php');
 

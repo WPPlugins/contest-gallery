@@ -61,7 +61,7 @@ echo '<div id="cg_main_options" style="margin-top: 0;box-shadow: unset;" class="
 
 
 echo '<div id="cgUploadFieldsSelect">';
-
+echo '<p class="cg_edit_form_options_label">Contact form</p>';
 //echo "<form name='defineUpload' enctype='multipart/form-data' action='?page='.cg_get_version().'/index.php&optionID=$GalleryID&defineUpload=true' id='form' method='post'>";
 
 $fbLikeTitleAndDesc = '';
@@ -100,8 +100,7 @@ $heredoc = <<<HEREDOC
     </select>
     <span id="cgCollapse" class="cg_uncollapsed" >Collapse all</span>
 	<span class="cg_save_form_button_parent" >
-	Contact form
-            <span id="cgSaveContactFormNavButton"  class="cg_save_form_button cg_backend_button_gallery_action cg_hide" >Save form</span>
+            <span id="cgSaveContactFormNavButton"  class="cg_save_form_button cg_backend_button_gallery_action" >Save form</span>
 	</span>
 	<div style="flex-basis:100%;height:0;"></div>
 	</div>

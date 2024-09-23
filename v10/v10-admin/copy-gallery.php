@@ -10,21 +10,6 @@ $cgVersion = intval($galleryToCopy->Version);
 
 $galleryDBversion = $galleryToCopy->Version;
 
-// check if sort values files exists
-if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$idToCopy."/json/".$idToCopy."-images-sort-values.json") and $cgVersion>=10){
-    cg_actualize_all_images_data_sort_values_file($idToCopy,true,true);
-}
-// check if sort values files exists --- ENDE
-
-// check if image-info-values-file-exists
-if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$idToCopy."/json/".$idToCopy."-images-info-values.json") and $cgVersion>=10){
-    //cg_actualize_all_images_data_info_file($idToCopy);
-}
-// check if image-info-values-file-exists
-
-//var_dump('cg version');
-//var_dump($cgVersion);
-
 if(!empty($_POST['option_id_next_gallery'])){
     $nextIDgallery = absint($_POST['option_id_next_gallery']);
 }
@@ -84,12 +69,14 @@ if ($copyFullGallery==true) {
     include('copy-gallery-images.php');
 }
 
-// create images-info-values file here, because still missing for new gallery
-//cg_actualize_all_images_data_info_file($nextIDgallery);
 
 // unlink files which were only created for copiying
+if(file_exists($galleryUpload . '/json/' . $nextIDgallery . '-collect-input-ids-array.json')){
 unlink($galleryUpload . '/json/' . $nextIDgallery . '-collect-input-ids-array.json');
+}
+if(file_exists($galleryUpload . '/json/' . $nextIDgallery . '-collect-cat-ids-array.json')){
 unlink($galleryUpload . '/json/' . $nextIDgallery . '-collect-cat-ids-array.json');
+}
 
 // Formular Output für User wird ermittelt
 do_action('cg_json_single_view_order',$nextIDgallery);

@@ -421,55 +421,6 @@ if (!empty($content)) {
 		$wpdb->query($wpdb->prepare($querySETrowInputDate,$queryArgsArray3));
 	}
 
-	/*
-	if(!empty($imagesInfoArray)){
-
-		if(file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
-			$jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
-			$fp = fopen($jsonFile, 'r');
-			$allImagesInfoDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
-			fclose($fp);
-		}else{
-			$allImagesInfoDataArray = array();
-		}
-
-
-		foreach ($imagesInfoArray as $imageId => $imageInfoValues){
-
-			if(!empty($imageInfoValues)){// do not remove this
-				foreach ($imageInfoValues as $f_input_id => $imageInfoValuesArray){
-					$allImagesInfoDataArray[$imageId][$f_input_id] = $imageInfoValuesArray;
-				}
-			}
-
-		}
-
-/*        echo "all images info arra save here";
-
-		echo "<pre>";
-
-		print_r($allImagesInfoDataArray);
-
-		echo "</pre>";*/
-	/*
-	$actualizingFilePath = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-'.$GalleryID.'/json/cg-actualizing-all-images-info-json-data-file.txt';
-
-	// then will be currently actualized in cg_actualize_all_images_data_info_file
-	// this file will be unliked after full execution in cg_actualize_all_images_data_info_file
-	//if(!file_exists($actualizingFilePath)){ currently not using 23.09.2020
-		$jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
-		$fp = fopen($jsonFile, 'w');
-		fwrite($fp, json_encode($allImagesInfoDataArray));
-		fclose($fp);
-
-		$tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-image-info-tstamp.json';
-		$fp = fopen($tstampFile, 'w');
-		fwrite($fp, json_encode(time()));
-		fclose($fp);
-   // }
-
-}*/
-
 	if(empty($isFromFrontendGalleryImageEdit) && !empty($infoPidsArray)){
 		if(!empty($hasRealIdDeleted)){
 			// has to actualize all then

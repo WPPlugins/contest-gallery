@@ -1,29 +1,28 @@
-=== Photos and Files Contest Gallery – Contact Form, Upload Form, Social Share and Voting Competition Plugin for WordPress  ===
+=== Photos, Files, YouTube, Twitter, Instagram, TikTok, Ecommerce Contest Gallery – Upload, Vote, Sell via PayPal, Social Share Buttons ===
 Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
-Tags: photo contest, competition, voting, upload, ecommerce
+Tags: photo contest, competition, upload, voting, youtube
 Requires at least: 5.6
-Stable tag: 22.1.0
-Tested up to: 6.5.4
+Stable tag: 23.1.7
+Tested up to: 6.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Contact form, files, photos and videos upload contest gallery plugin for WordPress.
-Allowed file types: **JPG, PNG, GIF, PDF, ZIP, WEBM, MP4, MOV, TXT, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, MP3, WAV, OGG, M4A**
-Create galleries (material, modern, responsive) and allow to vote and comment files or entries without file.
-Create contact forms with or without file upload.
-Add additional files to every entry.
-Create user registration frontend forms.
-Add login form.
-Add "Google Sign-In button" to login via Google account.
+File types: **JPG, PNG, GIF, PDF, ZIP, WEBM, MP4, MOV, TXT, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, MP3, WAV, OGG, M4A**. Social Media Share Buttons: see below. Create galleries (material, modern, responsive) and allow to vote and comment files, photos or YouTube / Twitter / Instagram / TikTok posts. Create upload form. Add additional files to every entry. Create user registration frontend forms. Add login form. Add "Google Sign-In button" to login via Google account. Sell entries via PayPal.
 
 == Ecommerce PayPal ==
 * Sell entries as shipping, download or service via PayPal or charge for uploads. Configure prices, shipping, taxes and currencies for  your products. Configure checkout notes and agreements. Watermark image files, add download or service keys. Selling download or service and charging for uploads only available in PRO version.
 
-== Social Share Buttons ==
+== Social Media Share Buttons ==
 * Facebook, WhatsApp, Twitter, Telegram, Skype, Pinterest, Reddit, XING, LinkedIn, Email, SMS, Gmail, Yahoo, Evernote, VK, OK, Douban, RenRen, Qzone, Weibu
 * **Real Custom Post Type Pages behind every entry... so real social share URLs**
 * [Social share buttons example](https://www.contest-gallery.com/social-share-buttons/)
+
+== Add YouTube / Twitter / Instagram / TikTok Posts ==
+* Combine different file types and social embed posts in same gallery.
+* Ask users for consent (GDPR) to show YouTube / Twitter / Instagram / TikTok entries option available.
+* [YouTube and photos gallery example](https://www.contest-gallery.com/youtube-and-photos-gallery/)
+* [Social media embeds and mixed file types gallery](https://www.contest-gallery.com/social-media-embeds-and-mixed-file-types-gallery/)
 
 == Plugin limitations ==
 * **Since 2019: No uploads limitation anymore**
@@ -229,6 +228,47 @@ As many you like :)
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/contest-gallery)
 
 == Changelog ==
+
+= V23.1.7 =
+* FIXED: Removed not required code which might cause processing break in rare cases.
+* FIXED: Sending entry activation mail for not registered user did not work if "Automatically activate users entries in frontend after frontend contact" was deactivated.
+
+= V23.1.6 =
+* FIXED: Method setting not required header on init removed.
+
+= V23.1.5 =
+* NEW: Move an entry to another gallery function now available in backend images area.
+
+= V23.1.4 =
+* NEW: Add, manage, replace entry files works with social embed also now.
+* NEW: "Sell settings" for an entry also works with social embed now. An entry with social embed can be set for selling.
+
+= V23.1.3 =
+* FIXED: Improved backend images area handling and look.
+* FIXED: Security issues found by patchstack.com team.
+
+= V23.1.2 =
+* FIXED: Security issue found by patchstack.com team.
+* FIXED: Test environment label was not shown in basket if ecommerce test environment was used and "Buy now" was clicked.
+
+= V23.1.1 =
+* NEW: Add Instagram entries to gallery.
+* NEW: Configure to ask users to agree privacy policy of Instagram to display Instagram content in frontend.
+* NEW: Add TikTok entries to gallery.
+* NEW: Configure to ask users to agree privacy policy of TikTok to display TikTok content in frontend.
+
+= V23.1.0 =
+* NEW: Add Twitter entries to gallery.
+* NEW: Configure to ask users to agree privacy policy of Twitter to display Twitter content in frontend.
+* FIXED: "Export all fields and total rating" did not work in some cases.
+* FIXED: New Files and YouTube entries URLs were not generated in some cases.
+
+= V23.0.1 =
+* FIXED: Sorting by voting did not work in backend.
+
+= V23.0.0 =
+* NEW: Add YouTube entries to gallery.
+* NEW: Configure to ask users to agree privacy policy of YouTube to display YouTube content in frontend.
 
 = V22.1.0 =
 * NEW: Charge for uploads. Configure "Upload" as selling type for an entry.

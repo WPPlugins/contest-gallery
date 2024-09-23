@@ -57,6 +57,7 @@ foreach($langOptions as $langKey => $lang){
 echo '</select>';
 
 echo '<div id="cgRegFormSelect">';
+echo '<p class="cg_edit_form_options_label">Registration'.$cgRegistrationGeneralForm.' form</p>';
 
 $optGroupWpFields = '';
 
@@ -109,8 +110,7 @@ $heredoc = <<<HEREDOC
     </select>
     <span id="cgCollapse" class="cg_uncollapsed" >Collapse all</span>
     	<span class="cg_save_form_button_parent" >
-	Registration$cgRegistrationGeneralForm form 
-            <span id="cgSaveRegistryFormNavButton" class="cg_save_form_button cg_backend_button_gallery_action cg_hide" >Save form</span>
+            <span id="cgSaveRegistryFormNavButton" class="cg_save_form_button cg_backend_button_gallery_action" >Save form</span>
 	    </span>
 	</div>
 HEREDOC;

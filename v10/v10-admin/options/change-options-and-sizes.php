@@ -194,7 +194,6 @@ if (!empty($_GET['reset_votes'])) {
         array('%d')
     );
 
-    // image data has to be actualized before later bottom cg_actualize_all_images_data_sort_values_file will be executed
     $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/*.json');
 
     foreach ($imageDataJsonFiles as $jsonFile) {
@@ -259,7 +258,6 @@ if (!empty($_GET['reset_votes2'])) {
         array('%d')
     );
 
-    // image data has to be actualized before later bottom cg_actualize_all_images_data_sort_values_file will be executed
     $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/*.json');
 
     foreach ($imageDataJsonFiles as $jsonFile) {
@@ -307,7 +305,6 @@ if (!empty($_GET['reset_admin_votes'])) {
         array('%d')
     );
 
-    // image data has to be actualized before later bottom cg_actualize_all_images_data_sort_values_file will be executed
     $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/*.json');
 
     foreach ($imageDataJsonFiles as $jsonFile) {
@@ -366,7 +363,6 @@ if (!empty($_GET['reset_admin_votes2'])) {
         array('%d')
     );
 
-    // image data has to be actualized before later bottom cg_actualize_all_images_data_sort_values_file will be executed
     $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$id.'/json/image-data/*.json');
 
     foreach ($imageDataJsonFiles as $jsonFile) {
@@ -401,13 +397,6 @@ if (!empty($_GET['reset_admin_votes2'])) {
 
     <?php
 
-}
-
-if($isResetVotes){
-    $IsModernFiveStar = $wpdb->get_var($wpdb->prepare( "SELECT IsModernFiveStar FROM $tablename_pro_options WHERE GalleryID = %d",[$id]));
-
-    $IsModernFiveStarBool = (!empty($IsModernFiveStar)) ? true : false;
-    cg_actualize_all_images_data_sort_values_file($id,true,$IsModernFiveStarBool,$isResetVotesViaManipulationOneStar,$isResetVotesViaManipulationMultipleStars);
 }
 
 // Values which should not be saved if not sended
@@ -489,6 +478,10 @@ if (!empty($_POST['changeSize'])) {
         unset($_POST['RegMailOptional']);// added on 13.07.2020 // bool $tablename_pro_options $jsonOptions['pro']['RegMailOptional']
         unset($_POST['CustomImageName']);// added on 03.09.2020 // bool $tablename_pro_options $jsonOptions['pro']['CustomImageName']
         unset($_POST['CommNoteActive']);// added on 14.08.2021 // bool $tablename_pro_options $jsonOptions['pro']['CommNoteActive']
+            unset($_POST['ConsentYoutube']);// added on 14.08.2021 // bool $tablename_pro_options $jsonOptions['pro']['ConsentYoutube']
+            unset($_POST['ConsentTwitter']);// added on 30.08.2021 // bool $tablename_pro_options $jsonOptions['pro']['ConsentTwitter']
+	        unset($_POST['ConsentInstagram']);// added on 30.08.2021 // bool $tablename_pro_options $jsonOptions['pro']['ConsentTwitter']
+	        unset($_POST['ConsentTikTok']);// added on 30.08.2021 // bool $tablename_pro_options $jsonOptions['pro']['ConsentTwitter']
         unset($_POST['VotesPerUserAllVotesUsedHtmlMessage']);// added on 01.02.2020 // string - not reset
         unset($_POST['LostPasswordMailActive']);// added on 02.21.2021 // bool
         //unset($_POST['ActivateBulkUpload']);// do not remove!!!! Because user has to be able to deactivate manually!!!! added on 28.04.2021 //
@@ -553,6 +546,10 @@ if (!empty($_POST['changeSize'])) {
     $CustomImageName = (!empty($_POST['CustomImageName'])) ? 1 : 0;
 
     $CommNoteActive = (!empty($_POST['CommNoteActive'])) ? 1 : 0;
+        $ConsentYoutube = (!empty($_POST['ConsentYoutube'])) ? 1 : 0;
+        $ConsentTwitter = (!empty($_POST['ConsentTwitter'])) ? 1 : 0;
+        $ConsentInstagram = (!empty($_POST['ConsentInstagram'])) ? 1 : 0;
+        $ConsentTikTok = (!empty($_POST['ConsentTikTok'])) ? 1 : 0;
 
     if(!empty($CustomImageName)){
         $CustomImageNamePath = trim(sanitize_text_field(contest_gal1ery_htmlentities_and_preg_replace($_POST['CustomImageNamePath'])));
@@ -1728,10 +1725,14 @@ if (!empty($_POST['changeSize'])) {
             'AllowUploadJPG' => $AllowUploadJPG,'AllowUploadPNG' => $AllowUploadPNG,
             'AllowUploadGIF' => $AllowUploadGIF,'AllowUploadICO' => $AllowUploadICO,
             'AdditionalFiles' => $AdditionalFiles,'AdditionalFilesCount' => $AdditionalFilesCount,
-            'ReviewComm' => $ReviewComm, 'InformAdminAllowActivateDeactivate' => $InformAdminAllowActivateDeactivate, 'RegUserMaxUploadPerCategory' => $RegUserMaxUploadPerCategory
+                'ReviewComm' => $ReviewComm, 'InformAdminAllowActivateDeactivate' => $InformAdminAllowActivateDeactivate,
+                'RegUserMaxUploadPerCategory' => $RegUserMaxUploadPerCategory,'ConsentYoutube'=>$ConsentYoutube,
+                'ConsentTwitter'=>$ConsentTwitter,'ConsentInstagram'=>$ConsentInstagram,
+                'ConsentTikTok'=>$ConsentTikTok
         ),
         array('GalleryID' => $id),
         array(
+                '%d','%d',
             '%d','%d',
             '%d','%d',
             '%d','%d',
@@ -1750,7 +1751,9 @@ if (!empty($_POST['changeSize'])) {
             '%d','%d',
             '%d','%d',
             '%d','%d',
-            '%d','%d','%d'
+                '%d','%d',
+                '%d','%d',
+                '%d'
         ),
         array('%d')
     );

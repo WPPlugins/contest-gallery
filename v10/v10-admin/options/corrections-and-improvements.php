@@ -84,7 +84,6 @@ if(isset($_POST['action_correct_not_shown_for_frontend'])){
 
 	}
 
-	//cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
 	cg_json_upload_form_info_data_files_new($GalleryID,[],true,false,true);
 
 	$correctStatusText3 = 'Corrected';
@@ -217,185 +216,6 @@ try {
 // Correct 5 from HERE
 $correctStatusText5 = 'Correct';
 $correctStatusClass5 = '';
-$correctContent5 = '';
-
-if($proOptions->IsModernFiveStar == 0 AND ($options->AllowRating == 1 OR ($options->AllowRating>=12 && $options->AllowRating<=20))){
-
-	// this is only in case five star has to be corrected, old logic, almoust irrelevant, if it has to be corrected then old FIVE star was activated, no other option was possible
-	if(isset($_POST['action_correct_to_modern_five_star'])){
-
-		$allRatingsPerPid = $wpdb->get_results( "SELECT pid, SUM(CASE 
-             WHEN $tablename_ip.Rating = '1' THEN 1
-             ELSE 0
-           END) AS CountR1,
-       SUM(CASE 
-             WHEN $tablename_ip.Rating='2' THEN 1
-             ELSE 0
-           END) AS CountR2,
-       SUM(CASE 
-             WHEN $tablename_ip.Rating='3' THEN 1
-             ELSE 0
-           END) AS CountR3,
-       SUM(CASE 
-             WHEN $tablename_ip.Rating='4' THEN 1
-             ELSE 0
-           END) AS CountR4,
-       SUM(CASE 
-             WHEN $tablename_ip.Rating='5' THEN 1
-             ELSE 0
-           END) AS CountR5
-            FROM $tablename_ip WHERE GalleryID = '$GalleryID' AND Rating > 0 GROUP BY pid ORDER BY pid DESC, rating DESC" );
-
-		if(!empty($allRatingsPerPid)){
-
-			$querySETrowCountR1 = 'UPDATE ' . $tablename . ' SET CountR1 = CASE';
-			$querySETaddRowCountR1 = ' ELSE CountR1 END WHERE (id) IN (';
-
-			$querySETrowCountR2 = 'UPDATE ' . $tablename . ' SET CountR2 = CASE';
-			$querySETaddRowCountR2 = ' ELSE CountR1 END WHERE (id) IN (';
-
-			$querySETrowCountR3 = 'UPDATE ' . $tablename . ' SET CountR3 = CASE';
-			$querySETaddRowCountR3 = ' ELSE CountR1 END WHERE (id) IN (';
-
-			$querySETrowCountR4 = 'UPDATE ' . $tablename . ' SET CountR4 = CASE';
-			$querySETaddRowCountR4 = ' ELSE CountR1 END WHERE (id) IN (';
-
-			$querySETrowCountR5 = 'UPDATE ' . $tablename . ' SET CountR5 = CASE';
-			$querySETaddRowCountR5 = ' ELSE CountR1 END WHERE (id) IN (';
-
-			$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
-			$fp = fopen($jsonFile, 'r');
-			$sortValuesArray = json_decode(fread($fp, filesize($jsonFile)),true);
-			fclose($fp);
-
-			foreach($allRatingsPerPid as $object){
-
-				$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$object->pid.".json";
-
-				// check only active!!!!
-				if(file_exists($jsonFile)){
-					$fp = fopen($jsonFile, 'r');
-					$imageArray = json_decode(fread($fp, filesize($jsonFile)),true);
-					fclose($fp);
-
-					$imageArray['CountR1'] = intval($object->CountR1);
-					$sortValuesArray[$object->pid]['CountR1'] = intval($object->CountR1);
-					$querySETrowCountR1 .= " WHEN (id = $object->pid) THEN '".$object->CountR1."'";
-					$querySETaddRowCountR1 .= "($object->pid), ";
-
-					$imageArray['CountR2'] = intval($object->CountR2);
-					$sortValuesArray[$object->pid]['CountR2'] = intval($object->CountR2);
-					$querySETrowCountR2 .= " WHEN (id = $object->pid) THEN '".$object->CountR2."'";
-					$querySETaddRowCountR2 .= "($object->pid), ";
-
-					$imageArray['CountR3'] = intval($object->CountR3);
-					$sortValuesArray[$object->pid]['CountR3'] = intval($object->CountR3);
-					$querySETrowCountR3 .= " WHEN (id = $object->pid) THEN '".$object->CountR3."'";
-					$querySETaddRowCountR3 .= "($object->pid), ";
-
-					$imageArray['CountR4'] = intval($object->CountR4);
-					$sortValuesArray[$object->pid]['CountR4'] = intval($object->CountR4);
-					$querySETrowCountR4 .= " WHEN (id = $object->pid) THEN '".$object->CountR4."'";
-					$querySETaddRowCountR4 .= "($object->pid), ";
-
-					$imageArray['CountR5'] = intval($object->CountR5);
-					$sortValuesArray[$object->pid]['CountR5'] = intval($object->CountR5);
-					$querySETrowCountR5 .= " WHEN (id = $object->pid) THEN '".$object->CountR5."'";
-					$querySETaddRowCountR5 .= "($object->pid), ";
-
-					$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$object->pid.".json";
-					$fp = fopen($jsonFile, 'w');
-					fwrite($fp, json_encode($imageArray));
-					fclose($fp);
-				}
-
-			}
-
-			// add 0 to all which had no rating
-			foreach($sortValuesArray as $id => $sortValues){
-				if(empty($sortValues['CountR1'])){$sortValuesArray[$id]['CountR1'] = 0;}
-				if(empty($sortValues['CountR2'])){$sortValuesArray[$id]['CountR2'] = 0;}
-				if(empty($sortValues['CountR3'])){$sortValuesArray[$id]['CountR3'] = 0;}
-				if(empty($sortValues['CountR4'])){$sortValuesArray[$id]['CountR4'] = 0;}
-				if(empty($sortValues['CountR5'])){$sortValuesArray[$id]['CountR5'] = 0;}
-			}
-
-			$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
-			$fp = fopen($jsonFile, 'w');
-			fwrite($fp, json_encode($sortValuesArray));
-			fclose($fp);
-
-			$querySETaddRowCountR1 = substr($querySETaddRowCountR1,0,-2);
-			$querySETaddRowCountR1 .= ")";
-			$querySETrowCountR1 .= $querySETaddRowCountR1;
-			$wpdb->query($querySETrowCountR1);
-
-			$querySETaddRowCountR2 = substr($querySETaddRowCountR2,0,-2);
-			$querySETaddRowCountR2 .= ")";
-			$querySETrowCountR2 .= $querySETaddRowCountR2;
-			$wpdb->query($querySETrowCountR2);
-
-			$querySETaddRowCountR3 = substr($querySETaddRowCountR3,0,-2);
-			$querySETaddRowCountR3 .= ")";
-			$querySETrowCountR3 .= $querySETaddRowCountR3;
-			$wpdb->query($querySETrowCountR3);
-
-			$querySETaddRowCountR4 = substr($querySETaddRowCountR4,0,-2);
-			$querySETaddRowCountR4 .= ")";
-			$querySETrowCountR4 .= $querySETaddRowCountR4;
-			$wpdb->query($querySETrowCountR4);
-
-			$querySETaddRowCountR5 = substr($querySETaddRowCountR5,0,-2);
-			$querySETaddRowCountR5 .= ")";
-			$querySETrowCountR5 .= $querySETaddRowCountR5;
-			$wpdb->query($querySETrowCountR5);
-
-		}
-
-		$wpdb->update(
-			"$tablename_pro_options",
-			array('IsModernFiveStar' => '1'),
-			array('GalleryID' => $GalleryID),
-			array('%d'),
-			array('%d')
-		);
-
-		$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
-		$optionsArray = json_decode(file_get_contents($jsonFile),true);
-
-		$optionsArray['pro']['IsModernFiveStar'] = 1;
-		if(!empty($optionsArray[$GalleryID])){$optionsArray[$GalleryID]['pro']['IsModernFiveStar'] = 1;}
-		if(!empty($optionsArray[$GalleryID.'-u'])){$optionsArray[$GalleryID.'-u']['pro']['IsModernFiveStar'] = 1;}
-		if(!empty($optionsArray[$GalleryID.'-nv'])){$optionsArray[$GalleryID.'-nv']['pro']['IsModernFiveStar'] = 1;}
-		if(!empty($optionsArray[$GalleryID.'-w'])){$optionsArray[$GalleryID.'-w']['pro']['IsModernFiveStar'] = 1;}
-
-		$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-options.json";
-		file_put_contents($jsonFile,json_encode($optionsArray));
-
-		// !IMPORTANT otherwise indexed db will be not reloaded
-		$jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-gallery-tstamp.json";
-		file_put_contents($jsonFile, json_encode(time()));
-
-		$correctStatusText5 = 'Corrected<br>You need to reload the gallery in frontend<br>Check translation files or options for average sorting translation';
-		$correctStatusClass5 = 'cg_corrected';
-
-	}
-
-	$correctContent5 = '<div class="cg_corrections_container">
-        <div class="cg_corrections_explanation">
-            <div class="cg_corrections_title">Your gallery uses old 5 stars look</div>
-            <div class="cg_corrections_description">Correct it to see percentage for each star by hovering rating and to be able to sort by average rating in frontend.</div>
-        </div>
-        <div class="cg_corrections_action '.$correctStatusClass5.'">                
-            <form method="POST" action="?page='.cg_get_version().'/index.php&amp;corrections_and_improvements=true&amp;option_id='.$GalleryID.'" data-cg-submit-message="Corrected"   class="cg_load_backend_submit">
-                <input type="hidden" name="action_correct_to_modern_five_star" value="true">
-                <input type="hidden" name="option_id" value="'.$GalleryID.'">
-                <span class="cg_corrections_action_submit">'.$correctStatusText5.'</span>
-            </form>
-        </div>
-        </div>';
-
-}
 
 include ('corrections/correction-not-visibile-frontend.php');
 
@@ -501,7 +321,6 @@ echo <<<HEREDOC
             </form>
         </div>
     </div>
-    $correctContent5
     <div class="cg_corrections_container">
         <div class="cg_corrections_explanation">
             <div class="cg_corrections_title">Mailing status</div>

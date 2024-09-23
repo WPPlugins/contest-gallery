@@ -1,5 +1,16 @@
 <?php
 
+/*
+echo "<pre>";
+print_r($_POST);
+echo "<pre>";
+die;*/
+
+// because of esc_html and esc_attr json strings has to be converted first here to array
+foreach ($_POST['orderData']['purchase_units'][0]['items'] as $key => $item){
+	$_POST['orderData']['purchase_units'][0]['items'][$key]['RawData'] = json_decode(stripslashes($item['RawData']),true);
+}
+
 $_POST = cg1l_sanitize_post($_POST);
 $SENT_POST = $_POST;
 $SENT_POST['ownKeys'] = [];
@@ -183,7 +194,7 @@ $WpUserId = 0;
 if (is_user_logged_in()) {
     $WpUserId = get_current_user_id();
 }
-$IP = sanitize_text_field(cg_get_user_ip());
+$IP = cg1l_sanitize_method(cg_get_user_ip());
 $PayPalTransactionId = $_POST['id'];
 $captureStatus = $_POST['status'];
 $LogFilePath = serialize($_POST);
@@ -319,8 +330,8 @@ if(true){
 	//var_dump('$InvoiceAddressFirstName after insert');
 	//var_dump($InvoiceAddressFirstName);
 
-	   $wpdb->show_errors(); //setting the Show or Display errors option to true
-
+	 //  $wpdb->show_errors(); //setting the Show or Display errors option to true
+	//	var_dump(3344555);
 	   //var_dump('$wpdb-> ORDER print_error();');
 	    //var_dump($wpdb->print_error());
 
@@ -371,11 +382,7 @@ if(true){
             $ServiceKey = '';
             $entryId = intval($item['EcommerceEntryID']);
             $WpUploads = serialize($item['WpUploads']);
-	        //var_dump('raw data before');
-	        /*echo "<pre>";
-	        print_r(stripslashes($item['RawData']));
-	        echo "</pre>";*/
-	        $item['RawData'] = json_decode(stripslashes($item['RawData']),true);
+
 	        $WpUploadFilesForSale = $item['RawData']['ecommerceData']['WpUploadFilesForSale'];
 	        //var_dump('MultipleFilesParsed123');
 	        //var_dump('$WpUploadFilesForSale');

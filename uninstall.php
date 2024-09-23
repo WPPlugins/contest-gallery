@@ -208,11 +208,39 @@ if(!function_exists('cgDropTables')){
         }
 
         if($collect && $hasCgWpCustomPostTypesToDelete && count($WpPages)){
-            $posts = $wpdb->get_results( "SELECT DISTINCT ID FROM $posts WHERE ($collect)" );
-            foreach ($posts as $post){
+            $postsResult = $wpdb->get_results( "SELECT DISTINCT ID FROM $posts WHERE ($collect)" );
+            foreach ($postsResult as $post){
                 wp_delete_post($post->ID,true);
             }
         }
+
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $posts WHERE post_mime_type = %s
+			",
+            'contest-gallery-youtube'
+        ));
+
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $posts WHERE post_mime_type = %s
+			",
+            'contest-gallery-twitter'
+        ));
+
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $posts WHERE post_mime_type = %s
+			",
+            'contest-gallery-instagram'
+        ));
+
+        $wpdb->query($wpdb->prepare(
+            "
+				DELETE FROM $posts WHERE post_mime_type = %s
+			",
+            'contest-gallery-tiktok'
+        ));
 
         $wpdb->query($sql23);
 

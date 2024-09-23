@@ -62,4 +62,16 @@ __('Required');$l_Required= "Required";$language_Required = (!empty($translation
 
 __('Remove');$l_Remove = "Remove";$language_Remove = (!empty($translations[$l_Remove]) && $is_frontend) ? $translations[$l_Remove] : ((empty(trim(__($l_Remove,$domain)))) ? __($l_Remove,$domainDefault) : __($l_Remove,$domain)); if(empty($translations[$l_Remove])){$translations[$l_Remove]='';}
 
+__('content blocked');$l_contentBlocked = "content blocked";$language_contentBlocked = (!empty($translations[$l_contentBlocked]) && $is_frontend) ? $translations[$l_contentBlocked] : ((empty(trim(__($l_contentBlocked,$domain)))) ? __($l_contentBlocked,$domainDefault) : __($l_contentBlocked,$domain)); if(empty($translations[$l_contentBlocked])){$translations[$l_contentBlocked]='';}
+
+__('To view the content you must agree privacy policy');$l_ToViewTheContentYouMustAgreePrivacyPolicy = "To view the content you must agree privacy policy";$language_ToViewTheContentYouMustAgreePrivacyPolicy = (!empty($translations[$l_ToViewTheContentYouMustAgreePrivacyPolicy]) && $is_frontend) ? $translations[$l_ToViewTheContentYouMustAgreePrivacyPolicy] : ((empty(trim(__($l_ToViewTheContentYouMustAgreePrivacyPolicy,$domain)))) ? __($l_ToViewTheContentYouMustAgreePrivacyPolicy,$domainDefault) : __($l_ToViewTheContentYouMustAgreePrivacyPolicy,$domain)); if(empty($translations[$l_ToViewTheContentYouMustAgreePrivacyPolicy])){$translations[$l_ToViewTheContentYouMustAgreePrivacyPolicy]='';}
+
+__('I Agree');$l_IAgree = "I Agree";$language_IAgree = (!empty($translations[$l_IAgree]) && $is_frontend) ? $translations[$l_IAgree] : ((empty(trim(__($l_IAgree,$domain)))) ? __($l_IAgree,$domainDefault) : __($l_IAgree,$domain)); if(empty($translations[$l_IAgree])){$translations[$l_IAgree]='';}
+
+__('By agreeing all content on this page gets unblocked during current session');$l_ByAgreeingAllContentUnblocked = "By agreeing all content on this page gets unblocked during current session";$language_ByAgreeingAllContentUnblocked = (!empty($translations[$l_ByAgreeingAllContentUnblocked]) && $is_frontend) ? $translations[$l_ByAgreeingAllContentUnblocked] : ((empty(trim(__($l_ByAgreeingAllContentUnblocked,$domain)))) ? __($l_ByAgreeingAllContentUnblocked,$domainDefault) : __($l_ByAgreeingAllContentUnblocked,$domain)); if(empty($translations[$l_ByAgreeingAllContentUnblocked])){$translations[$l_ByAgreeingAllContentUnblocked]='';}
+
+__('content');$l_content = "content";$language_content = (!empty($translations[$l_content]) && $is_frontend) ? $translations[$l_content] : ((empty(trim(__($l_content,$domain)))) ? __($l_content,$domainDefault) : __($l_content,$domain)); if(empty($translations[$l_content])){$translations[$l_content]='';}
+
+__('Until current tab gets closed');$l_UntilCurrentTabGetsClosed = "Until current tab gets closed";$language_UntilCurrentTabGetsClosed = (!empty($translations[$l_UntilCurrentTabGetsClosed]) && $is_frontend) ? $translations[$l_UntilCurrentTabGetsClosed] : ((empty(trim(__($l_UntilCurrentTabGetsClosed,$domain)))) ? __($l_UntilCurrentTabGetsClosed,$domainDefault) : __($l_UntilCurrentTabGetsClosed,$domain)); if(empty($translations[$l_UntilCurrentTabGetsClosed])){$translations[$l_UntilCurrentTabGetsClosed]='';}
+
 ?>

@@ -1,5 +1,7 @@
 <?php
 
+global $wpdb;
+
 $cgProVersion = contest_gal1ery_key_check();
 if(!$cgProVersion){
     $cgProFalse = 'cg-pro-false';
@@ -9,13 +11,14 @@ if(!$cgProVersion){
 
 $_POST = cg1l_sanitize_post($_POST);
 
-$cg_wp_upload_ids = $_POST['action1'];
+if(empty($cg_wp_upload_ids)){
+	$cg_wp_upload_ids = $_POST['action1'];
+}
 $cg_assign_fields = [];
 if(!empty($_POST['cg_assign_fields'])){$cg_assign_fields = $_POST['cg_assign_fields'];}//21.2.1-PRO
 if(!empty($_POST['cg_assign_category'])){$cg_assign_category = absint($_POST['cg_assign_category']);}//21.2.1-PRO
 $galeryID = absint($_POST['action2']);
 $GalleryID = $galeryID;
-
 
 $table_posts = $wpdb->prefix."posts";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
@@ -28,7 +31,6 @@ $selectSQL1 = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$gale
 $cgVersion = $selectSQL1->Version;
 $tablename = $wpdb->prefix . "contest_gal1ery";
 
-
 $proOptions = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE GalleryID = '$galeryID'" );
 $DataShare = ($proOptions->FbLikeNoShare==1) ? 'false' : 'true';
 $DataClass = ($proOptions->FbLikeOnlyShare==1) ? 'fb-share-button' : 'fb-like';
@@ -39,13 +41,11 @@ $newEntryIdsArray = [];
 $addedWpUploadsContentArray = [];
 
 //var_dump("asdfsad");die;
-
 foreach($cg_wp_upload_ids as $key => $value){
-
-    $value = absint($value);
+$value = absint($value);
 $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = '$value'");
 $image_url = $wp_image_info->guid;
-$post_title = $wp_image_info->post_title;
+$post_title = cg_pre_process_name_for_url_name($wp_image_info->post_title);
 $post_name = $wp_image_info->post_name;
 $post_type = $wp_image_info->post_mime_type;
 $wp_image_id = $wp_image_info->ID;
@@ -61,12 +61,11 @@ if(!empty($image_url)){
     $fullFilePathEnd = end($fullFilePathExploded);
 }
 
-
 // Notwendig: wird in convert-several-pics so verabeitet. Darf keine Sonderzeichen enthalten! Simple example only
 //$search = array(" ", "!", '"', "#", "$", "%", "&", "'", "(", ")", "*", "+", ",", "/", ":", ";", "=", "?", "@", "[","]","‘");
 //$post_title = str_replace($search,"_",$post_title);
     //var_dump($post_title); die;
-    $NamePic = $post_title;
+$NamePic = substr($post_title,0,512);
 
 $doNotProcess=0;
 $isAlternativeFile=false;
@@ -133,7 +132,7 @@ if($doNotProcess!=1){
 
      $WpUserId = get_current_user_id();
 
-    $userIP = sanitize_text_field(cg_get_user_ip());
+    $userIP = cg1l_sanitize_method(cg_get_user_ip());
 
     $Version = cg_get_version_for_scripts();
     $uploadFolder = wp_upload_dir();
@@ -161,26 +160,27 @@ if($doNotProcess!=1){
 		"
 			INSERT INTO $tablename
 			( id, rowid, Timestamp, NamePic,
-			ImgType, CountC, CountR, Rating,
-			GalleryID, Active, Informed, WpUpload,Width,Height,WpUserId,IP,
-			CountR1,CountR2,CountR3,CountR4,CountR5,Category)
-			VALUES ( %s,%d,%d,%s,
-			%s,%d,%s,%s,
-			%d,%s,%s,%s,%s,%s,%s,%s,
-			%d,%d,%d,%d,%d,%d
+			ImgType, 
+			GalleryID,WpUpload,Width,Height,WpUserId,IP,
+			Category)
+			VALUES (%s,%d,%d,%s,
+			%s,
+			%d,%d,%d,%d,%d,%s,
+			%d
 			 )
 		", 
 			'',0,$unixadd,$NamePic,
-			$post_type,0,'','',
-			$galeryID,'','',$wp_image_id,$current_width,$current_height,$WpUserId,$userIP,
-            0,0,0,0,0,$Category
+			$post_type,
+			$galeryID,$wp_image_id,$current_width,$current_height,$WpUserId,$userIP,
+            $Category
 	 ) );
 
-    $nextId = $wpdb->insert_id;
+	$nextId = $wpdb->insert_id;
     $addedWpUploadsArray[$nextId] = $wp_image_id;
     $newEntryIdsArray[] = $nextId;
-
-    cg_create_exif_data_and_add_to_database($nextId,$wp_image_id);
+	if($post_type!='ytb' && $post_type!='twt' && $post_type!='inst' && $post_type!='tkt'){
+		cg_create_exif_data_and_add_to_database($nextId,$wp_image_id);
+	}
 
     //echo "nextId $nextId<br>";
 
@@ -193,88 +193,10 @@ if($doNotProcess!=1){
 		array('%d')
 	);
 
+	$post_title = substr($post_title,0,100);
+
     if(!empty($selectSQL1->WpPageParent)){
-        // cg_gallery shortcode
-        $array = [
-            'post_title'=> $post_title,
-            'post_type'=>'contest-gallery',
-            'post_content'=>"<!-- wp:shortcode -->"."\r\n".
-                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
-            "[cg_gallery id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
-            "<!-- /wp:shortcode -->",
-            'post_mime_type'=>'contest-gallery-plugin-page',
-            'post_status'=>'publish',
-            'post_parent'=>$selectSQL1->WpPageParent
-        ];
-        $WpPage = wp_insert_post($array);
-
-        // cg_gallery_user shortcode
-        $array = [
-            'post_title'=> $post_title,
-            'post_type'=>'contest-gallery',
-            'post_content'=>"<!-- wp:shortcode -->"."\r\n".
-                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
-                "[cg_gallery_user id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
-                "<!-- /wp:shortcode -->",
-            'post_mime_type'=>'contest-gallery-plugin-page',
-            'post_status'=>'publish',
-            'post_parent'=>$selectSQL1->WpPageParentUser
-        ];
-        $WpPageUser = wp_insert_post($array);
-
-        // cg_gallery_no_voting shortcode
-        $array = [
-            'post_title'=> $post_title,
-            'post_type'=>'contest-gallery',
-            'post_content'=>"<!-- wp:shortcode -->"."\r\n".
-                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
-                "[cg_gallery_no_voting id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
-                "<!-- /wp:shortcode -->",
-            'post_mime_type'=>'contest-gallery-plugin-page',
-            'post_status'=>'publish',
-            'post_parent'=>$selectSQL1->WpPageParentNoVoting
-        ];
-        $WpPageNoVoting = wp_insert_post($array);
-
-        // cg_gallery_winner shortcode
-        $array = [
-            'post_title'=> $post_title,
-            'post_type'=>'contest-gallery',
-            'post_content'=>"<!-- wp:shortcode -->"."\r\n".
-                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
-                "[cg_gallery_winner id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
-                "<!-- /wp:shortcode -->",
-            'post_mime_type'=>'contest-gallery-plugin-page',
-            'post_status'=>'publish',
-            'post_parent'=>$selectSQL1->WpPageParentWinner
-        ];
-        $WpPageWinner = wp_insert_post($array);
-
-        // cg_gallery_ecommerce shortcode
-        $WpPageEcommerce = 0;
-        if(intval($cgVersion)>=22){
-            $array = [
-                'post_title'=> $post_title,
-                'post_type'=>'contest-gallery',
-                'post_content'=>"<!-- wp:shortcode -->"."\r\n".
-                    "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
-                    "[cg_gallery_ecommerce id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
-                    "<!-- /wp:shortcode -->",
-                'post_mime_type'=>'contest-gallery-plugin-page',
-                'post_status'=>'publish',
-                'post_parent'=>$selectSQL1->WpPageParentEcommerce
-            ];
-            $WpPageEcommerce = wp_insert_post($array);
-        }
-
-        $wpdb->update(
-            "$tablename",
-            array('WpPage' => $WpPage,'WpPageUser' => $WpPageUser,'WpPageNoVoting' => $WpPageNoVoting,'WpPageWinner' => $WpPageWinner,'WpPageEcommerce' => $WpPageEcommerce),
-            array('id' => $nextId),
-            array('%d','%d','%d','%d','%d'),
-            array('%d')
-        );
-
+	    cg_create_wp_pages($GalleryID,$nextId,$post_title,$selectSQL1,$cgVersion);
     }
 
     if(!$isAlternativeFile && intval($selectSQL1->Version)<17){

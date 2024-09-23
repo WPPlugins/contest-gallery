@@ -354,6 +354,12 @@ if(!empty($_POST['cg_multiple_files_for_post'])){
 		if(!empty($fileDataForPost)){
 
 			$fileDataForPostArray = json_decode(stripslashes(sanitize_text_field($fileDataForPost)),true);
+
+			/*var_dump('$fileDataForPostArray 1234');
+			echo "<pre>";
+			print_r($fileDataForPostArray);
+			echo "</pre>";*/
+
 			$hasRealId = false;
 			$realIdWpUpload = 0;
 			$hasRealIdToReplace = false;

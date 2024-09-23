@@ -381,7 +381,9 @@ add_action( 'wp_ajax_nopriv_post_cg_get_raw_data_from_galleries', 'post_cg_get_r
 add_action( 'wp_ajax_post_cg_get_raw_data_from_galleries', 'post_cg_get_raw_data_from_galleries' );
 if(!function_exists('post_cg_get_raw_data_from_galleries')){
     function post_cg_get_raw_data_from_galleries() {
-
+		// internal server error example ... how to produce it
+	    //header('HTTP/1.1 500 LALALALA123');
+		//exit(0);
         global $wpdb;
         if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
             include (__DIR__.'/../v10/v10-frontend/ecommerce/ecommerce-get-raw-data-from-galleries.php');

@@ -139,7 +139,7 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
                         $thumbSizesWp['large_size_w'] = get_option("large_size_w");
                         $imageArray = array();
 
-                        $imageArray = cg_create_json_files_when_activating($GalleryID,$objectRow,$thumbSizesWp,$uploadFolder,$imageArray);
+                        cg_create_json_files_when_activating($GalleryID,$objectRow,$thumbSizesWp,$uploadFolder,$imageArray);
 
                         // take care of order!
                         //cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);

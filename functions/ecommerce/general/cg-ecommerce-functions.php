@@ -236,9 +236,12 @@ if(!function_exists('cg_get_ecommerce_files_data')){
 		foreach ($ecommerceFilesSQL as $ecommerceFilesRow){
 
 			$ecommerceFilesData[$ecommerceFilesRow->pid] = json_decode(json_encode($ecommerceFilesRow),true);
+
+			// has to be unserialized because is unserialized otherwise jsond_decode processing error later
 			$ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesPosts'] = unserialize($ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesPosts']);
 			$ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesPostMeta'] = unserialize($ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesPostMeta']);
 			$ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesForSale'] = unserialize($ecommerceFilesData[$ecommerceFilesRow->pid]['WpUploadFilesForSale']);
+			$ecommerceFilesData[$ecommerceFilesRow->pid]['WatermarkSettings'] = unserialize($ecommerceFilesData[$ecommerceFilesRow->pid]['WatermarkSettings']);
 			$ecommerceFilesData[$ecommerceFilesRow->pid]['AllUploadsUsedText'] = contest_gal1ery_convert_for_html_output_without_nl2br($ecommerceFilesData[$ecommerceFilesRow->pid]['AllUploadsUsedText']);
 		}
 
@@ -311,11 +314,11 @@ if(!function_exists('cg_get_data_for_order_items')){
 
 				if(cg_is_is_image($entry->ImgType)){
 					$imgSrcThumb=wp_get_attachment_image_src($entry->WpUpload, 'thumbnail');
-					$imgSrcThumb=$imgSrcThumb[0];
+					$imgSrcThumb= (!empty($imgSrcThumb[0])) ? $imgSrcThumb[0] : '';
 					$imgSrcMedium=wp_get_attachment_image_src($entry->WpUpload, 'medium');
-					$imgSrcMedium=$imgSrcMedium[0];
+					$imgSrcMedium= (!empty($imgSrcMedium[0])) ? $imgSrcMedium[0] : '';
 					$imgSrcLarge=wp_get_attachment_image_src($entry->WpUpload, 'large');
-					$imgSrcLarge=$imgSrcLarge[0];
+					$imgSrcLarge= (!empty($imgSrcLarge[0])) ? $imgSrcLarge[0] : '';
 
 					$entryData['thumbnail'] = $imgSrcThumb;
 					$entryData['medium'] = $imgSrcMedium;

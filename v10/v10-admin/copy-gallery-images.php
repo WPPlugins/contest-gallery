@@ -296,8 +296,6 @@ foreach($galleryToCopy as $key => $rowObject){
 
 }
 
-//cg_set_data_in_images_files_with_all_data($nextIDgallery,$imagesDataArray);
-
 // since 17.0.0 not used anymore, no share button anymore
 //cg_create_fb_sites($idToCopy,$nextIDgallery);// IMAGE ID Will be considered in this case. Thats why it is done so!
 
@@ -466,8 +464,6 @@ if($cgCopyType=='cg_copy_type_all'){
     // copy comments here
     cg_copy_comments($cg_copy_start,$idToCopy,$nextIDgallery,$collectImageIdsArray);
 }
-
-cg_actualize_all_images_data_sort_values_file($nextIDgallery,true,true);
 
 // forward
 

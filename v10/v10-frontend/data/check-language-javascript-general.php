@@ -21,6 +21,12 @@
            cgJsClass.gallery.language.general.TheFileYouChoosedIsToBigMaxAllowedSize = <?php echo json_encode($language_TheFileYouChoosedIsToBigMaxAllowedSize); ?>;
            cgJsClass.gallery.language.general.Required = <?php echo json_encode($language_Required); ?>;
            cgJsClass.gallery.language.general.Remove = <?php echo json_encode($language_Remove); ?>;
+           cgJsClass.gallery.language.general.contentBlocked = <?php echo json_encode($language_contentBlocked); ?>;
+           cgJsClass.gallery.language.general.ToViewTheContentYouMustAgreePrivacyPolicy = <?php echo json_encode($language_ToViewTheContentYouMustAgreePrivacyPolicy); ?>;
+           cgJsClass.gallery.language.general.IAgree = <?php echo json_encode($language_IAgree); ?>;
+           cgJsClass.gallery.language.general.ByAgreeingAllContentUnblocked = <?php echo json_encode($language_ByAgreeingAllContentUnblocked); ?>;
+           cgJsClass.gallery.language.general.content = <?php echo json_encode($language_content); ?>;
+           cgJsClass.gallery.language.general.UntilCurrentTabGetsClosed = <?php echo json_encode($language_UntilCurrentTabGetsClosed); ?>;
         }
 
 </script>

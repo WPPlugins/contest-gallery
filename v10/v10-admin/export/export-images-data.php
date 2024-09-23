@@ -657,19 +657,19 @@ if(!function_exists('cg_images_data_csv_export')){
                     }
                     if(!empty($ExifData['MakeAndModel'])){
                         $MakeAndModel = $ExifData['MakeAndModel'];
-                    }else if($ExifData['Model']){
+                    }else if(!empty($ExifData['Model'])){
                         $MakeAndModel = $ExifData['Model'];
                     }
-                    if($ExifData['ApertureFNumber']){
+                    if(!empty($ExifData['ApertureFNumber'])){
                         $ApertureFNumber = $ExifData['ApertureFNumber'];
                     }
-                    if($ExifData['ExposureTime']){
+                    if(!empty($ExifData['ExposureTime'])){
                         $ExposureTime = $ExifData['ExposureTime'];
                     }
-                    if($ExifData['ISOSpeedRatings']){
+                    if(!empty($ExifData['ISOSpeedRatings'])){
                         $ISOSpeedRatings = $ExifData['ISOSpeedRatings'];
                     }
-                    if($ExifData['FocalLength']){
+                    if(!empty($ExifData['FocalLength'])){
                         $FocalLength = $ExifData['FocalLength'];
                     }
                 }

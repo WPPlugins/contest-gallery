@@ -5,7 +5,7 @@
 $GalleryName = '';
 $PicsPerSite = 20;
 $WidthThumb = 300;
-$HeightThumb = 200;
+$HeightThumb = 225;
 $WidthGallery = 640;
 
 $HeightGallery = 400;
@@ -45,8 +45,8 @@ $OnlyGalleryView = 0;
 $SinglePicView = 0;
 $ScaleOnly = 1;
 $ScaleAndCut = 0;
-$FullSize = 1;
-$FullSizeGallery = 1;
+$FullSize = 0;
+$FullSizeGallery = 0;
 $FullSizeSlideOutStart = 0;
 
 $AllowSort = 1;
@@ -258,9 +258,13 @@ $ShowExifApertureFNumber = 1;
 $ShowExifExposureTime = 1;
 $ShowExifISOSpeedRatings = 1;
 $ShowExifFocalLength = 1;
-###PRO###
-$ShowExifDateTimeOriginal = 1;
-###PRO---END###
+###NORMAL###
+$ShowExifDateTimeOriginal = 0;
+$ConsentYoutube = 0;
+$ConsentTwitter = 0;
+$ConsentInstagram = 0;
+$ConsentTikTok = 0;
+###NORMAL---END###
 $ShowExifDateTimeOriginalFormat = 'YYYY-MM-DD';
 $CommentsDateFormat = 'YYYY-MM-DD';
 

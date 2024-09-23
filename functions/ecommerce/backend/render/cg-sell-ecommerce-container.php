@@ -24,6 +24,12 @@ if(!function_exists('cg_sell_ecommerce_entry_can_not_be_deleted')){
 	}
 }
 
+if(!function_exists('cg_sell_ecommerce_entry_can_not_be_moved')){
+	function cg_sell_ecommerce_entry_can_not_be_moved(){
+		echo "<div id='cgEcommerceEntryCanNotBeMoved' class='cg_hide cg_height_auto cg_backend_action_container   cg_overflow_y_hidden' style='z-index: 9999999;width: fit-content;'><span id='cgEcommerceEntryCanNotBeDeletedClose' class='cg_message_close '></span><p style='margin-top:30px;'>Entries which are activated for selling can not be moved.<br>Deactivate entries for sale in \"Sell settings\" area first.</p></div>";
+	}
+}
+
 if(!function_exists('cg_sell_ecommerce_download_can_not_be_removed')){
 	function cg_sell_ecommerce_download_can_not_be_removed(){
 		echo "<div id='cgEcommerceFileCanNotBeDeleted' class='cg_hide cg_height_auto cg_backend_action_container  cg_backend_action_container_high_overlay cg_overflow_y_hidden' style='z-index: 9999999;width: fit-content;'><span id='cgEcommerceFileCanNotBeDeletedClose' class='cg_message_close cg_high_overlay'></span><p style='margin-top:30px;'>Files which are set as download for selling can't be removed.<br>Uncheck file as download for selling in \"Sell settings\" area of that entry, or deactivate the whole entry for selling, first.</p></div>";
@@ -274,7 +280,7 @@ echo <<<HEREDOC
                 </div>
                 <div class='cg_view_option $cgProFalse cg_view_option_full_width cg_border_top_none' id="wp-cgAllUploadsUsedText-wrap-Container">
 		            <div class='cg_view_option_title'>
-		                <p>Text if all uploads were used<br><span class="cg_view_option_title_note"><b>NOTE:</b> "Confirmation text after upload" or "Forward to another URL after upload"<br>are still valid if configured for cg_users_contact shortcode form<br><b>NOTE:</b> If all uploads were used this text will be shown instead of "Confirmation after upload"</span></p>
+		                <p>Text if all uploads were used<br><span class="cg_view_option_title_note"><b>NOTE:</b> "Confirmation text after upload" or "Forward to another URL after upload"<br>are still valid if configured for cg_users_contact shortcode form<br><b>NOTE:</b> If all uploads were used this text will be shown instead of "Confirmation after upload" configuration of upload form</span></p>
 		            </div>
 		            <div class='cg_view_option_html cg_view_option_input_full_width' >
 		                 <div class='cg-wp-editor-container' data-wp-editor-id="cgAllUploadsUsedText"  >

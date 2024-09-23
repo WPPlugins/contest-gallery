@@ -183,7 +183,6 @@ $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$ga
 
             $countCommentsTotal = $countCommentsSQL+$fileImageCommentsDirCount;
 
-            // the rest will be done in cg_actualize_all_images_data_sort_values_file
             $wpdb->update(
             "$tablename",
                 array('CountC' => $countCommentsTotal, 'CountCtoReview' => $countCtoReview),
@@ -205,26 +204,7 @@ $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$ga
         fwrite($fp,json_encode($ratingCommentsData));
         fclose($fp);
 
-        $dataFile = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $galeryNR . '/json/' . $galeryNR . '-images-sort-values.json';
-        $fp = fopen($dataFile, 'r');
-        $ratingCommentsDataAllImages =json_decode(fread($fp,filesize($dataFile)),true);
-        $ratingCommentsDataAllImages[$pid]['CountC'] = $countCommentsSQL;
-
-        $dataFile = $wp_upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $galeryNR . '/json/' . $galeryNR . '-images-sort-values.json';
-        $fp = fopen($dataFile, 'w');
-        fwrite($fp,json_encode($ratingCommentsDataAllImages));
-        fclose($fp);
-
-        $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/'.$galeryNR.'-gallery-sort-values-tstamp.json';
-        $fp = fopen($tstampFile, 'w');
-        fwrite($fp, json_encode(time()));
-        fclose($fp);
-
         // process rating comments data file --- ENDE
-
-        cg_actualize_all_images_data_sort_values_file($GalleryID,true,$IsModernFiveStar);
-
-     //   echo "<p id='cg_changes_saved' style='font-size:18px;'><strong>Changes saved</strong></p>";
 
     }
 
@@ -352,7 +332,7 @@ $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$ga
 
         echo "<div id='cgShowCommentsPicture' >";
             echo "<div id='cgVotesImageVisual' >";
-
+echo '<input type="hidden"  id="cg_picture_id_comments" value="'.$pid.'">';
                 if(cg_is_alternative_file_type_file($ImgType)){
                     echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size">';
                         echo '<div id="cgVotesImageVisualContent">';
@@ -367,9 +347,41 @@ $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$ga
                             echo '<source src="'.$sourceOriginalImgShow.'" type="video/'.$ImgType.'">';
                         echo '</video>';
                     echo '</a>';
-               }else if($ImgType=='con'){
+                }else if($ImgType=='con'){
                     echo '<div id="cgVotesImageVisualContent">';
                     echo "</div>";
+                }else if($ImgType=='ytb'){
+                    echo '<div id="cgVotesImageVisualContent">';
+	                    echo '<iframe  width="300" height="200" src="'.$image_url.'"  ></iframe>';
+	                echo "</div>";
+                }else if($ImgType=='inst'){
+                    echo '<div id="cgVotesImageVisualContent">';
+	                    echo '<iframe  width="300" height="200" src="'.$image_url.'"  ></iframe>';
+	                echo "</div>";
+                }else if($ImgType=='twt'){
+	                $blockquote = cg_get_blockquote_from_post_content($post_description);
+	                echo '<div id="cgCommentsImageVisualContent">';
+	                    echo '<div class="cg_backend_image cg_backend_image_twt"  id="cg_backend_image_twt'.$pid.'"></div>';
+	                echo "</div>";
+	                ?>
+	                <script  data-cg-processing="true">
+                        cg_twitter_blockquotes = {};
+                        var id = <?php echo json_encode($pid); ?>;
+                        cg_twitter_blockquotes[id] = <?php echo json_encode($blockquote); ?>;
+	                </script>
+	                <?php
+                }else if($ImgType=='tkt'){
+	                $blockquote = cg_get_blockquote_from_post_content($post_description);
+	                echo '<div id="cgCommentsImageVisualContent">';
+	                    echo '<div class="cg_backend_image cg_backend_image_tkt"  id="cg_backend_image_tkt'.$pid.'"></div>';
+                    echo "</div>";
+	                ?>
+	                <script  data-cg-processing="true">
+                        cg_tiktok_blockquotes = {};
+                        var id = <?php echo json_encode($pid); ?>;
+                        cg_tiktok_blockquotes[id] = <?php echo json_encode($blockquote); ?>;
+	                </script>
+	                <?php
                 }else{
                 echo '<div id="cgVotesImageVisualContent">';
                 echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
@@ -407,8 +419,8 @@ $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$ga
     if(file_exists($jsonFile)){
         $select_comments = json_decode(file_get_contents($jsonFile),true);
     }
-//var_dump($select_comments);
- //       if(count($select_comments)){
+
+      $insert_ids_collected_for_wp_user_ids = [];
 
       if(!empty($select_comments)){
 
@@ -432,8 +444,41 @@ $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$ga
                       }
                       $collectWpUserIdsArray[] = $value['WpUserId'];
                   }
+              }else if(!empty($value['IsWpUser']) && $value['IsWpUser']==1 && !empty($value['insert_id'])){
+	              $insert_ids_collected_for_wp_user_ids[] = $value['insert_id'];
               }
           }
+
+          $collectInsertIds = '';
+          if(!empty($insert_ids_collected_for_wp_user_ids)){
+              foreach($insert_ids_collected_for_wp_user_ids as $insert_id){
+                  if(!$collectInsertIds){
+	                  $collectInsertIds .= 'id = '.$insert_id;
+                  }else{
+	                  $collectInsertIds .= ' OR id = '.$insert_id;
+                  }
+              }
+          }
+	      $collectInsertIdsWithWpUserIdsAndIps = [];
+          if($collectInsertIds){
+	          $WpUserIdFromInsert = $wpdb->get_results( "SELECT id, IP, WpUserId FROM $tablename_comments  WHERE ($collectInsertIds) ");
+              if(count($WpUserIdFromInsert)){
+                  foreach($WpUserIdFromInsert as $commentEntry){
+	                  $collectInsertIdsWithWpUserIdsAndIps[$commentEntry->id] = [];
+	                  $collectInsertIdsWithWpUserIdsAndIps[$commentEntry->id]['IP'] = $commentEntry->IP;
+	                  $collectInsertIdsWithWpUserIdsAndIps[$commentEntry->id]['WpUserId'] = $commentEntry->WpUserId;
+	                  if(!in_array($commentEntry->WpUserId,$collectWpUserIdsArray)){
+		                  if(empty($collectWpUserIds)){
+			                  $collectWpUserIds .= "ID = ".$commentEntry->WpUserId;
+		                  }else{
+			                  $collectWpUserIds .= " OR ID = ".$commentEntry->WpUserId;
+		                  }
+		                  $collectWpUserIdsArray[] = $commentEntry->WpUserId;
+	                  }
+              }
+          }
+          }
+
           $wpNickNamesArray = [];
 
           $wpUsers = $wpdb->get_results( "SELECT ID, user_login, user_nicename FROM $tablenameWpUsers WHERE ($collectWpUserIds) ");
@@ -463,6 +508,16 @@ $dirImageComments = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$ga
           echo '<input type="hidden" name="cg_picture_id" id="cg_picture_id" value="'.$pid.'">';
 
         echo "<div id='cgShowComments' class='cg_border_top_none' >";
+
+
+
+		foreach($select_comments_array as $key => $value){
+            if(!empty($value['insert_id']) && !empty($collectInsertIdsWithWpUserIdsAndIps[$value['insert_id']])){
+	            $value['userIP'] = $collectInsertIdsWithWpUserIdsAndIps[$value['insert_id']]['IP'];
+	            $value['WpUserId'] = $collectInsertIdsWithWpUserIdsAndIps[$value['insert_id']]['WpUserId'];
+	            $select_comments_array[$key] = $value;
+            }
+		}
 
 		foreach($select_comments_array as $key => $value){
 	//	$id = $value->id;
@@ -557,7 +612,7 @@ echo "</div>";
 
 		else{
 		echo "<div style='box-shadow: 2px 4px 12px rgba(0,0,0,.08);border-radius: 8px;box-sizing:border-box;width:100%;padding:20px;background-color:#fff;margin-bottom:0px !important;margin-bottom:0;text-align:center;'>";
-		echo "<p style=\"font-size: 16px;\"><b>All file comments are deleted</b></p>";
+		echo "<p style=\"font-size: 16px;\"><b>No comments for this entry</b></p>";
 		echo "</div>";
 			
 		}

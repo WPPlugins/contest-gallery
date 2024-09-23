@@ -6,9 +6,13 @@ if(!function_exists('cg_create_json_files_when_activating')){
         if($imagesDataArray!=null){
             $imagesDataArray[$rowObject->id] = array();
         }else{
-                $imagesDataArray = array();
-                $imagesDataArray[$rowObject->id] = array();
-            }
+            $imagesDataArray = array();
+            $imagesDataArray[$rowObject->id] = array();
+        }
+
+		if(empty($uploadFolder)){
+			$uploadFolder = wp_upload_dir();
+		}
 
         $dirImageComments = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/ids/'.$rowObject->id;
 
@@ -41,6 +45,20 @@ if(!function_exists('cg_create_json_files_when_activating')){
             $rowObject->post_name = '';
             $rowObject->post_excerpt = '';
             $post_alt = '';
+		}else if($rowObject->ImgType=='ytb' || $rowObject->ImgType=='twt' || $rowObject->ImgType=='inst' || $rowObject->ImgType=='tkt'){// then must be contact form entry
+            $guid = $rowObject->guid;
+            $imgSrcFull =  $rowObject->guid;
+            $imageWidth = 300;
+            $imageHeight = 200;
+            $imgSrcThumb =  $rowObject->guid;
+            $imgSrcMedium =  $rowObject->guid;
+            $imgSrcLarge =  $rowObject->guid;
+            //$rowObject->post_date = '';
+            //$rowObject->post_content = '';
+            //$rowObject->post_title = '';
+            //$rowObject->post_name = '';
+            //$rowObject->post_excerpt = '';
+            $post_alt = '';
         }else{
 
             $isEcommerceImageSale = false;
@@ -61,20 +79,20 @@ if(!function_exists('cg_create_json_files_when_activating')){
                 $fileName = substr($meta['file'],strrpos($meta['file'],'/')+1,strlen($meta['file']) );
                 $imgSrcFull=$uploadFolder['baseurl'].'/'.$folderPath.'/'.$fileName;
                 $imgSrcThumb=$uploadFolder['baseurl'].'/'.$folderPath.'/'.(!empty($meta['sizes']['thumbnail']['file'])) ? $meta['sizes']['thumbnail']['file'] : $fileName;
-	            $imgSrcMedium=$uploadFolder['baseurl'].'/'.$folderPath.'/'.(!empty($meta['sizes']['medium']['file'])) ? $meta['sizes']['medium']['file'] : $fileName;
-	            $imgSrcLarge=$uploadFolder['baseurl'].'/'.$folderPath.'/'.((isset($meta['sizes']['large']['file'])) ? $meta['sizes']['large']['file'] : $fileName);
+                $imgSrcMedium=$uploadFolder['baseurl'].'/'.$folderPath.'/'.(!empty($meta['sizes']['medium']['file'])) ? $meta['sizes']['medium']['file'] : $fileName;
+                $imgSrcLarge=$uploadFolder['baseurl'].'/'.$folderPath.'/'.((isset($meta['sizes']['large']['file'])) ? $meta['sizes']['large']['file'] : $fileName);
                 $imageWidth = $meta['width'];
                 $imageHeight = $meta['height'];
             }else{
                 // posts fields
                 $imgSrcThumb=wp_get_attachment_image_src($rowObject->WpUpload, 'thumbnail');
-                $imgSrcThumb=$imgSrcThumb[0];
+                $imgSrcThumb=(isset($imgSrcThumb[0])) ? $imgSrcThumb[0] : '';
                 $imgSrcMedium=wp_get_attachment_image_src($rowObject->WpUpload, 'medium');
-                $imgSrcMedium=$imgSrcMedium[0];
+                $imgSrcMedium=(isset($imgSrcMedium[0])) ? $imgSrcMedium[0] : '';
                 $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
-                $imgSrcLarge=$imgSrcLarge[0];
+                $imgSrcLarge=(isset($imgSrcLarge[0])) ? $imgSrcLarge[0] : '';
                 $imgSrcFull=wp_get_attachment_image_src($rowObject->WpUpload, 'full');
-                $imgSrcFull=$imgSrcFull[0];
+                $imgSrcFull=(isset($imgSrcFull[0])) ? $imgSrcFull[0] : '';
                 if(!empty($rowObject->Width)){
                     $imageWidth = $rowObject->Width;
                     $imageHeight = $rowObject->Height;
@@ -87,9 +105,9 @@ if(!function_exists('cg_create_json_files_when_activating')){
 
         }
 
-/*        $imagesDataArray[$rowObject->id]['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
-        $imagesDataArray[$rowObject->id]['medium_size_w'] = $thumbSizesWp['medium_size_w'];
-        $imagesDataArray[$rowObject->id]['large_size_w'] = $thumbSizesWp['large_size_w'];*/
+        /*        $imagesDataArray[$rowObject->id]['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
+                $imagesDataArray[$rowObject->id]['medium_size_w'] = $thumbSizesWp['medium_size_w'];
+                $imagesDataArray[$rowObject->id]['large_size_w'] = $thumbSizesWp['large_size_w'];*/
 
         $imagesDataArray[$rowObject->id]['id'] = $rowObject->id;
         $imagesDataArray[$rowObject->id]['thumbnail'] = $imgSrcThumb;
@@ -110,9 +128,9 @@ if(!function_exists('cg_create_json_files_when_activating')){
 
         $imageRatingArray = array();
 
-/*        $imageRatingArray['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
-        $imageRatingArray['medium_size_w'] = $thumbSizesWp['medium_size_w'];
-        $imageRatingArray['large_size_w'] = $thumbSizesWp['large_size_w'];*/
+        /*        $imageRatingArray['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
+                $imageRatingArray['medium_size_w'] = $thumbSizesWp['medium_size_w'];
+                $imageRatingArray['large_size_w'] = $thumbSizesWp['large_size_w'];*/
 
         $imageRatingArray['id'] = $rowObject->id;
         $imageRatingArray['thumbnail'] = $imgSrcThumb;
@@ -144,7 +162,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imagesDataArray[$rowObject->id]['rSource'] = intval($rowObject->rSource);
         $imagesDataArray[$rowObject->id]['rThumb'] = intval($rowObject->rThumb);
         $imagesDataArray[$rowObject->id]['Category'] = intval($rowObject->Category);
-        $imagesDataArray[$rowObject->id]['WpUserId'] = intval($rowObject->WpUserId);
+		//$imagesDataArray[$rowObject->id]['WpUserId'] = intval($rowObject->WpUserId);
         $imagesDataArray[$rowObject->id]['WpPage'] = intval($rowObject->WpPage);
         $imagesDataArray[$rowObject->id]['WpPageUser'] = intval($rowObject->WpPageUser);
         $imagesDataArray[$rowObject->id]['WpPageNoVoting'] = intval($rowObject->WpPageNoVoting);
@@ -168,7 +186,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imageRatingArray['rSource'] = intval($rowObject->rSource);
         $imageRatingArray['rThumb'] = intval($rowObject->rThumb);
         $imageRatingArray['Category'] = intval($rowObject->Category);
-        $imageRatingArray['WpUserId']= intval($rowObject->WpUserId);
+		//$imageRatingArray['WpUserId']= intval($rowObject->WpUserId);
         $imageRatingArray['WpPage']= intval($rowObject->WpPage);
         $imageRatingArray['WpPageUser']= intval($rowObject->WpPageUser);
         $imageRatingArray['WpPageNoVoting']= intval($rowObject->WpPageNoVoting);
@@ -221,6 +239,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
         $imageRatingArray['CountR8'] = intval($rowObject->CountR8);
         $imageRatingArray['CountR9'] = intval($rowObject->CountR9);
         $imageRatingArray['CountR10'] = intval($rowObject->CountR10);
+        $imageRatingArray['Exif'] = '';
 
         if(!empty($RatingOverviewArray)){
             if(!empty($RatingOverviewArray[$rowObject->id])){
@@ -242,18 +261,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
             }
         }
 
-       // var_dump($imageRatingArray['addCountR5']);
-
-        // images rating data array will be build here!!!
-        if(empty($imagesDataArray['imagesDataSortValuesArray'])){
-
-            $imagesDataArray['imagesDataSortValuesArray'] = array();
-
-        }
-        $imagesDataArray['imagesDataSortValuesArray'][$rowObject->id] = array();
-
-        $imagesDataArray['imagesDataSortValuesArray'] = cg_actualize_all_images_data_sort_values_file_set_array($imagesDataArray['imagesDataSortValuesArray'],$imageRatingArray,$rowObject->id,true);
-
+        // var_dump($imageRatingArray['addCountR5']);
 
         $correctDateTimeOriginal = false;
         $possibleCorrectDateTimeOriginal = false;
@@ -280,10 +288,14 @@ if(!function_exists('cg_create_json_files_when_activating')){
                 // Exif data will be set in image-data-.json only in version before 18
                 if(!empty($galleryDBversion) && floatval($galleryDBversion)<18){
                     // since 18.0.0 exif data in image-data... files will be not really used, can be removed later completely
-                    $imageRatingArray['Exif'] = cg_create_exif_data_and_add_to_database($rowObject->id,$rowObject->WpUpload);
+					if($rowObject->ImgType!='ytb' && $rowObject->ImgType!='twt' && $rowObject->ImgType!='inst' && $rowObject->ImgType!='tkt'){
+                        $imageRatingArray['Exif'] = cg_create_exif_data_and_add_to_database($rowObject->id,$rowObject->WpUpload);
+                    }
                 }else{// but here will still be created and added to database
                     // since 18.0.0 exif data in image-data... files will be not really used, can be removed later completely
-                    cg_create_exif_data_and_add_to_database($rowObject->id,$rowObject->WpUpload);
+					if($rowObject->ImgType!='ytb' && $rowObject->ImgType!='twt' && $rowObject->ImgType!='inst' && $rowObject->ImgType!='tkt'){
+                        cg_create_exif_data_and_add_to_database($rowObject->id,$rowObject->WpUpload);
+                    }
                 }
             }else{
                 $imageRatingArray['Exif'] = $exifDataArray;
@@ -301,7 +313,6 @@ if(!function_exists('cg_create_json_files_when_activating')){
         // leeres Info file wird kreiert falls noch nicht existiert
         if(!is_file($uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json")){
 
-            // images-info-values.json which collects all image-infos data will be modified every minute when page loads in the moment 29.09.2020
             $jsonFile = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json";
             $fp = fopen($jsonFile, 'w');
             fwrite($fp, json_encode(array()));
@@ -320,6 +331,7 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
 
         $imageCommentsArray = array();
         $dirImageComments = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/ids/'.$imageId;
+		$already_copied_insert_ids = [];
         if(is_dir($dirImageComments)){
             // file can be used for future repair
             $dirImageCommentsFiles = glob($dirImageComments.'/*.json');
@@ -338,8 +350,20 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
                         $imageCommentsArray[$commentId]['Active'] = (!empty($commentData->Active)) ? $commentData->Active : '';
                         $imageCommentsArray[$commentId]['ReviewTstamp'] = (!empty($commentData->ReviewTstamp)) ? $commentData->ReviewTstamp : '';
                         if(!empty($commentData->WpUserId)){// better to check here for sure
+							// WpUserId and IP will be not set in new comments since 23.1.3
                             $imageCommentsArray[$commentId]['WpUserId'] = $commentData->WpUserId;
                         }
+						if(!empty($commentData->userIP)){// better to check here for sure
+							// WpUserId and IP will be not set in new comments since 23.1.3
+							$imageCommentsArray[$commentId]['userIP'] = $commentData->userIP;
+						}
+						if(isset($commentData->IsWpUser)){// will be set since version 21.3.1
+							$imageCommentsArray[$commentId]['IsWpUser'] = $commentData->IsWpUser;
+						}
+						if(isset($commentData->insert_id)){// will be set since version 21.3.1
+							$imageCommentsArray[$commentId]['insert_id'] = $commentData->insert_id;
+							$already_copied_insert_ids[] = $commentData->insert_id;
+						}
                     }
                 }
             }
@@ -351,9 +375,9 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
         // desc important so top down in json
         $imageComments = $wpdb->get_results("SELECT * FROM $tablename_comments WHERE pid = $imageId ORDER BY id DESC");
 
-        if(count($imageComments)){
-
+		if(count($imageComments)){// is for old comments, before insert_id and no WpUserId in the comments logic
             foreach($imageComments as $comment){
+				if(in_array($comment->id,$already_copied_insert_ids)===false){
                 $imageCommentsArray[$comment->id] = array();
                 $imageCommentsArray[$comment->id]['date'] = date("Y/m/d, G:i",$comment->Timestamp);
                 $imageCommentsArray[$comment->id]['timestamp'] = $comment->Timestamp;
@@ -361,9 +385,13 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
                 $imageCommentsArray[$comment->id]['comment'] = $comment->Comment;
                 $imageCommentsArray[$comment->id]['Active'] = $comment->Active;
                 $imageCommentsArray[$comment->id]['ReviewTstamp'] = $comment->ReviewTstamp;
-                $imageCommentsArray[$comment->id]['WpUserId'] = $comment->WpUserId;
+					$imageCommentsArray[$comment->id]['IsWpUser'] = 0;
+					if(!empty($comment->WpUserId)){
+						$imageCommentsArray[$comment->id]['IsWpUser'] = 1;
+					}
+					$imageCommentsArray[$comment->id]['insert_id'] = $comment->id;
             }
-
+			}
         }
 
         $jsonFile = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$imageId.".json";

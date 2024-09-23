@@ -110,8 +110,6 @@ echo <<<HEREDOC
     </div>
 HEREDOC;
 
-
-
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container cg_go_to_target' data-cg-go-to-target="cgContactFormShortcodeConfigurationArea" id="cgContactFormShortcodeConfigurationArea">
         <p class='cg_view_options_rows_container_title'>Contact form shortcode configuration<br><span class="cg_view_options_rows_container_title_note">Is not for "In gallery contact form". It is for contact form shortcode: <span class='cg_shortcode_parent'><span class='cg_shortcode_copy_text cg_font_weight_bold' style="position:relative;">[cg_users_contact id="$galeryNR"]<span class='cg_shortcode_copy cg_shortcode_copy_mail_confirm cg_tooltip' style="margin-top: 8px;"></span></span></span>

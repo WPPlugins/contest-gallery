@@ -293,6 +293,10 @@ return array(
         'RedirectURLdeletedEntry' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 31.12.2022
         'InformAdminAllowActivateDeactivate' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 09.03.2023
         'InformAdminActivationURL' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 09.03.2023
+        'ConsentYoutube' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 21.06.2024
+        'ConsentTwitter' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 29.06.2024
+        'ConsentInstagram' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 02.07.2024
+        'ConsentTikTok' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 02.07.2024
     ),
     $tablename_create_user_entries => array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019

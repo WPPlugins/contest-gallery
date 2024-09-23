@@ -20,8 +20,9 @@ jQuery(document).ready(function ($) {
     // Media uploader multiple images to a post
     jQuery(document).on('click', '#cgSortable .cg_add_multiple_files_to_post_text,#cgSortable .cg_add_multiple_files_to_post, #cgSortable .cg_add_multiple_files_to_post_prev, #cgMultipleFilesForPostContainer .cg_backend_image_add_files_label, #cgMultipleFilesForPostContainer .cg_replace', function (event) {
         event.preventDefault();
+        cgJsClassAdmin.gallery.functions.removeUsedFrames();
 
-    //    $(document).on('click','#cgMultipleFilesForPostContainer .cg_backend_image_add_files_label',function () {
+        //    $(document).on('click','#cgMultipleFilesForPostContainer .cg_backend_image_add_files_label',function () {
        //     cgJsClassAdmin.gallery.vars.$cg_backend_info_container.find('.cg_add_multiple_files_to_post').click();
         //});
 
@@ -82,8 +83,6 @@ jQuery(document).ready(function ($) {
             multiple: isMultiple  // Set to true to allow multiple files to be selected
         });
 
-        var data;
-        var order;
         debugger
 
         if (!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]) {
@@ -93,29 +92,17 @@ jQuery(document).ready(function ($) {
             }
         }
 
-        if (cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]) {
-            data = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId];
-            for (var orderMultipleFilesForPost in cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]) {
-                if (!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId].hasOwnProperty(orderMultipleFilesForPost)) {
-                    break;
-                }
-                if (cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][orderMultipleFilesForPost].isRealIdSource) {
-                    data[orderMultipleFilesForPost] = cgJsClassAdmin.gallery.functions.setMultipleFileForPostFromBackendInfoContainer($cg_backend_info_container, true);
-                }
-            }
-            order = Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length;
-            order++;
-        } else {
-            data = {};
-            order = 1;
-            data[order] = cgJsClassAdmin.gallery.functions.setMultipleFileForPostFromBackendInfoContainer($cg_backend_info_container, true);
-            order++;
-        }
-        debugger
+        var requiredData = cgJsClassAdmin.gallery.functions.getDataForAdditionalFiles(realId,$cg_backend_info_container);
+        var data = requiredData.data;
+        var order = requiredData.order;
+
         file_frame.on('open', function () { // alert(2);
             debugger
             file_frame.$el.addClass('cg_backend_area cg_add_additional_files');
             file_frame.$el.closest('.media-modal').addClass('cg_add_additional_files');
+
+            cgJsClassAdmin.gallery.functions.addSocialTabs(file_frame,isReplace,WpUploadToReplace);
+
             if(!isReplace){
                 file_frame.$el.find('#media-frame-title').html(
                     '<div class="cg_media_note"><div class="cg_media_note_explanation">Add additional files and click through them in frontend like in Instagram</div></div>'
@@ -161,205 +148,10 @@ jQuery(document).ready(function ($) {
 
         // When an image is selected, run a callback.
         file_frame.on('select', function () {
-
             // We set multiple to false so only get one image from the uploader
             var attachment = file_frame.state().get('selection').toJSON();
-            var i = 0;
-            var countAdded = 0;
-            var isBreakDone = false;
-            var isEcommerceEntryAndDownload = false;
-            debugger
-            while (i < attachment.length) {
-
-                var hasRealIdAlready = false;
-
-                for (var orderToCheck in data) {
-                    if (!data.hasOwnProperty(orderToCheck)) {
-                        break;
-                    }
-                    if (data[orderToCheck].WpUpload == attachment[i].id || $cg_backend_info_container.attr('data-cg-wp-upload') == attachment[i].id) {
-                        hasRealIdAlready = true;
-                        break;
-                    }
-                }
-
-                if (hasRealIdAlready) {
-                    isDynamicMessageVisible = true;
-                    if(isReplace){
-                        cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('The selected file for replace is already added');
-                    }else{
-                        cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the files you trying to add is already added');
-                    }
-                    // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
-                    cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
-                    i++;
-                    continue;
-                }
-
-                if (location.search.indexOf('page=contest-gallery-pro') > -1 && Object.keys(data).length >= 10 && !isReplace) {
-                    isDynamicMessageVisible = true;
-                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Maxim allowed additional files: <b>9</b>');
-                    // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
-                    cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
-                    break;
-                } else {
-                    if (location.search.indexOf('page=contest-gallery-pro') == -1 && Object.keys(data).length >= 3 && !isReplace) {
-                        isBreakDone = true;
-                        isDynamicMessageVisible = true;
-                        cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('<span style="font-weight: normal;">Maxim allowed additional files<br>in normal version: </span><b>2</b><br>' +
-                            '<span style="font-weight: normal;">Maxim allowed additional files<br>in PRO version: </span><b>9</b>');
-                        // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
-                        cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
-                        break;
-                    }
-                }
-
-                console.log(attachment[i]);
-
-                var ImgType = attachment[i].url.split('.')[attachment[i].url.split('.').length - 1].toLowerCase()// short version of type (subtype in wordpress), relevant for classes search
-
-                if (cgJsClassAdmin.gallery.vars.allowedFileEndings.indexOf(ImgType) == -1) {
-                    isDynamicMessageVisible = true;
-                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the file types you trying to add is not allowed');
-                    i++;
-                    // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
-                    cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
-                    continue;
-                } else {
-                    if (location.search.indexOf('page=contest-gallery-pro') == -1 && ['pdf', 'zip', 'wav', 'mp3', 'mp4', 'mov'].indexOf(ImgType) > -1) {
-                        isDynamicMessageVisible = true;
-                        cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the file types you trying to add is only allowed to add in PRO version in backend');
-                        i++;
-                        // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
-                        cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
-                        continue;
-                    }
-                }
-                countAdded++;
-
-                if (typeof attachment[i].date == 'number') {// then must be new added and time * 1000
-                    attachment[i].date = new Date(attachment[i].date * 1000);
-                }
-
-                var hours = "0" + attachment[i].date.getHours();
-                var minutes = "0" + attachment[i].date.getMinutes();
-                var seconds = "0" + attachment[i].date.getSeconds();
-                var timeReadable = hours.substr(-2) + ':' + minutes.substr(-2) + ':' + seconds.substr(-2);
-
-                var cgFormatDate = function (date) {
-                    var d = new Date(date);
-                    var month = '' + (d.getMonth() + 1);
-                    var day = '' + d.getDate();
-                    var year = d.getFullYear();
-                    if (month.length < 2)
-                        month = '0' + month;
-                    if (day.length < 2)
-                        day = '0' + day;
-                    return [year, month, day].join('-');
-                }
-
-                var post_date = cgFormatDate(attachment[i].date) + ' ' + timeReadable;
-
-                newWpUpload = attachment[i].id;
-                newImgType = ImgType;
-
-                if(isReplace){
-                    NewWpUploadWhichReplace = attachment[i].id;
-                }
-
-                data[order] = {
-                    WpUpload: attachment[i].id,
-                    order: order,
-                    rThumb: 0,
-                    Exif: '',
-                    post_alt: attachment[i].alt,
-                    post_title: attachment[i].title,
-                    post_name: attachment[i].name,
-                    post_content: attachment[i].description,
-                    post_excerpt: attachment[i].caption,
-                    post_mime_type: attachment[i].mime,
-                    post_date: post_date,
-                    NamePic: attachment[i].name,
-                    Width: 0,// should be simply set already here to avoid undefined array keys
-                    Height: 0,// should be simply set already here to avoid undefined array keys
-                    medium: '',// should be simply set already here to avoid undefined array keys
-                    large: '',// should be simply set already here to avoid undefined array keys
-                    full: attachment[i].url,
-                    guid: attachment[i].url,
-                    type: attachment[i].type,// WordPress type
-                    ImgType: ImgType
-                }
-
-                cgJsClassAdmin.gallery.vars.multipleFilesNewAdded[realId].push(parseInt(attachment[i].id));
-
-                // WordPress type
-                if (attachment[i].type == 'image' && attachment[i].sizes) {
-                    data[order]['medium'] = (attachment[i].sizes.medium && attachment[i].sizes.medium.url) ? attachment[i].sizes.medium.url : attachment[i].url;// if medium not exists then image must be small, without generated medium
-                    data[order]['large'] = (attachment[i].sizes.large && attachment[i].sizes.large.url) ? attachment[i].sizes.large.url : attachment[i].url;// if large not exists then image must be small, without generated large
-                } else {
-                    if (attachment[i].type == 'image') {
-                        data[order]['large'] = attachment[i].url;
-                    }
-                }
-                if ((attachment[i].type == 'image' || attachment[i].type == 'video') && attachment[i].height) {
-                    data[order]['Width'] = attachment[i].width;
-                    data[order]['Height'] = attachment[i].height;
-                }
-                cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId] = data;
-                if (attachment[i].type == 'image' && $cg_backend_info_container.find('.isEcommerceEntryAndDownload').val() == 1) {
-                    isEcommerceEntryAndDownload = true;
-                    // will be unseted in PHP
-                    data[order]['newAddedEcommerceImageForDownload'] = 1;
-                } else if ($cg_backend_info_container.find('.isEcommerceEntryAndDownload').val() == 1) {
-                    data[order]['newAddedEcommerceDownload'] = 1;
-                }
-                i++;
-                order++;
-            }
-
-            if (countAdded == 0) {
-                return;
-            }
-
-            console.log('cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]');
-            console.log(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]);
-
-            var calculateFirst = Object.keys(data).length - 1;
-            var toStringFirst = '+' + calculateFirst;
-
-            $cg_backend_info_container.find('.cg_manage_multiple_files_for_post_prev, .cg_manage_multiple_files_for_post').removeClass('cg_hide');
-            $cg_backend_info_container.find('.cg_manage_multiple_files_for_post').text(toStringFirst);
-
-            cgJsClassAdmin.gallery.functions.setSimpleDataRealIdSource(realId, $cg_backend_info_container,WpUploadToReplace,NewWpUploadWhichReplace);
-
-            if (location.search.indexOf('page=contest-gallery-pro') > -1 && Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length >= 10) {
-                $cg_backend_info_container.find('.cg_add_multiple_files_to_post, .cg_add_multiple_files_to_post_prev').addClass('cg_hide');
-            } else {
-                if (Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length >= 10) {
-                    $cg_backend_info_container.find('.cg_add_multiple_files_to_post, .cg_add_multiple_files_to_post_prev').addClass('cg_hide');
-                }
-            }
-
-            $cg_backend_info_container.find('.cg_manage_multiple_files_for_post, .cg_manage_multiple_files_for_post_prev').addClass('cg_blink');
-            setTimeout(function () {
-                $cg_backend_info_container.find('.cg_manage_multiple_files_for_post, .cg_manage_multiple_files_for_post_prev').removeClass('cg_blink');
-            }, 2000);
-            debugger
-            if (!isDynamicMessageVisible && !isReplace) {
-                cgJsClassAdmin.gallery.vars.hasChangesForMultipleFiles = true;
-                cgJsClassAdmin.gallery.functions.manageMultipleFilesForPost($, $cg_backend_info_container.find('.cg_manage_multiple_files_for_post'), true);
-            }else if(isReplace){
-                $('#cgWpUploadToReplace').val(WpUploadToReplace);
-                $('#cgNewWpUploadWhichReplace').val(NewWpUploadWhichReplace);
-                cgJsClassAdmin.gallery.functions.insertLoaderBeforeSortableDiv();
-                cgJsClassAdmin.gallery.vars.multipleFilesNewAdded[realId] = [];// has to be reseted
-                cgJsClassAdmin.gallery.reload.entry(realId,true,false,NewWpUploadWhichReplace,WpUploadToReplace,newImgType,false,$cg_backend_info_container,WpUploadToReplace);
-            }
-
-            /*            if(countAdded && !isBreakDone){// seems to be better without it for understanding in the moment
-                            $cg_backend_info_container.find('.cg_manage_multiple_files_for_post').click();
-                        }*/
-
+            attachment = cgJsClassAdmin.gallery.functions.orderDescendAttachments(attachment);
+            cgJsClassAdmin.gallery.functions.selectAddAdditionalFiles(attachment,file_frame,data,$cg_backend_info_container,isDynamicMessageVisible,realId,isReplace,newWpUpload,newImgType,NewWpUploadWhichReplace,order,WpUploadToReplace,jQuery);
         });
 
         // Finally, open the modal
@@ -384,6 +176,7 @@ jQuery(document).ready(function ($) {
     //var wp_media_post_id = wp.media.model.settings.post.id; // Store the old id
 
     jQuery(document).on('click', '.cg_upload_wp_images_button', function (event) {
+        cgJsClassAdmin.gallery.functions.removeUsedFrames();
 
         var file_frame;
         event.preventDefault();
@@ -424,9 +217,11 @@ jQuery(document).ready(function ($) {
         cgJsClassAdmin.gallery.vars.openedFileFrame = file_frame;
 
         file_frame.on('open', function () { // alert(2);
-            file_frame.$el.addClass('cg_backend_area');
 
-            file_frame.$el.addClass('cg_backend_area cg_add_additional_files');
+            file_frame.$el.addClass('cg_backend_area');
+            //file_frame.$el.addClass('cg_backend_area cg_add_additional_files');
+
+            cgJsClassAdmin.gallery.functions.addSocialTabs(file_frame);
 
             var cgAssignedFields = JSON.parse(localStorage.getItem('cgAssignedFields' + gid));
 
@@ -515,9 +310,9 @@ jQuery(document).ready(function ($) {
         file_frame.on('select', function () { // alert(2);
             // We set multiple to false so only get one image from the uploader
             var attachment = file_frame.state().get('selection').toJSON();
+            attachment = cgJsClassAdmin.gallery.functions.orderDescendAttachments(attachment,true);
             cgMediaUploadGallery(attachment, file_frame);
             //$("#cg_wp_upload_ids").append("<input class='cg_wp_upload_id' value="+attachment.id+" />");
-
         });
 
         // Finally, open the modal
@@ -778,35 +573,8 @@ return false;
                 cg_assign_fields: cg_assign_fields
             },
         }).done(function (response) {
-            $("#cgAddImagesWpUploader").css("display", "block");
-            var gid = $('#cgBackendGalleryId').val();
-            $('#cgOrderSelect #cg_custom').prop('selected', true);
-            localStorage.setItem('cgOrder_BG_' + gid, $('#cgOrderSelect').val());
-            var $cgSearchInput = $('#cgSearchInput');
-            $cgSearchInput.val('');
-            $cgSearchInput.removeClass('cg_searched_value');
-            localStorage.setItem('cgSearch_BG_' + gid, $cgSearchInput.val());
 
-            if ($('#cgStepsNavigationTop .cg_step').length) {// reset start value to 0 then here!
-                $('#cgStartValue').val(0);// input field for start value
-                localStorage.setItem('cgStart_BG_' + gid, 0);
-            }
-
-            $('#cgViewControl').find('.cg_image_checkbox').removeClass('cg_active');
-            $('#cgSearchInputClose').addClass('cg_hide');
-            $('#cgSearchInputButton').addClass('cg_hide');
-            $('#cgShowOnlyWinnersCheckbox').removeClass('cg_searched_value_checkbox').prop('checked', false);
-
-            // to go simply sure that nothing will be deleted!!!
-            $('#cgGalleryForm').find('.cg_delete').remove();
-
-            var isImagesAdded = false;
-
-            if (response.indexOf('cg-images-added') != -1) {
-                isImagesAdded = true;
-            }
-
-            cgJsClassAdmin.gallery.load.init($, true, null, isImagesAdded, response);
+            cgJsClassAdmin.gallery.functions.reloadAfterAddingEntries($,response);
 
         }).fail(function (xhr, status, error) {
 

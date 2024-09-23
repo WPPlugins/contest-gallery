@@ -1162,7 +1162,7 @@ jQuery(document).ready(function($){
 
     $(document).on('click','#cgGoTopOptions',function (e) {
         //cgViewOptionCheck(this,e);
-        $(window).scrollTop(0);
+        $('#cg_shortcode_table').get(0).scrollIntoView();
     });
 
     $(document).on('click','#cgSaveOptionsNavButton',function (e) {
@@ -1252,7 +1252,7 @@ jQuery(document).ready(function($){
         if(cgJsClassAdmin.index.vars.isCreateRegistryAreaLoaded){
             var $cgRegFormSelect = cgJsClassAdmin.options.vars.$cgRegFormSelect;
             var windowScrollTop = $(window).scrollTop();
-            if((windowScrollTop+50)>cgJsClassAdmin.options.vars.cg_registry_form_container_offset){
+            if((windowScrollTop-50)>cgJsClassAdmin.options.vars.cg_registry_form_container_offset){// -50 has to be for registration area so new added fields no scroll
                 isCgRegistryFieldsSelectSet = true;
                 //$cgRegFormSelect.addClass('cg_sticky').css({'border-right':'unset','top':cgJsClassAdmin.options.vars.wpadminbarHeight+'px','width':(cgJsClassAdmin.index.vars.$cg_main_container.width()-1)+'px'});
                 $cgRegFormSelect.addClass('cg_sticky').css({'top':cgJsClassAdmin.options.vars.wpadminbarHeight+'px','width':(cgJsClassAdmin.index.vars.$cg_main_container.width()+2)+'px'});
@@ -1286,7 +1286,6 @@ jQuery(document).ready(function($){
                 view3_offset_top = $cg_main_options.find('#view3').offset().top;
             }
         }
-
 
         if(!$cg_main_options_tab || !$cg_main_options_tab.length){
             return;

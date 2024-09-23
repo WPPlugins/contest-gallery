@@ -471,6 +471,7 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
 			}
 			if(empty($post_title)){$post_title='entry';}// if both variants above not available then simply the word "entry" will be taken
 			// cg_gallery shortcode
+			$post_title = substr($post_title,0,100);
 			if(in_array('WpPage',$WpPageTypeNamesArray)!==false){
 				// cg_gallery shortcode
 				$array = [
@@ -608,16 +609,6 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
 	do_action('cg_delete_files_and_folder', $jsonUploadImageDataDir);
 	do_action('cg_delete_files_and_folder', $jsonUploadImageInfoDir);
 
-	// no more comments folder delete before since version 16.0.0, because contains backup comments
-	//do_action('cg_delete_files_and_folder', $jsonUploadImageCommentsDir);
-
-	if(file_exists($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json')){
-		unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json');
-	}
-	if(file_exists($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json')){
-		unlink($uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json');
-	}
-
 	// recreate folders then for clean data and removed images really removed
 	if(!is_dir($jsonUploadImageDataDir)){
 		mkdir($jsonUploadImageDataDir,0755,true);
@@ -670,7 +661,6 @@ if(isset($_POST['action_correct_not_visible_for_frontend'])){
 	}
 
 	// take care of order!
-	//cg_set_data_in_images_files_with_all_data($GalleryID,$imageArray);
 	//cg_json_upload_form_info_data_files($GalleryID,null);
 	cg_json_upload_form_info_data_files_new($GalleryID,[],true,false,true);
 

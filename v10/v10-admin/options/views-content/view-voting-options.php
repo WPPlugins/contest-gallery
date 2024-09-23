@@ -334,7 +334,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none $cgProFalse' id="ShowOnlyUsersVotesContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show only user votes<br/>(for cg_gallery, cg_gallery_user and cg_gallery_ecommerce and shortcodes)<br/><span class="cg_view_option_title_note">User see only his votes not the whole rating</span></p>
+                        <p>Show only user votes<br/>(for cg_gallery, cg_gallery_user and cg_gallery_ecommerce shortcodes)<br/><span class="cg_view_option_title_note">User see only his votes not the whole rating</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="ShowOnlyUsersVotes" id="ShowOnlyUsersVotes" $ShowOnlyUsersVotes>
@@ -342,7 +342,7 @@ echo <<<HEREDOC
                 </div>
                <div class='cg_view_option cg_view_option_50_percent cg_border_top_none $cgProFalse' id="HideUntilVoteContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Hide rating of an entry<br/>until user voted for this entry<br/>(for cg_gallery, cg_gallery_user and cg_gallery_ecommerce and shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
+                        <p>Hide rating of an entry<br/>until user voted for this entry<br/>(for cg_gallery, cg_gallery_user and cg_gallery_ecommerce shortcodes)<br/><span class="cg_view_option_title_note">Sort by rating and preselect by rating<br>on page load is not possible then</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="HideUntilVote" id="HideUntilVote" $HideUntilVote>

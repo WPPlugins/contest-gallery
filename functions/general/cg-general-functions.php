@@ -64,10 +64,25 @@ if(!function_exists('cg_replace_url_filename_with_replaced')){
 }
 
 if(!function_exists('cg_get_guid')){
-    function cg_get_guid($postId){
+    // #!IMPORTANT: requires only to get executed if changes has to be visible right after change!!!!
+    // so in gallery... when user upload in frontend or user edit input field in frontend
+    // otherwise use get_permalink cause it is page by WordPress and should be faster
+    // since version 24 changing permalink is not possible so or so
+	function cg_get_guid($postId,$domain = '',$CgEntriesOwnSlugNameOption = 'contest-gallery', $Version = 0){
         global $wpdb;
         $table_posts = $wpdb->prefix."posts";
         $guid = $wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '$postId'");
+		if(!empty($guid)  && intval($Version) < 24){
+			$lastChar = substr($domain, -1);
+			if($lastChar=='/'){
+				$domain = substr($domain, 0, -1);
+			}
+			if(strpos($guid,$domain."/$CgEntriesOwnSlugNameOption/")!==0){
+				$lastPart = substr($guid,strlen($domain.'/'),strlen($guid));
+				$lastPart = substr($lastPart,strpos($lastPart,'/')+1,strlen($lastPart));
+				$guid = $domain."/$CgEntriesOwnSlugNameOption/".$lastPart;
+			}
+		}
         return $guid;
     }
 }
@@ -238,7 +253,7 @@ if(!function_exists('cg_remove_emoji')){
 
 if(!function_exists('cg_pre_process_name_for_url_name')){
     function cg_pre_process_name_for_url_name($name){
-        $array = ['.',',',';','(',')','{','}','[',']','!','?','§','$','%','&','*','/','\\',' ','<','>','|','^','"','\'','#','+','´','~','~',' '];
+		$array = ['@','.',',',';','(',')','{','}','[',']','!','?','§','$','%','&','*','/','\\',' ','<','>','|','^','"','\'','#','+','´','~','~',' ','\'','"','^','´','`','’'];
         // name example
         // $name = 'e/$%//\\\'"$%&/-.,;rr_rff.lala';
         $name = str_replace($array,'-',sanitize_text_field($name));
@@ -671,8 +686,6 @@ if(!function_exists('cg_set_json_data_of_row_objects')){
 
         }
 
-        //cg_set_data_in_images_files_with_all_data($galeryID,$imagesArray,true);
-
         cg_create_no_script_html($imagesArray,$galeryID);
 
         //   die;
@@ -718,6 +731,119 @@ if(!function_exists('cg_check_if_development')){
         }
 
     }
+}
+
+if(!function_exists('cg_get_blockquote_from_post_content')){
+	function cg_get_blockquote_from_post_content($post_content){
+		$blockquote = substr($post_content,(strpos($post_content,'blockquote:')+strlen('blockquote:')),strlen($post_content));
+		$blockquote = substr($blockquote,0, -1);
+        return contest_gal1ery_convert_for_html_output_without_nl2br($blockquote);
+	}
+}
+
+if(!function_exists('cg_create_wp_pages')){
+	function cg_create_wp_pages($GalleryID,$nextId,$post_title,$options,$cgVersion){
+
+		global $wpdb;
+		$tablename = $wpdb->prefix . "contest_gal1ery";
+
+		// cg_gallery shortcode
+		$array = [
+			'post_title'=> $post_title,
+			'post_type'=>'contest-gallery',
+			'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+			                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+			                "[cg_gallery id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
+			                "<!-- /wp:shortcode -->",
+			'post_mime_type'=>'contest-gallery-plugin-page',
+			'post_status'=>'publish',
+			'post_parent'=>$options->WpPageParent
+		];
+		$WpPage = wp_insert_post($array);
+
+		// cg_gallery_user shortcode
+		$array = [
+			'post_title'=> $post_title,
+			'post_type'=>'contest-gallery',
+			'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+			                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+			                "[cg_gallery_user id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
+			                "<!-- /wp:shortcode -->",
+			'post_mime_type'=>'contest-gallery-plugin-page',
+			'post_status'=>'publish',
+			'post_parent'=>$options->WpPageParentUser
+		];
+		$WpPageUser = wp_insert_post($array);
+
+		// cg_gallery_no_voting shortcode
+		$array = [
+			'post_title'=> $post_title,
+			'post_type'=>'contest-gallery',
+			'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+			                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+			                "[cg_gallery_no_voting id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
+			                "<!-- /wp:shortcode -->",
+			'post_mime_type'=>'contest-gallery-plugin-page',
+			'post_status'=>'publish',
+			'post_parent'=>$options->WpPageParentNoVoting
+		];
+		$WpPageNoVoting = wp_insert_post($array);
+
+		// cg_gallery_winner shortcode
+		$array = [
+			'post_title'=> $post_title,
+			'post_type'=>'contest-gallery',
+			'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+			                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+			                "[cg_gallery_winner id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
+			                "<!-- /wp:shortcode -->",
+			'post_mime_type'=>'contest-gallery-plugin-page',
+			'post_status'=>'publish',
+			'post_parent'=>$options->WpPageParentWinner
+		];
+		$WpPageWinner = wp_insert_post($array);
+
+		// cg_gallery_ecommerce shortcode
+		$WpPageEcommerce = 0;
+		if(intval($cgVersion)>=22){
+			$array = [
+				'post_title'=> $post_title,
+				'post_type'=>'contest-gallery',
+				'post_content'=>"<!-- wp:shortcode -->"."\r\n".
+				                "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
+				                "[cg_gallery_ecommerce id=\"$GalleryID\" entry_id=\"$nextId\"]"."\r\n".
+				                "<!-- /wp:shortcode -->",
+				'post_mime_type'=>'contest-gallery-plugin-page',
+				'post_status'=>'publish',
+				'post_parent'=>$options->WpPageParentEcommerce
+			];
+			$WpPageEcommerce = wp_insert_post($array);
+		}
+
+		$wpdb->update(
+			"$tablename",
+			array('WpPage' => $WpPage,'WpPageUser' => $WpPageUser,'WpPageNoVoting' => $WpPageNoVoting,'WpPageWinner' => $WpPageWinner,'WpPageEcommerce' => $WpPageEcommerce),
+			array('id' => $nextId),
+			array('%d','%d','%d','%d','%d'),
+			array('%d')
+		);
+
+	}
+}
+
+if(!function_exists('cg_get_gallery_slug_name')){
+	function cg_get_gallery_slug_name(){
+		if (is_multisite()) {
+			$CgEntriesOwnSlugName = cg_get_blog_option( get_current_blog_id(),'CgEntriesOwnSlugName');
+		}else{
+			$CgEntriesOwnSlugName = get_option('CgEntriesOwnSlugName');
+		}
+		if(!empty($CgEntriesOwnSlugName)){
+			return $CgEntriesOwnSlugName;
+		}else{
+			return 'contest-gallery';
+		}
+	}
 }
 
 ?>

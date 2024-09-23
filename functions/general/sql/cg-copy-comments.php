@@ -29,6 +29,8 @@ if(!function_exists('cg_copy_comments')){
             $wp_upload_dir = wp_upload_dir();
             $time = time();
 
+	        $all_insert_ids = $wpdb->get_results("SELECT id, Timestamp FROM $tablename_comments WHERE GalleryID = '$nextGalleryID'");
+
             // image files first, because must be newer, released in 16.0.0
             if(is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$oldGalleryID.'/json/image-comments/ids')){
                 if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids')){
@@ -37,6 +39,7 @@ if(!function_exists('cg_copy_comments')){
                 $fileImageCommentDirs = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$oldGalleryID.'/json/image-comments/ids/*');
                 if(count($fileImageCommentDirs)){
                     foreach ($fileImageCommentDirs as $fileImageCommentDir){
+		                $oldImageId = substr($fileImageCommentDir,strrpos($fileImageCommentDir,'/')+1,strlen($fileImageCommentDir));
                         if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids/'.$collectImageIdsArray[$oldImageId])){
                             mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids/'.$collectImageIdsArray[$oldImageId],0755,true);
                         }
@@ -46,8 +49,8 @@ if(!function_exists('cg_copy_comments')){
                                 $fileImageCommentDirFileContent = json_decode(file_get_contents($fileImageCommentDirFile));
                                 $randomAdder = md5(uniqid('cg-comment'));
                                 $newCommentId = $time.'-'.substr($randomAdder,0,6);
-                                foreach ($fileImageCommentDirFileContent as $fileImageCommentDirFileKey => $fileImageCommentDirFileValue){
                                     $imageCommentNewArray = array();
+	                            foreach ($fileImageCommentDirFileContent as $fileImageCommentDirFileKey => $fileImageCommentDirFileValue){
                                     $imageCommentNewArray[$newCommentId] = array();
                                     $imageCommentNewArray[$newCommentId]['date'] = date("Y/m/d, G:i",$fileImageCommentDirFileValue->timestamp);
                                     $imageCommentNewArray[$newCommentId]['timestamp'] = $fileImageCommentDirFileValue->timestamp;
@@ -56,8 +59,23 @@ if(!function_exists('cg_copy_comments')){
                                     $imageCommentNewArray[$newCommentId]['Active'] = (!empty($fileImageCommentDirFileValue->Active)) ? $fileImageCommentDirFileValue->Active : 1;
                                     $imageCommentNewArray[$newCommentId]['ReviewTstamp'] = (!empty($fileImageCommentDirFileValue->ReviewTstamp)) ? $fileImageCommentDirFileValue->ReviewTstamp : '';
                                     if(!empty($fileImageCommentDirFileValue->WpUserId)){// better to check here for sure
+										// WpUserId and IP will be not set new comments since 23.1.3
                                         $imageCommentNewArray[$newCommentId]['WpUserId'] = $fileImageCommentDirFileValue->WpUserId;
                                     }
+                                    if(!empty($fileImageCommentDirFileValue->userIP)){// better to check here for sure
+										// WpUserId and IP will be not set in new comments since 23.1.3
+                                        $imageCommentNewArray[$newCommentId]['userIP'] = $fileImageCommentDirFileValue->userIP;
+                                    }
+									// since 23.1.3 IsWpUser will be set
+	                                $imageCommentNewArray[$newCommentId]['IsWpUser'] = (isset($fileImageCommentDirFileValue->IsWpUser)) ? $fileImageCommentDirFileValue->IsWpUser : 0;
+	                                $imageCommentNewArray[$newCommentId]['insert_id'] = '';
+									if(!empty($fileImageCommentDirFileValue->insert_id)){
+										foreach ($all_insert_ids as $insert_id_to_check){
+											if($insert_id_to_check->Timestamp == $fileImageCommentDirFileValue->timestamp){
+												$imageCommentNewArray[$newCommentId]['insert_id'] = $insert_id_to_check->id;
+											}
+										}
+	                                }
                                 }
                                 file_put_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$nextGalleryID.'/json/image-comments/ids/'.$collectImageIdsArray[$oldImageId].'/'.$newCommentId.'.json',json_encode($imageCommentNewArray));
                             }

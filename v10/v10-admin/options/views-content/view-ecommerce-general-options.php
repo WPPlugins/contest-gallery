@@ -76,7 +76,6 @@ HEREDOC;
 
 echo "</div>";
 
-
 echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_title_full_width cg_view_option_50_percent cg_border_top_none cg_border_right_none cg_border_border_bottom_left_radius_8_px  ' id="TaxContainer" >

@@ -8,6 +8,7 @@ if(!function_exists('cg_delete_images')){
 
 // Set table names
         $tablename = $wpdb->prefix . "contest_gal1ery";
+	    $tablename_posts = $wpdb->prefix . "posts";
         $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
         $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
         $tablenameIp = $wpdb->prefix . "contest_gal1ery_ip";
@@ -28,22 +29,6 @@ if(!function_exists('cg_delete_images')){
 // Wordpress Uploadordner bestimmen. Array wird zur�ck gegeben.
         $upload_dir = wp_upload_dir();
 	    $imageArray = [];
-
-        if(file_exists($upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
-
-            $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json";
-            $fp = fopen($jsonFile, 'r');
-            $imagesInfoValuesArray = json_decode(fread($fp, filesize($jsonFile)),true);
-            fclose($fp);
-
-        }
-
-        if(file_exists($upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json")){
-            $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
-            $fp = fopen($jsonFile, 'r');
-            $imagesSortValuesArray = json_decode(fread($fp, filesize($jsonFile)),true);
-            fclose($fp);
-        }
 
         if(!is_dir($upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-or-removed-images')){
             mkdir($upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-or-removed-images',0755,true);
@@ -128,18 +113,6 @@ if(!function_exists('cg_delete_images')){
                 unset($imageArray[$value]);
             }
 
-            if(!empty($imagesInfoValuesArray)){
-                if(!empty($imagesInfoValuesArray[$value])){
-                    unset($imagesInfoValuesArray[$value]);
-                }
-            }
-
-            if(!empty($imagesSortValuesArray)){
-                if(!empty($imagesSortValuesArray[$value])){
-                    unset($imagesSortValuesArray[$value]);
-                }
-            }
-
             if(!empty($imageData->WpPage)){
                 wp_delete_post($imageData->WpPage,true);
             }
@@ -210,9 +183,19 @@ if(!function_exists('cg_delete_images')){
             ));
 
             if(((!empty($_POST['cgDeleteOriginalImageSourceAlso']) OR $DeleteFromStorageIfDeletedInFrontend) AND !$isConsecutiveDeletionOfDeletedWpUploads) && !empty($imageData->WpUpload)){
+				if($imageData->ImgType==='ytb' || $imageData->ImgType==='twt' || $imageData->ImgType==='inst' || $imageData->ImgType==='tkt'){
+					$wpdb->query($wpdb->prepare(
+						"
+				DELETE FROM $tablename_posts WHERE ID = %d
+			",
+						$imageData->WpUpload
+					));
+				}else{
                 wp_delete_attachment($imageData->WpUpload);
                 $deletedWpUploads[] = $imageData->WpUpload;
             }
+
+        }
 
         }
 
@@ -234,20 +217,6 @@ if(!function_exists('cg_delete_images')){
 	    // images.json was used in older versions before 22.0.0, irrelevant now, but still will checked in many paces, has to be removed in the fture
         if(empty($imageArray) || !is_array($imageArray)){// then data was corrected without having activated images
             $imageArray = [];
-        }
-
-        // !IMPORTANT otherwise indexed db will be not reloaded
-        $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-gallery-tstamp.json";
-        file_put_contents($jsonFile, json_encode(time()));
-
-        if(file_exists($upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json")){
-            $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-info-values.json";
-            file_put_contents($jsonFile,json_encode($imagesInfoValuesArray));
-        }
-
-        if(file_exists($upload_dir['basedir'] . "/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json")){
-            $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/".$GalleryID."-images-sort-values.json";
-            file_put_contents($jsonFile,json_encode($imagesSortValuesArray));
         }
 
         return $deletedWpUploads;

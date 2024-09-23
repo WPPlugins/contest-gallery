@@ -6,12 +6,15 @@ cgJsClassAdmin.gallery.load = {
             $('#cg_uploading_gif').hide();
             $('#cg_uploading_div').hide();
             $('#cgSortable').remove();
+            $('#cgGallerySubmitTop').remove();
             $('#cgStepsNavigationTop').remove();
         }
 
         if(!document.getElementById('cgGalleryForm')){
             return;
         }
+
+        cgJsClassAdmin.index.vars.isGalleryAreaLoaded = true;
 
         // reset here, cg_view_option can be init again
         // do only if sell container in header will be completely new loaded
@@ -21,6 +24,7 @@ cgJsClassAdmin.gallery.load = {
 
         // reset here because has to be initiated again
         cgJsClassAdmin.index.vars.isSellConfTinyMCEInitialized = false;
+        cgJsClassAdmin.gallery.vars.contact_forms_by_gallery_id = null;
 
 //    $('#cgViewControl').removeClass('cg_hide');
         $('.cg_steps_navigation').removeClass('cg_hide');
@@ -72,6 +76,7 @@ cgJsClassAdmin.gallery.load = {
 
 
         $('#cgSortable').remove();// can be removed here on load
+        $('#cgGallerySubmitTop').remove();// can be removed here on load
         $('#cgGallerySubmit').remove();// can be removed here on load
         $('#cgStepsNavigationBottom').remove();// can be removed here on load
 
@@ -120,6 +125,8 @@ cgJsClassAdmin.gallery.load = {
         // !IMPORTANT!!!! Do not remove otherwise recursion error! Needs to check first time new backend ajax version 10.9.9 null null is installed
         formPostData.append('cgBackendHash',$('#cgBackendHash').val());
         //formPostData.append('action', 'post_contest_gallery_action_ajax');
+
+
 
         // AJAX Call - Load when site load
         cgJsClassAdmin.gallery.functions.requests.push($.ajax({
@@ -172,6 +179,13 @@ cgJsClassAdmin.gallery.load = {
 
             var htmlDom = new DOMParser().parseFromString(response, 'text/html');
             var $cgSortable = $(htmlDom.getElementById('cgSortable'));
+            cgJsClassAdmin.gallery.vars.$cgSortable = $cgSortable;
+            var $cgGallerySubmitTop = $(htmlDom.getElementById('cgGallerySubmitTop'));
+            $cgGallerySubmitTop.removeClass('cg_sticky').css({
+                'top':'',
+                'width':''
+            });
+            cgJsClassAdmin.gallery.vars.$cgGallerySubmitTop = $cgGallerySubmitTop;
             var $cgGallerySubmit = $(htmlDom.getElementById('cgGallerySubmit'));
             $('#cgStepsNavigationTop').remove(); // remove existing cgStepsNavigationTop first
             var $cgStepsNavigationTop = $(htmlDom.getElementById('cgStepsNavigationTop'));
@@ -187,10 +201,11 @@ cgJsClassAdmin.gallery.load = {
 
             $cgStepsNavigationTop.insertAfter($('#cgGalleryLoader'));
             $cgSortable.insertAfter($cgStepsNavigationTop);
+            $cgGallerySubmitTop.insertBefore($cgSortable);
 
             var isNoImagesFound = false;
 
-            if($cgSortable.find('.cg_backend_info_container').length>=1){
+            if($cgSortable.find('.cg_sortable_div').length>=1){
                 $cgGallerySubmit.insertAfter($cgSortable);
                 $('#cgViewControl').removeClass('cg_hide');
                 $cgSortable.find('#cgNoImagesFound').addClass('cg_hide');
@@ -199,6 +214,7 @@ cgJsClassAdmin.gallery.load = {
                 $cgSortable.find('#cgNoImagesFound').removeClass('cg_hide');
                 //$cgSortable.addClass('cg_hide');
                 $('#cgGallerySubmit').addClass('cg_hide');
+                $cgGallerySubmitTop.addClass('cg_hide');
             }
 
             $cgStepsNavigationBottom.insertAfter($cgGallerySubmit);
@@ -217,7 +233,7 @@ cgJsClassAdmin.gallery.load = {
 
             if(isAddImages){
                 if(isImagesAdded){// have to be done here, isAddImages condition has to be valid, so bottom condition not executed!
-                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Files added',true);
+                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Entries added',true);
                     jQuery('html, body').animate({
                             scrollTop: jQuery('#cgSortable').offset().top - 150+'px'
                         }, 0, function () {
@@ -249,6 +265,10 @@ cgJsClassAdmin.gallery.load = {
             }
 
             cgJsClassAdmin.index.functions.setCgNonce($);
+
+            cgJsClassAdmin.gallery.functions.loadBlockquote($);
+
+   //         $('#div3887').prepend('<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Sunsets don&#39;t get much better than this one over <a href="https://twitter.com/GrandTetonNPS?ref_src=twsrctfw">@GrandTetonNPS</a>. <a href="https://twitter.com/hashtag/nature?src=hash&amp;ref_src=twsrctfw">#nature</a> <a href="https://twitter.com/hashtag/sunset?src=hash&amp;ref_src=twsrctfw">#sunset</a> <a href="http://t.co/YuKy2rcjyU">pic.twitter.com/YuKy2rcjyU</a></p>&mdash; US Department of the Interior (@Interior) <a href="https://twitter.com/Interior/status/463440424141459456?ref_src=twsrctfw">May 5, 2014</a></blockquote><script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>');
 
         }).fail(function(xhr, status, error) {
             debugger

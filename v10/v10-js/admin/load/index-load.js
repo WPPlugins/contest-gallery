@@ -3,6 +3,8 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
     cgJsClassAdmin.index.vars.isCreateUploadAreaLoaded = false;
     cgJsClassAdmin.index.vars.isOptionsAreaLoaded = false;
     cgJsClassAdmin.index.vars.isCreateRegistryAreaLoaded = false;
+    cgJsClassAdmin.index.vars.isGalleryAreaLoaded = false;
+
     var $ = jQuery;
     if(!$formLinkObject){
         $formLinkObject = $('<div></div>');
@@ -31,6 +33,8 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
             return;
         }
 
+        cgJsClassAdmin.options.vars.$wpadminbar = $('#wpadminbar');
+
         cgJsClassAdmin.index.vars.$cg_main_container.removeClass('cg_pointer_events_none');
 
         cgJsClassAdmin.index.functions.noteIfIsIE();
@@ -40,6 +44,7 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
         //console.log(urlString);
         var $response = $(new DOMParser().parseFromString(response, 'text/html'));
         var cgVersionCurrent = $response.find('#cgVersion').val();
+        $response.find('#cgGallerySubmitTop').addClass('cg_hide');
 
         cgJsClassAdmin.index.functions.cgSetVersionForUrlJs($response.find('#cgGetVersionForUrlJs').val());
 
@@ -120,6 +125,14 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
 
                 if($cg_main_container.find('#cgMainMenuTable').length){
                     cgJsClassAdmin.mainMenu.functions.load($,$formLinkObject,$response);
+                }
+
+                if($cg_main_container.find('#cgVotesImageVisualContent').length || $cg_main_container.find('#cgCommentsImageVisualContent').length){
+                    $response.find('script[data-cg-processing="true"]').each(function () {
+                        var script = jQuery(this).html();
+                        eval(script);
+                    });
+                    cgJsClassAdmin.gallery.functions.loadBlockquote($);
                 }
 
                 if($cg_main_container.find('#cgImgThumbContainerMain').length){

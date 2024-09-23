@@ -316,6 +316,10 @@ $jsonOptions['general']['AllowRatingForGalleryEcommerce'] = $AllowRatingForGalle
 $jsonOptions['pro']['CommNoteActive'] = $CommNoteActive;
 $jsonOptions['pro']['ReviewComm'] = $ReviewComm;
 $jsonOptions['pro']['FbLikeOnlyShare'] = $FbLikeOnlyShare;
+$jsonOptions['pro']['ConsentYoutube'] = $ConsentYoutube;
+$jsonOptions['pro']['ConsentTwitter'] = $ConsentTwitter;
+$jsonOptions['pro']['ConsentInstagram'] = $ConsentInstagram;
+$jsonOptions['pro']['ConsentTikTok'] = $ConsentTikTok;
 
 $jsonOptions['pro']['AllowUploadJPG'] = $AllowUploadJPG;
 $jsonOptions['pro']['AllowUploadPNG'] = $AllowUploadPNG;

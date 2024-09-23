@@ -16,16 +16,6 @@ if(!function_exists('cg_actualize_all_images_data_deleted_images')){
 
             if(!empty($imageIds)){
 
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
-                $fp = fopen($jsonFile, 'r');
-                $imagesInfosArray = json_decode(fread($fp, filesize($jsonFile)),true);
-                fclose($fp);
-
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json';
-                $fp = fopen($jsonFile, 'r');
-                $sortValuesArray = json_decode(fread($fp, filesize($jsonFile)),true);
-                fclose($fp);
-
                 foreach ($imageIds as $imageId){
 
                     $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/image-comments-'.$imageId.'.json';
@@ -54,34 +44,6 @@ if(!function_exists('cg_actualize_all_images_data_deleted_images')){
                     }
 
                 }
-
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
-                $fp = fopen($jsonFile, 'w');
-                fwrite($fp, json_encode($imagesInfosArray));
-                fclose($fp);
-
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-sort-values.json';
-                $fp = fopen($jsonFile, 'w');
-                fwrite($fp, json_encode($sortValuesArray));
-                fclose($fp);
-
-
-                $time = time();
-
-                $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-image-info-tstamp.json';
-                $fp = fopen($tstampFile, 'w');
-                fwrite($fp, json_encode($time));
-                fclose($fp);
-
-                $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-sort-values-tstamp.json';
-                $fp = fopen($tstampFile, 'w');
-                fwrite($fp, json_encode($time));
-                fclose($fp);
-
-                $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-tstamp.json';
-                $fp = fopen($tstampFile, 'w');
-                fwrite($fp, json_encode($time));
-                fclose($fp);
 
             }
 

@@ -209,7 +209,7 @@ if(empty($_POST["cg_upload_action"]) OR empty($_FILES["data"])){
             }
         }else if($RegUserUploadOnly==3 && !empty($RegUserMaxUpload)){
             $isCountCheckHasToBeDone = true;
-            $userIP = sanitize_text_field(cg_get_user_ip());
+            $userIP = cg1l_sanitize_method(cg_get_user_ip());
             if(empty($userIP) OR $userIP == 'unknown'){
                 ?>
                 <script data-cg-processing="true">
@@ -511,6 +511,8 @@ if(!$isManipulated){
     $AdditionalFilesMainRealId = 0;
     $WpUploadBefore = 0;
     $realIdBefore = 0;
+	$domain = get_bloginfo('wpurl');
+	$CgEntriesOwnSlugName = cg_get_gallery_slug_name();
 
     if(!empty($files['name']) && is_array($files["name"])){
 
@@ -833,7 +835,7 @@ if(!$isManipulated){
                 }
 
                 if(empty($userIP)){
-                    $userIP = sanitize_text_field(cg_get_user_ip());
+                    $userIP = cg1l_sanitize_method(cg_get_user_ip());
                 }
 
                 if(!empty($proOptions->AdditionalFiles)){
@@ -917,9 +919,9 @@ if(!$isManipulated){
                 // updating string after all the 0 at the end does not work at the top insert query. That is why version have to be inserted here
                 $wpdb->update(
                     "$tablename1",
-                    array('rowid' => $nextId,'Version' => $Version,'CookieId' => $CookieId,'CheckSet' => $CheckSet),
+                    array('Version' => $Version,'CookieId' => $CookieId,'CheckSet' => $CheckSet),
                     array('id' => $nextId),
-                    array('%d','%s','%s','%s'),
+                    array('%s','%s','%s'),
                     array('%d')
                 );
 
@@ -1352,10 +1354,13 @@ if(!$isManipulated){
                     $post_title = 'entry';// if ImgType con
                 }
 
+                $post_title_to_insert = (($WpPageTitle) ? $WpPageTitle : $post_title);
+                $post_title_to_insert = substr($post_title_to_insert,0,100);
+
                 if(!empty($selectSQL1->WpPageParent)){
                     // cg_gallery shortcode
                     $array = [
-                        'post_title'=> ($WpPageTitle) ? $WpPageTitle : $post_title,
+                        'post_title'=> $post_title_to_insert,
                         'post_type'=>'contest-gallery',
                         'post_content'=>"<!-- wp:shortcode -->"."\r\n".
                             "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
@@ -1370,7 +1375,7 @@ if(!$isManipulated){
 
                     // cg_gallery_user shortcode
                     $array = [
-                        'post_title'=> ($WpPageTitle) ? $WpPageTitle : $post_title,
+                        'post_title'=> $post_title_to_insert,
                         'post_type'=>'contest-gallery',
                         'post_content'=>"<!-- wp:shortcode -->"."\r\n".
                             "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
@@ -1385,7 +1390,7 @@ if(!$isManipulated){
 
                     // cg_gallery_no_voting shortcode
                     $array = [
-                        'post_title'=> ($WpPageTitle) ? $WpPageTitle : $post_title,
+                        'post_title'=> $post_title_to_insert,
                         'post_type'=>'contest-gallery',
                         'post_content'=>"<!-- wp:shortcode -->"."\r\n".
                             "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
@@ -1400,7 +1405,7 @@ if(!$isManipulated){
 
                     // cg_gallery_winner shortcode
                     $array = [
-                        'post_title'=> ($WpPageTitle) ? $WpPageTitle : $post_title,
+                        'post_title'=> $post_title_to_insert,
                         'post_type'=>'contest-gallery',
                         'post_content'=>"<!-- wp:shortcode -->"."\r\n".
                             "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
@@ -1416,7 +1421,7 @@ if(!$isManipulated){
                     $WpPageEcommerce = 0;
                     if(intval($cgVersion)>=22){
                         $array = [
-                            'post_title'=> ($WpPageTitle) ? $WpPageTitle : $post_title,
+                            'post_title'=> $post_title_to_insert,
                             'post_type'=>'contest-gallery',
                             'post_content'=>"<!-- wp:shortcode -->"."\r\n".
                                 "<!--This is a comment: cg_galley... shortcode with entry id is required to display Contest Gallery entry on a Contest Gallery Custom Post Type entry page. You can place your own content before and after this shortcode, whatever you like. You can place cg_gallery... shortcode with entry_id also on any other of your pages. -->"."\r\n".
@@ -1438,18 +1443,19 @@ if(!$isManipulated){
                     );
 
                     if(strpos($galeryIDuser,'-uf')!==false || strpos($galeryIDuser,'-cf')!==false){
-                        $newImagesPermalinksArray[$nextId] = get_permalink($WpPage);
+	                    $newImagesPermalinksArray[$nextId] = cg_get_guid($WpPage,$domain,$CgEntriesOwnSlugName,$cgVersion);
                     }else{
                         if(strpos($galeryIDuser,'-u')!==false){
-                            $newImagesPermalinksArray[$nextId] = get_permalink($WpPageUser);
+	                        $newImagesPermalinksArray[$nextId] = cg_get_guid($WpPageUser,$domain,$CgEntriesOwnSlugName,$cgVersion);
                         }else if(strpos($galeryIDuser,'-nv')!==false){
-                            $newImagesPermalinksArray[$nextId] = get_permalink($WpPageNoVoting);
+	                        $newImagesPermalinksArray[$nextId] = cg_get_guid($WpPageNoVoting,$domain,$CgEntriesOwnSlugName,$cgVersion);
                         }else if(strpos($galeryIDuser,'-w')!==false){
-                            $newImagesPermalinksArray[$nextId] = get_permalink($WpPageWinner);
+	                        $newImagesPermalinksArray[$nextId] = cg_get_guid($WpPageWinner,$domain,$CgEntriesOwnSlugName,$cgVersion);
                         }else if(strpos($galeryIDuser,'-ec')!==false && intval($cgVersion)>=22){
-                            $newImagesPermalinksArray[$nextId] = get_permalink($WpPageEcommerce);
+	                        $newImagesPermalinksArray[$nextId] = cg_get_guid($WpPageEcommerce,$domain,$CgEntriesOwnSlugName,$cgVersion);
+
                         } else{
-                            $newImagesPermalinksArray[$nextId] = get_permalink($WpPage);
+	                        $newImagesPermalinksArray[$nextId] = cg_get_guid($WpPage,$domain,$CgEntriesOwnSlugName,$cgVersion);
                         }
                     }
 
@@ -1705,14 +1711,6 @@ if(!$isManipulated){
         }
 
     }
-
-    // since 19.10.2022 will be done also here, so not available sorting data and then gallery break definitely not appear
-    $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-gallery-sort-values-tstamp.json';
-    file_put_contents($tstampFile, json_encode(time()));
-
-    // since 18.12.2022 will be done also here, so not available info will definetely appear in gallery, escpecially contact entry
-    $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-gallery-image-info-tstamp.json';
-    file_put_contents($tstampFile, json_encode(time()));
 
     if($InformAdmin==1){
         include(plugin_dir_path(__FILE__).'mail_admin.php');

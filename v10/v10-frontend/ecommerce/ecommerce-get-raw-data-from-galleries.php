@@ -64,8 +64,12 @@ if(isset($_POST['realGidsAndIdsDeletedOrFromOtherGalleries'])){
 
 		foreach($ecommerceFilesSQL as $ecommerceFileSQL){
 			$EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid] = json_decode(json_encode($ecommerceFileSQL),true);
+			// has to be unserialized because is unserialized otherwise jsond_decode processing error later
 			$EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['WpUploadFilesPosts'] = unserialize($EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['WpUploadFilesPosts']);
 			$EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['WpUploadFilesPostMeta'] = unserialize($EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['WpUploadFilesPostMeta']);
+			$EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['WpUploadFilesForSale'] = unserialize($EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['WpUploadFilesForSale']);
+			$EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['WatermarkSettings'] = unserialize($EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['WatermarkSettings']);
+			$EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['AllUploadsUsedText'] = contest_gal1ery_convert_for_html_output_without_nl2br($EcommerceFilesDataEachGallery[$GalleryID][$ecommerceFileSQL->pid]['AllUploadsUsedText']);
 		}
 
 	}

@@ -33,7 +33,7 @@ cgJsClassAdmin.gallery.functions = {
             }
         }
         if(isNoActionMessage){
-         //   $cgBackendBackgroundDrop.removeClass('cg_hide_slow_1_sec cg_hide');
+            //   $cgBackendBackgroundDrop.removeClass('cg_hide_slow_1_sec cg_hide');
             if(isBackendActionContainer){
                 $cgBackendGalleryDynamicMessage.addClass('cg_backend_action_container');
             }else{
@@ -63,7 +63,7 @@ cgJsClassAdmin.gallery.functions = {
                 '#cgSortable .cg_wp_post_content, #cgSortable .cg_wp_post_name, #cgSortable .cg_wp_post_title, #cgSortable .cg_image_id,#cgSortable .cg_cookie_id_or_ip';
             var $inputFieldsWithValue = $(cgJsClassAdmin.gallery.vars.cgChangedAndSearchedValueSelector).filter(function () {return $(this).val().toLowerCase().indexOf(cgSearchInputValue.toLowerCase()) != -1; });
             var $inputHiddenFieldsWithValue = $(cgSearchedValueHiddenFieldsSelector).filter(function () {
-                    return $(this).val().toLowerCase().indexOf(cgSearchInputValue.toLowerCase()) != -1;
+                return $(this).val().toLowerCase().indexOf(cgSearchInputValue.toLowerCase()) != -1;
             });
             $cgSearchInput.addClass('cg_searched_value');
             $inputHiddenFieldsWithValue.closest('.cg_backend_info_container').addClass('cg_searched_value');
@@ -442,8 +442,8 @@ cgJsClassAdmin.gallery.functions = {
         }else if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['type']=='video'){
             $cg_backend_image_full_size_target.append('<a href="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'" target="_blank" title="Show file" alt="Show file">\n' +
                 '<video width="160" height="106">' +
-                    '<source src="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'#t=0.001" type="video/mp4"/>' +
-                    '<source src="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'#t=0.001" type="video/'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['ImgType']+'"/>' +
+                '<source src="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'#t=0.001" type="video/mp4"/>' +
+                '<source src="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['guid']+'#t=0.001" type="video/'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][1]['ImgType']+'"/>' +
                 '</video></a>');
             $cg_backend_info_container.find('.cg_rotate_image_backend,.cg_backend_rotate_css_based').addClass('cg_hide');
         }else { // then alternative file type
@@ -529,13 +529,13 @@ cgJsClassAdmin.gallery.functions = {
         $cgBackendGalleryDynamicMessage.removeClass('cgMediaAssignProcess cg_overflow_y_scroll');// remove potential set classes before
         if($cgBackendGalleryDynamicMessage.hasClass('cg_no_action_message')){
             if(isHideSlow){
-            jQuery('#cgBackendBackgroundDrop').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
+                jQuery('#cgBackendBackgroundDrop').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
             }else{
                 jQuery('#cgBackendBackgroundDrop').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
             }
         }else{
             if(isHideSlow){
-            jQuery('#cgBackendBackgroundDrop,.cg_background_drop_content').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
+                jQuery('#cgBackendBackgroundDrop,.cg_background_drop_content').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
             }else{
                 jQuery('#cgBackendBackgroundDrop,.cg_background_drop_content').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
             }
@@ -546,7 +546,7 @@ cgJsClassAdmin.gallery.functions = {
         // console.trace();
         jQuery('#cgBackendBackgroundDrop').removeClass('cg_high_overlay cg_hide').addClass('cg_active');
         if(!isAllowScroll){
-        jQuery('body').addClass('cg_no_scroll');
+            jQuery('body').addClass('cg_no_scroll');
         }
     },
     hideMultipleFilesContainerForPost: function ($){
@@ -556,7 +556,7 @@ cgJsClassAdmin.gallery.functions = {
     hideShowAddAdditionalFilesLabel: function ($cg_preview_files_container,realId,$cg_backend_info_container){
 
         if(!$cg_preview_files_container.find('.cg_backend_image_add_files_label').length){
-                $cg_preview_files_container.append('<div class="cg_hover_effect cg_backend_image_add_files_label cg_hide"></div>');
+            $cg_preview_files_container.append('<div class="cg_hover_effect cg_backend_image_add_files_label cg_hide"></div>');
         }
 
         if(location.search.indexOf('page=contest-gallery-pro')>-1 && Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length<10){
@@ -576,13 +576,39 @@ cgJsClassAdmin.gallery.functions = {
         if($element){
             $cg_backend_info_container = $element.closest('.cg_backend_info_container');
         }
+        var realId = $cg_backend_info_container.attr('data-cg-real-id');
         var cg_multiple_files_for_post = $cg_backend_info_container.find('.cg_multiple_files_for_post').val();
+        var hasEmbedPostContent = false;
+        var hasEmbedPostTitle = false;
         console.log('cg_multiple_files_for_post');
         console.log(cg_multiple_files_for_post);
+        debugger
         if(cg_multiple_files_for_post){
-            cgJsClassAdmin.gallery.vars.multipleFilesForPostBeforeClone[$cg_backend_info_container.attr('data-cg-real-id')] = JSON.parse(cg_multiple_files_for_post);
+            //cg_multiple_files_for_post = cg_multiple_files_for_post.replace(/&quot;/ig,'"');
+            cgJsClassAdmin.gallery.vars.multipleFilesForPostBeforeClone[realId] = JSON.parse(cg_multiple_files_for_post);
+            var clone = cgJsClassAdmin.gallery.vars.multipleFilesForPostBeforeClone;
+            for(var order in clone[realId]){
+                if(!clone[realId].hasOwnProperty(order)){
+                    break;
+                }
+                var ImgType = clone[realId][order]['ImgType'];
+                var WpUpload = clone[realId][order]['WpUpload'];
+                if(cgJsClassAdmin.gallery.functions.isEmbed(ImgType)){
+                    if(cg_embed_post_contents[realId] && cg_embed_post_contents[realId][WpUpload]){
+                        cgJsClassAdmin.gallery.vars.multipleFilesForPostBeforeClone[realId][order]['post_content'] = cg_embed_post_contents[realId][WpUpload];// correct json_encode will be set here, otherwise not possible to display
+                        hasEmbedPostContent = true;
+                    }
+                    if(cg_embed_post_titles[realId] && cg_embed_post_titles[realId][WpUpload]){
+                        cgJsClassAdmin.gallery.vars.multipleFilesForPostBeforeClone[realId][order]['post_title'] = cg_embed_post_titles[realId][WpUpload];// correct json_encode will be set here, otherwise not possible to display
+                        hasEmbedPostTitle = true;
+                    }
+                }
+            }
         }else{
-            cgJsClassAdmin.gallery.vars.multipleFilesForPostBeforeClone[$cg_backend_info_container.attr('data-cg-real-id')] = null;
+            cgJsClassAdmin.gallery.vars.multipleFilesForPostBeforeClone[realId] = null;
+        }
+        if(hasEmbedPostContent || hasEmbedPostTitle){// has to be done in that case because will be unset in gallery.php so JSON.parse(cg_multiple_files_for_post); working
+            $cg_backend_info_container.find('.cg_multiple_files_for_post').val(JSON.stringify(cgJsClassAdmin.gallery.vars.multipleFilesForPostBeforeClone[realId]));
         }
         cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone = $cg_backend_info_container.closest('.cgSortableDiv').clone();
     },
@@ -665,7 +691,7 @@ cgJsClassAdmin.gallery.functions = {
                 }else{// replace should be shown if already an added one
                     cg_replace = '<div class="cg_replace">Replace</div>';
                 }
-             }
+            }
 
             var data = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order];
             /*data.ExifParsed = (data.Exif) ? (JSON.parse(data.Exif)) : '';*/
@@ -678,7 +704,7 @@ cgJsClassAdmin.gallery.functions = {
             var cg_is_for_sale = '';
             var for_sale_div = '';
             var cg_for_sale_div_container = '';
-
+            debugger
             if(WpUploadFilesForSaleArrayLoaded.indexOf(parseInt(data.WpUpload))>-1){
                 cg_is_for_sale = 'cg_is_for_sale';
                 cg_for_sale_div_container = 'cg_for_sale_div_container';
@@ -699,6 +725,9 @@ cgJsClassAdmin.gallery.functions = {
             if(data.WpUploadRemoved){
                 $divElement.addClass('cg_backend_image_full_size_target_container_empty');
             }
+
+            debugger
+
             if(data.type=='image'){
                 var rThumb = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order]['rThumb'];
                 $divElement.find('.cg_backend_image_full_size_target').css('background','url("'+data.large+'?time='+(new Date().getTime()-1000)+'") center center no-repeat').addClass('cg'+rThumb+'degree').attr('data-file-name');
@@ -715,6 +744,22 @@ cgJsClassAdmin.gallery.functions = {
                         '<source src="'+data.guid+'#t=0.001" type="video/'+data.ImgType+'"/>' +
                         '</video></div></a></div>'));
                 }
+            }else if(data.type=='embed'){
+                $divElement.addClass('cg_backend_image_full_size_target_container_embed cg_backend_image_full_size_target_container_embed_'+data.ImgType);
+                $divElement.find('.cg_backend_image_full_size_target').addClass('cg_backend_image_full_size_target_embed');
+                if(data.ImgType=='ytb' || data.ImgType=='inst'){
+                    $divElement.find('.cg_backend_image_full_size_target').append($('<div style="overflow: hidden;max-height: 100%;"><iframe width="160" src="'+data.guid+'">' +
+                        '</iframe></div>'));
+                }else if(data.ImgType=='tkt'){
+                    $divElement.find('.cg_backend_image_full_size_target').append($('<div class="cg_backend_image cg_backend_image_tkt" ></div>'));
+                    var blockquote = (cgJsClassAdmin.gallery.vars.embedById[WpUpload]) ? cgJsClassAdmin.gallery.vars.embedById[WpUpload] : cg_tiktok_blockquotes[realId][WpUpload];
+                    $divElement.find('.cg_backend_image_tkt').append($(blockquote));
+                }else if(data.ImgType=='twt'){
+                    $divElement.find('.cg_backend_image_full_size_target').append($('<div class="cg_backend_image cg_backend_image_twt" ></div>'));
+                    var blockquote = (cgJsClassAdmin.gallery.vars.embedById[WpUpload]) ? cgJsClassAdmin.gallery.vars.embedById[WpUpload] : cg_twitter_blockquotes[realId][WpUpload];
+                    $divElement.find('.cg_backend_image_twt').append($(blockquote));
+                }
+                //$divElement.append('<div class="cg_backend_image_full_size_target_name" >'+data.NamePic+'</div>');
             }else{
                 $divElement.addClass('cg_backend_image_full_size_target_container_alternative_file_type cg_backend_image_full_size_target_container_'+data.ImgType);
                 $divElement.append('<div class="cg_backend_image_full_size_target_name" >'+data.NamePic+'</div>');
@@ -745,5 +790,557 @@ cgJsClassAdmin.gallery.functions = {
 
         cgJsClassAdmin.gallery.functions.hideShowAddAdditionalFilesLabel($cg_preview_files_container,realId,$cg_backend_info_container);
 
+    },
+    reloadAfterAddingEntries: function ($,response){
+
+        $("#cgAddImagesWpUploader").css("display", "block");
+        var gid = $('#cgBackendGalleryId').val();
+        $('#cgOrderSelect #cg_custom').prop('selected', true);
+        localStorage.setItem('cgOrder_BG_' + gid, $('#cgOrderSelect').val());
+        var $cgSearchInput = $('#cgSearchInput');
+        $cgSearchInput.val('');
+        $cgSearchInput.removeClass('cg_searched_value');
+        localStorage.setItem('cgSearch_BG_' + gid, $cgSearchInput.val());
+
+        if ($('#cgStepsNavigationTop .cg_step').length) {// reset start value to 0 then here!
+            $('#cgStartValue').val(0);// input field for start value
+            localStorage.setItem('cgStart_BG_' + gid, 0);
+        }
+
+        $('#cgViewControl').find('.cg_image_checkbox').removeClass('cg_active');
+        $('#cgSearchInputClose').addClass('cg_hide');
+        $('#cgSearchInputButton').addClass('cg_hide');
+        $('#cgShowOnlyWinnersCheckbox').removeClass('cg_searched_value_checkbox').prop('checked', false);
+
+        // to go simply sure that nothing will be deleted!!!
+        $('#cgGalleryForm').find('.cg_delete').remove();
+
+        var isImagesAdded = false;
+
+        if (response.indexOf('cg-images-added') != -1) {
+            isImagesAdded = true;
+        }
+
+        cgJsClassAdmin.gallery.load.init($, true, null, isImagesAdded, response);
+
+    },
+    loadBlockquote: function ($,realIdReloadEntry){
+
+        var $cgSortable = $('#cgSortable');
+        var $cgVotesImageVisualContent = $('#cgVotesImageVisualContent');
+        var votesRealId = 0;
+        if($cgVotesImageVisualContent.length){
+            votesRealId = $('#cg_picture_id').val();
+        }
+        var $cgCommentsImageVisualContent = $('#cgCommentsImageVisualContent');
+        var commentsRealId = 0;
+        debugger
+        if($cgCommentsImageVisualContent.length){
+            commentsRealId = $('#cg_picture_id_comments').val();
+        }
+        debugger
+        if(typeof cg_twitter_blockquotes != 'undefined'){
+            for(var realId in cg_twitter_blockquotes){
+                if(typeof realIdReloadEntry != 'undefined' && realId != realIdReloadEntry){
+                    continue;
+                }
+                if(!cg_twitter_blockquotes.hasOwnProperty(realId)){
+                    break;
+                }
+                for(var WpUpload in cg_twitter_blockquotes[realId]){
+                    if(!cg_twitter_blockquotes[realId].hasOwnProperty(WpUpload)){
+                        break;
+                    }
+                    if($cgSortable.length){
+                        var $cg_backend_info_container = $cgSortable.find('.cg_backend_info_container[data-cg-real-id="'+realId+'"][data-cg-wp-upload="'+WpUpload+'"]');
+                        if($cg_backend_info_container.length){
+                            $cgSortable.find('#cg_backend_image_twt'+realId).empty().append($(cg_twitter_blockquotes[realId][WpUpload]));
+                        }
+                    }
+                    if(votesRealId && votesRealId==realId){
+                        $cgVotesImageVisualContent.find('.cg_backend_image_twt').empty().append($(cg_twitter_blockquotes[realId]));
+                    }
+                    if(commentsRealId && commentsRealId==realId){
+                        $cgCommentsImageVisualContent.find('.cg_backend_image_twt').empty().append($(cg_twitter_blockquotes[realId]));
+                    }
+                }
+            }
+        }
+
+        if(typeof cg_tiktok_blockquotes != 'undefined'){
+            for(var realId in cg_tiktok_blockquotes){
+                if(typeof realIdReloadEntry != 'undefined' && realId != realIdReloadEntry){
+                    continue;
+                }
+                if(!cg_tiktok_blockquotes.hasOwnProperty(realId)){
+                    break;
+                }
+                for(var WpUpload in cg_tiktok_blockquotes[realId]){
+                    if(!cg_tiktok_blockquotes[realId].hasOwnProperty(WpUpload)){
+                        break;
+                    }
+                    if($cgSortable.length){
+                        var $cg_backend_info_container = $cgSortable.find('.cg_backend_info_container[data-cg-real-id="'+realId+'"][data-cg-wp-upload="'+WpUpload+'"]');
+                        if($cg_backend_info_container.length){
+                            $cgSortable.find('#cg_backend_image_tkt'+realId).empty().append($(cg_tiktok_blockquotes[realId][WpUpload]));
+                        }
+                    }
+                    if(votesRealId && votesRealId==realId){
+                        $cgVotesImageVisualContent.find('.cg_backend_image_tkt').empty().append($(cg_tiktok_blockquotes[realId]));
+                    }
+                    if(commentsRealId && commentsRealId==realId){
+                        $cgCommentsImageVisualContent.find('.cg_backend_image_tkt').empty().append($(cg_tiktok_blockquotes[realId]));
+                    }
+                }
+            }
+        }
+
+    },
+    orderDescendAttachments: function (attachment,isForGalleryAdd){
+        var arrReverse = [];
+        var iAdd = 0;
+        var idToCheck = 0;
+        var hasToReverse = false;// so always looks like in media library from left to right
+        attachment.forEach(function (value,index){
+            if(!idToCheck){
+                idToCheck = value['id'];
+            }else{
+                if(isForGalleryAdd){
+                    if(parseInt(idToCheck)>parseInt(value['id'])){
+                        hasToReverse = true;
+                    }
+                }else{// then must be for add additional files
+                    if(parseInt(idToCheck)<parseInt(value['id'])){
+                        hasToReverse = true;
+                    }
+                }
+            }
+        });
+        if(hasToReverse){
+            for (var i=attachment.length-1; i>=0; i--) {
+                arrReverse[iAdd] =attachment[i];
+                iAdd++;
+            }
+            return arrReverse;
+        }else{
+            return attachment;
+        }
+
+    },
+    addSocialTabs: function (file_frame,isReplace,WpUploadToReplace){
+        cgJsClassAdmin.gallery.vars.file_frame = file_frame;
+        // should not be named same name as official wordpress class "media-menu-item" otherwise media library from wordpress not loaded,
+        // if trick around with same class names then site freeze might happen
+        file_frame.$el.find('.media-frame-router').append('<button class="cg_media_menu_item" id="cgAddYoutube" >Add Social embed</button>');
+        file_frame.$el.find('.media-frame-router').append('<button class="cg_media_menu_item" id="cgYoutubeLibrary" >Social embed library<span id="cgYoutubeLibraryNewAddedCount" class="cg_hide" >0</span></button>');
+        if(isReplace){
+            file_frame.$el.addClass('cg_is_replace');
+        }
+        if(WpUploadToReplace){
+            file_frame.$el.attr('data-cg-wp-upload-to-replace',WpUploadToReplace);
+        }
+    },
+    getDataForAdditionalFiles: function (realId,$cg_backend_info_container){
+
+        var data;
+        var order;
+
+        if (cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]) {
+            data = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId];
+            for (var orderMultipleFilesForPost in cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]) {
+                if (!cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId].hasOwnProperty(orderMultipleFilesForPost)) {
+                    break;
+                }
+                if (cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][orderMultipleFilesForPost].isRealIdSource) {
+                    data[orderMultipleFilesForPost] = cgJsClassAdmin.gallery.functions.setMultipleFileForPostFromBackendInfoContainer($cg_backend_info_container, true);
+                }
+            }
+            order = Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length;
+            order++;
+        } else {
+            data = {};
+            order = 1;
+            data[order] = cgJsClassAdmin.gallery.functions.setMultipleFileForPostFromBackendInfoContainer($cg_backend_info_container, true);
+            order++;
+        }
+
+        return {
+            'order': order,
+            'data': data
+        }
+
+    },
+    selectAddAdditionalFiles: function (attachment,file_frame,data,$cg_backend_info_container,isDynamicMessageVisible,realId,isReplace,newWpUpload,newImgType,NewWpUploadWhichReplace,order,WpUploadToReplace,$){
+        debugger
+        var i = 0;
+        var countAdded = 0;
+        var isBreakDone = false;
+        var isEcommerceEntryAndDownload = false;
+        debugger
+        while (i < attachment.length) {
+
+            var hasRealIdAlready = false;
+
+            for (var orderToCheck in data) {
+                if (!data.hasOwnProperty(orderToCheck)) {
+                    break;
+                }
+                if (data[orderToCheck].WpUpload == attachment[i].id || $cg_backend_info_container.attr('data-cg-wp-upload') == attachment[i].id) {
+                    hasRealIdAlready = true;
+                    break;
+                }
+            }
+
+            if (hasRealIdAlready) {
+                isDynamicMessageVisible = true;
+                if(isReplace){
+                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('The selected item for replace is already added');
+                }else{
+                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the items you trying to add is already added');
+                }
+                // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
+                cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
+                i++;
+                continue;
+            }
+
+            if (location.search.indexOf('page=contest-gallery-pro') > -1 && Object.keys(data).length >= 10 && !isReplace) {
+                isDynamicMessageVisible = true;
+                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Maxim allowed additional files: <b>9</b>');
+                // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
+                cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
+                break;
+            } else {
+                if (location.search.indexOf('page=contest-gallery-pro') == -1 && Object.keys(data).length >= 3 && !isReplace) {
+                    isBreakDone = true;
+                    isDynamicMessageVisible = true;
+                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('<span style="font-weight: normal;">Maxim allowed additional files<br>in normal version: </span><b>2</b><br>' +
+                        '<span style="font-weight: normal;">Maxim allowed additional files<br>in PRO version: </span><b>9</b>');
+                    // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
+                    cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
+                    break;
+                }
+            }
+
+            console.log(attachment[i]);
+
+            if(attachment[i].post_type === 'contest-gallery'){// then must be embed
+                var ImgType = '';
+                if(attachment[i].post_mime_type==='contest-gallery-instagram'){ImgType='inst';}
+                if(attachment[i].post_mime_type==='contest-gallery-tiktok'){ImgType='tkt';}
+                if(attachment[i].post_mime_type==='contest-gallery-twitter'){ImgType='twt';}
+                if(attachment[i].post_mime_type==='contest-gallery-youtube'){ImgType='ytb';}
+            }else{
+                var ImgType = attachment[i].url.split('.')[attachment[i].url.split('.').length - 1].toLowerCase()// short version of type (subtype in wordpress), relevant for classes search
+            }
+
+            if (cgJsClassAdmin.gallery.vars.allowedFileEndings.indexOf(ImgType) == -1) {
+                isDynamicMessageVisible = true;
+                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the file types you trying to add is not allowed');
+                i++;
+                // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
+                cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
+                continue;
+            } else {
+                if (location.search.indexOf('page=contest-gallery-pro') == -1 && ['pdf', 'zip', 'wav', 'mp3', 'mp4', 'mov'].indexOf(ImgType) > -1) {
+                    isDynamicMessageVisible = true;
+                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('One of the file types you trying to add is only allowed to add in PRO version in backend');
+                    i++;
+                    // will be autoclosed when message appear so originally sortableDiv has to be replaced with the clone
+                    cgJsClassAdmin.gallery.vars.$sortableDiv.replaceWith(cgJsClassAdmin.gallery.vars.$sortableDivBeforeClone);
+                    continue;
+                }
+            }
+            countAdded++;
+
+            if (typeof attachment[i].date == 'number') {// then must be new added and time * 1000
+                attachment[i].date = new Date(attachment[i].date * 1000);
+            }
+
+            var id = attachment[i].id;
+            var type = attachment[i].type;
+            var name = attachment[i].name;
+            var url = attachment[i].url;
+            var alt = attachment[i].alt;
+            var title = attachment[i].title;
+            var description = attachment[i].description;
+            var caption = attachment[i].caption;
+            var mime = attachment[i].mime;
+
+            if(attachment[i].post_type === 'contest-gallery'){// then must be embed
+                var post_date = attachment[i].post_date;
+                id = attachment[i].ID;
+                type = 'embed';
+                name = attachment[i].post_name;
+                url = attachment[i].guid;
+                alt = attachment[i].post_alt;
+                title = attachment[i].post_title;
+                name = attachment[i].post_name;
+                description = attachment[i].post_content;
+                caption = attachment[i].post_excerpt;
+                mime = attachment[i].post_mime_type;
+            }else{
+
+                var hours = "0" + attachment[i].date.getHours();
+                var minutes = "0" + attachment[i].date.getMinutes();
+                var seconds = "0" + attachment[i].date.getSeconds();
+                var timeReadable = hours.substr(-2) + ':' + minutes.substr(-2) + ':' + seconds.substr(-2);
+
+                var cgFormatDate = function (date) {
+                    var d = new Date(date);
+                    var month = '' + (d.getMonth() + 1);
+                    var day = '' + d.getDate();
+                    var year = d.getFullYear();
+                    if (month.length < 2)
+                        month = '0' + month;
+                    if (day.length < 2)
+                        day = '0' + day;
+                    return [year, month, day].join('-');
+                }
+
+                var post_date = cgFormatDate(attachment[i].date) + ' ' + timeReadable;
+
+            }
+
+            newWpUpload = attachment[i].id;
+            newImgType = ImgType;
+
+            if(isReplace){
+                NewWpUploadWhichReplace = attachment[i].id;
+            }
+
+            data[order] = {
+                WpUpload: id,
+                order: order,
+                rThumb: 0,
+                Exif: '',
+                post_alt: alt,
+                post_title: title,
+                post_name: name,
+                post_content: description,
+                post_excerpt: caption,
+                post_mime_type: mime,
+                post_date: post_date,
+                NamePic: name,
+                Width: 0,// should be simply set already here to avoid undefined array keys
+                Height: 0,// should be simply set already here to avoid undefined array keys
+                medium: '',// should be simply set already here to avoid undefined array keys
+                large: '',// should be simply set already here to avoid undefined array keys
+                full: url,
+                guid: url,
+                type: type,// WordPress type
+                ImgType: ImgType
+            }
+
+            cgJsClassAdmin.gallery.vars.multipleFilesNewAdded[realId].push(parseInt(attachment[i].id));
+
+            debugger
+
+            // WordPress type
+            if (attachment[i].type == 'image' && attachment[i].sizes) {
+                data[order]['medium'] = (attachment[i].sizes.medium && attachment[i].sizes.medium.url) ? attachment[i].sizes.medium.url : attachment[i].url;// if medium not exists then image must be small, without generated medium
+                data[order]['large'] = (attachment[i].sizes.large && attachment[i].sizes.large.url) ? attachment[i].sizes.large.url : attachment[i].url;// if large not exists then image must be small, without generated large
+            } else {
+                if (attachment[i].type == 'image') {
+                    data[order]['large'] = attachment[i].url;
+                }
+            }
+            if ((attachment[i].type == 'image' || attachment[i].type == 'video') && attachment[i].height) {
+                data[order]['Width'] = attachment[i].width;
+                data[order]['Height'] = attachment[i].height;
+            }
+            cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId] = data;
+            if (attachment[i].type == 'image' && $cg_backend_info_container.find('.isEcommerceEntryAndDownload').val() == 1) {
+                isEcommerceEntryAndDownload = true;
+                // will be unseted in PHP
+                data[order]['newAddedEcommerceImageForDownload'] = 1;
+            } else if ($cg_backend_info_container.find('.isEcommerceEntryAndDownload').val() == 1) {
+                data[order]['newAddedEcommerceDownload'] = 1;
+            }
+            i++;
+            order++;
+        }
+
+        if (countAdded == 0) {
+            return;
+        }
+
+        console.log('cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]');
+        console.log(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]);
+
+        var calculateFirst = Object.keys(data).length - 1;
+        var toStringFirst = '+' + calculateFirst;
+
+        $cg_backend_info_container.find('.cg_manage_multiple_files_for_post_prev, .cg_manage_multiple_files_for_post').removeClass('cg_hide');
+        $cg_backend_info_container.find('.cg_manage_multiple_files_for_post').text(toStringFirst);
+
+        cgJsClassAdmin.gallery.functions.setSimpleDataRealIdSource(realId, $cg_backend_info_container,WpUploadToReplace,NewWpUploadWhichReplace);
+
+        if (location.search.indexOf('page=contest-gallery-pro') > -1 && Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length >= 10) {
+            $cg_backend_info_container.find('.cg_add_multiple_files_to_post, .cg_add_multiple_files_to_post_prev').addClass('cg_hide');
+        } else {
+            if (Object.keys(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId]).length >= 10) {
+                $cg_backend_info_container.find('.cg_add_multiple_files_to_post, .cg_add_multiple_files_to_post_prev').addClass('cg_hide');
+            }
+        }
+
+        $cg_backend_info_container.find('.cg_manage_multiple_files_for_post, .cg_manage_multiple_files_for_post_prev').addClass('cg_blink');
+        debugger
+        setTimeout(function () {
+            $cg_backend_info_container.find('.cg_manage_multiple_files_for_post, .cg_manage_multiple_files_for_post_prev').removeClass('cg_blink');
+        }, 2000);
+        debugger
+        if (!isDynamicMessageVisible && !isReplace) {
+            cgJsClassAdmin.gallery.vars.hasChangesForMultipleFiles = true;
+            cgJsClassAdmin.gallery.functions.manageMultipleFilesForPost($, $cg_backend_info_container.find('.cg_manage_multiple_files_for_post'), true);
+        }else if(isReplace){
+            $('#cgWpUploadToReplace').val(WpUploadToReplace);
+            $('#cgNewWpUploadWhichReplace').val(NewWpUploadWhichReplace);
+            cgJsClassAdmin.gallery.functions.insertLoaderBeforeSortableDiv();
+            cgJsClassAdmin.gallery.vars.multipleFilesNewAdded[realId] = [];// has to be reseted
+            cgJsClassAdmin.gallery.reload.entry(realId,true,false,NewWpUploadWhichReplace,WpUploadToReplace,newImgType,false,$cg_backend_info_container,WpUploadToReplace);
+        }
+        /*            if(countAdded && !isBreakDone){// seems to be better without it for understanding in the moment
+                        $cg_backend_info_container.find('.cg_manage_multiple_files_for_post').click();
+                    }*/
+    },
+    removeUsedFrames: function (){
+        var $usedFrames = jQuery('.supports-drag-drop[id*="wp-uploader-id-"]');
+        $usedFrames.remove();
+    },
+    isEmbed: function (ImgType){
+        if(ImgType=='inst' || ImgType=='ytb' || ImgType=='tkt' || ImgType=='twt'){
+            return true;
+        }
+        return false;
+    },
+    showMoveToGalleryContent: function ($,$element){
+        var $cgMoveToAnotherGalleryCompare = $('#cgMoveToAnotherGalleryCompare');
+        var $cgMoveToAnotherGalleryContainer = $('#cgMoveToAnotherGalleryContainer');
+        var $cgMoveToAnotherGalleryContent = $('#cgMoveToAnotherGalleryContent');
+        var $cgMoveToAnotherGalleryLoader = $('#cgMoveToAnotherGalleryLoader');
+        var $cg_in_gallery_id_to_move_select = $('#cg_in_gallery_id_to_move_select');
+        var $cg_in_gallery_id_to_move_go_checkbox = $('#cg_in_gallery_id_to_move_go_checkbox_container');
+        var $cgMoveToAnotherGallerySubmit = $('#cgMoveToAnotherGallerySubmit');
+        var $cgBackendBackgroundDrop = $('#cgBackendBackgroundDrop');
+        var gid = $('#cg_gallery_id').val();
+        var realId = $element.closest('.cg_backend_info_container').attr('data-cg-real-id');
+        $cgMoveToAnotherGalleryLoader.addClass('cg_hide');
+        $cgMoveToAnotherGalleryContent.removeClass('cg_hide');
+        $cgMoveToAnotherGalleryCompare.empty();
+        $('#cgMoveEntryId').text(realId);
+        $('#cgMoveRealId').val(realId);
+        $cgBackendBackgroundDrop.removeClass('cg_hide').addClass('cg_active');
+        // add gallery ids to UploadGallery select
+        $cg_in_gallery_id_to_move_select.empty();
+        $cg_in_gallery_id_to_move_select.prop('disabled',true);
+        $cg_in_gallery_id_to_move_select.append('<option>No other galleries available</option>');
+        if(cgJsClassAdmin.gallery.vars.galleryIDs.length>1){
+            $cg_in_gallery_id_to_move_select.removeClass('cg_disabled_background_color_e0e0e0');
+            $cg_in_gallery_id_to_move_go_checkbox.removeClass('cg_disabled_background_color_e0e0e0');
+            $cgMoveToAnotherGallerySubmit.removeClass('cg_disabled_background_color_e0e0e0');
+
+            $cg_in_gallery_id_to_move_select.empty();
+            $cg_in_gallery_id_to_move_select.prop('disabled',false);
+
+            var selectedGid = 0;
+            for(var index in cgJsClassAdmin.gallery.vars.galleryIDs){
+                if(!cgJsClassAdmin.gallery.vars.galleryIDs.hasOwnProperty(index)){
+                    break;
+                }
+                var id = cgJsClassAdmin.gallery.vars.galleryIDs[index].id;
+                if(gid!=id){
+                    if(!selectedGid){
+                        selectedGid = id
+                    }
+                    var selected = '';
+                    if(cgJsClassAdmin.gallery.vars.moveSelected==id){
+                        selected = 'selected';
+                        selectedGid = cgJsClassAdmin.gallery.vars.moveSelected;
+                    }
+                    $cg_in_gallery_id_to_move_select.append('<option value="'+id+'" '+selected+' >Gallery ID '+id+'</option>');
+                }
+            }
+
+            cgJsClassAdmin.gallery.functions.createMoveSelectAssignArea($,$cgMoveToAnotherGalleryCompare,gid,selectedGid);
+
+        }else{
+
+            $('#cgMoveAssignFields').addClass('cg_hide');
+            $('#cgMoveToAnotherGalleryCompare').addClass('cg_hide');
+            $('#cg_in_gallery_id_to_move_go_checkbox_container').addClass('cg_hide');
+            $('#cgMoveToAnotherGallerySubmitContainer').addClass('cg_hide');
+
+        }
+    },
+    createMoveSelectAssignArea: function ($,$cgMoveToAnotherGalleryCompare,gid,selectedGid){
+        $('#cgMoveToAnotherGalleryId').text(selectedGid);
+        if(!cgJsClassAdmin.gallery.vars.moveContactFieldsAssigns[selectedGid]){
+            cgJsClassAdmin.gallery.vars.moveContactFieldsAssigns[selectedGid] = {};
+        }
+        var fieldTypes = ['date-f','text-f','url-f','email-f','comment-f','date-f','select-f','selectc-f'];
+        var hasFieldsToAssign = false;
+        cgJsClassAdmin.gallery.vars.contact_forms_by_gallery_id[gid].forEach(function (field){
+            if(fieldTypes.indexOf(field.Field_Type)>-1){
+                var $compare = $('<div data-cg-type="'+field.Field_Type+'" class="cg_move_type" ><span class="cg_move_field_id"  data-cg-from="'+field.id+'" >'+field.Field_Content.titel+'</span></div>');
+                var $toCompareSelect = '';
+                for(var index in cgJsClassAdmin.gallery.vars.contact_forms_by_gallery_id[selectedGid]){
+                    if(!cgJsClassAdmin.gallery.vars.contact_forms_by_gallery_id[selectedGid].hasOwnProperty(index)){
+                        break;
+                    }
+                    var fieldToCompare = cgJsClassAdmin.gallery.vars.contact_forms_by_gallery_id[selectedGid][index];
+                    var type = fieldToCompare.Field_Type;
+                    var title = fieldToCompare.Field_Content.titel;
+                    debugger
+                    if(field.Field_Type==type && type!='selectc-f'){
+                        hasFieldsToAssign = true;
+                        if(!$toCompareSelect){
+                            $toCompareSelect = $('<select class="cg_action_select" ><option value="">Please select</option></select>');
+                        }
+                        var selected = '';
+                        if(
+                            cgJsClassAdmin.gallery.vars.moveContactFieldsAssigns[selectedGid][field.id] &&
+                            cgJsClassAdmin.gallery.vars.moveContactFieldsAssigns[selectedGid][field.id] == fieldToCompare.id
+                        ){
+                            selected = 'selected';
+                        }
+                        $toCompareSelect.append('<option value="'+fieldToCompare.id+'" '+selected+' >'+title+'</option>');
+                    }else if(field.Field_Type==type && type=='selectc-f'){
+                        hasFieldsToAssign = true;
+                        if(!$toCompareSelect){
+                            $toCompareSelect = $('<select class="cg_action_select cg_action_select_category" ><option value="">Please select</option></select>');
+                        }
+                        for(var categoryId in cgJsClassAdmin.gallery.vars.allCategoriesByGalleryID[selectedGid]){
+                            if(!cgJsClassAdmin.gallery.vars.allCategoriesByGalleryID[selectedGid].hasOwnProperty(categoryId)){
+                                break;
+                            }
+                            var categoryObject = cgJsClassAdmin.gallery.vars.allCategoriesByGalleryID[selectedGid][categoryId];
+                            var selected = '';
+                            if(
+                                cgJsClassAdmin.gallery.vars.moveContactFieldsAssigns[selectedGid][field.id] &&
+                                cgJsClassAdmin.gallery.vars.moveContactFieldsAssigns[selectedGid][field.id] == categoryObject.id
+                            ){
+                                selected = 'selected';
+                            }
+                            $toCompareSelect.append('<option value="'+categoryObject.id+'"  '+selected+' >'+categoryObject.name+'</option>');
+                        }
+                    }
+                }
+                $cgMoveToAnotherGalleryCompare.append($compare);
+                if($toCompareSelect){
+                    $compare.append($toCompareSelect);
+                }else{
+                    $compare.append('<span style="font-size: 12px;line-height: 14px;">No such type of field in gallery '+selectedGid+'</span>');
+                }
+            }
+        });
+        if(!hasFieldsToAssign){
+            $cgMoveToAnotherGalleryCompare.empty();
+            if(cgJsClassAdmin.gallery.vars.contact_forms_by_gallery_id[gid].length==1){
+                $cgMoveToAnotherGalleryCompare.append('Current gallery '+ gid + ' has no fields to assign');
+            }else{
+                $cgMoveToAnotherGalleryCompare.append('Gallery '+ selectedGid + ' has no fields to assign');
+            }
+        }
     }
 };

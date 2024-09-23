@@ -4,7 +4,7 @@ global $wp_version;
 $cgBackendHashPosted = '';
 
 if (!empty($_POST['cgBackendHash'])) {
-    $cgBackendHashPosted = sanitize_text_field($_POST['cgBackendHash']);
+    $cgBackendHashPosted = cg1l_sanitize_method($_POST['cgBackendHash']);
 }
 
 echo "<input type='hidden' name='cgBackendHashPosted' id='cgBackendHashPosted' value='$cgBackendHashPosted'>";

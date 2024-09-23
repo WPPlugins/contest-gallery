@@ -56,6 +56,7 @@ if(!function_exists('cg_ecommerce_get_orders')){
                     $cg_item_ids_query = '';
                     $cg_item_ids_exploded = explode(' ',sanitize_text_field($_POST['cg_item_ids']));
                     foreach ($cg_item_ids_exploded as $cg_item_id){
+	                    $cg_item_id = absint($cg_item_id);
                         if(!empty($cg_item_id)){
                             if(!$cg_item_ids_query){
                                 $cg_item_ids_query .= "$tablename_ecommerce_orders_items.pid = $cg_item_id";

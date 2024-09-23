@@ -321,6 +321,38 @@ echo "<div id='cgVotesImage'>";
             echo '<div id="cgVotesImageVisualContent">';
                 echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
             echo "</div>";
+        }else if($ImgType=='ytb'){
+            echo '<div id="cgVotesImageVisualContent">';
+                echo '<iframe  width="300" height="200" src="'.$image_url.'"  ></iframe>';
+            echo "</div>";
+        }else if($ImgType=='inst'){
+	        echo '<div id="cgVotesImageVisualContent">';
+	            echo '<iframe  width="300" height="200" src="'.$image_url.'"  ></iframe>';
+	        echo "</div>";
+        }else if($ImgType=='twt'){
+	        $blockquote = cg_get_blockquote_from_post_content($post_description);
+	        echo '<div id="cgVotesImageVisualContent">';
+	            echo '<div class="cg_backend_image cg_backend_image_twt"  id="cg_backend_image_twt'.$imageId.'"></div>';
+	        echo "</div>";
+	        ?>
+	        <script  data-cg-processing="true">
+                cg_twitter_blockquotes = {};
+                var id = <?php echo json_encode($imageId); ?>;
+                cg_twitter_blockquotes[id] = <?php echo json_encode($blockquote); ?>;
+	        </script>
+	        <?php
+        }else if($ImgType=='tkt'){
+	        $blockquote = cg_get_blockquote_from_post_content($post_description);
+	        echo '<div id="cgVotesImageVisualContent">';
+	            echo '<div class="cg_backend_image cg_backend_image_tkt"  id="cg_backend_image_tkt'.$imageId.'"></div>';
+	        echo "</div>";
+	        ?>
+	        <script  data-cg-processing="true">
+                cg_tiktok_blockquotes = {};
+                var id = <?php echo json_encode($imageId); ?>;
+                cg_tiktok_blockquotes[id] = <?php echo json_encode($blockquote); ?>;
+	        </script>
+	        <?php
         }else{// then must be simple contact form entry
             echo '<div id="cgVotesImageVisualContent">';
             echo "</div>";

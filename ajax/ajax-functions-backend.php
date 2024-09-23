@@ -1,5 +1,220 @@
 <?php
 
+// move to another gallery get inputs
+add_action('wp_ajax_post_cg_move_to_another_gallery_get_inputs', 'post_cg_move_to_another_gallery_get_inputs');
+if (!function_exists('post_cg_move_to_another_gallery_get_inputs')) {
+	function post_cg_move_to_another_gallery_get_inputs() {
+
+    global $wpdb;
+    $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
+    $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
+    $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
+
+    $contact_forms = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE id > 0");
+
+    $contact_forms_by_gallery_id = [];
+    foreach ($contact_forms as $form){
+        if(!isset($contact_forms_by_gallery_id[$form->GalleryID])){
+	        $contact_forms_by_gallery_id[$form->GalleryID] = [];
+        }
+	    if(is_serialized($form->Field_Content)){
+		    $form->Field_Content = unserialize($form->Field_Content);
+        }
+	    $contact_forms_by_gallery_id[$form->GalleryID][] = $form;
+    }
+
+		$galleryIDs = $wpdb->get_results("SELECT id FROM $tablenameOptions WHERE id >= 1 ORDER BY id DESC");
+		$allCategoriesByGalleryID = $wpdb->get_results("SELECT id, GalleryID, Name FROM $tablename_categories WHERE id >= 1 ORDER BY id DESC");
+		$allCategoriesByGalleryIDArray = [];
+        foreach ($allCategoriesByGalleryID as $row){
+            if(!isset($allCategoriesByGalleryIDArray[$row->GalleryID])){
+	            $allCategoriesByGalleryIDArray[$row->GalleryID] = [];
+            }
+	        $allCategoriesByGalleryIDArray[$row->GalleryID][$row->id] = [];
+	        $allCategoriesByGalleryIDArray[$row->GalleryID][$row->id]['id'] = $row->id;
+	        $allCategoriesByGalleryIDArray[$row->GalleryID][$row->id]['name'] = $row->Name;
+        }
+
+		?>
+    <script data-cg-processing="true">
+        cgJsClassAdmin.gallery.vars.allCategoriesByGalleryID = <?php echo json_encode($allCategoriesByGalleryIDArray);?>;
+        cgJsClassAdmin.gallery.vars.galleryIDs = <?php echo json_encode($galleryIDs);?>;// renew here for sure
+        cgJsClassAdmin.gallery.vars.contact_forms_by_gallery_id = <?php echo json_encode($contact_forms_by_gallery_id); ?>;
+    </script>
+<?php
+
+        }
+}
+
+// move to another gallery
+add_action('wp_ajax_post_cg_move_to_another_gallery', 'post_cg_move_to_another_gallery');
+if (!function_exists('post_cg_move_to_another_gallery')) {
+	function post_cg_move_to_another_gallery()
+	{
+		contest_gal1ery_db_check();
+
+		$_POST = cg1l_sanitize_post($_POST);
+
+		$isBackendCall = true;
+		$isAjaxCall = true;
+
+		$isAjaxCategoriesCall = true;
+
+		global $wp_version;
+		$sanitize_textarea_field = ($wp_version < 4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+		$cgVersion = cg_get_version_for_scripts();
+
+		if (defined('DOING_AJAX') && DOING_AJAX) {
+
+			$user = wp_get_current_user();
+
+			if (
+				is_super_admin($user->ID) ||
+				in_array('administrator', (array)$user->roles) ||
+				in_array('editor', (array)$user->roles) ||
+				in_array('author', (array)$user->roles)
+			) {
+
+				$cgMoveRealId = absint($_POST['cgMoveRealId']);
+				$InGalleryIDtoMove = absint($_POST['cg_in_gallery_id_to_move']);
+				$MoveFromGalleryID = absint($_POST['cgMoveFromGalleryID']);
+				$cgMoveCategory = absint($_POST['cgMoveCategory']);
+				$MoveAssigns = $_POST['cgMoveAssigns'];
+
+				global $wpdb;
+				$table_posts = $wpdb->prefix . "posts";
+				$tablename = $wpdb->prefix . "contest_gal1ery";
+				$tablename_options = $wpdb->prefix . "contest_gal1ery_options";
+				$tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
+				$tablename_entries = $wpdb->prefix . 'contest_gal1ery_entries';
+				$tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
+
+				$insert_id = cg_copy_table_row('contest_gal1ery',$cgMoveRealId, $valueCollect = [], $cgCopyType = '');
+
+				$Version = cg_get_version_for_scripts();
+
+				$wpdb->update(
+					"$tablename",
+					array('Version' => $Version,'GalleryID' => $InGalleryIDtoMove),
+					array('id' => $insert_id),
+					array('%s'),
+					array('%d')
+				);
+
+				$row = $wpdb->get_row("SELECT * FROM $tablename WHERE id = $insert_id");
+
+				// Delete previous entry because inserted as new one through cg_copy_table_row
+				$wpdb->query("DELETE FROM $tablename WHERE id = $cgMoveRealId");
+
+                // delete WpPages now
+				if(!empty($row->WpPage)){
+					wp_delete_post($row->WpPage,true);
+				}
+				if(!empty($row->WpPageUser)){
+					wp_delete_post($row->WpPageUser,true);
+				}
+				if(!empty($row->WpPageNoVoting)){
+					wp_delete_post($row->WpPageNoVoting,true);
+				}
+				if(!empty($row->WpPageWinner)){
+					wp_delete_post($row->WpPageWinner,true);
+				}
+				if(!empty($row->WpPageEcommerce)){
+					wp_delete_post($row->WpPageEcommerce,true);
+				}
+
+                // Update parents
+				$optionsInGalleryToMove = $wpdb->get_row("SELECT * FROM $tablename_options WHERE id = $InGalleryIDtoMove ORDER BY id DESC LIMIT 0, 1");
+
+				if(!empty($optionsInGalleryToMove->WpPageParent)) {
+					$post_title = substr($row->NamePic,0,100);
+					cg_create_wp_pages($InGalleryIDtoMove,$insert_id,$post_title,$optionsInGalleryToMove,$optionsInGalleryToMove->Version);
+				}
+
+				if(!empty($cgMoveCategory)){
+					$wpdb->query("UPDATE $tablename SET Category=$cgMoveCategory WHERE id = $insert_id");
+				}else{
+					$wpdb->query("UPDATE $tablename SET Category=0 WHERE id = $insert_id");
+				}
+
+				$wpdb->query("UPDATE $tablename_ip SET pid=$insert_id, GalleryID = $InGalleryIDtoMove WHERE pid=$cgMoveRealId");
+				$wpdb->query("UPDATE $tablename_comments SET pid=$insert_id, GalleryID = $InGalleryIDtoMove WHERE pid=$cgMoveRealId");
+				$wpdb->query("UPDATE $tablename_entries SET pid=$insert_id, GalleryID = $InGalleryIDtoMove WHERE pid=$cgMoveRealId");
+
+				$input_ids_entries_to_delete = $wpdb->get_results("SELECT id, f_input_id FROM $tablename_entries WHERE pid  = $insert_id");
+				$input_ids_entries_to_delete_array = [];
+                foreach ($input_ids_entries_to_delete as $entry){
+	                $input_ids_entries_to_delete_array[$entry->f_input_id] = $entry->id;
+                }
+
+                if(!empty($MoveAssigns)){// have to be checked with not empty
+                    // now change the input ids if were assigned
+	                foreach ($MoveAssigns as $FromInput => $ToInput){
+		                $FromInput = absint($FromInput);
+		                $ToInput = absint($ToInput);
+		                $wpdb->query("UPDATE $tablename_entries SET f_input_id = $ToInput WHERE pid = $insert_id && f_input_id = $FromInput");
+                        if(isset($input_ids_entries_to_delete_array[$FromInput])){
+	                        unset($input_ids_entries_to_delete_array[$FromInput]);
+                        }
+	                }
+                }
+
+				foreach ($input_ids_entries_to_delete_array as $f_input_id => $entryId) {
+					$wpdb->query("DELETE FROM $tablename_entries WHERE id = $entryId");
+                }
+
+				$wp_upload_dir = wp_upload_dir();
+                // unlink activated entries if exists
+				if(file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$MoveFromGalleryID."/json/image-data/image-data-".$cgMoveRealId.".json")){
+					unlink($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$MoveFromGalleryID."/json/image-data/image-data-".$cgMoveRealId.".json");
+				}
+				if(file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$MoveFromGalleryID."/json/image-info/image-info-".$cgMoveRealId.".json")){
+					unlink($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$MoveFromGalleryID."/json/image-info/image-info-".$cgMoveRealId.".json");
+				}
+                // move file
+				if(file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$MoveFromGalleryID."/json/image-comments/image-comments-".$cgMoveRealId.".json")){
+                    if(!is_dir($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$InGalleryIDtoMove."/json/image-comments")){
+	                    mkdir($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$InGalleryIDtoMove."/json/image-comments",0755,true);
+                    }
+					rename($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$MoveFromGalleryID."/json/image-comments/image-comments-".$cgMoveRealId.".json", $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$InGalleryIDtoMove."/json/image-comments/image-comments-".$insert_id.".json");
+				}
+                // move folder
+				if(is_dir($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$MoveFromGalleryID."/json/image-comments/ids/".$cgMoveRealId)){
+					if(!is_dir($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$InGalleryIDtoMove."/json/image-comments/ids")){
+						mkdir($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$InGalleryIDtoMove."/json/image-comments/ids",0755,true);
+                    }
+					rename($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$MoveFromGalleryID."/json/image-comments/ids/".$cgMoveRealId, $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$InGalleryIDtoMove."/json/image-comments/ids/".$insert_id);
+				}
+
+				cg_json_upload_form_info_data_files_new($InGalleryIDtoMove,[$insert_id],true);
+
+                if($row->Active==1){
+	                $collect = "$tablename.id = ".$row->id;
+	                $GalleryID = $row->GalleryID;
+	                $row = $wpdb->get_row( "SELECT DISTINCT $table_posts.*, $tablename.* FROM $table_posts, $tablename WHERE 
+                                              (($collect) AND $tablename.GalleryID='$GalleryID' AND $tablename.Active='1' and $table_posts.ID = $tablename.WpUpload) 
+                                              OR 
+                                              (($collect) AND $tablename.GalleryID='$GalleryID' AND $tablename.Active='1' AND $tablename.WpUpload = 0) 
+                                          GROUP BY $tablename.id  ORDER BY $tablename.id DESC LIMIT 0, 1");
+	                cg_create_json_files_when_activating($InGalleryIDtoMove,$row);
+                }
+
+				die;
+
+			} else {
+				echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>post_cg_social_platform_input can be edited only as administrator, editor or author.</h2></div>";
+				exit();
+			}
+
+			exit();
+		} else {
+			exit();
+		}
+	}
+}
+// move to another gallery---- END
+
 // view control backend
 
 add_action('wp_ajax_post_cg_gallery_view_control_backend', 'post_cg_gallery_view_control_backend');
@@ -152,6 +367,325 @@ if (!function_exists('post_cg_change_invoice')) {
         }
     }
 }
+
+// twitter get
+add_action('wp_ajax_post_cg_twitter_get', 'post_cg_twitter_get');
+if (!function_exists('post_cg_twitter_get')) {
+    function post_cg_twitter_get()
+    {
+        //contest_gal1ery_db_check();
+
+	    $_POST = cg1l_sanitize_post($_POST);
+
+	    $isBackendCall = true;
+        $isAjaxCall = true;
+
+        $isAjaxCategoriesCall = true;
+
+        global $wp_version;
+        $sanitize_textarea_field = ($wp_version < 4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+	    $cgVersion = cg_get_version_for_scripts();
+
+        if (defined('DOING_AJAX') && DOING_AJAX) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array('administrator', (array)$user->roles) ||
+                in_array('editor', (array)$user->roles) ||
+                in_array('author', (array)$user->roles)
+            ) {
+
+                $post_cg_twitter_url = $_POST['post_cg_twitter_url'];
+
+	            $ch = curl_init();
+	            //curl_setopt($ch, CURLOPT_URL, "https://publish.twitter.com/oembed?theme=dark&url=".$post_cg_twitter_url);
+	            curl_setopt($ch, CURLOPT_URL, "https://publish.twitter.com/oembed?url=".$post_cg_twitter_url);
+	            curl_setopt($ch, CURLOPT_HEADER, false);
+	            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+	            curl_setopt($ch, CURLOPT_SSLVERSION , 6); //NEW ADDITION
+	            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+	            $result = curl_exec($ch);
+	            curl_close($ch);
+	            $error_msg = curl_error($ch);
+	            if (curl_errno($ch)) {
+		            $error_msg = curl_error($ch);
+		            $result = '';
+	            }else{
+		            $result = str_replace('\n', '', $result);
+		            $result = rtrim($result, ',');
+		            $result = json_decode(trim($result),true);
+	            }
+
+	            ?>
+	            <script data-cg-processing="true">
+                    cgJsClassAdmin.gallery.vars.twitterData = <?php echo json_encode($result); ?>;
+	            </script>
+	            <?php
+
+	            die;
+
+            } else {
+                echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>post_cg_twitter_get can be edited only as administrator, editor or author.</h2></div>";
+                exit();
+            }
+
+            exit();
+        } else {
+            exit();
+        }
+    }
+}
+// twitter get ---- END
+
+// youtube input
+add_action('wp_ajax_post_cg_social_platform_input', 'post_cg_social_platform_input');
+if (!function_exists('post_cg_social_platform_input')) {
+    function post_cg_social_platform_input()
+    {
+        contest_gal1ery_db_check();
+
+        $blockquote = '';
+        if(!empty($_POST['socialData']['html'])){
+	        $blockquote = 'blockquote: '.contest_gal1ery_htmlentities_and_preg_replace($_POST['socialData']['html']).';';
+        }
+	    $_POST = cg1l_sanitize_post($_POST);
+
+	    $isBackendCall = true;
+        $isAjaxCall = true;
+
+        $isAjaxCategoriesCall = true;
+
+        global $wp_version;
+        $sanitize_textarea_field = ($wp_version < 4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+	    $cgVersion = cg_get_version_for_scripts();
+
+        if (defined('DOING_AJAX') && DOING_AJAX) {
+
+            $user = wp_get_current_user();
+
+            if (
+                is_super_admin($user->ID) ||
+                in_array('administrator', (array)$user->roles) ||
+                in_array('editor', (array)$user->roles) ||
+                in_array('author', (array)$user->roles)
+            ) {
+
+                $post_mime_type = '';
+
+	            if($_POST['urlType']=='youtube'){
+		            $post_mime_type = 'contest-gallery-youtube';
+	            }
+	            if($_POST['urlType']=='twitter'){
+		            $post_mime_type = 'contest-gallery-twitter';
+	            }
+	            if($_POST['urlType']=='instagram'){
+		            $post_mime_type = 'contest-gallery-instagram';
+	            }
+	            if($_POST['urlType']=='tiktok'){
+		            $post_mime_type = 'contest-gallery-tiktok';
+	            }
+                $post_name = $_POST['urlPart'];
+	            $post_title = $_POST['socialData']['title'];
+	            $post_content = '';
+	            if(!empty($_POST['socialData']['author_name'])){
+	                $post_content = 'author_name: '.$_POST['socialData']['author_name'].'; author_url: '.$_POST['socialData']['author_url'].'; type: '.$_POST['socialData']['type'].'; version: '.$_POST['socialData']['version'].'; '.$blockquote;
+                }
+	            if($_POST['urlType']=='instagram'){
+		            $post_title = $post_name;
+		            $post_content = '';
+	            }
+	            $guid = $_POST['guid'];
+
+                $post_title = substr(cg_pre_process_name_for_url_name($post_title),0,100);
+
+            $array = [
+                    'post_title'=> $post_title,
+	            'post_name'=> $post_name,
+                    'guid'=> $guid,
+	            'post_type'=>'contest-gallery',
+                    'post_content'=>$post_content,
+                    'post_mime_type'=>$post_mime_type,
+	            'post_status'=>'publish'
+            ];
+
+	            $postId = wp_insert_post($array);
+
+	            global $wpdb;
+	            $table_posts = $wpdb->prefix . "posts";
+
+				// by default post_name will be converted to lowercase, so has to be update to original (which is with uppercases mostly) here
+	            // also wordpress replace post_name by adding -1 and so on if same by defaul
+	            $wpdb->update(
+		            "$table_posts",
+		            array('post_name' => $post_name),
+		            array('ID' => $postId),
+		            array('%s'),
+		            array('%d')
+	            );
+
+	            echo '###SOCIAL-PLATFORM-POST-TYPE-ADDED###';
+
+	            die;
+
+            } else {
+                echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>post_cg_social_platform_input can be edited only as administrator, editor or author.</h2></div>";
+                exit();
+            }
+
+            exit();
+        } else {
+            exit();
+        }
+    }
+}
+// youtube input ---- END
+
+// youtube query
+add_action('wp_ajax_post_cg_social_platforms_query', 'post_cg_social_platforms_query');
+if (!function_exists('post_cg_social_platforms_query')) {
+    function post_cg_social_platforms_query()
+    {
+
+	    contest_gal1ery_db_check();
+
+	    $_POST = cg1l_sanitize_post($_POST);
+
+	    $isBackendCall = true;
+	    $isAjaxCall = true;
+
+	    $isAjaxCategoriesCall = true;
+
+	    global $wp_version;
+	    $sanitize_textarea_field = ($wp_version < 4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+
+	    if (defined('DOING_AJAX') && DOING_AJAX) {
+
+		    $user = wp_get_current_user();
+
+		    if (
+			    is_super_admin($user->ID) ||
+			    in_array('administrator', (array)$user->roles) ||
+			    in_array('editor', (array)$user->roles) ||
+			    in_array('author', (array)$user->roles)
+		    ) {
+			    include(__DIR__.'/../v10/v10-admin/gallery/get-social-platforms-posts.php');
+		    } else {
+			    echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>post_cg_social_platforms_query can be edited only as administrator, editor or author.</h2></div>";
+			    exit();
+		    }
+
+		    exit();
+	    } else {
+		    exit();
+	    }
+    }
+}
+// youtube query ---- END
+
+// youtube add to gallery
+add_action('wp_ajax_post_cg_social_platforms_add_to_gallery', 'post_cg_social_platforms_add_to_gallery');
+if (!function_exists('post_cg_social_platforms_add_to_gallery')) {
+    function post_cg_social_platforms_add_to_gallery()
+    {
+
+	    contest_gal1ery_db_check();
+
+	    $_POST = cg1l_sanitize_post($_POST);
+
+	    $isBackendCall = true;
+	    $isAjaxCall = true;
+
+	    $isAjaxCategoriesCall = true;
+
+	    global $wp_version;
+	    $sanitize_textarea_field = ($wp_version < 4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+	    if (defined('DOING_AJAX') && DOING_AJAX) {
+
+		    $user = wp_get_current_user();
+
+		    if (
+			    is_super_admin($user->ID) ||
+			    in_array('administrator', (array)$user->roles) ||
+			    in_array('editor', (array)$user->roles) ||
+			    in_array('author', (array)$user->roles)
+		    ) {
+
+			    $cg_wp_upload_ids = $_POST['cg_wp_post_ids'];
+			    require_once(__DIR__.'/../v10/v10-admin/gallery/wp-uploader.php');
+
+		    } else {
+			    echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>post_cg_social_platforms_add_to_gallery can be edited only as administrator, editor or author.</h2></div>";
+			    exit();
+		    }
+
+		    exit();
+	    } else {
+		    exit();
+	    }
+    }
+}
+// youtube add to gallery ---- END
+
+// youtube add to gallery
+add_action('wp_ajax_post_cg_youtube_delete_from_library', 'post_cg_youtube_delete_from_library');
+if (!function_exists('post_cg_youtube_delete_from_library')) {
+    function post_cg_youtube_delete_from_library()
+    {
+	    contest_gal1ery_db_check();
+
+	    $_POST = cg1l_sanitize_post($_POST);
+
+	    $isBackendCall = true;
+	    $isAjaxCall = true;
+
+	    $isAjaxCategoriesCall = true;
+
+	    global $wp_version;
+	    $sanitize_textarea_field = ($wp_version < 4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
+
+	    if (defined('DOING_AJAX') && DOING_AJAX) {
+
+		    $user = wp_get_current_user();
+
+		    if (
+			    is_super_admin($user->ID) ||
+			    in_array('administrator', (array)$user->roles) ||
+			    in_array('editor', (array)$user->roles) ||
+			    in_array('author', (array)$user->roles)
+		    ) {
+
+			    $cg_wp_upload_ids = $_POST['cg_wp_post_ids'];
+
+			    global $wpdb;
+			    $tablename_posts = $wpdb->prefix . "posts";
+
+			    foreach ($cg_wp_upload_ids as $WpUpload){
+				    $wpdb->query($wpdb->prepare(
+					    "
+				DELETE FROM $tablename_posts WHERE ID = %d
+			",
+					    $WpUpload
+				    ));
+				}
+
+		    } else {
+			    echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>This area can be edited only as administrator, editor or author.</h2></div>";
+			    exit();
+		    }
+
+		    exit();
+	    } else {
+		    exit();
+	    }
+    }
+}
+// youtube add to gallery ---- END
 
 // sort files
 
@@ -340,7 +874,7 @@ if(!function_exists('post_cg_set_for_paypal_sell')){
     function post_cg_set_for_paypal_sell() {
 
 	    // has to be unsanitized because of the url eventually configured by user
-	    $AllUploadsUsedText = $_POST['cgSellContainer']['AllUploadsUsedText'];
+	    $AllUploadsUsedText = contest_gal1ery_htmlentities_and_preg_replace($_POST['cgSellContainer']['AllUploadsUsedText']);
         $_POST = cg1l_sanitize_post($_POST);
 	    $_POST['cgSellContainer']['AllUploadsUsedText'] = $AllUploadsUsedText;
 

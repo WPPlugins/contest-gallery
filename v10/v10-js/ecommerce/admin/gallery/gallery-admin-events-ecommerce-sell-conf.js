@@ -6,8 +6,11 @@ jQuery(document).ready(function ($) {
     });
 
     $(document).on('click','.cg_file_container',function (e) {
-
         e.preventDefault();
+        if($(this).hasClass('cg_is_embed')){
+            return;
+        }
+
         var WpUpload = parseInt($(this).attr('data-cg-wp-upload'));
         var realId = parseInt($(this).attr('data-cg-real-id'));
         var order = parseInt($(this).attr('data-cg-order'));
@@ -269,6 +272,7 @@ jQuery(document).ready(function ($) {
         cgJsClassAdmin.gallery.vars.$sortableDiv = $(this).closest('.cg_sortable_div');
         var $sortableDiv = cgJsClassAdmin.gallery.vars.$sortableDiv;
         $cgSellContainer.find('#UploadContainerRow').addClass('cg_hide');
+        cgJsClassAdmin.gallery.functions.setMultipleFilesForPostBeforeClone(undefined,$sortableDiv.find('.cg_backend_info_container'));
 
         // add gallery ids to UploadGallery select
         $cgSellContainer.find('#UploadGallery').empty();
@@ -294,17 +298,21 @@ jQuery(document).ready(function ($) {
             $cgSellContainer.find('#MaxUploads').append('<option value="'+i+'">'+i+'</option>');
         }
         $cgSellContainer.find('#MaxUploads').append('<option value="unlimited">unlimited</option>');
-        debugger
+
         if($sortableDiv.find('.MaxUploads').val()>=1){
             $cgSellContainer.find('#MaxUploads').val($sortableDiv.find('.MaxUploads').val());
         }else{
             $cgSellContainer.find('#MaxUploads').val(1);
         }
 
-        if($sortableDiv.find('.UploadGallery').val()>=1){
-            $cgSellContainer.find('#UploadGallery').val($sortableDiv.find('.UploadGallery').val());
+        var optionId = $('#cg_gallery_id').val();
+        if($sortableDiv.find('.UploadGallery').val()!='' && $sortableDiv.find('.UploadGallery').val()>0){
+            optionId = $sortableDiv.find('.UploadGallery').val();
         }
-        $cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLink').attr('href',$cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLinkPart').attr('href')+'&option_id='+$sortableDiv.find('.UploadGallery').val());
+
+        $cgSellContainer.find('#UploadGallery').val(optionId);
+
+        $cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLink').attr('href',$cgSellContainer.find('#cgContactFormShortcodeConfigurationAreaLinkPart').attr('href')+'&option_id='+optionId);
 
         //CHECK if Ecommerce
         var priceDivider = $cgSellContainer.find('#cgPriceDivider').val();
@@ -581,6 +589,7 @@ jQuery(document).ready(function ($) {
 
         $cgSellContainer.find('#cgSellBackendImageId').text(cgJsClassAdmin.gallery.vars.$sortableDiv.find('.cg_real_id').val());
         $cgSellContainer.find('#cgSellBackendImageContainer').empty().append($clone);
+        $clone.find('> a > *').unwrap();// parent a tag has to be removed so all types will be displayed correctly
         $cgSellContainer.find('#cgSellBackendImageContainer').find('.cg_backend_image').removeClass('cg90degree  cg180degree  cg270degree ');
 
         // go from here

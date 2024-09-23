@@ -165,12 +165,21 @@ else {
         $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename_form_input WHERE (GalleryID = $galeryID AND ($collectedFieldIds)
                     AND (Field_Type = 'text-f' OR Field_Type = 'url-f' OR Field_Type = 'comment-f' OR Field_Type = 'select-f' OR Field_Type = 'date-f') AND Show_Slider = 1)$Field1IdGalleryViewToSelect" );
 
+        $isCgWpPageEntryLandingPage = false;
+        if(!empty($_POST['isCgWpPageEntryLandingPage'])){
+	        $isCgWpPageEntryLandingPage = true;
+        }
+
+        $WpPageUser = $wpdb->get_var( "SELECT WpPageUser FROM $tablename WHERE id = $pictureID" );
+
         $content = array();
         $content[$pictureID] = array();
 
         $isFromFrontendGalleryImageEdit = true;
         $isSetContent = false;
         $isSetCategory = false;
+
+        $hasChangedUrl = false;
 
         if(count($selectSQL)){
             foreach ($selectSQL as $fieldObject){
@@ -246,6 +255,16 @@ echo "</pre>";
         if(empty($imageInfoFileDataArray)){
 	        $imageInfoFileDataArray = null;
         }
+
+        $entryUrlAfterEdit = '';
+
+	    $domain = get_bloginfo('wpurl');
+	    $CgEntriesOwnSlugName = cg_get_gallery_slug_name();
+
+        if(!empty($isCgWpPageEntryLandingPage) && !empty($WpPageUser)){
+	        $entryUrlAfterEdit = cg_get_guid($WpPageUser,$domain,$CgEntriesOwnSlugName,$galeryrow->Version);
+        }
+
         ?>
         <script data-cg-processing="true">
             //  alert(1);
@@ -253,8 +272,9 @@ echo "</pre>";
             var realId = <?php echo json_encode($pictureID);?>;
             var data = <?php echo json_encode($imageInfoFileDataArray);?>;
             var catId = <?php echo json_encode($categoryId);?>;
+            var entryUrlAfterEdit = <?php echo json_encode($entryUrlAfterEdit);?>;
 
-            cgJsClass.gallery.info.setInfoFromEditImageData(gid,realId,data,catId);
+            cgJsClass.gallery.info.setInfoFromEditImageData(gid,realId,data,catId,entryUrlAfterEdit);
             var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
 
             cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[gid].DataSaved);

@@ -18,9 +18,17 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
 
         var $cgGallerySubmit = $('#cgGallerySubmit').addClass('cg_hide');
         var $cgSortable = $('#cgSortable').addClass('cg_hide');
+        cgJsClassAdmin.gallery.vars.$cgSortable = $cgSortable;
+        var $cgGallerySubmitTop = $('#cgGallerySubmitTop');
+        $cgGallerySubmitTop.removeClass('cg_sticky').css({
+            'top':'',
+            'width':''
+        });
+        cgJsClassAdmin.gallery.vars.$cgGallerySubmitTop = $cgGallerySubmitTop;
         var $cgGalleryLoader = $('#cgGalleryLoader').removeClass('cg_hide');
         var $cgStepsNavigationTop = $('#cgStepsNavigationTop').addClass('cg_hide');
         var $cgStepsNavigationBottom = $('#cgStepsNavigationBottom').addClass('cg_hide');
+        $('#cgGallerySubmitTop').addClass('cg_hide');// do not remove
 
         var form = document.getElementById('cgGalleryForm');
         var $form = $(form);
@@ -110,6 +118,7 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
             var htmlDom = new DOMParser().parseFromString(response, 'text/html');
 
             var DOM_cgSortable = htmlDom.getElementById('cgSortable');
+            var DOM_cgGallerySubmitTop = htmlDom.getElementById('cgGallerySubmitTop');
             var DOM_cgGallerySubmit = htmlDom.getElementById('cgGallerySubmit');
             var DOM_cgStepsNavigationTop = htmlDom.getElementById('cgStepsNavigationTop');
             var DOM_cgStepsNavigationBottom = htmlDom.getElementById('cgStepsNavigationBottom');
@@ -121,12 +130,18 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
             $cgStepsNavigationTop.get(0).replaceWith(DOM_cgStepsNavigationTop);
             $(DOM_cgStepsNavigationTop).removeClass('cg_hide');
             $cgSortable.get(0).replaceWith(DOM_cgSortable);
+            $cgGallerySubmitTop.get(0).replaceWith(DOM_cgGallerySubmitTop);
+            $cgSortable = $(DOM_cgSortable);
+            $cgGallerySubmitTop = $(DOM_cgGallerySubmitTop);
+            cgJsClassAdmin.gallery.vars.$cgGallerySubmitTop = $cgGallerySubmitTop;
+            cgJsClassAdmin.gallery.vars.$cgSortable = $cgSortable;
+            //$cgGallerySubmitTop.insertBefore($cgSortable);
             $(DOM_cgSortable).removeClass('cg_hide');
 
             var isNoImagesFound = false;
 
             // new cg sortable has to taken for search!!!
-            if($(DOM_cgSortable).find('.cg_backend_info_container').length>=1){
+            if($(DOM_cgSortable).find('.cg_sortable_div').length>=1){
                 $cgGallerySubmit.replaceWith(DOM_cgGallerySubmit);
                 $(DOM_cgGallerySubmit).removeClass('cg_hide');
                 $('#cgViewControl').removeClass('cg_hide');
@@ -136,6 +151,7 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
                 $(DOM_cgSortable).find('#cgNoImagesFound').removeClass('cg_hide');
                 //$(DOM_cgSortable).addClass('cg_hide');
                 $('#cgGallerySubmit').addClass('cg_hide');
+                $cgGallerySubmitTop.addClass('cg_hide');
             }
 
             if($cgStepsNavigationBottom.length){
@@ -166,6 +182,8 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
             }
 
             cgJsClassAdmin.index.functions.setCgNonce($);
+
+            cgJsClassAdmin.gallery.functions.loadBlockquote($);
 
         }).fail(function(xhr, status, error) {
 

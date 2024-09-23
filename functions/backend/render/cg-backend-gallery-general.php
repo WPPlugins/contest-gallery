@@ -1,5 +1,47 @@
 <?php
 
+if(!function_exists('cg_move_to_another_gallery_container')){
+	function cg_move_to_another_gallery_container($GalleryID){
+
+		echo "<div id='cgMoveToAnotherGalleryContainer' class='cg_backend_action_container cg_hide' style='min-height: unset;'>
+<span class='cg_message_close'></span>";
+		$urlAfterMove = '?page='.cg_get_version().'/index.php&edit_gallery=true';
+		?>
+        <form enctype="multipart/form-data" id="cg_move_to_another_gallery_form" action='<?php echo '?page="'.cg_get_version().'"/index.php'; ?>' method='POST'>
+            <input type='hidden' name='cgGalleryHash' value='<?php echo md5(wp_salt( 'auth').'---cngl1---'.$GalleryID);?>'>
+            <input type='hidden' name='cgMoveFromGalleryID' value='<?php echo $GalleryID;?>'>
+            <input type='hidden' name='cgMoveRealId' value='<?php echo $GalleryID;?>'>
+            <input type='hidden' name='action' value='post_cg_move_to_another_gallery'>
+			<?php
+
+		echo "<div id='cgMoveToAnotherGalleryLoader' class='cg-lds-dual-ring-gallery-hide cg_hide'></div>";
+		echo "<div id='cgMoveToAnotherGalleryContent' class='cg_hide'>";
+        echo '<span class="cg_hide"><a href="'.$urlAfterMove.'"  id="cgMoveUrlAfterMove" ></a></span>';
+
+		echo "<div><b>Entry ID <span id='cgMoveEntryId'></span></b><br>Select in which gallery to move</div>";
+
+				        echo "<select name='cg_in_gallery_id_to_move' id='cg_in_gallery_id_to_move_select' disabled class='cg_disabled_background_color_e0e0e0 cg_action_select' ><option>No another galleries available</option></select>";
+
+					echo '<p id="cgMoveAssignFields">Assign fields to gallery <span id="cgMoveToAnotherGalleryId"></span> fields</p>';
+					echo '<div  id="cgMoveToAnotherGalleryCompare"></div>';
+
+			echo '<div id="cg_in_gallery_id_to_move_go_checkbox_container" class="cg_hover_effect   cg_disabled_background_color_e0e0e0" ><input type="checkbox" id="cg_in_gallery_id_to_move_go_checkbox" style="margin-top: unset;margin-right: 5px;"><label for="cg_in_gallery_id_to_move_go_checkbox" >Open gallery to which moved</label>
+</div>';
+
+        echo '<div  id="cgMoveToAnotherGallerySubmitContainer">
+            <div  id="cgMoveToAnotherGallerySubmit" class="cg_backend_button_gallery_action cg_disabled_background_color_e0e0e0" style="margin-left: auto; margin-right: auto;">Move to selected gallery</div>
+        </div>';
+
+		echo "</div>";
+        ?>
+        </form>
+		<?php
+        echo "</div>";
+
+	}
+}
+
+
 if(!function_exists('cg_is_for_wp_page_title_unchecked')){
 	function cg_is_for_wp_page_title_unchecked($GalleryID,$bloginfo_wpurl,$CgEntriesOwnSlugName){
 		echo <<<HEREDOC

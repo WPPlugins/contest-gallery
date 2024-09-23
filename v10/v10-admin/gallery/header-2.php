@@ -170,11 +170,17 @@ cg_total_images_shown_in_frontend_zero();
     echo "</form>";
 }
 
+cg_move_to_another_gallery_container($GalleryID);
+
 cg_backend_gallery_render_reload_entry_loader();
 
 cg_ask_if_should_be_removed_from_sale_if_multiple();
 
 cg_preview_images_to_delete_container($GalleryID);
+
+cg_social_input_container($GalleryID);
+
+cg_social_library($GalleryID);
 
 cg_sort_gallery_files_container($GalleryID,$optionsSQL->Version);
 
@@ -186,6 +192,7 @@ cg_service_keys_file_will_be_deleted();
 cg_download_keys_file_will_be_deleted();
 cg_download_and_service_keys_files_will_be_deleted();
 cg_sell_ecommerce_entry_can_not_be_deleted();
+cg_sell_ecommerce_entry_can_not_be_moved();
 
 cg_sell_ecommerce_download_can_not_be_removed();
 
@@ -736,6 +743,16 @@ if($isAjaxCall){
     echo "</div>";
 
 }
+
+// has to be before cgGalleryLoader
+echo "<div id='cgGallerySubmitTop' >";
+
+echo "<a class=\"cg_image_action_href cg_fields_div_add_fields\" href='?page=".cg_get_version()."/index.php&define_upload=true&option_id=$GalleryID'><span class=\"cg_image_action_span\">Add/Remove fields</span></a>";
+
+echo '<input type="submit" class="cg_backend_button_gallery_action cg_gallery_backend_submit" name="submit" value="Change/Save data" id="cg_gallery_backend_submit" style="margin-left:auto;margin-right: 25px;">';
+
+echo "</div>";
+
 echo '<div id="cgGalleryLoader" class="cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-mainCGallery '.$cg_hide_is_new_gallery.'">
     <div class="cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery">
     </div>

@@ -6,7 +6,7 @@ cgJsClassAdmin.gallery.vars.ecommerce = cgJsClassAdmin.gallery.vars.ecommerce|| 
 cgJsClassAdmin.gallery.functions = cgJsClassAdmin.gallery.functions|| {};
 cgJsClassAdmin.gallery.vars = {
     $cg_backend_info_container: null,
-    allowedFileEndings: ['jpg','jpeg','gif','png','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx'],// ico not allowed anymore since wp 6.0, status 02 Jul 2022
+    allowedFileEndings: ['jpg','jpeg','gif','png','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx','inst','tkt','twt','ytb'],// ico not allowed anymore since wp 6.0, status 02 Jul 2022
     multipleFilesNewAdded: {},
     multipleFilesForPost: {},
     multipleFilesForPostBeforeClone: {},
@@ -14,6 +14,9 @@ cgJsClassAdmin.gallery.vars = {
     hasAdditionalFiles: false,
     base64andAltFileValues: {},
     base64andAltFileTypes: {},
+    embedById: {},
+    moveContactFieldsAssigns: {},
+    moveSelected: '',
     WpUploadFilesForSaleArrayLoaded: [],
     setStarOnStarOffSrc: function(){
         this.setStarOnSrc = jQuery('#cg_rating_star_on').val();

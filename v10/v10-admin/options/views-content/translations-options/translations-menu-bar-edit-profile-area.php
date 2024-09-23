@@ -131,4 +131,77 @@ HEREDOC;
 echo <<<HEREDOC
 </div>
 HEREDOC;
+
+
+echo <<<HEREDOC
+<div class='cg_view_options_rows_container'>
+         <p class='cg_view_options_rows_container_title'>Social embed translations</p>
+HEREDOC;
+
+echo <<<HEREDOC
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width' >
+                <div class='cg_view_option_title'>
+                    <p>$language_contentBlocked$cgShortcodeCopy</span></p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[general][$l_contentBlocked]" maxlength="100" value="$translations[$l_contentBlocked]">
+                    </div>
+                </div>
+      </div>
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_ToViewTheContentYouMustAgreePrivacyPolicy$cgShortcodeCopy</span></p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[general][$l_ToViewTheContentYouMustAgreePrivacyPolicy]" maxlength="100" value="$translations[$l_ToViewTheContentYouMustAgreePrivacyPolicy]">
+                    </div>
+                </div>
+      </div>
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_IAgree$cgShortcodeCopy</span></p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[general][$l_IAgree]" maxlength="100" value="$translations[$l_IAgree]">
+                    </div>
+                </div>
+      </div>
+     <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_ByAgreeingAllContentUnblocked$cgShortcodeCopy</span></p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[general][$l_ByAgreeingAllContentUnblocked]" maxlength="100" value="$translations[$l_ByAgreeingAllContentUnblocked]">
+                    </div>
+                </div>
+      </div>
+     <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_content$cgShortcodeCopy</span></p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[general][$l_content]" maxlength="100" value="$translations[$l_content]">
+                </div>
+            </div>
+      </div>
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_UntilCurrentTabGetsClosed$cgShortcodeCopy</span></p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[general][$l_UntilCurrentTabGetsClosed]" maxlength="100" value="$translations[$l_UntilCurrentTabGetsClosed]">
+                    </div>
+                </div>
+      </div>
+HEREDOC;
+
+echo <<<HEREDOC
+</div>
+HEREDOC;
 // take care next row has to be after HEREDOC in file end

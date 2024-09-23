@@ -34,7 +34,10 @@ jQuery(document).ready(function ($) {
         var TaxEntry = $form.find('#Tax').val();
         var realId = $form.find('#cgRealId').val();
 
-        if($form.find('.SaleType_download').prop('checked') && !$form.find('.cg_file_checkbox.cg_checked').length  && $form.find('#cgActivateSale').prop('checked')){
+        // required correction here
+        $form.find('.cg_file_container.cg_is_embed .cg_file_checkbox.cg_checked').removeClass('cg_checked').addClass('cg_unchecked');
+
+        if($form.find('.SaleType_download').prop('checked') && !$form.find('.cg_file_container:not(.cg_is_embed) .cg_file_checkbox.cg_checked').length  && $form.find('#cgActivateSale').prop('checked')){
             $('#cgNoFilesForSaleDownload').removeClass('cg_hide').addClass('cg_active');
             $('#cgBackendBackgroundDrop').addClass('cg_high_overlay');
             return;

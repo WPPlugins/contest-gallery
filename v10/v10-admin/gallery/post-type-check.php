@@ -26,6 +26,10 @@ else if($post_type=="video/quicktime" && !$cgProFalse){$post_type="mov";$isAlter
 else if($post_type=="video/webm"){$post_type="webm";$isAlternativeFile=true;}
 else if($post_type=="application/vnd.ms-powerpoint" && $fullFilePathEnd=='ppt'){$post_type="ppt";$isAlternativeFile=true;}// no pps allowed! because ppsx are not alloed generally in media library upload
 else if($post_type=="application/vnd.openxmlformats-officedocument.presentationml.presentation"){$post_type="pptx";$isAlternativeFile=true;}
+else if($post_type=="contest-gallery-youtube"){$post_type="ytb";$isAlternativeFile=true;}
+else if($post_type=="contest-gallery-twitter"){$post_type="twt";$isAlternativeFile=true;}
+else if($post_type=="contest-gallery-instagram"){$post_type="inst";$isAlternativeFile=true;}
+else if($post_type=="contest-gallery-tiktok"){$post_type="tkt";$isAlternativeFile=true;}
 //else if($post_type=="video/x-ms-wmv" && !$cgProFalse){$post_type="wmv";$isAlternativeFile=true;}
 //else if($post_type=="video/avi" && !$cgProFalse){$post_type="avi";$isAlternativeFile=true;}
 else{

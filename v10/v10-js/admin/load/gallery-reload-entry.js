@@ -131,7 +131,7 @@ cgJsClassAdmin.gallery.reload = {
         if(isWithSaveChanges){
             formPostData.append('cgIsRealFormSubmit',1);
         }
-
+        debugger
         // AJAX Call - Submit Form
         $.ajax({
             url: 'admin-ajax.php',
@@ -141,7 +141,7 @@ cgJsClassAdmin.gallery.reload = {
             contentType: false,
             processData: false
         }).done(function(response) {
-
+            debugger
             if(NewWpUploadWhichReplace){
                 $('#cgWpUploadToReplace').val('');// reset again
                 $('#cgNewWpUploadWhichReplace').val('');// reset again
@@ -167,18 +167,14 @@ cgJsClassAdmin.gallery.reload = {
             if(isWithSaveChanges && isReloadAfterSaleSettingsSave){
                 cgJsClassAdmin.gallery.functions.setForSellAjaxProcessing(cgJsClassAdmin.gallery.vars.ecommerce.activateSale.formPostData);
             }else{
-                $('#cgGalleryForm').find('#div'+id).replaceWith($response.find('#div'+id));
-                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Changes saved',true);
-                cgJsClassAdmin.gallery.vars.$cgReloadEntryLoaderClone.remove();
-                $('body').removeClass('cg_pointer_events_none cg_overflow_y_hidden');
 
-
+                // take care of order... this has to be done as first before replaceWith
                 if(!cgJsClassAdmin.gallery.vars.addedEcommerceImageForDownloadForReloadEntry){
                     cgJsClassAdmin.gallery.vars.addedEcommerceImageForDownloadForReloadEntry = [];
                 }
 
                 cgJsClassAdmin.gallery.vars.addedEcommerceImageForDownloadForReloadEntry[realId] = null;
-
+                debugger
                 // cgJsClassAdmin.gallery.vars.addedEcommerceImageForDownloadForReloadEntry[realId] will be set here
                 $response.find('script[data-cg-processing-for-reload-entry="true"]').each(function () {
                     var script = jQuery(this).html();
@@ -191,6 +187,13 @@ cgJsClassAdmin.gallery.reload = {
                 }else{
                     cgJsClassAdmin.gallery.vars.addedEcommerceImageForDownload[realId] = null;
                 }
+
+                $('#cgGalleryForm').find('#div'+id).replaceWith($response.find('#div'+id));
+                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Changes saved',true);
+                cgJsClassAdmin.gallery.vars.$cgReloadEntryLoaderClone.remove();
+                $('body').removeClass('cg_pointer_events_none cg_overflow_y_hidden');
+                debugger
+                cgJsClassAdmin.gallery.functions.loadBlockquote($,realId);
 
             }
 

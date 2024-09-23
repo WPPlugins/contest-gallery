@@ -74,9 +74,9 @@ echo "<div style='margin-top: 7px; height:35px;'>";
 ?>
 
     <!--<input type="number" value="" class="regular-text process_custom_images" id="process_custom_images" name="" max="10" min="1" step="10">-->
-    <div style="display:flex;float:left;" id="cgAddImagesWpUploader">
-        <button data-cg-gid="<?php echo $GalleryID; ?>" class="cg_upload_wp_images_button button cg_backend_button_gallery_action" style="margin-right: 15px;">Add files</button>
-        <br>
+    <div style="display:flex;flex-flow: column;align-items: flex-start;" id="cgAddImagesWpUploader">
+        <button data-cg-gid="<?php echo $GalleryID; ?>" class="cg_upload_wp_images_button button cg_backend_button_gallery_action" style="width: fit-content;">Add Files / Social embed</button>
+        <span style="margin-top: 5px;display:block;">Social embed: YouTube, Twitter, Instagram, TikTok</span>
     </div>
 
 <?php
@@ -139,7 +139,8 @@ if ($_POST['contest_gal1ery_create_zip']==true or ($_POST['chooseAction1'] == 4 
 
     if(!empty($_POST['contest_gal1ery_create_zip'])){
 
-        $selectSQLall = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' AND WpUpload>0");
+        $selectSQLall = $wpdb->get_results( "SELECT * FROM $tablename WHERE GalleryID = '$GalleryID' AND WpUpload>0 AND NOT (ImgType = 'ytb' OR ImgType = 'inst' OR ImgType = 'tkt' OR ImgType = 'twt')");
+
         foreach($selectSQLall as $value){
                 if(!empty($value->MultipleFiles) && $value->MultipleFiles!='""'){
                     $MultipleFilesUnserialized = unserialize($value->MultipleFiles);

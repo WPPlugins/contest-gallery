@@ -230,8 +230,23 @@ if(is_user_logged_in()){
 $wp_upload_dir = wp_upload_dir();
 
 $imageDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-data/*.json');
+$WpUserIds = $wpdb->get_results($wpdb->prepare(
+	"
+                                SELECT id, WpUserId 
+                                FROM $tablename 
+                                WHERE GalleryID = %d 
+                            ",
+	$galeryID
+));
+
+$WpUserIdsArray = [];
+foreach ($WpUserIds as $WpUserIdRow){
+	$WpUserIdsArray[$WpUserIdRow->id] = $WpUserIdRow->WpUserId;
+}
+
 $jsonImagesData = [];
 $isNotActivatedForSelling = false;
+$hasEcommerceEntry = false;
 foreach ($imageDataJsonFiles as $jsonFile) {
     $jsonFileData = json_decode(file_get_contents($jsonFile),true);
     $stringArray= explode('/image-data-',$jsonFile);
@@ -240,6 +255,10 @@ foreach ($imageDataJsonFiles as $jsonFile) {
     /*if(empty($jsonImagesDataReserve[$imageId])){
         continue;
     }*/
+    if(!empty($jsonFileData['EcommerceEntry'])){// so data will be also displayed in other types of cg_gallery shortcodes also... not only cg_gallery_ecommerce
+	    $hasEcommerceEntry = true;
+    }
+
     if($isOnlyGalleryEcommerce && empty($jsonFileData['EcommerceEntry'])){
         if(!empty($entryId) && ($entryId ==  $imageId)){
 	        $isNotActivatedForSelling = true;
@@ -252,6 +271,9 @@ foreach ($imageDataJsonFiles as $jsonFile) {
     }
     $jsonImagesData[$imageId] = $jsonFileData;
 }
+    if(!empty($WpUserIdsArray[$imageId])){
+	    $jsonImagesData[$imageId]['WpUserId'] = $WpUserIdsArray[$imageId];
+    }
 }
 
 // don't change the order with deactivated check, this is so far the best order logic combination
@@ -269,6 +291,24 @@ if(!empty($entryId) && !empty($cgEntryId) && $entryId==$cgEntryId && empty($json
 include(__DIR__ ."/../../check-language.php");
 include(__DIR__ ."/../../check-language-general.php");
 include(__DIR__ ."/../../check-language-ecommerce.php");
+
+
+if(!empty($entryId) && $shortcode_name == 'cg_gallery_user'){
+    $isNotUsersEntryId = false;
+    if(!is_user_logged_in()){
+        $isNotUsersEntryId = true;
+    }else{
+        $WpUserId = get_current_user_id();
+        $WpUserIdToCheck = $wpdb->get_var("SELECT WpUserId FROM $tablename WHERE id = '$entryId'");
+        if($WpUserId!=$WpUserIdToCheck){
+            $isNotUsersEntryId = true;
+        }
+    }
+    if($isNotUsersEntryId){
+        echo '<p style="text-align: center;margin-top: 50px;font-size: 22px;"><b>'.$language_OnlyVisibleForRegisteredAndLoggedInOwner.'</b></p>';
+        return;
+    }
+}
 
 ###NORMAL###
 cg_reset_to_normal_version_options_if_required($galeryID,$wp_upload_dir);
@@ -345,32 +385,6 @@ if(($options['pro']['RegUserGalleryOnly']==1 && $is_user_logged_in == false) || 
 
 if($isShowGallery == true){
 
-    // check if sort values files exists
-    if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-sort-values.json")){
-    }else{
-
-        $jsonImagesSortValuesFile = $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-sort-values.json";
-
-    }
-    // check if sort values files exists --- ENDE
-
-    // check if image-info-values-file-exists
-    if(!file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-info-values.json")){
-    //    cg_actualize_all_images_data_info_file($galeryID);
-    }else{
-
-        $jsonImagesInfoValuesFile = $wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-images-info-values.json";
-
-        if(filesize($jsonImagesInfoValuesFile)<10){// then must be empty array or empty file and have to be repaired
-     //       cg_actualize_all_images_data_info_file($galeryID);
-        }else{
-
-            $frontendAddedImagesDir = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-or-removed-images';
-
-        }
-
-    }
-
     // if users were deleted
     if(file_exists($wp_upload_dir['basedir'] . "/contest-gallery/gallery-id-".$galeryID."/json/".$galeryID."-deleted-image-ids.json")){
         cg_actualize_all_images_data_deleted_images($galeryID);
@@ -387,8 +401,8 @@ if($isShowGallery == true){
         fclose($fp);
     }
 
-    $userIP = sanitize_text_field(cg_get_user_ip());
-    $userIPtype = sanitize_text_field(cg_get_user_ip_type());
+    $userIP = cg1l_sanitize_method(cg_get_user_ip());
+    $userIPtype = cg1l_sanitize_method(cg_get_user_ip_type());
     $userIPisPrivate = cg_check_if_ip_is_private($userIP);
     $userIPtypesArray = cg_available_ip_getter_types();
 

@@ -207,10 +207,6 @@ else {
     }
     $countVotesOfUserPerGallery = 0;
 
-    if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes')){
-        mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes',0755,true);
-    }
-
     //$ratingFileData = cg_check_and_repair_image_file_data($galeryID,$pictureID,$ratingFileData,$IsModernFiveStar);
 
     if(empty($ratingFileData['Category'])){// repair here for sure
@@ -318,7 +314,7 @@ else {
         return;
     }
 
-    $userIP = sanitize_text_field(cg_get_user_ip());
+    $userIP = cg1l_sanitize_method(cg_get_user_ip());
     if(empty($userIP) OR $userIP == 'unknown'){
         ?>
         <script data-cg-processing="true">
@@ -684,14 +680,6 @@ else {
             </script>
             <?php
 
-            // simply create empty file for later check
-            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
-            $fp = fopen($jsonFile, 'w');
-            fwrite($fp, '');
-            fclose($fp);
-
-            //cg_actualize_all_images_data_sort_values_file($galeryID);
-
             return;
 
 
@@ -711,14 +699,6 @@ else {
 
             </script>
             <?php
-
-            // simply create empty file for later check
-            $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
-            $fp = fopen($jsonFile, 'w');
-            fwrite($fp, '');
-            fclose($fp);
-
-            //cg_actualize_all_images_data_sort_values_file($galeryID);
 
             return;
 
@@ -986,17 +966,6 @@ else {
 
         </script>
         <?php
-
-        // simply create empty file for later check
-        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.time().'.txt';
-        $fp = fopen($jsonFile, 'w');
-        fwrite($fp, '');
-        fclose($fp);
-
-        if($cookieVotingJustActivated == false){
-           // cg_actualize_all_images_data_sort_values_file($galeryID);
-        }
-
 
     }
 

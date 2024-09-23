@@ -44,13 +44,13 @@
            cgJsClass.gallery.vars.ecommerce.is_admin = <?php echo json_encode(is_admin()); ?>;
            cgJsClass.gallery.vars.ecommerce.isFromOrderSummary = <?php echo json_encode($isFromOrderSummary); ?>;
            if(!cgJsClass.gallery.vars.ecommerce.isFromOrderSummary){
-           cgJsClass.gallery.vars.ecommerce.currenciesArray = <?php echo json_encode($currenciesArray); ?>;
-           cgJsClass.gallery.vars.ecommerce.ecommerceOptions = <?php echo json_encode($ecommerceOptions); ?>;
-           cgJsClass.gallery.vars.ecommerce.ecommerceCountries = <?php echo json_encode($ecommerceCountries); ?>;
-           cgJsClass.gallery.vars.ecommerce.isEcommerceTest = <?php echo json_encode($isEcommerceTest); ?>;
-           cgJsClass.gallery.vars.ecommerce.isEcommerceDev = <?php echo json_encode(false); ?>;
-           cgJsClass.gallery.vars.ecommerce.ecommerceCountriesStatesCodes = <?php echo json_encode($ecommerceCountriesStatesCodes); ?>;
-       }
+               cgJsClass.gallery.vars.ecommerce.currenciesArray = <?php echo json_encode($currenciesArray); ?>;
+               cgJsClass.gallery.vars.ecommerce.ecommerceOptions = <?php echo json_encode($ecommerceOptions); ?>;
+               cgJsClass.gallery.vars.ecommerce.ecommerceCountries = <?php echo json_encode($ecommerceCountries); ?>;
+               cgJsClass.gallery.vars.ecommerce.isEcommerceTest = <?php echo json_encode($isEcommerceTest); ?>;
+               cgJsClass.gallery.vars.ecommerce.isEcommerceDev = <?php echo json_encode(false); ?>;
+               cgJsClass.gallery.vars.ecommerce.ecommerceCountriesStatesCodes = <?php echo json_encode($ecommerceCountriesStatesCodes); ?>;
+           }
     }
 
 </script>

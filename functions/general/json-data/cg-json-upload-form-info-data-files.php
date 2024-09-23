@@ -284,49 +284,6 @@ if(!function_exists('cg_json_upload_form_info_data_files')){
 
             }
 
-
-            if(!empty($collectAllArrayDataForImage)){
-
-                if(file_exists($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json')){
-
-                    $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
-                    $fp = fopen($jsonFile, 'r');
-                    $allImagesInfoDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
-                    fclose($fp);
-
-                }
-
-                if(!empty($allImagesInfoDataArray)){
-
-                    foreach ($collectAllArrayDataForImage as $imageId => $imageInfoValues){
-
-                        $allImagesInfoDataArray[$imageId] = $imageInfoValues;
-
-                    }
-
-                }else{
-
-                    $allImagesInfoDataArray = $collectAllArrayDataForImage;
-
-                }
-
-                /*            echo "<pre>";
-                            print_r($allImagesInfoDataArray);
-                            echo "</pre>";*/
-
-                $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-images-info-values.json';
-                $fp = fopen($jsonFile, 'w');
-                fwrite($fp, json_encode($allImagesInfoDataArray));
-                fclose($fp);
-
-                $tstampFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-gallery-image-info-tstamp.json';
-                $fp = fopen($tstampFile, 'w');
-                fwrite($fp, json_encode(time()));
-                fclose($fp);
-
-            }
-
-
         }else{
 
             // hier gehts weiter, leere files anlegen!!!!!!!!

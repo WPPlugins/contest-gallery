@@ -394,6 +394,11 @@ foreach($selectSQL4 as $value4){
     $InformAdminActivationURL = contest_gal1ery_convert_for_html_output_without_nl2br($value4->InformAdminActivationURL);
     $InformAdminActivationURLDisabled = ($value4->InformAdminAllowActivateDeactivate!=1) ? 'cg_disabled_override' : '';
 
+	$ConsentYoutube = ($value4->ConsentYoutube==1) ? 'checked' : '';
+	$ConsentTwitter = ($value4->ConsentTwitter==1) ? 'checked' : '';
+	$ConsentInstagram = ($value4->ConsentInstagram==1) ? 'checked' : '';
+	$ConsentTikTok = ($value4->ConsentTikTok==1) ? 'checked' : '';
+
 }
 
 

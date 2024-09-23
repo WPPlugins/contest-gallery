@@ -44,6 +44,7 @@ cgJsClassAdmin.gallery.functions.initDownloadSale = function($,$cgSellContainer,
             if((WpUploadFilesForSaleArrayLoaded.indexOf(WpUpload)>-1 || cgJsClassAdmin.gallery.vars.WpUploadFilesForSaleArrayNew.indexOf(WpUpload)>-1) && cgJsClassAdmin.gallery.vars.removedWpUploadIdsFromSale.indexOf(WpUpload)===-1){
                 cg_file_check = 'cg_checked';
             }
+
             if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order].type=='image') {
                 if(!firstCheckedImageOrder && cg_file_check=='cg_checked'){
                     firstCheckedImageOrder = order;
@@ -54,10 +55,16 @@ cgJsClassAdmin.gallery.functions.initDownloadSale = function($,$cgSellContainer,
                 var backgroundUrl = cgJsClassAdmin.gallery.getBackgroundUrl($sortableDiv.find('.cg_backend_info_container'),realId,order,WpUpload);
                 $cgSellContainer.find( '#cgSellSelectFilesForSaleSelectContainer').append($('<div class="cg_file_container cg_file_img_container" data-cg-real-id="'+realId+'" data-cg-order="'+order+'"  data-cg-wp-upload="'+WpUpload+'" data-cg-type="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order].type+'"><div class="cg_file cg_file_img" style="background-image: url('+backgroundUrl+')" ></div><div  class="cg_file_checkbox '+cg_file_check+'"></div></div>'));
             }else{
+                var cg_is_embed = '';
+                if(fileType=='inst' || fileType=='tkt' || fileType=='twt' || fileType=='ytb'){
+                    cg_is_embed = 'cg_is_embed';
+                    NamePic = 'Social embed not selectable';
+                }
                 var cg_file_video = '';
                 if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order].type=='video') {cg_file_video = 'cg_file_video';}
-                $cgSellContainer.find( '#cgSellSelectFilesForSaleSelectContainer').append($('<div class="cg_file_container" data-cg-real-id="'+realId+'" data-cg-order="'+order+'"  data-cg-wp-upload="'+WpUpload+'" data-cg-type="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order].type+'"><div class="cg_file cg_file_'+fileType+' '+cg_file_video+' " ></div><div  class="cg_file_checkbox '+cg_file_check+'"></div><span class="cg_post_title">'+NamePic+'</span></div>'));
+                $cgSellContainer.find( '#cgSellSelectFilesForSaleSelectContainer').append($('<div class="cg_file_container '+cg_is_embed+'" data-cg-real-id="'+realId+'" data-cg-order="'+order+'"  data-cg-wp-upload="'+WpUpload+'" data-cg-type="'+cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order].type+'"><div class="cg_file cg_file_'+fileType+' '+cg_file_video+' " ></div><div  class="cg_file_checkbox '+cg_file_check+'"></div><span class="cg_post_title">'+NamePic+'</span></div>'));
             }
+
         }
         debugger
         if(firstCheckedImageOrder){

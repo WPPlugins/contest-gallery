@@ -162,8 +162,8 @@ if($is_user_logged_in){
     }
 }
 
-$userIP = sanitize_text_field(cg_get_user_ip());
-$userIPtype = sanitize_text_field(cg_get_user_ip_type());
+$userIP = cg1l_sanitize_method(cg_get_user_ip());
+$userIPtype = cg1l_sanitize_method(cg_get_user_ip_type());
 $userIPisPrivate = cg_check_if_ip_is_private($userIP);
 $userIPtypesArray = cg_available_ip_getter_types();
 
@@ -357,7 +357,7 @@ $ecommerceOptions = [];
 $ecommerceCountries = [];
 $ecommerceCountriesStatesCodes = [];
 
-if((!empty($isOnlyGalleryEcommerce) || !empty($isOnlyUploadFormEcommerce)) && intval($options['general']['Version'])>=22){
+if((!empty($isOnlyGalleryEcommerce) || !empty($isOnlyUploadFormEcommerce) || $hasEcommerceEntry) && intval($options['general']['Version'])>=22){
 
     $ecommerceCountries = cg_get_countries();
 
@@ -674,13 +674,15 @@ if(!$isOnlyUploadForm && !$isOnlyContactForm){
     </pre>
     <?php
 
-    //$imagesSortValuesFullData = json_decode(file_get_contents($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$realGid.'/json/'.$realGid.'-images-sort-values.json'),true);
     $imagesSortValuesFullData = $jsonImagesData;
     if(!empty($entryId)){
         if(!empty($imagesSortValuesFullData[$entryId])){
             $imagesSortValuesFullDataBefore = $imagesSortValuesFullData;
             $imagesSortValuesFullData = [];
             $imagesSortValuesFullData[$entryId] = $imagesSortValuesFullDataBefore[$entryId];
+	        if(!empty($WpUserIdsArray[$entryId])){
+		        $imagesSortValuesFullData[$entryId]['WpUserId'] = $WpUserIdsArray[$entryId];
+	        }
         }else{
             $imagesSortValuesFullData = [];
         }
@@ -703,6 +705,20 @@ if(!$isOnlyUploadForm && !$isOnlyContactForm){
 
     $commentsDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/*.json');
     $jsonCommentsData = [];
+
+	$commentsWpUserIds = $wpdb->get_results($wpdb->prepare(
+		"
+                                SELECT id, WpUserId 
+                                FROM $tablenameComments
+                                WHERE GalleryID = %d 
+                            ",
+		$galeryID
+	));
+	$commentsWpUserIdsArray = [];
+    foreach ($commentsWpUserIds as $commentsWpUserId){
+	    $commentsWpUserIdsArray[$commentsWpUserId->id] = $commentsWpUserId->WpUserId;
+    }
+
     foreach ($commentsDataJsonFiles as $jsonFile) {
         $jsonFileData = json_decode(file_get_contents($jsonFile),true);
         if(!empty($jsonFileData)){
@@ -712,6 +728,11 @@ if(!$isOnlyUploadForm && !$isOnlyContactForm){
                 continue;
             }else{
                 $jsonCommentsData[$imageId] = $jsonFileData;
+                        foreach ($jsonCommentsData[$imageId] as $key => $array){
+		            if(!empty($jsonCommentsData[$imageId][$key]['insert_id']) && !empty($commentsWpUserIdsArray[$jsonCommentsData[$imageId][$key]['insert_id']])){
+			            $jsonCommentsData[$imageId][$key]['WpUserId'] = $commentsWpUserIdsArray[$jsonCommentsData[$imageId][$key]['insert_id']];
+                    }
+	            }
             }
         }
     }
@@ -741,6 +762,9 @@ if(!$isOnlyUploadForm && !$isOnlyContactForm){
             continue;
         }else{
             $jsonInfoData[$imageId] = $jsonFileData;
+	        if(!empty($WpUserIdsArray[$imageId])){
+		        $jsonInfoData[$imageId]['WpUserId'] = $WpUserIdsArray[$imageId];
+	        }
         }
     }
 

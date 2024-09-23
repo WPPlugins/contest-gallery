@@ -821,7 +821,11 @@ if(!function_exists('contest_gal1ery_create_table')){
             WpPageParentRedirectURL TEXT DEFAULT '',
             RedirectURLdeletedEntry TEXT DEFAULT '',
             InformAdminAllowActivateDeactivate TINYINT DEFAULT 0,
-            InformAdminActivationURL TEXT DEFAULT ''
+            InformAdminActivationURL TEXT DEFAULT '',
+            ConsentYoutube TINYINT DEFAULT 0,
+            ConsentTwitter TINYINT DEFAULT 0,
+            ConsentInstagram TINYINT DEFAULT 0,
+            ConsentTikTok TINYINT DEFAULT 0
 			) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
                 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
                 dbDelta($sql);

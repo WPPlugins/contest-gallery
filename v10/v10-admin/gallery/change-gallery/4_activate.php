@@ -248,6 +248,7 @@
                 else if($object->post_mime_type=="video/x-ms-wmv"){$isAlternativeFile=true;}
                 else if($object->post_mime_type=="video/quicktime"){$isAlternativeFile=true;}
                 else if($object->post_mime_type=="video/webm"){$isAlternativeFile=true;}
+                else if($object->post_mime_type=="contest-gallery-youtube"){$isAlternativeFile=true;}
 
                 if(!$isAlternativeFile && intval($galeryrow->Version)<17){
                     include('4_2_fb-creation.php');

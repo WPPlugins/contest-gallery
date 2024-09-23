@@ -1,10 +1,20 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
-$galeryID = intval(sanitize_text_field($_REQUEST['gid']));
-$galeryIDuser = sanitize_text_field($_REQUEST['galeryIDuser']);
-$galleryHash = sanitize_text_field($_REQUEST['galleryHash']);
-$cgPageUrl = sanitize_text_field($_REQUEST['cgPageUrl']);
+global $wpdb;
+$tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
+$tablename = $wpdb->prefix . "contest_gal1ery";
+$tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
+$tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
+$tablename_user_comment_mails = $wpdb->prefix . "contest_gal1ery_user_comment_mails";
+$wp_users = $wpdb->prefix . "users";
+
+$_POST = cg1l_sanitize_post($_POST);
+
+$galeryID = intval($_POST['gid']);
+$galeryIDuser = $_POST['galeryIDuser'];
+$galleryHash = $_POST['galleryHash'];
+$cgPageUrl = $_POST['cgPageUrl'];
 $galleryHashDecoded = wp_salt( 'auth').'---cngl1---'.$galeryIDuser;
 $galleryHashToCompare = cg_hash_function('---cngl1---'.$galeryIDuser, $galleryHash);
 
@@ -62,14 +72,27 @@ if(!is_dir($scriptCheckFolderDay)){
 
 $scriptCheckFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/script-exec-check';
 
-$userIP = sanitize_text_field(cg_get_user_ip());
+$userIP = cg1l_sanitize_method(cg_get_user_ip());
 $userIPforFile = str_replace(':','_',$userIP);
+$isFlooding = false;
 
 $userIpFileWithTime = $scriptCheckFolderDay.'/'.$userIPforFile;
 
 if(is_file($userIpFileWithTime)){
     $fileTime = intval(file_get_contents($userIpFileWithTime));
-    if(time()-9<$fileTime){
+    if((time()-9)<$fileTime){
+	    $isFlooding = true;
+    }
+	//file_put_contents($userIpFileWithTime,time()); no put in file anymore since 23.1.3
+}else{
+	$timestampToCompare = $wpdb->get_var( "SELECT Timestamp FROM $tablenameComments WHERE IP='$userIP'");
+	if(!empty($timestampToCompare) && (time()-9)<$timestampToCompare){
+		$isFlooding = true;
+	}
+	//file_put_contents($userIpFileWithTime,time()); no put in file anymore since 23.1.3
+}
+
+if($isFlooding){
         ?>
         <script data-cg-processing="true">// if this exists then everything is fine. Will check if this exits or not
             var gid = <?php echo json_encode($galeryIDuser); ?>;
@@ -79,10 +102,6 @@ if(is_file($userIpFileWithTime)){
         echo "code 617 - stop flodding";
         return;
     }
-    file_put_contents($userIpFileWithTime,time());
-}else{
-    file_put_contents($userIpFileWithTime,time());
-}
 
 // remove folders of not current day if exists
 foreach(glob($scriptCheckFolder.'/*') as $dayFolder){
@@ -93,7 +112,7 @@ foreach(glob($scriptCheckFolder.'/*') as $dayFolder){
 // check script execution to avoid flooding via reload by developer tools --- END
 
 // set already here maybe required for not logged in message
-$pictureID = absint(sanitize_text_field($_REQUEST['pid']));
+$pictureID = absint($_POST['pid']);
 
 if(isset($options['pro']['CheckLoginComment']) && $options['pro']['CheckLoginComment']==1 AND !is_user_logged_in()){
     ?>
@@ -117,12 +136,12 @@ if(isset($options['pro']['CheckLoginComment']) && $options['pro']['CheckLoginCom
    // return;
 //}
 
-$Name = sanitize_text_field($_REQUEST['name']);
+$Name = $_POST['name'];
 $Name = trim(stripslashes($Name));
 $Name = htmlentities($Name, ENT_QUOTES);
 $Name = substr($Name,0,300);// 100 is max as message in frontend but because of smylies it can be some more
 
-$Comment = sanitize_textarea_field($_REQUEST['comment']);
+$Comment = $_POST['comment'];
 $Comment = trim(stripslashes($Comment));
 $Comment = nl2br(htmlspecialchars($Comment, ENT_QUOTES));
 $Comment = substr($Comment,0,3000);// 1000 is max as message in frontend but because of smilies it can be some more
@@ -130,30 +149,28 @@ $Comment = substr($Comment,0,3000);// 1000 is max as message in frontend but bec
 $unix = time();
 $date = date("Y-m-d H:i",$unix);
 
-// write database
-global $wpdb;
-$tablename = $wpdb->prefix . "contest_gal1ery";
-$tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
-$tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
-$tablename_mail_user_comment = $wpdb->prefix . "contest_gal1ery_mail_user_comment";
-$tablename_user_comment_mails = $wpdb->prefix . "contest_gal1ery_user_comment_mails";
-$wp_users = $wpdb->prefix . "users";
-
-$userIP = sanitize_text_field(cg_get_user_ip());
-
 $WpUserId=0;
+$IsWpUser=0;
 if(is_user_logged_in()){
     $WpUserId = get_current_user_id();
+	$IsWpUser = 1;
 }
 
-/*$wpdb->query( $wpdb->prepare(
+$Active = 0;
+if(!empty($options['pro']['ReviewComm'])){
+	$Active = 2;
+}
+
+$wpdb->query( $wpdb->prepare(
     "
 				INSERT INTO $tablenameComments
-				( id, pid, GalleryID, Name, Date, Comment, Timestamp,IP,WpUserId)
-				VALUES ( %s,%d,%d,%s,%s,%s,%d,%s,%d)
+				( id, pid, GalleryID, Name, Date, Comment, Timestamp,IP,WpUserId,Active)
+				VALUES ( %s,%d,%d,%s,%s,%s,%d,%s,%d,%d)
 			",
-    '',$pictureID,$galeryID,$Name,$date,$Comment,$unix,$userIP,$WpUserId
-) );*/
+    '',$pictureID,$galeryID,$Name,$date,$Comment,$unix,$userIP,$WpUserId,$Active
+) );
+
+$insert_id = $wpdb->insert_id;
 
 //$lastCommentId = $wpdb->get_var("SELECT id FROM $tablenameComments WHERE pid = '$pictureID' ORDER BY id DESC LIMIT 0, 1");
 
@@ -170,20 +187,17 @@ if(empty($commentsFileData)){
     $commentsFileData = array();
 }
 
-$Active = 0;
-if(!empty($options['pro']['ReviewComm'])){
-    $Active = 2;
-}
-
 $commentsFileData[$lastCommentId] = array();
 $commentsFileData[$lastCommentId]['date'] = $date;
 $commentsFileData[$lastCommentId]['timestamp'] = $unix;
 $commentsFileData[$lastCommentId]['name'] = $Name;
 $commentsFileData[$lastCommentId]['comment'] = $Comment;
-$commentsFileData[$lastCommentId]['WpUserId'] = $WpUserId;
+$commentsFileData[$lastCommentId]['IsWpUser'] = $IsWpUser;
+$commentsFileData[$lastCommentId]['insert_id'] = $insert_id;
+//$commentsFileData[$lastCommentId]['WpUserId'] = $WpUserId;
 $commentsFileData[$lastCommentId]['ReviewTstamp'] = '';
 $commentsFileData[$lastCommentId]['Active'] = $Active;
-$commentsFileData[$lastCommentId]['userIP'] = $userIP;
+//$commentsFileData[$lastCommentId]['userIP'] = $userIP;
 
 $commentsFileDataTheOnlyOneComment = array();;
 $commentsFileDataTheOnlyOneComment[$lastCommentId] = array();
@@ -191,10 +205,12 @@ $commentsFileDataTheOnlyOneComment[$lastCommentId]['date'] = $date;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['timestamp'] = $unix;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['name'] = $Name;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['comment'] = $Comment;
-$commentsFileDataTheOnlyOneComment[$lastCommentId]['WpUserId'] = $WpUserId;
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['IsWpUser'] = $IsWpUser;
+$commentsFileDataTheOnlyOneComment[$lastCommentId]['insert_id'] = $insert_id;
+//$commentsFileDataTheOnlyOneComment[$lastCommentId]['WpUserId'] = $WpUserId;
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['ReviewTstamp'] = '';
 $commentsFileDataTheOnlyOneComment[$lastCommentId]['Active'] = $Active;
-$commentsFileDataTheOnlyOneComment[$lastCommentId]['userIP'] = $userIP;
+//$commentsFileDataTheOnlyOneComment[$lastCommentId]['userIP'] = $userIP;
 
 $fp = fopen($commentsFile, 'w');
 fwrite($fp,json_encode($commentsFileData));
@@ -246,7 +262,6 @@ $countCommentsTotal = $countCommentsSQL + $fileImageCommentsDirCount;
 
 $ratingCommentsData['CountC'] = $countCommentsTotal;
 
-// the rest will be done in cg_actualize_all_images_data_sort_values_file
 $wpdb->update(
     "$tablename",
     array('CountC' => $countCommentsTotal, 'CountCtoReview' => $countCountCtoReview),
@@ -260,19 +275,6 @@ $wpdb->update(
 $fp = fopen($dataFile, 'w');
 fwrite($fp,json_encode($ratingCommentsData));
 fclose($fp);
-
-if(!is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes')){
-    mkdir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes',0755,true);
-}
-
-// simply create empty file for later check
-$jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/frontend-added-votes/'.$pictureID.'-'.$unix.'.txt';
-$fp = fopen($jsonFile, 'w');
-fwrite($fp, '');
-fclose($fp);
-
-// cg_actualize_all_images_data_sort_values_file will be done regullary when sites reload.
-//do_action('cg_actualize_all_images_data_sort_values_file',$galeryID);
 
 $commentsDataJsonFiles = glob($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/image-comments/*.json');
 $jsonCommentsData = [];

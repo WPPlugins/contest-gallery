@@ -51,6 +51,7 @@ HEREDOC;
         echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row">
                     <div id="cg_main_options_tab_second_row_inner" class="cg_main_options_tab_row">
+                      <div class='cg_view_select cg_view_select_icons' cg-data-view="#view20" data-count="20"><a class="cg_view_select_link" cg-data-view="#view20" cg-data-href="cgViewHelper20">Social embed</a></div>
                         <div class='cg_view_select cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view10" data-count="10"><a class="cg_view_select_link" cg-data-view="#view10" cg-data-href="cgViewHelper10">General</a></div>
                       <div class='cg_view_select cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#statusRepairMail" data-count="16"><a class="cg_view_select_link" cg-data-view="#statusRepairMail" cg-data-href="statusRepairMail">Status, repair, mail</a></div>
                       <div class='cg_view_select cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view11" data-count="11"><a class="cg_view_select_link" cg-data-view="#view11" cg-data-href="cgViewHelper11">Registration</a></div>
@@ -86,6 +87,7 @@ HEREDOC;
         echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row">
                     <div id="cg_main_options_tab_second_row_inner" class="cg_main_options_tab_row">
+                      <div class='cg_view_select' cg-data-view="#view20" data-count="20"><a class="cg_view_select_link" cg-data-view="#view20" cg-data-href="cgViewHelper20">Social embed</a></div>
                        <div class='cg_view_select cg_v14_note_caret' cg-data-view="#statusRepairMail" data-count="14"><a class="cg_view_select_link" cg-data-view="#statusRepairMail" cg-data-href="statusRepairMail" id="statusRepairMail">Status, repair, mail</a></div>
                       <div class='cg_view_select $cg_v14_note_caret' cg-data-view="#view10" data-count="10"><a class="cg_view_select_link" cg-data-view="#view10" cg-data-href="cgViewHelper10" style="$cg_v14_email_confirmation_disabled_style">E-mail confirmation e-mail</a></div>
                       <div class='cg_view_select $cg_v14_note_caret' cg-data-view="#view11" data-count="11"><a class="cg_view_select_link" cg-data-view="#view11" cg-data-href="cgViewHelper11">Registration</a></div>
@@ -250,7 +252,7 @@ HEREDOC;
 <div class="cg_view cgVotingOptions cgViewHelper4" id="cgVotingOptions">
 HEREDOC;
 
-$userIP = sanitize_text_field(cg_get_user_ip());
+$userIP = cg1l_sanitize_method(cg_get_user_ip());
 
     $userIPunknown = '';
 
@@ -315,6 +317,15 @@ HEREDOC;
     include(__DIR__.'/views-content/view-icons-options.php');
 
     echo "</div>";
+
+    echo <<<HEREDOC
+            <h4 id="view20" class="cg_view_header">Social embed</h4>
+            <div class="cg_view cgViewHelper20" >
+HEREDOC;
+	include(__DIR__.'/views-content/view-youtube-options.php');
+
+    echo "</div>";
+
 }
 
 if($isEditTranslationsOnly){

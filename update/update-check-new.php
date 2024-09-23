@@ -42,18 +42,44 @@ if(!isset($errorsArray)){
 // add collate where is required and might be missing
 
 // Collation check for input entries was added in 21.0.1
-$tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
-$tableStatus =  $wpdb->get_results("SHOW TABLE STATUS where name like '$tablenameEntries'");
+//$tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
+$tableStatus =  $wpdb->get_results("SHOW TABLE STATUS where name like '$tablename_entries'");
 if(isset($tableStatus[0]) && isset($tableStatus[0]->Collation) && $tableStatus[0]->Collation!='utf8mb4_unicode_520_ci'){
     //if(!$wpdb->query("ALTER TABLE $tablenameEntries CONVERT TO CHARACTER SET 'utf8mb4_unicode_520_ci' ")){
-    if(!$wpdb->query("ALTER TABLE $tablenameEntries CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci")){
+    if(!$wpdb->query("ALTER TABLE $tablename_entries CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci")){
         $wpdb->show_errors();
         ob_start();
         $wpdb->print_error();
-        $errorsArray[$tablenameEntries] = ob_get_clean();
+        $errorsArray[$tablename_entries] = ob_get_clean();
     }
 }
 
+// Collation check for entries tablename was added in 23.0.0, Collation required for youtube names
+//$tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
+$tableStatus =  $wpdb->get_results("SHOW TABLE STATUS where name like '$tablename'");
+if(isset($tableStatus[0]) && isset($tableStatus[0]->Collation) && $tableStatus[0]->Collation!='utf8mb4_unicode_520_ci'){
+    //if(!$wpdb->query("ALTER TABLE $tablename CONVERT TO CHARACTER SET 'utf8mb4_unicode_520_ci' ")){
+    if(!$wpdb->query("ALTER TABLE $tablename CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci")){
+        $wpdb->show_errors();
+        ob_start();
+        $wpdb->print_error();
+        $errorsArray[$tablename] = ob_get_clean();
+    }
+}
+
+// Collation check for entries $tablename_comments was added in 23.1.3, Collation required for comments
+// was not set between previous versions, insert in database was removed and then set back in 23.1.3 for IP and WpUserId, set in json files still exists also parallely without IP and WpUserId
+//$tablename_comments = $wpdb->prefix . "contest_gal1ery_entries";
+$tableStatus =  $wpdb->get_results("SHOW TABLE STATUS where name like '$tablename_comments'");
+if(isset($tableStatus[0]) && isset($tableStatus[0]->Collation) && $tableStatus[0]->Collation!='utf8mb4_unicode_520_ci'){
+    //if(!$wpdb->query("ALTER TABLE $tablename_comments CONVERT TO CHARACTER SET 'utf8mb4_unicode_520_ci' ")){
+    if(!$wpdb->query("ALTER TABLE $tablename_comments CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci")){
+        $wpdb->show_errors();
+        ob_start();
+        $wpdb->print_error();
+        $errorsArray[$tablename_comments] = ob_get_clean();
+    }
+}
 // check here required because might be done twice because of corrections-and-improvements logic
 
 $databaseTablesAndColumnsArrayOfObjects = array();

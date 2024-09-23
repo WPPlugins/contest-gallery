@@ -25,6 +25,11 @@ cgJsClassAdmin.gallery.functions.initWatermarkSettings = function($,$cgSellConta
                 break;
             }
             var WpUpload = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order]['WpUpload'];
+            var ImgType = cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order]['ImgType'];
+            if(cgJsClassAdmin.gallery.functions.isEmbed(ImgType)){
+                continue;
+            }
+
             cgJsClassAdmin.gallery.vars.WatermarkSettings[WpUpload] = {};
             if(cgJsClassAdmin.gallery.vars.multipleFilesForPost[realId][order].type=='image') {
                 if(WatermarkSettings[WpUpload]){
@@ -41,8 +46,11 @@ cgJsClassAdmin.gallery.functions.initWatermarkSettings = function($,$cgSellConta
             }
         }
     }else{
-        debugger
         var WpUpload = parseInt($sortableDiv.find('.cg_wp_upload_id').val());
+        var ImgType = parseInt($sortableDiv.find('.cg_image_type_to_show').val());
+        if(cgJsClassAdmin.gallery.functions.isEmbed(ImgType)){
+            return;
+        }
         cgJsClassAdmin.gallery.vars.WatermarkSettings[WpUpload] = {};
         if(WatermarkSettings[WpUpload]){
                 cgJsClassAdmin.gallery.vars.WatermarkSettings[WpUpload]['WatermarkTitle'] = WatermarkSettings[WpUpload]['WatermarkTitle'];

@@ -2,7 +2,7 @@
 /*
 Plugin Name: Contest Gallery
 Description: Contact form, files, photos and videos upload contest gallery plugin for WordPress. Create contact forms for entries with or without file/image upload. Create user registration form. Create login form. Create responsive galleries and allow to vote for any kind of entries.
-Version: 22.1.0
+Version: 23.1.7
 Author: Contest Gallery
 Author URI: http://www.contest-gallery.com/
 Text Domain: contest-gallery
@@ -374,13 +374,12 @@ include('functions/general/cg-deactivate-images.php');
 include('functions/general/cg-plugin-mce-css-to-add.php');
 include('functions/general/cg-remove-folder-recursively.php');
 include('functions/general/json-data/cg-actualize-all-images-data-deleted-images.php');
-include('functions/general/json-data/cg-actualize-all-images-data-info-file.php');
 include('functions/general/json-data/cg-actualize-all-images-data-sort-values-file.php');
 include('functions/general/json-data/cg-actualize-all-images-data-sort-values-file-set-array.php');
-include('functions/general/json-data/cg-set-data-in-images-files-with-all-data.php');
 include('functions/backend/render/cg-shortcode-interval-configuration-container.php');
 include('functions/backend/render/cg-preview-images-to-delete-container.php');
 include('functions/backend/render/cg-multiple-files-for-post-container.php');
+include('functions/backend/render/cg-social-containers.php');
 include('functions/backend/render/cg-sort-gallery-files-container.php');
 include('functions/backend/render/cg-backend-background-drop.php');
 include('functions/backend/render/cg-backend-gallery-general.php');

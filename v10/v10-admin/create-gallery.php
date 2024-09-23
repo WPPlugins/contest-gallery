@@ -680,7 +680,8 @@ if(!empty($_POST['cg_create'])){
 					VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
 					CommNoteActive,ShowProfileImage,
 					AllowUploadJPG,AllowUploadPNG,AllowUploadGIF,AllowUploadICO,
-					AdditionalFiles,AdditionalFilesCount,ReviewComm,BackToGalleryButtonURL,WpPageParentRedirectURL,RedirectURLdeletedEntry,RegUserMaxUploadPerCategory
+					AdditionalFiles,AdditionalFilesCount,ReviewComm,BackToGalleryButtonURL,WpPageParentRedirectURL,RedirectURLdeletedEntry,RegUserMaxUploadPerCategory,
+					ConsentYoutube,ConsentTwitter,ConsentInstagram,ConsentTikTok
 					)
 					VALUES (%s,%d,%s,%s,
 					%d,%s,
@@ -698,7 +699,8 @@ if(!empty($_POST['cg_create'])){
                     %d,%d,%s,%s,
                     %d,%d,
                     %d,%d,%d,%d,
-                    %d,%d,%d,%s,%s,%s,%s
+                    %d,%d,%d,%s,%s,%s,%s,
+                    %d,%d,%d,%d
 					)
 				",
             '',$nextIDgallery,$ForwardAfterRegUrl,$ForwardAfterRegText,
@@ -717,7 +719,8 @@ if(!empty($_POST['cg_create'])){
             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
             $CommNoteActive,$ShowProfileImage,
             $AllowUploadJPG,$AllowUploadPNG,$AllowUploadGIF,$AllowUploadICO,
-            $AdditionalFiles,$AdditionalFilesCount,$ReviewComm,$BackToGalleryButtonURL,$WpPageParentRedirectURL,$RedirectURLdeletedEntry,$RegUserMaxUploadPerCategory
+            $AdditionalFiles,$AdditionalFilesCount,$ReviewComm,$BackToGalleryButtonURL,$WpPageParentRedirectURL,$RedirectURLdeletedEntry,$RegUserMaxUploadPerCategory,
+	        $ConsentYoutube,$ConsentTwitter,$ConsentInstagram,$ConsentTikTok
         ) );
 
         // Create a registry form and options for all galleries since 14.0.0
@@ -741,31 +744,6 @@ if(!empty($_POST['cg_create'])){
         $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-options.json', 'w');
         fwrite($fp, json_encode($jsonOptions));
         fclose($fp);
-
-        $tstampJson = array();
-        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-tstamp.json', 'w');
-        fwrite($fp, json_encode(time()));
-        fclose($fp);
-
-        $tstampJson = array();
-        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-sort-values-tstamp.json', 'w');
-        fwrite($fp, json_encode(time()));
-        fclose($fp);
-
-        $tstampJson = array();
-        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-images-sort-values.json', 'w');
-        fwrite($fp, json_encode(array()));
-        fclose($fp);// !important otherwise gallery will not load if there are no images
-
-        $tstampJson = array();
-        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-image-info-tstamp.json', 'w');
-        fwrite($fp, json_encode(time()));
-        fclose($fp);
-
-        $tstampJson = array();
-        $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-images-info-values.json', 'w');
-        fwrite($fp, json_encode(array()));
-        fclose($fp);// !important otherwise gallery will not load if there are no images
 
         // empty translations file
         $translations = array();
