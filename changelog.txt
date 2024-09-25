@@ -1,5 +1,8 @@
 Contest Gallery
 
+= V23.1.8 =
+* FIXED: Wrong entries URLs were displayed in certain cases in backend entries area.
+
 = V23.1.7 =
 * FIXED: Removed not required code which might cause processing break in rare cases.
 * FIXED: Sending entry activation mail for not registered user did not work if "Automatically activate users entries in frontend after frontend contact" was deactivated.

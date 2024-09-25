@@ -68,11 +68,15 @@ if(!function_exists('cg_get_guid')){
     // so in gallery... when user upload in frontend or user edit input field in frontend
     // otherwise use get_permalink cause it is page by WordPress and should be faster
     // since version 24 changing permalink is not possible so or so
-	function cg_get_guid($postId,$domain = '',$CgEntriesOwnSlugNameOption = 'contest-gallery', $Version = 0){
+	function cg_get_guid($postId,$domain = '',$CgEntriesOwnSlugNameOption = 'contest-gallery', $Version = 0,$permalink_structure = ''){
+		// get_permalink always most safest way to retrieve current url
+		return get_permalink($postId);
+
         global $wpdb;
         $table_posts = $wpdb->prefix."posts";
+		if(!empty($permalink_structure)){
+			if(intval($Version) < 24){
         $guid = $wpdb->get_var("SELECT guid FROM $table_posts WHERE ID = '$postId'");
-		if(!empty($guid)  && intval($Version) < 24){
 			$lastChar = substr($domain, -1);
 			if($lastChar=='/'){
 				$domain = substr($domain, 0, -1);
@@ -82,8 +86,20 @@ if(!function_exists('cg_get_guid')){
 				$lastPart = substr($lastPart,strpos($lastPart,'/')+1,strlen($lastPart));
 				$guid = $domain."/$CgEntriesOwnSlugNameOption/".$lastPart;
 			}
+				return get_permalink($postId);
+
+				//return $guid;
+			}else{
+				return get_permalink($postId);
+			}
+		}else{
+			$lastChar = substr($domain, -1);
+			if($lastChar=='/'){
+				$domain = substr($domain, 0, -1);
 		}
-        return $guid;
+			return get_permalink($postId);
+			//return $domain.'?p='.$postId;// that doesn't work at all
+        }
     }
 }
 
@@ -195,13 +211,19 @@ if(!function_exists('cg_update_custom_post_type_name')){
 
         $post_update = array(
             'ID'         => $postId,
-            'post_title' => $title_original // original has to be set, so count always correct above!!!
+			'post_title' => $title_original, // original has to be set, so count always correct above!!!
+			'post_name' => $title_modified, // has to be updated here!!! so wordpress reset the permalink immediately!
+            // also post_name has to be updated below for correct count
+			//'guid' => $guid // original has to be set, so count always correct above!!!
         );
         wp_update_post( $post_update );
+		//wp_cache_flush();// works but reset the whole cache completely
 
         $wpdb->update(
             "$table_posts",
-            array('post_name' => $title_modified,'guid' => $guid),// $title_modified has to be set as post_name so wordpress permalinks for custom post type of this kind will be really generated... post_title can remain as original... it is easier to add count to post title if original
+			array('post_name' => $title_modified,'guid' => $guid),// $title_modified has be set immediately here so it is possible to  count correctly if same title ... cause wp_update_post above don't update immediately...
+            // updating post_name above and here combination works
+            // post_title can remain as original... it is easier to add count to post title if original
             array('id' => $postId),
             array('%s','%s'),
             array('%d')

@@ -626,10 +626,12 @@ if(!$isOnlyUploadForm && !$isOnlyContactForm){
                 }
             }
         }else{
-            $pageLink = get_page_link();
+            //$pageLink = get_page_link();
             foreach ($imagesFullData as $imageID => $imageData){
                 if(!empty($imageData[$WpPageShortCodeType])){
-                    $imagesFullData[$imageID]['entryGuid'] = $pageLink.'?p='.$imageData[$WpPageShortCodeType];
+                    // get_permalink always most safest way to retrieve current url
+	                $imagesFullData[$imageID]['entryGuid'] = get_permalink($imageData[$WpPageShortCodeType]);
+	                //$imagesFullData[$imageID]['entryGuid'] = $pageLink.'?p='.$imageData[$WpPageShortCodeType];// not possible to get this way correctly, that doesn't work at all
                 }
             }
         }
