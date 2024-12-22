@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2024-08-22 07:07+0200\n"
-"PO-Revision-Date: 2024-08-22 07:08+0200\n"
+"POT-Creation-Date: 2024-11-13 15:35+0100\n"
+"PO-Revision-Date: 2024-11-13 15:36+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es_ES\n"
@@ -251,76 +251,88 @@ msgid "Account"
 msgstr "Cuenta"
 
 #: check-language-general.php:42
-msgid "Edit Profile"
+#, fuzzy
+#| msgid "Edit Profile"
+msgid "Edit profile"
 msgstr "Editar perfil"
 
 #: check-language-general.php:44
-msgid "Log Out"
+#, fuzzy
+#| msgid "Log Out"
+msgid "Log out"
 msgstr "Cerrar sesión"
 
-#: check-language-general.php:46
-msgid "Back To Gallery"
-msgstr "Volver a la galería"
-
-#: check-language-general.php:48 check-language.php:369
+#: check-language-general.php:46 check-language.php:369
 msgid "This nickname is already taken"
 msgstr "Este apodo ya está en uso"
 
-#: check-language-general.php:50
+#: check-language-general.php:48
 msgid "Contest Gallery profile information"
 msgstr "Información del perfil de la galería del concurso"
 
-#: check-language-general.php:52
+#: check-language-general.php:50
 msgid "Remove profile image"
 msgstr "Quitar imagen de perfil"
 
-#: check-language-general.php:54 check-language.php:277
+#: check-language-general.php:52 check-language.php:277
 msgid "This file type is not allowed"
 msgstr "Este tipo de archivo no está permitido"
 
-#: check-language-general.php:56 check-language.php:279
+#: check-language-general.php:54 check-language.php:279
 msgid "The selected file is too large, max allowed size"
 msgstr ""
 "El archivo seleccionado es demasiado grande, el tamaño máximo permitido"
 
-#: check-language-general.php:58
+#: check-language-general.php:56
 msgid "Select your image"
 msgstr "Seleccione su imagen"
 
-#: check-language-general.php:60
+#: check-language-general.php:58
 msgid "Required"
 msgstr "Requerido"
 
-#: check-language-general.php:62
+#: check-language-general.php:60
 msgid "Remove"
 msgstr "Eliminar"
 
-#: check-language-general.php:64
+#: check-language-general.php:62
 msgid "content blocked"
 msgstr "contenido bloqueado"
 
-#: check-language-general.php:66
+#: check-language-general.php:64
 msgid "To view the content you must agree privacy policy"
 msgstr "Para ver el contenido debes aceptar la política de privacidad."
 
-#: check-language-general.php:68
+#: check-language-general.php:66
 msgid "I Agree"
 msgstr "Estoy de acuerdo"
 
-#: check-language-general.php:70
+#: check-language-general.php:68
 msgid ""
 "By agreeing all content on this page gets unblocked during current session"
 msgstr ""
 "Al aceptar, todo el contenido de esta página se desbloquea durante la sesión "
 "actual."
 
-#: check-language-general.php:72
+#: check-language-general.php:70
 msgid "content"
 msgstr "contenido"
 
-#: check-language-general.php:74
+#: check-language-general.php:72
 msgid "Until current tab gets closed"
 msgstr "Hasta que se cierre la pestaña actual"
+
+#: check-language-general.php:74
+msgid "Back to gallery"
+msgstr "Volver a la galería"
+
+#: check-language-general.php:76
+msgid "Back to galleries"
+msgstr "Volver a las galerías"
+
+#: check-language-general.php:78
+msgid "No gallery entries"
+msgstr "No hay entradas en la galería"
 
 #: check-language.php:56
 msgid "Participation form"
@@ -935,78 +947,82 @@ msgid "Password"
 msgstr "Contraseña"
 
 #: check-language.php:381
+msgid "Current Password"
+msgstr "Contraseña actual"
+
+#: check-language.php:383
 msgid "New Password"
 msgstr "Nueva contraseña"
 
-#: check-language.php:383
+#: check-language.php:385
 msgid "New Password repeat"
 msgstr "Nueva contraseña repetida"
 
-#: check-language.php:385
+#: check-language.php:387
 msgid "Password required"
 msgstr "Se requiere contraseña"
 
-#: check-language.php:387
+#: check-language.php:389
 msgid "Email and password do not match"
 msgstr "Correo electrónico y contraseña no coinciden"
 
-#: check-language.php:389
+#: check-language.php:391
 msgid "Login and password do not match"
 msgstr "El nombre de usuario y la contraseña no coinciden"
 
-#: check-language.php:391
+#: check-language.php:393
 msgid "Please fill out"
 msgstr "Por favor complete"
 
-#: check-language.php:393
+#: check-language.php:395
 msgid "Passwords do not match"
 msgstr "Las contraseñas no coinciden"
 
-#: check-language.php:395
+#: check-language.php:397
 msgid "Upload"
 msgstr "Subir"
 
-#: check-language.php:397
+#: check-language.php:399
 msgid "Register"
 msgstr "Para registrarse"
 
-#: check-language.php:399
+#: check-language.php:401
 msgid "Login"
 msgstr "Iniciar sesión"
 
-#: check-language.php:401
+#: check-language.php:403
 msgid "Please select"
 msgstr "Por favor selecciona"
 
-#: check-language.php:403
+#: check-language.php:405
 msgid "You have not selected"
 msgstr "No has seleccionado"
 
-#: check-language.php:405
+#: check-language.php:407
 msgid "Please confirm"
 msgstr "Por favor confirme"
 
-#: check-language.php:407
+#: check-language.php:409
 msgid "File is not activated"
 msgstr "El archivo no está activado"
 
-#: check-language.php:409
+#: check-language.php:411
 msgid "Your email could not be confirmed."
 msgstr "Su correo electrónico no pudo ser confirmado."
 
-#: check-language.php:411
+#: check-language.php:413
 msgid "Please enter a valid URL"
 msgstr "Por favor introduzca un URL válido"
 
-#: check-language.php:413
+#: check-language.php:415
 msgid "Other"
 msgstr "Otro"
 
-#: check-language.php:416
+#: check-language.php:418
 msgid "Yes"
 msgstr "Si"
 
-#: check-language.php:417
+#: check-language.php:419
 msgid "No"
 msgstr "No"
 
@@ -1018,56 +1034,56 @@ msgstr "¿Cierre de sesión?"
 msgid "Contest Gallery User since v14"
 msgstr ""
 
-#: register_post_type.php:16
+#: register_post_type.php:24
 msgctxt "plural"
 msgid "Cgallery"
 msgstr ""
 
-#: register_post_type.php:17
+#: register_post_type.php:25
 msgctxt "singular"
 msgid "Cgallery"
 msgstr ""
 
-#: register_post_type.php:18
+#: register_post_type.php:26
 msgctxt "admin menu"
 msgid "Cgallery"
 msgstr ""
 
-#: register_post_type.php:19
+#: register_post_type.php:27
 msgctxt "admin bar"
 msgid "Cgallery"
 msgstr ""
 
-#: register_post_type.php:20
+#: register_post_type.php:28
 msgctxt "add new"
 msgid "Add New"
 msgstr ""
 
-#: register_post_type.php:21
+#: register_post_type.php:29
 msgid "Add New Cgallery"
 msgstr ""
 
-#: register_post_type.php:22
+#: register_post_type.php:30
 msgid "New Cgallery"
 msgstr ""
 
-#: register_post_type.php:23
+#: register_post_type.php:31
 msgid "Edit Page (Contest Gallery Custom Post Type)"
 msgstr ""
 
-#: register_post_type.php:24
+#: register_post_type.php:32
 msgid "View Cgallery"
 msgstr ""
 
-#: register_post_type.php:25
+#: register_post_type.php:33
 msgid "All Cgallery"
 msgstr ""
 
-#: register_post_type.php:26
+#: register_post_type.php:34
 msgid "Search Cgallery"
 msgstr ""
 
-#: register_post_type.php:27
+#: register_post_type.php:35
 msgid "No contest gallery pages found."
 msgstr ""
 

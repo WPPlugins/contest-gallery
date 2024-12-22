@@ -3,8 +3,8 @@ Contributors: Contest-Gallery
 Donate link: http://www.contest-gallery.com/
 Tags: photo contest, competition, upload, voting, youtube
 Requires at least: 5.6
-Stable tag: 23.1.8
-Tested up to: 6.6.2
+Stable tag: 24.0.9
+Tested up to: 6.7.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,15 +30,14 @@ File types: **JPG, PNG, GIF, PDF, ZIP, WEBM, MP4, MOV, TXT, DOC, DOCX, XLS, XLSX
 * Some options available in PRO version only
 * To have all options available please purchase [PRO version](https://www.contest-gallery.com/pro-version/)
 
-== Frontend video examples (previous versions style) ==
+== Frontend video example ==
 
-https://www.youtube.com/watch?v=vWaZbh8jh84
-
-https://www.youtube.com/watch?v=TFl11Qz3q2k
+https://www.youtube.com/watch?v=lHgbHkDzRnk
 
 = Contact form and gallery examples =
 * [Different file types contact form and gallery](https://www.contest-gallery.com/different-file-types-upload-form-and-gallery/)
 * [Different galleries with different options on same page](https://www.contest-gallery.com/multiple-photo-contests/)
+* [Click through galleries on same page](https://www.contest-gallery.com/click-through-galleries-on-same-page/)
 
 == Amazing contest for your WordPress page ==
 
@@ -228,6 +227,47 @@ As many you like :)
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/contest-gallery)
 
 == Changelog ==
+
+= V24.0.9 =
+* FIXED: Apostrophe was visible as html entity in comments section in frontend after page reload.
+
+= V24.0.8 =
+* NEW: Security improvements.
+
+= V24.0.7 =
+* NEW: Lost password login area logic improved.
+* NEW: PositionNumber changed when creating tables from TINYINT to INT(11).
+
+= V24.0.6 =
+* FIXED: Sorting of entries was only working till 127 entries correctly, due to TINYINT was used as SQL field type. Changed to INT(11).
+
+= V24.0.5 =
+* FIXED: Security issue.
+* FIXED: Sorted images in backend were not all visible in frontend if "Custom sorting" was activated, as preselect or select, in frontend.
+
+= V24.0.4 =
+* FIXED: Security issues.
+
+= V24.0.3 =
+* FIXED: Delete votes and delete comments did not work properly.
+* FIXED: Images counter in opened blog view did not work always properly on scroll if "Number of entries per screen" was higher then 20.
+
+= V24.0.2 =
+* NEW: When using cg_galleries... shortcodes and main title for a gallery is given to appear in galleries view, then the main title is also shown for the gallery if gallery is clicked from cg_galleries... shortcode type.
+* FIXED: cg_galleries... shortcodes were not always displayed correctly.
+* FIXED: When loading a gallery from cg_galleries... view below content jumped to the top of gallery container when loading.
+
+= V24.0.1 =
+* NEW: YouTube media start time is now possible to add when "Add social embed".
+* FIXED: Undefined array key error when adding social embed.
+
+= V24.0.0 =
+* NEW: cg_galleries... shortcode types. Place cg_galleries shortcode on your page and click through galleries without page reload.
+* NEW: Add ids to a cg_galleries... shortcode if you like to display only certain galleries.
+* NEW: Either latest added, highest rated or highest commented entry can be displayed in galleries view as preview for a gallery.
+* NEW: Main title, sub title and third title can be configured as preview for a gallery in galleries view.
+* FIXED: Some special chars were not showing correctly in title of gallery view.
+* FIXED: Gallery title was not displayed in no voting gallery if comments for no voting gallery were deactivated.
 
 = V23.1.8 =
 * FIXED: Wrong entries URLs were displayed in certain cases in backend entries area.
