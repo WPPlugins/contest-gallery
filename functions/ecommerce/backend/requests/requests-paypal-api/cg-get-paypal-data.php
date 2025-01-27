@@ -2,16 +2,10 @@
 if(!function_exists('cg_get_paypal_order')){
     function cg_get_paypal_order($accessToken,$id,$isSandbox = false){
 
-	    $id = trim(sanitize_text_field((string)$id));
-	    if($id === ''){
-		    return array();
-	    }
-	    $idForUrl = rawurlencode($id);
-
 	    if($isSandbox){
-		    $url = "https://api-m.sandbox.paypal.com/v2/checkout/orders/".$idForUrl;
+		    $url = "https://api-m.sandbox.paypal.com/v2/checkout/orders/".$id;
 	    }else{
-		    $url = "https://api-m.paypal.com/v2/checkout/orders/".$idForUrl;
+		    $url = "https://api-m.paypal.com/v2/checkout/orders/".$id;
 	    }
 
         $curl = curl_init($url);
@@ -24,20 +18,14 @@ if(!function_exists('cg_get_paypal_order')){
         );
 
         curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
+        //for debug only!
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
 
         $resp = curl_exec($curl);
-        $curlErrorNumber = curl_errno($curl);
         curl_close($curl);
 
-        if($curlErrorNumber || $resp === false){
-            return array();
-        }
-
-        $result = json_decode($resp,true);
-
-        return (is_array($result)) ? $result : array();
+        return json_decode($resp,true);
 
     }
 }
@@ -52,7 +40,7 @@ if(!function_exists('cg_get_paypal_data')){
         if($_POST['cg_paypal_environment']=='sandbox'){
             $clientId = $payPalOptions->ClientIdSandbox;
             $secret = $payPalOptions->SecretSandbox;
-        } elseif($_POST['cg_paypal_environment']=='live'){
+        } else if($_POST['cg_paypal_environment']=='live'){
             $clientId = $payPalOptions->ClientIdLive;
             $secret = $payPalOptions->SecretLive;
         }

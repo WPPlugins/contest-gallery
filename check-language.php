@@ -38,7 +38,7 @@ if(file_exists($translationsFile)){
                    // var_dump($translations[$translationKey][$translationProKey] );
                 }
             }else{
-                $translations[$translationKey] = contest_gal1ery_convert_for_html_output_without_nl2br($translation);
+                $translations[$translationKey] = contest_gal1ery_convert_for_html_output($translation);
             }
         }
     }else{
@@ -111,7 +111,7 @@ __('Close view');$l_CloseView= "Close view";$language_CloseView = (!empty($trans
 
 __('Full screen mode');$l_FullScreen = "Full screen mode"; $language_FullScreen = (!empty($translations[$l_FullScreen]) && $is_frontend) ? $translations[$l_FullScreen] : ((empty(trim(__($l_FullScreen,$domain)))) ? __($l_FullScreen,$domainDefault) : __($l_FullScreen,$domain)); if(empty($translations[$l_FullScreen])){$translations[$l_FullScreen]='';}
 
-__('Close full screen mode');$l_CloseFullScreen = "Close full screen"; $language_CloseFullScreen = (!empty($translations[$l_CloseFullScreen]) && $is_frontend) ? $translations[$l_CloseFullScreen] : ((empty(trim(__('Close full screen mode',$domain)))) ? __('Close full screen mode',$domainDefault) : __('Close full screen mode',$domain)); if(empty($translations[$l_CloseFullScreen])){$translations[$l_CloseFullScreen]='';}
+__('Close full screen mode');$l_CloseFullScreen = "Close full screen"; $language_CloseFullScreen = (!empty($translations[$l_CloseFullScreen]) && $is_frontend) ? $translations[$l_CloseFullScreen] : ((empty(trim(__($l_CloseFullScreen,$domain)))) ? __($l_CloseFullScreen,$domainDefault) : __($l_CloseFullScreen,$domain)); if(empty($translations[$l_CloseFullScreen])){$translations[$l_CloseFullScreen]='';}
 
 __('Copy gallery file link');$l_CopyGalleryFileLink = "Copy gallery file link"; $language_CopyGalleryFileLink = (!empty($translations[$l_CopyGalleryFileLink]) && $is_frontend) ? $translations[$l_CopyGalleryFileLink] : ((empty(trim(__($l_CopyGalleryFileLink,$domain)))) ? __($l_CopyGalleryFileLink,$domainDefault) : __($l_CopyGalleryFileLink,$domain)); if(empty($translations[$l_CopyGalleryFileLink])){$translations[$l_CopyGalleryFileLink]='';}
 
@@ -180,10 +180,6 @@ __('Rating quantity descend');$l_RatingQuantityDescend = "Rating quantity descen
 
 __('Rating quantity ascend');$l_RatingQuantityAscend = "Rating quantity ascend"; $language_RatingQuantityAscend = (!empty($translations[$l_RatingQuantityAscend]) && $is_frontend) ? $translations[$l_RatingQuantityAscend] : ((empty(trim(__($l_RatingQuantityAscend,$domain)))) ? __($l_RatingQuantityAscend,$domainDefault) : __($l_RatingQuantityAscend,$domain)); if(empty($translations[$l_RatingQuantityAscend])){$translations[$l_RatingQuantityAscend]='';}
 
-__('Rating average descend');$l_RatingAverageDescend = "Rating average descend"; $language_RatingAverageDescend = (!empty($translations[$l_RatingAverageDescend]) && $is_frontend) ? $translations[$l_RatingAverageDescend] : ((empty(trim(__($l_RatingAverageDescend,$domain)))) ? __($l_RatingAverageDescend,$domainDefault) : __($l_RatingAverageDescend,$domain)); if(empty($translations[$l_RatingAverageDescend])){$translations[$l_RatingAverageDescend]='';}
-
-__('Rating average ascend');$l_RatingAverageAscend = "Rating average ascend"; $language_RatingAverageAscend = (!empty($translations[$l_RatingAverageAscend]) && $is_frontend) ? $translations[$l_RatingAverageAscend] : ((empty(trim(__($l_RatingAverageAscend,$domain)))) ? __($l_RatingAverageAscend,$domainDefault) : __($l_RatingAverageAscend,$domain)); if(empty($translations[$l_RatingAverageAscend])){$translations[$l_RatingAverageAscend]='';}
-
 __('Rating sum descend');$l_RatingSumDescend = "Rating sum descend"; $language_RatingSumDescend = (!empty($translations[$l_RatingSumDescend]) && $is_frontend) ? $translations[$l_RatingSumDescend] : ((empty(trim(__($l_RatingSumDescend,$domain)))) ? __($l_RatingSumDescend,$domainDefault) : __($l_RatingSumDescend,$domain)); if(empty($translations[$l_RatingSumDescend])){$translations[$l_RatingSumDescend]='';}
 
 __('Rating sum ascend');$l_RatingSumAscend = "Rating sum ascend"; $language_RatingSumAscend = (!empty($translations[$l_RatingSumAscend]) && $is_frontend) ? $translations[$l_RatingSumAscend] : ((empty(trim(__($l_RatingSumAscend,$domain)))) ? __($l_RatingSumAscend,$domainDefault) : __($l_RatingSumAscend,$domain)); if(empty($translations[$l_RatingSumAscend])){$translations[$l_RatingSumAscend]='';}
@@ -193,8 +189,6 @@ __('Full size');$l_FullSize = "Full size"; $language_FullSize = (!empty($transla
 __('Picture comments');$l_PictureComments = "Picture comments"; $language_PictureComments = (!empty($translations[$l_PictureComments]) && $is_frontend) ? $translations[$l_PictureComments] : ((empty(trim(__($l_PictureComments,$domain)))) ? __($l_PictureComments,$domainDefault) : __($l_PictureComments,$domain)); if(empty($translations[$l_PictureComments])){$translations[$l_PictureComments]='';}
 
 __('Comments');$l_PictureComments = "Comments"; $language_PictureComments = (!empty($translations[$l_PictureComments]) && $is_frontend) ? $translations[$l_PictureComments] : ((empty(trim(__($l_PictureComments,$domain)))) ? __($l_PictureComments,$domainDefault) : __($l_PictureComments,$domain)); if(empty($translations[$l_PictureComments])){$translations[$l_PictureComments]='';}
-
-__('Ratings and comments');$l_RatingsAndComments = "Ratings and comments"; $language_RatingsAndComments = (!empty($translations[$l_RatingsAndComments]) && $is_frontend) ? $translations[$l_RatingsAndComments] : ((empty(trim(__($l_RatingsAndComments,$domain)))) ? __($l_RatingsAndComments,$domainDefault) : __($l_RatingsAndComments,$domain)); if(empty($translations[$l_RatingsAndComments])){$translations[$l_RatingsAndComments]='';}
 
 __('Your comment');$l_YourComment = "Your comment"; $language_YourComment = (!empty($translations[$l_YourComment]) && $is_frontend) ? $translations[$l_YourComment] : ((empty(trim(__($l_YourComment,$domain)))) ? __($l_YourComment,$domainDefault) : __($l_YourComment,$domain)); if(empty($translations[$l_YourComment])){$translations[$l_YourComment]='';}
 
@@ -282,17 +276,6 @@ __('Sum');$l_Sum = "Sum"; $language_Sum = (!empty($translations[$l_Sum]) && $is_
 
 __('Your vote');$l_YourVote = "Your vote"; $language_YourVote = (!empty($translations[$l_YourVote]) && $is_frontend) ? $translations[$l_YourVote] : ((empty(trim(__($l_YourVote,$domain)))) ? __($l_YourVote,$domainDefault) : __($l_YourVote,$domain)); if(empty($translations[$l_YourVote])){$translations[$l_YourVote]='';}
 
-__('A comment is required to vote');$l_CommentRequiredToVote = "A comment is required to vote"; $language_CommentRequiredToVote = (!empty($translations[$l_CommentRequiredToVote]) && $is_frontend) ? $translations[$l_CommentRequiredToVote] : ((empty(trim(__($l_CommentRequiredToVote,$domain)))) ? __($l_CommentRequiredToVote,$domainDefault) : __($l_CommentRequiredToVote,$domain)); if(empty($translations[$l_CommentRequiredToVote])){$translations[$l_CommentRequiredToVote]='';}
-$l_CommentOnVoteCommunityLegacy = "Comment on your vote to enrich the community.";
-$l_LeaveAComment = "Leave a comment";
-if(empty($translations[$l_LeaveAComment]) && !empty($translations[$l_CommentOnVoteCommunityLegacy])){$translations[$l_LeaveAComment]=$translations[$l_CommentOnVoteCommunityLegacy];}
-__('Leave a comment');$language_LeaveAComment = (!empty($translations[$l_LeaveAComment]) && $is_frontend) ? $translations[$l_LeaveAComment] : ((empty(trim(__($l_LeaveAComment,$domain)))) ? __($l_LeaveAComment,$domainDefault) : __($l_LeaveAComment,$domain)); if(empty($translations[$l_LeaveAComment])){$translations[$l_LeaveAComment]='';}
-__('Not now');$l_NotNow = "Not now"; $language_NotNow = (!empty($translations[$l_NotNow]) && $is_frontend) ? $translations[$l_NotNow] : ((empty(trim(__($l_NotNow,$domain)))) ? __($l_NotNow,$domainDefault) : __($l_NotNow,$domain)); if(empty($translations[$l_NotNow])){$translations[$l_NotNow]='';}
-
-__('rating');$l_Rating = "rating"; $language_Rating = (!empty($translations[$l_Rating]) && $is_frontend) ? $translations[$l_Rating] : ((empty(trim(__($l_Rating,$domain)))) ? __($l_Rating,$domainDefault) : __($l_Rating,$domain)); if(empty($translations[$l_Rating])){$translations[$l_Rating]='';}
-
-__('ratings');$l_Ratings = "ratings"; $language_Ratings = (!empty($translations[$l_Ratings]) && $is_frontend) ? $translations[$l_Ratings] : ((empty(trim(__($l_Ratings,$domain)))) ? __($l_Ratings,$domainDefault) : __($l_Ratings,$domain)); if(empty($translations[$l_Ratings])){$translations[$l_Ratings]='';}
-
 // Upload/Registry
 __('The name field must contain two characters or more');$l_TheNameFieldMustContainTwoCharactersOrMore= "The name field must contain two characters or more";$language_TheNameFieldMustContainTwoCharactersOrMore = (!empty($translations[$l_TheNameFieldMustContainTwoCharactersOrMore]) && $is_frontend) ? $translations[$l_TheNameFieldMustContainTwoCharactersOrMore] : ((empty(trim(__($l_TheNameFieldMustContainTwoCharactersOrMore,$domain)))) ? __($l_TheNameFieldMustContainTwoCharactersOrMore,$domainDefault) : __($l_TheNameFieldMustContainTwoCharactersOrMore,$domain)); if(empty($translations[$l_SortBy])){$translations[$l_TheNameFieldMustContainTwoCharactersOrMore]='';}
 
@@ -306,8 +289,6 @@ __('Thank you for your comment'); $l_ThankYouForYourComment= "Thank you for your
 
 __('Thank you for your comment'); $l_ThankYouForYourComment= "Thank you for your comment"; $language_ThankYouForYourComment = (!empty($translations[$l_ThankYouForYourComment]) && $is_frontend) ? $translations[$l_ThankYouForYourComment] : ((empty(trim(__($l_ThankYouForYourComment,$domain)))) ? __($l_ThankYouForYourComment,$domainDefault) : __($l_ThankYouForYourComment,$domain)); if(empty($translations[$l_ThankYouForYourComment])){$translations[$l_ThankYouForYourComment]='';}
 
-__('Slow down, you are too fast. Please wait a moment before sending another comment.');$l_SlowDownComment = "Slow down, you are too fast. Please wait a moment before sending another comment.";$language_SlowDownComment = (!empty($translations[$l_SlowDownComment]) && $is_frontend) ? $translations[$l_SlowDownComment] : ((empty(trim(__($l_SlowDownComment,$domain)))) ? __($l_SlowDownComment,$domainDefault) : __($l_SlowDownComment,$domain)); if(empty($translations[$l_SlowDownComment])){$translations[$l_SlowDownComment]='';}
-
 __('You have already voted for this entry');$l_YouHaveAlreadyVotedThisPicture= "You have already voted for this entry";$language_YouHaveAlreadyVotedThisPicture = (!empty($translations[$l_YouHaveAlreadyVotedThisPicture]) && $is_frontend) ? $translations[$l_YouHaveAlreadyVotedThisPicture] : ((empty(trim(__($l_YouHaveAlreadyVotedThisPicture,$domain)))) ? __($l_YouHaveAlreadyVotedThisPicture,$domainDefault) : __($l_YouHaveAlreadyVotedThisPicture,$domain)); if(empty($translations[$l_YouHaveAlreadyVotedThisPicture])){$translations[$l_YouHaveAlreadyVotedThisPicture]='';}
 
 __('This entry is not a winner');$l_ThisEntryIsNotAWinner="This entry is not a winner";$language_ThisEntryIsNotAWinner = (!empty($translations[$l_ThisEntryIsNotAWinner]) && $is_frontend) ? $translations[$l_ThisEntryIsNotAWinner] : ((empty(trim(__($l_ThisEntryIsNotAWinner,$domain)))) ? __($l_ThisEntryIsNotAWinner,$domainDefault) : __($l_ThisEntryIsNotAWinner,$domain)); if(empty($translations[$l_ThisEntryIsNotAWinner])){$translations[$l_ThisEntryIsNotAWinner]='';}
@@ -320,7 +301,7 @@ __('You have already used all your votes');$l_AllVotesUsed= "You have already us
 /*
 __('It is not allowed to vote for your own picture');$l_ItIsNotAllowedToVoteForYourOwnPicture = "It is not allowed to vote for your own picture";$language_ItIsNotAllowedToVoteForYourOwnPicture = (!empty($translations[$l_ItIsNotAllowedToVoteForYourOwnPicture]) && $is_frontend) ? $translations[$l_ItIsNotAllowedToVoteForYourOwnPicture] : ((empty(trim(__($l_ItIsNotAllowedToVoteForYourOwnPicture,$domain)))) ? __($l_ItIsNotAllowedToVoteForYourOwnPicture,$domainDefault) : __($l_ItIsNotAllowedToVoteForYourOwnPicture,$domain)); if(empty($translations[$l_ItIsNotAllowedToVoteForYourOwnPicture])){$translations[$l_ItIsNotAllowedToVoteForYourOwnPicture]='';}*/
 
-__('You cannot vote for your own entry');$l_ItIsNotAllowedToVoteForYourOwnPicture = "You cannot vote for your own entry";$language_ItIsNotAllowedToVoteForYourOwnPicture = (!empty($translations[$l_ItIsNotAllowedToVoteForYourOwnPicture]) && $is_frontend) ? $translations[$l_ItIsNotAllowedToVoteForYourOwnPicture] : ((empty(trim(__($l_ItIsNotAllowedToVoteForYourOwnPicture,$domain)))) ? __($l_ItIsNotAllowedToVoteForYourOwnPicture,$domainDefault) : __($l_ItIsNotAllowedToVoteForYourOwnPicture,$domain)); if(empty($translations[$l_ItIsNotAllowedToVoteForYourOwnPicture])){$translations[$l_ItIsNotAllowedToVoteForYourOwnPicture]='';}
+__('It is not allowed to vote for your own file');$l_ItIsNotAllowedToVoteForYourOwnPicture = "It is not allowed to vote for your own file";$language_ItIsNotAllowedToVoteForYourOwnPicture = (!empty($translations[$l_ItIsNotAllowedToVoteForYourOwnPicture]) && $is_frontend) ? $translations[$l_ItIsNotAllowedToVoteForYourOwnPicture] : ((empty(trim(__($l_ItIsNotAllowedToVoteForYourOwnPicture,$domain)))) ? __($l_ItIsNotAllowedToVoteForYourOwnPicture,$domainDefault) : __($l_ItIsNotAllowedToVoteForYourOwnPicture,$domain)); if(empty($translations[$l_ItIsNotAllowedToVoteForYourOwnPicture])){$translations[$l_ItIsNotAllowedToVoteForYourOwnPicture]='';}
 
 __('Only registered users are allowed to vote');$l_OnlyRegisteredUsersCanVote= "Only registered users are allowed to vote";$language_OnlyRegisteredUsersCanVote = (!empty($translations[$l_OnlyRegisteredUsersCanVote]) && $is_frontend) ? $translations[$l_OnlyRegisteredUsersCanVote] : ((empty(trim(__($l_OnlyRegisteredUsersCanVote,$domain)))) ? __($l_OnlyRegisteredUsersCanVote,$domainDefault) : __($l_OnlyRegisteredUsersCanVote,$domain)); if(empty($translations[$l_OnlyRegisteredUsersCanVote])){$translations[$l_OnlyRegisteredUsersCanVote]='';}
 
@@ -391,9 +372,7 @@ __('Hold left mouse to see user info');$l_ShowMeUserInfoOnLeftMouseHold= "Hold l
 
 __('Maximum amount of uploads per user is');$l_MaximumAmountOfUploadsIs = "Maximum amount of uploads per user is";$language_MaximumAmountOfUploadsIs = (!empty($translations[$l_MaximumAmountOfUploadsIs]) && $is_frontend) ? $translations[$l_MaximumAmountOfUploadsIs] : ((empty(trim(__($l_MaximumAmountOfUploadsIs,$domain)))) ? __($l_MaximumAmountOfUploadsIs,$domainDefault) : __($l_MaximumAmountOfUploadsIs,$domain)); if(empty($translations[$l_MaximumAmountOfUploadsIs])){$translations[$l_MaximumAmountOfUploadsIs]='';}
 
-// Preserve custom wording stored under the former category-limit key.
-$translations = cg_member_translation_values($translations);
-__('Maximum number of uploads for this category','contest-gallery');$l_MaximumAmountOfUploadsPerCategoryIs = "Maximum number of uploads for this category";$language_MaximumAmountOfUploadsPerCategoryIs = (!empty($translations[$l_MaximumAmountOfUploadsPerCategoryIs]) && $is_frontend) ? $translations[$l_MaximumAmountOfUploadsPerCategoryIs] : ((empty(trim(__($l_MaximumAmountOfUploadsPerCategoryIs,$domain)))) ? __($l_MaximumAmountOfUploadsPerCategoryIs,$domainDefault) : __($l_MaximumAmountOfUploadsPerCategoryIs,$domain)); if(empty($translations[$l_MaximumAmountOfUploadsPerCategoryIs])){$translations[$l_MaximumAmountOfUploadsPerCategoryIs]='';}
+__('Maximum amount of uploads per category is');$l_MaximumAmountOfUploadsPerCategoryIs = "Maximum amount of uploads per category is";$language_MaximumAmountOfUploadsPerCategoryIs = (!empty($translations[$l_MaximumAmountOfUploadsPerCategoryIs]) && $is_frontend) ? $translations[$l_MaximumAmountOfUploadsPerCategoryIs] : ((empty(trim(__($l_MaximumAmountOfUploadsPerCategoryIs,$domain)))) ? __($l_MaximumAmountOfUploadsPerCategoryIs,$domainDefault) : __($l_MaximumAmountOfUploadsPerCategoryIs,$domain)); if(empty($translations[$l_MaximumAmountOfUploadsPerCategoryIs])){$translations[$l_MaximumAmountOfUploadsPerCategoryIs]='';}
 
 __('You have already uploaded');$l_YouHaveAlreadyUploaded = "You have already uploaded";$language_YouHaveAlreadyUploaded = (!empty($translations[$l_YouHaveAlreadyUploaded]) && $is_frontend) ? $translations[$l_YouHaveAlreadyUploaded] : ((empty(trim(__($l_YouHaveAlreadyUploaded,$domain)))) ? __($l_YouHaveAlreadyUploaded,$domainDefault) : __($l_YouHaveAlreadyUploaded,$domain)); if(empty($translations[$l_YouHaveAlreadyUploaded])){$translations[$l_YouHaveAlreadyUploaded]='';}
 
@@ -408,27 +387,15 @@ __('Lost password?');$l_LostPassword = "Lost password?";$language_LostPassword =
 
 __('This email address is already registered');$l_ThisMailAlreadyExists= "This email address is already registered";$language_ThisMailAlreadyExists = (!empty($translations[$l_ThisMailAlreadyExists]) && $is_frontend) ? $translations[$l_ThisMailAlreadyExists] : ((empty(trim(__($l_ThisMailAlreadyExists,$domain)))) ? __($l_ThisMailAlreadyExists,$domainDefault) : __($l_ThisMailAlreadyExists,$domain)); if(empty($translations[$l_ThisMailAlreadyExists])){$translations[$l_ThisMailAlreadyExists]='';}
 
-__('This username is already taken');
-// Keep the established custom-translation key, with the correctly catalogued default.
-$l_ThisUsernameAlreadyExists = 'This username already taken';
-if(!array_key_exists($l_ThisUsernameAlreadyExists,$translations)){
-    foreach(array('This username is already taken','This username already exists') as $cgUsernameTranslationAlias){
-        if(!empty($translations[$cgUsernameTranslationAlias]) && is_string($translations[$cgUsernameTranslationAlias])){
-            $translations[$l_ThisUsernameAlreadyExists]=$translations[$cgUsernameTranslationAlias];
-            break;
-        }
-    }
-}
-$cgUsernameTranslationDefault = __('This username is already taken',$domain);
-if(empty(trim($cgUsernameTranslationDefault))){$cgUsernameTranslationDefault = __('This username is already taken',$domainDefault);}
-$language_ThisUsernameAlreadyExists = (!empty($translations[$l_ThisUsernameAlreadyExists]) && $is_frontend) ? $translations[$l_ThisUsernameAlreadyExists] : $cgUsernameTranslationDefault;
-if(empty($translations[$l_ThisUsernameAlreadyExists])){$translations[$l_ThisUsernameAlreadyExists]='';}
+__('This username is already taken');$l_ThisUsernameAlreadyExists= "This username is already taken";$language_ThisUsernameAlreadyExists = (!empty($translations[$l_ThisUsernameAlreadyExists]) && $is_frontend) ? $translations[$l_ThisUsernameAlreadyExists] : ((empty(trim(__($l_ThisUsernameAlreadyExists,$domain)))) ? __($l_ThisUsernameAlreadyExists,$domainDefault) : __($l_ThisUsernameAlreadyExists,$domain)); if(empty($translations[$l_ThisUsernameAlreadyExists])){$translations[$l_ThisUsernameAlreadyExists]='';}
 
 __('Username or email');$l_UsernameOrEmail= "Username or email";$language_UsernameOrEmail = (!empty($translations[$l_UsernameOrEmail]) && $is_frontend) ? $translations[$l_UsernameOrEmail] : ((empty(trim(__($l_UsernameOrEmail,$domain)))) ? __($l_UsernameOrEmail,$domainDefault) : __($l_UsernameOrEmail,$domain)); if(empty($translations[$l_UsernameOrEmail])){$translations[$l_UsernameOrEmail]='';}
 
 __('Username or email required');$l_UsernameOrEmailRequired= "Username or email required";$language_UsernameOrEmailRequired = (!empty($translations[$l_UsernameOrEmailRequired]) && $is_frontend) ? $translations[$l_UsernameOrEmailRequired] : ((empty(trim(__($l_UsernameOrEmailRequired,$domain)))) ? __($l_UsernameOrEmailRequired,$domainDefault) : __($l_UsernameOrEmailRequired,$domain)); if(empty($translations[$l_UsernameOrEmailRequired])){$translations[$l_UsernameOrEmailRequired]='';}
 
 __('Username or email does not exist');$l_UsernameOrEmailDoesNotExist= "Username or email does not exist";$language_UsernameOrEmailDoesNotExist = (!empty($translations[$l_UsernameOrEmailDoesNotExist]) && $is_frontend) ? $translations[$l_UsernameOrEmailDoesNotExist] : ((empty(trim(__($l_UsernameOrEmailDoesNotExist,$domain)))) ? __($l_UsernameOrEmailDoesNotExist,$domainDefault) : __($l_UsernameOrEmailDoesNotExist,$domain)); if(empty($translations[$l_UsernameOrEmailDoesNotExist])){$translations[$l_UsernameOrEmailDoesNotExist]='';}
+
+__('This username already exists');$l_ThisUsernameAlreadyExists= "This username already taken";$language_ThisUsernameAlreadyExists = (!empty($translations[$l_ThisUsernameAlreadyExists]) && $is_frontend) ? $translations[$l_ThisUsernameAlreadyExists] : ((empty(trim(__($l_ThisUsernameAlreadyExists,$domain)))) ? __($l_ThisUsernameAlreadyExists,$domainDefault) : __($l_ThisUsernameAlreadyExists,$domain)); if(empty($translations[$l_ThisUsernameAlreadyExists])){$translations[$l_ThisUsernameAlreadyExists]='';}
 
 __('This nickname is already taken');$l_ThisNicknameAlreadyExists= "This nickname is already taken";$language_ThisNicknameAlreadyExists = (!empty($translations[$l_ThisNicknameAlreadyExists]) && $is_frontend) ? $translations[$l_ThisNicknameAlreadyExists] : ((empty(trim(__($l_ThisNicknameAlreadyExists,$domain)))) ? __($l_ThisNicknameAlreadyExists,$domainDefault) : __($l_ThisNicknameAlreadyExists,$domain)); if(empty($translations[$l_ThisNicknameAlreadyExists])){$translations[$l_ThisNicknameAlreadyExists]='';}
 
@@ -478,21 +445,9 @@ __('Please enter a valid URL');$l_URLnotValid= "Please enter a valid URL";$langu
 
 __('Other');$l_Other= "Other";$language_Other = (!empty($translations[$l_Other]) && $is_frontend) ? $translations[$l_Other] : ((empty(trim(__($l_Other,$domain)))) ? __($l_Other,$domainDefault) : __($l_Other,$domain)); if(empty($translations[$l_Other])){$translations[$l_Other]='';}
 
-// Entry deletion actions
-__('Cancel','contest-gallery');$l_Cancel = "Cancel"; $language_Cancel = (!empty($translations[$l_Cancel]) && $is_frontend) ? $translations[$l_Cancel] : __($l_Cancel,$domain); if(empty($translations[$l_Cancel])){$translations[$l_Cancel]='';}
-__('Delete','contest-gallery');$l_Delete = "Delete"; $language_Delete = (!empty($translations[$l_Delete]) && $is_frontend) ? $translations[$l_Delete] : __($l_Delete,$domain); if(empty($translations[$l_Delete])){$translations[$l_Delete]='';}
-
 // General
 __('Yes');$l_Yes = "Yes"; $language_Yes = (!empty($translations[$l_Yes]) && $is_frontend) ? $translations[$l_Yes] : ((empty(trim(__($l_Yes,$domain)))) ? __($l_Yes,$domainDefault) : __($l_Yes,$domain)); if(empty($translations[$l_Yes])){$translations[$l_Yes]='';}
 __('No');$l_No = "No"; $language_No = (!empty($translations[$l_No]) && $is_frontend) ? $translations[$l_No] : ((empty(trim(__($l_No,$domain)))) ? __($l_No,$domainDefault) : __($l_No,$domain)); if(empty($translations[$l_No])){$translations[$l_No]='';}
 
-
-// Shared controls use the same existing editor values in gallery and member renderers.
-if($is_frontend && function_exists('cg_member_t')){
-	foreach(array('PictureComments'=>'Comments','Ratings'=>'ratings','RatingsAndComments'=>'Ratings and comments','PreviousImage'=>'Previous entry','NextImage'=>'Next entry','Close'=>'Close','CloseView'=>'Close view') as $cgControlVariable=>$cgControlKey){
-		${'language_'.$cgControlVariable} = cg_member_t($cgControlKey);
-	}
-	unset($cgControlVariable,$cgControlKey);
-}
 
 ?>

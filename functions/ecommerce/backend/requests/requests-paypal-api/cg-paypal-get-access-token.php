@@ -12,19 +12,17 @@ if(!function_exists('cg_paypal_get_access_token')){
 	    //curl_setopt( $ch, CURLOPT_HTTPHEADER, array('Expect:') );
 	    //curl_setopt($ch, CURLOPT_FRESH_CONNECT, TRUE);// no-cache
         curl_setopt($ch, CURLOPT_HEADER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_SSLVERSION , 6); //NEW ADDITION
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_USERPWD, $clientId.":".$secret);
         curl_setopt($ch, CURLOPT_POSTFIELDS, "grant_type=client_credentials");
         $result = curl_exec($ch);
-	    $curlErrorNumber = curl_errno($ch);
-	    $error_msg = curl_error($ch);
 	    curl_close($ch);
-        if ($curlErrorNumber) {
-            $result = false;
+	    $error_msg = curl_error($ch);
+        if (curl_errno($ch)) {
+            $error_msg = curl_error($ch);
         }
      /*   echo "Error: <br>";
 
@@ -49,7 +47,7 @@ if(!function_exists('cg_paypal_get_access_token')){
 
         if(!empty($result['access_token'])){
             $accessToken = $result['access_token'];
-        }elseif(!empty($result['error'])){
+        }else if(!empty($result['error'])){
             $accessToken = 'error';
         }else{// then must be empty result, happens if no internet
             $accessToken = 'no-internet';

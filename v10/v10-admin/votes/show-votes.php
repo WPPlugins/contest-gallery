@@ -1,8 +1,8 @@
 <?php
 
-$imageId = (!empty($_GET['image_id'])) ? absint($_GET['image_id']) : 0;
-$GalleryID = (!empty($_GET['option_id'])) ? absint($_GET['option_id']) : 0;
-$gid = $GalleryID;
+$imageId = $_GET['image_id'];
+$GalleryID = $_GET['option_id'];
+$gid = $_GET['option_id'];
 
 
 // Tabellennamen ermitteln, GalleryID wurde als Shortcode bereits �bermittelt.
@@ -21,33 +21,16 @@ $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablename_categories = $wpdb->prefix . "contest_gal1ery_categories";
 $tablename_ip = $wpdb->prefix . "contest_gal1ery_ip";
-$tablename_comments = $wpdb->prefix . "contest_gal1ery_comments";
 $table_posts = $wpdb->prefix."posts";
 $table_wp_users = $wpdb->base_prefix."users";
 $tablename_google_users = $wpdb->base_prefix."contest_gal1ery_google_users";
 
-$imageData = $wpdb->get_row($wpdb->prepare(
-    "SELECT * FROM $tablename WHERE id = %d AND GalleryID = %d LIMIT 1",
-    $imageId,
-    $GalleryID
-));
-
-if(empty($imageData)){
-    echo '<div id="cgVotes"><p style="text-align:center;font-weight:bold;">This entry does not belong to the selected gallery.</p></div>';
-    return;
-}
-
+$imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$imageId'");
 $WpUserId = $imageData->WpUserId;
 $ImgType = $imageData->ImgType;
-$user_login = $wpdb->get_var($wpdb->prepare(
-    "SELECT user_login FROM $table_wp_users WHERE ID = %d ORDER BY ID ASC",
-    $WpUserId
-));
+$user_login = $wpdb->get_var("SELECT user_login  FROM $table_wp_users WHERE ID = $WpUserId ORDER BY ID ASC");
 
-$categories = $wpdb->get_results($wpdb->prepare(
-    "SELECT * FROM $tablename_categories WHERE GalleryID = %d ORDER BY Field_Order DESC",
-    $GalleryID
-));
+$categories = $wpdb->get_results( "SELECT * FROM $tablename_categories WHERE GalleryID = '$GalleryID' ORDER BY Field_Order DESC");
 
 $galeryID = $GalleryID;
 
@@ -70,13 +53,8 @@ if(count($categories)){
 
 }
 
-$generalOptions = $wpdb->get_row($wpdb->prepare(
-    "SELECT * FROM $tablename_options WHERE id = %d",
-    $GalleryID
-));
+$generalOptions = $wpdb->get_row("SELECT * FROM $tablename_options WHERE id = '$GalleryID'");
 $AllowRating = $generalOptions->AllowRating;
-$isAverageRating = false;
-$isAverageRating = (!empty($generalOptions->AllowRatingAverage) && intval($generalOptions->AllowRatingAverage) === 1);
 if($AllowRating==1){
     $AllowRating = 15;
 }
@@ -91,79 +69,17 @@ $IsModernFiveStar = (!empty($proOptions->IsModernFiveStar)) ? true : false;
 
 if(!empty($_POST['cg_remove_votes'])){
     include('remove-votes-and-correct-gallery.php');
-    $imageData = $wpdb->get_row($wpdb->prepare(
-        "SELECT * FROM $tablename WHERE id = %d AND GalleryID = %d LIMIT 1",
-        $imageId,
-        $GalleryID
-    )); // weil sich erneuert hat hier nochmal einfügen
-}
-
-if(!function_exists('cg1l_render_admin_vote_action_checkbox')){
-    function cg1l_render_admin_vote_action_checkbox($label, $id, $inputClass, $name, $value, $actionClass){
-        $inputClassAttr = ($inputClass) ? ' class="'.esc_attr($inputClass).'"' : '';
-        $nameAttr = ($name !== '') ? ' name="'.esc_attr($name).'"' : '';
-        $valueAttr = ($value !== '') ? ' value="'.esc_attr($value).'"' : '';
-
-        return '<label class="cg_vote_action cg_vote_action_'.esc_attr($actionClass).'" for="'.esc_attr($id).'">'.
-            '<input id="'.esc_attr($id).'"'.$inputClassAttr.' type="checkbox"'.$nameAttr.$valueAttr.'>'.
-            '<span class="cg_vote_action_text">'.esc_html($label).'</span>'.
-            '<span class="cg_vote_action_icon" aria-hidden="true"></span>'.
-        '</label>';
-    }
+    $imageData = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$imageId'"); // weil sich erneuert hat hier nochmal einfügen
 }
 
 $multipleRatingQueryString = '';
 
-//if($AllowRatingMax){// all stars should be always visible
-    //$multipleRatingQueryString = " OR (Rating>=1 AND Rating<=$AllowRatingMax)";
-    $multipleRatingQueryString = " OR (Rating>=1 AND Rating<=10)";
-//}
-$votingData = $wpdb->get_results($wpdb->prepare(
-    "SELECT * FROM $tablename_ip WHERE pid = %d AND GalleryID = %d AND (RatingS = 1$multipleRatingQueryString) ORDER BY id DESC LIMIT %d, 50",
-    $imageId,
-    $GalleryID,
-    $start
-));
-
-$votingDataLength = $wpdb->get_var($wpdb->prepare(
-    "SELECT COUNT(*) FROM $tablename_ip WHERE pid = %d AND GalleryID = %d AND (RatingS = 1$multipleRatingQueryString)",
-    $imageId,
-    $GalleryID
-));
-
-$voteIdsForPaidActionDetails = array();
-foreach($votingData as $voteDataRow){
-    $voteIdsForPaidActionDetails[] = absint($voteDataRow->id);
+if($AllowRatingMax){
+    $multipleRatingQueryString = " OR (Rating>=1 AND Rating<=$AllowRatingMax)";
 }
-$paidActionVoteDetails = function_exists('cg_paid_actions_get_action_payment_details')
-    ? cg_paid_actions_get_action_payment_details($GalleryID,'vote',$voteIdsForPaidActionDetails)
-    : array();
+$votingData = $wpdb->get_results("SELECT * FROM $tablename_ip WHERE pid = '$imageId' AND (RatingS = 1$multipleRatingQueryString)  ORDER BY id DESC LIMIT $start, 50");
 
-$linkedCommentIds = array();
-$linkedCommentIdsToCheck = array();
-foreach($votingData as $voteDataRow){
-    $linkedCommentIdToCheck = (!empty($voteDataRow->CommentId)) ? absint($voteDataRow->CommentId) : 0;
-    if(!empty($linkedCommentIdToCheck)){
-        $linkedCommentIdsToCheck[$linkedCommentIdToCheck] = $linkedCommentIdToCheck;
-    }
-}
-
-if(!empty($linkedCommentIdsToCheck)){
-    $linkedCommentPlaceholders = implode(',',array_fill(0,count($linkedCommentIdsToCheck),'%d'));
-    $linkedCommentQueryValues = array_merge(array_values($linkedCommentIdsToCheck),array($imageId,$GalleryID));
-    $existingLinkedCommentIds = $wpdb->get_col($wpdb->prepare(
-        "SELECT id
-        FROM $tablename_comments
-        WHERE id IN ($linkedCommentPlaceholders) AND pid = %d AND GalleryID = %d",
-        $linkedCommentQueryValues
-    ));
-    foreach($existingLinkedCommentIds as $existingLinkedCommentId){
-        $existingLinkedCommentId = absint($existingLinkedCommentId);
-        if(!empty($existingLinkedCommentId)){
-            $linkedCommentIds[$existingLinkedCommentId] = true;
-        }
-    }
-}
+$votingDataLength = $wpdb->get_var("SELECT COUNT(*) FROM $tablename_ip WHERE pid = '$imageId' AND (RatingS = 1$multipleRatingQueryString)");
 
 $upload_folder = wp_upload_dir();
 $upload_folder_url = $upload_folder['baseurl']; // Pfad zum Bilderordner angeben
@@ -174,25 +90,28 @@ if(count($votingData)){
     foreach($votingData as $row){
 
         if(!empty($row->WpUserId)){
-            $wpUserIdsArray[$row->WpUserId] = array(
-                'user_login' => '',
-                'user_email' => ''
-            );
+            $wpUserIdsArray[$row->WpUserId] = true;
         }
 
     }
 }
 
-if(count($wpUserIdsArray)){
-    $wpUserIds = array_keys($wpUserIdsArray);
-    $wpUserIdsPlaceholders = implode(',', array_fill(0, count($wpUserIds), '%d'));
+$userIdsSelectString = '';
 
-    $wpUsersData = $wpdb->get_results($wpdb->prepare(
-        "SELECT ID, user_login, user_email FROM $table_wp_users WHERE ID IN ($wpUserIdsPlaceholders) ORDER BY ID ASC",
-        $wpUserIds
-    ));
+if(count($wpUserIdsArray)){
+
+    foreach($wpUserIdsArray as $id => $bool){
+        if(empty($userIdsSelectString)){
+            $userIdsSelectString .= "ID = $id";
+        }else{
+            $userIdsSelectString .= " OR ID = $id";
+        }
+    }
+
+    $wpUsersData = $wpdb->get_results("SELECT ID, user_login, user_email FROM $table_wp_users WHERE $userIdsSelectString ORDER BY ID ASC");
 
     foreach($wpUsersData as $row){
+        $wpUserIdsArray[$row->ID] = array();
         $wpUserIdsArray[$row->ID]['user_login'] = $row->user_login;
         $wpUserIdsArray[$row->ID]['user_email'] = $row->user_email;
     }
@@ -202,16 +121,18 @@ if(count($wpUserIdsArray)){
 // select google users
 $googleUsersArray = [];
 
-if(count($wpUserIdsArray)){
-    $googleUsers = $wpdb->get_results($wpdb->prepare(
-        "SELECT DISTINCT WpUserId, Email FROM $tablename_google_users WHERE WpUserId IN ($wpUserIdsPlaceholders)",
-        $wpUserIds
-    ));
+$selectGoogleUsersQuery = "SELECT DISTINCT WpUserId, Email FROM $tablename_google_users WHERE";
 
-    foreach ($googleUsers as $googleUser){
-        $googleUsersArray[$googleUser->WpUserId] = [];
-        $googleUsersArray[$googleUser->WpUserId]['Email'] = $googleUser->Email;
-    }
+foreach ($wpUserIdsArray as $wpUserId => $wpUserData){
+    $selectGoogleUsersQuery .= " WpUserId = $wpUserId OR ";
+}
+
+$selectGoogleUsersQuery = substr($selectGoogleUsersQuery,0,-3);
+$googleUsers = $wpdb->get_results($selectGoogleUsersQuery);
+
+foreach ($googleUsers as $googleUser){
+    $googleUsersArray[$googleUser->WpUserId] = [];
+    $googleUsersArray[$googleUser->WpUserId]['Email'] = $googleUser->Email;
 }
 // select google users --- END
 
@@ -239,84 +160,75 @@ if(!empty($imageData->MultipleFiles) && $imageData->MultipleFiles!='""'){
 
 $status = ($imageData->Active>0) ? 'activated' : 'deactivated';
 
-$image_url = '';
-$post_title = '';
-$post_description = '';
-$post_excerpt = '';
-$post_type = '';
-$wp_image_id = '';
-$sourceOriginalImgShow = '';
-$imageThumb = '';
-
-if($ImgType!='con' && !empty($WpUpload)){
-    $wp_image_info = $wpdb->get_row($wpdb->prepare(
-        "SELECT * FROM $table_posts WHERE ID = %d LIMIT 1",
-        $WpUpload
-    ));
-    if(!empty($wp_image_info)){
-        $image_url = $wp_image_info->guid;
-        $post_title = $wp_image_info->post_title;
-        $post_description = $wp_image_info->post_content;
-        $post_excerpt = $wp_image_info->post_excerpt;
-        $post_type = $wp_image_info->post_mime_type;
-        $wp_image_id = $wp_image_info->ID;
-        $sourceOriginalImgShow = $image_url;
-    }
+if($ImgType=='con'){
+    $image_url = '';
+    $post_title = '';
+    $post_description = '';
+    $post_excerpt = '';
+    $post_type = '';
+    $wp_image_id = '';
+    $sourceOriginalImgShow = '';
+}else{
+    $wp_image_info = $wpdb->get_row("SELECT * FROM $table_posts WHERE ID = '$WpUpload'");
+    $image_url = $wp_image_info->guid;
+    $post_title = $wp_image_info->post_title;
+    $post_description = $wp_image_info->post_content;
+    $post_excerpt = $wp_image_info->post_excerpt;
+    $post_type = $wp_image_info->post_mime_type;
+    $wp_image_id = $wp_image_info->ID;
+    $sourceOriginalImgShow = $image_url;
 }
 
-if(cg_is_is_image($ImgType) && !empty($WpUpload) && $widthOriginalImg>0 && $heightOriginalImg>0){
-    $imageThumbData = wp_get_attachment_image_src($WpUpload, 'large');
-    if(!empty($imageThumbData[0])){
-        $imageThumb = $imageThumbData[0];
+if(cg_is_is_image($ImgType)){
 
-        $WidthThumb = 300;
-        $HeightThumb = 200;
+$imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
+$imageThumb = $imageThumb[0];
 
-        // Ermittlung der Höhe nach Skalierung. Falls unter der eingestellten Höhe, dann nächstgrößeres Bild nehmen.
-        $heightScaledThumb = $WidthThumb*$heightOriginalImg/$widthOriginalImg;
+$WidthThumb = 300;
+$HeightThumb = 200;
 
-        // Falls unter der eingestellten Höhe, dann größeres Bild nehmen (normales Bild oder panorama Bild, kein Vertikalbild)
-        if ($heightScaledThumb <= $HeightThumb) {
+// Ermittlung der Höhe nach Skalierung. Falls unter der eingestellten Höhe, dann nächstgrößeres Bild nehmen.
+$heightScaledThumb = $WidthThumb*$heightOriginalImg/$widthOriginalImg;
 
-            // Bestimmung von Breite des Bildes
-            $WidthThumbPic = $HeightThumb*$widthOriginalImg/$heightOriginalImg;
 
-            // Bestimmung wie viel links und rechts abgeschnitten werden soll
-            $paddingLeftRight = ($WidthThumbPic-$WidthThumb)/2;
-            $paddingLeftRight = $paddingLeftRight.'px';
+// Falls unter der eingestellten Höhe, dann größeres Bild nehmen (normales Bild oder panorama Bild, kein Vertikalbild)
+if ($heightScaledThumb <= $HeightThumb) {
 
-            $padding = "left: -$paddingLeftRight;right: -$paddingLeftRight";
+    $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
+    $imageThumb = $imageThumb[0];
 
-            $WidthThumbPic = $WidthThumbPic.'px';
+    // Bestimmung von Breite des Bildes
+    $WidthThumbPic = $HeightThumb*$widthOriginalImg/$heightOriginalImg;
 
-        }
+    // Bestimmung wie viel links und rechts abgeschnitten werden soll
+    $paddingLeftRight = ($WidthThumbPic-$WidthThumb)/2;
+    $paddingLeftRight = $paddingLeftRight.'px';
 
-        // Falls über der eingestellten Höhe, dann kleineres Bild nehmen (kein Vertikalbild)
-        if ($heightScaledThumb > $HeightThumb) {
+    $padding = "left: -$paddingLeftRight;right: -$paddingLeftRight";
 
-            // Bestimmung von Breite des Bildes
-            $WidthThumbPic = $WidthThumb.'px';
+    $WidthThumbPic = $WidthThumbPic.'px';
 
-            // Bestimmung wie viel oben und unten abgeschnitten werden soll
-            $heightImageThumb = $WidthThumb*$heightOriginalImg/$widthOriginalImg;
-            $paddingTopBottom = ($heightImageThumb-$HeightThumb)/2;
-            $paddingTopBottom = $paddingTopBottom.'px';
 
-            $padding = "top: -$paddingTopBottom;bottom: -$paddingTopBottom";
-
-        }
-    }
 }
 
-$isEntryPreviewAvailable = true;
-if($ImgType!='con'){
-    if(cg_is_is_image($ImgType)){
-        $isEntryPreviewAvailable = !empty($imageThumb);
-    }elseif($ImgType=='twt' || $ImgType=='tkt'){
-        $isEntryPreviewAvailable = !empty($post_description);
-    }else{
-        $isEntryPreviewAvailable = !empty($sourceOriginalImgShow);
-    }
+// Falls über der eingestellten Höhe, dann kleineres Bild nehmen (kein Vertikalbild)
+
+if ($heightScaledThumb > $HeightThumb) {
+
+    $imageThumb = wp_get_attachment_image_src($WpUpload, 'large');
+    $imageThumb = $imageThumb[0];
+
+    // Bestimmung von Breite des Bildes
+    $WidthThumbPic = $WidthThumb.'px';
+
+    // Bestimmung wie viel oben und unten abgeschnitten werden soll
+    $heightImageThumb = $WidthThumb*$heightOriginalImg/$widthOriginalImg;
+    $paddingTopBottom = ($heightImageThumb-$HeightThumb)/2;
+    $paddingTopBottom = $paddingTopBottom.'px';
+
+    $padding = "top: -$paddingTopBottom;bottom: -$paddingTopBottom";
+
+}
 }
 
 
@@ -376,24 +288,13 @@ echo '<div id=\'cgVotesExport\'>
 <input class="cg_backend_button_gallery_action" type="submit" value="Export votes" style="margin: 0 auto;"></form>
 </div>';
 
-echo "<form action='?page=".cg_get_version()."/index.php&show_votes=true&show_votes=true&image_id=$imageId&option_id=$GalleryID' method=\"post\" class=\"cg_load_backend_submit\">";
+echo "<form  data-cg-submit-message='Votes corrected'  action='?page=".cg_get_version()."/index.php&show_votes=true&show_votes=true&image_id=$imageId&option_id=$GalleryID' method=\"post\" class=\"cg_load_backend_submit\">";
 echo '<input type="hidden" name="cg_remove_votes" value="true">';
-if(!empty($linkedCommentIds)){
-    echo '<div class="cg_vote_comment_delete_notice">'.
-        '<span class="cg_vote_comment_delete_notice_label">Linked vote and comment</span>'.
-        '<span>Deleting a vote with a linked comment also deletes that comment.</span>'.
-    '</div>';
-}
 
 
 if (!empty($_POST['cg_remove_votes'])) {
     echo "<div>";
-    if(!empty($cgVotesCorrectionSucceeded)){
-        echo "<p style='text-align: center;margin-bottom:25px;margin-top:20px;font-weight:bold;font-size:20px;line-height:24px;'>Votes corrected</p>";
-    }else{
-        $cgVotesCorrectionErrorToShow = (!empty($cgVotesCorrectionError)) ? $cgVotesCorrectionError : 'Votes could not be corrected.';
-        echo "<p style='text-align: center;margin-bottom:25px;margin-top:20px;font-weight:bold;font-size:20px;line-height:24px;'>".esc_html($cgVotesCorrectionErrorToShow)."</p>";
-    }
+    echo "<p style='text-align: center;margin-bottom:25px;margin-top:20px;font-weight:bold;font-size:20px;line-height:24px;'>Votes corrected</p>";
     echo "</div>";
 }
 
@@ -402,37 +303,33 @@ echo "<div id='cgVotesImage'>";
 
     echo "<div id='cgVotesImageVisual'>";
 
-        if($ImgType!='con' && !$isEntryPreviewAvailable){
-            echo '<div id="cgVotesImageVisualContent">';
-                echo '<div class="cg_backend_image cg_backend_image_stage"><span>Preview unavailable</span></div>';
-            echo "</div>";
-        }elseif(cg_is_alternative_file_type_file($ImgType)){
+        if(cg_is_alternative_file_type_file($ImgType)){
                 echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size">';
                     echo '<div id="cgVotesImageVisualContent">';
                         echo '<div class="cg-votes-image-visual-content-file-type-'.$ImgType.'">';
                         echo "</div>";
                     echo "</div>";
                 echo '</a>';
-        }elseif(cg_is_alternative_file_type_video($ImgType)){
+        }else if(cg_is_alternative_file_type_video($ImgType)){
             echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show file" alt="Show file">';
                 echo '<video width="300" height="200"  >';
                     echo '<source src="'.$sourceOriginalImgShow.'" type="video/mp4">';
                     echo '<source src="'.$sourceOriginalImgShow.'" type="video/'.$ImgType.'">';
                 echo '</video>';
             echo '</a>';
-        }elseif(cg_is_is_image($ImgType)){
+        }else if(cg_is_is_image($ImgType)){
             echo '<div id="cgVotesImageVisualContent">';
-                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><div class="cg'.$rThumb.'degree cg_backend_image" style="background: url('.$imageThumb.') center center no-repeat;"></div></a>';
+                echo '<a href="'.$sourceOriginalImgShow.'" target="_blank" title="Show full size"><img class="cg'.$rThumb.'degree" src="'.$imageThumb.'" style="'.$padding.';position: absolute !important;max-width:none !important;" width="'.$WidthThumbPic.'"></a>';
             echo "</div>";
-        }elseif($ImgType=='ytb'){
+        }else if($ImgType=='ytb'){
 	        echo '<div id="cgVotesImageVisualContent">';
 	            echo '<iframe  width="300" height="200" src="'.$image_url.'"  ></iframe>';
 	        echo "</div>";
-        }elseif($ImgType=='inst'){
+        }else if($ImgType=='inst'){
 	        echo '<div id="cgVotesImageVisualContent">';
 	            echo '<iframe  width="300" height="200" src="'.$image_url.'"  ></iframe>';
 	        echo "</div>";
-        }elseif($ImgType=='twt'){
+        }else if($ImgType=='twt'){
 	        $blockquote = cg_get_blockquote_from_post_content($post_description);
 	        echo '<div id="cgVotesImageVisualContent">';
 	            echo '<div class="cg_backend_image cg_backend_image_twt"  id="cg_backend_image_twt'.$imageId.'"></div>';
@@ -444,7 +341,7 @@ echo "<div id='cgVotesImage'>";
                 cg_twitter_blockquotes[id] = <?php echo json_encode($blockquote); ?>;
 	        </script>
 	        <?php
-        }elseif($ImgType=='tkt'){
+        }else if($ImgType=='tkt'){
 	        $blockquote = cg_get_blockquote_from_post_content($post_description);
 	        echo '<div id="cgVotesImageVisualContent">';
 	            echo '<div class="cg_backend_image cg_backend_image_tkt"  id="cg_backend_image_tkt'.$imageId.'"></div>';
@@ -456,7 +353,7 @@ echo "<div id='cgVotesImage'>";
                 cg_tiktok_blockquotes[id] = <?php echo json_encode($blockquote); ?>;
 	        </script>
 	        <?php
-        }else{// then must be simple upload form entry
+        }else{// then must be simple contact form entry
             echo '<div id="cgVotesImageVisualContent">';
             echo "</div>";
         }
@@ -464,7 +361,7 @@ echo "<div id='cgVotesImage'>";
         echo '<div id="cgVotesImageVisualId">';
 
         if($ImgType=='con'){
-            echo "<strong>Upload form entry ID:</strong> $imageData->id";
+            echo "<strong>Contact form entry ID:</strong> $imageData->id";
         }else{
             echo "<strong>Entry ID:</strong> $imageData->id";
         }
@@ -525,11 +422,7 @@ echo "<div id='cgVotesImage'>";
         echo "<div class='cg-votes-image-info-five-star'>";
 
             echo "<div class='cg-votes-image-info-five-star-content'>";
-                if($isAverageRating){
-                    echo "<div class='cg-votes-image-info-header'>Average multiple stars voting:</div>";
-                }else{
-                    echo "<div class='cg-votes-image-info-header'>Cummulated multiple stars voting:</div>";
-                }
+                echo "<div class='cg-votes-image-info-header'>Cummulated multiple stars voting:</div>";
                 if($AllowRating==2 OR $AllowRating==0){
                     echo "<div class='cg-votes-image-info-content'>Only visible if multiple stars voting is activated</div>";
                 }else{
@@ -553,7 +446,6 @@ echo "<div id='cgVotesImage'>";
                     }
 
                     $ratingCummulated = 0;
-                    $ratingCountTotal = 0;
 
                     for($iR=1;$iR<=$AllowRating-10;$iR++){
                         if(!empty($RatingOverviewArray[$iR])){
@@ -563,12 +455,11 @@ echo "<div id='cgVotesImage'>";
                         }
                         ${'ratingCummulated'.$iR} = ${'countR'.$iR}*$iR;
                         $ratingCummulated = $ratingCummulated + ${'ratingCummulated'.$iR};
-                        $ratingCountTotal = $ratingCountTotal + ${'countR'.$iR};
                     }
 
                     echo "<div class='cg-votes-image-info-content' style='align-items: normal;'>";
 
-                        if($ratingCountTotal>=1){
+                        if($ratingCummulated>=1){
                             echo "<div class='cg-votes-image-info-content-rating-average-stars cg_backend_star_on'>";
                             echo "</div>";
                         }else{
@@ -576,12 +467,7 @@ echo "<div id='cgVotesImage'>";
                             echo "</div>";
                         }
 
-                        $ratingValueToShow = $ratingCummulated;
-                        if($isAverageRating){
-                            $ratingValueToShow = ($ratingCountTotal>=1) ? round($ratingCummulated/$ratingCountTotal,1) : 0;
-                        }
-
-                        echo "<div class='cg-votes-image-info-content-rating-count' style='margin-right: 7px;'>$ratingValueToShow => </div>";
+                        echo "<div class='cg-votes-image-info-content-rating-count' style='margin-right: 7px;'>$ratingCummulated => </div>";
 
                         echo "<div>";
 
@@ -689,12 +575,7 @@ if($votingDataLength>50){
             echo "<div class='cg-votes-header'>WordPress<br>user name</div>";
             echo "<div class='cg-votes-header'>WordPress<br>user email</div>";
             echo "<div class='cg-votes-header'>Vote date</div>";
-            echo "<div class='cg-votes-header'>Payment</div>";
-            echo "<div class='cg-votes-header'>Linked comment</div>";
-            echo "<div class='cg-votes-header cg-votes-action-header'>".
-                cg1l_render_admin_vote_action_checkbox('Select all','cgVotesSelectAll','','','','select_all').
-                "<span class='cg_votes_action_header_caption'>Remove vote</span>".
-            "</div>";
+            echo "<div class='cg-votes-header'>Select all <br/><input type='checkbox' id='cgVotesSelectAll'><br/><br/>Remove vote</div>";
         echo "</div>";
 
         // Rows
@@ -732,22 +613,9 @@ if($votingDataLength>50){
                 echo "<div class='cg-votes-row'>$useremail</div>";
                 if(empty($row->VoteDate)){$row->VoteDate="&nbsp";};
             echo "<div class='cg-votes-row'>".cg_get_time_based_on_wp_timezone_conf($row->Tstamp,'d-M-Y H:i:s')."</div>";
-                $paidActionVoteDetail = !empty($paidActionVoteDetails[$row->id]) ? $paidActionVoteDetails[$row->id] : array();
-                $paidActionVoteBadge = function_exists('cg_paid_actions_admin_payment_badge') ? cg_paid_actions_admin_payment_badge($paidActionVoteDetail,$GalleryID) : '';
-                echo $paidActionVoteBadge!=='' ? "<div class='cg-votes-row cg-votes-row-payment'>".$paidActionVoteBadge."</div>" : "<div class='cg-votes-row cg-votes-row-payment'>&mdash;</div>";
-                $linkedCommentId = (!empty($row->CommentId)) ? absint($row->CommentId) : 0;
-                if(!empty($linkedCommentId) && !empty($linkedCommentIds[$linkedCommentId])){
-                    $linkedCommentUrl = '?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&show_comments=true&id='.$imageId.'&cg_comment_id='.$linkedCommentId;
-                    echo "<div class='cg-votes-row'><a class='cg_load_backend_link cg_vote_comment_admin_link' href='".esc_attr($linkedCommentUrl)."'>View comment</a></div>";
-                }else{
-                    echo "<div class='cg-votes-row cg_vote_comment_admin_link_empty'>&mdash;</div>";
-                }
                 $ratingVariant = ($row->RatingS>0) ? 'RatingS' : 'Rating';
                 $ratingHeight = ($row->RatingS>0) ? $row->RatingS : $row->Rating;
-                $voteActionInputId = 'cgVoteRemove'.preg_replace('/[^A-Za-z0-9_-]/','_', $row->id.'_'.$ratingVariant);
-                echo "<div class='cg-votes-row cg-votes-action-row'>".
-                    cg1l_render_admin_vote_action_checkbox('Remove',$voteActionInputId,'cg-votes-remove-vote-checkbox','ipId['.$row->id.']['.$ratingVariant.']',$ratingHeight,'remove').
-                "</div>";
+                echo "<div class='cg-votes-row'><input type='checkbox' class='cg-votes-remove-vote-checkbox' name='ipId[$row->id][$ratingVariant]' value='$ratingHeight'></div>";
             echo "</div>";
         }
         echo "</div>";
@@ -767,3 +635,5 @@ if($votingDataLength>=1) {
 
 
 echo "</div>";
+
+

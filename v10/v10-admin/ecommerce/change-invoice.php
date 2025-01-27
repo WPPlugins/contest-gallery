@@ -11,21 +11,17 @@ $tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders"
 
 $Order = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE id = '$OrderId' LIMIT 1");
 
-if (!function_exists('cg_change_invoice_br2nl')) {
-    function cg_change_invoice_br2nl($string)
-    {
-        $return =  preg_replace('/\<br(\s*)?\/?\>/i', "", $string);
-        //$return = preg_replace('/\<br\>/gi', "", $return);
-        //return preg_replace('/\<br \>/gi', "", $return);
-        return $return;
-    }
+function cg_change_invoice_br2nl($string)
+{
+	$return =  preg_replace('/\<br(\s*)?\/?\>/i', "", $string);
+	//$return = preg_replace('/\<br\>/gi', "", $return);
+	//return preg_replace('/\<br \>/gi', "", $return);
+	return $return;
 }
 
-if (!function_exists('cg_change_invoice_br2nl_alt')) {
-    function cg_change_invoice_br2nl_alt($string)
-    {
-        return preg_replace('/\<br(\s*)?\/?\>/i', "\n", $string);
-    }
+function cg_change_invoice_br2nl_alt($string)
+{
+	return preg_replace('/\<br(\s*)?\/?\>/i', "\n", $string);
 }
 
 $InvoiceNumberOriginal = $Order->InvoiceNumber;
@@ -37,7 +33,7 @@ if(!empty($Order->InvoiceNumberChanged)){
 }
 
 $InvoicePartInvoicer = cg_change_invoice_br2nl_alt(contest_gal1ery_convert_for_html_output_without_nl2br($Order->InvoicePartInvoicer));
-$InvoicePartRecipient =cg_change_invoice_br2nl_alt( contest_gal1ery_convert_for_html_output_without_nl2br($Order->InvoicePartRecipient));
+$InvoicePartRecipient =cg_change_invoice_br2nl_alt( contest_gal1ery_convert_for_html_output($Order->InvoicePartRecipient));
 $InvoicePartInfo = cg_change_invoice_br2nl_alt(contest_gal1ery_convert_for_html_output_without_nl2br($Order->InvoicePartInfo));
 $InvoicePartMain = contest_gal1ery_convert_for_html_output_without_nl2br($Order->InvoicePartMain);
 $InvoicePartNote = cg_change_invoice_br2nl_alt(contest_gal1ery_convert_for_html_output_without_nl2br($Order->InvoicePartNote));
@@ -47,7 +43,6 @@ include(__DIR__ ."/../../../check-language-ecommerce.php");
 
 $cg_version = cg_get_version();
 $site_url = get_site_url();
-$BackToOrderUrl = '?page='.$cg_version.'/index.php&cg_show_order=true&cg_order_id='.$OrderId.'&option_id='.$GalleryID;
 
 echo <<<HEREDOC
 <div id="cgChangeInvoiceLoader"  class="cg_backend_action_container cg_hide cg_overflow_y_hidden" style="max-width: 300px;max-height: 300px;min-height: 268px;">
@@ -69,15 +64,11 @@ echo <<<HEREDOC
 <form id="cgChangeInvoiceForm" action="?page=$cg_version/index.php" method='POST'>
 <input type="hidden" name="action" value="post_cg_change_invoice">
 <input type="hidden" name="cg_order_id_hash" value="$OrderIdHash">
-<div id="cgChangeInvoiceHeader">
-	<div id="cgChangeInvoiceBackButtonContainer">
-		<a href="$BackToOrderUrl" class="cg_load_backend_link"><input class="cg_backend_button cg_backend_button_back" type="button" value="Back to order" /></a>
-	</div>
-	<div id="cgChangeInvoiceTitleContainer">
-			<span id="cgChangeInvoiceTitle">Edit invoice</span><br>
+<div class="cg_row">
+	<div class="cg_col_12" style="text-align: center;" >
+			<span style="font-size: 22px; margin-bottom: 10px; display: inline-block;">Edit invoice</span><br>
 			<span class="cg_color_red"><b>NOTE:</b></span> edit invoice modules, the changes will overwrite the current invoice
 	</div>
-	<div id="cgChangeInvoiceHeaderPlaceholder"></div>
 </div>
 <div class="cg_row">
 	<div class="cg_col_6">

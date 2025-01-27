@@ -8,14 +8,14 @@ if(!empty($_GET['confirmation_code'])){
     $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
     $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
 
-    $hash = sanitize_text_field(wp_unslash($_GET['confirmation_code']));
-    $checkCgMail = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablename_mails_collected WHERE Hash = %s",$hash));
+    $hash = $_GET['confirmation_code'];
+    $checkCgMail = $wpdb->get_row( "SELECT * FROM $tablename_mails_collected WHERE Hash = '$hash'" );
 
     if(!empty($checkCgMail)){
 
         $GalleryID = $checkCgMail->GalleryID;
         $ConfirmationText = $wpdb->get_var( "SELECT ConfirmationText FROM $tablename_mail_confirmation WHERE GalleryID = '$GalleryID'" );
-        $ConfirmationText = contest_gal1ery_convert_for_html_output_without_nl2br($ConfirmationText);
+        $ConfirmationText = contest_gal1ery_convert_for_html_output($ConfirmationText);
 
         if($checkCgMail->Confirmed){
 

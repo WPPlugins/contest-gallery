@@ -1,13 +1,10 @@
 cgJsClassAdmin.gallery.load = cgJsClassAdmin.gallery.functions || {};
 cgJsClassAdmin.gallery.load = {
     init: function($,isAddImages,$formLinkObject,isImagesAdded,addedImagesResponse,cg_picture_id_to_scroll){
-        debugger
-        var isModernAddFilesLoading = false;
+
         if(isAddImages){
-            isModernAddFilesLoading = $('#cg_uploading_div').hasClass('cg_gallery_backend_uploading_active');
-            if(isModernAddFilesLoading){
-                cgJsClassAdmin.gallery.functions.setAddFilesLoaderState($, 'refreshing');
-            }
+            $('#cg_uploading_gif').hide();
+            $('#cg_uploading_div').hide();
             $('#cgSortable').remove();
             $('#cgGallerySubmitTop').remove();
             $('#cgStepsNavigationTop').remove();
@@ -16,8 +13,6 @@ cgJsClassAdmin.gallery.load = {
         if(!document.getElementById('cgGalleryForm')){
             return;
         }
-
-        if(cgJsClassAdmin.participantMail){cgJsClassAdmin.participantMail.refreshCount();}
 
         cgJsClassAdmin.index.vars.isGalleryAreaLoaded = true;
 
@@ -60,18 +55,12 @@ cgJsClassAdmin.gallery.load = {
 
         // moved from gallery_admin --- ENDE
 
+
         $('#chooseAll').prop('checked',false);
 
         if($formLinkObject){
 
             if($formLinkObject.hasClass('cg_load_backend_create_gallery')){
-                var gidNewGallery = $('#cgBackendGalleryId').val();
-                var $cgOrderSelect = $('#cgGalleryBackendContainer #cgOrderSelect');
-                if(gidNewGallery){
-                    localStorage.setItem('cgOrder_BG_'+gidNewGallery, 'date_desc');
-                }
-                $cgOrderSelect.val('date_desc');
-                $('#cgGalleryForm #cgOrderValue').val('date_desc');
 
                 $('#cgGalleryLoader').addClass('cg_hide');
                 $('#cgSortable').addClass('cg_hide');
@@ -82,11 +71,7 @@ cgJsClassAdmin.gallery.load = {
             }
         }
 
-        if(isModernAddFilesLoading){
-            $('#cgGalleryLoader').addClass('cg_hide');
-        }else{
-            $('#cgGalleryLoader').removeClass('cg_hide');
-        }
+        $('#cgGalleryLoader').removeClass('cg_hide');
         $('#cgViewControl').removeClass('cg_hide');
 
 
@@ -106,38 +91,33 @@ cgJsClassAdmin.gallery.load = {
         if(cgStart_BG || cgStart_BG===0 || cgStart_BG==='0'){$('#cgStartValue').val(cgStart_BG)}
         var cgStep_BG = localStorage.getItem('cgStep_BG_'+gid);
         if(cgStep_BG){$('#cgStepValue').val(cgStep_BG)}
-        var $cgOrderSelect = $('#cgGalleryBackendContainer #cgOrderSelect');
         var cgOrder_BG = localStorage.getItem('cgOrder_BG_'+gid);
-        var isNewGalleryCreated = !!document.getElementById('cgIsNewGalleryCreated');
-        var cgOrderFallback = isNewGalleryCreated ? 'date_desc' : 'custom';
 
         // fallback to go sure if empty or old order options are activated
         if(!cgOrder_BG){
-            cgOrder_BG = cgOrderFallback;
+            cgOrder_BG = 'custom';
+        }else if(cgOrder_BG=='rating_desc_average' || cgOrder_BG=='rating_asc_average' || cgOrder_BG=='rating_desc_average_with_manip' || cgOrder_BG=='rating_asc_average_with_manip'){
+            cgOrder_BG = 'custom';
         }
 
         // check if generally available as option. If not date desc as fallback.
         // switching from one to multiple stars and the other way round might cause not existing order if order other kind of rating was selected
-        if(!$cgOrderSelect.find('option[value='+cgOrder_BG+']').length){
-            cgOrder_BG = cgOrderFallback;
+        if(!$('#cgOrderSelect option[value='+cgOrder_BG+']').length){
+            cgOrder_BG = 'custom';
         }
 
         if(cgOrder_BG){
-            $cgOrderSelect.val(cgOrder_BG);
-            $('#cgGalleryForm #cgOrderValue').val(cgOrder_BG);
+            if(cgOrder_BG.indexOf('_average')>-1 && $('#cgAllowRating').val()!=1){
+                if(cgOrder_BG){$('#cgOrderValue').val('custom');}
+            }else{
+                if(cgOrder_BG){$('#cgOrderValue').val(cgOrder_BG);}
+            }
         }else{
-            if(cgOrder_BG){$('#cgGalleryForm #cgOrderValue').val(cgOrder_BG);}
+            if(cgOrder_BG){$('#cgOrderValue').val(cgOrder_BG);}
         }
 
         var cgSearch_BG = localStorage.getItem('cgSearch_BG_'+gid);
         if(cgSearch_BG){$('#cgSearchInput').val(cgSearch_BG)}
-        var $cgWpUserIdFilterValue = $('#cgWpUserIdFilterValue');
-        var cgWpUserFilter_BG = localStorage.getItem(cgJsClassAdmin.gallery.functions.getBackendGalleryUserFilterStorageKey(gid));
-        if($cgWpUserIdFilterValue.length){
-            if(cgWpUserFilter_BG || cgWpUserFilter_BG === '0' || cgWpUserFilter_BG === ''){
-                $cgWpUserIdFilterValue.val(cgWpUserFilter_BG);
-            }
-        }
 
         var form = document.getElementById('cgGalleryForm');
         var formPostData = new FormData(form);
@@ -145,6 +125,7 @@ cgJsClassAdmin.gallery.load = {
         // !IMPORTANT!!!! Do not remove otherwise recursion error! Needs to check first time new backend ajax version 10.9.9 null null is installed
         formPostData.append('cgBackendHash',$('#cgBackendHash').val());
         //formPostData.append('action', 'post_contest_gallery_action_ajax');
+
 
 
         // AJAX Call - Load when site load
@@ -156,12 +137,9 @@ cgJsClassAdmin.gallery.load = {
             contentType: false,
             processData: false
         }).done(function(response) {
-debugger
+
 
             if(cgJsClassAdmin.index.functions.isInvalidNonce($,response)){
-                if(isModernAddFilesLoading){
-                    cgJsClassAdmin.gallery.functions.setAddFilesLoaderState($, 'refresh-error');
-                }
                 return;
             }
 
@@ -182,12 +160,7 @@ debugger
                 eval(script);
             });
 
-            if(cgJsClassAdmin.gallery.functions.missingRights($,response)){
-                if(isModernAddFilesLoading){
-                    cgJsClassAdmin.gallery.functions.setAddFilesLoaderState($, 'refresh-error');
-                }
-                return;
-            }
+            if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
 
             cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
 
@@ -205,7 +178,6 @@ debugger
             $('#cgGalleryLoader').addClass('cg_hide');
 
             var htmlDom = new DOMParser().parseFromString(response, 'text/html');
-            cgJsClassAdmin.gallery.functions.refreshBackendDashboardFromResponse($, htmlDom);
             var $cgSortable = $(htmlDom.getElementById('cgSortable'));
             cgJsClassAdmin.gallery.vars.$cgSortable = $cgSortable;
             var $cgGallerySubmitTop = $(htmlDom.getElementById('cgGallerySubmitTop'));
@@ -254,20 +226,13 @@ debugger
             cgJsClassAdmin.gallery.functions.sortableInit($);
             cgJsClassAdmin.gallery.functions.markSortedByCustomFields($);
             cgJsClassAdmin.gallery.functions.initDateTimePicker($);
-            cgJsClassAdmin.gallery.functions.refreshBackendGalleryUserFilterOptions($, {
-                reloadOnInvalid: true
-            });
 
             if(isNoImagesFound){
                 cgJsClassAdmin.gallery.functions.checkIfFurtherImagesAvailable($);
             }
 
-            debugger
             if(isAddImages){
                 if(isImagesAdded){// have to be done here, isAddImages condition has to be valid, so bottom condition not executed!
-                    if(addedImagesResponse.indexOf('cg-pdf-previews-to-create')>-1){
-                        cgJsClassAdmin.gallery.pdf.createAndSetPdfPreviewPrepare($,addedImagesResponse,false,$response);
-                    }
                     cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Entries added',true);
                     jQuery('html, body').animate({
                             scrollTop: jQuery('#cgSortable').offset().top - 150+'px'
@@ -303,17 +268,11 @@ debugger
 
             cgJsClassAdmin.gallery.functions.loadBlockquote($);
 
-            if(isModernAddFilesLoading){
-                cgJsClassAdmin.gallery.functions.setAddFilesLoaderState($, 'success');
-            }
-
    //         $('#div3887').prepend('<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Sunsets don&#39;t get much better than this one over <a href="https://twitter.com/GrandTetonNPS?ref_src=twsrctfw">@GrandTetonNPS</a>. <a href="https://twitter.com/hashtag/nature?src=hash&amp;ref_src=twsrctfw">#nature</a> <a href="https://twitter.com/hashtag/sunset?src=hash&amp;ref_src=twsrctfw">#sunset</a> <a href="http://t.co/YuKy2rcjyU">pic.twitter.com/YuKy2rcjyU</a></p>&mdash; US Department of the Interior (@Interior) <a href="https://twitter.com/Interior/status/463440424141459456?ref_src=twsrctfw">May 5, 2014</a></blockquote><script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>');
 
         }).fail(function(xhr, status, error) {
             debugger
-            if(isModernAddFilesLoading){
-                cgJsClassAdmin.gallery.functions.setAddFilesLoaderState($, 'refresh-error');
-            }
+
         }).always(function() {
 
         }));

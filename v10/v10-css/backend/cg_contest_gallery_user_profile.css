@@ -1,57 +1,49 @@
-/* This stylesheet also loads in the frontend for Contest Gallery members. */
-body.wp-admin.profile-php #menu-dashboard{
+#menu-dashboard{
     display: none;
 }
 
-#wpadminbar #wp-admin-bar-wp-logo{
+#wp-admin-bar-wp-logo{
     display: none;
 }
 
-#wpadminbar #wp-admin-bar-search{
+#wp-admin-bar-search{
     display: none;
 }
 
-#wpadminbar #wp-admin-bar-site-name{
+#wp-admin-bar-site-name{
     display: none;
 }
 
-#wpadminbar #wp-admin-bar-user-info{
+#wp-admin-bar-user-info{
     display: none;
 }
 
-body.wp-admin.profile-php .user-display-name-wrap{
-    display: none;
-}
-
-body.wp-admin.profile-php .avatar,
-#wpadminbar .avatar {
+.avatar {
     display: none !important;
 }
 #wpadminbar #wp-admin-bar-my-account.with-avatar #wp-admin-bar-user-actions > li{
     margin-left: 0;
 }
 
-body.wp-admin.profile-php #contextual-help-link-wrap{
+
+
+#contextual-help-link-wrap{
     display: none;
 }
-body.wp-admin.profile-php .update-nag.notice{
+.update-nag.notice{
     display: none;
 }
-body.wp-admin.profile-php .user-admin-color-wrap,
-body.wp-admin.profile-php .show-admin-bar,
-body.wp-admin.profile-php .user-language-wrap,
-body.wp-admin.profile-php .user-url-wrap,
-body.wp-admin.profile-php .user-description-wrap,
-body.wp-admin.profile-php .user-profile-picture,
-body.wp-admin.profile-php h2{
+.user-admin-color-wrap,.show-admin-bar,.user-language-wrap,
+.user-display-name-wrap,.user-url-wrap,.user-description-wrap,
+.user-profile-picture, h2{
     display: none;
 }
 
-body.wp-admin.profile-php #email-description{
+#email-description{
     display: none;
 }
 
-body.wp-admin.profile-php #email{
+#email{
     background: rgba(255,255,255,.5);
     border-color: rgba(220,220,222,.75);
     box-shadow: inset 0 1px 2px rgba(0,  0, 0, 0.4);
@@ -59,29 +51,26 @@ body.wp-admin.profile-php #email{
     pointer-events: none;
 }
 
-body.wp-admin.profile-php #adminmenumain{
+#adminmenumain{
     display: none;
 }
 
-body.wp-admin.profile-php #profile-page > div{
+#profile-page > div{
     display: none;
 }
 
-body.wp-admin.profile-php #profile-page > div.notice.error{
+#profile-page > #message{
     display: block;
 }
 
-body.wp-admin.profile-php #profile-page > #message{
-    display: block;
-}
-
-body.wp-admin.profile-php .form-table+div{
+.form-table+div{
     display: none;
 }
 
-body.wp-admin.profile-php #wpfooter{
+#wpfooter{
     display: none;
 }
+
 
 
 

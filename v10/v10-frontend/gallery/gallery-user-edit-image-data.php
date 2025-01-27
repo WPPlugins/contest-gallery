@@ -73,9 +73,9 @@ else {
         "
         SELECT COUNT(*) AS UserImages
         FROM $tablename 
-        WHERE id = %d and GalleryID = %d and WpUserId = %d and (Active = %d OR %d = 1)
+        WHERE id = %d and GalleryID = %d and WpUserId = %d and Active = %d
     ",
-        $pictureID,$galeryID,$userId,1,cg_member_enabled($galeryID) ? 1 : 0
+        $pictureID,$galeryID,$userId,1
     ) );
 
     if(empty($isUserImage)){
@@ -116,19 +116,12 @@ else {
         $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 
 	    $galeryrow = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablenameOptions WHERE id = %d",[$galeryID]));
-	    $optionsVisual = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE GalleryID = $galeryID");
-	    $Field1IdGalleryView = (!empty($optionsVisual) && isset($optionsVisual->Field1IdGalleryView)) ? absint($optionsVisual->Field1IdGalleryView) : 0;
-        $Field1IdFullWindowBlogView = (!empty($optionsVisual) && isset($optionsVisual->Field1IdFullWindowBlogView)) ? absint($optionsVisual->Field1IdFullWindowBlogView) : 0;
+	    $Field1IdGalleryView = $wpdb->get_var("SELECT Field1IdGalleryView FROM $tablename_options_visual WHERE GalleryID = $galeryID");
 
         $Field1IdGalleryViewToSelect = '';
-        $Field1IdFullWindowBlogViewToSelect = '';
 
         if(!empty($Field1IdGalleryView)){
             $Field1IdGalleryViewToSelect = " OR (GalleryID=$galeryID AND id=$Field1IdGalleryView)";
-        }
-
-        if(!empty($Field1IdFullWindowBlogView)){
-            $Field1IdFullWindowBlogViewToSelect = " OR (GalleryID=$galeryID AND id=$Field1IdFullWindowBlogView)";
         }
 
         $uploadFormFields = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = $galeryID");
@@ -148,23 +141,9 @@ else {
             }
         }
 
-        if(isset($_REQUEST['cg-cat-id'])){
-            $cgCategoryChange = cg_upload_check_category_change($galeryID,$pictureID,(int)$_REQUEST['cg-cat-id'],$userId);
-            if(is_wp_error($cgCategoryChange)){
-                echo '<script data-cg-processing="true" data-cg-edit-error="'.esc_attr($cgCategoryChange->get_error_message()).'"></script>';
-                return;
-            }
-        }
-
-        $cgMemberEntryActive = absint($wpdb->get_var($wpdb->prepare("SELECT Active FROM $tablename WHERE id=%d AND GalleryID=%d AND WpUserId=%d",$pictureID,$galeryID,$userId)));
         $collectedFieldIds = '';
 
-
 /*
-        echo "<pre>";
-            print_r($_REQUEST);
-        echo "</pre>";
-        die;
         echo "<pre>";
         print_r($_REQUEST['cg-cat-id']);
         echo "</pre>";
@@ -184,9 +163,8 @@ else {
             }
         }
 
-        if(!$collectedFieldIds){$collectedFieldIds = '0=1';}
         $selectSQL = $wpdb->get_results( "SELECT * FROM $tablename_form_input WHERE (GalleryID = $galeryID AND ($collectedFieldIds)
-                    AND (Field_Type = 'text-f' OR Field_Type = 'url-f' OR Field_Type = 'comment-f' OR Field_Type = 'radio-f' OR Field_Type = 'chk-f' OR Field_Type = 'select-f' OR Field_Type = 'date-f') AND Show_Slider = 1)$Field1IdGalleryViewToSelect$Field1IdFullWindowBlogViewToSelect" );
+                    AND (Field_Type = 'text-f' OR Field_Type = 'url-f' OR Field_Type = 'comment-f' OR Field_Type = 'select-f' OR Field_Type = 'date-f') AND Show_Slider = 1)$Field1IdGalleryViewToSelect" );
 
         $isCgWpPageEntryLandingPage = false;
         if(!empty($_POST['isCgWpPageEntryLandingPage'])){
@@ -207,7 +185,7 @@ else {
         if(count($selectSQL)){
             foreach ($selectSQL as $fieldObject){
                 $content[$pictureID][$fieldObject->id] = array();
-                if($fieldObject->Field_Type == 'text-f' OR $fieldObject->Field_Type == 'url-f' OR $fieldObject->Field_Type == 'radio-f' OR $fieldObject->Field_Type == 'chk-f' OR $fieldObject->Field_Type == 'select-f'){
+                if($fieldObject->Field_Type == 'text-f' OR $fieldObject->Field_Type == 'url-f' OR $fieldObject->Field_Type == 'select-f'){
                     $isSetContent=true;
                     if($fieldObject->Field_Type == 'select-f'){
                         if(sanitize_text_field($_REQUEST['cg-field-id'][$fieldObject->id])==='0'){
@@ -240,24 +218,20 @@ echo "</pre>";
         if($isSetContent){
 	        $infoPidsArray = [];
 	        include(__DIR__.'/../../v10-admin/gallery/change-gallery/1_content.php');
-	        if($cgMemberEntryActive){cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray,true);}
+	        cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsArray,true);
         }
 
         $jsonFile = $upload_dir['basedir']."/contest-gallery/gallery-id-".$galeryID."/json/image-data/image-data-".$pictureID.".json";
-        if($cgMemberEntryActive && is_file($jsonFile)){
-            $imageDataArray = json_decode(file_get_contents($jsonFile),true);
-        }else{
-            $privateData = cg_member_owner_data($galeryID);
-            $imageDataArray = isset($privateData['main'][$pictureID]) ? $privateData['main'][$pictureID] : array();
-        }
+        $fp = fopen($jsonFile, 'r');
+        $imageDataArray = json_decode(fread($fp, filesize($jsonFile)),true);
+        fclose($fp);
 
         $categoryId = null;
 
-        if(isset($_REQUEST['cg-cat-id']) && ($_REQUEST['cg-cat-id']===0 OR $_REQUEST['cg-cat-id']==='0' OR !empty($_REQUEST['cg-cat-id']))){
+        if($_REQUEST['cg-cat-id']===0 OR $_REQUEST['cg-cat-id']==='0' OR !empty($_REQUEST['cg-cat-id'])){
             $categoryId = intval(sanitize_text_field($_REQUEST['cg-cat-id']));
             // then must be category changes
-            $categoryAllowed = !$categoryId || $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_categories WHERE id=%d AND GalleryID=%d AND Active=1",$categoryId,$galeryID));
-            if($categoryAllowed && $categoryId != $imageDataArray['Category']){
+            if($categoryId != $imageDataArray['Category']){
                 $wpdb->query($wpdb->prepare(
                     "
 				UPDATE $tablename SET Category = %d WHERE GalleryID = %d AND id = %d
@@ -269,7 +243,7 @@ echo "</pre>";
             }
         }
 
-        if($isSetCategory && $cgMemberEntryActive){
+        if($isSetCategory){
             cg_edit_images($galeryID,$pictureID,$imageDataArray,$isSetCategory);
         }
 
@@ -278,27 +252,14 @@ echo "</pre>";
 
         if(file_exists($filePath)){
 	        $imageInfoFileDataArray = json_decode(file_get_contents($filePath),true);
-            cg1l_push_recent_id_file($galeryID,$pictureID,'image-info-data-last-update');
-            cg1l_create_last_updated_time_file($galeryID,'image-info-data-last-update');
-        }
-        if(!$cgMemberEntryActive){
-            $privateData = cg_member_owner_data($galeryID);
-            $imageInfoFileDataArray = isset($privateData['info'][$pictureID]) ? $privateData['info'][$pictureID] : array();
         }
         if(empty($imageInfoFileDataArray)){
 	        $imageInfoFileDataArray = null;
         }
 
         $entryUrlAfterEdit = '';
-        if(cg_member_enabled($galeryID)){
-            $entryRow = $wpdb->get_row($wpdb->prepare('SELECT * FROM '.$tablename.' WHERE id=%d AND GalleryID=%d AND WpUserId=%d',$pictureID,$galeryID,get_current_user_id()));
-            if($entryRow){
-                $entryLinks = cg_member_entry_links($entryRow,isset($_POST['publicShortcode']) ? sanitize_key($_POST['publicShortcode']) : '');
-                $entryUrlAfterEdit = $entryLinks['entryGuid'];
-            }
-        }
 
-        if(!$entryUrlAfterEdit && !empty($isCgWpPageEntryLandingPage) && !empty($WpPageUser)){
+        if(!empty($isCgWpPageEntryLandingPage) && !empty($WpPageUser)){
 	        $domain = get_bloginfo('wpurl');
 	        if(intval($galeryrow->Version)>=24){
 		        $CgEntriesOwnSlugNameGalleriesUser = cg_get_galleries_slug_name('CgEntriesOwnSlugNameGalleriesUser');
@@ -318,17 +279,10 @@ echo "</pre>";
             var catId = <?php echo json_encode($categoryId);?>;
             var entryUrlAfterEdit = <?php echo json_encode($entryUrlAfterEdit);?>;
 
-            cgJsClass.gallery.upload.functions.applyCategoryUploadState(<?php echo json_encode($galeryID);?>,<?php echo wp_json_encode(cg_upload_category_state($galeryID));?>);
             cgJsClass.gallery.info.setInfoFromEditImageData(gid,realId,data,catId,entryUrlAfterEdit);
             var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
 
-            if(
-                !cgJsClass.gallery.user ||
-                !cgJsClass.gallery.user.suppressGenericUserEditDataSavedMessages ||
-                !cgJsClass.gallery.user.suppressGenericUserEditDataSavedMessages[gid]
-            ){
-                cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[gid].DataSaved);
-            }
+            cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[gid].DataSaved);
 
         </script>
         <?php
@@ -338,3 +292,6 @@ echo "</pre>";
 }
 
 ?>
+
+
+

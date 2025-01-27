@@ -31,15 +31,13 @@ if(!$isProVersion && isset($optionsSource['interval'])){
 //$optionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
 //$optionsSource =json_decode(file_get_contents($optionsPath),true);
 $intervalConf = cg_shortcode_interval_check($GalleryID,[],'cg_users_login');
-$isLegacyGallerySpecificForm = intval($GalleryID) > 0 && intval($galleryDbVersion)<14;
-// GalleryID 0 is the global shortcode mode and must respect the shared interval config on initial render.
-if(!$isProVersion || $isLegacyGallerySpecificForm){
+if(!$isProVersion || intval($galleryDbVersion)<14){
 	$intervalConf['shortcodeIsActive'] = true;
 }
 if(!$intervalConf['shortcodeIsActive']){
-    echo contest_gal1ery_convert_for_html_output_without_nl2br($intervalConf['TextWhenShortcodeIntervalIsOff']);
+    echo contest_gal1ery_convert_for_html_output($intervalConf['TextWhenShortcodeIntervalIsOff']);
 }else{
-    echo contest_gal1ery_convert_for_html_output_without_nl2br($intervalConf['TextWhenShortcodeIntervalIsOn']);
+    echo contest_gal1ery_convert_for_html_output($intervalConf['TextWhenShortcodeIntervalIsOn']);
 
     if(!is_user_logged_in()){
         if(!empty($TextBeforeLoginForm)){
@@ -51,7 +49,7 @@ if(!$intervalConf['shortcodeIsActive']){
 
     echo "<div id='cg_user_login_div' class='mainCGdivUploadForm mainCGdivLoginForm $mainCGdivUploadFormType $cgHideUserAjaxLoginForm $FeControlsStyleLogin $BorderRadiusLogin' data-cg-gid='$galeryIDuser' >";
 
-    echo "<div class='cg_hover_effect cg-close-upload-form $FeControlsStyleLogin $cgHideUserAjaxLoginFormCloseButton' data-cg-gid='$galeryIDuser' data-cg-tooltip='".esc_attr($language_Close)."'>";
+    echo "<div class='cg_hover_effect cg-close-upload-form $FeControlsStyleLogin $cgHideUserAjaxLoginFormCloseButton' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_Close'>";
     echo "</div>";
 
 //$check = wp_create_nonce("check");
@@ -61,15 +59,40 @@ if(!$intervalConf['shortcodeIsActive']){
     $cgResetPasswordLinkNotValidAnymore = false;
     $cgResetPasswordLinkHideLoginFormClass = '';
 
-    if(isset($_GET['cgResetPassword'])){
-        $cgResetPasswordLinkHideLoginFormClass = 'cg_hide';
-        $cgResetPasswordWpUserID = is_string($_GET['cgResetPassword']) && ctype_digit($_GET['cgResetPassword']) ? absint($_GET['cgResetPassword']) : 0;
-        $cgResetPasswordKey = isset($_GET['cgResetPasswordKey']) && is_string($_GET['cgResetPasswordKey']) ? wp_unslash($_GET['cgResetPasswordKey']) : '';
-        $cgResetUser = $cgResetPasswordWpUserID ? cg1l_password_reset_user($cgResetPasswordWpUserID) : null;
-        $cgResetPasswordLinkNotValidAnymore = !cg1l_password_reset_valid($cgResetUser,$cgResetPasswordKey,cg1l_password_reset_record($cgResetPasswordWpUserID));
-        if(!$cgResetPasswordLinkNotValidAnymore){
-            include(__DIR__.'/forms/users-login-form-reset-password.php');
-        }
+    if(!empty($_GET['cgResetPassword'])){
+
+	    $cgResetPasswordWpUserID = intval(sanitize_text_field(urldecode($_GET['cgResetPassword'])));
+	    $wpUserID = $wpdb->get_var("SELECT ID FROM $tablenameWpUsers WHERE ID = '".$cgResetPasswordWpUserID."'");
+
+	    if(empty($_GET['cgResetPasswordKey'])){
+		    $cgResetPasswordLinkNotValidAnymore = true;
+		    $cgResetPasswordLinkHideLoginFormClass = 'cg_hide';
+	    }else{
+		    $cgResetPasswordKey = sanitize_text_field(urldecode($_GET['cgResetPasswordKey']));
+		    $cgResetPasswordKeyAuthor = get_the_author_meta( 'cgResetPasswordKey', $wpUserID );
+		    if(empty($cgResetPasswordKeyAuthor) || $cgResetPasswordKey !== $cgResetPasswordKeyAuthor){
+			    $cgResetPasswordLinkNotValidAnymore = true;
+			    $cgResetPasswordLinkHideLoginFormClass = 'cg_hide';
+		    }
+	    }
+
+		if(!$cgResetPasswordLinkNotValidAnymore){
+			$cgLostPasswordMailTimestamp = intval(get_the_author_meta( 'cgLostPasswordMailTimestamp', $wpUserID ) );
+
+			if(empty($cgLostPasswordMailTimestamp)){
+				$cgResetPasswordLinkNotValidAnymore = true;
+				$cgResetPasswordLinkHideLoginFormClass = 'cg_hide';
+			}else{
+				if($cgLostPasswordMailTimestamp+(60*10)<time()){// 10 minutes valid
+					$cgResetPasswordLinkNotValidAnymore = true;
+					$cgResetPasswordLinkHideLoginFormClass = 'cg_hide';
+				}else{
+					$cgResetPasswordLinkHideLoginFormClass = 'cg_hide';
+					include(__DIR__.'/forms/users-login-form-reset-password.php');
+				}
+			}
+		}
+
     }
 
     if($cgResetPasswordLinkNotValidAnymore){
@@ -87,57 +110,62 @@ if(!$intervalConf['shortcodeIsActive']){
 
     echo "</div>";
 
-  //echo "$language_MaximumAllowedWidthForJPGsIs";
+    if(isset($isForAjax)){
+        echo "<hr class='mainCGdivUploadFormAjaxRegistryButtonDivider'>";
+        echo "<div class='cgRegistryFormButton cgRegistryFormButtonAjaxForm $cgRegistryFormButtonGallery $FeControlsStyleLogin $BorderRadiusLogin' data-cg-gid='$galeryIDuser'><span>Create account</span></div>";
+    }
+
+//echo "$language_MaximumAllowedWidthForJPGsIs";
     echo "<input type='hidden' id='cg_show_upload' value='1'>";
 
 //echo "language_ThisFileTypeIsNotAllowed: $language_ThisFileTypeIsNotAllowed";
-    echo "<input type='hidden' id='cg_file_not_allowed_1' value='".esc_attr($language_ThisFileTypeIsNotAllowed)."'>";
-    echo "<input type='hidden' id='cg_file_size_to_big' value='".esc_attr($language_TheFileYouChoosedIsToBigMaxAllowedSize)."'>";
+    echo "<input type='hidden' id='cg_file_not_allowed_1' value='$language_ThisFileTypeIsNotAllowed'>";
+    echo "<input type='hidden' id='cg_file_size_to_big' value='$language_TheFileYouChoosedIsToBigMaxAllowedSize'>";
 //echo "<input type='hidden' id='cg_post_size' value='$post_max_sizeMB'>";
 
-    echo "<input type='hidden' id='cg_to_high_resolution' value='".esc_attr($language_TheResolutionOfThisPicIs)."'>";
+    echo "<input type='hidden' id='cg_to_high_resolution' value='$language_TheResolutionOfThisPicIs'>";
 
-    echo "<input type='hidden' id='cg_max_allowed_resolution_jpg' value='".esc_attr($language_MaximumAllowedResolutionForJPGsIs)."'>";
-    echo "<input type='hidden' id='cg_max_allowed_width_jpg' value='".esc_attr($language_MaximumAllowedWidthForJPGsIs)."'>";
-    echo "<input type='hidden' id='cg_max_allowed_height_jpg' value='".esc_attr($language_MaximumAllowedHeightForJPGsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_resolution_jpg' value='$language_MaximumAllowedResolutionForJPGsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_width_jpg' value='$language_MaximumAllowedWidthForJPGsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_height_jpg' value='$language_MaximumAllowedHeightForJPGsIs'>";
 
-    echo "<input type='hidden' id='cg_max_allowed_resolution_png' value='".esc_attr($language_MaximumAllowedResolutionForPNGsIs)."'>";
-    echo "<input type='hidden' id='cg_max_allowed_width_png' value='".esc_attr($language_MaximumAllowedWidthForPNGsIs)."'>";
-    echo "<input type='hidden' id='cg_max_allowed_height_png' value='".esc_attr($language_MaximumAllowedHeightForPNGsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_resolution_png' value='$language_MaximumAllowedResolutionForPNGsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_width_png' value='$language_MaximumAllowedWidthForPNGsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_height_png' value='$language_MaximumAllowedHeightForPNGsIs'>";
 
-    echo "<input type='hidden' id='cg_max_allowed_resolution_gif' value='".esc_attr($language_MaximumAllowedResolutionForGIFsIs)."'>";
-    echo "<input type='hidden' id='cg_max_allowed_width_gif' value='".esc_attr($language_MaximumAllowedWidthForGIFsIs)."'>";
-    echo "<input type='hidden' id='cg_max_allowed_height_gif' value='".esc_attr($language_MaximumAllowedHeightForGIFsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_resolution_gif' value='$language_MaximumAllowedResolutionForGIFsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_width_gif' value='$language_MaximumAllowedWidthForGIFsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_height_gif' value='$language_MaximumAllowedHeightForGIFsIs'>";
 
-    echo "<input type='hidden' id='cg_check_agreement' value='".esc_attr($language_YouHaveToCheckThisAgreement." ")."'>";
-    echo "<input type='hidden' id='cg_check_email_upload_for_login' value='".esc_attr(" ".$language_EmailAddressHasToBeValid)."'>";
-    echo "<input type='hidden' id='cg_min_characters_text' value='".esc_attr($language_MinAmountOfCharacters)."'>";
-    echo "<input type='hidden' id='cg_max_characters_text' value='".esc_attr($language_MaxAmountOfCharacters)."'>";
-    echo "<input type='hidden' id='cg_no_picture_is_choosed' value='".esc_attr($language_ChooseYourImage)."'>";
+    echo "<input type='hidden' id='cg_check_agreement' value='$language_YouHaveToCheckThisAgreement '>";
+    echo "<input type='hidden' id='cg_check_email_upload_for_login' value=' $language_EmailAddressHasToBeValid'>";
+    echo "<input type='hidden' id='cg_min_characters_text' value='$language_MinAmountOfCharacters'>";
+    echo "<input type='hidden' id='cg_max_characters_text' value='$language_MaxAmountOfCharacters'>";
+    echo "<input type='hidden' id='cg_no_picture_is_choosed' value='$language_ChooseYourImage'>";
 
 
-    echo "<input type='hidden' id='cg_language_BulkUploadQuantityIs' value='".esc_attr($language_BulkUploadQuantityIs)."'>";
-    echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='".esc_attr($language_BulkUploadLowQuantityIs)."'>";
+    echo "<input type='hidden' id='cg_language_BulkUploadQuantityIs' value='$language_BulkUploadQuantityIs'>";
+    echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='$language_BulkUploadLowQuantityIs'>";
 
-    echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='".esc_attr($language_BulkUploadLowQuantityIs)."'>";
+    echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='$language_BulkUploadLowQuantityIs'>";
 
-    echo "<input type='hidden' id='cg_language_ThisMailAlreadyExists' value='".esc_attr($language_ThisMailAlreadyExists)."'>";
-    echo "<input type='hidden' id='cg_language_ThisNicknameAlreadyExists' value='".esc_attr($language_ThisNicknameAlreadyExists)."'>";
-    echo "<input type='hidden' id='cg_language_ThisUsernameAlreadyExists' value='".esc_attr($language_ThisUsernameAlreadyExists)."'>";
+    echo "<input type='hidden' id='cg_language_ThisMailAlreadyExists' value='$language_ThisMailAlreadyExists'>";
+    echo "<input type='hidden' id='cg_language_ThisNicknameAlreadyExists' value='$language_ThisNicknameAlreadyExists'>";
+    echo "<input type='hidden' id='cg_language_ThisUsernameAlreadyExists' value='$language_ThisUsernameAlreadyExists'>";
 
-    echo "<input type='hidden' id='cg_language_PasswordRequired' value='".esc_attr($language_PasswordRequired)."'>";
-    echo "<input type='hidden' id='cg_language_UsernameOrEmailRequired' value='".esc_attr($language_UsernameOrEmailRequired)."'>";
-    echo "<input type='hidden' id='cg_language_EmailRequired' value='".esc_attr($language_EmailRequired)."'>";
-    echo "<input type='hidden' id='cg_language_EmailAddressHasToBeValid' value='".esc_attr($language_EmailAddressHasToBeValid)."'>";
+    echo "<input type='hidden' id='cg_language_PasswordRequired' value='$language_PasswordRequired'>";
+    echo "<input type='hidden' id='cg_language_UsernameOrEmailRequired' value='$language_UsernameOrEmailRequired'>";
+    echo "<input type='hidden' id='cg_language_EmailRequired' value='$language_EmailRequired'>";
+    echo "<input type='hidden' id='cg_language_EmailAddressHasToBeValid' value='$language_EmailAddressHasToBeValid'>";
 
-    echo "<input type='hidden' id='cg_language_EmailAndPasswordDoNotMatch' value='".esc_attr($language_EmailAndPasswordDoNotMatch)."'>";
-    echo "<input type='hidden' id='cg_language_LoginAndPasswordDoNotMatch' value='".esc_attr($language_LoginAndPasswordDoNotMatch)."'>";
-    echo "<input type='hidden' id='cg_language_PleaseFillOut' value='".esc_attr($language_PleaseFillOut)."'>";
-    echo "<input type='hidden' id='cg_language_Required' value='".esc_attr($language_Required)."'>";
-    echo "<input type='hidden' id='cg_language_PasswordsDoNotMatch' value='".esc_attr($language_PasswordsDoNotMatch)."'>";
-    echo "<input type='hidden' id='cg_language_LostPasswordUrlIsNotValidAnymore' value='".esc_attr($language_LostPasswordUrlIsNotValidAnymore)."'>";
-    echo "<input type='hidden' id='cg_language_ResetPasswordSuccessfully' value='".esc_attr($language_ResetPasswordSuccessfully)."'>";
-    echo "<input type='hidden' id='cg_language_MinAmountOfCharacters' value='".esc_attr($language_MinAmountOfCharacters)."'>";
+    echo "<input type='hidden' id='cg_language_EmailAndPasswordDoNotMatch' value='$language_EmailAndPasswordDoNotMatch'>";
+    echo "<input type='hidden' id='cg_language_LoginAndPasswordDoNotMatch' value='$language_LoginAndPasswordDoNotMatch'>";
+    echo "<input type='hidden' id='cg_language_PleaseFillOut' value='$language_PleaseFillOut'>";
+    echo "<input type='hidden' id='cg_language_Required' value='$language_Required'>";
+    echo "<input type='hidden' id='cg_language_PasswordsDoNotMatch' value='$language_PasswordsDoNotMatch'>";
+    echo "<input type='hidden' id='cg_language_LostPasswordUrlIsNotValidAnymore' value='$language_LostPasswordUrlIsNotValidAnymore'>";
+    echo "<input type='hidden' id='cg_language_ResetPasswordSuccessfully' value='$language_ResetPasswordSuccessfully'>";
+    echo "<input type='hidden' id='cg_language_MinAmountOfCharacters' value='$language_MinAmountOfCharacters'>";
 
     echo "</div>";
 

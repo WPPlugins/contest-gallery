@@ -62,6 +62,7 @@ $wpdb->query($wpdb->prepare(
 				FullSizeImageOutGalleryNewTab, 
 				Inform, 
 				InformAdmin,
+				TimestampPicDownload,
 				ThumbLook, 
 				AdjustThumbLook, 
 				HeightLook, 
@@ -103,9 +104,7 @@ $wpdb->query($wpdb->prepare(
 				ActivatePostMaxMBfile,
 				PostMaxMBfile,
 				VersionDecimal,
-				WpPageParent,
-				VoteCommentMode,
-				AllowRatingAverage
+				WpPageParent
 				)
 				VALUES ( 
 				%s,
@@ -182,6 +181,7 @@ $wpdb->query($wpdb->prepare(
 				%d,
 				%d,
 				%d,
+				%s,
 				%d,
 				%d,
 				%d,
@@ -207,8 +207,6 @@ $wpdb->query($wpdb->prepare(
 				%d,
 				%d,
 				%f,
-				%d,
-				%s,
 				%d
 				 )
 			",
@@ -270,6 +268,7 @@ $wpdb->query($wpdb->prepare(
     $FullSizeImageOutGalleryNewTab,
     $Inform,
     $InformAdmin,
+    $TimestampPicDownload,
     $ThumbLook,
     $AdjustThumbLook,
     $HeightLook,
@@ -311,7 +310,5 @@ $wpdb->query($wpdb->prepare(
     $ActivatePostMaxMBfile,
     $PostMaxMBfile,
     $VersionDecimal,
-    0,
-    $VoteCommentMode,
-    $AllowRatingAverage
+    0
 ));

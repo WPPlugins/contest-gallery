@@ -62,7 +62,6 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
         }
 
         localStorage.setItem('cgSearch_BG_'+gid, $('#cgSearchInput').val());
-        localStorage.setItem(cgJsClassAdmin.gallery.functions.getBackendGalleryUserFilterStorageKey(gid), $('#cgWpUserIdFilterValue').val() ? $('#cgWpUserIdFilterValue').val() : '');
 
         if(isFormSubmit){
             var scrollTop = $('#cgGalleryForm').offset().top-50;
@@ -90,7 +89,6 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
             if(response=='newversion'){
 
                 var $cg_main_container = jQuery('#cg_main_container');
-                cgJsClassAdmin.index.vars.$cg_main_container = $cg_main_container;
                 cgJsClassAdmin.index.functions.cgMainContainerEmpty($cg_main_container);
                 cgJsClassAdmin.index.functions.newVersionReload();
 
@@ -106,24 +104,18 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
                 eval(script);
             });
 
-			if(isFormSubmit){
-					$('#cgGalleryFormSubmit').prop('disabled',false);
-					var saveMessage = 'Changes saved';
-					if(cgJsClassAdmin.gallery.entryWatermark && cgJsClassAdmin.gallery.entryWatermark.state && cgJsClassAdmin.gallery.entryWatermark.state.bulkAfterSave){
-						saveMessage = cgJsClassAdmin.gallery.entryWatermark.state.bulkAfterSave.mode === 'restore' ? 'Changes saved<br>unwatermark prepared' : 'Changes saved<br>watermark prepared';
-					}
-					cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage(saveMessage,true);
-				}
+            if(isFormSubmit){
+                $('#cgGalleryFormSubmit').prop('disabled',false);
+                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Changes saved',true);
+            }
 
 
             if(cgJsClassAdmin.gallery.functions.missingRights($,response)){return;}
-            if(cgJsClassAdmin.participantMail){cgJsClassAdmin.participantMail.refreshCount();}
             cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
             cgJsClassAdmin.gallery.vars.selectChanged = false;
             cgJsClassAdmin.gallery.vars.inputsChanged = false;
 
             var htmlDom = new DOMParser().parseFromString(response, 'text/html');
-            cgJsClassAdmin.gallery.functions.refreshBackendDashboardFromResponse($, htmlDom);
 
             var DOM_cgSortable = htmlDom.getElementById('cgSortable');
             var DOM_cgGallerySubmitTop = htmlDom.getElementById('cgGallerySubmitTop');
@@ -180,9 +172,6 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
             cgJsClassAdmin.gallery.functions.sortableInit($);
             cgJsClassAdmin.gallery.functions.markSortedByCustomFields($);
             cgJsClassAdmin.gallery.functions.initDateTimePicker($);
-            cgJsClassAdmin.gallery.functions.refreshBackendGalleryUserFilterOptions($, {
-                reloadOnInvalid: true
-            });
 
             if(isNoImagesFound){
                 cgJsClassAdmin.gallery.functions.checkIfFurtherImagesAvailable($);
@@ -195,10 +184,6 @@ cgJsClassAdmin.gallery.load.changeViewByControl = function ($,$cgStep,$cgStart,i
             cgJsClassAdmin.index.functions.setCgNonce($);
 
             cgJsClassAdmin.gallery.functions.loadBlockquote($);
-
-            if(cgJsClassAdmin.gallery.entryWatermark && cgJsClassAdmin.gallery.entryWatermark.openPendingBulkAfterSave){
-                cgJsClassAdmin.gallery.entryWatermark.openPendingBulkAfterSave();
-            }
 
         }).fail(function(xhr, status, error) {
 

@@ -1,61 +1,5 @@
 <?php
 
-if (!function_exists('cg_get_copied_gallery_name')) {
-	function cg_get_copied_gallery_name($galleryName, $tablenameOptions, $wpdb) {
-		$galleryName = trim((string)$galleryName);
-		if ($galleryName === '') {
-			return '';
-		}
-
-		$copyBaseName = preg_replace('/\s*-\s*copy(?:\s+[0-9]+)?\s*$/i', '', $galleryName);
-		$copyBaseName = trim($copyBaseName);
-		if ($copyBaseName === '') {
-			$copyBaseName = $galleryName;
-		}
-
-		$existingGalleryNames = $wpdb->get_col($wpdb->prepare(
-			"SELECT GalleryName FROM $tablenameOptions WHERE GalleryName = %s OR GalleryName LIKE %s",
-			$copyBaseName,
-			$wpdb->esc_like($copyBaseName . ' - copy') . '%'
-		));
-
-		$copyNamePattern = '/^' . preg_quote($copyBaseName, '/') . '\s*-\s*copy(?:\s+([0-9]+))?\s*$/i';
-		$usedCopyNumbers = array();
-
-		foreach ($existingGalleryNames as $existingGalleryName) {
-			$existingGalleryName = trim((string)$existingGalleryName);
-			if ($existingGalleryName === '') {
-				continue;
-			}
-			if (strcasecmp($existingGalleryName, $copyBaseName) === 0) {
-				continue;
-			}
-			if (preg_match($copyNamePattern, $existingGalleryName, $matches)) {
-				$copyNumber = 1;
-				if (!empty($matches[1])) {
-					$copyNumber = absint($matches[1]);
-					if (empty($copyNumber)) {
-						$copyNumber = 1;
-					}
-				}
-				$usedCopyNumbers[$copyNumber] = true;
-			}
-		}
-
-		$nextCopyNumber = 1;
-		while (!empty($usedCopyNumbers[$nextCopyNumber])) {
-			$nextCopyNumber++;
-		}
-
-		$copiedGalleryName = $copyBaseName . ' - copy';
-		if ($nextCopyNumber > 1) {
-			$copiedGalleryName .= ' ' . $nextCopyNumber;
-		}
-
-		return $copiedGalleryName;
-	}
-}
-
 $thumbnail_size_w = get_option("thumbnail_size_w");
 $medium_size_w = get_option("medium_size_w");
 $large_size_w = get_option("large_size_w");
@@ -84,9 +28,7 @@ foreach ($galleryToCopy as $key => $value) {
 }
 
 if (!empty($valueCollect['GalleryName'])) {
-	$valueCollect['GalleryName'] = cg_get_copied_gallery_name($valueCollect['GalleryName'], $tablenameOptions, $wpdb);
-	$cgCopyCheck(!$wpdb->last_error, 'Reading gallery names');
-	$jsonOptions['general']['GalleryName'] = $valueCollect['GalleryName'];
+    $valueCollect['GalleryName'] = $valueCollect['GalleryName'] . ' - COPY';
 }
 if (!empty($valueCollect['FbLikeGoToGalleryLink'])) {
     $FbLikeGoToGalleryLink = $valueCollect['FbLikeGoToGalleryLink'];
@@ -105,7 +47,7 @@ if(!empty($valueCollect['AllowGalleryScript'])){
     $isAllowGalleryScriptWasActivated = true;
 }
 
-include ('json-values-21-version-release-and-later.php');
+include ('json-values-21-version-release.php');
 
 // V10 adaption
 if ($cgVersion < 10) {
@@ -197,42 +139,36 @@ if((empty($valueCollect['HeightLook']) && empty($valueCollect['ThumbLook']) && e
 
 }
 
-$nextIDgallery = $cgCopyRow('contest_gal1ery_options',$idToCopy,['contest_gal1ery_options' => $valueCollect], 'Creating the gallery');
-$cgCopyTargetId = $nextIDgallery;
+$nextIDgallery = cg_copy_table_row('contest_gal1ery_options',$idToCopy,['contest_gal1ery_options' => $valueCollect]);
 
 cg_create_slug_name_galleries_posts_if_required();
 
 // cg_gallery shortcode
 $array = cg_post_type_parent_galleries_array($nextIDgallery);
-$WpPageParent = wp_insert_post($array, true);
-$cgCopyCheck(!is_wp_error($WpPageParent) && $WpPageParent > 0, 'Creating gallery pages');
+$WpPageParent = wp_insert_post($array);
 $jsonOptions['general']['WpPageParent'] = $WpPageParent;
 
 // cg_gallery_user shortcode
 $array = cg_post_type_parent_galleries_array($nextIDgallery,'user');
-$WpPageParentUser = wp_insert_post($array, true);
-$cgCopyCheck(!is_wp_error($WpPageParentUser) && $WpPageParentUser > 0, 'Creating gallery pages');
+$WpPageParentUser = wp_insert_post($array);
 $jsonOptions['general']['WpPageParentUser'] = $WpPageParentUser ;
 
 // cg_gallery_no_voting shortcode
-$array = cg_post_type_parent_galleries_array($nextIDgallery,'no-voting');
-$WpPageParentNoVoting = wp_insert_post($array, true);
-$cgCopyCheck(!is_wp_error($WpPageParentNoVoting) && $WpPageParentNoVoting > 0, 'Creating gallery pages');
+$array = cg_post_type_parent_galleries_array($nextIDgallery,'no_voting');
+$WpPageParentNoVoting = wp_insert_post($array);
 $jsonOptions['general']['WpPageParentNoVoting'] = $WpPageParentNoVoting ;
 
 // cg_gallery_winner shortcode
 $array = cg_post_type_parent_galleries_array($nextIDgallery,'winner');
-$WpPageParentWinner = wp_insert_post($array, true);
-$cgCopyCheck(!is_wp_error($WpPageParentWinner) && $WpPageParentWinner > 0, 'Creating gallery pages');
+$WpPageParentWinner = wp_insert_post($array);
 $jsonOptions['general']['WpPageParentWinner'] = $WpPageParentWinner ;
 
 // cg_gallery_ecommerce shortcode
 $array = cg_post_type_parent_galleries_array($nextIDgallery,'ecommerce');
-$WpPageParentEcommerce = wp_insert_post($array, true);
-$cgCopyCheck(!is_wp_error($WpPageParentEcommerce) && $WpPageParentEcommerce > 0, 'Creating gallery pages');
+$WpPageParentEcommerce = wp_insert_post($array);
 $jsonOptions['general']['WpPageParentEcommerce'] = $WpPageParentEcommerce ;
 
-$cgCopyCheck($wpdb->update(
+$wpdb->update(
     "$tablenameOptions",
     array(
         'WpPageParent' => $WpPageParent,'WpPageParentUser' => $WpPageParentUser,'WpPageParentNoVoting' => $WpPageParentNoVoting,'WpPageParentWinner' => $WpPageParentWinner,'WpPageParentEcommerce' => $WpPageParentEcommerce
@@ -240,7 +176,7 @@ $cgCopyCheck($wpdb->update(
     array('id' => $nextIDgallery),
     array('%d','%d','%d','%d','%d'),
     array('%d')
-), 'Saving gallery page assignments');
+);
 
 $tag = get_term_by('slug', ' contest-gallery-plugin-tag','post_tag');
 if(empty($tag)){
@@ -264,49 +200,56 @@ $galleryJsonInfoDir = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' 
 $galleryJsonCommentsDir = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' . $nextIDgallery . '/json/image-comments';
 
 if (!is_dir($galleryUpload)) {
-    $cgCopyCheck(wp_mkdir_p($galleryUpload), 'Creating gallery folders');
+    mkdir($galleryUpload, 0755, true);
 }
 
 if (!is_dir($galleryJsonFolder)) {
-    $cgCopyCheck(wp_mkdir_p($galleryJsonFolder), 'Creating gallery folders');
+    mkdir($galleryJsonFolder, 0755, true);
 }
 
 if (!is_dir($galleryJsonImagesFolder)) {
-    $cgCopyCheck(wp_mkdir_p($galleryJsonImagesFolder), 'Creating gallery folders');
+    mkdir($galleryJsonImagesFolder, 0755);
 }
 
 if (!is_dir($galleryJsonInfoDir)) {
-    $cgCopyCheck(wp_mkdir_p($galleryJsonInfoDir), 'Creating gallery folders');
+    mkdir($galleryJsonInfoDir, 0755);
 }
 
 if (!is_dir($galleryJsonCommentsDir)) {
-    $cgCopyCheck(wp_mkdir_p($galleryJsonCommentsDir), 'Creating gallery folders');
+    mkdir($galleryJsonCommentsDir, 0755);
 }
 
 $galleryJsonFolderReadMeFile = $galleryJsonFolder . '/do not remove json or txt files manually.txt';
 
-$cgCopyCheck(cg_form_atomic_file($galleryJsonFolderReadMeFile, 'Removing json or txt files manually will break functionality of your gallery'), 'Preparing gallery files');
+$fp = fopen($galleryJsonFolderReadMeFile, 'w');
+fwrite($fp, 'Removing json or txt files manually will break functionality of your gallery');
+fclose($fp);
 
-$cgCopyCheck(cg_form_write_json($galleryUpload . '/json/' . $nextIDgallery . '-categories.json', array()), 'Preparing categories');
+$fp = fopen($galleryUpload . '/json/' . $nextIDgallery . '-categories.json', 'w');
+fwrite($fp, json_encode(array()));
+fclose($fp);
 
-$cgCopyCheck(cg_form_write_json($galleryUpload . '/json/' . $nextIDgallery . '-form-upload.json', array()), 'Preparing the upload form');
+$fp = fopen($galleryUpload . '/json/' . $nextIDgallery . '-form-upload.json', 'w');
+fwrite($fp, json_encode(array()));
+fclose($fp);
 
-$cgCopyCheck(cg_form_write_json($galleryUpload . '/json/' . $nextIDgallery . '-single-view-order.json', array()), 'Preparing the form display order');
+$fp = fopen($galleryUpload . '/json/' . $nextIDgallery . '-single-view-order.json', 'w');
+fwrite($fp, json_encode(array()));
+fclose($fp);
 
 
 // Gleich auf die Version ab der mit der neuen Art des Hinzufügens von Images updaten
-$cgCopyCheck($wpdb->update(
+$wpdb->update(
     "$tablenameOptions",
     array('Version' => $valueCollect['Version']),
     array('id' => $nextIDgallery),
     array('%s'),
     array('%d')
-), 'Saving the gallery version');
+);
 
 // Create f_input
 
 $uploadInputsToCopy = $wpdb->get_results("SELECT * FROM $tablename_form_input WHERE GalleryID = '$idToCopy' ");
-$cgCopyCheck(!$wpdb->last_error, 'Reading upload fields');
 
 $valueCollect = array();
 
@@ -319,7 +262,6 @@ $ThirdTitleFieldId = 0;
 
 $tableNameForColumns = $wpdb->prefix . 'contest_gal1ery_f_input';
 $columns = $wpdb->get_results( "SHOW COLUMNS FROM $tableNameForColumns" );
-$cgCopyCheck(!$wpdb->last_error && !empty($columns), 'Reading the upload field structure');
 
 foreach ($uploadInputsToCopy as $key => $rowObject) {
 
@@ -355,12 +297,7 @@ foreach ($uploadInputsToCopy as $key => $rowObject) {
         )// last one is WatermarkPosition, IsForWpPageTitle, IsForWpPageDescription
     );*/
 
-    $nextInputId = $cgCopyRow('contest_gal1ery_f_input',$rowObject->id,['contest_gal1ery_f_input' => $valueCollect], 'Copying upload fields', $columns);
-
-    if($rowObject->Field_Type==='caRoRe-f'){
-        $cgCaptchaCopy=cg_captcha_copy_upload_config($rowObject->id,$nextInputId,$rowObject->ReCaKey);
-        $cgCopyCheck($cgCaptchaCopy, 'Copying reCAPTCHA settings');
-    }
+    $nextInputId = cg_copy_table_row('contest_gal1ery_f_input',$rowObject->id,['contest_gal1ery_f_input' => $valueCollect],'',$columns);
 
     $uploadInputsToCopyOldNewIds[$rowObject->id] = $nextInputId;
 
@@ -372,21 +309,19 @@ foreach ($uploadInputsToCopy as $key => $rowObject) {
 
 }
 
-$cgCopyCheck(cg_json_upload_form($nextIDgallery), 'Writing the upload form');
+do_action('cg_json_upload_form', $nextIDgallery);
 
 // Create Options Visual
 
 $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE GalleryID = '$idToCopy' ");
-$cgCopyCheck(!$wpdb->last_error, 'Reading display options');
 
 $valueCollect = array();
 
 $Field1IdGalleryView = 0;
-$Field1IdFullWindowBlogView = 0;
 $Field2IdGalleryView = 0;
 $Field3IdGalleryView = 0;
 
-foreach ((array)$galleryToCopy as $key => $value) {
+foreach ($galleryToCopy as $key => $value) {
 
     if ($key == 'id') {
         $value = '';
@@ -398,14 +333,6 @@ foreach ((array)$galleryToCopy as $key => $value) {
         if(!empty($collectInputIdsArray[$value])){
             $value = $collectInputIdsArray[$value];
             $Field1IdGalleryView = $value;
-        }else{
-            $value = 0;
-        }
-    }
-    if ($key == 'Field1IdFullWindowBlogView') {
-        if(!empty($collectInputIdsArray[$value])){
-            $value = $collectInputIdsArray[$value];
-            $Field1IdFullWindowBlogView = $value;
         }else{
             $value = 0;
         }
@@ -458,13 +385,13 @@ if ($cgVersion < 10) {
     $valueCollect['FeControlsStyle'] = 'white';
     $valueCollect['AllowSortOptions'] = 'custom,date-desc,date-asc,rate-desc,rate-asc,rate-average-desc,rate-average-asc,rate-sum-desc,rate-sum-asc,comment-desc,comment-asc,random';
     $valueCollect['GalleryStyle'] = 'center-white';
-    $valueCollect['FeVotingIconType'] = 'star';
     $valueCollect['BlogLook'] = 1;
     $valueCollect['BlogLookOrder'] = 5;
     $valueCollect['BlogLookFullWindow'] = 0;// since 15.05 version always 0. Slideout will be not used anymore.
     $valueCollect['ImageViewFullWindow'] = 1;
     $valueCollect['ImageViewFullScreen'] = 1;
     $valueCollect['SliderThumbNav'] = 1;
+    $valueCollect['BorderRadius'] = 1;
     $valueCollect['CopyImageLink'] = 1;
     $valueCollect['CommentsDateFormat'] = 'YYYY-MM-DD';
     $valueCollect['FeControlsStyleUpload'] = 'white';
@@ -474,9 +401,6 @@ if ($cgVersion < 10) {
     $valueCollect['BorderRadiusRegistry'] = 1;
     $valueCollect['BorderRadiusLogin'] = 1;
     $valueCollect['ThankVote'] = 1;
-    $valueCollect['ShowPinFormVoting'] = 0;
-    $valueCollect['ShowPinFormUploading'] = 0;
-    $valueCollect['AllowedUsersToVote'] = '';
     $valueCollect['GeneralID'] = 0;
     $valueCollect['CopyOriginalFileLink'] = 1;
     $valueCollect['ForwardOriginalFile'] = 1;
@@ -490,6 +414,7 @@ if ($cgVersion < 10) {
     $jsonOptions['visual']['ImageViewFullWindow'] = $valueCollect['ImageViewFullWindow'];
     $jsonOptions['visual']['ImageViewFullScreen'] = $valueCollect['ImageViewFullScreen'];
     $jsonOptions['visual']['SliderThumbNav'] = $valueCollect['SliderThumbNav'];
+    $jsonOptions['visual']['BorderRadius'] = $valueCollect['BorderRadius'];
     $jsonOptions['visual']['CopyImageLink'] = $valueCollect['CopyImageLink'];
     $jsonOptions['visual']['CommentsDateFormat'] = $valueCollect['CommentsDateFormat'];
     $jsonOptions['visual']['FeControlsStyleUpload'] = $valueCollect['FeControlsStyleUpload'];
@@ -499,21 +424,15 @@ if ($cgVersion < 10) {
     $jsonOptions['visual']['BorderRadiusRegistry'] = $valueCollect['BorderRadiusRegistry'];
     $jsonOptions['visual']['BorderRadiusLogin'] = $valueCollect['BorderRadiusLogin'];
     $jsonOptions['visual']['ThankVote'] = $valueCollect['ThankVote'];
-    $jsonOptions['visual']['ShowPinFormVoting'] = $valueCollect['ShowPinFormVoting'];
-    $jsonOptions['visual']['ShowPinFormUploading'] = $valueCollect['ShowPinFormUploading'];
-    $jsonOptions['visual']['AllowedUsersToVote'] = $valueCollect['AllowedUsersToVote'];
     $jsonOptions['visual']['GeneralID'] = $valueCollect['GeneralID'];
     $jsonOptions['visual']['CopyOriginalFileLink'] = $valueCollect['CopyOriginalFileLink'];
     $jsonOptions['visual']['ForwardOriginalFile'] = $valueCollect['ForwardOriginalFile'];
     $jsonOptions['visual']['ShareButtons'] = $valueCollect['ShareButtons'];
     $jsonOptions['visual']['TextBeforeWpPageEntry'] = $valueCollect['TextBeforeWpPageEntry'];
-    $jsonOptions['visual']['TextBeforeWpPageParent'] = $valueCollect['TextBeforeWpPageParent'];
     $jsonOptions['visual']['TextAfterWpPageEntry'] = $valueCollect['TextAfterWpPageEntry'];
-    $jsonOptions['visual']['TextAfterWpPageParent'] = $valueCollect['TextAfterWpPageParent'];
     $jsonOptions['visual']['ForwardToWpPageEntry'] = $valueCollect['ForwardToWpPageEntry'];
     $jsonOptions['visual']['ForwardToWpPageEntryInNewTab'] = $valueCollect['ForwardToWpPageEntryInNewTab'];
     $jsonOptions['visual']['ShowBackToGalleryButton'] = $valueCollect['ShowBackToGalleryButton'];
-    $jsonOptions['visual']['ShowBackToGalleriesButton'] = $valueCollect['ShowBackToGalleriesButton'];
     $jsonOptions['visual']['BackToGalleryButtonText'] = $valueCollect['BackToGalleryButtonText'];
     $jsonOptions['visual']['TextDeactivatedEntry'] = $valueCollect['TextDeactivatedEntry'];
 }
@@ -522,39 +441,25 @@ if ($cgVersion < 10) {
 if ($cgVersion < 21) {
     $valueCollect['ShareButtons'] = $ShareButtons;
     $valueCollect['TextBeforeWpPageEntry'] = $TextBeforeWpPageEntry;
-    $valueCollect['TextBeforeWpPageParent'] = $TextBeforeWpPageParent;
     $valueCollect['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
-    $valueCollect['TextAfterWpPageParent'] = $TextAfterWpPageParent;
     $valueCollect['ForwardToWpPageEntry'] = $ForwardToWpPageEntry;
     $valueCollect['ForwardToWpPageEntryInNewTab'] = $ForwardToWpPageEntryInNewTab;
     $valueCollect['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
-    $valueCollect['ShowBackToGalleriesButton'] = $ShowBackToGalleriesButton;
     $valueCollect['BackToGalleryButtonText'] = $BackToGalleryButtonText;
     $valueCollect['TextDeactivatedEntry'] = $TextDeactivatedEntry;
     $jsonOptions['visual']['ShareButtons'] = $ShareButtons;
     $jsonOptions['visual']['TextBeforeWpPageEntry'] = $TextBeforeWpPageEntry;
-    $jsonOptions['visual']['TextBeforeWpPageParent'] = $TextBeforeWpPageParent;
     $jsonOptions['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
-    $jsonOptions['visual']['TextAfterWpPageParent'] = $TextAfterWpPageParent;
     $jsonOptions['visual']['ForwardToWpPageEntry'] = $ForwardToWpPageEntry;
     $jsonOptions['visual']['ForwardToWpPageEntryInNewTab'] = $ForwardToWpPageEntryInNewTab;
     $jsonOptions['visual']['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
-    $jsonOptions['visual']['ShowBackToGalleriesButton'] = $ShowBackToGalleriesButton;
     $jsonOptions['visual']['BackToGalleryButtonText'] = $BackToGalleryButtonText;
     $jsonOptions['visual']['TextDeactivatedEntry'] = $TextDeactivatedEntry;
     $jsonOptions['visual']['AdditionalCssEntryLandingPage'] = $AdditionalCssEntryLandingPage;// json only
     $jsonOptions['visual']['AdditionalCssGalleryPage'] = $AdditionalCssGalleryPage;// json only
-    $jsonOptions['visual']['HeaderWpPageEntry'] = $HeaderWpPageEntry;// json only
-    $jsonOptions['visual']['HeaderWpPageParent'] = $HeaderWpPageParent;// json only
-    $jsonOptions['visual']['HeaderWpPageGalleries'] = $HeaderWpPageGalleries;// json only
-    $jsonOptions['visual']['TextBeforeWpPageGalleries'] = $TextBeforeWpPageGalleries;// json only
-    $jsonOptions['visual']['TextAfterWpPageGalleries'] = $TextAfterWpPageGalleries;// json only
-    $jsonOptions['pro']['VotesPerUserAllVotesUsedHtmlMessage'] = !empty($VotesPerUserAllVotesUsedHtmlMessage) ? $VotesPerUserAllVotesUsedHtmlMessage : '';// json only
 }else{// because only json
     if(!isset($jsonOptions['visual']['AdditionalCssEntryLandingPage'])){$jsonOptions['visual']['AdditionalCssEntryLandingPage'] = $AdditionalCssEntryLandingPage;}// json only
     if(!isset($jsonOptions['visual']['AdditionalCssGalleryPage'])){$jsonOptions['visual']['AdditionalCssGalleryPage'] = $AdditionalCssGalleryPage;}// json only
-    if(!isset($jsonOptions['visual']['HeaderWpPageEntry'])){$jsonOptions['visual']['HeaderWpPageEntry'] = $HeaderWpPageEntry;}// json only
-    if(!isset($jsonOptions['visual']['HeaderWpPageParent'])){$jsonOptions['visual']['HeaderWpPageParent'] = $HeaderWpPageParent;}// json only
 }
 
 if(!empty($isAllowGalleryScriptWasActivated)){// since 15.05 version always 0. Slideout will be not used anymore.
@@ -586,10 +491,9 @@ if(!empty($isAllowGalleryScriptWasActivated)){// since 15.05 version always 0. S
 
 //$contest_gal1ery_options_visual_id = cg_copy_table_row('contest_gal1ery_options_visual',$idToCopy,$nextIDgallery);
 
-$contest_gal1ery_options_visual_id = $cgCopyRow('contest_gal1ery_options_visual',$idToCopy,['contest_gal1ery_options_visual' => $valueCollect], 'Copying display options', null, !empty($galleryToCopy));
+$contest_gal1ery_options_visual_id = cg_copy_table_row('contest_gal1ery_options_visual',$idToCopy,['contest_gal1ery_options_visual' => $valueCollect]);
 
 $newOptionsVisual = $wpdb->get_row("SELECT * FROM $tablename_options_visual WHERE id = '$contest_gal1ery_options_visual_id' ");
-$cgCopyCheck(!$wpdb->last_error && (!$contest_gal1ery_options_visual_id || !empty($newOptionsVisual)), 'Reading copied display options');
 
 /*
 var_dump('$contest_gal1ery_options_visual_id');
@@ -613,43 +517,33 @@ echo "</pre>";
 echo "<br>";*/
 
 if(!empty($Field1IdGalleryView)){
-    $cgCopyCheck($wpdb->update(
+    $wpdb->update(
         "$tablename_options_visual",
         array('Field1IdGalleryView' => $Field1IdGalleryView),
         array('id' => $newOptionsVisual->id),
         array('%d'),
         array('%d')
-    ), 'Saving form field assignments');
-}
-
-if(!empty($Field1IdFullWindowBlogView)){
-    $cgCopyCheck($wpdb->update(
-        "$tablename_options_visual",
-        array('Field1IdFullWindowBlogView' => $Field1IdFullWindowBlogView),
-        array('id' => $newOptionsVisual->id),
-        array('%d'),
-        array('%d')
-    ), 'Saving form field assignments');
+    );
 }
 
 if(!empty($Field2IdGalleryView)){
-    $cgCopyCheck($wpdb->update(
+    $wpdb->update(
         "$tablename_options_visual",
         array('Field2IdGalleryView' => $Field2IdGalleryView),
         array('id' => $newOptionsVisual->id),
         array('%d'),
         array('%d')
-), 'Saving form field assignments');
+);
 }
 
 if(!empty($Field3IdGalleryView)){
-    $cgCopyCheck($wpdb->update(
+    $wpdb->update(
         "$tablename_options_visual",
         array('Field3IdGalleryView' => $Field3IdGalleryView),
         array('id' => $newOptionsVisual->id),
         array('%d'),
         array('%d')
-    ), 'Saving form field assignments');
+    );
 }
 
 $newSubTitleFieldId = 0;
@@ -665,11 +559,10 @@ if(!empty($ThirdTitleFieldId)){
 // Create Options Input
 
 $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablename_options_input WHERE GalleryID = '$idToCopy' ");
-$cgCopyCheck(!$wpdb->last_error, 'Reading upload options');
 
 $valueCollect = array();
 
-foreach ((array)$galleryToCopy as $key => $value) {
+foreach ($galleryToCopy as $key => $value) {
 
     if ($key == 'id') {
         $value = '';
@@ -693,7 +586,7 @@ foreach ((array)$galleryToCopy as $key => $value) {
 
 //cg_copy_table_row('contest_gal1ery_options_input',$idToCopy,$nextIDgallery);
 
-$cgCopyRow('contest_gal1ery_options_input',$idToCopy,['contest_gal1ery_options_input' => $valueCollect], 'Copying upload options', null, !empty($galleryToCopy));
+cg_copy_table_row('contest_gal1ery_options_input',$idToCopy,['contest_gal1ery_options_input' => $valueCollect]);
 
 // Create email user
 
@@ -894,7 +787,6 @@ cg_copy_table_row('contest_gal1ery_mail_confirmation',$idToCopy,['contest_gal1er
 if ($cgVersion >= 0) {
 
     $galleryCategoriesToCopy = $wpdb->get_results("SELECT * FROM $tablenameCategories WHERE GalleryID = '$idToCopy' ");
-    $cgCopyCheck(!$wpdb->last_error, 'Reading categories');
 
     if (!empty($galleryCategoriesToCopy)) {
 
@@ -904,7 +796,6 @@ if ($cgVersion >= 0) {
 
         $tableNameForColumns = $wpdb->prefix . 'contest_gal1ery_categories';
         $columns = $wpdb->get_results( "SHOW COLUMNS FROM $tableNameForColumns" );
-        $cgCopyCheck(!$wpdb->last_error && !empty($columns), 'Reading the category structure');
 
         foreach ($galleryCategoriesToCopy as $key => $rowObject) {
 
@@ -933,7 +824,7 @@ if ($cgVersion >= 0) {
             $lastCategoryId = $wpdb->get_var("SELECT MAX(id) FROM $tablenameCategories");*/
             //$nextInputId = cg_copy_table_row('contest_gal1ery_categories',$rowObject->id,$nextIDgallery,'',0,$columns);
 
-            $nextCategoryId = $cgCopyRow('contest_gal1ery_categories',$rowObject->id,['contest_gal1ery_categories' => $valueCollect], 'Copying categories', $columns);
+            $nextCategoryId = cg_copy_table_row('contest_gal1ery_categories',$rowObject->id,['contest_gal1ery_categories' => $valueCollect],'',$columns);
 
             $collectCatIdsArray[$catIdOld] = $nextCategoryId;
 
@@ -949,7 +840,6 @@ if ($cgVersion >= 0) {
 
 
         $galleryCategoriesCopied = $wpdb->get_results("SELECT * FROM $tablenameCategories WHERE GalleryID = '$nextIDgallery' ");
-        $cgCopyCheck(!$wpdb->last_error, 'Reading copied categories');
 
         $categoriesJson = array();
 
@@ -967,7 +857,9 @@ if ($cgVersion >= 0) {
             }
 
             $jsonFile = $uploadFolder['basedir'] . '/contest-gallery/gallery-id-' . $nextIDgallery . '/json/' . $nextIDgallery . '-categories.json';
-            $cgCopyCheck(cg_form_write_json($jsonFile, $categoriesJson), 'Writing categories');
+            $fp = fopen($jsonFile, 'w');
+            fwrite($fp, json_encode($categoriesJson));
+            fclose($fp);
 
         }
 
@@ -980,11 +872,10 @@ if ($cgVersion >= 0) {
 // Create Pro Options
 
 $galleryToCopy = $wpdb->get_row("SELECT * FROM $tablename_pro_options WHERE GalleryID = '$idToCopy' ");
-$cgCopyCheck(!$wpdb->last_error, 'Reading additional form options');
 
 $valueCollect = array();
 
-foreach ((array)$galleryToCopy as $key => $value) {
+foreach ($galleryToCopy as $key => $value) {
 
     if ($key == 'id') {
         $value = '';
@@ -996,9 +887,6 @@ foreach ((array)$galleryToCopy as $key => $value) {
     $jsonOptions['pro'][$key] = $value;
 
 }
-
-// Keep the original SQL flags as the fallback for galleries without options JSON.
-$cgUploaderCopySource = $jsonOptions;
 
 // v10 adaption
 if ($cgVersion < 10) {
@@ -1018,8 +906,8 @@ if ($cgVersion < 10) {
     $valueCollect['GalleryUploadTextAfter'] = '';
 
     $confirmationText = '<p>Your entry was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
-<br/><br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br/><br/>
-"Automatically activate users entries after successful frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
+<br/><br/>This text can be configurated in "Edit options" > "Contact options" > "In gallery contact form configuration"<br/><br/>
+"Automatically activate users entries after successful frontend contact" can be activated/deactivated in "Edit options" >>> "Contact options"
 </p>';
     $confirmationText = htmlentities($confirmationText, ENT_QUOTES);
     $valueCollect['GalleryUploadConfirmationText'] = $confirmationText;
@@ -1096,7 +984,6 @@ if ($cgVersion < 10) {
     $jsonOptions['pro']['AdditionalFilesCount'] = (cg_get_version()=='contest-gallery-pro') ? 9 : 2;
     $jsonOptions['pro']['ReviewComm'] = 0;
     $jsonOptions['pro']['BackToGalleryButtonURL'] = '';
-    $jsonOptions['pro']['BackToGalleriesButtonURL'] = '';
     $jsonOptions['pro']['WpPageParentRedirectURL'] = '';
     $jsonOptions['pro']['RedirectURLdeletedEntry'] = '';
     $jsonOptions['pro']['RegUserMaxUploadPerCategory'] = 0;
@@ -1136,12 +1023,7 @@ $jsonOptions['pro']['FbLikeOnlyShare'] = 0;
 );*/
 //cg_copy_table_row('contest_gal1ery_pro_options',$idToCopy,$nextIDgallery);
 
-// Keep legacy SQL readers in sync with the combined entry preference.
-$cgUploaderCopyStored = cg_member_replacement_source($idToCopy);
-$cgUploaderCopyBase = $cgUploaderCopyStored ? cg_member_options_from_source($cgUploaderCopyStored,$idToCopy,'cg_gallery') : $cgUploaderCopySource;
-$valueCollect['ShowNickname'] = $valueCollect['ShowProfileImage'] = cg_uploader_profile_entry_enabled($cgUploaderCopyBase,'cg_gallery') ? 1 : 0;
-
-$cgCopyRow('contest_gal1ery_pro_options',$idToCopy,['contest_gal1ery_pro_options' => $valueCollect], 'Copying additional form options', null, !empty($galleryToCopy));
+cg_copy_table_row('contest_gal1ery_pro_options',$idToCopy,['contest_gal1ery_pro_options' => $valueCollect]);
 
 $shortcodeSpecificToSetArray = include(__DIR__.'/../../vars/general/short-code-specific-to-set-array.php');
 
@@ -1150,13 +1032,11 @@ $jsonOptionsGalleryPrev = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id
 
 if(file_exists($jsonOptionsGalleryPrev)){
 
-    $cgCopyOptionsContents = $cgCopyCheck(file_get_contents($jsonOptionsGalleryPrev), 'Reading gallery options');
-    $jsonOptionsPrev = json_decode($cgCopyOptionsContents, true);
-    $cgCopyCheck(is_array($jsonOptionsPrev), 'Reading gallery options');
+    $fp = fopen($jsonOptionsGalleryPrev, 'r');
+    $jsonOptionsPrev = json_decode(fread($fp, filesize($jsonOptionsGalleryPrev)),true);
+    fclose($fp);
 
     $jsonOptionsPrevSource = $jsonOptionsPrev;
-    // MemberArea is JSON-only and must also survive copies of never-saved galleries.
-    $jsonOptions['visual']['MemberArea'] = cg_member_configured($idToCopy,'cg_gallery') ? 1 : 0;
 
     // only then shortcode specific options can be copied
     if(!empty($jsonOptionsPrev[$idToCopy])){
@@ -1245,13 +1125,6 @@ if(file_exists($jsonOptionsGalleryPrev)){
             $jsonOptions[$nextIDgallery.'-w']['visual']['Field1IdGalleryView'] = $Field1IdGalleryView;
             $jsonOptions[$nextIDgallery.'-ec']['visual']['Field1IdGalleryView'] = $Field1IdGalleryView;
         }
-        if(!empty($Field1IdFullWindowBlogView)){
-            $jsonOptions[$nextIDgallery]['visual']['Field1IdFullWindowBlogView'] = $Field1IdFullWindowBlogView;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['Field1IdFullWindowBlogView'] = $Field1IdFullWindowBlogView;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['Field1IdFullWindowBlogView'] = $Field1IdFullWindowBlogView;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['Field1IdFullWindowBlogView'] = $Field1IdFullWindowBlogView;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['Field1IdFullWindowBlogView'] = $Field1IdFullWindowBlogView;
-        }
         if(!empty($Field2IdGalleryView)){
             $jsonOptions[$nextIDgallery]['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
             $jsonOptions[$nextIDgallery.'-u']['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
@@ -1321,21 +1194,11 @@ if(file_exists($jsonOptionsGalleryPrev)){
             $jsonOptions[$nextIDgallery.'-nv']['visual']['TextBeforeWpPageEntry'] = $TextBeforeWpPageEntry;
             $jsonOptions[$nextIDgallery.'-w']['visual']['TextBeforeWpPageEntry'] = $TextBeforeWpPageEntry;
             $jsonOptions[$nextIDgallery.'-ec']['visual']['TextBeforeWpPageEntry'] = $TextBeforeWpPageEntry;
-            $jsonOptions[$nextIDgallery]['visual']['TextBeforeWpPageParent'] = $TextBeforeWpPageParent;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['TextBeforeWpPageParent'] = $TextBeforeWpPageParent;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['TextBeforeWpPageParent'] = $TextBeforeWpPageParent;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['TextBeforeWpPageParent'] = $TextBeforeWpPageParent;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['TextBeforeWpPageParent'] = $TextBeforeWpPageParent;
             $jsonOptions[$nextIDgallery]['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
             $jsonOptions[$nextIDgallery.'-u']['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
             $jsonOptions[$nextIDgallery.'-nv']['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
             $jsonOptions[$nextIDgallery.'-w']['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
             $jsonOptions[$nextIDgallery.'-ec']['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
-            $jsonOptions[$nextIDgallery]['visual']['TextAfterWpPageParent'] = $TextAfterWpPageParent;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['TextAfterWpPageParent'] = $TextAfterWpPageParent;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['TextAfterWpPageParent'] = $TextAfterWpPageParent;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['TextAfterWpPageParent'] = $TextAfterWpPageParent;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['TextAfterWpPageParent'] = $TextAfterWpPageParent;
             $jsonOptions[$nextIDgallery]['visual']['ForwardToWpPageEntry'] = $ForwardToWpPageEntry;
             $jsonOptions[$nextIDgallery.'-u']['visual']['ForwardToWpPageEntry'] = $ForwardToWpPageEntry;
             $jsonOptions[$nextIDgallery.'-nv']['visual']['ForwardToWpPageEntry'] = $ForwardToWpPageEntry;
@@ -1347,15 +1210,10 @@ if(file_exists($jsonOptionsGalleryPrev)){
             $jsonOptions[$nextIDgallery.'-w']['visual']['ForwardToWpPageEntryInNewTab'] = $ForwardToWpPageEntryInNewTab;
             $jsonOptions[$nextIDgallery.'-ec']['visual']['ForwardToWpPageEntryInNewTab'] = $ForwardToWpPageEntryInNewTab;
             $jsonOptions[$nextIDgallery]['visual']['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
-            $jsonOptions[$nextIDgallery]['visual']['ShowBackToGalleriesButton'] = $ShowBackToGalleriesButton;
             $jsonOptions[$nextIDgallery.'-u']['visual']['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
             $jsonOptions[$nextIDgallery.'-nv']['visual']['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
             $jsonOptions[$nextIDgallery.'-w']['visual']['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
             $jsonOptions[$nextIDgallery.'-ec']['visual']['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['ShowBackToGalleriesButton'] = $ShowBackToGalleriesButton;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['ShowBackToGalleriesButton'] = $ShowBackToGalleriesButton;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['ShowBackToGalleriesButton'] = $ShowBackToGalleriesButton;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['ShowBackToGalleriesButton'] = $ShowBackToGalleriesButton;
             $jsonOptions[$nextIDgallery]['visual']['BackToGalleryButtonText'] = $BackToGalleryButtonText;
             $jsonOptions[$nextIDgallery.'-u']['visual']['BackToGalleryButtonText'] = $BackToGalleryButtonText;
             $jsonOptions[$nextIDgallery.'-nv']['visual']['BackToGalleryButtonText'] = $BackToGalleryButtonText;
@@ -1376,31 +1234,6 @@ if(file_exists($jsonOptionsGalleryPrev)){
             $jsonOptions[$nextIDgallery.'-nv']['visual']['AdditionalCssGalleryPage'] = $AdditionalCssGalleryPage;
             $jsonOptions[$nextIDgallery.'-w']['visual']['AdditionalCssGalleryPage'] = $AdditionalCssGalleryPage;
             $jsonOptions[$nextIDgallery.'-ec']['visual']['AdditionalCssGalleryPage'] = $AdditionalCssGalleryPage;
-            $jsonOptions[$nextIDgallery]['visual']['HeaderWpPageEntry'] = $HeaderWpPageEntry;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['HeaderWpPageEntry'] = $HeaderWpPageEntry;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['HeaderWpPageEntry'] = $HeaderWpPageEntry;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['HeaderWpPageEntry'] = $HeaderWpPageEntry;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['HeaderWpPageEntry'] = $HeaderWpPageEntry;
-            $jsonOptions[$nextIDgallery]['visual']['HeaderWpPageParent'] = $HeaderWpPageParent;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['HeaderWpPageParent'] = $HeaderWpPageParent;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['HeaderWpPageParent'] = $HeaderWpPageParent;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['HeaderWpPageParent'] = $HeaderWpPageParent;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['HeaderWpPageParent'] = $HeaderWpPageParent;
-            $jsonOptions[$nextIDgallery]['visual']['HeaderWpPageGalleries'] = $HeaderWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['HeaderWpPageGalleries'] = $HeaderWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['HeaderWpPageGalleries'] = $HeaderWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['HeaderWpPageGalleries'] = $HeaderWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['HeaderWpPageGalleries'] = $HeaderWpPageGalleries;
-            $jsonOptions[$nextIDgallery]['visual']['TextBeforeWpPageGalleries'] = $TextBeforeWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['TextBeforeWpPageGalleries'] = $TextBeforeWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['TextBeforeWpPageGalleries'] = $TextBeforeWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['TextBeforeWpPageGalleries'] = $TextBeforeWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['TextBeforeWpPageGalleries'] = $TextBeforeWpPageGalleries;
-            $jsonOptions[$nextIDgallery]['visual']['TextAfterWpPageGalleries'] = $TextAfterWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-u']['visual']['TextAfterWpPageGalleries'] = $TextAfterWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-nv']['visual']['TextAfterWpPageGalleries'] = $TextAfterWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-w']['visual']['TextAfterWpPageGalleries'] = $TextAfterWpPageGalleries;
-            $jsonOptions[$nextIDgallery.'-ec']['visual']['TextAfterWpPageGalleries'] = $TextAfterWpPageGalleries;
         }
 
         $jsonOptions[$nextIDgallery]['general']['ShowAlways'] = 3;
@@ -1442,13 +1275,7 @@ if(file_exists($jsonOptionsGalleryPrev)){
     }else{
 
         // if previous gallery options were never saved before required values will be copied
-        foreach(array('ShowProfileGallery','ShowShareButtonGallery') as $cgCardOption){
-            if(isset($jsonOptionsPrev['visual'][$cgCardOption])){
-                $jsonOptions['visual'][$cgCardOption] = $jsonOptionsPrev['visual'][$cgCardOption];
-            }
-        }
         $jsonOptions['visual']['Field1IdGalleryView'] = $Field1IdGalleryView;
-        $jsonOptions['visual']['Field1IdFullWindowBlogView'] = $Field1IdFullWindowBlogView;
         $jsonOptions['visual']['Field2IdGalleryView'] = $Field2IdGalleryView;
         $jsonOptions['visual']['Field3IdGalleryView'] = $Field3IdGalleryView;
         $jsonOptions['visual']['SubTitle'] = $newSubTitleFieldId;
@@ -1466,32 +1293,16 @@ if(file_exists($jsonOptionsGalleryPrev)){
 
 }
 
-// Resolve the original preference before legacy copy defaults can replace it.
-if(isset($jsonOptionsPrevSource) && is_array($jsonOptionsPrevSource)){$cgUploaderCopySource = $jsonOptionsPrevSource;}
-$cgUploaderCopyOptions = array();
-foreach(array('cg_gallery','cg_gallery_no_voting','cg_gallery_winner') as $cgUploaderShortcode){
-    $cgUploaderCopyOptions[$cgUploaderShortcode]['visual']['ShowProfileEntry'] = cg_uploader_profile_entry_enabled(cg_member_options_from_source($cgUploaderCopySource,$idToCopy,$cgUploaderShortcode),$cgUploaderShortcode) ? 1 : 0;
-}
-cg_uploader_profile_store_entry_options($jsonOptions,$nextIDgallery,$cgUploaderCopyOptions);
-cg_member_store_options($jsonOptions,$nextIDgallery,cg_member_configured($idToCopy,'cg_gallery'),cg_member_configured($idToCopy,'cg_gallery_no_voting'),cg_member_configured($idToCopy,'cg_gallery_user'));
-// Variant copies already retain these JSON-only header options. Preserve the flat fallback too.
-$cgHeaderSource = isset($jsonOptionsPrevSource[$idToCopy]) ? $jsonOptionsPrevSource[$idToCopy] : (isset($jsonOptionsPrevSource) ? $jsonOptionsPrevSource : array());
-foreach(array('ShowGalleryHeader','GalleryHeaderLabel','GalleryHeaderTitle','GalleryHeaderSubtitle') as $cgHeaderKey){
-    if(isset($cgHeaderSource['visual'][$cgHeaderKey])){$jsonOptions['visual'][$cgHeaderKey] = $cgHeaderSource['visual'][$cgHeaderKey];}
-}
-$jsonOptions['memberReplacement'] = cg_member_replacement_options($idToCopy);
-$cgCopyCheck(cg_form_write_json($galleryUpload . '/json/' . $nextIDgallery . '-options.json', $jsonOptions), 'Writing gallery options');
+file_put_contents($galleryUpload . '/json/' . $nextIDgallery . '-options.json',json_encode($jsonOptions));
 
 // Create f_output
 
 $galleryToCopy = $wpdb->get_results("SELECT * FROM $tablename_form_output WHERE GalleryID = '$idToCopy' ");
-$cgCopyCheck(!$wpdb->last_error, 'Reading form field assignments');
 
 $valueCollect = array();
 
 $tableNameForColumns = $wpdb->prefix . 'contest_gal1ery_f_output';
 $columns = $wpdb->get_results( "SHOW COLUMNS FROM $tableNameForColumns" );
-$cgCopyCheck(!$wpdb->last_error && !empty($columns), 'Reading the form assignment structure');
 
 foreach ($galleryToCopy as $key => $rowObject) {
 
@@ -1502,13 +1313,6 @@ foreach ($galleryToCopy as $key => $rowObject) {
         }
         if ($key1 == 'GalleryID') {
             $value1 = $nextIDgallery;
-        }
-        if ($key1 == 'f_input_id') {
-            if(empty($collectInputIdsArray[$value1])){
-                $valueCollect = array();
-                continue 2;
-            }
-            $value1 = $collectInputIdsArray[$value1];
         }
         $valueCollect[$key1] = $value1;
 
@@ -1525,7 +1329,7 @@ foreach ($galleryToCopy as $key => $rowObject) {
 
     //cg_copy_table_row('contest_gal1ery_f_output',$rowObject->id,$nextIDgallery,'',0,$columns);
 
-    $cgCopyRow('contest_gal1ery_f_output',$rowObject->id,['contest_gal1ery_f_output' => $valueCollect], 'Copying form field assignments', $columns);
+    cg_copy_table_row('contest_gal1ery_f_output',$rowObject->id,['contest_gal1ery_f_output' => $valueCollect],'',$columns);
 
     $valueCollect = array();
 
@@ -1579,14 +1383,23 @@ foreach ($galleryToCopy as $key => $rowObject) {
 
 
 // write $collectInputIdsArray json for getting it later when processing images
-$cgCopyCheck(cg_form_write_json($galleryUpload . '/json/' . $nextIDgallery . '-collect-input-ids-array.json', $collectInputIdsArray), 'Writing form field mappings');
+$fp = fopen($galleryUpload . '/json/' . $nextIDgallery . '-collect-input-ids-array.json', 'w');
+fwrite($fp, json_encode($collectInputIdsArray));
+fclose($fp);
 
 if(empty($collectCatIdsArray)){
     $collectCatIdsArray = array();
 }
 
 // write $collectCatIdsArray json for getting it later when processing images
-$cgCopyCheck(cg_form_write_json($galleryUpload . '/json/' . $nextIDgallery . '-collect-cat-ids-array.json', $collectCatIdsArray), 'Writing category mappings');
+$fp = fopen($galleryUpload . '/json/' . $nextIDgallery . '-collect-cat-ids-array.json', 'w');
+fwrite($fp, json_encode($collectCatIdsArray));
+fclose($fp);
+
+$tstampJson = array();
+$fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-gallery-tstamp.json', 'w');
+fwrite($fp, json_encode(time()));
+fclose($fp);
 
 // copy translations
 $translationsFileToCopy = $uploadFolder["basedir"]."/contest-gallery/gallery-id-$idToCopy/json/$idToCopy-translations.json";

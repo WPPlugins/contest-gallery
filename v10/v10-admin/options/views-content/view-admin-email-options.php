@@ -21,21 +21,12 @@ if(strpos($mailExceptions,'E-mail to administrator after upload') !== false OR s
 $informAdminFrom = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->Admin);
 $informAdminMail = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->AdminMail);
 $informAdminReply = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->Reply);
-$informAdminFromMail = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->FromMail);
 $informAdminCC = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->CC);
 $informAdminBCC = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->BCC);
 $informAdminHeader = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->Header);
 
-$cgMailDeliveryCard = cg_mail_delivery_card('Admin upload / contact notification',array(
-    'from'=>array('[name="from_mail"]',$informAdminFromMail),
-    'reply'=>array('[name="reply"]',$informAdminReply),
-    'to'=>array('[name="AdminMail"]',$informAdminMail)
-),'');
-
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
-        <p class='cg_view_options_rows_container_title'>Admin notification email options</p>
-        $cgMailDeliveryCard
         $mailExceptionAdminMail
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px cg_view_option_100_percent $cgProFalse" id="InformAdminContainer">
@@ -46,16 +37,6 @@ echo <<<HEREDOC
                     <input id='InformAdmin' type='checkbox' name='InformAdmin' $InformAdmin >
                 </div>
             </div>
-        </div>
-        <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_inform_admin cg_view_option_full_width cg_border_top_none $cgProFalse' id="cgInformAdminFromContainer" >
-                    <div class='cg_view_option_title'>
-                        <p>From e-mail<br><span class="cg_view_option_title_note">Falls back to "Reply-To e-mail" when empty.</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="from_mail" id="cgInformAdminFromMail" value="$informAdminFromMail" maxlength="200" >
-                    </div>
-                </div>
         </div>
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_inform_admin cg_view_option_full_width cg_border_top_none $cgProFalse' id="cgInformAdminHeaderContainer" >
@@ -70,7 +51,10 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_inform_admin  cg_view_option_full_width cg_border_top_none $cgProFalse' id="cgInformAdminMailContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Admin e-mail (To)</p>
+                        <p>Admin e-mail (To)<br><span class="cg_view_option_title_note">
+                            <span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span>
+                            </span>
+                        </p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="AdminMail" id="cgInformAdminAdminMail" value="$informAdminMail"  maxlength="200" >
@@ -80,7 +64,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_inform_admin  cg_view_option_full_width cg_border_top_none $cgProFalse' id="cgInformAdminReplyContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Reply-To e-mail<br><span class="cg_view_option_title_note">Falls back to "From e-mail" when empty.</span>
+                        <p>Reply e-mail (address From)<br><span class="cg_view_option_title_note">Should not be empty<br>Should not be the same as "Admin e-mail"</span>
                         </p>
                     </div>
                     <div class='cg_view_option_input'>
@@ -123,7 +107,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_inform_admin  cg_view_option_full_width cg_border_top_none $cgProFalse'  id="wp-InformAdminText-wrap-Container" >
                     <div class='cg_view_option_title cg_copyable'>
-                        <p>Email content<br><span class="cg_view_option_title_note">Use <span style="font-weight:bold;">\$info$</span> in the editor if you like to attach user info</span></p>
+                        <p>Mail content<br><span class="cg_view_option_title_note">Use <span style="font-weight:bold;">\$info$</span> in the editor if you like to attach user info</span></p>
                     </div>
                     <div class='cg_view_option_html'>
                         <textarea class='cg-wp-editor-template' id='InformAdminText'  name='InformAdminText'>$ContentAdminMail</textarea>
@@ -133,9 +117,9 @@ echo <<<HEREDOC
         <div class='cg_view_options_row $cgInformAdminActivationURLhide'>
             <div class="cg_view_option cg_border_top_none cg_view_option_100_percent $cgProFalse cg_inform_admin" id="cgInformAdminAllowActivateDeactivateContainer">
                 <div class="cg_view_option_title">
-                    <p>Allow to activate/deactivate new frontend entry direct from admin email without being logged in
+                    <p>Allow to activate deactivate new frontend entry direct from admin email without being logged in
                         <br><span class="cg_view_option_title_note">
-                        <span class="cg_note_label">NOTE:</span> <span class="cg_note_text">you have to place the cg_entry_on_off shortcode at the configured page URL, see next option</span>
+                        <span style="font-weight:bold;">Note: </span> you have to place the cg_entry_on_off shortcode at the configured page URL, see next option
                         </span>
                     </p>
                 </div>
@@ -147,9 +131,9 @@ echo <<<HEREDOC
         <div class='cg_view_options_row $cgInformAdminActivationURLhide'>
                 <div class='cg_view_option cg_inform_admin  cg_view_option_full_width cg_border_top_none $cgProFalse $InformAdminActivationURLDisabled' id="cgInformAdminActivationURLContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Page URL for activation/deactivation of an entry
+                        <p>Page URL for activation deactivation of entry
                             <br><span class="cg_view_option_title_note">
-                        <span class="cg_note_label">NOTE:</span> <span class="cg_note_text">place following shortcode at the page which you use for activation deactivation of entry</span><br>
+                        <span style="font-weight:bold;">NOTE: </span> place following shortcode at the page which you use for activation deactivation of entry<br>
                         <span class='cg_shortcode_parent'><span class='cg_shortcode_copy cg_shortcode_copy_mail_confirm cg_tooltip'></span><span class='cg_shortcode_copy_text'>[cg_entry_on_off id="$GalleryID"]</span></span>
                         </span>
                         </p>
@@ -165,3 +149,4 @@ HEREDOC;
 echo <<<HEREDOC
 </div>
 HEREDOC;
+

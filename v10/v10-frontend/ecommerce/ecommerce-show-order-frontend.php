@@ -16,66 +16,13 @@ $GalleryID = 1;
 $galeryIDuserForJs = $GalleryID;
 
 $is_frontend = true;
-$hasToBeCompleted = false;
-
 include(__DIR__ . "/../../../check-language.php");
 include(__DIR__ . "/../../../check-language-general.php");
 include(__DIR__ . "/../../../check-language-ecommerce.php");
 
-if(!empty($_GET['payment_intent'])){
-	$redirectStatus = (!empty($_GET['redirect_status']) && !is_array($_GET['redirect_status'])) ? sanitize_key(wp_unslash($_GET['redirect_status'])) : '';
-	$isFailedStripeRedirect = ($redirectStatus==='failed');
-
-	global $wpdb;
-	$tablename_ecommerce_options = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
-
-	$ecommerce_options = $wpdb->get_row( "SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1");
-	$ecommerceOptions = json_decode(json_encode($ecommerce_options),true);
-	$ecommerceOptions['BorderRadiusOrder'] = 1;
-	unset($ecommerceOptions['PayPalLiveSecret']);
-	unset($ecommerceOptions['PayPalSandboxSecret']);
-	unset($ecommerceOptions['StripeLiveSecret']);
-	unset($ecommerceOptions['StripeSandboxSecret']);
-
-	$FeControlsStyleOrder = ($ecommerceOptions['FeControlsStyleOrder'] == 'white') ? 'cg_fe_controls_style_white' : '';
-	$BorderRadiusOrder = 'cg_border_radius_controls_and_containers';
-	$stripeReturnStateClass = $isFailedStripeRedirect ? 'cg-ecommerce-order-return-failure' : 'cg-ecommerce-order-return-success';
-	$stripeReturnIcon = $isFailedStripeRedirect ? '&#10005;' : '&#10003;';
-
-	$stripeReturnMessage = $isFailedStripeRedirect ? $language_PaymentNotCompletedTryAgain : $language_OrderSuccessfulYouWillBeRedirected;
-	echo "<div id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv cg-ecommerce-order-return-container $FeControlsStyleOrder $BorderRadiusOrder'>";
-	echo "<div class='cg-ecommerce-order-return-card ".esc_attr($stripeReturnStateClass)."' role='status' aria-live='polite' aria-busy='true'>";
-	echo "<span class='cg-ecommerce-order-return-icon' aria-hidden='true'>".$stripeReturnIcon."</span>";
-	echo "<p class='cg-ecommerce-order-return-message'>".esc_html($stripeReturnMessage)."</p>";
-	echo "<span class='cg-ecommerce-order-return-spinner' aria-hidden='true'></span>";
-	echo "</div></div>";
-	$pi = cg1l_sanitize_method($_GET['payment_intent']);
-	?>
-    <pre>
-        <script>
-                var PiId = <?php echo json_encode($pi); ?>;
-                cgJsClass.gallery.vars.ecommerce.StripePiId = PiId;
-                cgJsClass.gallery.vars.ecommerce.StripeRedirectStatus = <?php echo json_encode($redirectStatus); ?>;
-                cgJsClass.gallery.vars.ecommerce.ecommerceOptions = <?php echo json_encode($ecommerceOptions); ?>;
-                if (cgJsClass.gallery.vars.ecommerce.StripeRedirectStatus !== 'failed') {
-                    jQuery('body').addClass('cg_pointer_events_none');
-                    jQuery('body').css('pointer-events','none');
-                }
-                setTimeout(function (){
-                    cgJsClass.gallery.ecommerce.functions.stripeIndexDb.init(true,PiId);
-                },cgJsClass.gallery.vars.ecommerce.StripeRedirectStatus === 'failed' ? 50 : 1000);
-                var domain = <?php echo json_encode(get_bloginfo('wpurl')); ?>;
-                if (cgJsClass.gallery.vars.ecommerce.StripeRedirectStatus !== 'failed') {
-                    localStorage.removeItem('cgEcomCustomerProducts_for_'+domain);
-                }
-        </script>
-    </pre>
-	<?php
-	return;
-}
 //$_GET['order_id'] = 1;
 if(empty($_GET['cg_order'])){
-	echo "<p style='text-align: center;'><b>No order number provided</b></p>";
+	echo "<p style='text-align: center;'><b>No order ID provided</b></p>";
 	return;
 }
 
@@ -85,31 +32,30 @@ $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 $tablename_ecommerce_orders = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
 $tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
-$tablename_ecommerce_options = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
+$tablenameEcommerceOptions = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
 
 // please provide sales id should be visible if not provided
-// sanitize all id $_GET and then process
+// ales id sanitize $_GET und dann verarbeiten
 
-$OrderIdHash = cg1l_sanitize_method(wp_unslash($_GET['cg_order']));
+$OrderIdHash = sanitize_text_field($_GET['cg_order']);
 //$optionsNormal = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE id='$OrderId'");
-$Order = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablename_ecommerce_orders WHERE OrderIdHash = %s LIMIT 1",$OrderIdHash));
+$SaleOrder = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE OrderIdHash = '$OrderIdHash' LIMIT 1");
 
-if(empty($Order)){
+if(empty($SaleOrder)){
 	echo "<p style='text-align: center;'><b>Order not found</b></p>";
 }else{
 
 	$wp_upload_dir = wp_upload_dir();
 
-	$OrderId = $Order->id;
-	$OrderNumber = $Order->OrderNumber;
-	$InvoiceFilePath = $Order->InvoiceFilePath;
-	$LogForDatabase = unserialize($Order->LogForDatabase);
-//$RawData = unserialize($Order->RawData);
+	$OrderId = $SaleOrder->id;
+	$OrderNumber = $SaleOrder->OrderNumber;
+	$InvoiceFilePath = $SaleOrder->InvoiceFilePath;
+	$LogForDatabase = unserialize($SaleOrder->LogForDatabase);
+//$RawData = unserialize($SaleOrder->RawData);
 
 	$RawData = [];
 	$RawDataWhenBuyed = [];
 	$options = [];
-	$status = '';
 
 	$OrderItems = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_orders_items WHERE ParentOrder = '$OrderId' ");
 
@@ -156,22 +102,10 @@ if(empty($Order)){
         }
 
 		$dataForOrder = cg_get_data_for_order($wp_upload_dir,$OrderItem,$RawData);
-		$orderUploadEntitlement = false;
 		if($OrderItem->IsUpload){
 			$hasUploadSell = true;
-			$currentEcommerceUploadEntry = $wpdb->get_row($wpdb->prepare(
-				"SELECT UploadGallery, MaxUploads
-				FROM $tablename_ecommerce_entries
-				WHERE GalleryID = %d AND pid = %d AND IsUpload = 1
-				ORDER BY id DESC
-				LIMIT 1",
-				absint($OrderItem->GalleryID),
-				absint($pid)
-			));
-			$orderUploadEntitlement = cg1l_get_order_upload_entitlement($OrderItem,$currentEcommerceUploadEntry);
-			if(!empty($orderUploadEntitlement['valid'])){
-				$UploadGalleries[$OrderItem->id] = $orderUploadEntitlement['upload_gallery'];
-			}
+			$UploadGallery = $wpdb->get_var("SELECT UploadGallery FROM $tablename_ecommerce_entries WHERE pid = '$pid' LIMIT 1");
+			$UploadGalleries[$OrderItem->id] = $UploadGallery;
 		}
 
 		if(empty($dataForOrder['RawData'])){// then gallery must be deleted
@@ -188,21 +122,6 @@ if(empty($Order)){
 			}else{
 				$jsonInfoData[$OrderItem->pid]  = [];
 			}
-		}
-
-		if(
-			!empty($OrderItem->IsUpload) &&
-			!empty($orderUploadEntitlement['valid']) &&
-			!empty($RawData[$OrderItem->pid]) &&
-			is_array($RawData[$OrderItem->pid])
-		){
-			if(!empty($RawData[$OrderItem->pid]['ecommerceData']) && is_object($RawData[$OrderItem->pid]['ecommerceData'])){
-				$RawData[$OrderItem->pid]['ecommerceData'] = get_object_vars($RawData[$OrderItem->pid]['ecommerceData']);
-			}elseif(empty($RawData[$OrderItem->pid]['ecommerceData']) || !is_array($RawData[$OrderItem->pid]['ecommerceData'])){
-				$RawData[$OrderItem->pid]['ecommerceData'] = array();
-			}
-			$RawData[$OrderItem->pid]['ecommerceData']['UploadGallery'] = $orderUploadEntitlement['upload_gallery'];
-			$RawData[$OrderItem->pid]['ecommerceData']['MaxUploads'] = $orderUploadEntitlement['max_uploads_value'];
 		}
 
 		$ecommerceFilesData = cg_get_ecommerce_files_data($OrderItem->GalleryID,$OrderItem->pid);
@@ -231,229 +150,67 @@ if(empty($Order)){
 
 	if(!empty($LogForDatabase)){
 
-		$ecommerce_options = $wpdb->get_row( "SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1");
-		$ecommerceOptions = json_decode(json_encode($ecommerce_options),true);
-		$ecommerceOptions['BorderRadiusOrder'] = 1;
+		$ecommerceOptions = $wpdb->get_row("SELECT * FROM $tablenameEcommerceOptions WHERE GeneralID = '1'");
+		$ecommerceOptions = json_decode(json_encode($ecommerceOptions),true);
 
 		$FeControlsStyleOrder = ($ecommerceOptions['FeControlsStyleOrder'] == 'white') ? 'cg_fe_controls_style_white' : '';
-		$BorderRadiusOrder = 'cg_border_radius_controls_and_containers';
+		$BorderRadiusOrder = ($ecommerceOptions['BorderRadiusOrder'] == '1') ? 'cg_border_radius_controls_and_containers' : '';
 
-		$isAllowedUser = cg_current_user_can_access_ecommerce_order($Order);
-		$orderHasOwner = cg_ecommerce_order_has_owner($Order);
-        $HasInvoice = false;
+		$WpUserIdOrder = $SaleOrder->WpUserId;
+		$WpUserIdLoggedIn = get_current_user_id();
 
-        $cgProVersion = contest_gal1ery_key_check();
+		$user = wp_get_current_user();
 
-		if($orderHasOwner && !$isAllowedUser){
+		$isAllowedUser = false;
+
+		if (
+			is_super_admin($user->ID) ||
+			in_array( 'administrator', (array) $user->roles ) ||
+			in_array( 'editor', (array) $user->roles ) ||
+			in_array( 'author', (array) $user->roles )
+		) {
+			$isAllowedUser = true;
+		}
+
+		if (is_user_logged_in() && $WpUserIdOrder && $WpUserIdLoggedIn) {
+			$isAllowedUser = true;
+		}
+
+		if(
+			($ecommerceOptions['RegUserOrderSummaryOnly']==1 && !is_user_logged_in())
+			||
+			(is_user_logged_in() && !$isAllowedUser)
+		){
 			$RegUserOrderSummaryOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($ecommerceOptions['RegUserOrderSummaryOnlyText']);
-			if(empty($RegUserOrderSummaryOnlyText)){
-				$RegUserOrderSummaryOnlyText = '<p style="text-align: center;"><b>Please log in with the account used for this purchase to view the order.</b></p>';
-			}
 			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
 $RegUserOrderSummaryOnlyText
 </div>"; return;
 		}
-
-		if($Order->PaymentType == 'free'){
-            $status = $Order->PaymentStatus;
-            $explanation = 'Free order. No payment required.';
-            if(empty($Order->IsFullPaid) || $status!=='COMPLETED'){echo '<p>This order has not been completed.</p>';return;}
-        }elseif($Order->PaymentType == 'stripe'){
-
-			if($Order->IsTest){
-				$secret = $ecommerceOptions['StripeSandboxSecret'];
-			}else{
-				$secret = $ecommerceOptions['StripeLiveSecret'];
-			}
-
-			$params = [
-				'expand' => ['latest_charge']//  to check refund
-			];
-
-			$ch = curl_init();
-
-			curl_setopt($ch, CURLOPT_URL, 'https://api.stripe.com/v1/payment_intents/'.rawurlencode((string)$Order->StripePiId));
-			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-			curl_setopt($ch, CURLOPT_POST, 1);
-			curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
-			curl_setopt($ch, CURLOPT_USERPWD, $secret . ':' . '');
-
-			$headers = array();
-			$headers[] = 'Content-Type: application/x-www-form-urlencoded';
-			curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-			$result = json_decode(curl_exec($ch),true);
-			if (curl_errno($ch)) {
-				$Error = 'Error:' . curl_error($ch);
-			}else{
-				if(!empty($result['error']['message'])){
-					$Error = 'Error:' . $result['error']['message'];
-				}
-			}
-
-			if(!empty($Error)){
-				echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder' >
-<p style='text-align: center;margin:10px;'>$Error</p>
-</div>";
-				return;
-			}else{
-                $status = $result['status'];
-
-				$amountRefunded = !empty($result['latest_charge']['amount_refunded']) ? absint($result['latest_charge']['amount_refunded']) : 0;
-				$amountCaptured = !empty($result['latest_charge']['amount_captured']) ? absint($result['latest_charge']['amount_captured']) : (!empty($result['amount']) ? absint($result['amount']) : 0);
-				if($amountRefunded && $amountCaptured && $amountRefunded >= $amountCaptured){
-					$status = 'refunded';
-				}elseif($amountRefunded){
-					$status = 'partially refunded';
-				}
-
-				$explanation = 'Status unknown';
-				// status explanation source // https://docs.stripe.com/payments/paymentintents/lifecycle
-				if($status=='succeeded'){
-                    if(!$Order->IsFullPaid && $Order->VersionDb >= 26){
-                        $hasToBeCompleted = true;
-                    }
-					$explanation = 'the funds for this captured payment were credited to the payee\'s Stripe account';
-				}
-				if($status=='requires_action'){
-					$explanation = 'checkout wasn\'t completed';
-				}
-				if($status=='requires_payment_method'){
-					$explanation = 'payment method failed';
-				}
-				if($status=='processing'){
-					$explanation = 'your order is beeing processed.';
-				}
-				if($status=='canceled'){
-					$explanation = 'your order was canceled';
-				}
-				if($status=='requires_action'){
-					$explanation = 'order required additional action';
-				}
-				if($status=='requires_capture'){
-					$explanation = 'order has to be captured';
-				}
-
-				if($status=='partially refunded'){
-					$explanation = 'an amount less than this captured payment\'s amount was partially refunded or is in the process being refunded to the payer';
-				}
-
-				if($status=='refunded'){
-					$explanation = 'an amount greater than or equal to this captured payment\'s amount was refunded or is in the process being refunded to the payer';
-				}
-
-				if($Order->VersionDb >= 26 && $Order->PaymentStatus != $status){
-					$wpdb->update(
-						"$tablename_ecommerce_orders",
-						array('PaymentStatus' => cg1l_sanitize_method($status)),
-						array('id' => $OrderId),
-						array('%s'),
-						array('%d')
-					);
-				}
-				if($status==='refunded' && function_exists('cg_paid_actions_revoke_refunded_order')){
-					cg_paid_actions_revoke_refunded_order($OrderId);
-				}
-
-				if($status!='succeeded'){
-					echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
-<p style='text-align: center;'><b>Status:</b> $status ($explanation)</p>
-</div>"; return;
-				}
-
-            }
-
-		}elseif($Order->PaymentType == 'paypal'){
-
-			if($Order->IsTest){
-				$accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalSandboxClientId'],$ecommerceOptions['PayPalSandboxSecret'],true);
-			}else{
-				$accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalLiveClientId'],$ecommerceOptions['PayPalLiveSecret']);
-			}
-			if($accessToken=='no-internet'){
-				$isPayPalResponseError = true;// wil be defined in cg_order_summary
-				echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder' >
+		if($SaleOrder->IsTest){
+		    $accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalSandboxClientId'],$ecommerceOptions['PayPalSandboxSecret'],true);
+		}else{
+		    $accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalLiveClientId'],$ecommerceOptions['PayPalLiveSecret']);
+		}
+		if($accessToken=='no-internet'){
+			$isPayPalResponseError = true;// wil be defined in cg_order_summary
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder' >
 <p style='text-align: center;margin:10px;'>No internet connection</p>
 </div>"; return;
-			}elseif($accessToken=='error'){
-				$isPayPalResponseError = true;
-				//Access Token could not be created. Wrong client id or wrong secret.
-				echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
+		}else if($accessToken=='error'){
+			$isPayPalResponseError = true;
+			//Access Token could not be created. Wrong client id or wrong secret.
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
 <p style='text-align: center;margin:10px;'>PayPal client authentication failed</p>
-</div>"; return;
-			}
-
-			$PayPalOrderResponse = cg_get_paypal_order($accessToken,$Order->PayPalTransactionId,$Order->IsTest);
-			if(empty($PayPalOrderResponse['status'])){
-				$isPayPalResponseError = true;
-				echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
-<p style='text-align: center;margin:10px;'><b>Error getting PayPal order. Reload this page to try again.</b></p>
-</div>"; return;
-			}
-
-			$status = $PayPalOrderResponse['status'];
-			$explanation = 'Status unknown';
-			// status explanation source // https://developer.paypal.com/docs/api/payments/v2/
-			if($status=='COMPLETED'){
-				$explanation = 'the funds for this captured payment were credited to the payee\'s PayPal account';
-                if(!$Order->IsFullPaid && $Order->VersionDb >= 26){
-                    $hasToBeCompleted = true;
-                }
-			}
-			if($status=='DECLINED'){
-				$explanation = 'the funds could not be captured';
-			}
-			if($status=='PARTIALLY_REFUNDED'){
-				$explanation = 'an amount less than this captured payment\'s amount was partially refunded to the payer';
-			}
-			if($status=='PENDING'){
-				$explanation = 'the funds for this captured payment was not yet credited to the payee\'s PayPal account. For more information, see status.details';
-			}
-			if($status=='REFUNDED'){
-				$explanation = 'an amount greater than or equal to this captured payment\'s amount was refunded to the payer';
-			}
-			if($status=='FAILED'){
-				$explanation = 'there was an error while capturing payment';
-			}
-
-			if($Order->VersionDb >= 26 && $Order->PaymentStatus != $status){
-				$wpdb->update(
-					"$tablename_ecommerce_orders",
-					array('PaymentStatus' => cg1l_sanitize_method($status)),
-					array('id' => $OrderId),
-					array('%s'),
-					array('%d')
-				);
-			}
-			if($status==='REFUNDED' && function_exists('cg_paid_actions_revoke_refunded_order')){
-				cg_paid_actions_revoke_refunded_order($OrderId);
-			}
-
-			if($status!='COMPLETED'){
-				echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
-<p style='text-align: center;'><b>Status:</b> $status ($explanation)</p>
-</div>"; return;
-			}
-
-		}else{
-			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
-Payment type not set
 </div>"; return;
 		}
 
-		unset($ecommerceOptions['PayPalLiveSecret']);
-		unset($ecommerceOptions['PayPalSandboxSecret']);
-		unset($ecommerceOptions['StripeLiveSecret']);
-		unset($ecommerceOptions['StripeSandboxSecret']);
-
-        if($hasToBeCompleted){
-	        cg_ecommerce_processing_afterwards($Order,$OrderIdHash,$status,$ecommerce_options);
-	        $LogForDatabase = cg_ecommerce_get_log_modified($LogForDatabase,$OrderId);
-	        // order might be modified, by adding invoice
-	        $Order = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE id = '$OrderId' LIMIT 1");
-        }
-
-		$Order = cg_ecommerce_scrub_order_payment_secrets_for_output($Order,$LogForDatabase);
+		$PayPalOrderResponse = cg_get_paypal_order($accessToken,$SaleOrder->PayPalTransactionId,$SaleOrder->IsTest);
+		if(empty($PayPalOrderResponse['status'])){
+			$isPayPalResponseError = true;
+			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
+<p style='text-align: center;margin:10px;'><b>Error getting PayPal order. Reload this page to try again.</b></p>
+</div>"; return;
+		}
 
 		if(!empty($_GET['cg_is_after_purchase'])){
 			?>
@@ -466,6 +223,36 @@ Payment type not set
 			<?php
 		}
 
+	    $status = $PayPalOrderResponse['status'];
+		$explanation = 'Status unknown';
+		// status explanation source // https://developer.paypal.com/docs/api/payments/v2/
+		if($status=='COMPLETED'){
+			$explanation = 'the funds for this captured payment were credited to the payee\'s PayPal account';
+		}
+		if($status=='DECLINED'){
+			$explanation = 'the funds could not be captured';
+		}
+		if($status=='PARTIALLY_REFUNDED'){
+			$explanation = 'an amount less than this captured payment\'s amount was partially refunded to the payer';
+		}
+		if($status=='PENDING'){
+			$explanation = 'the funds for this captured payment was not yet credited to the payee\'s PayPal account. For more information, see status.details';
+		}
+		if($status=='REFUNDED'){
+			$explanation = 'an amount greater than or equal to this captured payment\'s amount was refunded to the payer';
+		}
+		if($status=='FAILED'){
+			$explanation = 'there was an error while capturing payment';
+		}
+		if($status!='COMPLETED'){
+			$isPayPalResponseError = true;
+			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer mainCGdiv $FeControlsStyleOrder $BorderRadiusOrder'>
+<p style='text-align: center;'><b>Status:</b> $status ($explanation)</p>
+</div>"; return;
+		}
+
+		unset($ecommerceOptions['PayPalLiveSecret']);
+		unset($ecommerceOptions['PayPalSandboxSecret']);
 		$currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
 		$ecommerceCountries = cg_get_countries();
 
@@ -498,7 +285,7 @@ Payment type not set
         cgJsClass.gallery.vars.ecommerce.RawDataWhenBuyed = <?php echo json_encode($RawDataWhenBuyed);?>;
         cgJsClass.gallery.vars.ecommerce.uploadedEntriesData = <?php echo json_encode($uploadedEntriesData);?>;
 
-        //debugger
+        debugger
 
         for(var realId in cgJsClass.gallery.vars.ecommerce.rawData){
             if(!cgJsClass.gallery.vars.ecommerce.rawData.hasOwnProperty(realId)){
@@ -512,9 +299,6 @@ Payment type not set
 
             if(typeof cgJsData[gid].options == 'undefined' ){
                 cgJsData[gid].options = cgJsClass.gallery.vars.ecommerce.options[gid];
-            }
-            if(typeof cgJsData[gid].optionsFullData == 'undefined' ){
-                cgJsData[gid].optionsFullData = cgJsClass.gallery.vars.ecommerce.options[gid];
             }
 
             if(typeof cgJsData[gid].vars == 'undefined' ){
@@ -539,7 +323,7 @@ Payment type not set
 
             cgJsData[gid].vars.rawData[realId] = cgJsClass.gallery.vars.ecommerce.rawData[realId];
             cgJsData[gid].vars.rawDataPreProcessed[realId] = cgJsData[gid].vars.rawData[realId];
-            //debugger
+            debugger
             cgJsData[gid].vars.ecommerceFilesData[realId] = cgJsClass.gallery.vars.ecommerce.ecommerceFilesData[realId];
 
             if(typeof cgJsData[gid].vars.queryDataArray == 'undefined' ){
@@ -555,7 +339,7 @@ Payment type not set
         }
 
         cgJsClass.gallery.vars.ecommerce.isShowSaleOrder = true;
-        cgJsClass.gallery.vars.ecommerce.Order = <?php echo json_encode($Order); ?>;
+        cgJsClass.gallery.vars.ecommerce.Order = <?php echo json_encode($SaleOrder); ?>;
         cgJsClass.gallery.vars.ecommerce.currenciesArray = <?php echo json_encode($currenciesArray); ?>;
         cgJsClass.gallery.vars.localeLang = <?php echo json_encode(get_locale()); ?>;
         cgJsClass.gallery.vars.ecommerce.ecommerceOptions = <?php echo json_encode($ecommerceOptions); ?>;
@@ -567,9 +351,8 @@ Payment type not set
         cgJsClass.gallery.vars.ecommerce.is_admin = <?php echo json_encode(is_admin()); ?>;
         cgJsClass.gallery.vars.ecommerce.EUshortcodes = <?php echo json_encode(cg_get_eu_countries_shortcodes());?>;
         cgJsClassEcommerceShowSaleOrderLoaded = true;
-        cgJsClass.gallery.vars.allowed_mime_types = <?php echo json_encode(get_allowed_mime_types());?>;
 
-        //debugger
+        debugger
 
     </script>
     </pre>
@@ -592,7 +375,7 @@ Payment type not set
 
 // will be determined in initSaleOrder
 	$cgFeControlsStyle = '';
-	$BorderRadiusClass = 'cg_border_radius_controls_and_containers';
+	$BorderRadiusClass = '';
 
 	echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv' ></div>";
 

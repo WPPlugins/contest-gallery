@@ -11,7 +11,6 @@ if(!empty($atts)){
 	extract( shortcode_atts( array(
 		'id' => ''
 	), $atts ) );
-    $atts = cg1l_sanitize_atts($atts);
 	$GalleryID = trim($atts['id']);
 }
 
@@ -73,23 +72,21 @@ $LostPasswordMailActive = 0;
 
 if((!empty($galleryDbVersion) && intval($galleryDbVersion)>=14) || empty($GalleryID)){
     $registry_and_login_options = $wpdb->get_row("SELECT * FROM $tablename_registry_and_login_options WHERE GeneralID='1'");//get row here to not rewrite RegistryUserRole if not exists
-    $LostPasswordMailActive = isset($registry_and_login_options->LostPasswordMailActive) ? $registry_and_login_options->LostPasswordMailActive : 0;
-    $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output_without_nl2br(isset($registry_and_login_options->TextBeforeLoginForm) ? $registry_and_login_options->TextBeforeLoginForm : '');
-    $PermanentTextWhenLoggedIn = contest_gal1ery_convert_for_html_output_without_nl2br(isset($registry_and_login_options->PermanentTextWhenLoggedIn) ? $registry_and_login_options->PermanentTextWhenLoggedIn : '');
+    $LostPasswordMailActive = $registry_and_login_options->LostPasswordMailActive;
+    $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output($registry_and_login_options->TextBeforeLoginForm);
+    $PermanentTextWhenLoggedIn = contest_gal1ery_convert_for_html_output($registry_and_login_options->PermanentTextWhenLoggedIn);
     $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GeneralID='1'");
 }else{
     $registry_and_login_options = $wpdb->get_row("SELECT * FROM $tablename_registry_and_login_options WHERE GalleryID='$GalleryID'");//get row here to not rewrite RegistryUserRole if not exists
-    $LostPasswordMailActive = isset($registry_and_login_options->LostPasswordMailActive) ? $registry_and_login_options->LostPasswordMailActive : 0;
-    $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output_without_nl2br(isset($registry_and_login_options->TextBeforeLoginForm) ? $registry_and_login_options->TextBeforeLoginForm : '');
-    $PermanentTextWhenLoggedIn = contest_gal1ery_convert_for_html_output_without_nl2br(isset($registry_and_login_options->PermanentTextWhenLoggedIn) ? $registry_and_login_options->PermanentTextWhenLoggedIn : '');
+    $LostPasswordMailActive = $registry_and_login_options->LostPasswordMailActive;
+    $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output($registry_and_login_options->TextBeforeLoginForm);
+    $PermanentTextWhenLoggedIn = contest_gal1ery_convert_for_html_output($registry_and_login_options->PermanentTextWhenLoggedIn);
     $optionsVisual = $wpdb->get_row( "SELECT * FROM $tablename_options_visual WHERE GalleryID='$GalleryID'");
 }
 
 $FeControlsStyleLogin = ($optionsVisual->FeControlsStyleLogin=='white' || empty($optionsVisual->FeControlsStyleLogin)) ?  'cg_fe_controls_style_white' : 'cg_fe_controls_style_black';
-$BorderRadiusLogin = 'cg_border_radius_controls_and_containers';
-$cgFeControlsStyle = $FeControlsStyleLogin;
-$BorderRadiusClass = $BorderRadiusLogin;
-include(__DIR__.'/../../../../../v10/v10-frontend/gallery/cg-messages.php');
+$BorderRadiusLogin = ($optionsVisual->BorderRadiusLogin=='1' || empty($optionsVisual->FeControlsStyleLogin)) ? 'cg_border_radius_controls_and_containers' : '';
+
 if(!empty($_GET['cg_login_check'])){
     include('users-login-text-after-login.php');
 }

@@ -142,26 +142,6 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_RatingAverageDescend$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">For average rating</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_RatingAverageDescend]" maxlength="100" value="$translations[$l_RatingAverageDescend]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_RatingAverageAscend$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">For average rating</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_RatingAverageAscend]" maxlength="100" value="$translations[$l_RatingAverageAscend]">
-                    </div>
-                </div>
-        </div>
-        <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
                         <p>$language_RatingSumDescend$cgShortcodeCopy<span class="cg-info-icon">info</span><span class="cg-info-container">For multiple stars rating</span></p>
                     </div>
                     <div class='cg_view_option_input'>
@@ -288,80 +268,10 @@ echo <<<HEREDOC
          <div class='cg_view_options_row' >
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                     <div class='cg_view_option_title'>
-                        <p>$language_CommentRequiredToVote$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_CommentRequiredToVote]" maxlength="100" value="$translations[$l_CommentRequiredToVote]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row' >
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_LeaveAComment$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_LeaveAComment]" maxlength="100" value="$translations[$l_LeaveAComment]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row' >
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_NotNow$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_NotNow]" maxlength="100" value="$translations[$l_NotNow]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row' >
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
                         <p>$language_YourVote$cgShortcodeCopy</p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="translations[$l_YourVote]" maxlength="100" value="$translations[$l_YourVote]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row' >
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_Rating$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_Rating]" maxlength="100" value="$translations[$l_Rating]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row' >
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                    <div class='cg_view_option_title'>
-                        <p>$language_Ratings$cgShortcodeCopy</p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[$l_Ratings]" maxlength="100" value="$translations[$l_Ratings]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
-                    <div class='cg_view_option_title'>
-                        <p>$language_PictureComments$cgShortcodeCopy<br><span class="cg_view_option_title_note">Also used in gallery headers.</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[general][$l_PictureComments]" maxlength="100" value="$translations[$l_PictureComments]">
-                    </div>
-                </div>
-        </div>
-         <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
-                    <div class='cg_view_option_title'>
-                        <p>$language_RatingsAndComments$cgShortcodeCopy<br><span class="cg_view_option_title_note">Accessible label for entry statistics.</span></p>
-                    </div>
-                    <div class='cg_view_option_input'>
-                        <input type="text" name="translations[general][$l_RatingsAndComments]" maxlength="100" value="$translations[$l_RatingsAndComments]">
                     </div>
                 </div>
         </div>
@@ -375,25 +285,7 @@ echo <<<HEREDOC
                     </div>
                 </div>
         </div>
-        <div class='cg_view_options_row'>
-            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                <div class='cg_view_option_title'>
-                    <p>$language_OnlyJuryMembersCanVote$cgShortcodeCopy</p>
-                </div>
-                <div class='cg_view_option_input'>
-                    <input type="text" name="translations[$l_OnlyJuryMembersCanVote]" maxlength="100" value="$translations[$l_OnlyJuryMembersCanVote]">
-                </div>
-            </div>
-        </div>
 HEREDOC;
-
-// Shared frontend voting errors use the general translation store.
-foreach(cg_member_voting_translation_strings() as $cgVotingKey){
-    $cgVotingLabel = esc_html(__($cgVotingKey,'contest-gallery'));
-    $cgVotingName = esc_attr($cgVotingKey);
-    $cgVotingValue = esc_attr(isset($translations[$cgVotingKey]) ? $translations[$cgVotingKey] : '');
-    echo '<div class="cg_view_options_row"><div class="cg_view_option cg_view_option_full_width cg_border_top_none"><div class="cg_view_option_title"><p>'.$cgVotingLabel.$cgShortcodeCopy.'</p></div><div class="cg_view_option_input"><input type="text" name="translations[general]['.$cgVotingName.']" maxlength="500" value="'.$cgVotingValue.'"></div></div></div>';
-}
 
 echo <<<HEREDOC
 </div>

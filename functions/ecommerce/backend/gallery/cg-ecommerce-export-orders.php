@@ -1,189 +1,4 @@
 <?php
-
-if(!defined('CG_ECOMMERCE_ORDERS_EXPORT_BATCH_SIZE')){
-	define('CG_ECOMMERCE_ORDERS_EXPORT_BATCH_SIZE',100);
-}
-
-if(!function_exists('cg_ecommerce_export_orders_get_batch')){
-	function cg_ecommerce_export_orders_get_batch($beforeOrderId,$batchSize){
-		global $wpdb;
-
-		$ordersTable = $wpdb->prefix . "contest_gal1ery_ecommerce_orders";
-		$itemsTable = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
-		$orderColumns = "sale_orders.id,
-			sale_orders.OrderNumber,
-			sale_orders.Tstamp,
-			sale_orders.PaymentType,
-			sale_orders.PayPalTransactionId,
-			sale_orders.StripePiId,
-			sale_orders.PayerEmail,
-			sale_orders.InvoiceAddressFirstName,
-			sale_orders.InvoiceAddressLastName,
-			sale_orders.InvoiceAddressCompany,
-			sale_orders.InvoiceAddressLine1,
-			sale_orders.InvoiceAddressLine2,
-			sale_orders.InvoiceAddressCity,
-			sale_orders.InvoiceAddressPostalCode,
-			sale_orders.InvoiceAddressStateShort,
-			sale_orders.InvoiceAddressStateTranslation,
-			sale_orders.InvoiceAddressCountryShort,
-			sale_orders.InvoiceAddressCountryTranslation,
-			sale_orders.TaxNr,
-			sale_orders.ShippingAddressFirstName,
-			sale_orders.ShippingAddressLastName,
-			sale_orders.ShippingAddressCompany,
-			sale_orders.ShippingAddressLine1,
-			sale_orders.ShippingAddressLine2,
-			sale_orders.ShippingAddressCity,
-			sale_orders.ShippingAddressPostalCode,
-			sale_orders.ShippingAddressStateShort,
-			sale_orders.ShippingAddressStateTranslation,
-			sale_orders.ShippingAddressCountryShort,
-			sale_orders.ShippingAddressCountryTranslation,
-			sale_orders.ShippingNet,
-			sale_orders.ShippingGross,
-			sale_orders.PriceTotalNetItemsWithShipping,
-			sale_orders.PriceTotalGrossItemsWithShipping,
-			sale_orders.CurrencyShort,
-			sale_orders.CurrencyPosition,
-			sale_orders.LogForDatabase,
-			sale_orders.IsTest";
-
-		if(!empty($_GET['cg_order_id'])){
-			return $wpdb->get_results($wpdb->prepare(
-				"SELECT $orderColumns
-				FROM $ordersTable AS sale_orders
-				WHERE sale_orders.id = %d",
-				absint($_GET['cg_order_id'])
-			));
-		}
-
-		$whereClauses = array();
-		$whereValues = array();
-		$filterClauses = array();
-		$filterValues = array();
-
-		$PayPalTransactionId = cg_ecommerce_get_orders_get_post_text('cg_paypal_transaction_id');
-		$PayerEmail = cg_ecommerce_get_orders_get_post_text('cg_payer_email');
-		$OrderNumber = cg_ecommerce_get_orders_get_post_text('cg_order_number');
-		$ItemIdsSearchValue = cg_ecommerce_get_orders_get_post_text('cg_item_ids');
-		$GalleryIdsSearchValue = cg_ecommerce_get_orders_get_post_text('cg_gallery_ids');
-		$ItemIds = cg_ecommerce_get_orders_get_post_ids('cg_item_ids');
-		$GalleryIds = cg_ecommerce_get_orders_get_post_ids('cg_gallery_ids');
-
-		if($PayPalTransactionId!==''){
-			$PayPalTransactionIdLike = '%'.$wpdb->esc_like($PayPalTransactionId).'%';
-			$filterClauses[] = "(sale_orders.PayPalTransactionId LIKE %s OR sale_orders.StripePiId LIKE %s)";
-			$filterValues[] = $PayPalTransactionIdLike;
-			$filterValues[] = $PayPalTransactionIdLike;
-		}
-
-		if($PayerEmail!==''){
-			$filterClauses[] = "sale_orders.PayerEmail LIKE %s";
-			$filterValues[] = '%'.$wpdb->esc_like($PayerEmail).'%';
-		}
-
-		if($ItemIdsSearchValue!==''){
-			if(count($ItemIds)){
-				$ItemPlaceholders = implode(',',array_fill(0,count($ItemIds),'%d'));
-				$filterClauses[] = "EXISTS (
-					SELECT 1
-					FROM $itemsTable AS item_filter
-					WHERE item_filter.ParentOrder = sale_orders.id
-						AND item_filter.pid IN ($ItemPlaceholders)
-				)";
-				foreach($ItemIds as $ItemId){
-					$filterValues[] = $ItemId;
-				}
-			}else{
-				$filterClauses[] = '1 = 0';
-			}
-		}
-
-		if($OrderNumber!==''){
-			$filterClauses[] = "sale_orders.OrderNumber LIKE %s";
-			$filterValues[] = '%'.$wpdb->esc_like($OrderNumber).'%';
-		}
-
-		if($GalleryIdsSearchValue!==''){
-			if(count($GalleryIds)){
-				$GalleryPlaceholders = implode(',',array_fill(0,count($GalleryIds),'%d'));
-				$filterClauses[] = "EXISTS (
-					SELECT 1
-					FROM $itemsTable AS gallery_filter
-					WHERE gallery_filter.ParentOrder = sale_orders.id
-						AND gallery_filter.GalleryID IN ($GalleryPlaceholders)
-				)";
-				foreach($GalleryIds as $GalleryId){
-					$filterValues[] = $GalleryId;
-				}
-			}else{
-				$filterClauses[] = '1 = 0';
-			}
-		}
-
-		$whereClauses[] = 'sale_orders.id > 0';
-		if(count($filterClauses)){
-			$whereClauses[] = '('.implode(' OR ',$filterClauses).')';
-			$whereValues = array_merge($whereValues,$filterValues);
-		}
-		if(!empty($beforeOrderId)){
-			$whereClauses[] = 'sale_orders.id < %d';
-			$whereValues[] = absint($beforeOrderId);
-		}
-
-		$query = "SELECT $orderColumns
-			FROM $ordersTable AS sale_orders
-			WHERE ".implode(' AND ',$whereClauses)."
-			ORDER BY sale_orders.id DESC
-			LIMIT %d";
-		$whereValues[] = absint($batchSize);
-
-		return $wpdb->get_results(cg_ecommerce_get_orders_prepare_query($wpdb,$query,$whereValues));
-	}
-}
-
-if(!function_exists('cg_ecommerce_export_orders_get_items')){
-	function cg_ecommerce_export_orders_get_items($orderIds){
-		global $wpdb;
-
-		if(empty($orderIds)){
-			return array();
-		}
-
-		$itemsTable = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
-		$placeholders = implode(',',array_fill(0,count($orderIds),'%d'));
-		$query = "SELECT
-				ParentOrder,
-				Units,
-				IsDownload,
-				IsShipping,
-				IsUpload,
-				IsAlternativeShipping,
-				SaleTitle,
-				PriceUnitNet,
-				PriceTotalNet,
-				TaxPercentage,
-				TaxValueTotal,
-				PriceTotalGross,
-				AlternativeShippingNet,
-				AlternativeShippingGross,
-				pid,
-				GalleryID
-			FROM $itemsTable
-			WHERE ParentOrder IN ($placeholders)
-			ORDER BY id ASC";
-
-		return $wpdb->get_results(cg_ecommerce_get_orders_prepare_query($wpdb,$query,$orderIds));
-	}
-}
-
-if(!function_exists('cg_ecommerce_export_orders_write_csv_row')){
-	function cg_ecommerce_export_orders_write_csv_row($fp,$row){
-		return fputcsv($fp,cg_neutralize_csv_array($row),';');
-	}
-}
-
 if(!function_exists('cg_ecommerce_export_orders')){
 	function cg_ecommerce_export_orders(){
 
@@ -191,7 +6,246 @@ if(!function_exists('cg_ecommerce_export_orders')){
 			echo "Logged in user have to be able to manage_options to execute export.";die;
 		}
 
+		global $wpdb;
+
+		$tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_orders_items";
+
+		if (isset($_POST["cg_start"])) {
+			$muster = "/^[0-9]+$/";
+			if (preg_match($muster, $_POST["cg_start"]) == 0) {
+				$start = 0;
+			} else {
+				$start = $_POST["cg_start"];
+			}
+		}
+
+		if (isset($_POST["cg_step"])) {
+			$muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+			if (preg_match($muster, $_POST["cg_start"]) == 0) {
+				$step = 50;
+			} else {
+				$step = $_POST["cg_step"];
+			}
+		}
+
+		$return = cg_ecommerce_get_orders($start,$step,true);
+		$saleOrders = $return['saleOrders'];
+
 		$currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
+
+		$saleItemsIdsByOrderIdArray = [];
+		$saleItemsCollectedOrderIds = '';
+
+		foreach($saleOrders as $saleOrder){
+			$OrderId = $saleOrder->id;
+			if(!$saleItemsCollectedOrderIds){
+				$saleItemsCollectedOrderIds .= "ParentOrder = $OrderId";
+			}else{
+				$saleItemsCollectedOrderIds .= " or ParentOrder = $OrderId";
+			}
+		}
+
+		$saleItems = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_orders_items WHERE ($saleItemsCollectedOrderIds)");
+		$saleItemsArray = [];
+
+		foreach($saleItems as $saleItem){
+			if(!isset($saleItemsIdsByOrderIdArray[$saleItem->ParentOrder])){
+				$saleItemsArray[$saleItem->ParentOrder] = [];
+				$saleItemsIdsByOrderIdArray[$saleItem->ParentOrder] = [];
+			}
+			$saleItemsIdsByOrderIdArray[$saleItem->ParentOrder][] = $saleItem->pid;
+			$saleItemsArray[$saleItem->ParentOrder][] = $saleItem;
+		}
+
+		if(!empty($saleOrders)){
+
+			$csvData = array();
+
+			$i=0;
+			$r=0;
+
+			$csvData[$i][0]="Order";
+			$csvData[$i][1]="Purchase date";
+			$csvData[$i][2]="PayPal transaction ID";
+			$csvData[$i][3]="Payer email";
+			$csvData[$i][4]="Invoice address first name ";
+			$csvData[$i][5]="Invoice address last name ";
+			$csvData[$i][6]="Invoice address company";
+			$csvData[$i][7]="Invoice address address line 1";
+			$csvData[$i][8]="Invoice address address line 2";
+			$csvData[$i][9]="Invoice address city";
+			$csvData[$i][10]="Invoice address postal code";
+			$csvData[$i][11]="Invoice address state short";
+			$csvData[$i][12]="Invoice address state";
+			$csvData[$i][13]="Invoice address country short";
+			$csvData[$i][14]="Invoice address country";
+			$csvData[$i][15]="VAT Number";
+			$csvData[$i][16]="Shipping address first name ";
+			$csvData[$i][17]="Shipping address last name ";
+			$csvData[$i][18]="Shipping address company";
+			$csvData[$i][19]="Shipping address address line 1";
+			$csvData[$i][20]="Shipping address address line 2";
+			$csvData[$i][21]="Shipping address city";
+			$csvData[$i][22]="Shipping address postal code";
+			$csvData[$i][23]="Shipping address state short";
+			$csvData[$i][24]="Shipping address state";
+			$csvData[$i][25]="Shipping address country short";
+			$csvData[$i][26]="Shipping address country";
+			$csvData[$i][27]="Shipping default net";
+			$csvData[$i][28]="Shipping default gross";
+			$csvData[$i][29]="Total net (with shipping if exists)";
+			$csvData[$i][30]="Total gross (with shipping if exists)";
+			$csvData[$i][31]="Quantity";
+			$csvData[$i][32]="Type";
+			$csvData[$i][33]="Title";
+			$csvData[$i][34]="Price unit net";
+			$csvData[$i][35]="Price total net";
+			$csvData[$i][36]="Tax percentage";
+			$csvData[$i][37]="Tax total";
+			$csvData[$i][38]="Price total gross";
+			$csvData[$i][39]="Shipping alternative net";
+			$csvData[$i][40]="Shipping alternative gross";
+			$csvData[$i][41]="Entry ID";
+			$csvData[$i][42]="Gallery ID";
+			$csvData[$i][43]="Environment";
+
+			/*echo "<pre>";
+			print_r($saleItemsArray);
+			echo "</pre>";
+
+			die;*/
+
+			// Simple amount of orders
+			$order = 0;
+
+			foreach($saleOrders as $saleOrder){
+				$i++;
+				$order++;
+				$purchaseTime = cg_get_time_based_on_wp_timezone_conf($saleOrder->Tstamp,'d-M-Y H:i:s');
+				$PayPalTransactionId =  $saleOrder->PayPalTransactionId;
+				$TaxNr =  $saleOrder->TaxNr;
+				$PayerEmail =  $saleOrder->PayerEmail;
+				$LogForDatabase =  unserialize($saleOrder->LogForDatabase);
+				$PriceDivider = $LogForDatabase['PriceDivider'];
+				$CurrencyShort = $saleOrder->CurrencyShort;
+				$CurrencyPosition = $saleOrder->CurrencyPosition;
+
+				$csvData[$i][0]=$order;
+				$csvData[$i][1]=$purchaseTime;
+				$csvData[$i][2]=$PayPalTransactionId;
+				$csvData[$i][3]=$PayerEmail;
+				$csvData[$i][4]=$saleOrder->InvoiceAddressFirstName;
+				$csvData[$i][5]=$saleOrder->InvoiceAddressLastName;
+				$csvData[$i][6]=$saleOrder->InvoiceAddressCompany;
+				$csvData[$i][7]=$saleOrder->InvoiceAddressLine1;
+				$csvData[$i][8]=$saleOrder->InvoiceAddressLine2;
+				$csvData[$i][9]=$saleOrder->InvoiceAddressCity;
+				$csvData[$i][10]=$saleOrder->InvoiceAddressPostalCode;
+				$csvData[$i][11]=$saleOrder->InvoiceAddressStateShort;
+				$csvData[$i][12]=$saleOrder->InvoiceAddressStateTranslation;
+				$csvData[$i][13]=$saleOrder->InvoiceAddressCountryShort;
+				$csvData[$i][14]=$saleOrder->InvoiceAddressCountryTranslation;
+				$csvData[$i][15]=$TaxNr;
+				$csvData[$i][16]=$saleOrder->ShippingAddressFirstName;
+				$csvData[$i][17]=$saleOrder->ShippingAddressLastName;
+				$csvData[$i][18]=$saleOrder->ShippingAddressCompany;
+				$csvData[$i][19]=$saleOrder->ShippingAddressLine1;
+				$csvData[$i][20]=$saleOrder->ShippingAddressLine2;
+				$csvData[$i][21]=$saleOrder->ShippingAddressCity;
+				$csvData[$i][22]=$saleOrder->ShippingAddressPostalCode;
+				$csvData[$i][23]=$saleOrder->ShippingAddressStateShort;
+				$csvData[$i][24]=$saleOrder->ShippingAddressStateTranslation;
+				$csvData[$i][25]=$saleOrder->ShippingAddressCountryShort;
+				$csvData[$i][26]=$saleOrder->ShippingAddressCountryTranslation;
+
+				$hasDefaultShipping = false;
+				// check if has alternative shipping only
+				foreach($saleItemsArray[$saleOrder->id] as $saleOrderItem){
+					if($saleOrderItem->IsShipping && !$saleOrderItem->IsAlternativeShipping){
+						$hasDefaultShipping = true;
+					}
+				}
+
+				if($hasDefaultShipping){
+					$csvData[$i][27]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrder->ShippingNet);
+				}else{
+					$csvData[$i][27]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,0);
+				}
+
+				if($hasDefaultShipping){
+					$csvData[$i][28]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrder->ShippingGross);
+				}else{
+					$csvData[$i][28]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,0);
+				}
+
+				$csvData[$i][29]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrder->PriceTotalNetItemsWithShipping);
+				$csvData[$i][30]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrder->PriceTotalGrossItemsWithShipping);
+
+				foreach($saleItemsArray[$saleOrder->id] as $saleOrderItem){
+					/*var_dump('$saleOrder->id');
+					var_dump($saleOrder->id);
+					echo "<pre>";
+						print_r($saleOrderItem);
+					echo "</pre>";
+					die;*/
+					$i++;
+					$type = '';
+					if($saleOrderItem->IsDownload){$type='download';}
+					if($saleOrderItem->IsShipping){$type='shipping';}
+					if($saleOrderItem->IsUpload){$type='upload';}
+					//$csvData[$i][0]="Purchase Date";
+					//$csvData[$i][1]="PayPal Transaction ID";
+					$csvData[$i][0]='';
+					$csvData[$i][1]='';
+					$csvData[$i][2]='';
+					$csvData[$i][3]='';
+					$csvData[$i][4]='';
+					$csvData[$i][5]='';
+					$csvData[$i][6]='';
+					$csvData[$i][7]='';
+					$csvData[$i][8]='';
+					$csvData[$i][9]='';
+					$csvData[$i][10]='';
+					$csvData[$i][11]='';
+					$csvData[$i][12]='';
+					$csvData[$i][13]='';
+					$csvData[$i][14]='';
+					$csvData[$i][15]='';
+					$csvData[$i][16]='';
+					$csvData[$i][17]='';
+					$csvData[$i][18]='';
+					$csvData[$i][19]='';
+					$csvData[$i][20]='';
+					$csvData[$i][21]='';
+					$csvData[$i][22]='';
+					$csvData[$i][23]='';
+					$csvData[$i][24]='';
+					$csvData[$i][25]='';
+					$csvData[$i][26]='';
+					$csvData[$i][27]='';
+					$csvData[$i][28]='';
+					$csvData[$i][29]='';
+					$csvData[$i][30]='';
+					$csvData[$i][31]=$saleOrderItem->Units;
+					$csvData[$i][32]=($type=='shipping' && $saleOrderItem->AlternativeShippingNet>0) ? 'shipping alternative' : $type;
+					$csvData[$i][33]=contest_gal1ery_convert_for_html_output_without_nl2br($saleOrderItem->SaleTitle);
+					$csvData[$i][34]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->PriceUnitNet);
+					$csvData[$i][35]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->PriceTotalNet);
+					$csvData[$i][36]=cg_ecommerce_price_to_show($currenciesArray,'%','right',$PriceDivider,$saleOrderItem->TaxPercentage);
+					$csvData[$i][37]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->TaxValueTotal);
+					$csvData[$i][38]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->PriceTotalGross);
+					$csvData[$i][39]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->AlternativeShippingNet);
+					$csvData[$i][40]=cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->AlternativeShippingGross);
+					$csvData[$i][41]=$saleOrderItem->pid;
+					$csvData[$i][42]=$saleOrderItem->GalleryID;
+					$csvData[$i][43]=($saleOrder->IsTest) ? 'test' : 'live';
+				}
+			}
+
+		}else{
+			echo "<b style='font-size: 22px;'><b>No data selected</b></p>";
+			die;
+		}
 
 		if(!empty($_GET['cg_order_id'])){
 			$filename = "cg-order-".absint($_GET['cg_order_id']).".csv";
@@ -200,177 +254,22 @@ if(!function_exists('cg_ecommerce_export_orders')){
 			$filename = "cg-orders-".$exportTime.".csv";
 		}
 
-		nocache_headers();
-		header("Content-type: text/csv; charset=UTF-8");
-		header('Content-Disposition: attachment; filename="'.$filename.'"');
+		header("Content-type: text/csv");
+		header("Content-Disposition: attachment; filename=$filename");
 
-		$fp = fopen("php://output",'w');
-		if($fp===false){
-			echo "CSV export could not be created.";
-			die;
+		ob_start();
+
+		$fp = fopen("php://output", 'w');
+		fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
+		foreach ($csvData as $fields) {
+			fputcsv($fp, $fields, ";");
 		}
-
-		fwrite($fp,chr(0xEF).chr(0xBB).chr(0xBF));
-
-		$header = array(
-			"Order number",
-			"Purchase date",
-			"Payment type",
-			"PayPal transaction ID",
-			"Stripe Payment Intent ID",
-			"Payer email",
-			"Invoice address first name ",
-			"Invoice address last name ",
-			"Invoice address company",
-			"Invoice address address line 1",
-			"Invoice address address line 2",
-			"Invoice address city",
-			"Invoice address postal code",
-			"Invoice address state short",
-			"Invoice address state",
-			"Invoice address country short",
-			"Invoice address country",
-			"VAT Number",
-			"Shipping address first name ",
-			"Shipping address last name ",
-			"Shipping address company",
-			"Shipping address address line 1",
-			"Shipping address address line 2",
-			"Shipping address city",
-			"Shipping address postal code",
-			"Shipping address state short",
-			"Shipping address state",
-			"Shipping address country short",
-			"Shipping address country",
-			"Shipping default net",
-			"Shipping default gross",
-			"Total net (with shipping if exists)",
-			"Total gross (with shipping if exists)",
-			"Quantity",
-			"Type",
-			"Title",
-			"Price unit net",
-			"Price total net",
-			"Tax percentage",
-			"Tax total",
-			"Price total gross",
-			"Shipping alternative net",
-			"Shipping alternative gross",
-			"Entry ID",
-			"Gallery ID",
-			"Environment"
-		);
-		cg_ecommerce_export_orders_write_csv_row($fp,$header);
-
-		$beforeOrderId = 0;
-		do{
-			$saleOrders = cg_ecommerce_export_orders_get_batch($beforeOrderId,CG_ECOMMERCE_ORDERS_EXPORT_BATCH_SIZE);
-			if(empty($saleOrders)){
-				break;
-			}
-
-			$orderIds = array();
-			$saleItemsArray = array();
-			$hasDefaultShippingByOrder = array();
-			foreach($saleOrders as $saleOrder){
-				$orderId = absint($saleOrder->id);
-				$orderIds[] = $orderId;
-				$saleItemsArray[$orderId] = array();
-				$hasDefaultShippingByOrder[$orderId] = false;
-			}
-
-			$saleItems = cg_ecommerce_export_orders_get_items($orderIds);
-			foreach($saleItems as $saleItem){
-				$orderId = absint($saleItem->ParentOrder);
-				if(!isset($saleItemsArray[$orderId])){
-					continue;
-				}
-				$saleItemsArray[$orderId][] = $saleItem;
-				if(!empty($saleItem->IsShipping) && empty($saleItem->IsAlternativeShipping)){
-					$hasDefaultShippingByOrder[$orderId] = true;
-				}
-			}
-
-			foreach($saleOrders as $saleOrder){
-				$orderId = absint($saleOrder->id);
-				$purchaseTime = cg_get_time_based_on_wp_timezone_conf($saleOrder->Tstamp,'d-M-Y H:i:s');
-				$LogForDatabase = maybe_unserialize($saleOrder->LogForDatabase);
-				$PriceDivider = (is_array($LogForDatabase) && isset($LogForDatabase['PriceDivider']))
-					? $LogForDatabase['PriceDivider']
-					: '.';
-				$CurrencyShort = $saleOrder->CurrencyShort;
-				$CurrencyPosition = $saleOrder->CurrencyPosition;
-				$hasDefaultShipping = !empty($hasDefaultShippingByOrder[$orderId]);
-
-				$orderRow = array(
-					$saleOrder->OrderNumber,
-					$purchaseTime,
-					$saleOrder->PaymentType === 'free' ? 'Free order' : ucfirst($saleOrder->PaymentType),
-					$saleOrder->PayPalTransactionId,
-					$saleOrder->StripePiId,
-					$saleOrder->PayerEmail,
-					$saleOrder->InvoiceAddressFirstName,
-					$saleOrder->InvoiceAddressLastName,
-					$saleOrder->InvoiceAddressCompany,
-					$saleOrder->InvoiceAddressLine1,
-					$saleOrder->InvoiceAddressLine2,
-					$saleOrder->InvoiceAddressCity,
-					$saleOrder->InvoiceAddressPostalCode,
-					$saleOrder->InvoiceAddressStateShort,
-					$saleOrder->InvoiceAddressStateTranslation,
-					$saleOrder->InvoiceAddressCountryShort,
-					$saleOrder->InvoiceAddressCountryTranslation,
-					$saleOrder->TaxNr,
-					$saleOrder->ShippingAddressFirstName,
-					$saleOrder->ShippingAddressLastName,
-					$saleOrder->ShippingAddressCompany,
-					$saleOrder->ShippingAddressLine1,
-					$saleOrder->ShippingAddressLine2,
-					$saleOrder->ShippingAddressCity,
-					$saleOrder->ShippingAddressPostalCode,
-					$saleOrder->ShippingAddressStateShort,
-					$saleOrder->ShippingAddressStateTranslation,
-					$saleOrder->ShippingAddressCountryShort,
-					$saleOrder->ShippingAddressCountryTranslation,
-					cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$hasDefaultShipping ? $saleOrder->ShippingNet : 0),
-					cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$hasDefaultShipping ? $saleOrder->ShippingGross : 0),
-					cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrder->PriceTotalNetItemsWithShipping),
-					cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrder->PriceTotalGrossItemsWithShipping)
-				);
-				cg_ecommerce_export_orders_write_csv_row($fp,$orderRow);
-
-				foreach($saleItemsArray[$orderId] as $saleOrderItem){
-					$type = '';
-					if($saleOrderItem->IsDownload){$type='download';}
-					if($saleOrderItem->IsShipping){$type='shipping';}
-					if($saleOrderItem->IsUpload){$type='upload';}
-
-					$itemRow = array_fill(0,32,'');
-					$itemRow[] = $saleOrderItem->Units;
-					$itemRow[] = ($type==='shipping' && $saleOrderItem->AlternativeShippingNet>0) ? 'shipping alternative' : $type;
-					$itemRow[] = contest_gal1ery_convert_for_html_output_without_nl2br($saleOrderItem->SaleTitle);
-					$itemRow[] = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->PriceUnitNet);
-					$itemRow[] = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->PriceTotalNet);
-					$itemRow[] = cg_ecommerce_price_to_show($currenciesArray,'%','right',$PriceDivider,$saleOrderItem->TaxPercentage);
-					$itemRow[] = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->TaxValueTotal);
-					$itemRow[] = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->PriceTotalGross);
-					$itemRow[] = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->AlternativeShippingNet);
-					$itemRow[] = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$saleOrderItem->AlternativeShippingGross);
-					$itemRow[] = $saleOrderItem->pid;
-					$itemRow[] = $saleOrderItem->GalleryID;
-					$itemRow[] = ($saleOrder->IsTest) ? 'test' : 'live';
-					cg_ecommerce_export_orders_write_csv_row($fp,$itemRow);
-				}
-			}
-
-			$lastOrder = end($saleOrders);
-			$beforeOrderId = absint($lastOrder->id);
-			$isFinished = !empty($_GET['cg_order_id']) || count($saleOrders)<CG_ECOMMERCE_ORDERS_EXPORT_BATCH_SIZE;
-			unset($saleOrders,$saleItems,$saleItemsArray,$hasDefaultShippingByOrder);
-		}while(!$isFinished);
-
 		fclose($fp);
+		$masterReturn = ob_get_clean();
+		echo $masterReturn;
 		die();
+
+
 	}
 }
 

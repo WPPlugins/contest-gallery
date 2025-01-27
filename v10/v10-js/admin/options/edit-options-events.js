@@ -1,91 +1,5 @@
 jQuery(document).ready(function($){
 
-    $(document).on('change', '#cgAccountNavigationOptions .cg_account_navigation_mode', function () {
-        var name = this.name, value = this.value;
-        if (name === 'BackToGalleryMode') {
-            $(this).closest('.cg_view_option').toggleClass('cg_border_border_bottom_left_radius_8_px cg_border_border_bottom_right_radius_8_px', value === '0');
-        }
-        $('#cgAccountNavigationOptions [data-cg-account-mode]').filter(function () {
-            return $(this).attr('data-cg-account-mode') === name;
-        }).each(function () {
-            $(this).toggleClass('cg_hide', $(this).attr('data-cg-account-value') !== value);
-        });
-    });
-
-
-    $(document).on('click change', '.cg_page_header_toggle_container', function () {
-        cgJsClassAdmin.options.functions.syncPageHeaderOptions();
-    });
-
-    $(document).on('change', '#MemberArea, #MemberAreaNoVoting, #MemberAreaUser', function () {
-        cgJsClassAdmin.options.functions.syncMemberProfileOptions();
-        if (this.checked && !$('#cgMemberUploadChoice').data('applying-choice')) {
-            cgJsClassAdmin.options.functions.openMemberUploadChoice($(this));
-        }
-    });
-    $(document).on('click', '#cgMemberUploadChoice [data-cg-upload-login]', function () {
-        cgJsClassAdmin.options.functions.closeMemberUploadChoice($(this).attr('data-cg-upload-login') === '1');
-    });
-    $(document).on('click', '#cgMemberUploadChoice .cg-options-choice-close, #cgMemberUploadChoice .cg-options-choice-cancel, #cgBackendBackgroundDrop', function () {
-        cgJsClassAdmin.options.functions.closeMemberUploadChoice();
-    });
-    document.addEventListener('keydown', function (event) {
-        var $modal = $('#cgMemberUploadChoice');
-        if (!$modal.data('member-checkbox') || $modal.hasClass('cg_hide')) return;
-        if (event.key === 'Escape') {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            cgJsClassAdmin.options.functions.closeMemberUploadChoice();
-        } else if (event.key === 'Tab') {
-            var $buttons = $modal.find('button:visible:enabled'), first = $buttons.first()[0], last = $buttons.last()[0];
-            if (event.shiftKey && (document.activeElement === first || !$.contains($modal[0], document.activeElement))) {
-                event.preventDefault(); last.focus();
-            } else if (!event.shiftKey && (document.activeElement === last || !$.contains($modal[0], document.activeElement))) {
-                event.preventDefault(); first.focus();
-            }
-        }
-    }, true);
-
-    $(document).on('click', '#cgViewChoice [data-cg-entry-view]', function () {
-        cgJsClassAdmin.options.functions.closeViewChoice($(this).attr('data-cg-entry-view'));
-    });
-    $(document).on('click', '#cgViewChoice .cg-options-choice-close, #cgViewChoice .cg-options-choice-cancel, #cgBackendBackgroundDrop', function () {
-        cgJsClassAdmin.options.functions.closeViewChoice();
-    });
-    document.addEventListener('keydown', function (event) {
-        var $modal = $('#cgViewChoice');
-        if (!$modal.data('view-trigger') || $modal.hasClass('cg_hide')) return;
-        if (event.key === 'Escape') {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            cgJsClassAdmin.options.functions.closeViewChoice();
-        } else if (event.key === 'Tab') {
-            var $buttons = $modal.find('button:visible:enabled'), first = $buttons.first()[0], last = $buttons.last()[0];
-            if (event.shiftKey && (document.activeElement === first || !$.contains($modal[0], document.activeElement))) {
-                event.preventDefault(); last.focus();
-            } else if (!event.shiftKey && (document.activeElement === last || !$.contains($modal[0], document.activeElement))) {
-                event.preventDefault(); first.focus();
-            }
-        }
-    }, true);
-
-    $(document).on('click', '.cg_member_replace_upload_times', function (event) {
-        event.preventDefault();
-        $('.td_gallery_info_shortcode_conf[data-cg-shortcode="cg_users_upload"]').first().trigger('click');
-    });
-
-    $(document).on('change', 'select[name="cg_member_replace[mode]"]', function () {
-        var mode = $(this).val();
-        var $group = $(this).closest('.cg_member_options_group');
-        // Hide complete rows without disabling their inputs so saved values survive mode changes.
-        $group.find('.cg_member_replace_duration_row').toggleClass('cg_hide', mode !== 'duration');
-        $group.find('.cg_member_replace_date_row').toggleClass('cg_hide', mode !== 'date');
-        $group.find('.cg_member_replace_votes_row').toggleClass('cg_hide', mode === 'off');
-        $group.find('.cg_member_replace_mode_row > .cg_view_option').toggleClass(
-            'cg_border_border_bottom_left_radius_8_px cg_border_border_bottom_right_radius_8_px', mode === 'off'
-        ).toggleClass('cg_border_bottom_none', mode !== 'off');
-    });
-
 /*    $(document).on('click', '.cg_view_option', function (e) {
         cgViewOptionCheck(this,e);
     });*/
@@ -96,27 +10,6 @@ jQuery(document).ready(function($){
 
     $(document).on('blur', '.cg_view_option_input input', function () {
         cgJsClassAdmin.options.vars.focusedInputField = null;
-    });
-
-    $(document).on('click', '.cg_view_option_upload_options_real_watermark', function () {
-        var $settings = $('.cg_view_option_upload_options_real_watermark_settings');
-        if($(this).find('.cg_view_option_checkbox input').prop('checked')){
-            $settings.removeClass('cg_disabled cg_disabled_watermark');
-        }else{
-            $settings.addClass('cg_disabled_watermark');
-        }
-    });
-
-    $(document).on('change', '.cg_upload_options_real_watermark_position', function () {
-        if($(this).closest('.cg_upload_real_watermark_settings_panel').attr('data-cg-is-pro') === '0' && $(this).val() !== 'center'){
-            $(this).val('center');
-        }
-    });
-
-    $(document).on('change', '.cg_upload_options_real_watermark_size', function () {
-        if($(this).closest('.cg_upload_real_watermark_settings_panel').attr('data-cg-is-pro') === '0' && $(this).val() !== '512'){
-            $(this).val('512');
-        }
     });
 
     // Only numbers allowed
@@ -434,16 +327,11 @@ jQuery(document).ready(function($){
     $(document).on('click',"#AllowRatingContainer",function (e) {
         //cgViewOptionCheck(this,e);
 
-        if($('#AllowRating').prop( "checked" )){
-            if(!$(e.target).is('select') && !$(e.target).is('option')){
-                cgJsClassAdmin.options.functions.cgActivateAllowRatingMultipleStarsMode($,'multiple');
-            }
+        if($('#AllowRating2').prop( "checked" )){
+            $("#AllowRating").prop( "checked", true);
             $("#AllowRating2").prop( "checked", false);
             $("#AllowRating2Container").find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
-            $("#AllowRatingAverage").prop( "checked", false);
-            $("#AllowRatingAverageContainer").find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
             $("#AllowRating3").removeClass( "cg_disabled");
-            $("#AllowRatingAverage3").addClass( "cg_disabled");
         }
 
         if($('#AllowRating').prop( "checked" )){
@@ -460,34 +348,17 @@ jQuery(document).ready(function($){
     $(document).on('click',"#AllowRating2Container",function (e) {
         //cgViewOptionCheck(this,e);
 
-        if($('#AllowRating2').prop( "checked" )){
+        if($('#AllowRating').prop( "checked" )){
+            $("#AllowRating2").prop( "checked", true);
             $("#AllowRating").prop( "checked", false);
             $("#AllowRatingContainer").find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
-            $("#AllowRatingAverage").prop( "checked", false);
-            $("#AllowRatingAverageContainer").find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
             $("#AllowRating3").addClass( "cg_disabled");
-            $("#AllowRatingAverage3").addClass( "cg_disabled");
         }
 
-        cgJsClassAdmin.options.functions.cg_AllowRating($);
-
-    });
-
-    $(document).on('click',"#AllowRatingAverageContainer",function (e) {
-        //cgViewOptionCheck(this,e);
-
-        if($('#AllowRatingAverage').prop( "checked" )){
-            if(!$(e.target).is('select') && !$(e.target).is('option')){
-                cgJsClassAdmin.options.functions.cgActivateAllowRatingMultipleStarsMode($,'average');
-            }
-            $("#AllowRating").prop( "checked", false);
-            $("#AllowRatingContainer").find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
-            $("#AllowRating2").prop( "checked", false);
-            $("#AllowRating2Container").find('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
-            $("#AllowRating3").addClass( "cg_disabled");
-            $("#AllowRatingAverage3").removeClass( "cg_disabled");
+        if($('#AllowRating').prop( "checked" )){
+            $("#AllowRating3").removeClass( "cg_disabled");
         }else{
-            $("#AllowRatingAverage3").addClass( "cg_disabled");
+            $("#AllowRating3").addClass( "cg_disabled");
         }
 
         cgJsClassAdmin.options.functions.cg_AllowRating($);
@@ -612,7 +483,19 @@ jQuery(document).ready(function($){
         cgJsClassAdmin.options.functions.cg_BlogLookFullWindow(true,$,$(this).find('.BlogLookFullWindow:not(.cg_shortcode_checkbox_clone)'));
     });
 
-
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .BlogLookFullWindowContainer",function ( ) {
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        var $BlogLookFullWindowContainer = $view.find('.BlogLookFullWindowContainer');
+        var $element  = $BlogLookFullWindowContainer;
+        $BlogLookFullWindowContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_BlogLookFullWindow(true,$,$element.find('.BlogLookFullWindow:not(.cg_shortcode_checkbox_clone)'));
+        $BlogLookFullWindowContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.FullSizeImageOutGallery').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked');
+        $view.find('.OnlyGalleryView').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+    });
 
 // Check if BlogLookFullWindow is activated or not --- END
 
@@ -623,7 +506,19 @@ jQuery(document).ready(function($){
         cgJsClassAdmin.options.functions.cg_ForwardToWpPageEntry(true,$,$(this).find('.ForwardToWpPageEntry:not(.cg_shortcode_checkbox_clone)'));
     });
 
-
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .ForwardToWpPageEntryContainer",function ( ) {
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        var $ForwardToWpPageEntryContainer = $view.find('.ForwardToWpPageEntryContainer');
+        var $element  = $ForwardToWpPageEntryContainer;
+        $ForwardToWpPageEntryContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_ForwardToWpPageEntry(true,$,$element.find('.ForwardToWpPageEntry:not(.cg_shortcode_checkbox_clone)'));
+        $ForwardToWpPageEntryContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.FullSizeImageOutGallery').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');;
+        $view.find('.OnlyGalleryView').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+    });
 
 // Check if BlogLookFullWindow is activated or not --- END
 
@@ -633,17 +528,61 @@ jQuery(document).ready(function($){
 
     $(document).on('click',".FullSizeImageOutGalleryContainer",function (e) {
 
-        if($(e.target).closest('a').length){return;}
-
         if($(this).closest('.cg_view').hasClass('cg_FullSizeImageOutGallery_checked')){
-            cgJsClassAdmin.options.functions.openViewChoice($(this));
+
+            var cgGalleryDbVersion = parseInt($('#cgGalleryDbVersion').val());
+            var customPostTypeHide = '';
+            if(cgGalleryDbVersion<21){
+                customPostTypeHide = 'cg_hide';
+            }
+
+            // find ForwardToWpPageEntryContainer
+            var $message = $("" +
+                "<div class='cg_main_options' id='cgMessageViewSelect' >\n" +
+                "   <div class='cg_view_options_rows_container'>\n" +
+                "        <p class='cg_view_options_rows_container_title' style='font-size: 26px;'>Select another view</p>\n" +
+                "     </div>" +
+                " </div>");
+
+            $message.append(cgJsClassAdmin.options.vars.cg_view_options_row_open_file_image_style);
+            $message.find('.ForwardToWpPageEntryContainer').addClass(customPostTypeHide);
+
+            var cg_view_options_row_OnlyGalleryView = '<div class="cg_view_options_rows_container">\n' +
+                '<p class="cg_view_options_rows_container_title">Only gallery view</p>\n' +
+                '<div class="cg_view_options_row">\n' +
+                '            <div class="cg_view_option cg_view_option_100_percent OnlyGalleryViewContainer cg_border_radius_8_px  ">\n' +
+                '                <div class="cg_view_option_title">\n' +
+                '                    <p>Make entries unclickable<br>Good for displaying entries only<br><span class="cg_view_option_title_note">Files images can not be clicked. Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>\n' +
+                '                </div>\n' +
+                '                <div class="cg_view_option_radio cg_margin_top_5 cg_view_option_unchecked">\n' +
+                '                    <input type="radio" name="OnlyGalleryView" class="OnlyGalleryView">\n' +
+                '                </div>\n' +
+                '            </div>\n' +
+                '       </div>\n' +
+                ' </div>';
+
+            $message.append(cg_view_options_row_OnlyGalleryView);
+
+            cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage($message,undefined,'cg_backend_action_container');
+
         }else{
         cgJsClassAdmin.options.functions.cg_FullSizeImageOutGallery(true,$,$(this).find('.FullSizeImageOutGallery:not(.cg_shortcode_checkbox_clone)'));
         }
 
     });
 
-
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .FullSizeImageOutGalleryContainer",function ( ) {
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
+        var $FullSizeImageOutGalleryContainer = $view.find('.FullSizeImageOutGalleryContainer');
+        var $element  = $FullSizeImageOutGalleryContainer;
+        $FullSizeImageOutGalleryContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_FullSizeImageOutGallery(true,$,$element.find('.FullSizeImageOutGallery:not(.cg_shortcode_checkbox_clone)'));
+        $FullSizeImageOutGalleryContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.OnlyGalleryView').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+    });
 
 // Check if Full Size Image is activated or not --- END
 
@@ -660,16 +599,60 @@ jQuery(document).ready(function($){
 
     $(document).on('click',".OnlyGalleryViewContainer",function (e) {
 
-        if($(e.target).closest('a').length){return;}
 
         if($(this).closest('.cg_view').hasClass('cg_OnlyGalleryView_checked')){
-            cgJsClassAdmin.options.functions.openViewChoice($(this));
+
+            var cgGalleryDbVersion = parseInt($('#cgGalleryDbVersion').val());
+            var customPostTypeHide = '';
+            if(cgGalleryDbVersion<21){
+                customPostTypeHide = 'cg_hide';
+            }
+
+            var $message = $("" +
+                "<div class='cg_main_options' id='cgMessageViewSelect' >\n" +
+                "   <div class='cg_view_options_rows_container'>\n" +
+                "        <p class='cg_view_options_rows_container_title' style='font-size: 26px;'>Select another view</p>\n" +
+                "     </div>" +
+                " </div>");
+
+            $message.append(cgJsClassAdmin.options.vars.cg_view_options_row_open_file_image_style);
+            $message.find('.ForwardToWpPageEntryContainer').addClass(customPostTypeHide);
+
+            var cg_view_options_row_OnlyGalleryView = '<div class="cg_view_options_rows_container">\n' +
+                '<p class="cg_view_options_rows_container_title">Original source link only</p>\n' +
+            '<div class="cg_view_options_row">\n' +
+                '<div class="cg_view_option cg_view_option_100_percent FullSizeImageOutGalleryContainer   cg_border_radius_8_px">\n' +
+                '                <div class="cg_view_option_title">\n' +
+                '                    <p>Forward directly to original source after clicking an entry from in a gallery<br><span class="cg_view_option_title_note">Configuration of voting out of gallery is possible. Only for gallery views. Slider and blog view will work as usual.</span></p>\n' +
+                '                </div>\n' +
+                '                <div class="cg_view_option_radio cg_margin_top_5 cg_view_option_unchecked">\n' +
+                '                    <input type="radio" name="FullSizeImageOutGallery" class="FullSizeImageOutGallery">\n' +
+                '                </div>\n' +
+                '            </div>\n' +
+                '       </div>\n' +
+                ' </div>';
+
+            $message.append(cg_view_options_row_OnlyGalleryView);
+
+            cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage($message,undefined,'cg_backend_action_container');
+
         }else{
         cgJsClassAdmin.options.functions.cg_OnlyGalleryView(true,$,$(this).find('.OnlyGalleryView:not(.cg_shortcode_checkbox_clone)'));
         }
     });
 
-
+    $(document).on('click',"#cgBackendGalleryDynamicMessage .OnlyGalleryViewContainer",function ( ) {
+        var $view = $('.cg_view.cgSinglePicOptions:not(.cg_hide)');
+        cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
+        var $OnlyGalleryViewContainer = $view.find('.OnlyGalleryViewContainer');
+        var $element  = $OnlyGalleryViewContainer;
+        $OnlyGalleryViewContainer.click();
+        // have to be done additionally in this case after click
+        cgJsClassAdmin.options.functions.cg_OnlyGalleryView(true,$,$element.find('.OnlyGalleryView:not(.cg_shortcode_checkbox_clone)'));
+        $OnlyGalleryViewContainer.get(0).scrollIntoView();
+        // has to be done extra
+        $view.find('.FullSizeImageOutGallery').prop('checked',false).closest('.cg_view_option_radio').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
+    });
 
 // Check if only gallery view is activated or not --- END
 
@@ -687,7 +670,7 @@ jQuery(document).ready(function($){
 
 
     $(document).on('keypress',"#ScaleSizesGalery1, #ScaleSizesGalery2, #DistancePicsV, #DistancePicsV, #PicsInRow, #PicsPerSite,#ThumbViewBorderRadius,#RowViewBorderRadius,#HeightViewBorderRadius,#HeightViewSpaceHeight,#WidthThumb,"+
-        "#PostMaxMB, #PostMaxMBfile, #VotesPerUser, #VotesPerCategory, #RegUserMaxUpload, #RegUserMaxUploadPerCategory, #VotesInTimeQuantity, #BulkUploadQuantity,#BulkUploadMinQuantity, #DistancePics, #MaxResJPGwidth, #MaxResJPGheight, #MaxResPNGwidth, #MaxResPNGheight, #MaxResGIFwidth, #MaxResGIFheight, #MaxResICOwidth, #MaxResICOheight, #cg_row_look_border_width,#cg_height_look_border_width,#HeightViewBorderWidth,.HeightLookHeight,.WidthThumb,.HeightThumb,.DistancePics,.DistancePicsV",function (e) {
+        "#PostMaxMB, #PostMaxMBfile, #VotesPerUser, #VotesPerCategory, #RegUserMaxUpload, #VotesInTimeQuantity, #BulkUploadQuantity,#BulkUploadMinQuantity, #DistancePics, #MaxResJPGwidth, #MaxResJPGheight, #MaxResPNGwidth, #MaxResPNGheight, #MaxResGIFwidth, #MaxResGIFheight, #MaxResICOwidth, #MaxResICOheight, #cg_row_look_border_width,#cg_height_look_border_width,#HeightViewBorderWidth,.HeightLookHeight,.WidthThumb,.HeightThumb,.DistancePics,.DistancePicsV",function (e) {
         //if the letter is not digit then display error and don't type anything
         if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
             //display error message
@@ -877,41 +860,39 @@ jQuery(document).ready(function($){
     $(document).on('click',".cg_view_options_and_order_checkbox_container",function(e){
         debugger
         if(!$(this).closest('.cg_view').find('.cg_view_options_and_order_checkbox.cg_view_option_checked').length && !$(this).find('.cg_view_options_and_order_checkbox').prop('checked')){
-           // cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('At least one view option has to be selected');
+            cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('At least one view option has to be selected');
         }
     });
 
     $(document).on('click',".HeightLookContainer",function(e){
         //cgViewOptionCheck(this,e);
-        //cgJsClassAdmin.options.functions.cg_HeightLook(true,$,$(this).find('.HeightLook'));
-        cgJsClassAdmin.options.functions.cg_SetOrderLook($,$(this));
+        cgJsClassAdmin.options.functions.cg_HeightLook(true,$,$(this).find('.HeightLook'));
 
     });
 
     $(document).on('click',".ThumbLookContainer",function(e){
         //cgViewOptionCheck(this,e);
-        //cgJsClassAdmin.options.functions.cg_ThumbLook(true,$,$(this).find('.ThumbLook'));
-        cgJsClassAdmin.options.functions.cg_SetOrderLook($,$(this));
+        cgJsClassAdmin.options.functions.cg_ThumbLook(true,$,$(this).find('.ThumbLook'));
+
     });
 
 
     $(document).on('click',".RowLookContainer",function(e){
         //cgViewOptionCheck(this,e);
-        //cgJsClassAdmin.options.functions.cg_RowLook(true,$,$(this).find('.RowLook'));
-        cgJsClassAdmin.options.functions.cg_SetOrderLook($,$(this));
+        cgJsClassAdmin.options.functions.cg_RowLook(true,$,$(this).find('.RowLook'));
+
     });
 
 
     $(document).on('click',".SliderLookContainer",function(e){
         //cgViewOptionCheck(this,e);
-        //cgJsClassAdmin.options.functions.cg_SliderLook(true,$,$(this).find('.SliderLook'));
-        cgJsClassAdmin.options.functions.cg_SetOrderLook($,$(this));
+        cgJsClassAdmin.options.functions.cg_SliderLook(true,$,$(this).find('.SliderLook'));
+
     });
 
     $(document).on('click',".BlogLookContainer",function(e){
         //cgViewOptionCheck(this,e);
-        //cgJsClassAdmin.options.functions.cg_BlogLook(true,$,$(this).find('.BlogLook'));
-        cgJsClassAdmin.options.functions.cg_SetOrderLook($,$(this));
+        cgJsClassAdmin.options.functions.cg_BlogLook(true,$,$(this).find('.BlogLook'));
     });
 
 
@@ -1070,7 +1051,6 @@ jQuery(document).ready(function($){
 
     $(document).on('click', '.CheckMethodContainer', function(e){
         cgJsClassAdmin.options.functions.cg_user_reocgnising_method($,$(this).find('.CheckMethod'));
-        cgJsClassAdmin.options.functions.showHideShowCheckLoginVotingRelated($,$(this).closest('#CheckMethodsContainer').find('#CheckLogin'));
     });
 
     // reset votes confirm
@@ -1088,12 +1068,11 @@ jQuery(document).ready(function($){
 
     });
 
-    $(document).on('click', '#cg_reset_votes, #cg_reset_votes_average', function(e){
+    $(document).on('click', '#cg_reset_votes', function(e){
 
         //cgViewOptionCheck(this,e);
 
-        var explanationId = ($(this).attr('id') === 'cg_reset_votes_average') ? '#cg_reset_votes_average_explanation' : '#cg_reset_votes_explanation';
-        var confirmText = $(explanationId).html().trim();
+        var confirmText = $('#cg_reset_votes_explanation').html().trim();
         confirmText = confirmText.split("<br>").join("\r\n");
 
         if (confirm(confirmText)) {
@@ -1137,12 +1116,11 @@ jQuery(document).ready(function($){
 
     });
 
-    $(document).on('click', '#cg_reset_admin_votes, #cg_reset_admin_votes_average', function(e){
+    $(document).on('click', '#cg_reset_admin_votes', function(e){
 
         //cgViewOptionCheck(this,e);
 
-        var explanationId = ($(this).attr('id') === 'cg_reset_admin_votes_average') ? '#cg_reset_admin_votes_average_explanation' : '#cg_reset_admin_votes_explanation';
-        var confirmText = $(explanationId).html().trim();
+        var confirmText = $('#cg_reset_admin_votes_explanation').html().trim();
         confirmText = confirmText.split("<br>").join("\r\n");
 
         if (confirm(confirmText)) {
@@ -1206,7 +1184,7 @@ jQuery(document).ready(function($){
         var height_cg_main_options_tab = $('#cg_main_options_tab').height();
         var $cg_main_options_tab = $('#cg_main_options_tab');
 
-        if($cg_main_options_tab.hasClass('cg_sticky') || $cg_main_options_tab.hasClass('cg_options_search_enabled')){
+        if($cg_main_options_tab.hasClass('cg_sticky')){
             var totalOffset = viewOffsetTop-heightWpadminbar-height_cg_main_options_tab-10;
         }else{
             var totalOffset = viewOffsetTop-heightWpadminbar-height_cg_main_options_tab-10-$cg_main_options_tab.outerHeight();
@@ -1258,17 +1236,13 @@ jQuery(document).ready(function($){
         var $wpadminbar = cgJsClassAdmin.options.vars.$wpadminbar;
 
         if(cgJsClassAdmin.index.vars.isCreateUploadAreaLoaded){
-
-            cgJsClassAdmin.createUpload.functions.cgCreateUploadSortableAreaScroll($);
-
-            return;
             var $cgUploadFieldsSelect = cgJsClassAdmin.options.vars.$cgUploadFieldsSelect;
             var windowScrollTop = $(window).scrollTop();
 
             // console.log('windowScrollTop');
             // console.log(windowScrollTop);
 
-            if((windowScrollTop+50)>cgJsClassAdmin.options.vars.cg_create_upload_registry_container_offset){
+            if((windowScrollTop+50)>cgJsClassAdmin.options.vars.cg_create_upload_container_offset){
                 isCgUploadFieldsSelectSet = true;
                 //$cgUploadFieldsSelect.addClass('cg_sticky').css({'border-right':'unset','top':cgJsClassAdmin.options.vars.wpadminbarHeight+'px','width':(cgJsClassAdmin.index.vars.$cg_main_container.width()-1)+'px'});
                 $cgUploadFieldsSelect.addClass('cg_sticky').css({'top':cgJsClassAdmin.options.vars.wpadminbarHeight+'px','width':(cgJsClassAdmin.index.vars.$cg_main_container.width())+'px'});
@@ -1281,11 +1255,6 @@ jQuery(document).ready(function($){
         }
 
         if(cgJsClassAdmin.index.vars.isCreateRegistryAreaLoaded){
-
-            cgJsClassAdmin.createUpload.functions.cgCreateUploadSortableAreaScroll($);
-
-            return;
-
             var $cgRegFormSelect = cgJsClassAdmin.options.vars.$cgRegFormSelect;
             var windowScrollTop = $(window).scrollTop();
             if((windowScrollTop-50)>cgJsClassAdmin.options.vars.cg_registry_form_container_offset){// -50 has to be for registration area so new added fields no scroll
@@ -1332,15 +1301,11 @@ jQuery(document).ready(function($){
             return;
         }
 
-        var isSearchStickyHeader = $cg_main_options_tab.hasClass('cg_options_search_enabled');
-        // Search keeps the header in the flow with CSS sticky, before content reaches the top.
-        var isHeaderAtStickyTop = isSearchStickyHeader && $cg_main_options_tab[0].getBoundingClientRect().top <= heightWpadminbar;
-
-        if(isSearchStickyHeader ? isHeaderAtStickyTop : windowScrollTop>=$cg_main_options_content.offset().top && windowScrollTop>=lastScrollTop){
+        if(windowScrollTop>=$cg_main_options_content.offset().top && windowScrollTop>=lastScrollTop){//then Downscroll
             $cg_main_options_tab.addClass('cg_sticky').css({'top':heightWpadminbar+'px','border-right':'unset'}).width(cgJsClassAdmin.index.vars.$cg_main_container.width());
         }
 
-        if(isSearchStickyHeader ? !isHeaderAtStickyTop : windowScrollTop<$cg_main_options_content.offset().top && windowScrollTop<lastScrollTop){
+        if(windowScrollTop<$cg_main_options_content.offset().top && windowScrollTop<lastScrollTop){//then Downscroll
             $cg_main_options_tab.removeClass('cg_sticky').removeAttr('style');
             $cg_main_options.find('.cg_short_code_multiple_pics_configuration_buttons').removeClass('cg_sticky');
             $cg_main_options.find('.cg_short_code_galleries_configuration_buttons').removeClass('cg_sticky');
@@ -1510,10 +1475,6 @@ jQuery(document).ready(function($){
         //cgViewOptionCheck(this,e);
         $('#cg_reset_votes_explanation').toggle();
     });
-    $(document).on('hover','#cg_reset_votes_average',function (e) {
-        e.preventDefault();
-        $('#cg_reset_votes_average_explanation').toggle();
-    });
     $(document).on('hover','#cg_reset_users_votes',function (e) {
         e.preventDefault();
         //cgViewOptionCheck(this,e);
@@ -1523,10 +1484,6 @@ jQuery(document).ready(function($){
         e.preventDefault();
         //cgViewOptionCheck(this,e);
         $('#cg_reset_admin_votes_explanation').toggle();
-    });
-    $(document).on('hover','#cg_reset_admin_votes_average',function (e) {
-        e.preventDefault();
-        $('#cg_reset_admin_votes_average_explanation').toggle();
     });
 
     // reset votes show info --- END
@@ -1568,14 +1525,6 @@ jQuery(document).ready(function($){
         e.preventDefault();
         //cgViewOptionCheck(this,e);
         var $cgGoToTarget = $('.cg_go_to_target'+'[data-cg-go-to-target="'+$(this).attr('data-cg-go-to-link')+'"]:visible');
-        if ($(this).attr('data-cg-go-to-link') === 'ShareButtonsOptions') {
-            var shortcode = $(this).attr('data-cg-share-shortcode');
-            if (['cg_gallery', 'cg_gallery_user', 'cg_gallery_no_voting', 'cg_gallery_winner', 'cg_gallery_ecommerce'].indexOf(shortcode) === -1) return;
-            var $mainOptions = $('#cg_main_options');
-            $mainOptions.find('.cg_short_code_single_pic_configuration_buttons_container > .cg_short_code_single_pic_configuration_' + shortcode).first().trigger('click');
-            $cgGoToTarget = $mainOptions.find('.cg_short_code_single_pic_configuration_' + shortcode + '_container .ShareButtonsHiddenRow:visible').first();
-        }
-        if (!$cgGoToTarget.length) return;
         var offsetTop = $cgGoToTarget.offset().top;
         $(window).scrollTop(offsetTop-300);
         $cgGoToTarget.addClass('cg_blink');
@@ -2138,70 +2087,216 @@ $(document).on('click','#RatingVisibleForGalleryEcommerceOption',function (e) {
 
 // Check EnableSwitchStyleImageViewButton --- END
 
-// Check ShowDate
+// CheckGoogleContainer
 
-    $(document).on('click',".ShowDateContainer",function (e) {
-        //cgViewOptionCheck(this,e);
-        cgJsClassAdmin.options.functions.cg_ShowDate($,$(this).closest('.cg_view_container'));
+    var cgShowDownloadGoogleSignInLib = function (){
+        jQuery('#cgGoogleSignInLibDownloadErrorMessage').addClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadSuccessMessage').addClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadMessage').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadMessageBackground').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadButtonContainer').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadConfirmCheckboxContainer').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadConfirmCheckbox').prop('checked',false);
+    }
+
+    $(document).on('click',"#CheckGoogleContainer,#CheckGoogleUploadContainer,.GoogleSignInLibModificationRequired",function (e) {
+
+        e.preventDefault();
+        if(jQuery('#cgGoogleSignInLibAvailable').val()=='0' || jQuery(this).hasClass('GoogleSignInLibModificationRequired')){
+            cgShowDownloadGoogleSignInLib();
+        }
     });
 
-// Check ShowDate --- END
+    $(document).on('click', '#cgGoogleSignInLibDownloadMessageBackground', function (e) {
+
+        if ($(e.target).closest('#cgGoogleSignInLibDownloadMessage').length || $(e.target).is('#cgGoogleSignInLibDownloadMessage')) {
+
+        } else {
+            jQuery('#cgGoogleSignInLibDownloadMessage').addClass('cg_hide');
+            jQuery('#cgGoogleSignInLibDownloadMessageBackground').addClass('cg_hide');
+            jQuery('#cgGoogleSignInTestClientIdForDomainMessage').addClass('cg_hide');
+        }
+
+    });
+
+// CheckGoogleContainer --- END
+
+// GoogleSignInLibDownloadButton
+
+    $(document).on('click',"#cgGoogleSignInLibDownloadButton",function (e) {
+        if(!jQuery('#cgGoogleSignInLibDownloadConfirmCheckbox').prop('checked')){
+                jQuery('#cgGoogleSignInLibDownloadConfirmCheckboxErrorMessage').removeClass('cg_hide');
+        }else{
+
+            var $cgGoogleSignInLibDownloadMessage = jQuery('#cgGoogleSignInLibDownloadMessage');
+
+            $cgGoogleSignInLibDownloadMessage.find('#cgGoogleSignInLibDownloadButtonContainer').addClass('cg_hide');
+            $cgGoogleSignInLibDownloadMessage.find('#cgGoogleSignInLibDownloadConfirmCheckboxContainer').addClass('cg_hide');
+            $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoader').removeClass('cg_hide');// might be added when first time tried and there was error and then have to be added again
+            $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoaderContainer').removeClass('cg_hide');
+            jQuery('#cgGoogleSignInLibDownloadMessageBackground').addClass('cg_pointer_events_none');
+
+            var form = document.getElementById('cgGetGoogleSignInLibForm');
+            var formPostData = new FormData(form);
+
+            $.ajax({
+                url: 'admin-ajax.php',
+                method: 'post',
+                data: formPostData,
+                dataType: null,
+                contentType: false,
+                processData: false
+            }).done(function (response) {
+
+
+                $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoaderMessage').addClass('cg_hide');
+                $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoader').addClass('cg_hide');
+
+                console.log('success');
+                console.log(response);
+
+                if(response.indexOf('successfull-installed') >= 0){
+
+                    if(jQuery('#cg_main_options').length){// then must be edit options
+
+                        jQuery('#cgGoogleSignInLibAvailable').val(1);
+                        jQuery('#cgGoogleSignInLibDownloadSuccessMessage').html(response).removeClass('cg_hide');
+
+                        setTimeout(function (){
+                            cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
+                            location.hash = location.hash+'&cgGoogleSignInLib=downloaded';
+                            $('#cgSaveOptionsButton').click();
+                        },5000);
+
+                    }else{
+
+                        jQuery('#GoogleSignInLibModificationRequiredParent').css('padding','0');
+                        jQuery('#GoogleSignInLibModificationRequiredParent .cg_pro_version_info_container').css({
+                            'border':'none',
+                            'padding':'0'
+                        });
+                        jQuery('.GoogleSignInLibModificationRequired').addClass('cg_hide');
+                        // then must be from main-menu.php
+                        if(jQuery('#GoogleSignInLibModificationRequiredLink').hasClass('cg-google-sign-in-is-update-only')){
+                            jQuery('#cgGoogleSignInLibDownloadSuccessMessage').html('Google sign in authentication library successfully updated.').removeClass('cg_hide');
+                        }else{
+                            jQuery('#cgGoogleSignInLibDownloadSuccessMessage').html('Google sign in authentication library successfully installed.' +
+                                '<br>You can now use Google sign in button.' +
+                                '<br>Please check your Login via Google options.').removeClass('cg_hide');
+                        }
+
+                        setTimeout(function (){
+                            jQuery('#cgGoogleSignInLibDownloadMessageBackground').removeClass('cg_pointer_events_none');
+                        },2000);
+
+                    }
+
+                    jQuery('#GoogleSignInLibModificationRequiredContainer').addClass('cg_hide');
+                }else{
+
+                    jQuery('#cgGoogleSignInLibDownloadErrorMessage').html(response).removeClass('cg_hide');
+                    jQuery('#cgGoogleSignInLibDownloadMessageBackground').removeClass('cg_pointer_events_none');
+
+                }
+
+            }).fail(function (xhr, status, error) {
+
+                $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoaderMessage').addClass('cg_hide');
+                $cgGoogleSignInLibDownloadMessage.find('#cgSaveCategoriesLoader').addClass('cg_hide');
+
+                console.log('fail');
+
+            }).always(function () {
+
+            });
+
+        }
+    });
+
+    $(document).on('change',"#cgGoogleSignInLibDownloadConfirmCheckbox",function (e) {
+        if(jQuery(this).prop('checked')){
+                jQuery('#cgGoogleSignInLibDownloadConfirmCheckboxErrorMessage').addClass('cg_hide');
+        }else{
+                jQuery('#cgGoogleSignInLibDownloadConfirmCheckboxErrorMessage').removeClass('cg_hide');
+        }
+    });
+
+    $(document).on('click',"#cgGoogleSignInLibDownloadMessage .cg_message_close",function (e) {
+        debugger
+        jQuery('#cgGoogleSignInLibDownloadMessage').addClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadMessageBackground').addClass('cg_hide');
+        jQuery('#cgGoogleSignInTestClientIdForDomainMessage').addClass('cg_hide');
+    });
+
+// GoogleSignInLibDownloadButton --- END
+
 
 // cgGoogleSignInTestClientIdForDomain
-    $(document).on('input change',"#GoogleClientId",function (e) {
+
+
+    // MIGHT BE REQUIRED IN FUTURE - DO NOT DELETE IN THE MOMENT
+
+    var cgGoogleSignInTestUri;
+
+    $(document).on('click',"#cgGoogleSignInTestClientIdForDomain",function (e) {
+
+        return;
+
+        jQuery('#cgGoogleSignInTestClientIdForDomainMessage').removeClass('cg_hide');
+        jQuery('#cgGoogleSignInLibDownloadMessageBackground').removeClass('cg_hide');
+
+        $('#cgGoogleClientIdDomainMessage').text($('#GoogleClientId').val());
+
+        var cgGoogleSignInDomain = $('#cgGoogleSignInDomain').text();
+
+        if(cgGoogleSignInDomain.split('//')[1].indexOf('/') > -1){
+
+            var part1 = cgGoogleSignInDomain.split('//')[0];
+            var part2 = cgGoogleSignInDomain.split('//')[1].split('/')[0];
+
+            cgGoogleSignInDomain = part1+'//'+part2;
+        }
+
+        $('#cgGoogleSignInDomainMessage').text(cgGoogleSignInDomain);
+
+        cgGoogleSignInTestUri = 'https://accounts.google.com/o/oauth2/auth?client_id='+$('#GoogleClientId').val()+'&response_type=token&redirect_uri='+encodeURIComponent(cgGoogleSignInDomain)+'&scope=openid%20profile%20email&time='+new Date().getTime();
+
+    });
+
+    $(document).on('click',"#cgGoogleSignInTestClientIdForDomainButton",function (e) {
+
+        return;
+
+        window.open(cgGoogleSignInTestUri,'MyWindow','width=600,height=300');
+
+    });
+
+    // MIGHT BE REQUIRED IN FUTURE - DO NOT DELETE IN THE MOMENT --- END
+
+    $(document).on('change',"#GoogleClientId",function (e) {
 
         var $cgGoogleSignInTestClientIdForDomain = $('#cgGoogleSignInTestClientIdForDomain');
-        var cgGoogleSignInTestUri = $cgGoogleSignInTestClientIdForDomain.attr('href');
-        var cgGoogleSignInTestUriBase;
-        var cgGoogleSignInTestUriHash;
-        var cgGoogleSignInTestUriHashParts;
-        var cgGoogleSignInTestUriHashData = {};
-        var cgGoogleSignInTestUriHashNew = [];
 
-        if(!cgGoogleSignInTestUri){
-            return;
-        }
-
-        cgGoogleSignInTestUriBase = cgGoogleSignInTestUri.split('#')[0];
-        cgGoogleSignInTestUriHash = cgGoogleSignInTestUri.split('#')[1] || '';
-        cgGoogleSignInTestUriHashParts = cgGoogleSignInTestUriHash.split('&');
-
-        cgGoogleSignInTestUriHashParts.forEach(function (part) {
-            var pair = part.split('=');
-            if(pair[0]){
-                cgGoogleSignInTestUriHashData[pair[0]] = pair[1] || '';
-            }
-        });
-
-        cgGoogleSignInTestUriHashData.clientId = encodeURIComponent($(this).val().trim());
-        cgGoogleSignInTestUriHashNew.push('clientId=' + cgGoogleSignInTestUriHashData.clientId);
-
-        if(cgGoogleSignInTestUriHashData.libVersion){
-            cgGoogleSignInTestUriHashNew.push('libVersion=' + cgGoogleSignInTestUriHashData.libVersion);
-        }
-
-        if(cgGoogleSignInTestUriHashData.opensslStatus){
-            cgGoogleSignInTestUriHashNew.push('opensslStatus=' + cgGoogleSignInTestUriHashData.opensslStatus);
-        }
-
-        $cgGoogleSignInTestClientIdForDomain.attr('href',cgGoogleSignInTestUriBase+'#'+cgGoogleSignInTestUriHashNew.join('&'));
+        var cgGoogleSignInTestUri = $cgGoogleSignInTestClientIdForDomain.attr('href').split('#')[0];
+            console.log(cgGoogleSignInTestUri)
+        $cgGoogleSignInTestClientIdForDomain.attr('href',cgGoogleSignInTestUri+'#'+$(this).val().trim())
 
     });
 
 // cgGoogleSignInTestClientIdForDomain --- END
 
+    // MIGHT BE REQUIRED IN FUTURE - DO NOT DELETE IN THE MOMENT --- END
+
     $(document).on('click',"#LostPasswordMailActiveContainer",function (e) {
         cgJsClassAdmin.options.functions.cg_LostPasswordMailActiveCheck($);
     });
 
+// cgGoogleSignInTestClientIdForDomain --- END
+
     // save last multiple options
 
     $(document).on('change',"#AllowRating3",function (e) {
-        cgJsClassAdmin.options.functions.cgRememberAllowRatingMultipleStarsValue($,'multiple',$(this).val());
-    });
-
-    $(document).on('change',"#AllowRatingAverage3",function (e) {
-        cgJsClassAdmin.options.functions.cgRememberAllowRatingMultipleStarsValue($,'average',$(this).val());
+        localStorage.setItem('cg_AllowRating3_last_used_option_gallery_id_'+$(this).attr('data-cg-gid'),$(this).val());
     });
 
     // save last multiple options --- END
@@ -2231,10 +2326,7 @@ $(document).on('click','#RatingVisibleForGalleryEcommerceOption',function (e) {
 
     // cg_share_button
     $(document).on('click','.cg_share_button_option',function (e) {
-        var $cg_view = $(this).closest('.cg_short_code_single_pic_configuration_container');
-        if(!$cg_view.length){
-            $cg_view = $(this).closest('.cg_view');
-        }
+        var $cg_view = $(this).closest('.cg_view');
         var ShareButtonsHiddenInput = '';
         $cg_view.find('.cg_share_button').each(function (){
                 if($(this).prop('checked')){
@@ -2245,7 +2337,7 @@ $(document).on('click','#RatingVisibleForGalleryEcommerceOption',function (e) {
                     }
                 }
         });
-        $cg_view.find('.ShareButtonsHiddenInput').first().val(ShareButtonsHiddenInput);
+        $cg_view.find('.ShareButtonsHiddenInput').val(ShareButtonsHiddenInput);
     });
 
     // cg_disable_funding
@@ -2374,7 +2466,7 @@ $(document).on('click','#RatingVisibleForGalleryEcommerceOption',function (e) {
         var $TaxPercentageDefault = $('#TaxPercentageDefault');
         var firstPart = $TaxPercentageDefault.val().split(priceDividerBefore)[0];
         var secondPart = $TaxPercentageDefault.val().split(priceDividerBefore)[1];
-        var firstPartNew = firstPart.split(thousandsDividerBefore).join(cgJsClassAdmin.gallery.currencyInputFunctions.thousandsDivider);
+        var firstPartNew = firstPart.replaceAll(thousandsDividerBefore,cgJsClassAdmin.gallery.currencyInputFunctions.thousandsDivider);
         var newValue = firstPartNew+priceDivider+secondPart;
         $TaxPercentageDefault.val(newValue);
         cgJsClassAdmin.gallery.currencyInputFunctions.setCurNew($TaxPercentageDefault,true,undefined,e);
@@ -2382,12 +2474,14 @@ $(document).on('click','#RatingVisibleForGalleryEcommerceOption',function (e) {
         var $Shipping = $('#Shipping');
         var firstPart = $Shipping.val().split(priceDividerBefore)[0];
         var secondPart = $Shipping.val().split(priceDividerBefore)[1];
-        var firstPartNew = firstPart.split(thousandsDividerBefore).join(cgJsClassAdmin.gallery.currencyInputFunctions.thousandsDivider);
+        var firstPartNew = firstPart.replaceAll(thousandsDividerBefore,cgJsClassAdmin.gallery.currencyInputFunctions.thousandsDivider);
         var newValue = firstPartNew+priceDivider+secondPart;
         $Shipping.val(newValue);
         cgJsClassAdmin.gallery.currencyInputFunctions.setCurNew($Shipping,true,undefined,e);
 
     });
+
+
 
     // .cg_nav_menu_row .cg_backend_button_genera
     $(document).on('click','.cg_nav_menu_row .cg_backend_button_general:not(.cg_backend_button_back)',function (e) {
@@ -2395,34 +2489,8 @@ $(document).on('click','#RatingVisibleForGalleryEcommerceOption',function (e) {
             $(this).addClass('cg_active');
     });
 
-    $(document).on('click', '#cgOpenAiKeyTest', function (e) {
 
-        e.preventDefault();
-
-        var cgOpenAiKey = $('#OpenAiKey').val();
-
-        cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Request to OpenAI API running',undefined,undefined,undefined,true);
-
-        $.ajax({
-            url: 'admin-ajax.php',
-            method: 'post',
-            data: {
-                action: 'post_cg_check_openai_key',
-                cgOpenAiKey: cgOpenAiKey,
-                cg_nonce: CG1LBackendNonce.nonce
-            }
-        }).done(function (response) {
-            if(response.indexOf('###cgkeytrue###')>-1){
-                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Key is correct and will work<br>Don\'t forget to "Save options"');
-            }else{
-                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Key is not correct and will not work');
-            }
-        }).fail(function (xhr, status, error) {
-            debugger
-        });
-
-    });
-
+    // sort gallery files
     $(document).on('click', '.cg_test_ecom_keys', function (e) {
 
         e.preventDefault();
@@ -2440,14 +2508,8 @@ $(document).on('click','#RatingVisibleForGalleryEcommerceOption',function (e) {
 
         $.ajax({
             url: 'admin-ajax.php',
-            method: 'post',
-            data: {
-                action: 'post_cg_test_ecom_keys',
-                cg_test_env: isTest,
-                cg_client: cg_client,
-                cg_secret: cg_secret,
-                cg_nonce: CG1LBackendNonce.nonce
-            }
+            method: 'get',
+            data: 'cg_test_env='+isTest+'&action=post_cg_test_ecom_keys&cg_client='+cg_client+'&cg_secret='+cg_secret,
         }).done(function (response) {
             if(response.indexOf('###cgkeytrue###')>-1){
                 cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Keys are correct and will work<br>Don\'t forget to "Save options"');
@@ -2458,55 +2520,6 @@ $(document).on('click','#RatingVisibleForGalleryEcommerceOption',function (e) {
             debugger
         });
 
-    });
-
-    $(document).on('click', '.cg_test_stripe_keys', function (e) {
-
-        e.preventDefault();
-
-        var isTest = '0';
-        if($(this).hasClass('cg_test_env')){
-            isTest = '1';
-            var cg_client = $('#StripeSandboxClientId').val();
-            var cg_secret = $('#StripeSandboxSecret').val();
-        }else{
-            var cg_client = $('#StripeLiveClientId').val();
-            var cg_secret = $('#StripeLiveSecret').val();
-        }
-        cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Request to Stripe API running',undefined,undefined,undefined,true);
-
-        $.ajax({
-            url: 'admin-ajax.php',
-            method: 'post',
-            data: {
-                action: 'post_cg_test_stripe_keys',
-                cg_test_env: isTest,
-                cg_client: cg_client,
-                cg_secret: cg_secret,
-                cg_nonce: CG1LBackendNonce.nonce
-            }
-        }).done(function (response) {
-
-            if(response.indexOf('###cgkeytrue###')>-1){
-                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Keys are correct and will work<br>Don\'t forget to "Save options"');
-            }else{
-                var message = response.split('cgmessage')[1];
-                message = message.replace("###", '');
-                message = message.replace("###", '');
-                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage(message);
-            }
-        }).fail(function (xhr, status, error) {
-            debugger
-        });
-
-    });
-
-    $(document).on('click', '#PayPalApiActiveOption', function (e) {
-        cgJsClassAdmin.options.functions.checkPayPalApiFields($,$(this).find('#PayPalApiActive'));
-    });
-
-    $(document).on('click', '#StripeApiActiveOption', function (e) {
-        cgJsClassAdmin.options.functions.checkStripeApiFields($,$(this).find('#StripeApiActive'));
     });
 
 });

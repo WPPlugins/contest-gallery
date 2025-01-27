@@ -1,10 +1,12 @@
 <?php
+if(!function_exists('cg_images_data_csv_export')){
 
-if(!defined('ABSPATH')){exit;}
+    function cg_images_data_csv_export(){
 
-if(!function_exists('cg_images_data_csv_write_batch')){
-    function cg_images_data_csv_write_batch($GalleryID,$cgExportStream,$context,$ids,$headers=false){
-        $idSql = count($ids) ? implode(',',array_map('absint',$ids)) : '0';
+        if(!current_user_can('manage_options')){
+            echo "Logged in user have to be able to manage_options to export images.";die;
+        }
+
         global $wpdb;
 
         $tablename = $wpdb->prefix . "contest_gal1ery";
@@ -16,6 +18,7 @@ if(!function_exists('cg_images_data_csv_write_batch')){
         $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
         $contest_gal1ery_categories = $wpdb->prefix . "contest_gal1ery_categories";
 
+        $GalleryID = absint($_GET['option_id']);
 
         $content_url = wp_upload_dir();
         $content_url = $content_url['baseurl']; // Pfad zum Bilderordner angeben
@@ -26,92 +29,21 @@ if(!function_exists('cg_images_data_csv_write_batch')){
         $categoryFieldCsvNumber = '';
         $categoryTitle = '';
 
-        $categories = cg_gallery_export_objects($context['categories']);
+        $categories = $wpdb->get_results($wpdb->prepare("SELECT * FROM $contest_gal1ery_categories WHERE GalleryID = %d ORDER BY Field_Order DESC",[$GalleryID]));
 
-        $proOptions = (object)$context['pro_options'];
+        $proOptions = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_pro_options WHERE GalleryID = %d",[$GalleryID]));
 
         $IsModernFiveStar = $proOptions->IsModernFiveStar;
         $Manipulate = $proOptions->Manipulate;
-        $selectSQLall = cg_gallery_export_results($wpdb->prepare(
-            "SELECT
-                gallery.GalleryID,
-                gallery.id,
-                gallery.Timestamp,
-                gallery.NamePic,
-                gallery.WpUserId,
-                gallery.WpUpload,
-                gallery.Version,
-                gallery.CheckSet,
-                gallery.IP,
-                gallery.CookieId,
-                gallery.Active,
-                gallery.Winner,
-                gallery.Informed,
-                gallery.Exif,
-                gallery.Category,
-                gallery.addCountS,
-                gallery.addCountR1,
-                gallery.addCountR2,
-                gallery.addCountR3,
-                gallery.addCountR4,
-                gallery.addCountR5,
-                gallery.addCountR6,
-                gallery.addCountR7,
-                gallery.addCountR8,
-                gallery.addCountR9,
-                gallery.addCountR10,
-                posts.ID AS cg_wp_post_id,
-                posts.post_title AS cg_wp_post_title,
-                posts.post_content AS cg_wp_post_content,
-                posts.guid AS cg_wp_post_guid,
-                users.ID AS cg_wp_user_id,
-                users.user_nicename AS cg_wp_user_nicename,
-                users.user_email AS cg_wp_user_email
-            FROM $tablename AS gallery
-            LEFT JOIN $table_posts AS posts ON posts.ID = gallery.WpUpload
-            LEFT JOIN $wpUsers AS users ON users.ID = gallery.WpUserId
-            WHERE gallery.GalleryID = %d AND gallery.id IN ($idSql)
-            ORDER BY gallery.id DESC",
-            array($GalleryID)
-        ));
+        $selectSQLall = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename WHERE GalleryID = %d ORDER BY id DESC",[$GalleryID]));
 
-        $selectFormInput = cg_gallery_export_objects($context['fields']);
+        $selectFormInput = $wpdb->get_results($wpdb->prepare(  "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = %d AND (Field_Type = 'fbt-f' OR Field_Type = 'fbd-f' OR Field_Type = 'url-f' OR Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" ,[$GalleryID]));
 
-        $selectAllGalleryEntries = cg_gallery_export_results($wpdb->prepare(
-            "SELECT entries.pid, entries.f_input_id, entries.Field_Type, entries.Short_Text, entries.Long_Text, entries.Checked, entries.InputDate
-            FROM $tablenameentries AS entries
-            INNER JOIN $tablename AS gallery ON gallery.id = entries.pid
-            WHERE gallery.GalleryID = %d AND gallery.id IN ($idSql)
-            ORDER BY entries.pid DESC, entries.Field_Order ASC",
-            array($GalleryID)
-        ));
-
-        $galleryEntriesByPid = array();
-        foreach($selectAllGalleryEntries as $galleryEntry){
-            if(!isset($galleryEntriesByPid[$galleryEntry->pid])){
-                $galleryEntriesByPid[$galleryEntry->pid] = array();
-            }
-            $galleryEntriesByPid[$galleryEntry->pid][] = $galleryEntry;
-        }
-        unset($selectAllGalleryEntries);
-
-        $selectAllGalleryVotes = cg_gallery_export_results($wpdb->prepare( "
-                SELECT
-                    pid,
-                    SUM(CASE WHEN RatingS = 1 THEN 1 ELSE 0 END) AS OneStarCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 1 THEN 1 ELSE 0 END) AS MultipleStarsOneStarCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 2 THEN 1 ELSE 0 END) AS MultipleStarsTwoStarsCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 3 THEN 1 ELSE 0 END) AS MultipleStarsThreeStarsCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 4 THEN 1 ELSE 0 END) AS MultipleStarsFourStarsCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 5 THEN 1 ELSE 0 END) AS MultipleStarsFiveStarsCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 6 THEN 1 ELSE 0 END) AS MultipleStarsSixStarsCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 7 THEN 1 ELSE 0 END) AS MultipleStarsSevenStarsCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 8 THEN 1 ELSE 0 END) AS MultipleStarsEightStarsCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 9 THEN 1 ELSE 0 END) AS MultipleStarsNineStarsCount,
-                    SUM(CASE WHEN (RatingS IS NULL OR RatingS <> 1) AND Rating = 10 THEN 1 ELSE 0 END) AS MultipleStarsTenStarsCount
-                FROM $tablename_ip
-                WHERE GalleryID = %d AND pid IN ($idSql) AND id <= ".absint($context['max_vote_id'])."
-                GROUP BY pid
+        $selectAllGalleryVotes = $wpdb->get_results($wpdb->prepare( "
+                SELECT pid, Rating, RatingS
+                 FROM  $tablename_ip
+                 WHERE GalleryID = %d 
+				ORDER BY pid DESC
         ",[$GalleryID]));
 
 /*        $selectAllGalleryVotesSqlArray = [];
@@ -140,8 +72,7 @@ if(!function_exists('cg_images_data_csv_write_batch')){
             $addVotesArray[$row->id]['addCountR10'] = $row->addCountR10;
         }*/
 
-        cg_gallery_export_check_db();
-        include(__DIR__.'/export-images-data-voting-calculation.php');
+        include('export-images-data-voting-calculation.php');
 
         include(__DIR__ ."/../../../check-language.php");
 
@@ -151,6 +82,18 @@ if(!function_exists('cg_images_data_csv_write_batch')){
             foreach ($categories as $category) {
                 $categoriesUidsNames[$category->id] = $category->Name;
             }
+        }
+
+        if(count($categories)){
+
+            $categoriesUidsNames = array();
+            $categoriesUidsNames[0] = $language_Other;
+            foreach ($categories as $category) {
+
+                $categoriesUidsNames[$category->id] = $category->Name;
+
+            }
+
         }
 
         $selectContentFieldArray = array();
@@ -422,18 +365,6 @@ if(!function_exists('cg_images_data_csv_write_batch')){
                     $n=0;
                 }
 
-                if(@$formvalue=='radio-f' || @$formvalue=='chk-f'){$fieldtype="ra"; $n=1; continue;}
-                if(@$fieldtype=="ra" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
-                if(@$fieldtype=="ra" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
-                if (@$fieldtype=='ra' AND $n==3) {
-
-                    $csvData[$i][$r]="$formvalue";
-                    $selectFormIdArrayAndRow[$formFieldId] = $r;
-                    $r++;
-
-                    $n=0;
-                }
-
 
                 if(@$formvalue=='url-f'){$fieldtype="url"; $n=1; continue;}
                 if(@$fieldtype=="url" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
@@ -494,7 +425,6 @@ if(!function_exists('cg_images_data_csv_write_batch')){
             $categoryFieldCsvNumber = $r;// Keine Ahnung warum -1 :)
         }
         $r++;
-        $ratingColumnStart = $r;
         $csvData[$i][$r]="OneStarCount";
         $r++;
         $csvData[$i][$r]="MultipleStarsOneStarCount";
@@ -592,15 +522,6 @@ if(!function_exists('cg_images_data_csv_write_batch')){
         $csvData[$i][$r]="MultipleStarsAverageInCaseTenStarsVotingIsActivated";
         $r++;
 
-        if($headers){
-            if(fwrite($cgExportStream,chr(0xEF).chr(0xBB).chr(0xBF))!==3){throw new Exception('The CSV header could not be written.');}
-            foreach($csvData as $fields){
-                cg_gallery_export_csv_row($cgExportStream,$fields);
-            }
-            return;
-        }
-        $csvData = array();
-
         // Setting titles ended now starting setting values
         $getFormFieldNames++;
         // Bestimmung der Feld-Inhalte
@@ -624,10 +545,11 @@ if(!function_exists('cg_images_data_csv_write_batch')){
             $post_title = '';
             $post_content = '';
             if($value->WpUpload!=NULL && $value->WpUpload>0){
-                $WpPostsID = (!empty($value->cg_wp_post_id)) ? $value->cg_wp_post_id : '';
-                $guid = (!empty($value->cg_wp_post_guid)) ? $value->cg_wp_post_guid : '';
-                $post_title = (!empty($value->cg_wp_post_title)) ? $value->cg_wp_post_title : '';
-                $post_content = (!empty($value->cg_wp_post_content)) ? $value->cg_wp_post_content : '';
+                $WpPostsData = $wpdb->get_row("SELECT ID, post_title, post_content, guid FROM $table_posts WHERE ID = '".$value->WpUpload."'");
+                $WpPostsID = $WpPostsData->ID;
+                $guid = $WpPostsData->guid;
+                $post_title = $WpPostsData->post_title;
+                $post_content = $WpPostsData->post_content;
                 $csvData[$i][$r]=$guid;
             }
             else{
@@ -641,20 +563,21 @@ if(!function_exists('cg_images_data_csv_write_batch')){
             $r++;
             $csvData[$i][$r]= (!empty($value->CookieId)) ? $value->CookieId : '';
             $r++;
-            if($value->WpUserId!=NULL && $value->WpUserId>0 && !empty($value->cg_wp_user_id)){
-                $csvData[$i][$r]=$value->cg_wp_user_id;
+            if($value->WpUserId!=NULL && $value->WpUserId>0){
+                $wpUserData=$wpdb->get_row("SELECT * FROM $wpUsers WHERE ID = '".$value->WpUserId."'");
+                $csvData[$i][$r]=$wpUserData->ID;
             }else{
                 $csvData[$i][$r]='';
             }
             $r++;
-            if($value->WpUserId!=NULL && $value->WpUserId>0 && !empty($value->cg_wp_user_id)){
-                $csvData[$i][$r]=$value->cg_wp_user_nicename;
+            if($value->WpUserId!=NULL && $value->WpUserId>0){
+                $csvData[$i][$r]=$wpUserData->user_nicename;
             }else{
                 $csvData[$i][$r]='';
             }
             $r++;
-            if($value->WpUserId!=NULL && $value->WpUserId>0 && !empty($value->cg_wp_user_id)){
-                $csvData[$i][$r]=$value->cg_wp_user_email;
+            if($value->WpUserId!=NULL && $value->WpUserId>0){
+                $csvData[$i][$r]=$wpUserData->user_email;
             }else{
                 $csvData[$i][$r]='';
             }
@@ -734,7 +657,7 @@ if(!function_exists('cg_images_data_csv_write_batch')){
                     }
                     if(!empty($ExifData['MakeAndModel'])){
                         $MakeAndModel = $ExifData['MakeAndModel'];
-                    }elseif(!empty($ExifData['Model'])){
+                    }else if(!empty($ExifData['Model'])){
                         $MakeAndModel = $ExifData['Model'];
                     }
                     if(!empty($ExifData['ApertureFNumber'])){
@@ -766,12 +689,16 @@ if(!function_exists('cg_images_data_csv_write_batch')){
 
             //       var_dump($r);
 
-            $selectSQLentries = (isset($galleryEntriesByPid[$pidCSV])) ? $galleryEntriesByPid[$pidCSV] : array();
+            $selectSQLentries = $wpdb->get_results( "SELECT * FROM $tablenameentries WHERE pid = '$pidCSV' ORDER BY Field_Order ASC");
 
             // ACHTUNG!!!! Leere Felder müssen gefüllt werden ansonsten erscheint der inhalt einfacher in der nächsten spalte und nicht in der richtigen
             // Schon ma vorab füllen!!!!
-            foreach ($selectFormIdArrayAndRow as $column) {
-                $csvData[$i][$column] = '';
+            foreach ($selectFormInput as $container) {
+
+                //    var_dump($r);
+                $csvData[$i][$r] = '';
+                $r++;
+
             }
 
             if(!empty($selectSQLentries)){
@@ -779,7 +706,6 @@ if(!function_exists('cg_images_data_csv_write_batch')){
                 foreach($selectSQLentries as $value_entries){
 
                     $fieldType = $value_entries->Field_Type;
-                    $formFieldId = $value_entries->f_input_id;
                     //	echo $value_entries->Short_Text;
 
                     // $emailField = false;
@@ -794,21 +720,16 @@ if(!function_exists('cg_images_data_csv_write_batch')){
                      //   var_dump('emailFieldCsvNumber');
                       //  var_dump($emailFieldCsvNumber);
                     //    var_dump($value_entries);
-                        if($emailFieldCsvNumber!==''){
-                            $csvData[$i][$emailFieldCsvNumber]=$value_entries->Short_Text;
-                        }
+                        $csvData[$i][$emailFieldCsvNumber]=$value_entries->Short_Text;
                     }
-                    elseif(!isset($selectFormIdArrayAndRow[$formFieldId])){
-                        continue;
-                    }
-                    elseif($fieldType=="comment-f"){$csvData[$i][$selectFormIdArrayAndRow[$formFieldId]]=$value_entries->Long_Text;}
-                    elseif($fieldType=="check-f"){$csvData[$i][$selectFormIdArrayAndRow[$formFieldId]]=($value_entries->Checked==1) ? 'checked' : 'not checked';}
-                    elseif($fieldType=="date-f"){
+                    else if($fieldType=="comment-f"){$csvData[$i][$selectFormIdArrayAndRow[$value_entries->f_input_id]]=$value_entries->Long_Text;}
+                    else if($fieldType=="check-f"){$csvData[$i][$selectFormIdArrayAndRow[$value_entries->f_input_id]]=($value_entries->Checked==1) ? 'checked' : 'not checked';}
+                    else if($fieldType=="date-f"){
 
                         $newDateTimeString = '';
 
                         if(!empty($value_entries->InputDate) && $value_entries->InputDate!='0000-00-00 00:00:00'){
-                            $dtFormat = (isset($inputDateFieldIdsAndFormatArray[$formFieldId])) ? $inputDateFieldIdsAndFormatArray[$formFieldId] : 'YYYY-MM-DD';
+                            $dtFormat = $inputDateFieldIdsAndFormatArray[$value_entries->f_input_id];
                             $dtFormat = str_replace('YYYY','Y',$dtFormat);
                             $dtFormat = str_replace('MM','m',$dtFormat);
                             $dtFormat = str_replace('DD','d',$dtFormat);
@@ -829,7 +750,7 @@ if(!function_exists('cg_images_data_csv_write_batch')){
                       //  echo $newDateTimeString;
 
 
-                        $csvData[$i][$selectFormIdArrayAndRow[$formFieldId]] = " $newDateTimeString";
+                        $csvData[$i][$selectFormIdArrayAndRow[$value_entries->f_input_id]] = " $newDateTimeString";
 
 
 
@@ -838,7 +759,7 @@ if(!function_exists('cg_images_data_csv_write_batch')){
                       //  var_dump(3333);
                     //   var_dump($selectFormIdArrayAndRow[$value_entries->f_input_id]);
                         if($fieldType!="email-f"){
-                            $csvData[$i][$selectFormIdArrayAndRow[$formFieldId]]=$value_entries->Short_Text;
+                            $csvData[$i][$selectFormIdArrayAndRow[$value_entries->f_input_id]]=$value_entries->Short_Text;
                         }
 
                     }
@@ -858,9 +779,9 @@ if(!function_exists('cg_images_data_csv_write_batch')){
 
             if(count($categories)){
                // $r++;
-               $csvData[$i][$categoryFieldCsvNumber] = (isset($categoriesUidsNames[$value->Category])) ? $categoriesUidsNames[$value->Category] : '';
+               $csvData[$i][$categoryFieldCsvNumber] = $categoriesUidsNames[$value->Category];
             }
-            $r = $ratingColumnStart;
+            $r++;
             $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['OneStarCount'] : 0;
             $r++;
             $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? $allGalleryVotesArray[$value->id]['MultipleStarsOneStarCount'] : 0;
@@ -958,8 +879,6 @@ if(!function_exists('cg_images_data_csv_write_batch')){
             $csvData[$i][$r] = (!empty($allGalleryVotesArray[$value->id])) ? str_replace('.',',',$allGalleryVotesArray[$value->id]['MultipleStarsAverageInCaseTenStarsVotingIsActivated']) : 0;
 
             ksort($csvData[$i]);
-            cg_gallery_export_csv_row($cgExportStream,$csvData[$i]);
-            unset($csvData[$i]);
          //   var_dump($csvData);
       //      die;
             $i++;
@@ -983,13 +902,25 @@ if(!function_exists('cg_images_data_csv_write_batch')){
 
         $filename = $code."_userdata.csv";*/
 
-        cg_gallery_export_check_db();
+
+        $filename = "cg-images-data-gallery-id-$GalleryID.csv";
+
+        header("Content-type: text/csv");
+        header("Content-Disposition: attachment; filename=$filename");
+
+        ob_start();
+
+        $fp = fopen("php://output", 'w');
+        fputs($fp, $bom =( chr(0xEF) . chr(0xBB) . chr(0xBF) ));
+        foreach ($csvData as $fields) {
+            fputcsv($fp, $fields, ";");
+
+        }
+        fclose($fp);
+        $masterReturn = ob_get_clean();
+        echo $masterReturn;
+        die();
     }
 }
 
-
-if(!function_exists('cg_images_data_csv_export')){
-    function cg_images_data_csv_export(){
-        cg_gallery_export_legacy_redirect('fields_csv');
-    }
-}
+?>

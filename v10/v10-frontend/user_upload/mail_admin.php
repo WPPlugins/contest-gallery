@@ -6,17 +6,16 @@ if(!defined('ABSPATH')){exit;}
 if (!function_exists('contest_gal1ery_mail_admin'))   {
     function contest_gal1ery_mail_admin($selectSQLemailAdmin,$Msg,$galeryID) {
 
-        $Subject = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->Header);
+        $Subject = contest_gal1ery_convert_for_html_output($selectSQLemailAdmin->Header);
         $Admin = $selectSQLemailAdmin->Admin;
         $AdminMail = $selectSQLemailAdmin->AdminMail;
-        $FromMail = $selectSQLemailAdmin->FromMail;
         $Reply = $selectSQLemailAdmin->Reply;
         $cc = $selectSQLemailAdmin->CC;
         $bcc = $selectSQLemailAdmin->BCC;
 
         $headers = array();
-        $mailAddresses = cg_add_mail_from_reply_headers($headers,$Admin,$FromMail,$Reply);
-        $headers = $mailAddresses['headers'];
+        $headers[] = "From: $Admin <". html_entity_decode(strip_tags($Reply)) . ">\r\n";
+        $headers[] = "Reply-To: ". strip_tags($Reply) . "\r\n";
 
         if(strpos($cc,';')){
             $cc = explode(';',$cc);
@@ -49,45 +48,17 @@ if (!function_exists('contest_gal1ery_mail_admin'))   {
         $cgMailGalleryId = $galeryID;
         add_action( 'wp_mail_failed', 'cg_on_wp_mail_error', 10, 1 );
 
-        cg_upload_job_mail($AdminMail, $Subject, $Msg, $headers);
+        wp_mail($AdminMail, $Subject, $Msg, $headers);
 
     }
 }
 
 add_action('contest_gal1ery_mail_admin', 'contest_gal1ery_mail_admin',2,3);
 
-if(!function_exists('cg_mail_admin_get_entry_on_off_links')){
-    function cg_mail_admin_get_entry_on_off_links($InformAdminActivationURL,$galeryID,$imageID){
-        $InformAdminActivationURL = trim(html_entity_decode(strip_tags($InformAdminActivationURL),ENT_QUOTES,'UTF-8'));
-
-        if($InformAdminActivationURL === ''){
-            return '<br><strong>Activate/deactivate entry:</strong><br>Option "Page URL for activation/deactivation of an entry" is not configured.';
-        }
-
-        if(!cg_entry_on_off_url_has_shortcode($InformAdminActivationURL,$galeryID)){
-            return '<br><strong>Activate/deactivate entry:</strong><br>The configured page URL does not contain the required shortcode [cg_entry_on_off id="'.absint($galeryID).'"].<br>Configured page URL:<br>'.esc_html($InformAdminActivationURL);
-        }
-
-        $linkOn = cg_entry_on_off_build_action_url($InformAdminActivationURL,$galeryID,$imageID,'activate');
-        $linkOff = cg_entry_on_off_build_action_url($InformAdminActivationURL,$galeryID,$imageID,'deactivate');
-
-        if(empty($linkOn) || empty($linkOff)){
-            return '<br><strong>Activate/deactivate entry:</strong><br>Option "Page URL for activation/deactivation of an entry" is not configured.';
-        }
-
-        $links = '<br><strong>Activate entry:</strong><br>';
-        $links .= '<a href="'.esc_url($linkOn).'" >'.esc_html($linkOn).'</a>';
-        $links .= '<br><br><strong>Deactivate entry:</strong><br>';
-        $links .= '<a href="'.esc_url($linkOff).'" >'.esc_html($linkOff).'</a>';
-
-        return $links;
-    }
-}
-
 $tablename_mail_admin = $wpdb->prefix . "contest_gal1ery_mail_admin";
 $selectSQLemailAdmin = $wpdb->get_row( "SELECT * FROM $tablename_mail_admin WHERE GalleryID = '$galeryID'" );
 
-// Iterate through all image IDs that were just newly created
+// Alle image IDs werden durchgegangen die gerade neu angelegt wurden
 foreach($collectImageIDs as $key => $imageID){
 
     $UserEntries = '<br/>';
@@ -100,7 +71,7 @@ foreach($collectImageIDs as $key => $imageID){
     if(!empty($categoryId)){
         $categoryName = $wpdb->get_var("SELECT Name FROM $tablename_categories WHERE id='$categoryId' and Active='1'");
         $UserEntries .= "<br/><strong>Category:</strong><br/>";
-        $UserEntries .= contest_gal1ery_convert_for_html_output_without_nl2br($categoryName)."<br/>";
+        $UserEntries .= $categoryName."<br/>";
     }
 
     $contentMail = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailAdmin->Content);
@@ -109,20 +80,20 @@ foreach($collectImageIDs as $key => $imageID){
 
     if(stripos($contentMail,$posUserInfo)!==false){
 
-        $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='radio-f' OR Field_Type = 'chk-f' OR Field_Type ='url-f') ORDER BY Field_Order ASC" );
+        $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='url-f') ORDER BY Field_Order ASC" );
 
         $selectContentFieldArray = array();
 
         foreach ($selectFormInput as $value) {
 
-            // 1. Field Type
-            // 2. ID of the field in F_INPUT
-            // 3. Field Order
-            // 4. Field Content
+            // 1. Feld Typ
+            // 2. ID des Feldes in F_INPUT
+            // 3. Feld Reihenfolge
+            // 4. Feld Content
 
             $selectFieldType = 	$value->Field_Type;
-            $id = $value->id;// primary unique id of the form is also saved and later inserted in entries to recognize the used form field
-            $fieldOrder = $value->Field_Order;// The original Field order in f_input table. For standardization purposes.
+            $id = $value->id;// prim�re unique id der form wird auch gespeichert und sp�ter in entries inserted zur erkennung des verwendeten formular feldes
+            $fieldOrder = $value->Field_Order;// Die originale Field order in f_input Tabelle. Zwecks Vereinheitlichung.
             $selectContentFieldArray[] = $selectFieldType;
             $selectContentFieldArray[] = $id;
             $selectContentFieldArray[] = $fieldOrder;
@@ -137,10 +108,10 @@ foreach($collectImageIDs as $key => $imageID){
         foreach($selectContentFieldArray as $key => $formvalue){
 
             //	echo "<br>$i<br>";
-            // 1. Field Type
-            // 2. ID of the field in F_INPUT
-            // 3. Field Order
-            // 4. Field Content
+            // 1. Feld Typ
+            // 2. ID des Feldes in F_INPUT
+            // 3. Feld Reihenfolge
+            // 4. Feld Content
 
             if($formvalue=='text-f'){$fieldtype="nf"; $n=1; continue;}
             if($fieldtype=="nf" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
@@ -156,8 +127,8 @@ foreach($collectImageIDs as $key => $imageID){
                     $imageID,$formFieldId
                 ) );
 
-                $UserEntries .= "<br/><strong>".contest_gal1ery_convert_for_html_output_without_nl2br($formvalue).":</strong><br/>";
-                $UserEntries .= contest_gal1ery_convert_for_html_output_without_nl2br($getEntries)."<br/>";
+                $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
+                $UserEntries .= "$getEntries<br/>";
 
                 $fieldtype='';
                 $i=0;
@@ -169,6 +140,8 @@ foreach($collectImageIDs as $key => $imageID){
             if($fieldtype=="ef" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
             if ($fieldtype=='ef' AND $n==3) {
 
+
+
                 $getEntries = $wpdb->get_var( $wpdb->prepare(
                     "
 															SELECT Short_Text
@@ -179,8 +152,8 @@ foreach($collectImageIDs as $key => $imageID){
                 ) );
 
                 if(empty($userData)){
-                    $UserEntries .= "<br/><strong>".contest_gal1ery_convert_for_html_output_without_nl2br($formvalue).":</strong><br/>";
-                    $UserEntries .= contest_gal1ery_convert_for_html_output_without_nl2br($getEntries)."<br/>";
+                    $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
+                    $UserEntries .= "$getEntries<br/>";
                 }
 
                 $fieldtype='';
@@ -203,52 +176,8 @@ foreach($collectImageIDs as $key => $imageID){
                     $imageID,$formFieldId
                 ) );
 
-                $UserEntries .= "<br/><strong>".contest_gal1ery_convert_for_html_output_without_nl2br($formvalue).":</strong><br/>";
-                $UserEntries .= contest_gal1ery_convert_for_html_output_without_nl2br($getEntries)."<br/>";
-
-                $fieldtype='';
-                $i=0;
-
-            }
-
-            if($formvalue=='radio-f'){$fieldtype="ra";  $n=1; continue;}
-            if($fieldtype=="ra" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
-            if($fieldtype=="ra" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
-            if ($fieldtype=='ra' AND $n==3) {
-
-                $getEntries = $wpdb->get_var( $wpdb->prepare(
-                    "
-															SELECT Short_Text
-															FROM $tablenameentries 
-															WHERE pid = %d and f_input_id = %d
-														",
-                    $imageID,$formFieldId
-                ) );
-
-                $UserEntries .= "<br/><strong>".contest_gal1ery_convert_for_html_output_without_nl2br($formvalue).":</strong><br/>";
-                $UserEntries .= contest_gal1ery_convert_for_html_output_without_nl2br($getEntries)."<br/>";
-
-                $fieldtype='';
-                $i=0;
-
-            }
-
-            if($formvalue=='chk-f'){$fieldtype="chk";  $n=1; continue;}
-            if($fieldtype=="chk" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
-            if($fieldtype=="chk" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
-            if ($fieldtype=='chk' AND $n==3) {
-
-                $getEntries = $wpdb->get_var( $wpdb->prepare(
-                    "
-															SELECT Short_Text
-															FROM $tablenameentries 
-															WHERE pid = %d and f_input_id = %d
-														",
-                    $imageID,$formFieldId
-                ) );
-
-                $UserEntries .= "<br/><strong>".contest_gal1ery_convert_for_html_output_without_nl2br($formvalue).":</strong><br/>";
-                $UserEntries .= contest_gal1ery_convert_for_html_output_without_nl2br($getEntries)."<br/>";
+                $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
+                $UserEntries .= "$getEntries<br/>";
 
                 $fieldtype='';
                 $i=0;
@@ -269,8 +198,8 @@ foreach($collectImageIDs as $key => $imageID){
                     $imageID,$formFieldId
                 ) );
 
-                $UserEntries .= "<br/><strong>".contest_gal1ery_convert_for_html_output_without_nl2br($formvalue).":</strong><br/>";
-                $UserEntries .= contest_gal1ery_convert_for_html_output_without_nl2br($getEntries)."<br/>";
+                $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
+                $UserEntries .= "$getEntries<br/>";
 
                 $fieldtype='';
                 $i=0;
@@ -293,8 +222,8 @@ foreach($collectImageIDs as $key => $imageID){
 
                 if(!empty($getEntries)){
                     $getEntries = nl2br($getEntries);
-                    $UserEntries .= "<br/><strong>".contest_gal1ery_convert_for_html_output_without_nl2br($formvalue).":</strong><br/>";
-                    $UserEntries .= contest_gal1ery_convert_for_html_output_without_nl2br($getEntries)."<br/>";
+                    $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
+                    $UserEntries .= "$getEntries<br/>";
                 }
 
                 $fieldtype='';
@@ -305,7 +234,7 @@ foreach($collectImageIDs as $key => $imageID){
 
         }
 
-        // Collect data for User URL
+        // Daten zur User URL sammeln
 
         $wpImgId = $wpdb->get_var("SELECT WpUpload FROM $tablename1 WHERE GalleryID = '$galeryID' AND  id = '$imageID'");
         $selectImageData = $wpdb->get_var( "SELECT guid FROM $table_posts WHERE ID = '$wpImgId' ");
@@ -342,7 +271,17 @@ foreach($collectImageIDs as $key => $imageID){
         }
 
         if($proOptions->InformAdminAllowActivateDeactivate){
-            $Msg .= cg_mail_admin_get_entry_on_off_links($proOptions->InformAdminActivationURL,$galeryID,$imageID);
+            if(empty(trim($proOptions->InformAdminActivationURL))){
+                $Msg.= '<br>No "Page URL for activation deactivation of entry" configured';
+            }else{
+                $hash = cg_hash_function('---cngl1---'.$imageID);
+                $Msg.= '<br><strong>Activate entry:</strong><br>';
+                $linkOn = trim($proOptions->InformAdminActivationURL).'?cg_on_id='.$imageID.'&cg_hash='.$hash;
+                $Msg.= "<a href='$linkOn' >$linkOn</a>";
+                $Msg.= '<br><br><strong>Deactivate entry:</strong><br>';
+                $linkOff = trim($proOptions->InformAdminActivationURL).'?cg_off_id='.$imageID.'&cg_hash='.$hash;
+                $Msg.= "<a href='$linkOff' >$linkOff</a>";
+            }
         }
 
         do_action( 'contest_gal1ery_mail_admin', $selectSQLemailAdmin,$Msg,$galeryID);
@@ -351,7 +290,17 @@ foreach($collectImageIDs as $key => $imageID){
         $Msg = $contentMail;
 
         if($proOptions->InformAdminAllowActivateDeactivate){
-            $Msg .= cg_mail_admin_get_entry_on_off_links($proOptions->InformAdminActivationURL,$galeryID,$imageID);
+            if(empty(trim($proOptions->InformAdminActivationURL))){
+                $Msg.= '<br>No "Page URL for activation deactivation of entry" configured';
+            }else{
+                $hash = cg_hash_function('---cngl1---'.$imageID);
+                $Msg.= '<br><strong>Activate entry:</strong><br>';
+                $linkOn = trim($proOptions->InformAdminActivationURL).'?cg_on_id='.$imageID.'&cg_hash='.$hash;
+                $Msg.= "<a href='$linkOn' >$linkOn</a>";
+                $Msg.= '<br><br><strong>Deactivate entry:</strong><br>';
+                $linkOff = trim($proOptions->InformAdminActivationURL).'?cg_off_id='.$imageID.'&cg_hash='.$hash;
+                $Msg.= "<a href='$linkOff' >$linkOff</a>";
+            }
         }
 
         do_action( 'contest_gal1ery_mail_admin', $selectSQLemailAdmin,$Msg,$galeryID);

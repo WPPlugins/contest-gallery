@@ -1,7 +1,5 @@
 <?php
 
-$bloginfo_wpurl = esc_html(untrailingslashit(home_url()));
-
 echo <<<HEREDOC
 <div class='cg_view_container'>
 HEREDOC;
@@ -12,7 +10,7 @@ HEREDOC;
 
 echo <<<HEREDOC
 <p class="cg_view_options_rows_container_title">
-    <strong class="cg_note_label">NOTE:</strong> <span class="cg_note_text">Galleries options are valid for all galleries.</span><br>
+    <strong>NOTE:</strong> Galleries options are valid for all galleries.<br>
 </p>
 HEREDOC;
 
@@ -20,6 +18,15 @@ $CgEntriesOwnSlugNameDisabled = '';
 
 if($galleryDbVersion<21){
     $CgEntriesOwnSlugNameDisabled = 'cg_disabled';
+    echo <<<HEREDOC
+<p class="cg_view_options_rows_container_title">
+    <strong style="color:red;">NOTE:</strong> 
+    Galleries options are only available for galleries created or copied in version 21.0.0 and higher.
+    <br>Copy this gallery or create a new one to release the full potential of plugin.<br>
+    Real Custom Post Type pages with URLs behind the entries will be available and improved gallery frontend look.<br>
+    Further Gallery and Entry options will get visible.
+</p>
+HEREDOC;
 }
 
 //if(intval($galleryDbVersion)>=24){
@@ -210,3 +217,5 @@ HEREDOC;
 echo <<<HEREDOC
 </div>
 HEREDOC;
+
+

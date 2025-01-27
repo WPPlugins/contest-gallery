@@ -6,7 +6,6 @@
 
     $CommNoteAddressor = get_option('blogname');
     $CommNoteReply = get_option('admin_email');
-    $CommNoteFrom = $CommNoteReply;
     $CommNoteSubject = 'A new comment has been entered';
     $CommNoteContent = 'Dear Sir or Madam<br/>a new comment has been entered<br/><br/>$comment$';
     $CommNoteContent = htmlentities($CommNoteContent, ENT_QUOTES);
@@ -17,17 +16,17 @@
                             ( 
                              id, GalleryID,
                              CommNoteAddressor, CommNoteAdminMail,
-                            CommNoteCC,CommNoteBCC,CommNoteReply,CommNoteFrom,
+                            CommNoteCC,CommNoteBCC,CommNoteReply,
                             CommNoteSubject,CommNoteContent
                             )
                             VALUES ( %s,%d,
                                     %s,%s,
-                            %s,%s,%s,%s,
+                            %s,%s,%s,
                             %s,%s)
                         ",
         '',$nextIDgallery,
         $CommNoteAddressor,'',
-        '','',$CommNoteReply,$CommNoteFrom,
+        '','',$CommNoteReply,
         $CommNoteSubject,$CommNoteContent
     ));
 

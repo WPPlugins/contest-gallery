@@ -51,78 +51,58 @@ foreach ($selectSQLall as $row){
 
 foreach($selectAllGalleryVotes as $row){
 
-    if(!isset($allGalleryVotesArray[$row->pid])){
-        continue;
+    if($row->RatingS==1){
+        $allGalleryVotesArray[$row->pid]['OneStarCount']  = $allGalleryVotesArray[$row->pid]['OneStarCount']  + $row->RatingS;
     }
+    else if($row->Rating==1){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsOneStarSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsOneStarSum']  + 1;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsOneStarCount']++;
+    }
+    else if($row->Rating==2){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsTwoStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsTwoStarsSum']  + 2;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsTwoStarsCount']++;
+    }
+    else if($row->Rating==3){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsThreeStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsThreeStarsSum']  + 3;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsThreeStarsCount']++;
+    }
+    else if($row->Rating==4){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsFourStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsFourStarsSum']  + 4;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsFourStarsCount']++;
 
-    $oneStarCount = intval($row->OneStarCount);
-    $multipleStarsOneStarCount = intval($row->MultipleStarsOneStarCount);
-    $multipleStarsTwoStarsCount = intval($row->MultipleStarsTwoStarsCount);
-    $multipleStarsThreeStarsCount = intval($row->MultipleStarsThreeStarsCount);
-    $multipleStarsFourStarsCount = intval($row->MultipleStarsFourStarsCount);
-    $multipleStarsFiveStarsCount = intval($row->MultipleStarsFiveStarsCount);
-    $multipleStarsSixStarsCount = intval($row->MultipleStarsSixStarsCount);
-    $multipleStarsSevenStarsCount = intval($row->MultipleStarsSevenStarsCount);
-    $multipleStarsEightStarsCount = intval($row->MultipleStarsEightStarsCount);
-    $multipleStarsNineStarsCount = intval($row->MultipleStarsNineStarsCount);
-    $multipleStarsTenStarsCount = intval($row->MultipleStarsTenStarsCount);
+    }
+    else if($row->Rating==5){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsFiveStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsFiveStarsSum']  + 5;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsFiveStarsCount']++;
 
-    $allGalleryVotesArray[$row->pid]['OneStarCount'] += $oneStarCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsOneStarCount'] += $multipleStarsOneStarCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsTwoStarsCount'] += $multipleStarsTwoStarsCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsThreeStarsCount'] += $multipleStarsThreeStarsCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsFourStarsCount'] += $multipleStarsFourStarsCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsFiveStarsCount'] += $multipleStarsFiveStarsCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsSixStarsCount'] += $multipleStarsSixStarsCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsSevenStarsCount'] += $multipleStarsSevenStarsCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsEightStarsCount'] += $multipleStarsEightStarsCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsNineStarsCount'] += $multipleStarsNineStarsCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsTenStarsCount'] += $multipleStarsTenStarsCount;
+    }
+    else if($row->Rating==6){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsSixStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsSixStarsSum']  + 6;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsSixStarsCount']++;
 
-    $allGalleryVotesArray[$row->pid]['MultipleStarsOneStarSum'] += $multipleStarsOneStarCount;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsTwoStarsSum'] += $multipleStarsTwoStarsCount * 2;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsThreeStarsSum'] += $multipleStarsThreeStarsCount * 3;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsFourStarsSum'] += $multipleStarsFourStarsCount * 4;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsFiveStarsSum'] += $multipleStarsFiveStarsCount * 5;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsSixStarsSum'] += $multipleStarsSixStarsCount * 6;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsSevenStarsSum'] += $multipleStarsSevenStarsCount * 7;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsEightStarsSum'] += $multipleStarsEightStarsCount * 8;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsNineStarsSum'] += $multipleStarsNineStarsCount * 9;
-    $allGalleryVotesArray[$row->pid]['MultipleStarsTenStarsSum'] += $multipleStarsTenStarsCount * 10;
+    }
+    else if($row->Rating==7){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsSevenStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsSevenStarsSum']  + 7;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsSevenStarsCount']++;
+
+    }
+    else if($row->Rating==8){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsEightStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsEightStarsSum']  + 8;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsEightStarsCount']++;
+
+    }
+    else if($row->Rating==9){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsNineStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsNineStarsSum']  + 9;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsNineStarsCount']++;
+
+    }
+    else if($row->Rating==10){
+        $allGalleryVotesArray[$row->pid]['MultipleStarsTenStarsSum']  = $allGalleryVotesArray[$row->pid]['MultipleStarsTenStarsSum']  + 10;
+        $allGalleryVotesArray[$row->pid]['MultipleStarsTenStarsCount']++;
+    }
 }
 
 foreach($allGalleryVotesArray as $key => $row){
-
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsOneStarCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsOneStarCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsTwoStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsTwoStarsCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsThreeStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsThreeStarsCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsFourStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsFourStarsCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsFiveStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsFiveStarsCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsSixStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsSixStarsCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsSevenStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsSevenStarsCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsEightStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsEightStarsCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsNineStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsNineStarsCount'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsTenStarsCount'])){
-        $allGalleryVotesArray[$key]['MultipleStarsTenStarsCount'] = 0;
-    }
 
     $allGalleryVotesArray[$key]['MultipleStarsCountInCaseTwoStarsVotingIsActivated'] =
         $allGalleryVotesArray[$key]['MultipleStarsOneStarCount'] +
@@ -194,38 +174,7 @@ foreach($allGalleryVotesArray as $key => $row){
         $allGalleryVotesArray[$key]['MultipleStarsSevenStarsCount'] +
         $allGalleryVotesArray[$key]['MultipleStarsEightStarsCount'] +
         $allGalleryVotesArray[$key]['MultipleStarsNineStarsCount'] +
-        $allGalleryVotesArray[$key]['MultipleStarsTenStarsCount'];
-
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsOneStarSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsOneStarSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsTwoStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsTwoStarsSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsThreeStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsThreeStarsSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsFourStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsFourStarsSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsFiveStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsFiveStarsSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsSixStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsSixStarsSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsSevenStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsSevenStarsSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsEightStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsEightStarsSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsNineStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsNineStarsSum'] = 0;
-    }
-    if(empty($allGalleryVotesArray[$key]['MultipleStarsTenStarsSum'])){
-        $allGalleryVotesArray[$key]['MultipleStarsTenStarsSum'] = 0;
-    }
+        $allGalleryVotesArray[$key]['MultipleStarsTenStarsCount'] ;
 
     $allGalleryVotesArray[$key]['MultipleStarsSumInCaseTwoStarsVotingIsActivated'] =
         $allGalleryVotesArray[$key]['MultipleStarsOneStarSum'] +

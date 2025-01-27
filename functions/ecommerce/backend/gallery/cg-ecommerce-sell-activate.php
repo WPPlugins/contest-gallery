@@ -1,32 +1,31 @@
 <?php
 if(!function_exists('cg_ecommerce_sale_activate')){
     function cg_ecommerce_sale_activate(){
-        return cg_ecommerce_with_sale_files_lock('cg_ecommerce_sale_activate_locked',func_get_args());
-    }
-}
-if(!function_exists('cg_ecommerce_sale_activate_locked')){
-    function cg_ecommerce_sale_activate_locked(){
 
-        $IsFree = !empty($_POST['cgSellContainer']['IsFree']) && $_POST['cgSellContainer']['IsFree'] === '1' ? 1 : 0;
-        $isReduced = !empty($_POST['cgSellContainer']['HasReducedPrice']) && $_POST['cgSellContainer']['HasReducedPrice'] === '1';
-        $reducedPriceInput = isset($_POST['cgSellContainer']['ReducedPrice']) ? $_POST['cgSellContainer']['ReducedPrice'] : '';
-        // Empty or zero means no reduction, even with an enabled switch.
-        if(is_scalar($reducedPriceInput) && preg_match('/^(?:0+(?:[.,]0{1,2})?)?$/D',trim((string)$reducedPriceInput))){
-            $isReduced = false;
-        }
-        $RegularPrice = 0;
-        $Price = cg_ecommerce_parse_sale_price(isset($_POST['cgSellContainer']['PriceResult']) ? $_POST['cgSellContainer']['PriceResult'] : '', $IsFree);
-        if($isReduced){
-            $RegularPrice = $Price;
-            $Price = cg_ecommerce_parse_sale_price($reducedPriceInput,false);
-            if($IsFree || $RegularPrice === false || $Price === false || $Price >= $RegularPrice){
-                cg_backend_ajax_error_json('Enter a reduced price greater than 0 and lower than the regular price.',400,'cg_sale_reduced_price_invalid');
+		/*
+        echo "<pre>";
+        print_r($_FILES);
+        echo "</pre>";
+
+        echo "<pre>";
+        print_r($_POST);
+        echo "</pre>";*/
+
+	    if(!empty($_FILES['cgSellContainer']) && !empty($_FILES['cgSellContainer']['name']) && (!empty($_FILES['cgSellContainer']['name']['ServiceKey']) || !empty($_FILES['cgSellContainer']['name']['DownloadKey']))){
+
+            if(!empty($_FILES['cgSellContainer']['name']['ServiceKey']['type']) &&  $_FILES['cgSellContainer']['name']['ServiceKey']['type']!='text/csv'){
+                echo 'not allowed download key file type';
+                die;
             }
+
+            if(!empty($_FILES['cgSellContainer']['name']['DownloadKey']['type']) &&  $_FILES['cgSellContainer']['name']['DownloadKey']['type']!='text/csv'){
+                echo 'not allowed download key file type';
+                die;
+            }
+
+            $_FILES = cg1l_sanitize_post($_FILES);// since 21.0.1 can be also done
+            $_FILES = cg1l_sanitize_files($_FILES,'cgSellContainer');
         }
-        if($Price === false){
-            cg_backend_ajax_error_json('Enter a price greater than 0 or choose Offer for free.',400,'cg_sale_price_invalid');
-        }
-        $keyUploads = cg_ecommerce_validate_key_uploads($_FILES);
 
         $wp_upload_dir = wp_upload_dir();
 
@@ -37,66 +36,10 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
         $GalleryID = absint($_POST['cgSellContainer']['GalleryID']);
         $realId = absint($_POST['cgSellContainer']['realId']);
         $SaleType = sanitize_text_field($_POST['cgSellContainer']['SaleType']);
-        if($isReduced && $SaleType === 'upload'){cg_backend_ajax_error_json('Reduced prices are available for downloads, shipping and services.',400,'cg_sale_type_unavailable');}
-        if($IsFree && $SaleType === 'upload'){cg_backend_ajax_error_json('Free offers are available for downloads, shipping and services.',400,'cg_sale_type_unavailable');}
         $removedWpUploadIdsFromSale = (isset($_POST['cgSellContainer']['removedWpUploadIdsFromSale'])) ? $_POST['cgSellContainer']['removedWpUploadIdsFromSale'] : [];
 
 	    $sqlObjectFile = $wpdb->get_row("SELECT * FROM $tablename WHERE id = '$realId'");
         $EcommerceEntry = intval($sqlObjectFile->EcommerceEntry);
-        $saleDraft = !$EcommerceEntry ? cg_ecommerce_sale_draft_get($sqlObjectFile) : array();
-        $ownedFiles = $EcommerceEntry ? maybe_unserialize($wpdb->get_var($wpdb->prepare("SELECT WpUploadFilesForSale FROM $tablename_ecommerce_entries WHERE id=%d",$EcommerceEntry))) : array();
-        $ownedFiles = is_array($ownedFiles) ? array_map('absint',$ownedFiles) : array();
-        // Validate before restore, insert, metadata changes or moving any original.
-        cg_ecommerce_assert_file_ownership($ownedFiles,$realId);
-        if(!is_array($removedWpUploadIdsFromSale) || array_diff(array_map('absint',$removedWpUploadIdsFromSale),$ownedFiles)){
-            cg_backend_ajax_error_json('Select files belonging to this sale.',400,'cg_sale_files_invalid');
-        }
-        if($SaleType === 'download'){
-            $selectedFiles = isset($_POST['cgSellContainer']['WpUploadFilesForSale']) ? $_POST['cgSellContainer']['WpUploadFilesForSale'] : array();
-            $allowedFiles = cg_ecommerce_sale_entry_upload_ids($sqlObjectFile);
-            if(!is_array($selectedFiles) || !is_array($removedWpUploadIdsFromSale) || array_diff(array_map('absint',$selectedFiles),$allowedFiles)){
-                cg_backend_ajax_error_json('Select files belonging to this entry.',400,'cg_sale_files_invalid');
-            }
-            $previewFiles = isset($_POST['cgSellContainer']['base64WatermarkedAndAltFiles']) ? $_POST['cgSellContainer']['base64WatermarkedAndAltFiles'] : array();
-            if(!is_array($previewFiles) || array_diff(array_map('absint',array_keys($previewFiles)),$allowedFiles)){
-                cg_backend_ajax_error_json('Select files belonging to this entry.',400,'cg_sale_files_invalid');
-            }
-            cg_ecommerce_assert_file_ownership(array_merge($ownedFiles,array_map('absint',$selectedFiles),array_keys($previewFiles)),$realId);
-            $existingFiles = $EcommerceEntry ? maybe_unserialize($wpdb->get_var($wpdb->prepare("SELECT WpUploadFilesForSale FROM $tablename_ecommerce_entries WHERE id = %d",$EcommerceEntry))) : array();
-            $remainingFiles = array_diff(array_merge(is_array($existingFiles) ? $existingFiles : array(),array_map('absint',$selectedFiles)),array_map('absint',$removedWpUploadIdsFromSale));
-            if(!array_intersect($allowedFiles,$remainingFiles)){
-                cg_backend_ajax_error_json('Select at least one download file.',400,'cg_sale_files_missing');
-            }
-            if(!$EcommerceEntry){
-                foreach($selectedFiles as $uploadId){
-                    $path = get_attached_file(absint($uploadId));
-                    if(!$path || !is_file($path) || !is_readable($path)){
-                        cg_backend_ajax_error_json('A selected download file is no longer available.',400,'cg_sale_file_missing');
-                    }
-                }
-            }
-        }
-	    $existingSaleType = '';
-	    if(!empty($EcommerceEntry)){
-		    $existingSaleType = (string)$wpdb->get_var($wpdb->prepare("SELECT SaleType FROM $tablename_ecommerce_entries WHERE id = %d",$EcommerceEntry));
-	    }
-
-        if(!in_array($SaleType,array('download','shipping','service','upload'),true) || ($SaleType === 'upload' && !cg_ecommerce_products_pro_available())){
-            cg_backend_ajax_error_json('This sale type is not available.',400,'cg_sale_type_unavailable');
-        }
-
-	    $galleryVersion = cg_ecommerce_get_gallery_creation_version($GalleryID);
-	    $isLegacyUploadSaleAllowed = cg_ecommerce_legacy_upload_sale_is_allowed($GalleryID,$realId);
-	    if($SaleType === 'upload'){
-		    if($galleryVersion >= 33 && $existingSaleType !== 'upload' && !$isLegacyUploadSaleAllowed){
-			    if(function_exists('cg_backend_ajax_error_json')){
-				    cg_backend_ajax_error_json('Classic upload packages can no longer be created for this gallery. Use Pay for uploads instead.', 400, 'cg_legacy_upload_sale_unavailable');
-			    }
-			    status_header(400);
-			    echo 'LEGACYUPLOADSALEUNAVAILABLE';
-			    die;
-		    }
-	    }
 
 		//var_dump('$EcommerceEntry');
 		//var_dump($EcommerceEntry);
@@ -117,7 +60,7 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
                 var_dump($EcommerceEntry);*/
 
                 cg_move_file_from_ecommerce_sale_folder($realId, $GalleryID,$EcommerceEntry);
-            } elseif($sqlObjectFileEcommerceEntry->IsDownload && $SaleType=='download' && !empty($removedWpUploadIdsFromSale)){
+            } else if($sqlObjectFileEcommerceEntry->IsDownload && $SaleType=='download' && !empty($removedWpUploadIdsFromSale)){
 				//var_dump('move here!!!');
 		        cg_move_file_from_ecommerce_sale_folder($realId, $GalleryID, $EcommerceEntry, $removedWpUploadIdsFromSale);
             }
@@ -133,9 +76,6 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
             ) );
 
             $EcommerceEntry = $wpdb->insert_id;
-            if(!$EcommerceEntry){
-                cg_backend_ajax_error_json('Could not save sale settings. Please try again.',500,'cg_sale_save_failed');
-            }
             $sqlObjectFile->EcommerceEntry = $EcommerceEntry;
 
             $wpdb->update(
@@ -149,35 +89,58 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
 
         }
 
-        if(!empty($saleDraft)){
-            foreach(array('DownloadKeysCsvName','ServiceKeysCsvName') as $keyField){
-                $sqlObjectFileEcommerceEntry->$keyField = isset($saleDraft[$keyField]) ? $saleDraft[$keyField] : '';
-            }
-        }
-        $DownloadKeysCsvName = isset($sqlObjectFileEcommerceEntry->DownloadKeysCsvName) ? $sqlObjectFileEcommerceEntry->DownloadKeysCsvName : '';
-        if(!empty($_POST['cgSellContainer']['RemoveDownloadKeysFile']) && $_POST['cgSellContainer']['RemoveDownloadKeysFile']==1){
+        $htaccessFileContent = <<<HEREDOC
+#Do not remove htaccess in this folder. It prevents for getting files which are selected for sale from getting from outside.
+<Files "*">
+   order deny,allow
+   deny from all
+</Files>
+HEREDOC;
 
+        $DownloadKeysCsvName = ($sqlObjectFileEcommerceEntry->DownloadKeysCsvName) ?? '';
+        if(!empty($_POST['cgSellContainer']['RemoveDownloadKeysFile']) && $_POST['cgSellContainer']['RemoveDownloadKeysFile']==1){
+            $DownloadKeysCsvName = $wpdb->get_var("SELECT DownloadKeysCsvName FROM $tablename_ecommerce_entries WHERE id = '$EcommerceEntry'");
             $ecommerceFileFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/ecommerce/real-id-'.$sqlObjectFile->id.'/download-keys/';
-            if($DownloadKeysCsvName && is_file($ecommerceFileFolder.$DownloadKeysCsvName)){unlink($ecommerceFileFolder.$DownloadKeysCsvName);}
+            unlink($ecommerceFileFolder.$DownloadKeysCsvName);
             $DownloadKeysCsvName = '';
         }
-        if(isset($keyUploads['DownloadKey'])){
-            $DownloadKeysCsvName = cg_ecommerce_store_key_upload($keyUploads['DownloadKey'],$GalleryID,$sqlObjectFile->id,'DownloadKey');
+        if(!empty($_FILES['cgSellContainer']['name']) && !empty($_FILES['cgSellContainer']['name']['DownloadKey'])){
+            $DownloadKeysCsvName = sanitize_text_field($_FILES['cgSellContainer']['name']['DownloadKey']);
+            $ecommerceFileFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/ecommerce/real-id-'.$sqlObjectFile->id.'/download-keys';
+            if(!is_dir($ecommerceFileFolder)){
+                mkdir($ecommerceFileFolder,0755,true);
+                $htaccessFile = $ecommerceFileFolder.'/.htaccess';
+                file_put_contents($htaccessFile,$htaccessFileContent);
+                chmod($htaccessFile, 0640);// no read for others!!!
+                file_put_contents($ecommerceFileFolder.'/do-not-remove-htaccess.txt','Do not remove htaccess in this folder. It prevents for getting files which are selected for sale from getting from outside.');
+            }
+            $downloadKeyFile = $ecommerceFileFolder.'/'.$DownloadKeysCsvName;
+            file_put_contents($downloadKeyFile,file_get_contents($_FILES['cgSellContainer']['tmp_name']['DownloadKey']));
         }
 
-        $ServiceKeysCsvName = isset($sqlObjectFileEcommerceEntry->ServiceKeysCsvName) ? $sqlObjectFileEcommerceEntry->ServiceKeysCsvName : '';
+        $ServiceKeysCsvName = ($sqlObjectFileEcommerceEntry->ServiceKeysCsvName) ?? '';
         if(!empty($_POST['cgSellContainer']['RemoveServiceKeysFile']) && $_POST['cgSellContainer']['RemoveServiceKeysFile']==1){
-
+            $ServiceKeysCsvName = $wpdb->get_var("SELECT ServiceKeysCsvName FROM $tablename_ecommerce_entries WHERE id = '$EcommerceEntry'");
             //var_dump('$ServiceKeysCsvName');
             //var_dump($ServiceKeysCsvName);
             $ecommerceFileFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/ecommerce/real-id-'.$sqlObjectFile->id.'/service-keys/';
             //var_dump('$ecommerceFileFolder $ServiceKeysCsvName remove');
             //var_dump($ecommerceFileFolder);
-            if($ServiceKeysCsvName && is_file($ecommerceFileFolder.$ServiceKeysCsvName)){unlink($ecommerceFileFolder.$ServiceKeysCsvName);}
+            unlink($ecommerceFileFolder.$ServiceKeysCsvName);
             $ServiceKeysCsvName = '';
         }
-        if(isset($keyUploads['ServiceKey'])){
-            $ServiceKeysCsvName = cg_ecommerce_store_key_upload($keyUploads['ServiceKey'],$GalleryID,$sqlObjectFile->id,'ServiceKey');
+        if(!empty($_FILES['cgSellContainer']['name']) && !empty($_FILES['cgSellContainer']['name']['ServiceKey'])){
+            $ServiceKeysCsvName = sanitize_text_field($_FILES['cgSellContainer']['name']['ServiceKey']);
+            $ecommerceFileFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/ecommerce/real-id-'.$sqlObjectFile->id.'/service-keys';
+            if(!is_dir($ecommerceFileFolder)){
+                mkdir($ecommerceFileFolder,0755,true);
+                $htaccessFile = $ecommerceFileFolder.'/.htaccess';
+                file_put_contents($htaccessFile,$htaccessFileContent);
+                chmod($htaccessFile, 0640);// no read for others!!!
+                file_put_contents($ecommerceFileFolder.'/do-not-remove-htaccess.txt','Do not remove htaccess in this folder. It prevents for getting files which are selected for sale from getting from outside.');
+            }
+            $serviceKeyFile = $ecommerceFileFolder.'/'.$ServiceKeysCsvName;
+            file_put_contents($serviceKeyFile,file_get_contents($_FILES['cgSellContainer']['tmp_name']['ServiceKey']));
         }
 
         /*var_dump('print cgSellContainer');
@@ -193,21 +156,7 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
         $IsUpload = false;
         if($SaleType=='shipping'){ $IsShipping = true;  }
         if($SaleType=='download'){ $IsDownload = true;  }
-        if($SaleType=='service'){ $IsService = true;  }
         if($SaleType=='upload'){ $IsUpload = true;  }
-
-		if($IsDownload && !empty($_POST['cgSellContainer']['WpUploadFilesForSale'])){
-			foreach($_POST['cgSellContainer']['WpUploadFilesForSale'] as $cgWpUploadForSale){
-				$cgWpUploadForSale = absint($cgWpUploadForSale);
-				if(!empty($cgWpUploadForSale) && function_exists('cg_entry_watermark_meta_key') && get_post_meta($cgWpUploadForSale, cg_entry_watermark_meta_key(), true)){
-					if(function_exists('cg_backend_ajax_error_json')){
-						cg_backend_ajax_error_json('Unwatermark first to watermark for selling.', 400, 'cg_entry_watermark_ecommerce_conflict');
-					}
-					echo 'Unwatermark first to watermark for selling.';
-					die;
-				}
-			}
-		}
 
 		$UploadGallery  = 0;
 	    $MaxUploads  = '';
@@ -216,14 +165,13 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
 			$MaxUploads = $_POST['cgSellContainer']['MaxUploads'];
         }
 
-	    $AllUploadsUsedText = (isset($_POST['cgSellContainer']['AllUploadsUsedText']) && is_string($_POST['cgSellContainer']['AllUploadsUsedText'])) ? $_POST['cgSellContainer']['AllUploadsUsedText'] : '';
-	    $AllUploadsUsedText = (!empty(trim($AllUploadsUsedText))) ? contest_gal1ery_htmlentities_and_preg_replace($AllUploadsUsedText) : '';
+	    $AllUploadsUsedText = (!empty(trim($_POST['cgSellContainer']['AllUploadsUsedText']))) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['cgSellContainer']['AllUploadsUsedText']) : '';
 
 	    if($IsDownload){
             cg_move_file_ecommerce_sale_folder($realId, $GalleryID,$sqlObjectFile,$sqlObjectFileEcommerceEntry);
         }
         // update of set values can be done even if activated or deactivated
-        // Price and free consent were validated before any writes.
+        $Price = round(floatval($_POST['cgSellContainer']['PriceResult']),2);
         $SaleDescription = sanitize_text_field($_POST['cgSellContainer']['SaleDescription']);
         $SaleTitle = sanitize_text_field($_POST['cgSellContainer']['SaleTitle']);
 	    $WatermarkSettings = (isset($_POST['cgSellContainer']['WatermarkSettings'])) ? serialize($_POST['cgSellContainer']['WatermarkSettings']) : '';
@@ -301,10 +249,10 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
 	    //var_dump($Price);
 
         // getting data via query in frontend
-        $saleSaved = $wpdb->update(
+        $wpdb->update(
             "$tablename_ecommerce_entries",
             array(
-                'Price' => $Price, 'RegularPrice' => $RegularPrice, 'IsFree' => $IsFree,
+                'Price' => $Price,
                 'WpUploadFilesForSale' => $WpUploadFilesForSale, 'WatermarkSettings' => $WatermarkSettings,
                 'SaleTitle' => $SaleTitle,'SaleDescription' => $SaleDescription,'SaleType' => $SaleType,
                 'SaleAmountMax' => $SaleAmountMax,'SaleAmountMin' => $SaleAmountMin,'TaxPercentage' => $TaxPercentage,'AlternativeShipping' => $AlternativeShipping,
@@ -314,7 +262,7 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
             ),
             array('id' => $sqlObjectFile->EcommerceEntry),
             array(
-                '%f','%f','%d',
+                '%f',
                 '%s','%s',
                 '%s','%s','%s',
                 '%d','%d','%f','%f',
@@ -325,36 +273,17 @@ if(!function_exists('cg_ecommerce_sale_activate_locked')){
             array('%d')
         );
 
-        if($saleSaved === false){
-            cg_backend_ajax_error_json('Could not save sale settings. Please try again.',500,'cg_sale_save_failed');
-        }
-
-        cg_ecommerce_clear_legacy_sale_test_mode($EcommerceEntry);
-
-	    if($galleryVersion >= 33){
-		    if($SaleType === 'upload'){
-			    cg_ecommerce_set_legacy_upload_sale_allowed($GalleryID,$realId,true);
-		    }elseif($existingSaleType === 'upload' || $isLegacyUploadSaleAllowed){
-			    cg_ecommerce_set_legacy_upload_sale_allowed($GalleryID,$realId,false);
-		    }
-	    }
-
         $wp_upload_dir = wp_upload_dir();
 
         $imageJsonPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-data/image-data-'.$sqlObjectFile->id.'.json';
         if(file_exists($imageJsonPath)){
             $imageJson = json_decode(file_get_contents($imageJsonPath),true);
             if(!empty($imageJson)){
-                $imageJson['EcommerceEntry'] = intval($sqlObjectFile->EcommerceEntry);
+                $imageJson['EcommerceEntry'] = $sqlObjectFile->id;
                 file_put_contents($imageJsonPath,json_encode($imageJson));
             }
         }
 
-        cg1l_push_recent_id_file($GalleryID,$sqlObjectFile->id,'image-main-data-last-update');
-        cg1l_push_recent_id_file($GalleryID,$sqlObjectFile->id,'image-query-data-last-update');
-        cg1l_push_recent_id_file($GalleryID,$sqlObjectFile->id,'image-urls-data-last-update');
-        cg1l_create_last_updated_time_file_image_data($GalleryID);
-        cg_ecommerce_sale_draft_delete($GalleryID,$realId);
-
    }
 }
+

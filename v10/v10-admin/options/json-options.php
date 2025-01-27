@@ -44,13 +44,9 @@ $ForwardAfterLoginTextCheck = 1;
 $ForwardAfterLoginText = $ForwardAfterLoginText;
 
 $TextEmailConfirmation = $TextEmailConfirmation;
-$TextPinConfirmation = $TextPinConfirmation;
-$RegPinSubject = $RegPinSubject;
 $TextAfterEmailConfirmation = $TextAfterEmailConfirmation;
-$TextAfterPinConfirmation = $TextAfterPinConfirmation;
 
 $RegMailAddressor = $RegMailAddressor;
-$RegMailFrom = $RegMailFrom;
 $RegMailReply = $RegMailReply;
 $RegMailSubject = $RegMailSubject;
 $RegUserUploadOnlyText = $RegUserUploadOnlyText;
@@ -83,8 +79,6 @@ $jsonOptions['visual']['FeControlsStyleUpload'] = $FeControlsStyleUpload;
 $jsonOptions['visual']['FeControlsStyleRegistry'] = $FeControlsStyleRegistry;
 $jsonOptions['visual']['FeControlsStyleLogin'] = $FeControlsStyleLogin;
 $jsonOptions['visual']['GalleryStyle'] = $GalleryStyle;
-$jsonOptions['visual']['FeVotingIconType'] = $FeVotingIconType;
-$jsonOptions['visual']['VotingCommentNumberFormat'] = (!empty($VotingCommentNumberFormat) && $VotingCommentNumberFormat === 'comma') ? 'comma' : 'dot';
 $jsonOptions['visual']['AllowSortOptions'] = $AllowSortOptions;
 $jsonOptions['visual']['BlogLook'] = $BlogLook;
 $jsonOptions['visual']['BlogLookOrder'] = $BlogLookOrder;
@@ -92,10 +86,10 @@ $jsonOptions['visual']['BlogLookFullWindow'] = $BlogLookFullWindow;
 $jsonOptions['visual']['ImageViewFullWindow'] = $ImageViewFullWindow;
 $jsonOptions['visual']['ImageViewFullScreen'] = $ImageViewFullScreen;
 $jsonOptions['visual']['SliderThumbNav'] = $SliderThumbNav;
-$jsonOptions['visual']['BorderRadiusUpload'] = 1;
-$jsonOptions['visual']['UploadRealWatermarkSettings'] = (function_exists('cg_upload_options_real_watermark_get_json_value')) ? cg_upload_options_real_watermark_get_json_value($UploadRealWatermarkSettings) : '';
-$jsonOptions['visual']['BorderRadiusRegistry'] = 1;
-$jsonOptions['visual']['BorderRadiusLogin'] = 1;
+$jsonOptions['visual']['BorderRadius'] = $BorderRadius;
+$jsonOptions['visual']['BorderRadiusUpload'] = $BorderRadiusUpload;
+$jsonOptions['visual']['BorderRadiusRegistry'] = $BorderRadiusRegistry;
+$jsonOptions['visual']['BorderRadiusLogin'] = $BorderRadiusLogin;
 $jsonOptions['visual']['CopyImageLink'] = $CopyImageLink;
 $jsonOptions['visual']['CopyOriginalFileLink'] = $CopyOriginalFileLink;
 $jsonOptions['visual']['ForwardOriginalFile'] = $ForwardOriginalFile;
@@ -151,11 +145,8 @@ $jsonOptions['general']['RandomSortButton'] = $RandomSortButton;
 $jsonOptions['general']['ShowAlways'] = $ShowAlways;
 
 $jsonOptions['general']['AllowComments'] = $AllowComments;
-$jsonOptions['general']['VoteCommentMode'] = $VoteCommentMode;
 $jsonOptions['general']['CommentsOutGallery'] = $CommentsOutGallery;
 $jsonOptions['general']['AllowRating'] = $AllowRating;
-$jsonOptions['general']['AllowRatingAverage'] = $AllowRatingAverage;
-$jsonOptions['general']['DisableVotingForGallery'] = $DisableVotingForGallery;
 $jsonOptions['general']['VotesPerUser'] = $VotesPerUser;
 $jsonOptions['general']['RatingOutGallery'] = $RatingOutGallery;
 $jsonOptions['general']['IpBlock'] = $IpBlock;
@@ -262,11 +253,8 @@ $jsonOptions['pro']['ForwardAfterLoginUrl'] = $ForwardAfterLoginUrl;
 $jsonOptions['pro']['ForwardAfterLoginTextCheck'] = $ForwardAfterLoginTextCheck;
 $jsonOptions['pro']['ForwardAfterLoginText'] = $ForwardAfterLoginText;
 $jsonOptions['pro']['TextEmailConfirmation'] = $TextEmailConfirmation;
-$jsonOptions['pro']['TextPinConfirmation'] = $TextPinConfirmation;
 $jsonOptions['pro']['TextAfterEmailConfirmation'] = $TextAfterEmailConfirmation;
-$jsonOptions['pro']['TextAfterPinConfirmation'] = $TextAfterPinConfirmation;
 $jsonOptions['pro']['RegMailAddressor'] = $RegMailAddressor;
-$jsonOptions['pro']['RegMailFrom'] = $RegMailFrom;
 $jsonOptions['pro']['RegMailReply'] = $RegMailReply;
 $jsonOptions['pro']['RegMailSubject'] = $RegMailSubject;
 $jsonOptions['pro']['RegUserUploadOnly'] = $RegUserUploadOnly;
@@ -276,10 +264,8 @@ $jsonOptions['pro']['Search'] = $Search;
 $jsonOptions['pro']['GalleryUpload'] = $GalleryUpload;
 $jsonOptions['pro']['GalleryUploadOnlyUser'] = $GalleryUploadOnlyUser;
 $jsonOptions['pro']['GalleryUploadConfirmationText'] = $GalleryUploadConfirmationText;
-$jsonOptions['pro']['ShowRefreshButtonAfterUpload'] = $ShowRefreshButtonAfterUpload;
 $jsonOptions['pro']['GalleryUploadTextBefore'] = $GalleryUploadTextBefore;
 $jsonOptions['pro']['GalleryUploadTextAfter'] = $GalleryUploadTextAfter;
-$jsonOptions['visual']['ShowProfileEntry'] = !empty($isNewGallery) ? 1 : (isset($ShowProfileEntry) ? (int)$ShowProfileEntry : (cg_uploader_profile_entry_enabled($jsonOptions,'cg_gallery') ? 1 : 0));
 $jsonOptions['pro']['ShowNickname'] = $ShowNickname;
 $jsonOptions['pro']['ShowProfileImage'] = $ShowProfileImage;
 $jsonOptions['pro']['MinusVote'] = $MinusVote;
@@ -321,8 +307,6 @@ $jsonOptions['pro']['VoteMessageWarningActive'] = $VoteMessageWarningActive;
 $jsonOptions['pro']['VoteMessageSuccessText'] = $VoteMessageSuccessText;
 $jsonOptions['pro']['VoteMessageWarningText'] = $VoteMessageWarningText;
 
-$jsonOptions['pro']['VotesPerUserAllVotesUsedHtmlMessage'] = !empty($VotesPerUserAllVotesUsedHtmlMessage) ? $VotesPerUserAllVotesUsedHtmlMessage : '';
-
 $jsonOptions['visual']['CommentsDateFormat'] = $CommentsDateFormat;
 $jsonOptions['visual']['ShowDateFormat'] = $ShowDateFormat;
 $jsonOptions['general']['HideCommentNameField'] = $HideCommentNameField;
@@ -354,11 +338,6 @@ if(!empty($ThirdTitleGalleriesView)){
 }else{
 	$jsonOptions['pro']['ThirdTitleGalleriesView'] = '';// has to be simply set for other type galleries processing
 }
-if(!empty($MainTitleGalleriesView)){
-    $jsonOptions['pro']['MainTitleGalleriesView'] = $MainTitleGalleriesView;
-}else{
-    $jsonOptions['pro']['MainTitleGalleriesView'] = '';// has to be simply set for other type galleries processing
-}
 
 $jsonOptions['pro']['AllowUploadJPG'] = $AllowUploadJPG;
 $jsonOptions['pro']['AllowUploadPNG'] = $AllowUploadPNG;
@@ -368,41 +347,20 @@ $jsonOptions['pro']['AllowUploadICO'] = $AllowUploadICO;
 $jsonOptions['pro']['AdditionalFiles'] = $AdditionalFiles;
 $jsonOptions['pro']['AdditionalFilesCount'] = $AdditionalFilesCount;
 
-$jsonOptions['pro']['PdfPreviewBackend'] = $PdfPreviewBackend;
-$jsonOptions['pro']['PdfPreviewFrontend'] = $PdfPreviewFrontend;
-
 $jsonOptions['visual']['ThankVote'] = $ThankVote;
-$jsonOptions['visual']['ShowPinFormVoting'] = $ShowPinFormVoting;
-$jsonOptions['visual']['ShowPinFormUploading'] = $ShowPinFormUploading;
-$jsonOptions['visual']['MemberArea'] = !empty($MemberArea) ? 1 : 0;
-$jsonOptions['visual']['MemberAreaPerShortcode'] = 2;
-foreach(array('ShowShareButtonGallery','ShowProfileGallery') as $cgCardOption){
-    if(!empty($isNewGallery)){
-        $jsonOptions['visual'][$cgCardOption] = 1;
-    }elseif(isset($_POST['multiple-pics']['cg_gallery']['visual'][$cgCardOption])){
-        $jsonOptions['visual'][$cgCardOption] = !empty($_POST['multiple-pics']['cg_gallery']['visual'][$cgCardOption]) ? 1 : 0;
-    }else{
-        $jsonOptions['visual'][$cgCardOption] = cg_gallery_card_option_enabled($jsonOptions,$cgCardOption) ? 1 : 0;
-    }
-}
 
 $jsonOptions['visual']['EnableSwitchStyleGalleryButton'] = $EnableSwitchStyleGalleryButton;
 $jsonOptions['visual']['SwitchStyleGalleryButtonOnlyTopControls'] = $SwitchStyleGalleryButtonOnlyTopControls;
 $jsonOptions['visual']['ShareButtons'] = $ShareButtons;
 $jsonOptions['visual']['TextBeforeWpPageEntry'] = $TextBeforeWpPageEntry;
-$jsonOptions['visual']['TextBeforeWpPageParent'] = $TextBeforeWpPageParent;
 $jsonOptions['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
-$jsonOptions['visual']['TextAfterWpPageParent'] = $TextAfterWpPageParent;
 $jsonOptions['visual']['ForwardToWpPageEntry'] = $ForwardToWpPageEntry;
 $jsonOptions['visual']['ForwardToWpPageEntryInNewTab'] = $ForwardToWpPageEntryInNewTab;
 $jsonOptions['visual']['ShowBackToGalleryButton'] = $ShowBackToGalleryButton;
-$jsonOptions['visual']['ShowBackToGalleriesButton'] = $ShowBackToGalleriesButton;
 $jsonOptions['visual']['BackToGalleryButtonText'] = $BackToGalleryButtonText;
 $jsonOptions['visual']['TextDeactivatedEntry'] = $TextDeactivatedEntry;
 $jsonOptions['visual']['AdditionalCssEntryLandingPage'] = $AdditionalCssEntryLandingPage;
 $jsonOptions['visual']['AdditionalCssGalleryPage'] = $AdditionalCssGalleryPage;
-$jsonOptions['visual']['HeaderWpPageEntry'] = $HeaderWpPageEntry;// since 28.0.4
-$jsonOptions['visual']['HeaderWpPageParent'] = $HeaderWpPageParent;// since 28.0.5
 
 $jsonOptions['visual']['EnableSwitchStyleImageViewButton'] = $EnableSwitchStyleImageViewButton;
 $jsonOptions['visual']['SwitchStyleImageViewButtonOnlyImageView'] = $SwitchStyleImageViewButtonOnlyImageView;
@@ -414,7 +372,6 @@ $jsonOptions['pro']['InformUserVoteMailInterval'] = $InformUserVoteMailInterval;
 $jsonOptions['pro']['InformUserComment'] = $InformUserComment;// is in contest_gal1ery_mail_user_vote table
 $jsonOptions['pro']['InformUserCommentMailInterval'] = $InformUserCommentMailInterval;// is in contest_gal1ery_mail_user_vote table
 $jsonOptions['pro']['BackToGalleryButtonURL'] = $BackToGalleryButtonURL;
-$jsonOptions['pro']['BackToGalleriesButtonURL'] = $BackToGalleriesButtonURL;
 $jsonOptions['pro']['WpPageParentRedirectURL'] = $WpPageParentRedirectURL;
 $jsonOptions['pro']['RedirectURLdeletedEntry'] = $RedirectURLdeletedEntry;
 /*$jsonOptions['pro']['BulkUploadType'] = $BulkUploadType;

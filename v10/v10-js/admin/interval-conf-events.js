@@ -5,134 +5,6 @@ jQuery(document).ready(function ($) {
     var $clickedDatepicker = undefined;
     var openedShortcode = '';
 
-    var setShortcodeIntervalNotice = function ($container,type,message) {
-        var $notice = $container.find('#cgShortcodeIntervalConfigurationNotice');
-        $notice.removeClass('cg_shortcode_interval_notice_warning cg_shortcode_interval_notice_error cg_shortcode_interval_notice_success');
-        if(!message){
-            $notice.addClass('cg_hide').text('');
-            return;
-        }
-        $notice.addClass('cg_shortcode_interval_notice_'+type).removeClass('cg_hide').text(message);
-    };
-
-    var clearShortcodeIntervalValidation = function ($container) {
-        $container.find('.cg_shortcode_interval_validation_error').removeClass('cg_shortcode_interval_validation_error');
-        var $notice = $container.find('#cgShortcodeIntervalConfigurationNotice');
-        if($notice.hasClass('cg_shortcode_interval_notice_error')){
-            setShortcodeIntervalNotice($container,'','');
-        }
-    };
-
-    var getActiveYear = function ($container) {
-        var year = $container.find('.cg_shortcode_conf_tab > div.active').attr('data-cg-year');
-        if(!year){
-            year = $container.find('.cgShortcodeIntervalConfiguration:not(.cg_hide)').attr('data-cg-year');
-        }
-        return year;
-    };
-
-    var setActiveYearInput = function ($container) {
-        $container.find('.cg_shortcode_interval_active_year').val(getActiveYear($container));
-    };
-
-    var getActiveYearConfiguration = function ($container) {
-        return $container.find('#cgShortcodeIntervalConfiguration'+getActiveYear($container));
-    };
-
-    var getSelectedIntervalType = function ($yearConfiguration) {
-        var intervalType = $yearConfiguration.find('.cg_main_options_interval_type .cg_view_option_radio_multiple_input_field:checked').val();
-        return intervalType ? intervalType : 'monthly';
-    };
-
-    var hasMonthlyRange = function ($yearConfiguration) {
-        var hasRange = false;
-        $yearConfiguration.find('.cg_shortcode_interval_datepicker_row[data-cg-interval-type="monthly"]').each(function () {
-            if($(this).find('.cg_shortcode_interval_datepicker_input_start').val() && $(this).find('.cg_shortcode_interval_datepicker_input_end').val()){
-                hasRange = true;
-                return false;
-            }
-        });
-        return hasRange;
-    };
-
-    var hasWeeklyRange = function ($yearConfiguration) {
-        var $weeklyRow = $yearConfiguration.find('.cg_shortcode_interval_datepicker_row[data-cg-interval-type="weekly"]');
-        return !!($weeklyRow.find('.cg_days_select_start').val() && $weeklyRow.find('.cg_days_select_end').val());
-    };
-
-    var hasInactiveSelectedIntervalSettings = function ($container) {
-        var $yearConfiguration = getActiveYearConfiguration($container);
-        var intervalType = getSelectedIntervalType($yearConfiguration);
-        if(intervalType=='monthly'){
-            return hasMonthlyRange($yearConfiguration);
-        }
-        if(intervalType=='weekly'){
-            return hasWeeklyRange($yearConfiguration);
-        }
-        if(intervalType=='daily'){
-            return true;
-        }
-        return false;
-    };
-
-    var setIntervalActivation = function ($container,isChecked) {
-        var $activate = $container.find('#cgShortcodeIntervalConfigurationActivate');
-        $activate.prop('checked',isChecked);
-        if(isChecked){
-            $activate.closest('.cg_view_option_checkbox').removeClass('cg_view_option_unchecked').addClass('cg_view_option_checked');
-        }else{
-            $activate.closest('.cg_view_option_checkbox').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
-        }
-    };
-
-    var updateInactiveIntervalWarning = function ($container) {
-        var $activate = $container.find('#cgShortcodeIntervalConfigurationActivate');
-        if(!$activate.prop('checked') && hasInactiveSelectedIntervalSettings($container)){
-            setShortcodeIntervalNotice($container,'warning','Selected interval settings are saved but ignored until interval restriction is enabled.');
-            return;
-        }
-        var $notice = $container.find('#cgShortcodeIntervalConfigurationNotice');
-        if($notice.hasClass('cg_shortcode_interval_notice_warning')){
-            setShortcodeIntervalNotice($container,'','');
-        }
-    };
-
-    var activateIntervalAfterUserSelection = function ($container) {
-        var $activate = $container.find('#cgShortcodeIntervalConfigurationActivate');
-        clearShortcodeIntervalValidation($container);
-        if(!$activate.prop('checked')){
-            setIntervalActivation($container,true);
-            setShortcodeIntervalNotice($container,'success','Interval restriction was enabled automatically because you selected interval settings.');
-        }
-    };
-
-    var validateActiveIntervalConfiguration = function ($container) {
-        setActiveYearInput($container);
-        clearShortcodeIntervalValidation($container);
-
-        if(!$container.find('#cgShortcodeIntervalConfigurationActivate').prop('checked')){
-            updateInactiveIntervalWarning($container);
-            return true;
-        }
-
-        var $yearConfiguration = getActiveYearConfiguration($container);
-        var intervalType = getSelectedIntervalType($yearConfiguration);
-
-        if(intervalType=='monthly' && !hasMonthlyRange($yearConfiguration)){
-            $yearConfiguration.find('.cg_main_options_monthly').addClass('cg_shortcode_interval_validation_error');
-            setShortcodeIntervalNotice($container,'error','Please select at least one monthly date range before saving, or disable interval restriction.');
-            return false;
-        }
-
-        if(intervalType=='weekly' && !hasWeeklyRange($yearConfiguration)){
-            $yearConfiguration.find('.cg_main_options_weekly').addClass('cg_shortcode_interval_validation_error');
-            setShortcodeIntervalNotice($container,'error','Please select a weekly start day and end day before saving, or disable interval restriction.');
-            return false;
-        }
-
-        return true;
-    };
-
     $(document).on('click','.td_gallery_info_shortcode_conf_status',function (e) {
         $(this).parent().find('.td_gallery_info_shortcode_conf').click();
     });
@@ -218,14 +90,10 @@ jQuery(document).ready(function ($) {
                     maxDate:moment(momentMaxDate),
                 };
 
-                debugger
-
                 if(jsonOptions[openedShortcode] && jsonOptions[openedShortcode][year] && jsonOptions[openedShortcode][year]['monthly'] && jsonOptions[openedShortcode][year]['monthly'][monthName]
                     && jsonOptions[openedShortcode][year]['monthly'][monthName].fromDate  && jsonOptions[openedShortcode][year]['monthly'][monthName].toDate){
-                    //pickerSettings.startDate = new Date(jsonOptions[openedShortcode][year]['monthly'][monthName].fromDate);
-                    //pickerSettings.endDate =  new Date(jsonOptions[openedShortcode][year]['monthly'][monthName].toDate);
-                    pickerSettings.startDate = moment(jsonOptions[openedShortcode][year]['monthly'][monthName].fromDate);// has to be done with moment.js
-                    pickerSettings.endDate = moment(jsonOptions[openedShortcode][year]['monthly'][monthName].toDate);// has to be done with moment.js
+                    pickerSettings.startDate = new Date(jsonOptions[openedShortcode][year]['monthly'][monthName].fromDate);
+                    pickerSettings.endDate =  new Date(jsonOptions[openedShortcode][year]['monthly'][monthName].toDate);
                 }
 
                 $(this).daterangepicker(
@@ -237,13 +105,11 @@ jQuery(document).ready(function ($) {
 
         cgJsClassAdmin.options.functions.addCheckedUncheckedClasses(jQuery);
 
-        //if(!cgJsClassAdmin.index.vars.isIntervalConfEventsLoaded){
+        if(!cgJsClassAdmin.index.vars.isIntervalConfEventsLoaded){
             // events should be initiated only one time!!!
-            //cgJsClassAdmin.index.vars.isIntervalConfEventsLoaded = true;
-        //}
-
-        // has to be initiated every time, because might be changed
-        cgJsClassAdmin.options.functions.initOptionsClickEvents(true);
+            cgJsClassAdmin.options.functions.initOptionsClickEvents(true);
+            cgJsClassAdmin.index.vars.isIntervalConfEventsLoaded = true;
+        }
 
         $cgShortcodeIntervalConfigurationForm.addClass('cg_hide');
         $cgShortcodeIntervalConfigurationContainer.removeClass('cg_hide');
@@ -261,17 +127,10 @@ jQuery(document).ready(function ($) {
 
         $cgShortcodeIntervalConfigurationContainer.find('.cg_shortcode_conf_title_main').text($(this).attr('data-cg-title-main'));
         $cgShortcodeIntervalConfigurationContainer.find('.cg_shortcode_conf_title_sub').text($(this).attr('data-cg-title-sub'));
-        if($(this).attr('data-cg-shortcode')=='cg_users_reg'){
-            $cgShortcodeIntervalConfigurationContainer.find('.cg_shortcode_conf_activate_type').text($(this).attr('data-cg-title-sub'));
-        }else{
-            $cgShortcodeIntervalConfigurationContainer.find('.cg_shortcode_conf_activate_type').text($(this).attr('data-cg-shortcode'));
-        }
+        $cgShortcodeIntervalConfigurationContainer.find('.cg_shortcode_conf_activate_type').text($(this).attr('data-cg-shortcode'));
 
         $cgShortcodeIntervalConfigurationContainer.attr('data-cg-shortcode',shortcode);
         $cgShortcodeIntervalConfigurationContainer.find('.shortcodeType').val(shortcode);
-        setActiveYearInput($cgShortcodeIntervalConfigurationContainer);
-        setShortcodeIntervalNotice($cgShortcodeIntervalConfigurationContainer,'','');
-        clearShortcodeIntervalValidation($cgShortcodeIntervalConfigurationContainer);
 
         var jsonOptions = cgJsClassAdmin.index.vars.cgOptionsJson.interval;
         //var jsonOptions = {};
@@ -367,12 +226,7 @@ jQuery(document).ready(function ($) {
 
                 if(option){
                     $(this).find('.cg_view_option_select').removeClass('cg_hide');
-                    console.log('option start date');
-                    console.log(option);
-                    //var startDate = new Date(option);
-                    var startDate = moment(option).toDate();// has to be done with moment.js
-                    console.log('startDate')
-                    console.log(startDate)
+                    var startDate = new Date(option);
                     var dayOfMonth = startDate.getDate();
                     if(dayOfMonth<10){
                         dayOfMonth = '0'+String(dayOfMonth);
@@ -384,8 +238,7 @@ jQuery(document).ready(function ($) {
                 var option = getOptionValue(shortcode,jsonOptions,intervalType,$(this),'toDate');
                 $(this).find('.cg_shortcode_interval_datepicker_input_end').attr('name',shortcode+'['+$(this).attr('data-cg-year')+']['+$(this).attr('data-cg-interval-type')+']['+$(this).attr('data-cg-month')+'][toDate]').val(((option) ? option : ''));
                 if(option){
-                    //var endDate = new Date(option);
-                    var endDate = moment(option).toDate();// has to be done with moment.js
+                    var endDate = new Date(option);
                     var dayOfMonth = endDate.getDate();
                     if(dayOfMonth<10){
                         dayOfMonth = '0'+String(dayOfMonth);
@@ -430,8 +283,6 @@ jQuery(document).ready(function ($) {
             }
         });
 
-        updateInactiveIntervalWarning($cgShortcodeIntervalConfigurationContainer);
-
         $('.cg_shortcode_interval_datepicker').on('show.daterangepicker', function(ev, picker) {
             picker.container.addClass('cg_visibility_hidden');
             if(!picker.container.find('drp-calendar.left .active.start-date.available:not(.ends)').length){
@@ -459,8 +310,6 @@ jQuery(document).ready(function ($) {
         $('.cg_shortcode_interval_datepicker').on('apply.daterangepicker', function(ev, picker) {
 
             var $cg_shortcode_interval_datepicker_row = $clickedDatepicker.closest('.cg_shortcode_interval_datepicker_row');
-            console.log('picker.startDate._d')
-            console.log(picker.startDate._d)
             $cg_shortcode_interval_datepicker_row.find('.cg_shortcode_interval_datepicker_input_start').val(moment(picker.startDate._d).format('YYYY-MM-DD'));
             $cg_shortcode_interval_datepicker_row.find('.cg_shortcode_interval_datepicker_input_end').val(moment(picker.endDate._d).format('YYYY-MM-DD'));
             $cg_shortcode_interval_datepicker_row.find('.cg_view_option_select').removeClass('cg_hide');
@@ -479,7 +328,6 @@ jQuery(document).ready(function ($) {
             //var dateEndString = days[picker.endDate._d.getDay()] + ' ' +dayOfMonth;
             var dateEndString = dayOfMonth + '  (' + days[picker.endDate._d.getDay()]+')';
             $cg_shortcode_interval_datepicker_row.find('.cg_shortcode_interval_time_set_date_end').text(dateEndString);
-            activateIntervalAfterUserSelection($('#cgShortcodeIntervalConfigurationContainer'));
 
         });
 
@@ -488,7 +336,6 @@ jQuery(document).ready(function ($) {
             $cg_shortcode_interval_datepicker_row.find('.cg_view_option_select').addClass('cg_hide');
             $cg_shortcode_interval_datepicker_row.find('.cg_shortcode_interval_datepicker_input_start').val('');
             $cg_shortcode_interval_datepicker_row.find('.cg_shortcode_interval_datepicker_input_end').val('');
-            validateActiveIntervalConfiguration($('#cgShortcodeIntervalConfigurationContainer'));
         });
 
 
@@ -505,19 +352,16 @@ jQuery(document).ready(function ($) {
         var shortcode = $cgShortcodeIntervalConfigurationContainer.attr('data-cg-shortcode');
         var $cgShortcodeIntervalConfiguration = $('#cgShortcodeIntervalConfiguration'+year);
         $cgShortcodeIntervalConfiguration.removeClass('cg_hide');
-        var $cg_main_options_interval_type = $cgShortcodeIntervalConfiguration.find('.cg_main_options_interval_type');
+        var $cg_main_options_interval_type = $cgShortcodeIntervalConfiguration.find('cg_main_options_interval_type');
 
         var jsonOptions = cgJsClassAdmin.index.vars.cgOptionsJson.interval;
         //var jsonOptions = {};
 
-        var option = getOptionValue(shortcode,jsonOptions,undefined,$cg_main_options_interval_type,undefined,true);
-        $cg_main_options_interval_type.find('.cg_view_option_radio_multiple_input_field').attr('name',shortcode+'['+$cg_main_options_interval_type.attr('data-cg-year')+'][selectedIntervalType]').prop('checked',false).removeAttr('checked');
-        $cg_main_options_interval_type.find('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_checked').addClass('cg_view_option_unchecked');
-        $cg_main_options_interval_type.find('.cg_view_option_radio_multiple_input_field[value="'+option+'"]').attr('checked','checked').prop('checked',true).closest('.cg_view_option_radio_multiple_input').removeClass('cg_view_option_unchecked').addClass('cg_view_option_checked');
-        $cgShortcodeIntervalConfiguration.find('.cg_main_options_shortcode_interval').addClass('cg_hide');
-        $cgShortcodeIntervalConfiguration.find('.cg_main_options_'+option).removeClass('cg_hide');
-        setActiveYearInput($cgShortcodeIntervalConfigurationContainer);
-        updateInactiveIntervalWarning($cgShortcodeIntervalConfigurationContainer);
+        var option = getOptionValue(shortcode,jsonOptions,undefined,$cgShortcodeIntervalConfiguration,undefined,true);
+        $cg_main_options_interval_type.find('.cg_view_option_radio_multiple_input_field').attr('name',shortcode+'['+$cg_main_options_interval_type.attr('data-cg-year')+'][selectedIntervalType]');
+        $cg_main_options_interval_type.find('.cg_view_option_radio_multiple_input_field[value="'+option+'"]').attr('checked','checked').closest('.cg_view_option_radio_multiple_input').addClass('cg_view_option_checked');
+        $cg_main_options_interval_type.find('.cg_main_options_shortcode_interval').addClass('cg_hide');
+        $cg_main_options_interval_type.find('.cg_main_options_'+option).removeClass('cg_hide');
 
     });
 
@@ -526,26 +370,6 @@ jQuery(document).ready(function ($) {
         var $cgShortcodeIntervalConfiguration = $(this).closest('.cgShortcodeIntervalConfiguration');
         $cgShortcodeIntervalConfiguration.find('.cg_main_options_shortcode_interval').addClass('cg_hide');
         $cgShortcodeIntervalConfiguration.find('.cg_main_options_shortcode_interval.cg_main_options_'+intervalType).removeClass('cg_hide');
-        var $cgShortcodeIntervalConfigurationContainer = $('#cgShortcodeIntervalConfigurationContainer');
-        setActiveYearInput($cgShortcodeIntervalConfigurationContainer);
-        activateIntervalAfterUserSelection($cgShortcodeIntervalConfigurationContainer);
-    });
-
-    $(document).on('change','#cgShortcodeIntervalConfigurationContainer .cg_days_select_start, #cgShortcodeIntervalConfigurationContainer .cg_days_select_end, #cgShortcodeIntervalConfigurationContainer .cg-hourspicker-from-left, #cgShortcodeIntervalConfigurationContainer .cg-minutespicker-from-left, #cgShortcodeIntervalConfigurationContainer .cg-hourspicker-from-right, #cgShortcodeIntervalConfigurationContainer .cg-minutespicker-from-right',function () {
-        var $cgShortcodeIntervalConfigurationContainer = $('#cgShortcodeIntervalConfigurationContainer');
-        setActiveYearInput($cgShortcodeIntervalConfigurationContainer);
-        activateIntervalAfterUserSelection($cgShortcodeIntervalConfigurationContainer);
-    });
-
-    $(document).on('click','#cgShortcodeIntervalConfigurationActivate',function () {
-        var $cgShortcodeIntervalConfigurationContainer = $('#cgShortcodeIntervalConfigurationContainer');
-        setTimeout(function () {
-            if($cgShortcodeIntervalConfigurationContainer.find('#cgShortcodeIntervalConfigurationActivate').prop('checked')){
-                validateActiveIntervalConfiguration($cgShortcodeIntervalConfigurationContainer);
-            }else{
-                updateInactiveIntervalWarning($cgShortcodeIntervalConfigurationContainer);
-            }
-        },50);
     });
 
     // submit interval conf
@@ -553,14 +377,10 @@ jQuery(document).ready(function ($) {
     $(document).on('submit', '#cgShortcodeIntervalConfigurationForm', function (e) {
         e.preventDefault();
 
-        var $cgShortcodeIntervalConfigurationContainer = $('#cgShortcodeIntervalConfigurationContainer');
-        if(!validateActiveIntervalConfiguration($cgShortcodeIntervalConfigurationContainer)){
-            return;
-        }
-
         var form = document.getElementById('cgShortcodeIntervalConfigurationForm');
         var formPostData = new FormData(form);
 
+        var $cgShortcodeIntervalConfigurationContainer = $('#cgShortcodeIntervalConfigurationContainer');
         var $cgShortcodeIntervalConfigurationForm = $cgShortcodeIntervalConfigurationContainer.find('#cgShortcodeIntervalConfigurationForm');
         $cgShortcodeIntervalConfigurationForm.addClass('cg_hide');
         $cgShortcodeIntervalConfigurationContainer.find('.cg-lds-dual-ring-gallery-hide').removeClass('cg_hide');
@@ -583,20 +403,8 @@ jQuery(document).ready(function ($) {
 
                 var parser = new DOMParser();
                 var parsedHtml = parser.parseFromString(response, 'text/html');
-                var $processingScripts = jQuery(parsedHtml).find('script[data-cg-processing="true"]');
-                var responseText = jQuery(parsedHtml).text().trim();
 
-                if(!$processingScripts.length){
-                    $cgShortcodeIntervalConfigurationContainer.find('.cg-lds-dual-ring-gallery-hide').addClass('cg_hide');
-                    $cgShortcodeIntervalConfigurationForm.removeClass('cg_hide');
-                    if(!responseText){
-                        responseText = 'Error: shortcode interval configuration could not be saved';
-                    }
-                    cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage(responseText);
-                    return;
-                }
-
-                $processingScripts.each(function () {
+                jQuery(parsedHtml).find('script[data-cg-processing="true"]').each(function () {
                     var script = jQuery(this).html();
                     eval(script);
                 });
@@ -606,9 +414,6 @@ jQuery(document).ready(function ($) {
                 cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Changes saved',true);
 
             }).fail(function (xhr, status, error) {
-                $cgShortcodeIntervalConfigurationContainer.find('.cg-lds-dual-ring-gallery-hide').addClass('cg_hide');
-                $cgShortcodeIntervalConfigurationForm.removeClass('cg_hide');
-                cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Error: shortcode interval configuration could not be saved');
                 console.log('response error');
                 console.log(error);
             }).always(function () {

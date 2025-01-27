@@ -37,7 +37,6 @@ jQuery(document).ready(function ($) {
         }
 
         if(order==1){
-            cgJsClassAdmin.gallery.vars.$cg_backend_info_container.find('.cg_backend_image_preview').removeClass('cg0degree cg90degree cg180degree cg270degree');
             cgJsClassAdmin.gallery.vars.$cg_backend_info_container.find('.cg_backend_image').removeClass('cg0degree cg90degree cg180degree  cg270degree').addClass('cg'+$(this).attr('data-cg-rThumb')+'degree');
         }
 
@@ -162,8 +161,6 @@ jQuery(document).ready(function ($) {
                     //cgJsClassAdmin.gallery.vars.isNewAddedEcommerceDownload = true;
                 }
             }
-
-            debugger
             // no watermark now before
             if(hasNewEcommerceDownloadEntry && false){
                 cgJsClassAdmin.gallery.functions.hideCgBackendBackgroundDropAndContainer();
@@ -192,7 +189,6 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click','#cgSortable .cg_manage_multiple_files_for_post,#cgSortable .cg_manage_multiple_files_for_post_prev,#cgSortable .cg_manage_multiple_files',function () {
         cgJsClassAdmin.gallery.functions.removeUsedFrames();
-        cgJsClassAdmin.gallery.functions.getAiPrompts(jQuery);
         var realId = $(this).closest('.cgSortableDiv').attr('data-cg-real-id');
         cgJsClassAdmin.gallery.vars.multipleFilesNewAdded[realId] = [];
         cgJsClassAdmin.gallery.functions.setMultipleFilesForPostBeforeClone($(this));

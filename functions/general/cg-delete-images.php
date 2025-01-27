@@ -6,15 +6,15 @@ if(!function_exists('cg_delete_images')){
 
         global $wpdb;
 
-        // Resolve all related tables once so the delete flow can remove the
-        // gallery row and every dependent record in a predictable order.
+// Set table names
 	    $tablename = $wpdb->prefix . "contest_gal1ery";
 	    $tablename_posts = $wpdb->prefix . "posts";
 	    $tablenameEntries = $wpdb->prefix . "contest_gal1ery_entries";
         $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
         $tablenameIp = $wpdb->prefix . "contest_gal1ery_ip";
         $tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
-        $tablename_wp_pdf_previews = $wpdb->base_prefix . "contest_gal1ery_pdf_previews";
+
+// Set table names --- END
 
         /*	$imageUnlinkOrigin = @$_POST['imageUnlinkOrigin'];
             $imageUnlink300 = @$_POST['imageUnlink300'];
@@ -24,22 +24,12 @@ if(!function_exists('cg_delete_images')){
             $imageUnlink1920 = @$_POST['imageUnlink1920'];
             $imageFbHTMLUnlink = @$_POST['imageFbHTMLUnlink'];*/
 
-        // Resolve the gallery upload directory once because this helper removes
-        // both physical files and the generated JSON/cache artefacts around them.
+// Pics vom Server l�schen
+
+// Wordpress Uploadordner bestimmen. Array wird zur�ck gegeben.
         $upload_dir = wp_upload_dir();
 	    $imageArray = [];
-        $shouldDeleteOriginalImageSource = ((!empty($_POST['cgDeleteOriginalImageSourceAlso']) || $DeleteFromStorageIfDeletedInFrontend) && !$isConsecutiveDeletionOfDeletedWpUploads);
 
-        if(function_exists('cg_entry_watermark_collect_wp_upload_ids_for_gallery')){
-            $watermarkWpUploadIds = cg_entry_watermark_collect_wp_upload_ids_for_gallery($GalleryID,$deleteValuesArray);
-            if(!empty($watermarkWpUploadIds)){
-                $watermarkMode = ($shouldDeleteOriginalImageSource || $isConsecutiveDeletionOfDeletedWpUploads) ? 'cleanup_only' : 'restore_public';
-                cg_entry_watermark_restore_wp_upload_ids($watermarkWpUploadIds,$watermarkMode);
-            }
-        }
-
-        // Frontend polling watches these marker files to detect added or removed
-        // entries without rebuilding the complete gallery immediately.
         if(!is_dir($upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-or-removed-images')){
             mkdir($upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-or-removed-images',0755,true);
         }
@@ -56,46 +46,36 @@ if(!function_exists('cg_delete_images')){
             echo '<input type="hidden" disabled name="imageUnlink1920[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'-1920width.'.$value->ImgType.'" class="image-delete">';
             echo '<input type="hidden" disabled name="imageFbHTMLUnlink[]" value="/contest-gallery/gallery-id-'.$GalleryID.'/'.$value->Timestamp.'_'.$value->NamePic.'.html" class="image-delete">';*/
 
-            // Touch the per-entry marker file so lightweight frontend refresh
-            // checks can see that this ID changed.
+            // simply create empty file for later check
             $jsonFile = $upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/frontend-added-or-removed-images/'.$value.'.txt';
             $fp = fopen($jsonFile, 'w');
-            if(is_resource($fp)){
-                fwrite($fp, '');
-                fclose($fp);
-            }
+            fwrite($fp, '');
+            fclose($fp);
 
-            // Reload the row so file paths, attachment IDs and generated page IDs
-            // come from the current persisted entry state.
-            $imageData = $wpdb->get_row($wpdb->prepare(
-                "SELECT * FROM $tablename WHERE id = %d",
-                $value
-            ));
+            $imageData = $wpdb->get_row( "SELECT * FROM $tablename WHERE id = '$value' ");
 
-            // Remove the original file and all generated size variants from the
-            // gallery-specific uploads folder.
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".".$imageData->ImgType."")){
-                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".".$imageData->ImgType."");
             }
 
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-300width.".$imageData->ImgType."")){
-                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-300width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-300width.".$imageData->ImgType."");
             }
 
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-624width.".$imageData->ImgType."")){
-                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-624width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-624width.".$imageData->ImgType."");
             }
 
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1024width.".$imageData->ImgType."")){
-                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1024width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1024width.".$imageData->ImgType."");
             }
 
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1600width.".$imageData->ImgType."")){
-                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1600width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1600width.".$imageData->ImgType."");
             }
 
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1920width.".$imageData->ImgType."")){
-                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1920width.".$imageData->ImgType."");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."-1920width.".$imageData->ImgType."");
             }
 
             /*			if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic.".html")){
@@ -103,28 +83,20 @@ if(!function_exists('cg_delete_images')){
                         }*/
 
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."413.html")){
-                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."413.html");
+                @unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/".$imageData->Timestamp."_".$imageData->NamePic."413.html");
             }
 
-            // Remove the per-entry JSON payloads and any comment folder that was
-            // generated for frontend rendering.
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$value.".json")){
                 unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-data/image-data-".$value.".json");
             }
-
-            if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-stats/image-stats-".$value.".json")){
-                unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-stats/image-stats-".$value.".json");
-            }
-
             if(file_exists($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$value.".json")){
                 unlink($upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/image-comments-".$value.".json");
             }
 
-            // Remove the per-entry comment folder because older flows can store
-            // additional files there besides the flat JSON aggregate.
+            // remove possible comment files and comment folder
             $commentsFolder = $upload_dir['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments/ids/".$value;
             if(is_dir($commentsFolder)){
-                $commentsFiles = glob($commentsFolder.'/*');// get all files because legacy cleanup is not limited to JSON files
+                $commentsFiles = glob($commentsFolder.'/*');//  get all files for sure, als might not json files be there
                 if(count($commentsFiles)){
                     foreach ($commentsFiles as $commentsFile) {
                         unlink($commentsFile);
@@ -141,7 +113,6 @@ if(!function_exists('cg_delete_images')){
                 unset($imageArray[$value]);
             }
 
-            // Remove generated WordPress pages that were bound to this image.
             if(!empty($imageData->WpPage)){
                 wp_delete_post($imageData->WpPage,true);
             }
@@ -176,8 +147,6 @@ if(!function_exists('cg_delete_images')){
             $deleteParameters = '';
             $deleteParameters .= $value;
 
-            // Delete the gallery row and every direct child-table record that
-            // uses the picture ID as its foreign key.
             $wpdb->query( $wpdb->prepare(
                 "
                     $deleteQuery
@@ -213,14 +182,7 @@ if(!function_exists('cg_delete_images')){
                 $deleteParameters
             ));
 
-            if(!empty(get_option(cg_ecommerce_sale_draft_key($imageData->GalleryID,$value),array()))){
-                cg_remove_folder_recursively($upload_dir['basedir'].'/contest-gallery/gallery-id-'.absint($imageData->GalleryID).'/ecommerce/real-id-'.absint($value));
-            }
-            cg_ecommerce_sale_draft_delete($imageData->GalleryID,$value);
-
-            // Optionally delete the original WordPress attachment as well. The
-            // collected WpUpload IDs drive the later cross-gallery cleanup pass.
-            if($shouldDeleteOriginalImageSource && !empty($imageData->WpUpload)){
+            if(((!empty($_POST['cgDeleteOriginalImageSourceAlso']) OR $DeleteFromStorageIfDeletedInFrontend) AND !$isConsecutiveDeletionOfDeletedWpUploads) && !empty($imageData->WpUpload)){
 				if($imageData->ImgType==='ytb' || $imageData->ImgType==='twt' || $imageData->ImgType==='inst' || $imageData->ImgType==='tkt'){
 					$wpdb->query($wpdb->prepare(
 						"
@@ -231,39 +193,13 @@ if(!function_exists('cg_delete_images')){
 				}else{
 					wp_delete_attachment($imageData->WpUpload);
 					$deletedWpUploads[] = $imageData->WpUpload;
-
-                    if(!empty($imageData->PdfPreview)){
-                        // delete row in $tablename_wp_pdf_previews
-                        $WpUploadToDelete = $imageData->WpUpload;
-                        $wpdb->query("DELETE FROM $tablename_wp_pdf_previews WHERE WpUpload = $WpUploadToDelete");
-                        wp_delete_attachment($imageData->PdfPreview);
-                    }
-                    if(!empty($imageData->MultipleFiles) && $imageData->MultipleFiles!='""'){
-                        $MultipleFilesArray = unserialize($imageData->MultipleFiles);
-                        foreach ($MultipleFilesArray as $MultipleFile){
-                            if(!empty($MultipleFile['PdfPreview'])){
-                                // the $MultipleFile['WpUpload'] will be deleted in cg_delete_images_of_deleted_wp_uploads then
-                                // delete row in $tablename_wp_pdf_previews
-                                $WpUploadToDelete = $MultipleFile['WpUpload'];
-                                $wpdb->query("DELETE FROM $tablename_wp_pdf_previews WHERE WpUpload = $WpUploadToDelete");
-                                $PdfPreviewToDelete = $MultipleFile['PdfPreview'];
-                                wp_delete_attachment($PdfPreviewToDelete);
-                            }
-                        }
-                    }
 				}
 
             }
 
-            // Mark the entry as removed in all recent-ID trackers so segmented
-            // frontend sync can invalidate stale cached data.
-            cg1l_push_recent_id_file_all_types($GalleryID,$value,true);
-
         }
 
-        // Multi-file entries can point to additional WordPress attachments that
-        // are not deleted by the primary row cleanup above.
-	    if((!empty($MultipleFilesToDelete)) && $shouldDeleteOriginalImageSource){
+	    if((!empty($MultipleFilesToDelete)) && ((!empty($_POST['cgDeleteOriginalImageSourceAlso']) OR $DeleteFromStorageIfDeletedInFrontend) AND !$isConsecutiveDeletionOfDeletedWpUploads)){
             foreach ($MultipleFilesToDelete as $id => $fileDataForPost){
                 foreach ($fileDataForPost as $order => $fileData){
                     if(in_array($fileData['WpUpload'],$deletedWpUploads)===false){
@@ -274,28 +210,226 @@ if(!function_exists('cg_delete_images')){
             }
         }
 
-        // Legacy compatibility note: this area stayed in place after an older
-        // fix for missing gallery IDs during delete requests.
+        // korrekturskript wegen update 10.9.5.0.0 wo galery id nicht mitgechickt wurde und deswegen images nicht gelöscht worden sind
 
-	    // Legacy note: older runtime paths still watch these JSON side effects even
-        // though the former images.json bundle is obsolete since 22.0.0.
-        if(empty($imageArray) || !is_array($imageArray)){// data might already be corrected without active images in memory
+        // korrekturskript ENDE
+
+	    // images.json was used in older versions before 22.0.0, irrelevant now, but still will checked in many paces, has to be removed in the fture
+        if(empty($imageArray) || !is_array($imageArray)){// then data was corrected without having activated images
             $imageArray = [];
         }
-
-        static $cg1l_last_updated_done = false;
-
-        // Touch the gallery-wide update markers once per request so frontend
-        // timestamp polling notices the delete without excessive file churn.
-        if (!$cg1l_last_updated_done || time() > $cg1l_last_updated_done) {
-            $cg1l_last_updated_done = time();
-            cg1l_create_last_updated_time_file_all($GalleryID);
-        }
-
 
         return $deletedWpUploads;
 
     }
 }
+
+add_action('cg_delete_images_of_deleted_wp_uploads','cg_delete_images_of_deleted_wp_uploads');
+if(!function_exists('cg_delete_images_of_deleted_wp_uploads')){
+    function cg_delete_images_of_deleted_wp_uploads($deletedWpUploads){
+
+        global $wpdb;
+
+        $tablename = $wpdb->prefix . "contest_gal1ery";
+
+        // first delete multiple files and there if exists!!!!
+        // if is realIdSource then will be not completly deleted!
+        // replace query will be done additionally
+        // since v18.0.0 has to be done
+        $collect = "";
+
+        /*        var_dump('$deletedWpUploads 1');
+
+                echo "<pre>";
+                print_r($deletedWpUploads);
+                echo "</pre>";*/
+
+        // realIdSource can not be anymore, because must be deleted before
+        foreach ($deletedWpUploads as $value){
+            if(empty($collect)){
+                $collect .= "$tablename.MultipleFiles LIKE '%WpUpload\";i:$value;%'";
+            }else{
+                $collect .= " OR $tablename.MultipleFiles LIKE '%WpUpload\";i:$value;%'";
+            }
+        }
+
+        $filesWithDeletedWpUploadsInMultipleFiles = $wpdb->get_results( "SELECT * FROM $tablename WHERE ($collect) ORDER BY GalleryID DESC, id DESC");
+
+        $correctedRowObjects=[];
+
+        /*var_dump($filesWithDeletedWpUploadsInMultipleFiles);
+                echo "<pre>";
+                print_r($filesWithDeletedWpUploadsInMultipleFiles);
+                echo "</pre>";*/
+
+        if(count($filesWithDeletedWpUploadsInMultipleFiles)){
+
+            $queryInsertNewMultipleFiles = 'INSERT INTO  '.$tablename.' (id, MultipleFiles) VALUES ';
+            $queryHasRealIdDeleted = 'INSERT INTO '.$tablename.' (id, NamePic, ImgType, WpUpload, Width, Height, rThumb, Exif) VALUES ';
+            $queryHasRealIdDeletedCenterStringPart = '';
+
+            foreach ($filesWithDeletedWpUploadsInMultipleFiles as $rowObject){
+
+                $hasRealIdDeleted = false;
+
+                $MultipleFilesNewArray =[];
+                $MultipleFilesArray = unserialize($rowObject->MultipleFiles);
+                $newOrder = 1;
+                
+                if(!empty($MultipleFilesArray)){//check for sure if really exists and unserialize went right, because might happen that "" was in database from earlier versions
+                    foreach ($MultipleFilesArray as $order => $array){// als with realIdSource must be already deleted before
+                        if(!empty($array['isRealIdSource']) && in_array($array['WpUpload'],$deletedWpUploads)){
+                            $hasRealIdDeleted = true;
+                        }
+                        if(in_array($array['WpUpload'],$deletedWpUploads)){continue;}
+                        $MultipleFilesNewArray[$newOrder] = $array;
+                        $newOrder++;
+                    }
+                }
+
+                /*                var_dump($MultipleFilesNewArray);
+
+                                echo "<pre>";
+                                print_r($MultipleFilesNewArray);
+                                echo "</pre>";*/
+
+                if(!empty($MultipleFilesNewArray)){
+                    if($hasRealIdDeleted){
+                        $rowObject->NamePic = $MultipleFilesNewArray[1]['NamePic'];
+                        $rowObject->ImgType = $MultipleFilesNewArray[1]['ImgType'];
+                        $rowObject->WpUpload = $MultipleFilesNewArray[1]['WpUpload'];
+                        $rowObject->Width = $MultipleFilesNewArray[1]['Width'];
+                        $rowObject->Height = $MultipleFilesNewArray[1]['Height'];
+                        $rowObject->rThumb = $MultipleFilesNewArray[1]['rThumb'];
+                        $rowObject->Exif = $MultipleFilesNewArray[1]['Exif'];
+                        $rowObject->post_alt = $MultipleFilesNewArray[1]['post_alt'];
+                        $rowObject->post_title = $MultipleFilesNewArray[1]['post_title'];
+                        $rowObject->post_title = $MultipleFilesNewArray[1]['post_title'];
+                        $rowObject->post_name = $MultipleFilesNewArray[1]['post_name'];
+                        $rowObject->post_content = $MultipleFilesNewArray[1]['post_content'];
+                        $rowObject->post_excerpt = $MultipleFilesNewArray[1]['post_excerpt'];
+                        $rowObject->post_date = $MultipleFilesNewArray[1]['post_date'];
+
+                        $correctedRowObjects[] = $rowObject;
+                        $queryHasRealIdDeletedCenterStringPart .= "('$rowObject->id', '".($MultipleFilesNewArray[1]['NamePic'])."', '".($MultipleFilesNewArray[1]['ImgType'])."','".($MultipleFilesNewArray[1]['WpUpload'])."','".(intval($MultipleFilesNewArray[1]['Width']))."','".(intval($MultipleFilesNewArray[1]['Height']))."','".(intval($MultipleFilesNewArray[1]['rThumb']))."','".($MultipleFilesNewArray[1]['Exif'])."'),";
+                    }
+
+                    if(count($MultipleFilesNewArray)>1){
+                        $MultipleFilesNewSerialized = serialize($MultipleFilesNewArray);
+                        $queryInsertNewMultipleFiles .= "('$rowObject->id', '".($MultipleFilesNewSerialized)."'),";
+                    }else{// then count($MultipleFilesNewArray) must be == 1
+                        $queryInsertNewMultipleFiles .= "('$rowObject->id', ''),";
+                    }
+                }else{// then must be completely deleted, realIdSource and all additional files
+                    $deletedWpUploads[] = $rowObject->id;
+                }
+
+            }
+
+
+            $queryInsertNewMultipleFiles = substr($queryInsertNewMultipleFiles, 0, -1);
+            $queryInsertNewMultipleFiles .= " ON DUPLICATE KEY UPDATE MultipleFiles = VALUES(MultipleFiles)";
+            /*            echo "<br>";
+                        var_dump('$queryInsertNewMultipleFiles');
+                        var_dump($queryInsertNewMultipleFiles);*/
+            $wpdb->query($queryInsertNewMultipleFiles);
+
+            if(!empty($queryHasRealIdDeletedCenterStringPart)){
+                $queryHasRealIdDeleted = substr($queryHasRealIdDeleted.$queryHasRealIdDeletedCenterStringPart, 0, -1);
+                $queryHasRealIdDeleted .= " ON DUPLICATE KEY UPDATE NamePic = VALUES(NamePic), ImgType = VALUES(ImgType), WpUpload = VALUES(WpUpload), Width = VALUES(Width), Height = VALUES(Height),  rThumb = VALUES(rThumb), Exif = VALUES(Exif)";
+                /*                echo "<br>";
+                                var_dump('$queryHasRealIdDeleted');
+                                var_dump($queryHasRealIdDeleted);*/
+                $wpdb->query($queryHasRealIdDeleted);
+            }
+
+        }
+
+        /*        var_dump('$deletedWpUploads 2');
+
+                echo "<pre>";
+                print_r($deletedWpUploads);
+                echo "</pre>";*/
+
+        // then delete rest wp uploads
+
+        $collect = '';
+
+        foreach ($deletedWpUploads as $value){
+            if(empty($collect)){
+                $collect .= 'WpUpload='.$value;
+            }else{
+                $collect .= ' OR WpUpload='.$value;
+            }
+        }
+
+        // in case $_POST['cgDeleteOriginalImageSourceAlso'] is sent or $DeleteFromStorageIfDeletedInFrontend and frontend delete will be done, deleted wpuploads be returned,
+        // so all entries in all galleries will be deleted from the image, after wp uploads were deleted from space
+        $deletedImages = $wpdb->get_results( "SELECT id, GalleryID FROM $tablename WHERE ($collect) ORDER BY GalleryID DESC, id DESC");
+
+        $deletedImagesSortedByGalleryIdArrayWithObjects = array();
+
+        /*        var_dump('$deletedImages');
+                echo "<pre>";
+                print_r($deletedImages);
+                echo "<pre>";*/
+
+        if(count($deletedImages)){
+
+            foreach ($deletedImages as $rowObject){
+                if(empty($deletedImagesSortedByGalleryIdArrayWithObjects[$rowObject->GalleryID])){
+                    $deletedImagesSortedByGalleryIdArrayWithObjects[$rowObject->GalleryID] = array();
+                }
+                $deletedImagesSortedByGalleryIdArrayWithObjects[$rowObject->GalleryID][$rowObject->id] = $rowObject->id;// $rowObject->id as key because same system as always
+            }
+
+            /*            var_dump('$deletedImagesSortedByGalleryIdArrayWithObjects');
+                        echo "<pre>";
+                        print_r($deletedImagesSortedByGalleryIdArrayWithObjects);
+                        echo "<pre>";*/
+
+            foreach ($deletedImagesSortedByGalleryIdArrayWithObjects as $GalleryID => $deleteValuesArray){
+                cg_delete_images($GalleryID,$deleteValuesArray,array(),false,true);
+            }
+
+        }
+
+        if(count($correctedRowObjects)){
+            /*            var_dump('$correctedRowObjects');
+                        echo "<pre>";
+                        print_r($correctedRowObjects);
+                        echo "<pre>";*/
+
+            $correctedRowObjectsSortedByGalleryID = [];
+            $ExifDataByRealIds = [];
+            foreach ($correctedRowObjects as $rowObject){
+                if(empty($rowObject->Active)){continue;}// get only active to set array in json files
+                $ExifDataByRealIds[$rowObject->id] = $rowObject->Exif;
+                if(empty($correctedRowObjectsSortedByGalleryID[$rowObject->GalleryID])){
+                    $correctedRowObjectsSortedByGalleryID[$rowObject->GalleryID] = [];
+                }
+                $correctedRowObjectsSortedByGalleryID[$rowObject->GalleryID][] = $rowObject;
+            }
+            $thumbSizesWp = array();
+            $thumbSizesWp['thumbnail_size_w'] = get_option("thumbnail_size_w");
+            $thumbSizesWp['medium_size_w'] = get_option("medium_size_w");
+            $thumbSizesWp['large_size_w'] = get_option("large_size_w");
+            $wp_upload_dir = wp_upload_dir();
+
+            /*            var_dump('$correctedRowObjectsSortedByGalleryID');
+                        echo "<pre>";
+                        print_r($correctedRowObjectsSortedByGalleryID);
+                        echo "<pre>";*/
+
+            foreach ($correctedRowObjectsSortedByGalleryID as $GalleryID => $rowObjectsArray){
+                cg_set_json_data_of_row_objects($rowObjectsArray,$GalleryID,$wp_upload_dir,$thumbSizesWp,$ExifDataByRealIds);
+            }
+
+        }
+
+    }
+}
+
+
 
 ?>

@@ -59,39 +59,32 @@ if(!empty($_POST['cg_create'])){
 
     // input options
     $confirmation_text = '<p>Your entry was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
-<br/><br/>This text can be configurated in "Edit options" > "Upload options" > "Upload form shortcode configuration"<br/><br/>
-"Automatically activate users files after frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
+<br/><br/>This text can be configurated in "Edit options" > "Contact options" > "Upload form shortcode configuration"<br/><br/>
+"Automatically activate users files after frontend upload" can be activated/deactivated in "Edit options" >>> "Contact options"
 </p>';
     $confirmation_text = htmlentities($confirmation_text, ENT_QUOTES);
 
     // NICHT LÖSCHEN!!!! $GalleryUploadConfirmationText wird in create-options nicht neu kreiert
     $GalleryUploadConfirmationText = '<p>Your entry was successful<br><br><br><b>Note for first time Contest Gallery user:</b>
-<br/><br/>This text can be configurated in "Edit options" > "Upload options" > "In gallery upload form configuration"<br/><br/>
-"Automatically activate users entries after successful frontend upload" can be activated/deactivated in "Edit options" >>> "Upload options"
+<br/><br/>This text can be configurated in "Edit options" > "Contact options" > "In gallery contact form configuration"<br/><br/>
+"Automatically activate users entries after successful frontend contact" can be activated/deactivated in "Edit options" >>> "Contact options"
 </p>';
     $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES);
-    $ShowRefreshButtonAfterUpload = 0;
 
     // pro options
+
     $ForwardAfterRegText = 'Thank you for your registration<br/>Check your email account to confirm your email and complete the registration. If you don\'t see any message then plz check also the spam folder.';
     $ForwardAfterLoginText = 'You are now logged in. Have fun with contest.';
     $TextEmailConfirmation = 'Complete your registration by clicking on the link below: <br/><br/> $regurl$';
-    $TextPinConfirmation = 'Complete your registration by clicking on the PIN below: <br/><br/> $pin$';
-    $RegPinSubject = 'Your Verification PIN: $pin$';
-    $TextAfterEmailConfirmation = 'Email confirmed — you can now participate in the contest.';
-    $TextAfterPinConfirmation = 'PIN verified — you can now participate in the contest.';
-    $RegUserUploadOnlyText = '<p style="text-align: center;">You have to be registered and logged in to add an entry.</p>';
+    $TextAfterEmailConfirmation = 'Thank you for your registration. You are now able to login and to take part on the contest.';
+    $RegUserUploadOnlyText = 'You have to be registered and logged in to add an entry.';
     // Determine email of blog admin and variables for email table
     $RegMailAddressor = trim(get_option('blogname'));
     $RegMailReply = get_option('admin_email');
-    $RegMailFrom = $RegMailReply;
     $RegMailSubject = 'Please complete your registration';
-    $FeVotingIconType = 'star';
-    $VotingCommentNumberFormat = 'dot';
 
     include('json-values.php');
-    $ShowNickname = 1;
-    $ShowProfileImage = 1;
+
     include('create-options.php');
 
     //$nextIDgallery = $wpdb->get_var("SELECT MAX(id) FROM $tablenameOptions");
@@ -109,11 +102,11 @@ if(!empty($_POST['cg_create'])){
 
     // cg_gallery_user shortcode
 	$array = cg_post_type_parent_galleries_array($nextIDgallery,'user');
-	$WpPageParentUser = wp_insert_post($array);
+    $WpPageParentUser = wp_insert_post($array);
 
     // cg_gallery_no_voting shortcode
 	$array = cg_post_type_parent_galleries_array($nextIDgallery,'no-voting');
-	$WpPageParentNoVoting = wp_insert_post($array);
+    $WpPageParentNoVoting = wp_insert_post($array);
 
     // cg_gallery_winner shortcode
 	$array = cg_post_type_parent_galleries_array($nextIDgallery,'winner');
@@ -129,13 +122,13 @@ if(!empty($_POST['cg_create'])){
 	cg_insert_into_contest_gal1ery_wp_pages($WpPageParentWinner);
 	cg_insert_into_contest_gal1ery_wp_pages($WpPageParentEcommerce);
 
-	$wpdb->update(
-		"$tablenameOptions",
-		array('WpPageParent' => $WpPageParent,'WpPageParentUser' => $WpPageParentUser,'WpPageParentNoVoting' => $WpPageParentNoVoting,'WpPageParentWinner' => $WpPageParentWinner,'WpPageParentEcommerce' => $WpPageParentEcommerce),
-		array('id' => $nextIDgallery),
-		array('%d','%d','%d','%d','%d'),
-		array('%d')
-	);
+    $wpdb->update(
+        "$tablenameOptions",
+        array('WpPageParent' => $WpPageParent,'WpPageParentUser' => $WpPageParentUser,'WpPageParentNoVoting' => $WpPageParentNoVoting,'WpPageParentWinner' => $WpPageParentWinner,'WpPageParentEcommerce' => $WpPageParentEcommerce),
+        array('id' => $nextIDgallery),
+        array('%d','%d','%d','%d','%d'),
+        array('%d')
+    );
 
     $tag = get_term_by('slug', ' contest-gallery-plugin-tag','post_tag');
     if(empty($tag)){
@@ -146,6 +139,7 @@ if(!empty($_POST['cg_create'])){
     }
 
     // Erschaffen eines Galerieordners
+
     $uploadFolder = wp_upload_dir();
     $galleryUpload = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$nextIDgallery.'';
     $galleryJsonFolder = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$nextIDgallery.'/json';
@@ -179,6 +173,18 @@ if(!empty($_POST['cg_create'])){
     fwrite($fp,'Removing json files manually will break functionality of your gallery');
     fclose($fp);
 
+    $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-categories.json', 'w');
+    fwrite($fp, json_encode(array()));
+    fclose($fp);
+
+    $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-form-upload.json', 'w');
+    fwrite($fp, json_encode(array()));
+    fclose($fp);
+
+    $fp = fopen($galleryUpload.'/json/'.$nextIDgallery.'-single-view-order.json', 'w');
+    fwrite($fp, json_encode(array()));
+    fclose($fp);
+
     $createdGallery = "true";
 
     $wpdb->query( $wpdb->prepare(
@@ -198,9 +204,7 @@ if(!empty($_POST['cg_create'])){
 					BorderRadiusUpload,BorderRadiusRegistry,BorderRadiusLogin, ThankVote,
                     CopyOriginalFileLink,ForwardOriginalFile,ShareButtons,
                     TextBeforeWpPageEntry,TextAfterWpPageEntry,ForwardToWpPageEntry,ForwardToWpPageEntryInNewTab,
-                    ShowBackToGalleryButton,BackToGalleryButtonText,TextDeactivatedEntry,
-                    ShowBackToGalleriesButton,ShowPinFormVoting,ShowPinFormUploading,AllowedUsersToVote,
-                    FeVotingIconType,UploadRealWatermarkSettings
+                    ShowBackToGalleryButton,BackToGalleryButtonText,TextDeactivatedEntry
 					 )
 					VALUES ( %s,%d,%s,%s,
 					%s,%s,%s,%s,%s,%s,
@@ -215,9 +219,7 @@ if(!empty($_POST['cg_create'])){
 					%d,%d,%d,%d,
 					%d,%d,%s,
 					%s,%s,%d,%d,
-					%d,%s,%s,
-					%d,%d,%d,%s,
-					%s,%s
+					%d,%s,%s
 					)
 				",
         '',$nextIDgallery,$CommentsAlignGallery,$RatingAlignGallery,
@@ -233,9 +235,7 @@ if(!empty($_POST['cg_create'])){
         $BorderRadiusUpload,$BorderRadiusRegistry,$BorderRadiusLogin,$ThankVote,
         $CopyOriginalFileLink,$ForwardOriginalFile,$ShareButtons,
         $TextBeforeWpPageEntry,$TextAfterWpPageEntry,$ForwardToWpPageEntry,$ForwardToWpPageEntryInNewTab,
-        $ShowBackToGalleryButton,$BackToGalleryButtonText,$TextDeactivatedEntry,
-        $ShowBackToGalleriesButton,$ShowPinFormVoting,$ShowPinFormUploading,$AllowedUsersToVote,
-        $FeVotingIconType,''
+        $ShowBackToGalleryButton,$BackToGalleryButtonText,$TextDeactivatedEntry
     ) );
 
     // $wpdb->insert( $tablename_options_input, array( 'id' => '', 'Forward' => 0, 'Forward_URL' => '', 'Confirmation_Text' => "$confirmationText" ));
@@ -250,6 +250,7 @@ if(!empty($_POST['cg_create'])){
         '',$nextIDgallery,$Forward,
         $Forward_URL,$confirmation_text
     ) );
+
 
 
     // Determine email of blog admin and variables for email table
@@ -272,14 +273,14 @@ if(!empty($_POST['cg_create'])){
         "
 				INSERT INTO $tablenameMail
 				( id, GalleryID, Admin,
-				Header,Reply,FromMail,CC,
+				Header,Reply,CC,
 				BCC,Url,Content)
 				VALUES ( %s,%d,%s,
-				%s,%s,%s,%s,
+				%s,%s,%s,
 				%s,%s,%s)
 			",
         '',$nextIDgallery,$from,
-        $HeaderActivationMail,$reply,$reply,'',
+        $HeaderActivationMail,$reply,'',
         '','',$Content
     ));
 
@@ -287,14 +288,14 @@ if(!empty($_POST['cg_create'])){
         "
 				INSERT INTO $tablename_mail_admin
 				( id, GalleryID, Admin, AdminMail,
-				Header,Reply,FromMail,CC,
+				Header,Reply,CC,
 				BCC,Url,Content)
 				VALUES ( %s,%d,%s,%s,
-				%s,%s,%s,%s,
+				%s,%s,%s,
 				%s,%s,%s)
 			",
         '',$nextIDgallery,$from,$AdminMail,
-        $HeaderAdminMail,'','','',
+        $HeaderAdminMail,'','',
         '','',$ContentAdminMail
     ));
 
@@ -302,14 +303,14 @@ if(!empty($_POST['cg_create'])){
         "
 				INSERT INTO $tablename_mail_user_upload
 				( id, GalleryID, InformUserUpload, Header, 
-				Subject,Reply,FromMail,CC,
+				Subject,Reply,CC,
 				BCC,Content,ContentInfoWithoutFileSource)
 				VALUES ( %s,%d,%d,%s,
-				%s,%s,%s,%s,
+				%s,%s,%s,
 				%s,%s,%s)
 			",
         '',$nextIDgallery, 0, $from,
-        $SubjectUserUpload,$reply,$reply,'',
+        $SubjectUserUpload,$reply,'',
         '',$ContentUserMail,0
     ));
 
@@ -320,14 +321,14 @@ if(!empty($_POST['cg_create'])){
         "
 				INSERT INTO $tablename_mail_user_comment
 				( id, GalleryID, InformUserComment, Header, 
-				Subject,Reply,FromMail,CC,
+				Subject,Reply,CC,
 				BCC,Content,URL,MailInterval)
 				VALUES ( %s,%d,%d,%s,
-				%s,%s,%s,%s,
+				%s,%s,%s,
 				%s,%s,%s,%s)
 			",
         '',$nextIDgallery, 0, $from,
-        $SubjectCommentMail,$reply,$reply,'',
+        $SubjectCommentMail,$reply,'',
         '',$ContentCommentMail,'','24h'
     ));
 
@@ -338,14 +339,14 @@ if(!empty($_POST['cg_create'])){
         "
 				INSERT INTO $tablename_mail_user_vote
 				( id, GalleryID, InformUserVote, Header, 
-				Subject,Reply,FromMail,CC,
+				Subject,Reply,CC,
 				BCC,Content,URL,MailInterval)
 				VALUES ( %s,%d,%d,%s,
-				%s,%s,%s,%s,
+				%s,%s,%s,
 				%s,%s,%s,%s)
 			",
         '',$nextIDgallery, 0, $from,
-        $SubjectVoteMail,$reply,$reply,'',
+        $SubjectVoteMail,$reply,'',
         '',$ContentVoteMail,'','24h'
     ));
 
@@ -357,16 +358,16 @@ if(!empty($_POST['cg_create'])){
         "
 				INSERT INTO $tablename_mail_confirmation
 				( id, GalleryID, Admin,
-				Header,Reply,FromMail,CC,
+				Header,Reply,CC,
 				BCC,Content,SendConfirm,
 				ConfirmationText,URL)
 				VALUES ( %s,%d,%s,
-				%s,%s,%s,%s,
+				%s,%s,%s,
 				%s,%s,%d,
 				%s,%s)
 			",
         '',$nextIDgallery,$from,
-        $HeaderConfirmationMail,$reply,$reply,'',
+        $HeaderConfirmationMail,$reply,'',
         '',$ContentConfirmationMail,0,
         $ConfirmationTextConfirmationMail,''
     ));
@@ -378,7 +379,6 @@ if(!empty($_POST['cg_create'])){
     //include(__DIR__ ."/../../update/update-contact-options-check/update-contact-options-check.php");
 
     $fieldContent['titel']="File upload";
-    $fieldContent['collapsed']="off";
 
     $imageF = 'image-f';
 
@@ -422,7 +422,9 @@ if(!empty($_POST['cg_create'])){
         4,$fieldContent,0,0,1,'',''
     ));
 
-    $imageIdFormInput = $wpdb->insert_id;
+
+    $imageIdFormInput = $wpdb->get_var( "SELECT id FROM $tablename_form_input WHERE GalleryID='$nextIDgallery' AND Field_Type='image-f' ");
+
 
     // comment field first, Form_Output will be also created later bottom
 
@@ -453,6 +455,7 @@ if(!empty($_POST['cg_create'])){
     $commentIdFormInput = $wpdb->insert_id;
 
     // add input comment field then, Form_Output will be also created later bottom
+
     $nfFieldsArray = array();
     // 1. Feldtitel
     $nfFieldsArray['titel']="Title";
@@ -479,18 +482,14 @@ if(!empty($_POST['cg_create'])){
 
     //$textIdFormInput = $wpdb->get_var( "SELECT id FROM $tablename_form_input WHERE GalleryID='$nextIDgallery' AND Field_Type='text-f' ");
 	$textIdFormInput = $wpdb->insert_id;
-	$titleUploadFieldId = $textIdFormInput;
-	$EcommerceTitleToSet = $titleUploadFieldId;
+	$EcommerceTitleToSet = $textIdFormInput;
 
     // Dann next ID hier einfügen zum anezgein in der Gallerie das Feld!!!!
     $wpdb->update(
         "$tablename_options_visual",
-        array(
-            'Field1IdGalleryView' => $titleUploadFieldId,
-            'Field1IdFullWindowBlogView' => $titleUploadFieldId
-        ),
+        array('Field1IdGalleryView' => $textIdFormInput),
         array('GalleryID' => $nextIDgallery),
-        array('%d','%d'),
+        array('%d'),
         array('%d')
     );
 
@@ -507,7 +506,7 @@ if(!empty($_POST['cg_create'])){
     // Dann next ID hier einfügen zum anezgein des alternative file type names in single view!!!!
     $wpdb->update(
         "$tablename_options_visual",
-        array('Field3IdGalleryView' => $titleUploadFieldId),
+        array('Field3IdGalleryView' => $textIdFormInput),
         array('GalleryID' => $nextIDgallery),
         array('%d'),
         array('%d')
@@ -531,19 +530,9 @@ if(!empty($_POST['cg_create'])){
 						VALUES ( %s,%d,%d,
 						%s,%d,%s)
 					",
-        '',$titleUploadFieldId,$nextIDgallery,
+        '',$textIdFormInput,$nextIDgallery,
         'text-f',1,'Title'
     ));
-
-    // since 29.0.0 text-f for SEO
-    $textIdFormInput = $wpdb->insert_id;
-    $wpdb->update(
-        "$tablename_options_visual",
-        array('Field2IdGalleryView' => $textIdFormInput),
-        array('GalleryID' => $nextIDgallery),
-        array('%d'),
-        array('%d')
-    );
 
     $wpdb->query($wpdb->prepare(
         "
@@ -586,10 +575,10 @@ if(!empty($_POST['cg_create'])){
 					( id, GalleryID, ForwardAfterRegUrl, ForwardAfterRegText,
 					ForwardAfterLoginUrlCheck,ForwardAfterLoginUrl,
 					ForwardAfterLoginTextCheck,ForwardAfterLoginText,
-					TextEmailConfirmation,TextPinConfirmation,RegPinSubject,TextAfterEmailConfirmation,TextAfterPinConfirmation,
-					RegMailAddressor,RegMailReply,RegMailFrom,RegMailSubject,RegUserUploadOnly,RegUserUploadOnlyText,
+					TextEmailConfirmation,TextAfterEmailConfirmation,
+					RegMailAddressor,RegMailReply,RegMailSubject,RegUserUploadOnly,RegUserUploadOnlyText,
 					Manipulate,ShowOther,CatWidget,Search,
-					GalleryUpload,GalleryUploadTextBefore,GalleryUploadTextAfter,GalleryUploadConfirmationText,ShowRefreshButtonAfterUpload,ShowNickname,MinusVote,SlideTransition,
+					GalleryUpload,GalleryUploadTextBefore,GalleryUploadTextAfter,GalleryUploadConfirmationText,ShowNickname,MinusVote,SlideTransition,
                     VotesInTime,VotesInTimeQuantity,VotesInTimeIntervalReadable,VotesInTimeIntervalSeconds,VotesInTimeIntervalAlertMessage,ShowExif,SliderFullWindow,
                     HideRegFormAfterLogin,HideRegFormAfterLoginShowTextInstead,HideRegFormAfterLoginTextToShow,
 					RegUserGalleryOnly,RegUserGalleryOnlyText,RegUserMaxUpload,IsModernFiveStar,
@@ -599,17 +588,16 @@ if(!empty($_POST['cg_create'])){
 					VoteMessageSuccessActive,VoteMessageWarningActive,VoteMessageSuccessText,VoteMessageWarningText,
 					CommNoteActive,ShowProfileImage,
 					AllowUploadJPG,AllowUploadPNG,AllowUploadGIF,AllowUploadICO,
-					AdditionalFiles,AdditionalFilesCount,ReviewComm,BackToGalleryButtonURL,BackToGalleriesButtonURL,WpPageParentRedirectURL,RedirectURLdeletedEntry,RegUserMaxUploadPerCategory,
-					ConsentYoutube,ConsentTwitter,ConsentInstagram,ConsentTikTok,
-					PdfPreviewBackend,PdfPreviewFrontend
+					AdditionalFiles,AdditionalFilesCount,ReviewComm,BackToGalleryButtonURL,WpPageParentRedirectURL,RedirectURLdeletedEntry,RegUserMaxUploadPerCategory,
+					ConsentYoutube,ConsentTwitter,ConsentInstagram,ConsentTikTok
 					)
 					VALUES (%s,%d,%s,%s,
 					%d,%s,
 					%d,%s,
-					%s,%s,%s,%s,%s,
-					%s,%s,%s,%s,%d,%s,
+					%s,%s,
+					%s,%s,%s,%d,%s,
 					%d,%d,%d,%d,
-					%d,%s,%s,%s,%d,%d,%d,%s,
+					%d,%s,%s,%s,%d,%d,%s,
                     %d,%d,%s,%d,%s,%d,%d,
                     %d,%d,%s,
                     %d,%s,%d,%d,
@@ -619,18 +607,17 @@ if(!empty($_POST['cg_create'])){
                     %d,%d,%s,%s,
                     %d,%d,
                     %d,%d,%d,%d,
-                    %d,%d,%d,%s,%s,%s,%s,%s,
-                    %d,%d,%d,%d,
-                    %d,%d
+                    %d,%d,%d,%s,%s,%s,%s,
+                    %d,%d,%d,%d
 					)
 				",
             '',$nextIDgallery,$ForwardAfterRegUrl,$ForwardAfterRegText,
             $ForwardAfterLoginUrlCheck,$ForwardAfterLoginUrl,
             $ForwardAfterLoginTextCheck,$ForwardAfterLoginText,
-            $TextEmailConfirmation,$TextPinConfirmation,$RegPinSubject,$TextAfterEmailConfirmation,$TextAfterPinConfirmation,
-            $RegMailAddressor,$RegMailReply,$RegMailFrom,$RegMailSubject,$RegUserUploadOnly,$RegUserUploadOnlyText,
+            $TextEmailConfirmation,$TextAfterEmailConfirmation,
+            $RegMailAddressor,$RegMailReply,$RegMailSubject,$RegUserUploadOnly,$RegUserUploadOnlyText,
             $Manipulate,$ShowOther,$CatWidget,$Search,
-            $GalleryUpload,$GalleryUploadTextBefore,$GalleryUploadTextAfter,$GalleryUploadConfirmationText,$ShowRefreshButtonAfterUpload,$ShowNickname,$MinusVote,$SlideTransition,
+            $GalleryUpload,$GalleryUploadTextBefore,$GalleryUploadTextAfter,$GalleryUploadConfirmationText,$ShowNickname,$MinusVote,$SlideTransition,
             $VotesInTime,$VotesInTimeQuantity,$VotesInTimeIntervalReadable,$VotesInTimeIntervalSeconds,$VotesInTimeIntervalAlertMessage,$ShowExif,$SliderFullWindow,
             $HideRegFormAfterLogin,$HideRegFormAfterLoginShowTextInstead,$HideRegFormAfterLoginTextToShow,
             $RegUserGalleryOnly,$RegUserGalleryOnlyText,$RegUserMaxUpload,$IsModernFiveStar,
@@ -640,9 +627,8 @@ if(!empty($_POST['cg_create'])){
             $VoteMessageSuccessActive,$VoteMessageWarningActive,$VoteMessageSuccessText,$VoteMessageWarningText,
             $CommNoteActive,$ShowProfileImage,
             $AllowUploadJPG,$AllowUploadPNG,$AllowUploadGIF,$AllowUploadICO,
-            $AdditionalFiles,$AdditionalFilesCount,$ReviewComm,$BackToGalleryButtonURL,$BackToGalleriesButtonURL,$WpPageParentRedirectURL,$RedirectURLdeletedEntry,$RegUserMaxUploadPerCategory,
-	        $ConsentYoutube,$ConsentTwitter,$ConsentInstagram,$ConsentTikTok,
-            $PdfPreviewBackend,$PdfPreviewFrontend
+            $AdditionalFiles,$AdditionalFilesCount,$ReviewComm,$BackToGalleryButtonURL,$WpPageParentRedirectURL,$RedirectURLdeletedEntry,$RegUserMaxUploadPerCategory,
+	        $ConsentYoutube,$ConsentTwitter,$ConsentInstagram,$ConsentTikTok
         ) );
 
         // Create a registry form and options for all galleries since 14.0.0
@@ -656,11 +642,10 @@ if(!empty($_POST['cg_create'])){
 
         include('options/json-options.php');
 
-        $jsonOptions['visual']['Field1IdGalleryView'] = $titleUploadFieldId;
-        $jsonOptions['visual']['Field1IdFullWindowBlogView'] = $titleUploadFieldId;
+        $jsonOptions['visual']['Field1IdGalleryView'] = $textIdFormInput;
         $jsonOptions['visual']['Field2IdGalleryView'] = 0;
-        $jsonOptions['visual']['Field3IdGalleryView'] = $titleUploadFieldId;
-        $jsonOptions['visual']['IsForWpPageTitleID'] = $titleUploadFieldId;
+        $jsonOptions['visual']['Field3IdGalleryView'] = $textIdFormInput;
+        $jsonOptions['visual']['IsForWpPageTitleID'] = $textIdFormInput;
         $jsonOptions['visual']['IsForWpPageDescriptionID'] = $commentIdFormInput;
         $jsonOptions['visual']['EcommerceTitle'] = $EcommerceTitleToSet;
         $jsonOptions['visual']['ThirdTitle'] = $commentIdFormInput;
@@ -700,7 +685,9 @@ if(!empty($_POST['cg_create'])){
 }
 
 if(isset($_POST['cg_copy'])){
+
     include('copy-gallery.php');
+
 }
 
 ?>

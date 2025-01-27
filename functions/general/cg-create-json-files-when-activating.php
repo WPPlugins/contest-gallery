@@ -1,7 +1,7 @@
 <?php
 
 if(!function_exists('cg_create_json_files_when_activating')){
-	function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp = [],$uploadFolder = [],$imagesDataArray=null,$galleryDBversion = 0, $RatingOverviewArray = [], $ExifDataAlreadySet = [], $isBulkCopy = false){
+	function cg_create_json_files_when_activating($GalleryID,$rowObject,$thumbSizesWp = [],$uploadFolder = [],$imagesDataArray=null,$galleryDBversion = 0, $RatingOverviewArray = [], $ExifDataAlreadySet = []){
 
 		if($imagesDataArray!=null){
 			$imagesDataArray[$rowObject->id] = array();
@@ -31,7 +31,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
 				$imageHeight = (!empty($fileData['height'])) ? $fileData['height'] : 0;
 				$imageWidth = (!empty($fileData['width'])) ? $fileData['width'] : 0;
 			}
-		}elseif($rowObject->ImgType=='con'){// then must be upload form entry
+		}else if($rowObject->ImgType=='con'){// then must be contact form entry
 			$guid = '';
 			$imageWidth = 300;
 			$imageHeight = 200;
@@ -45,7 +45,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
 			$rowObject->post_name = '';
 			$rowObject->post_excerpt = '';
 			$post_alt = '';
-		}elseif($rowObject->ImgType=='ytb' || $rowObject->ImgType=='twt' || $rowObject->ImgType=='inst' || $rowObject->ImgType=='tkt'){// then must be upload form entry
+		}else if($rowObject->ImgType=='ytb' || $rowObject->ImgType=='twt' || $rowObject->ImgType=='inst' || $rowObject->ImgType=='tkt'){// then must be contact form entry
 			$guid = $rowObject->guid;
 			$imgSrcFull =  $rowObject->guid;
 			$imageWidth = 300;
@@ -74,11 +74,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
 
 			$post_alt = get_post_meta($rowObject->WpUpload,'_wp_attachment_image_alt',true);
 			if(!empty($isEcommerceImageSale)){
-                if(!empty($rowObject->PdfPreview)){
-                    $meta = wp_get_attachment_metadata( $rowObject->PdfPreview );
-                }else{
-                    $meta = wp_get_attachment_metadata( $rowObject->WpUpload );
-                }
+				$meta = wp_get_attachment_metadata( $rowObject->WpUpload );
 				$folderPath = substr($meta['file'],0, strrpos($meta['file'],'/'));
 				$fileName = substr($meta['file'],strrpos($meta['file'],'/')+1,strlen($meta['file']) );
 				$imgSrcFull=$uploadFolder['baseurl'].'/'.$folderPath.'/'.$fileName;
@@ -107,14 +103,6 @@ if(!function_exists('cg_create_json_files_when_activating')){
 			}
 			$guid = $imgSrcFull;
 
-		}
-
-		if(function_exists('cg_entry_watermark_append_url_version') && !empty($rowObject->WpUpload)){
-			$imgSrcThumb = cg_entry_watermark_append_url_version($imgSrcThumb, $rowObject->WpUpload);
-			$imgSrcMedium = cg_entry_watermark_append_url_version($imgSrcMedium, $rowObject->WpUpload);
-			$imgSrcLarge = cg_entry_watermark_append_url_version($imgSrcLarge, $rowObject->WpUpload);
-			$imgSrcFull = cg_entry_watermark_append_url_version($imgSrcFull, $rowObject->WpUpload);
-			$guid = cg_entry_watermark_append_url_version($guid, $rowObject->WpUpload);
 		}
 
 		/*        $imagesDataArray[$rowObject->id]['thumbnail_size_w'] = $thumbSizesWp['thumbnail_size_w'];
@@ -181,22 +169,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
 		$imagesDataArray[$rowObject->id]['WpPageWinner'] = intval($rowObject->WpPageWinner);
 		$imagesDataArray[$rowObject->id]['WpPageEcommerce'] = intval($rowObject->WpPageEcommerce);
 		$imagesDataArray[$rowObject->id]['EcommerceEntry'] = intval($rowObject->EcommerceEntry);
-		$imagesDataArray[$rowObject->id]['PdfPreview'] = intval($rowObject->PdfPreview);
-        if(!empty($rowObject->PdfPreview)){
-            $PdfPreviewImage = wp_get_attachment_image_src($rowObject->PdfPreview, 'full');
-            $PdfPreviewImageLarge = wp_get_attachment_image_src($rowObject->PdfPreview, 'large');
-            // important to set PdfOriginal
-            $imagesDataArray[$rowObject->id]['PdfOriginal'] = $guid;
-            $imagesDataArray[$rowObject->id]['full'] = $PdfPreviewImage[0];
-            $imagesDataArray[$rowObject->id]['guid'] = $PdfPreviewImage[0];
-            $imagesDataArray[$rowObject->id]['Width'] = $PdfPreviewImage[1];
-            $imagesDataArray[$rowObject->id]['Height'] = $PdfPreviewImage[2];
-            $imagesDataArray[$rowObject->id]['thumbnail'] = $PdfPreviewImageLarge[0];
-            $imagesDataArray[$rowObject->id]['medium'] = $PdfPreviewImageLarge[0];
-            $imagesDataArray[$rowObject->id]['large'] = $PdfPreviewImageLarge[0];
-            $imagesDataArray[$rowObject->id]['ImgType'] = 'png';
-            $imagesDataArray[$rowObject->id]['post_mime_type'] = 'image/png';
-        }
+
 		$imageRatingArray['rowid'] = intval($rowObject->rowid);
 		$imageRatingArray['PositionNumber'] = intval($rowObject->PositionNumber);
 		$imageRatingArray['Timestamp'] = intval($rowObject->Timestamp);
@@ -220,25 +193,9 @@ if(!function_exists('cg_create_json_files_when_activating')){
 		$imageRatingArray['WpPageWinner']= intval($rowObject->WpPageWinner);
 		$imageRatingArray['WpPageEcommerce']= intval($rowObject->WpPageEcommerce);
 		$imageRatingArray['EcommerceEntry']= intval($rowObject->EcommerceEntry);
-        $imageRatingArray['PdfPreview'] = intval($rowObject->PdfPreview);
-        if(!empty($rowObject->PdfPreview)){
-            $imageRatingArray['PdfOriginal'] = $guid;
-            $imageRatingArray['full'] = $PdfPreviewImage[0];
-            $imageRatingArray['guid'] = $PdfPreviewImage[0];
-            $imageRatingArray['Width'] = $PdfPreviewImage[1];
-            $imageRatingArray['Height'] = $PdfPreviewImage[2];
-            $imageRatingArray['thumbnail'] = $PdfPreviewImageLarge[0];
-            $imageRatingArray['medium'] = $PdfPreviewImageLarge[0];
-            $imageRatingArray['large'] = $PdfPreviewImageLarge[0];
-            $imageRatingArray['ImgType'] = 'png';
-            $imageRatingArray['post_mime_type'] = 'image/png';
-        }
-        $imageRatingArray['Exif'] = '';
-
-        $imageStatsArray = [];
 
 		// rating comment save here
-        $imageStatsArray['CountC'] = intval($rowObject->CountC);
+		$imageRatingArray['CountC'] = intval($rowObject->CountC);
 		// since 21.0.0
 		$countCtoReview = 0;
 		if(is_dir($dirImageComments)){
@@ -251,64 +208,60 @@ if(!function_exists('cg_create_json_files_when_activating')){
 				}
 			}
 			if($countCtotal){
-                $imageStatsArray['CountC'] = $countCtotal - $countCtoReview;
+				$imageRatingArray['CountC'] = $countCtotal - $countCtoReview;
 			}else{
-                $imageStatsArray['CountC'] = 0;
+				$imageRatingArray['CountC'] = 0;
 			}
 		}
 
-
 		//  $imageRatingArray['CountC'] =intval($rowObject->CountCtoReview);
-        $imageStatsArray['CountR'] = intval($rowObject->CountR);
-        $imageStatsArray['CountS'] = intval($rowObject->CountS);
-        $imageStatsArray['Rating'] = intval($rowObject->Rating);
-        $imageStatsArray['addCountS'] = intval($rowObject->addCountS);
-        $imageStatsArray['addCountR1'] = intval($rowObject->addCountR1);
-        $imageStatsArray['addCountR2'] = intval($rowObject->addCountR2);
-        $imageStatsArray['addCountR3'] = intval($rowObject->addCountR3);
-        $imageStatsArray['addCountR4'] = intval($rowObject->addCountR4);
-        $imageStatsArray['addCountR5'] = intval($rowObject->addCountR5);
-        $imageStatsArray['addCountR6'] = intval($rowObject->addCountR6);
-        $imageStatsArray['addCountR7'] = intval($rowObject->addCountR7);
-        $imageStatsArray['addCountR8'] = intval($rowObject->addCountR8);
-        $imageStatsArray['addCountR9'] = intval($rowObject->addCountR9);
-        $imageStatsArray['addCountR10'] = intval($rowObject->addCountR10);
-        $imageStatsArray['CountR1'] = intval($rowObject->CountR1);
-        $imageStatsArray['CountR2'] = intval($rowObject->CountR2);
-        $imageStatsArray['CountR3'] = intval($rowObject->CountR3);
-        $imageStatsArray['CountR4'] = intval($rowObject->CountR4);
-        $imageStatsArray['CountR5'] = intval($rowObject->CountR5);
-        $imageStatsArray['CountR6'] = intval($rowObject->CountR6);
-        $imageStatsArray['CountR7'] = intval($rowObject->CountR7);
-        $imageStatsArray['CountR8'] = intval($rowObject->CountR8);
-        $imageStatsArray['CountR9'] = intval($rowObject->CountR9);
-        $imageStatsArray['CountR10'] = intval($rowObject->CountR10);
-
-        //var_dump($imageRatingArray['CountC']);
-        //var_dump($RatingOverviewArray[$rowObject->id]['CountC']);
+		$imageRatingArray['CountR'] = intval($rowObject->CountR);
+		$imageRatingArray['CountS'] = intval($rowObject->CountS);
+		$imageRatingArray['Rating'] = intval($rowObject->Rating);
+		$imageRatingArray['addCountS'] = intval($rowObject->addCountS);
+		$imageRatingArray['addCountR1'] = intval($rowObject->addCountR1);
+		$imageRatingArray['addCountR2'] = intval($rowObject->addCountR2);
+		$imageRatingArray['addCountR3'] = intval($rowObject->addCountR3);
+		$imageRatingArray['addCountR4'] = intval($rowObject->addCountR4);
+		$imageRatingArray['addCountR5'] = intval($rowObject->addCountR5);
+		$imageRatingArray['addCountR6'] = intval($rowObject->addCountR6);
+		$imageRatingArray['addCountR7'] = intval($rowObject->addCountR7);
+		$imageRatingArray['addCountR8'] = intval($rowObject->addCountR8);
+		$imageRatingArray['addCountR9'] = intval($rowObject->addCountR9);
+		$imageRatingArray['addCountR10'] = intval($rowObject->addCountR10);
+		$imageRatingArray['CountR1'] = intval($rowObject->CountR1);
+		$imageRatingArray['CountR2'] = intval($rowObject->CountR2);
+		$imageRatingArray['CountR3'] = intval($rowObject->CountR3);
+		$imageRatingArray['CountR4'] = intval($rowObject->CountR4);
+		$imageRatingArray['CountR5'] = intval($rowObject->CountR5);
+		$imageRatingArray['CountR6'] = intval($rowObject->CountR6);
+		$imageRatingArray['CountR7'] = intval($rowObject->CountR7);
+		$imageRatingArray['CountR8'] = intval($rowObject->CountR8);
+		$imageRatingArray['CountR9'] = intval($rowObject->CountR9);
+		$imageRatingArray['CountR10'] = intval($rowObject->CountR10);
+		$imageRatingArray['Exif'] = '';
 
 		if(!empty($RatingOverviewArray)){
 			if(!empty($RatingOverviewArray[$rowObject->id])){
-                $imageStatsArray['CountC'] = (!empty($RatingOverviewArray[$rowObject->id]['CountC']) ? $RatingOverviewArray[$rowObject->id]['CountC'] : 0);
+				$imageRatingArray['CountC'] = (!empty($RatingOverviewArray[$rowObject->id]['CountC']) ? $RatingOverviewArray[$rowObject->id]['CountC'] : 0);
 				//$imageRatingArray['CountCtoReview'] = (!empty($RatingOverviewArray[$rowObject->id]['CountCtoReview']) ? $RatingOverviewArray[$rowObject->id]['CountCtoReview'] : 0);// added since 21.0.0
-                $imageStatsArray['CountS'] = (!empty($RatingOverviewArray[$rowObject->id]['CountS']) ? $RatingOverviewArray[$rowObject->id]['CountS'] : 0);
-                $imageStatsArray['CountR'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR']) ? $RatingOverviewArray[$rowObject->id]['CountR'] : 0);
-                $imageStatsArray['Rating'] = (!empty($RatingOverviewArray[$rowObject->id]['Rating']) ? $RatingOverviewArray[$rowObject->id]['Rating'] : 0);
-                $imageStatsArray['CountR1'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR1']) ? $RatingOverviewArray[$rowObject->id]['CountR1'] : 0);
-                $imageStatsArray['CountR2'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR2']) ? $RatingOverviewArray[$rowObject->id]['CountR2'] : 0);
-                $imageStatsArray['CountR3'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR3']) ? $RatingOverviewArray[$rowObject->id]['CountR3'] : 0);
-                $imageStatsArray['CountR4'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR4']) ? $RatingOverviewArray[$rowObject->id]['CountR4'] : 0);
-                $imageStatsArray['CountR5'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR5']) ? $RatingOverviewArray[$rowObject->id]['CountR5'] : 0);
-                $imageStatsArray['CountR6'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR6']) ? $RatingOverviewArray[$rowObject->id]['CountR6'] : 0);
-                $imageStatsArray['CountR7'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR7']) ? $RatingOverviewArray[$rowObject->id]['CountR7'] : 0);
-                $imageStatsArray['CountR8'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR8']) ? $RatingOverviewArray[$rowObject->id]['CountR8'] : 0);
-                $imageStatsArray['CountR9'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR9']) ? $RatingOverviewArray[$rowObject->id]['CountR9'] : 0);
-                $imageStatsArray['CountR10'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR10']) ? $RatingOverviewArray[$rowObject->id]['CountR10'] : 0);
+				$imageRatingArray['CountS'] = (!empty($RatingOverviewArray[$rowObject->id]['CountS']) ? $RatingOverviewArray[$rowObject->id]['CountS'] : 0);
+				$imageRatingArray['CountR'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR']) ? $RatingOverviewArray[$rowObject->id]['CountR'] : 0);
+				$imageRatingArray['Rating'] = (!empty($RatingOverviewArray[$rowObject->id]['Rating']) ? $RatingOverviewArray[$rowObject->id]['Rating'] : 0);
+				$imageRatingArray['CountR1'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR1']) ? $RatingOverviewArray[$rowObject->id]['CountR1'] : 0);
+				$imageRatingArray['CountR2'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR2']) ? $RatingOverviewArray[$rowObject->id]['CountR2'] : 0);
+				$imageRatingArray['CountR3'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR3']) ? $RatingOverviewArray[$rowObject->id]['CountR3'] : 0);
+				$imageRatingArray['CountR4'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR4']) ? $RatingOverviewArray[$rowObject->id]['CountR4'] : 0);
+				$imageRatingArray['CountR5'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR5']) ? $RatingOverviewArray[$rowObject->id]['CountR5'] : 0);
+				$imageRatingArray['CountR6'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR6']) ? $RatingOverviewArray[$rowObject->id]['CountR6'] : 0);
+				$imageRatingArray['CountR7'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR7']) ? $RatingOverviewArray[$rowObject->id]['CountR7'] : 0);
+				$imageRatingArray['CountR8'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR8']) ? $RatingOverviewArray[$rowObject->id]['CountR8'] : 0);
+				$imageRatingArray['CountR9'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR9']) ? $RatingOverviewArray[$rowObject->id]['CountR9'] : 0);
+				$imageRatingArray['CountR10'] = (!empty($RatingOverviewArray[$rowObject->id]['CountR10']) ? $RatingOverviewArray[$rowObject->id]['CountR10'] : 0);
 			}
 		}
 
-
-		// var_dump($imageStatsArray['addCountR5']);
+		// var_dump($imageRatingArray['addCountR5']);
 
 		$correctDateTimeOriginal = false;
 		$possibleCorrectDateTimeOriginal = false;
@@ -319,7 +272,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
 		$exifDataArray = array();
 		if($rowObject->Exif == '' or $rowObject->Exif == NULL){
 			$hasExif = false;
-		}elseif($rowObject->Exif != '' && $rowObject->Exif != '0'){
+		}else if($rowObject->Exif != '' && $rowObject->Exif != '0'){
 			$exifDataArray = unserialize($rowObject->Exif);
 			if(empty($exifDataArray['DateTimeOriginal']) && $possibleCorrectDateTimeOriginal){// this EXIF value DateTimeOriginal comes later, is for possible correction required
 				$correctDateTimeOriginal = true;
@@ -349,43 +302,22 @@ if(!function_exists('cg_create_json_files_when_activating')){
 			}
 		}
 
-		// set data
+		// set rating data
 		$jsonFile = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-data/image-data-'.$rowObject->id.'.json';
 		$fp = fopen($jsonFile, 'w');
 		fwrite($fp, json_encode($imageRatingArray));
 		fclose($fp);
 
-	        if(empty($isBulkCopy)){
-	            cg1l_migrate_image_stats_to_folder($GalleryID, true, true);// correct first if needs to correct
-	        }
-	        $lockFp = false;
-	        cg1l_get_stats_for_update($GalleryID, $rowObject->id, $lockFp);
-	        cg1l_set_stats_with_lock($GalleryID, $rowObject->id, $imageStatsArray, $lockFp);
-	        cg1l_release_stats_lock($lockFp);
-	        if(empty($isBulkCopy)){
-	            cg1l_push_recent_id_file($GalleryID, $rowObject->id, 'image-stats-data-last-update');
-	            cg1l_create_last_updated_time_file($GalleryID, 'image-stats-data-last-update');
-	        }
-
-		if(!empty($isBulkCopy)){
-			$imageCommentsDir = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-comments";
-			if(!is_dir($imageCommentsDir)){
-				mkdir($imageCommentsDir,0755,true);
-			}
-			$jsonFile = $imageCommentsDir."/image-comments-".$rowObject->id.".json";
-			$fp = fopen($jsonFile, 'w');
-			fwrite($fp, json_encode(array()));
-			fclose($fp);
-		}else{
-			cg_create_comments_json_file_when_activating_image($uploadFolder,$GalleryID,$rowObject->id,$isBulkCopy);
-		}
+		cg_create_comments_json_file_when_activating_image($uploadFolder,$GalleryID,$rowObject->id);
 
 		// leeres Info file wird kreiert falls noch nicht existiert
 		if(!is_file($uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json")){
+
 			$jsonFile = $uploadFolder['basedir']."/contest-gallery/gallery-id-".$GalleryID."/json/image-info/image-info-".$rowObject->id.".json";
 			$fp = fopen($jsonFile, 'w');
 			fwrite($fp, json_encode(array()));
 			fclose($fp);
+
 		}
 
 		return $imagesDataArray;
@@ -395,7 +327,7 @@ if(!function_exists('cg_create_json_files_when_activating')){
 }
 
 if(!function_exists('cg_create_comments_json_file_when_activating_image')){
-	function cg_create_comments_json_file_when_activating_image($uploadFolder,$GalleryID,$imageId,$isBulkCopy = false){
+	function cg_create_comments_json_file_when_activating_image($uploadFolder,$GalleryID,$imageId){
 
 		$imageCommentsArray = array();
 		$dirImageComments = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/ids/'.$imageId;
@@ -415,7 +347,6 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
 						$imageCommentsArray[$commentId]['timestamp'] = $commentData->timestamp;
 						$imageCommentsArray[$commentId]['name'] = $commentData->name;
 						$imageCommentsArray[$commentId]['comment'] = $commentData->comment;
-						$imageCommentsArray[$commentId]['vote'] = (!empty($commentData->vote)) ? absint($commentData->vote) : 0;
 						$imageCommentsArray[$commentId]['Active'] = (!empty($commentData->Active)) ? $commentData->Active : '';
 						$imageCommentsArray[$commentId]['ReviewTstamp'] = (!empty($commentData->ReviewTstamp)) ? $commentData->ReviewTstamp : '';
 						if(!empty($commentData->WpUserId)){// better to check here for sure
@@ -452,7 +383,6 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
 					$imageCommentsArray[$comment->id]['timestamp'] = $comment->Timestamp;
 					$imageCommentsArray[$comment->id]['name'] = $comment->Name;
 					$imageCommentsArray[$comment->id]['comment'] = $comment->Comment;
-					$imageCommentsArray[$comment->id]['vote'] = (!empty($comment->Vote)) ? absint($comment->Vote) : 0;
 					$imageCommentsArray[$comment->id]['Active'] = $comment->Active;
 					$imageCommentsArray[$comment->id]['ReviewTstamp'] = $comment->ReviewTstamp;
 					$imageCommentsArray[$comment->id]['IsWpUser'] = 0;
@@ -468,19 +398,6 @@ if(!function_exists('cg_create_comments_json_file_when_activating_image')){
 		$fp = fopen($jsonFile, 'w');
 		fwrite($fp, json_encode($imageCommentsArray));
 		fclose($fp);
-
-        if(!empty($isBulkCopy)){
-            return;
-        }
-
-        cg1l_push_recent_id_file_all_types($GalleryID,$imageId);
-
-        static $cg1l_last_updated_done = false;
-
-        if (!$cg1l_last_updated_done || time() > $cg1l_last_updated_done) {
-            $cg1l_last_updated_done = time();
-            cg1l_create_last_updated_time_file_all($GalleryID);
-        }
 
 	}
 }

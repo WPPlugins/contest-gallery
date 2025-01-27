@@ -14,6 +14,8 @@ $table_usermeta = $wpdb->base_prefix . "usermeta";
 $entriesShort = $tablename_contest_gal1ery_create_user_entries;
 $wpUsers = $wpdb->base_prefix . "users";
 
+$_POST = cg1l_sanitize_post($_POST);
+
 // will be inserted if create csv
 echo "<div  id='cg_create_sale_orders_csv_container'>";
 echo "<input type='hidden' name='cg_create_sale_orders_csv' id='cg_create_sale_orders_csv' value='true' />";
@@ -21,23 +23,22 @@ echo "</div>";
 
     $start = 0; // Startwert setzen (0 = 1. Zeile)
     $step = 50;
-    $muster = "/^[0-9]+$/";
 
-    if (isset($_GET["start"]) && !is_array($_GET["start"])) {
-        $startGet = wp_unslash($_GET["start"]);
-        if (preg_match($muster, $startGet) == 0) {
+    if (isset($_GET["start"])) {
+        $muster = "/^[0-9]+$/";
+        if (preg_match($muster, $_GET["start"]) == 0) {
             $start = 0;
         } else {
-            $start = absint($startGet);
+            $start = $_GET["start"];
         }
     }
 
-    if (isset($_GET["step"]) && !is_array($_GET["step"])) {
-        $stepGet = wp_unslash($_GET["step"]);
-        if (preg_match($muster, $stepGet) == 0 || absint($stepGet) === 0) {
+    if (isset($_GET["step"])) {
+        $muster = "/^[0-9]+$/"; // reg. Ausdruck für Zahlen
+        if (preg_match($muster, $_GET["start"]) == 0) {
             $step = 50; // Bei Manipulation Rückfall auf 0
         } else {
-            $step = absint($stepGet);
+            $step = $_GET["step"];
         }
     }
 
@@ -59,12 +60,6 @@ if(!empty($_GET['cg_item_ids'])){
     $_POST['cg_item_ids'] = $_GET['cg_item_ids'];
 }
 
-$cgOrderNumberValue = (isset($_POST['cg_order_number']) && !is_array($_POST['cg_order_number'])) ? esc_attr(wp_unslash($_POST['cg_order_number'])) : '';
-$cgPayPalTransactionIdValue = (isset($_POST['cg_paypal_transaction_id']) && !is_array($_POST['cg_paypal_transaction_id'])) ? esc_attr(wp_unslash($_POST['cg_paypal_transaction_id'])) : '';
-$cgItemIdsValue = (isset($_POST['cg_item_ids']) && !is_array($_POST['cg_item_ids'])) ? esc_attr(wp_unslash($_POST['cg_item_ids'])) : '';
-$cgGalleryIdsValue = (isset($_POST['cg_gallery_ids']) && !is_array($_POST['cg_gallery_ids'])) ? esc_attr(wp_unslash($_POST['cg_gallery_ids'])) : '';
-$cgPayerEmailValue = (isset($_POST['cg_payer_email']) && !is_array($_POST['cg_payer_email'])) ? esc_attr(wp_unslash($_POST['cg_payer_email'])) : '';
-
 $return = cg_ecommerce_get_orders($start,$step);
 $saleOrders = $return['saleOrders'];
 $rows = $return['rows'];
@@ -82,15 +77,15 @@ echo "<input type='hidden' disabled name='cg_ecommerce_export_orders' id='cg_eco
 echo "<input type='hidden' name='cg_start'  value='$start' />";
 echo "<input type='hidden' name='cg_step'  value='$step' />";
 
-echo '<input  type="text" placeholder="Order number"  name="cg_order_number" value="'.$cgOrderNumberValue.'" />';
+echo '<input  type="text" placeholder="Order number"  name="cg_order_number" value="'.(isset($_POST['cg_order_number'])  ? $_POST['cg_order_number'] : '').'" />';
 
-echo '<input  type="text" placeholder="PayPal/Stripe ID"  name="cg_paypal_transaction_id" value="'.$cgPayPalTransactionIdValue.'" />';
+echo '<input  type="text" placeholder="PayPal Transaction ID"  name="cg_paypal_transaction_id" value="'.(isset($_POST['cg_paypal_transaction_id'])  ? $_POST['cg_paypal_transaction_id'] : '').'" />';
 
-echo '<input  type="text" placeholder="Entry IDs - example: 25 26"  name="cg_item_ids" value="'.$cgItemIdsValue.'" />';
+echo '<input  type="text" placeholder="Entry IDs - example: 25 26"  name="cg_item_ids" value="'.(isset($_POST['cg_item_ids'])  ? $_POST['cg_item_ids'] : '').'" />';
 
-echo '<input  type="text" placeholder="Gallery IDs - example: 1 2"  name="cg_gallery_ids" value="'.$cgGalleryIdsValue.'" />';
+echo '<input  type="text" placeholder="Gallery IDs - example: 1 2"  name="cg_gallery_ids" value="'.(isset($_POST['cg_gallery_ids'])  ? $_POST['cg_gallery_ids'] : '').'" />';
 
-echo '<input  type="text" placeholder="Payer email"  name="cg_payer_email" value="'.$cgPayerEmailValue.'" style="margin-right:16px;" />';
+echo '<input  type="text" placeholder="Payer email"  name="cg_payer_email" value="'.(isset($_POST['cg_payer_email'])  ? $_POST['cg_payer_email'] : '').'" style="margin-right:16px;" />';
 
 echo "<input type='hidden' name='cg_create_sale_orders_csv_new_export' id='cg_create_sale_orders_csv_new_export' value='true' />";
 echo '<input type="hidden" name="cg-search-gallery-id-original" value="'.$cgSearchGalleryId.'" />';
@@ -106,11 +101,10 @@ echo '<div id="cgSaleOrderSearchReset" title="Reset search"></div>';
 echo "</div>";
 
 echo "<div id='cgCreateSaleOrdersDataCSVdiv' class='cg_export_data_div' >";
-echo '<div class="cg_orders_export_text">
-    <h2>Export orders</h2>
-    <p id="cgOrdersExportDescription">Download order data as CSV. Columns are separated by semicolons.</p>
-</div>';
-echo '<button type="button" class="cg_backend_button_gallery_action" id="cg_create_sale_orders_csv_submit" aria-describedby="cgOrdersExportDescription">Export CSV</button>';
+echo "<input type='button' class='cg_backend_button_gallery_action' id='cg_create_sale_orders_csv_submit' value='Export orders data' style='text-align:center;width:210px;margin: 1px auto;' />";
+echo "<div style='padding-top:2px;position: relative;'><span class=\"cg-info-icon\" style='font-weight:bold;margin-bottom:10px;'>info</span>
+    <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"top: 25px; margin-left: 270px; display: none;\">CSV file will be exported separated by semicolon ( ; )<br></span>
+    </div>";
 echo "</div>";
 
 $nr1 = $start + 1;
@@ -173,7 +167,7 @@ if(!empty($_GET['cg_show_order']) AND !empty($_GET['cg_order_id'])){
                                     class="manage-column column-username" style="max-width:170px;">Date</th>
                                 <th scope="col" id="cgColumHeaderTotalValue" class="manage-column" style="width:90px;">Total value</th>
                                 <th scope="col" id="cgColumnHeaderTransactionId" class="manage-column">Order number</th>
-                                <th scope="col" id="cgColumnHeaderTransactionId" class="manage-column">PayPal Transaction ID/Stripe Payment Intent ID</th>
+                                <th scope="col" id="cgColumnHeaderTransactionId" class="manage-column">PayPal transaction ID</th>
                                 <th scope="col" id="cgColumHeaderItemIds" class="manage-column">Entry IDs</th>
                                 <th scope="col" id="cgColumHeaderItemIds" class="manage-column">Gallery IDs</th>
                                 <th scope="col" id="cgColumnHeaderPayerEmail" class="manage-column">Payer email</th>
@@ -222,20 +216,19 @@ HEREDOC;
     }
 
 
-    if($saleItemsCollectedParentOrders){
-        $saleItems = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_orders_items WHERE ($saleItemsCollectedParentOrders)");
-        foreach($saleItems as $saleItem){
-            if(!isset($saleItemsIdsByParentOrderArray[$saleItem->ParentOrder])){
-                $saleItemsIdsByParentOrderArray[$saleItem->ParentOrder] = [];
-            }
-            $saleItemsIdsByParentOrderArray[$saleItem->ParentOrder][] = $saleItem->pid;
-            if(!isset($saleItemsGalleryIDsByParentOrderArray[$saleItem->ParentOrder])){
-                $saleItemsGalleryIDsByParentOrderArray[$saleItem->ParentOrder] = [];
-            }
-            if(in_array($saleItem->GalleryID,$saleItemsGalleryIDsByParentOrderArray[$saleItem->ParentOrder])===false){
-                $saleItemsGalleryIDsByParentOrderArray[$saleItem->ParentOrder][] = $saleItem->GalleryID;
-            }
+    $saleItems = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_orders_items WHERE ($saleItemsCollectedParentOrders)");
+
+    foreach($saleItems as $saleItem){
+        if(!isset($saleItemsIdsByParentOrderArray[$saleItem->ParentOrder])){
+            $saleItemsIdsByParentOrderArray[$saleItem->ParentOrder] = [];
         }
+        $saleItemsIdsByParentOrderArray[$saleItem->ParentOrder][] = $saleItem->pid;
+        if(!isset($saleItemsGalleryIDsByParentOrderArray[$saleItem->ParentOrder])){
+	        $saleItemsGalleryIDsByParentOrderArray[$saleItem->ParentOrder] = [];
+        }
+		if(in_array($saleItem->GalleryID,$saleItemsGalleryIDsByParentOrderArray[$saleItem->ParentOrder])===false){
+			$saleItemsGalleryIDsByParentOrderArray[$saleItem->ParentOrder][] = $saleItem->GalleryID;
+		}
     }
 
     if(!empty($saleOrders)){
@@ -252,7 +245,6 @@ HEREDOC;
 	        }
 
 	        $purchaseTime = cg_get_time_based_on_wp_timezone_conf($saleOrder->Tstamp,'Y-M-d H:i:s');
-            $StripePiId =  $saleOrder->StripePiId;
             $PayPalTransactionId =  $saleOrder->PayPalTransactionId;
             $PayerEmail =  $saleOrder->PayerEmail;
             $ParentOrder =  $saleOrder->id;
@@ -274,18 +266,13 @@ HEREDOC;
 				$environment = '<br>(test environment)';
 			}
 
-			$TransactionIdText = $saleOrder->PaymentType === 'free' ? 'Free order' : 'PayPal:<br>'.$PayPalTransactionId;
-			if(!empty($StripePiId)){
-				$TransactionIdText = 'Stripe:<br>'.$StripePiId;
-			}
-
             echo "<tr>";
                 echo "<td style=\"max-width:170px;\">$purchaseTime$environment</td>";
                 echo "<td>$totalValueStringToShow</td>";
                 echo "<td>$OrderNumber</td>";
                 echo "
-                <td class='cg_td_button cg_flex_flow_column'><span class='cg_td_button_text'>$TransactionIdText</span>
-                <div style='margin-top: 7px;margin-bottom: 5px;'><a class='cg_image_action_href' href='?page=".cg_get_version()."/index.php&cg_show_order=true&cg_order_id=$ParentOrder&option_id=$GalleryID' style='display: inline-block;margin-bottom:10px;' target='_blank'><span class='cg_image_action_span'>Show order</span></a><br>
+                <td class='cg_td_button cg_flex_flow_column'><span class='cg_td_button_text'>$PayPalTransactionId</span>
+                <div style='margin-top: 7px;margin-bottom: 5px;'><a class='cg_image_action_href cg_load_backend_link' href='?page=".cg_get_version()."/index.php&cg_show_order=true&cg_order_id=$ParentOrder&option_id=$GalleryID' style='display: inline-block;margin-bottom:10px;'><span class='cg_image_action_span'>Show order</span></a><br>
                 <a class='cg_image_action_href ' href='".get_site_url()."?cg_ecommerce_export_order=true&cg_order_id=$ParentOrder&option_id=$GalleryID' style='margin-top:10px;margin-bottom:10px;'><span class='cg_image_action_span' style='background-color: #f1f1f1;'>Export order</span></a></div>
                 </td>";
                 echo "<td>$itemIds</td>";
@@ -307,3 +294,5 @@ HEREDOC;
     echo $usersTableHtmlEnd;
 
 }
+
+

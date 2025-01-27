@@ -20,11 +20,6 @@ if(!function_exists('cg_shortcode_interval_configuration_container')){
 		    $optionsJson['interval'] = [];
 	    }
 
-        // correction for 27.0.0 from cg_users_contact to cg_users_upload
-        if(!empty($optionsJson['interval']['cg_users_contact']) && empty($optionsJson['interval']['cg_users_upload'])){
-            $optionsJson['interval']['cg_users_upload'] = $optionsJson['interval']['cg_users_contact'];
-        }
-
         // because of 22.0.0 update
 	    if(isset($optionsJson['interval']['cg_users_reg'])){unset($optionsJson['interval']['cg_users_reg']);}
 	    if(isset($optionsJson['interval']['cg_users_login'])){unset($optionsJson['interval']['cg_users_login']);}
@@ -53,7 +48,7 @@ if(!function_exists('cg_shortcode_interval_configuration_container')){
         </script>
             <?php
 
-        $shortcodesToCheck = ['cg_gallery','cg_gallery_user','cg_gallery_no_voting','cg_gallery_winner','cg_gallery_ecommerce','cg_users_upload','cg_users_reg','cg_users_login','cg_google_sign_in'];
+        $shortcodesToCheck = ['cg_gallery','cg_gallery_user','cg_gallery_no_voting','cg_gallery_winner','cg_users_contact','cg_users_reg','cg_users_login','cg_google_sign_in'];
 
         foreach ($shortcodesToCheck as $shortcodeType){
             if(isset($optionsJson['interval']) && isset($optionsJson['interval'][$shortcodeType])){
@@ -93,7 +88,6 @@ if(!function_exists('cg_shortcode_interval_configuration_container')){
         <input type='hidden' name='GalleryID' value='<?php echo $GalleryID;?>'>
         <input type='hidden' name='action' value='post_cg_shortcode_interval_conf'>
         <input type='hidden' class="shortcodeType" name='shortcodeType' value=''>
-        <input type='hidden' class="cg_shortcode_interval_active_year" name='shortcodeIntervalActiveYear' value=''>
 <?php
 
 echo "<div class='cg_shortcode_conf_title_container'  style='margin-top: 25px;margin-bottom: 15px;'>";
@@ -113,8 +107,8 @@ echo "<div class='cg_main_options' >";
         <div  class='cg_view_option cg_entry_page_description cg_view_option_100_percent cg_border_bottom_none $cgProFalse '>
             <div class='cg_view_option_title  cg_view_option_title_full_width'>
                 <p>
-                    Enable interval restriction for <span class="cg_shortcode_conf_activate_type"></span><br>
-                    <span class="cg_view_option_title_note"><b>NOTE:</b> shortcode content is displayed only during the selected time intervals. Selected intervals are ignored while this option is disabled.</span>
+                    Activate interval for <span class="cg_shortcode_conf_activate_type"></span><br>
+                    <span class="cg_view_option_title_note"><b>NOTE:</b> shortcode content will get displayed only in the selected time intervals</span>
                 </p>
             </div>
             <div class="cg_view_option_checkbox">
@@ -122,7 +116,6 @@ echo "<div class='cg_main_options' >";
             </div>
         </div>
     </div>
-    <div id="cgShortcodeIntervalConfigurationNotice" class="cg_shortcode_interval_notice cg_hide"></div>
 HEREDOC;
 echo "</div>";
 
@@ -220,7 +213,7 @@ if(!function_exists('cg_shortcode_interval_configuration_container_render_main_o
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_bottom_none'>
                     <div class='cg_view_option_title'>
-                        <p>Select interval type<br><span class="cg_view_option_title_note">When interval restriction is enabled, the selected type needs a valid time range before saving.</span></p>
+                        <p>Select interval type</p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>

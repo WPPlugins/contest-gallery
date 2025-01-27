@@ -1,6 +1,6 @@
 <?php
-
 if(!defined('ABSPATH')){exit;}
+
 global $wpdb;
 
 $galeryNR = absint($_GET['option_id']);
@@ -13,13 +13,8 @@ $editTranslationLink = '?page='.cg_get_version().'/index.php&edit_options=true&o
 
 
 $isEditOptions = true;
-$isEditTranslationsOnly = (!empty($_POST['cg_edit_translations']) || !empty($_GET['cg_edit_translations'])) ? true : false;
-$isEditEcommerceOnly = (!empty($_POST['cg_edit_ecommerce']) || !empty($_GET['cg_edit_ecommerce'])) ? true : false;
-$isEditOptionsOnly = (!$isEditTranslationsOnly && !$isEditEcommerceOnly) ? true : false;
 
-if($isEditEcommerceOnly){
-    cg_require_global_settings_access();
-}
+$replyMailNote = '<br><b>(Note for testing: mail is send to and "Reply e-mail" can not be the same)</b>';
 
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablenameGoogleOptions = $wpdb->prefix . "contest_gal1ery_google_options";
@@ -37,8 +32,6 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablename_mail_confirmation = $wpdb->prefix . "contest_gal1ery_mail_confirmation";
 $tablename_comments_notification_options = $wpdb->prefix . "contest_gal1ery_comments_notification_options";
 $tablename_registry_and_login_options = $wpdb->prefix . "contest_gal1ery_registry_and_login_options";
-
-require_once(__DIR__ . '/../upload/cg-upload-real-watermark-functions.php');
 
 /*$tinymceStyle = '<style type="text/css">
 				   .switch-tmce {display:inline;}
@@ -63,11 +56,13 @@ include(__DIR__ ."/../../../check-language.php");
 
 // create options if required
 $checkCommentsNotificationOptions = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(*) as NumberOfRows FROM $tablename_comments_notification_options WHERE GalleryID = %d",[$GalleryID]));
+
 if(empty($checkCommentsNotificationOptions)){
     include(__DIR__ ."/../../../update/update-entries-check/update-entries-comments-notification-options.php");
 }
 
 $selectSQL1 = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablenameOptions WHERE id = %d",[$GalleryID]));
+
 $galleryDbVersion = $selectSQL1->Version;
 
 echo "<input type='hidden' id='cgGalleryDbVersion' value='$galleryDbVersion' >";
@@ -123,22 +118,14 @@ if($ButtonStyle=='dark'){
 
 $commentsNotificationOptions = $wpdb->get_results($wpdb->prepare( "SELECT * FROM $tablename_comments_notification_options WHERE GalleryID = %d",[$GalleryID]));
 
-if(floatval($galleryDbVersion)>=22 && $isEditEcommerceOnly){
+if(floatval($galleryDbVersion)>=22){
 
     $selectSQLecommerceOptions = cg_get_ecommerce_options();
-	$PayPalApiActive = ($selectSQLecommerceOptions->PayPalApiActive==2) ? '' : 'checked';
-	$PayPalTestActive = ($selectSQLecommerceOptions->PayPalTestActive==1) ? 'checked' : '';
-	$PayPalDisableFunding = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalDisableFunding);
-    $PayPalSandboxClientId = esc_attr($selectSQLecommerceOptions->PayPalSandboxClientId);
-    $PayPalLiveClientId = esc_attr($selectSQLecommerceOptions->PayPalLiveClientId);
-    $PayPalLiveSecret = esc_attr($selectSQLecommerceOptions->PayPalLiveSecret);
-    $PayPalSandboxSecret = esc_attr($selectSQLecommerceOptions->PayPalSandboxSecret);
-	$StripeApiActive = ($selectSQLecommerceOptions->StripeApiActive==2) ? '' : 'checked';
-	$StripeTestActive = ($selectSQLecommerceOptions->StripeTestActive==1) ? 'checked' : '';
-    $StripeSandboxClientId = esc_attr($selectSQLecommerceOptions->StripeSandboxClientId);
-    $StripeLiveClientId = esc_attr($selectSQLecommerceOptions->StripeLiveClientId);
-    $StripeLiveSecret = esc_attr($selectSQLecommerceOptions->StripeLiveSecret);
-    $StripeSandboxSecret = esc_attr($selectSQLecommerceOptions->StripeSandboxSecret);
+    $PayPalDisableFunding = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalDisableFunding);
+    $PayPalSandboxClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalSandboxClientId);
+    $PayPalLiveClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalLiveClientId);
+    $PayPalLiveSecret = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalLiveSecret);
+    $PayPalSandboxSecret = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalSandboxSecret);
     $CurrencyShort = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CurrencyShort);
     $CurrencyPosition = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CurrencyPosition);
     $PriceDivider = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PriceDivider);
@@ -158,11 +145,11 @@ if(floatval($galleryDbVersion)>=22 && $isEditEcommerceOnly){
 	$SendOrderConfirmationMail = ($selectSQLecommerceOptions->SendOrderConfirmationMail==1) ? 'checked' : '';
 	$OrderConfirmationMailHeader = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailHeader);
     $OrderConfirmationMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailReply);
-    $OrderConfirmationMailFrom = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailFrom);
     $OrderConfirmationMailBcc = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailBcc);
     $OrderConfirmationMailCc = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailCc);
     $OrderConfirmationMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailSubject);
     $OCMailOrderSummaryURL = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OCMailOrderSummaryURL);
+    $BorderRadiusOrder = ($selectSQLecommerceOptions->BorderRadiusOrder==1) ? 'checked' : '';
     $FeControlsStyleWhiteOrder = ($selectSQLecommerceOptions->FeControlsStyleOrder=='white' OR empty($selectSQLecommerceOptions->FeControlsStyleOrder)) ? 'checked' : '';
     $FeControlsStyleBlackOrder = ($selectSQLecommerceOptions->FeControlsStyleOrder=='black') ? 'checked' : '';
     $ForwardAfterPurchaseUrl = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->ForwardAfterPurchaseUrl);
@@ -295,7 +282,6 @@ foreach($commentsNotificationOptions as $commentsNotificationOption){
     $CommNoteCC = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteCC);
     $CommNoteBCC = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteBCC);
     $CommNoteReply = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteReply);
-    $CommNoteFrom = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteFrom);
     $CommNoteSubject = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteSubject);
     $CommNoteContent = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteContent);
 
@@ -313,23 +299,15 @@ foreach($selectSQL4 as $value4){
     $ForwardAfterLoginTextStyle = ($value4->ForwardAfterLoginTextCheck==1) ? 'style="height:100px;"' : 'disabled style="background-color:#e0e0e0;height:100px;"';
     $ForwardAfterLoginText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->ForwardAfterLoginText);
     $TextEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextEmailConfirmation);
-    $TextPinConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextPinConfirmation);
-    if(empty($TextPinConfirmation)){// because of update 28.1.0, mighty be empty
-        $TextPinConfirmation = 'Complete your registration by using the PIN below: <br/><br/> $pin$';
-    }
-    $RegPinSubject = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegPinSubject);
     $TextAfterEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextAfterEmailConfirmation);
-    $TextAfterPinConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextAfterPinConfirmation);
     $RegMailAddressor = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailAddressor);
     $RegMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailReply);
-    $RegMailFrom = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailFrom);
 	$RegMailCC = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailCC);
 	$RegMailBCC = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailBCC);
     $RegMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailSubject);
     $UploadRequiresCookieMessage = contest_gal1ery_convert_for_html_output_without_nl2br($value4->UploadRequiresCookieMessage);
     $RegUserUploadOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegUserUploadOnlyText);
     $BackToGalleryButtonURL = contest_gal1ery_convert_for_html_output_without_nl2br($value4->BackToGalleryButtonURL);
-    $BackToGalleriesButtonURL = contest_gal1ery_convert_for_html_output_without_nl2br($value4->BackToGalleriesButtonURL);
     $WpPageParentRedirectURL = contest_gal1ery_convert_for_html_output_without_nl2br($value4->WpPageParentRedirectURL);
     $RedirectURLdeletedEntry = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RedirectURLdeletedEntry);
 
@@ -391,7 +369,6 @@ foreach($selectSQL4 as $value4){
 
     $ShowExif = ($value4->ShowExif==1) ? 'checked' : '';
     $GalleryUploadConfirmationText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadConfirmationText);
-    $ShowRefreshButtonAfterUpload = (!empty($value4->ShowRefreshButtonAfterUpload)) ? 'checked' : '';
     $GalleryUploadTextAfter = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadTextAfter);
     $GalleryUploadTextBefore = contest_gal1ery_convert_for_html_output_without_nl2br($value4->GalleryUploadTextBefore);
 
@@ -400,6 +377,7 @@ foreach($selectSQL4 as $value4){
     $VotesInTimeIntervalReadable = html_entity_decode(stripslashes($value4->VotesInTimeIntervalReadable));
     $VotesInTimeIntervalReadableExploded = explode(':',$VotesInTimeIntervalReadable);
     $cg_date_hours_vote_interval = $VotesInTimeIntervalReadableExploded[0];
+
 
     if(!empty($VotesInTimeIntervalReadableExploded[1])){
         $cg_date_mins_vote_interval = $VotesInTimeIntervalReadableExploded[1];
@@ -434,9 +412,6 @@ foreach($selectSQL4 as $value4){
 	$ConsentInstagram = ($value4->ConsentInstagram==1) ? 'checked' : '';
 	$ConsentTikTok = ($value4->ConsentTikTok==1) ? 'checked' : '';
 
-	$PdfPreviewBackend = ($value4->PdfPreviewBackend==1) ? 'checked' : '';
-	$PdfPreviewFrontend = ($value4->PdfPreviewFrontend==1) ? 'checked' : '';
-
 }
 
 
@@ -462,130 +437,119 @@ $selectSQLemailUserVote = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablena
 $ContentUserVoteMail = $selectSQLemailUserVote->Content;
 $ContentUserVoteMail = contest_gal1ery_convert_for_html_output_without_nl2br($ContentUserVoteMail);
 
+
 // Reihenfolge der Gallerien wird ermittelt --- ENDE
 
-    $selectedCheckComments = ($selectSQL1->AllowComments==1) ? 'checked' : '';
-    $AllowRating = $selectSQL1->AllowRating;
-    $AllowRatingAverage = (!empty($selectSQL1->AllowRatingAverage)) ? 1 : 0;
-    $DisableVotingForGallery = isset($selectSQL1->DisableVotingForGallery) ? intval($selectSQL1->DisableVotingForGallery) : 0;
-    if(!in_array($DisableVotingForGallery,array(0,1,2),true)){
-        $DisableVotingForGallery = 0;
-    }
+$selectedCheckComments = ($selectSQL1->AllowComments==1) ? 'checked' : '';
+$AllowRating = $selectSQL1->AllowRating;
     if($AllowRating==1){// because of old logic, where 1 = 5 stars
         $AllowRating = 15;
     }
-    $selectedCheckRating = (!$AllowRatingAverage && ($selectSQL1->AllowRating==1 OR ($selectSQL1->AllowRating>=12 && $selectSQL1->AllowRating<=20))) ? 'checked' : '';
-    $selectedCheckRatingAverage = ($AllowRatingAverage && ($selectSQL1->AllowRating==1 OR ($selectSQL1->AllowRating>=12 && $selectSQL1->AllowRating<=20))) ? 'checked' : '';
-    $selectedCheckRating2 = ($selectSQL1->AllowRating==2) ? 'checked' : '';
-    $selectedDisableVotingForGalleryEnabled = ($DisableVotingForGallery === 0) ? 'checked' : '';
-    $selectedDisableVotingForGalleryVisible = ($DisableVotingForGallery === 1) ? 'checked' : '';
-    $selectedDisableVotingForGalleryHidden = ($DisableVotingForGallery === 2) ? 'checked' : '';
-    $VoteCommentMode = (!empty($selectSQL1->VoteCommentMode) && in_array($selectSQL1->VoteCommentMode, array('required','optional','disabled'), true)) ? $selectSQL1->VoteCommentMode : 'disabled';
-    $VoteCommentModeRequired = ($VoteCommentMode === 'required') ? 'checked' : '';
-    $VoteCommentModeOptional = ($VoteCommentMode === 'optional') ? 'checked' : '';
-    $VoteCommentModeDisabled = ($VoteCommentMode === 'disabled') ? 'checked' : '';
-    $selectedCheckFbLike = ($selectSQL1->FbLike==1) ? 'checked' : '';
-    $selectedCheckFbLikeGallery = ($selectSQL1->FbLikeGallery==1) ? 'checked' : '';
-    $selectedCheckFbLikeGalleryVote = ($selectSQL1->FbLikeGalleryVote==1) ? 'checked' : '';
-    $selectedRatingOutGallery = ($selectSQL1->RatingOutGallery==1) ? 'checked' : '';
-    $AllowComments = $selectSQL1->AllowComments;
+$selectedCheckRating = ($selectSQL1->AllowRating==1 OR ($selectSQL1->AllowRating>=12 && $selectSQL1->AllowRating<=20)) ? 'checked' : '';
+$selectedCheckRating2 = ($selectSQL1->AllowRating==2) ? 'checked' : '';
+$selectedCheckFbLike = ($selectSQL1->FbLike==1) ? 'checked' : '';
+$selectedCheckFbLikeGallery = ($selectSQL1->FbLikeGallery==1) ? 'checked' : '';
+$selectedCheckFbLikeGalleryVote = ($selectSQL1->FbLikeGalleryVote==1) ? 'checked' : '';
+$selectedRatingOutGallery = ($selectSQL1->RatingOutGallery==1) ? 'checked' : '';
+$AllowComments = $selectSQL1->AllowComments;
 
-    $selectedCommentsOutGallery = ($selectSQL1->CommentsOutGallery==1) ? 'checked' : '';
-    $selectedCheckIp = ($selectSQL1->IpBlock==1) ? 'checked' : '';
-    $selectedCheckFb = ($selectSQL1->FbLike==1) ? 'checked' : '';
-    $CheckLogin = ($selectSQL1->CheckLogin==1) ? 'checked' : '';
-    $CheckIp = ($selectSQL1->CheckIp==1 && $selectSQL1->CheckCookie!=1) ? 'checked' : '';
-    $CheckCookie = ($selectSQL1->CheckCookie==1 && $selectSQL1->CheckIp!=1) ? 'checked' : '';
-    $CheckIpAndCookie = ($selectSQL1->CheckIp==1 && $selectSQL1->CheckCookie==1) ? 'checked' : '';
+$selectedCommentsOutGallery = ($selectSQL1->CommentsOutGallery==1) ? 'checked' : '';
+$selectedCheckIp = ($selectSQL1->IpBlock==1) ? 'checked' : '';
+$selectedCheckFb = ($selectSQL1->FbLike==1) ? 'checked' : '';
+$CheckLogin = ($selectSQL1->CheckLogin==1) ? 'checked' : '';
+$CheckIp = ($selectSQL1->CheckIp==1 && $selectSQL1->CheckCookie!=1) ? 'checked' : '';
+$CheckCookie = ($selectSQL1->CheckCookie==1 && $selectSQL1->CheckIp!=1) ? 'checked' : '';
+$CheckIpAndCookie = ($selectSQL1->CheckIp==1 && $selectSQL1->CheckCookie==1) ? 'checked' : '';
 if($dbVersion<14){
-    $RegistryUserRole = html_entity_decode(stripslashes($selectSQL1->RegistryUserRole));
+$RegistryUserRole = html_entity_decode(stripslashes($selectSQL1->RegistryUserRole));
 }
 
     if($CheckLogin == '' && $CheckIp == '' && $CheckCookie == ''  && $CheckIpAndCookie == ''){
         $CheckLogin = 'checked';
     }
 
-    $CheckCookieAlertMessage = contest_gal1ery_no_convert($selectSQL1->CheckCookieAlertMessage);
+$CheckCookieAlertMessage = contest_gal1ery_no_convert($selectSQL1->CheckCookieAlertMessage);
 
     if(empty($CheckCookieAlertMessage)){
         $CheckCookieAlertMessage = 'Please allow cookies to vote';
     }
 
-    $HideUntilVote = ($selectSQL1->HideUntilVote==1) ? 'checked' : '';
-    $ShowOnlyUsersVotes = ($selectSQL1->ShowOnlyUsersVotes==1) ? 'checked' : '';
-    $HideInfo = ($selectSQL1->HideInfo==1) ? 'checked' : '';
+$HideUntilVote = ($selectSQL1->HideUntilVote==1) ? 'checked' : '';
+$ShowOnlyUsersVotes = ($selectSQL1->ShowOnlyUsersVotes==1) ? 'checked' : '';
+$HideInfo = ($selectSQL1->HideInfo==1) ? 'checked' : '';
 
     //echo "<br>HideInfo: $HideInfo<br>";
 
-    $ActivateUpload = ($selectSQL1->ActivateUpload==1) ? 'checked' : '';
+$ActivateUpload = ($selectSQL1->ActivateUpload==1) ? 'checked' : '';
 
     if(floatval($galleryDbVersion)>=21.1){// to be complete, in real the old contestStart and contestEnd settings will be not displayed
         $ContestEnd = 0;
         $ContestStart = 0;
     }
 
-    $ContestEnd = ($selectSQL1->ContestEnd==1) ? 'checked' : '';
-    $ContestEndInstant = ($selectSQL1->ContestEnd==2) ? 'checked' : '';
-    $ContestEndTime = date('Y-m-d',(!empty($selectSQL1->ContestEndTime)) ? $selectSQL1->ContestEndTime : 0);
-    $ContestStart = ($selectSQL1->ContestStart==1) ? 'checked' : '';
-    $ContestStartTime = date('Y-m-d',(!empty($selectSQL1->ContestStartTime)) ? $selectSQL1->ContestStartTime : 0);
+$ContestEnd = ($selectSQL1->ContestEnd==1) ? 'checked' : '';
+$ContestEndInstant = ($selectSQL1->ContestEnd==2) ? 'checked' : '';
+$ContestEndTime = date('Y-m-d',(!empty($selectSQL1->ContestEndTime)) ? $selectSQL1->ContestEndTime : 0);
+$ContestStart = ($selectSQL1->ContestStart==1) ? 'checked' : '';
+$ContestStartTime = date('Y-m-d',(!empty($selectSQL1->ContestStartTime)) ? $selectSQL1->ContestStartTime : 0);
 
     $ContestEndTimeHours = '';
     $ContestEndTimeMins = '';
     if(!empty($ContestEndTime)){
-        $ContestEndTimeHours = date('H',($selectSQL1->ContestEndTime==='') ? 0 : $selectSQL1->ContestEndTime);
-        $ContestEndTimeMins = date('i',($selectSQL1->ContestEndTime==='') ? 0 : $selectSQL1->ContestEndTime);
+    $ContestEndTimeHours = date('H',($selectSQL1->ContestEndTime==='') ? 0 : $selectSQL1->ContestEndTime);
+    $ContestEndTimeMins = date('i',($selectSQL1->ContestEndTime==='') ? 0 : $selectSQL1->ContestEndTime);
     }
 
     $ContestStartTimeHours = '';
     $ContestStartTimeMins = '';
     if(!empty($ContestStartTime)){
-        $ContestStartTimeHours = date('H',($selectSQL1->ContestStartTime==='') ? 0 : $selectSQL1->ContestStartTime);
-        $ContestStartTimeMins = date('i',($selectSQL1->ContestStartTime==='') ? 0 : $selectSQL1->ContestStartTime);
+    $ContestStartTimeHours = date('H',($selectSQL1->ContestStartTime==='') ? 0 : $selectSQL1->ContestStartTime);
+    $ContestStartTimeMins = date('i',($selectSQL1->ContestStartTime==='') ? 0 : $selectSQL1->ContestStartTime);
     }
 
     echo "<input type='hidden' id='getContestEndTime' value='".@$ContestEndTime."'>";
     echo "<input type='hidden' id='getContestStartTime' value='".@$ContestStartTime."'>";
-    $FullSize = ($selectSQL1->FullSize==1) ? 'checked' : '';// full screen mode!
-    $FullSizeGallery = ($selectSQL1->FullSizeGallery==1) ? 'checked' : '';// full window mode!
-    $FullSizeSlideOutStart = ($selectSQL1->FullSizeSlideOutStart==1) ? 'checked' : '';
-    $OnlyGalleryView = ($selectSQL1->OnlyGalleryView==1) ? 'checked' : '';
-    $SinglePicView = ($selectSQL1->SinglePicView==1) ? 'checked' : '';
-    $ScaleOnly = ($selectSQL1->ScaleOnly==1) ? 'checked' : '';
-    $ScaleAndCut = ($selectSQL1->ScaleAndCut==1) ? 'checked' : '';
+$FullSize = ($selectSQL1->FullSize==1) ? 'checked' : '';// full screen mode!
+$FullSizeGallery = ($selectSQL1->FullSizeGallery==1) ? 'checked' : '';// full window mode!
+$FullSizeSlideOutStart = ($selectSQL1->FullSizeSlideOutStart==1) ? 'checked' : '';
+$OnlyGalleryView = ($selectSQL1->OnlyGalleryView==1) ? 'checked' : '';
+$SinglePicView = ($selectSQL1->SinglePicView==1) ? 'checked' : '';
+$ScaleOnly = ($selectSQL1->ScaleOnly==1) ? 'checked' : '';
+$ScaleAndCut = ($selectSQL1->ScaleAndCut==1) ? 'checked' : '';
 
-    $AllowGalleryScript = ($selectSQL1->AllowGalleryScript==1) ? 'checked' : '';
+$AllowGalleryScript = ($selectSQL1->AllowGalleryScript==1) ? 'checked' : '';
 
-    $InfiniteScroll = $selectSQL1->InfiniteScroll;
+$InfiniteScroll = $selectSQL1->InfiniteScroll;
 
     //echo "<br>InfiniteScroll: $InfiniteScroll<br>";
 
-//$InfiniteScroll = ($value->InfiniteScroll==1) ? 'checked' : '';
 
-    $FullSizeImageOutGallery = ($selectSQL1->FullSizeImageOutGallery==1) ? 'checked' : '';
-    $FullSizeImageOutGalleryNewTab = ($selectSQL1->FullSizeImageOutGalleryNewTab==1) ? 'checked' : '';
-    $ShowAlwaysInfoSlider = ($selectSQL1->ShowAlwaysInfoSlider==1) ? 'checked' : '';
+    //$InfiniteScroll = ($value->InfiniteScroll==1) ? 'checked' : '';
 
-    $HeightLook = ($selectSQL1->HeightLook==1) ? 'checked' : '';
-    $RowLook = ($selectSQL1->RowLook==1) ? 'checked' : '';
+$FullSizeImageOutGallery = ($selectSQL1->FullSizeImageOutGallery==1) ? 'checked' : '';
+$FullSizeImageOutGalleryNewTab = ($selectSQL1->FullSizeImageOutGalleryNewTab==1) ? 'checked' : '';
+$ShowAlwaysInfoSlider = ($selectSQL1->ShowAlwaysInfoSlider==1) ? 'checked' : '';
+
+$HeightLook = ($selectSQL1->HeightLook==1) ? 'checked' : '';
+$RowLook = ($selectSQL1->RowLook==1) ? 'checked' : '';
     if($RowLook=='checked'){ // since 07.02.2022 row look will be replaced by height look if selected
         $RowLook = '';
         $HeightLook = 'checked';
     }
-    $ThumbLook = ($selectSQL1->ThumbLook==1) ? 'checked' : '';
-    $SliderLook = ($selectSQL1->SliderLook==1) ? 'checked' : '';
+$ThumbLook = ($selectSQL1->ThumbLook==1) ? 'checked' : '';
+$SliderLook = ($selectSQL1->SliderLook==1) ? 'checked' : '';
 
-    $ThumbsInRow = ($selectSQL1->ThumbsInRow==1) ? 'checked' : '';
-    $LastRow = ($selectSQL1->LastRow==1) ? 'checked' : '';
-    $AllowSort = ($selectSQL1->AllowSort==1) ? 'checked' : '';
-    $RandomSort = ($selectSQL1->RandomSort==1) ? 'checked' : '';
-    $RandomSortButton = ($selectSQL1->RandomSortButton==1) ? 'checked' : '';
-    $PicsInRow = $selectSQL1->PicsInRow;
-    $PicsPerSite = $selectSQL1->PicsPerSite;
-    $VotesPerUser = $selectSQL1->VotesPerUser;
+$ThumbsInRow = ($selectSQL1->ThumbsInRow==1) ? 'checked' : '';
+$LastRow = ($selectSQL1->LastRow==1) ? 'checked' : '';
+$AllowSort = ($selectSQL1->AllowSort==1) ? 'checked' : '';
+$RandomSort = ($selectSQL1->RandomSort==1) ? 'checked' : '';
+$RandomSortButton = ($selectSQL1->RandomSortButton==1) ? 'checked' : '';
+$PicsInRow = $selectSQL1->PicsInRow;
+$PicsPerSite = $selectSQL1->PicsPerSite;
+$VotesPerUser = $selectSQL1->VotesPerUser;
     if($VotesPerUser==0){$VotesPerUser='';}
-    $GalleryName1 = $selectSQL1->GalleryName;
-    $ShowAlways = ($selectSQL1->ShowAlways==1) ? 'checked' : '';
+$GalleryName1 = $selectSQL1->GalleryName;
+$ShowAlways = ($selectSQL1->ShowAlways==1) ? 'checked' : '';
 
     //echo "<br>GalleryName: $GalleryName<br>";
 
@@ -594,31 +558,31 @@ if($dbVersion<14){
     $Use_as_URL = $wpdb->get_var($wpdb->prepare("SELECT Use_as_URL FROM $tablename_form_input WHERE GalleryID = %d AND Use_as_URL = '1' ",[$GalleryID]));
 
     //echo "<br>Use_as_URL: $Use_as_URL<br>";
-    $ForwardToURL = ($selectSQL1->ForwardToURL==1) ? 'checked' : '';
-    $ForwardType = ($selectSQL1->ForwardType==2) ? 'checked' : '';
+$ForwardToURL = ($selectSQL1->ForwardToURL==1) ? 'checked' : '';
+$ForwardType = ($selectSQL1->ForwardType==2) ? 'checked' : '';
     //echo $ForwardType;
     //Prüfen ob Forward URL aus dem Slider oder aus der Gallerie weiterleiten soll
-    $ForwardFrom = $selectSQL1->ForwardFrom;
+$ForwardFrom = $selectSQL1->ForwardFrom;
     $ForwardFromSlider = ($ForwardFrom==1) ? 'checked' : '';
     $ForwardFromGallery = ($ForwardFrom==2) ? 'checked' : '';
     $ForwardFromSinglePic = ($ForwardFrom==3) ? 'checked' : '';
 
     // Forward images to URL options --- ENDE
 
-    $AdjustThumbLook = ($selectSQL1->AdjustThumbLook==1) ? 'checked' : '';
+$AdjustThumbLook = ($selectSQL1->AdjustThumbLook==1) ? 'checked' : '';
 
-    $WidthThumb = $selectSQL1->WidthThumb;
-    $HeightThumb = $selectSQL1->HeightThumb;
-    $DistancePics = $selectSQL1->DistancePics;
-    $DistancePicsV = $selectSQL1->DistancePicsV;
+$WidthThumb = $selectSQL1->WidthThumb;
+$HeightThumb = $selectSQL1->HeightThumb;
+$DistancePics = $selectSQL1->DistancePics;
+$DistancePicsV = $selectSQL1->DistancePicsV;
 
-    $WidthGallery = $selectSQL1->WidthGallery;
-    $HeightGallery = $selectSQL1->HeightGallery;
-    $HeightLookHeight = $selectSQL1->HeightLookHeight;
-    $Inform = $selectSQL1->Inform;
-    $InformAdmin = ($selectSQL1->InformAdmin==1) ? 'checked' : '';
-    $MaxResJPGwidth = $selectSQL1 ->MaxResJPGwidth;
-    $MaxResJPGheight = $selectSQL1 ->MaxResJPGheight;
+$WidthGallery = $selectSQL1->WidthGallery;
+$HeightGallery = $selectSQL1->HeightGallery;
+$HeightLookHeight = $selectSQL1->HeightLookHeight;
+$Inform = $selectSQL1->Inform;
+$InformAdmin = ($selectSQL1->InformAdmin==1) ? 'checked' : '';
+$MaxResJPGwidth = $selectSQL1 ->MaxResJPGwidth;
+$MaxResJPGheight = $selectSQL1 ->MaxResJPGheight;
 $MinResJPGwidth = $selectSQL1 ->MinResJPGwidth;
 $MinResJPGheight = $selectSQL1 ->MinResJPGheight;
     //Leeren Wert kann man by MySQL nicht einfügen. Es entsteht immer eine NULL
@@ -626,55 +590,55 @@ $MinResJPGheight = $selectSQL1 ->MinResJPGheight;
     if($MaxResJPGheight==0){$MaxResJPGheight='';}
 if($MinResJPGwidth==0){$MinResJPGwidth='';}
 if($MinResJPGheight==0){$MinResJPGheight='';}
-    $MaxResPNGwidth = $selectSQL1 ->MaxResPNGwidth;
-    $MaxResPNGheight = $selectSQL1 ->MaxResPNGheight;
+$MaxResPNGwidth = $selectSQL1 ->MaxResPNGwidth;
+$MaxResPNGheight = $selectSQL1 ->MaxResPNGheight;
 $MinResPNGwidth = $selectSQL1 ->MinResPNGwidth;
 $MinResPNGheight = $selectSQL1 ->MinResPNGheight;
     if($MaxResPNGwidth==0){$MaxResPNGwidth='';}
     if($MaxResPNGheight==0){$MaxResPNGheight='';}
 if($MinResPNGwidth==0){$MinResPNGwidth='';}
 if($MinResPNGheight==0){$MinResPNGheight='';}
-    $MaxResGIFwidth = $selectSQL1 ->MaxResGIFwidth;
-    $MaxResGIFheight = $selectSQL1 ->MaxResGIFheight;
+$MaxResGIFwidth = $selectSQL1 ->MaxResGIFwidth;
+$MaxResGIFheight = $selectSQL1 ->MaxResGIFheight;
 $MinResGIFwidth = $selectSQL1 ->MinResGIFwidth;
 $MinResGIFheight = $selectSQL1 ->MinResGIFheight;
     if($MaxResGIFwidth==0){$MaxResGIFwidth='';}
     if($MaxResGIFheight==0){$MaxResGIFheight='';}
 if($MinResGIFwidth==0){$MinResGIFwidth='';}
 if($MinResGIFheight==0){$MinResGIFheight='';}
-    $MaxResJPGon = ($selectSQL1->MaxResJPGon==1) ? 'checked' : '';
-    $MaxResPNGon = ($selectSQL1->MaxResPNGon==1) ? 'checked' : '';
-    $MaxResGIFon = ($selectSQL1->MaxResGIFon==1) ? 'checked' : '';
+$MaxResJPGon = ($selectSQL1->MaxResJPGon==1) ? 'checked' : '';
+$MaxResPNGon = ($selectSQL1->MaxResPNGon==1) ? 'checked' : '';
+$MaxResGIFon = ($selectSQL1->MaxResGIFon==1) ? 'checked' : '';
 $MinResJPGon = ($selectSQL1->MinResJPGon==1) ? 'checked' : '';
 $MinResPNGon = ($selectSQL1->MinResPNGon==1) ? 'checked' : '';
 $MinResGIFon = ($selectSQL1->MinResGIFon==1) ? 'checked' : '';
-    $MaxResICOwidth = $selectSQL1 ->MaxResICOwidth;
-    $MaxResICOheight = $selectSQL1 ->MaxResICOheight;
+$MaxResICOwidth = $selectSQL1 ->MaxResICOwidth;
+$MaxResICOheight = $selectSQL1 ->MaxResICOheight;
     if($MaxResICOwidth==0){$MaxResICOwidth='';}
     if($MaxResICOheight==0){$MaxResICOheight='';}
-    $MaxResICOon = ($selectSQL1->MaxResICOon==1) ? 'checked' : '';
-    $FbLikeGoToGalleryLink = (empty($selectSQL1->FbLikeGoToGalleryLink)) ? '' : $selectSQL1->FbLikeGoToGalleryLink;
+$MaxResICOon = ($selectSQL1->MaxResICOon==1) ? 'checked' : '';
+$FbLikeGoToGalleryLink = (empty($selectSQL1->FbLikeGoToGalleryLink)) ? '' : $selectSQL1->FbLikeGoToGalleryLink;
     $FbLikeGoToGalleryLink = contest_gal1ery_no_convert($FbLikeGoToGalleryLink);
 
-    $ActivatePostMaxMB = ($selectSQL1->ActivatePostMaxMB==1) ? 'checked' : '';
-    $PostMaxMB = $selectSQL1 ->PostMaxMB;
+$ActivatePostMaxMB = ($selectSQL1->ActivatePostMaxMB==1) ? 'checked' : '';
+$PostMaxMB = $selectSQL1 ->PostMaxMB;
     if($PostMaxMB==0){$PostMaxMB='';}
 
-    $ActivateBulkUpload = ($selectSQL1->ActivateBulkUpload==1) ? 'checked' : '';
-    $BulkUploadQuantity = $selectSQL1 ->BulkUploadQuantity;
+$ActivateBulkUpload = ($selectSQL1->ActivateBulkUpload==1) ? 'checked' : '';
+$BulkUploadQuantity = $selectSQL1 ->BulkUploadQuantity;
     if($BulkUploadQuantity==0){$BulkUploadQuantity='';}
 
-    $BulkUploadMinQuantity = $selectSQL1->BulkUploadMinQuantity;
+$BulkUploadMinQuantity = $selectSQL1->BulkUploadMinQuantity;
     if($BulkUploadMinQuantity==0){$BulkUploadMinQuantity='';}
 
-    $GalleryName = $selectSQL1->GalleryName;
+$GalleryName = $selectSQL1->GalleryName;
 
-    $ActivatePostMaxMBfile = ($selectSQL1->ActivatePostMaxMBfile==1) ? 'checked' : '';
-    $PostMaxMBfile = $selectSQL1 ->PostMaxMBfile;
-    $WpPageParent = $selectSQL1 ->WpPageParent;
-    $WpPageParentUser = $selectSQL1 ->WpPageParentUser;
-    $WpPageParentNoVoting = $selectSQL1 ->WpPageParentNoVoting;
-    $WpPageParentWinner = $selectSQL1 ->WpPageParentWinner;
+$ActivatePostMaxMBfile = ($selectSQL1->ActivatePostMaxMBfile==1) ? 'checked' : '';
+$PostMaxMBfile = $selectSQL1 ->PostMaxMBfile;
+$WpPageParent = $selectSQL1 ->WpPageParent;
+$WpPageParentUser = $selectSQL1 ->WpPageParentUser;
+$WpPageParentNoVoting = $selectSQL1 ->WpPageParentNoVoting;
+$WpPageParentWinner = $selectSQL1 ->WpPageParentWinner;
     $WpPageParentEcommerce = $selectSQL1 ->WpPageParentEcommerce;
     $WpPageParentPermalink = ($WpPageParent) ? get_permalink($WpPageParent) : '';
     $WpPageParentUserPermalink = ($WpPageParentUser) ? get_permalink($WpPageParentUser) : '';
@@ -686,6 +650,7 @@ $MinResGIFon = ($selectSQL1->MinResGIFon==1) ? 'checked' : '';
 //print_r($selectSQL2);
 
 foreach($selectSQL2 as $value2){
+
     // Wenn 0 dann confirmation text, wenn 1 dann URL Weiterleitung
     $Forward = ($value2->Forward==1) ? 'checked' : '';
     $ForwardUploadConf = ($value2->Forward==0) ? 'checked' : '';
@@ -698,13 +663,13 @@ foreach($selectSQL2 as $value2){
     $Confirmation_Text = $value2->Confirmation_Text;
     $Confirmation_Text = contest_gal1ery_convert_for_html_output_without_nl2br($Confirmation_Text);
     $Confirmation_Text_Disabled = ($value2->Forward==0) ? '' : 'disabled';
+
 }
 
-$VotingCommentNumberFormat = 'dot';
-$VotingCommentNumberFormatDotChecked = 'checked';
-$VotingCommentNumberFormatCommaChecked = '';
 //	print_r($selectSQL3);
+
 foreach($selectSQL3 as $value3){
+
     $Field1IdGalleryView = $value3->Field1IdGalleryView;
     $ThumbViewBorderWidth = $value3->ThumbViewBorderWidth;
     $ThumbViewBorderRadius = $value3->ThumbViewBorderRadius;
@@ -738,7 +703,6 @@ foreach($selectSQL3 as $value3){
     $FeControlsStyleBlack = ($value3->FeControlsStyle=='black') ? 'checked' : '';
     $FeControlsStyleWhiteUpload = ($value3->FeControlsStyleUpload=='white' OR empty($value3->FeControlsStyleUpload)) ? 'checked' : '';
     $FeControlsStyleBlackUpload = ($value3->FeControlsStyleUpload=='black') ? 'checked' : '';
-
     $FeControlsStyleWhiteRegistry = ($value3->FeControlsStyleRegistry=='white' OR empty($value3->FeControlsStyleRegistry)) ? 'checked' : '';
     $FeControlsStyleBlackRegistry = ($value3->FeControlsStyleRegistry=='black') ? 'checked' : '';
     $FeControlsStyleWhiteLogin = ($value3->FeControlsStyleLogin=='white' OR empty($value3->FeControlsStyleLogin)) ? 'checked' : '';
@@ -753,50 +717,43 @@ foreach($selectSQL3 as $value3){
     $ImageViewFullScreen = ($value3->ImageViewFullScreen==1) ? 'checked' : '';
     $SliderThumbNav = ($value3->SliderThumbNav==1) ? 'checked' : '';
     $BorderRadius = ($value3->BorderRadius==1) ? 'checked' : '';
-    $UploadRealWatermarkSettings = cg_upload_options_real_watermark_get_settings($value3);
-    $UploadRealWatermarkChecked = cg_upload_options_real_watermark_is_active($value3->UploadRealWatermarkSettings) ? 'checked' : '';
+    $BorderRadiusUpload = ($value3->BorderRadiusUpload==1) ? 'checked' : '';
+    $BorderRadiusRegistry = ($value3->BorderRadiusRegistry==1) ? 'checked' : '';
+    $BorderRadiusLogin = ($value3->BorderRadiusLogin==1) ? 'checked' : '';
     $CopyImageLink = ($value3->CopyImageLink==1) ? 'checked' : '';
     $CopyOriginalFileLink = ($value3->CopyOriginalFileLink==1) ? 'checked' : '';
     $ForwardOriginalFile = ($value3->ForwardOriginalFile==1) ? 'checked' : '';
     $ForwardToWpPageEntry = ($value3->ForwardToWpPageEntry==1) ? 'checked' : '';
     $ForwardToWpPageEntryInNewTab = ($value3->ForwardToWpPageEntryInNewTab==1) ? 'checked' : '';
     $ThankVote = ($value3->ThankVote==1) ? 'checked' : '';
-    $ShowPinFormVoting = ($value3->ShowPinFormVoting==1) ? 'checked' : '';
-    $ShowPinFormUploading = ($value3->ShowPinFormUploading==1) ? 'checked' : '';
     $CommentsDateFormat = (!empty($value3->CommentsDateFormat)) ? $value3->CommentsDateFormat : 'YYYY-MM-DD';
-    $AllowedUsersToVote = contest_gal1ery_convert_for_html_output_without_nl2br($value3->AllowedUsersToVote);
     $ShareButtons = contest_gal1ery_convert_for_html_output_without_nl2br($value3->ShareButtons);
     $TextBeforeWpPageEntry = contest_gal1ery_convert_for_html_output_without_nl2br($value3->TextBeforeWpPageEntry);
     $TextAfterWpPageEntry = contest_gal1ery_convert_for_html_output_without_nl2br($value3->TextAfterWpPageEntry);
     $BackToGalleryButtonText = contest_gal1ery_convert_for_html_output_without_nl2br($value3->BackToGalleryButtonText);
     $TextDeactivatedEntry = contest_gal1ery_convert_for_html_output_without_nl2br($value3->TextDeactivatedEntry);
-    $FeVotingIconType = contest_gal1ery_convert_for_html_output_without_nl2br($value3->FeVotingIconType);
-    $VotingCommentNumberFormat = (!empty($value3->VotingCommentNumberFormat) && $value3->VotingCommentNumberFormat === 'comma') ? 'comma' : 'dot';
-    $VotingCommentNumberFormatDotChecked = ($VotingCommentNumberFormat === 'dot') ? 'checked' : '';
-    $VotingCommentNumberFormatCommaChecked = ($VotingCommentNumberFormat === 'comma') ? 'checked' : '';
     $ShowBackToGalleryButton = ($value3->ShowBackToGalleryButton==1) ? 'checked' : '';
-    $ShowBackToGalleriesButton = ($value3->ShowBackToGalleriesButton==1) ? 'checked' : '';
 }
 
 $LogoutLink = '';
 $BackToGalleryLink = '';
-$OpenAiKey = '';
 
 if(intval($galleryDbVersion)>=14){
     $optionsForGeneralIDsinceV14 = cg_get_registry_and_login_options_v14();
 
+    $BorderRadiusRegistry = $optionsForGeneralIDsinceV14['visual']['BorderRadiusRegistry'];
+    $BorderRadiusRegistry = ($BorderRadiusRegistry==1) ? 'checked' : '';
     $FeControlsStyleRegistry = $optionsForGeneralIDsinceV14['visual']['FeControlsStyleRegistry'];
     $FeControlsStyleWhiteRegistry = ($FeControlsStyleRegistry=='white' OR empty($FeControlsStyleRegistry)) ? 'checked' : '';
     $FeControlsStyleBlackRegistry = ($FeControlsStyleRegistry=='black') ? 'checked' : '';
+    $BorderRadiusLogin = $optionsForGeneralIDsinceV14['visual']['BorderRadiusLogin'];
+    $BorderRadiusLogin = ($BorderRadiusLogin==1) ? 'checked' : '';
     $FeControlsStyleLogin = $optionsForGeneralIDsinceV14['visual']['FeControlsStyleLogin'];
     $FeControlsStyleWhiteLogin = ($FeControlsStyleLogin=='white' OR empty($FeControlsStyleLogin)) ? 'checked' : '';
     $FeControlsStyleBlackLogin = ($FeControlsStyleLogin=='black') ? 'checked' : '';
 
     $ForwardAfterLoginUrlCheck = $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginUrlCheck'];
     $ForwardAfterLoginUrlCheck = ($ForwardAfterLoginUrlCheck==1) ? 'checked' : '';
-    if(cg_user_can_manage_global_settings()){
-        $OpenAiKey = esc_attr($optionsForGeneralIDsinceV14['pro']['OpenAiKey']);
-    }
     $ForwardAfterLoginUrl = $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginUrl'];
     $ForwardAfterLoginUrl = contest_gal1ery_convert_for_html_output_without_nl2br($ForwardAfterLoginUrl);
 
@@ -814,9 +771,6 @@ if(intval($galleryDbVersion)>=14){
     $TextAfterEmailConfirmation = $optionsForGeneralIDsinceV14['pro']['TextAfterEmailConfirmation'];
     $TextAfterEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($TextAfterEmailConfirmation);
 
-    $TextAfterPinConfirmation = $optionsForGeneralIDsinceV14['pro']['TextAfterPinConfirmation'];
-    $TextAfterPinConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($TextAfterPinConfirmation);
-
     $HideRegFormAfterLogin = $optionsForGeneralIDsinceV14['pro']['HideRegFormAfterLogin'];
     $HideRegFormAfterLogin = ($HideRegFormAfterLogin==1) ? 'checked' : '';
 
@@ -832,21 +786,12 @@ if(intval($galleryDbVersion)>=14){
     $RegMailReply = $optionsForGeneralIDsinceV14['pro']['RegMailReply'];
     $RegMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailReply);
 
-    $RegMailFrom = isset($optionsForGeneralIDsinceV14['pro']['RegMailFrom']) ? $optionsForGeneralIDsinceV14['pro']['RegMailFrom'] : $RegMailReply;
-    $RegMailFrom = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailFrom);
-
     $RegMailSubject = $optionsForGeneralIDsinceV14['pro']['RegMailSubject'];
     $RegMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailSubject);
 
     $TextEmailConfirmation = $optionsForGeneralIDsinceV14['pro']['TextEmailConfirmation'];
-    $TextPinConfirmation = $optionsForGeneralIDsinceV14['pro']['TextPinConfirmation'];
-    $RegPinSubject = $optionsForGeneralIDsinceV14['pro']['RegPinSubject'];
     $TextEmailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($TextEmailConfirmation);
-    $TextPinConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($TextPinConfirmation);
-    if(empty($TextPinConfirmation)){// because of update 28.1.0, mighty be empty
-        $TextPinConfirmation = 'Complete your registration by using the PIN below: <br/><br/> $pin$';
-    }
-    $RegPinSubject = contest_gal1ery_convert_for_html_output_without_nl2br($RegPinSubject);
+
 }
 
 
@@ -855,17 +800,12 @@ $BackToGalleryLink = contest_gal1ery_convert_for_html_output_without_nl2br($regi
 $LostPasswordMailActive = ($registryAndLoginOptions->LostPasswordMailActive==1) ? "checked" : "";
 $LostPasswordMailAddressor = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailAddressor);
 $LostPasswordMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailReply);
-$LostPasswordMailFrom = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailFrom);
 $LostPasswordMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailSubject);
 $LostPasswordMailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailConfirmation);
 $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->TextBeforeLoginForm);
 $TextBeforeRegFormBeforeLoggedIn = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->TextBeforeRegFormBeforeLoggedIn);
-$TextBeforePinFormBeforeLoggedIn = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->TextBeforePinFormBeforeLoggedIn);
 
 $PermanentTextWhenLoggedIn = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->PermanentTextWhenLoggedIn);
-$ConfirmExpiry = absint($registryAndLoginOptions->ConfirmExpiry);
-$PinExpiry = absint($registryAndLoginOptions->PinExpiry);
-$LoginAfterConfirm = ($registryAndLoginOptions->LoginAfterConfirm==1) ? "checked" : "";
 $EditProfileGroups = (!empty($registryAndLoginOptions->EditProfileGroups)) ? unserialize($registryAndLoginOptions->EditProfileGroups) : [];
 
 $AllowSortOptionsArray = explode(',',$AllowSortOptions);
@@ -963,6 +903,7 @@ $mGallerySendToNotConfirmedUsers = ($selectSQLmailGallery->SendToNotConfirmedUse
 
 
 // JSON options KORREKTUR SCRIPT HIER
+
 $jsonOptionsFile = $upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryNR.'/json/'.$galeryNR.'-options.json';
 $fp = fopen($jsonOptionsFile, 'r');
 $jsonOptions = json_decode(fread($fp,filesize($jsonOptionsFile)),true);
@@ -993,7 +934,7 @@ if(empty($jsonOptions[$galeryID.'-u'])){
 
 // get JSON PRO values here
 // already converted for html output here (in check-language) if exists
-//$VotesPerUserAllVotesUsedHtmlMessage = (!empty($translations['pro']['VotesPerUserAllVotesUsedHtmlMessage'])) ? $translations['pro']['VotesPerUserAllVotesUsedHtmlMessage'] : '';
+$VotesPerUserAllVotesUsedHtmlMessage = (!empty($translations['pro']['VotesPerUserAllVotesUsedHtmlMessage'])) ? $translations['pro']['VotesPerUserAllVotesUsedHtmlMessage'] : '';
 
 $CommentsDateFormatNamePathSelectedValuesArray = [
 	'modern' => 'Modern way => format like Instagram: ascending seconds, minutes, hours, days, weeks, months and years',
@@ -1022,13 +963,12 @@ $ShowExifDateTimeOriginalFormatNamePathSelectedValuesArray = [
 // Get email text options --- ENDE
 
 // get mail exception logs
+
 $mailExceptions = '';
 $fileName = md5(wp_salt( 'auth').'---cnglog---'.$GalleryID);
 $fileMailExceptions = $uploadFolder['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/logs/errors/mail-'.$fileName.'.log';
 if(file_exists($fileMailExceptions)){
-    if($isEditOptionsOnly || $isEditTranslationsOnly){
-        $mailExceptions = file_get_contents($fileMailExceptions);
-    }
+    $mailExceptions = file_get_contents($fileMailExceptions);
 }
 // get mail exception logs --- END
 
@@ -1037,9 +977,7 @@ $mailExceptionsGeneral = '';
 $fileName = md5(wp_salt( 'auth').'---cnglog---'.'0');// gallery id 0 is for general id
 $fileMailExceptionsGeneral = $uploadFolder['basedir'].'/contest-gallery/gallery-general/logs/errors/mail-'.$fileName.'.log';
 if(file_exists($fileMailExceptionsGeneral)){
-    if($isEditEcommerceOnly){
-        $mailExceptionsGeneral = file_get_contents($fileMailExceptionsGeneral);
-    }
+    $mailExceptionsGeneral = file_get_contents($fileMailExceptionsGeneral);
 }
 // get mail exception logs general --- END
 
@@ -1049,6 +987,14 @@ $get_site_url = get_site_url();
 
 $MailIntervalArray = ['1 Minute (recommended for testing only)'=>'1m','2 Minutes (recommended for testing only)'=>'2m','1 Hour'=>'1h','2 Hours'=>'2h','4 Hours'=>'4h','6 Hours'=>'6h','12 Hours'=>'12h','24 Hours'=>'24h','48 Hours'=>'48h','1 Week'=>'1week','2 Weeks'=>'2weeks','4 Weeks'=>'4weeks'];
 
+// get possible domain mail ending
+$bloginfo_wpurl = get_bloginfo('wpurl');
+$cgYourDomainName = 'your domain name';
+
+if(strpos($bloginfo_wpurl,'www.')!==false){
+    $cgYourDomainName = 'your domain @'.substr($bloginfo_wpurl,strpos($bloginfo_wpurl,'www.')+4,strlen($bloginfo_wpurl));
+}
+// get possible domain mail ending --- END
 
 $deprecatedGalleryHoverDivText = '';
 $deprecatedGalleryHoverDisabledForever = '';
@@ -1062,23 +1008,7 @@ $galleriesOptions = cg_get_galleries_options_all();
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
 
-cg_legacy_gallery_url_notice($GalleryID,$galleryDbVersion,'editor');
-
-$cgPHPversionClient = phpversion();
-$cgGoogleSignInLibVersionClient = 'built-in verifier';// legacy variable name for Google sign in test page
-
-$cgGoogleSignInLibStatus = cg_google_sign_in_lib_checks();
-$cgGoogleSignInLibData = cg_google_sign_in_lib_get_data();
-$cgPHPversionClient = $cgGoogleSignInLibData['cgPHPversionClient'];
-$cgGoogleSignInLibVersionClient = $cgGoogleSignInLibData['cgGoogleSignInLibVersionClient'];
-
-$cg_edit_general = '';
-
-if(empty($_POST['cg_edit_translations']) && empty($_GET['cg_edit_translations']) && empty($_POST['cg_edit_ecommerce']) && empty($_GET['cg_edit_ecommerce'])){
-    $cg_edit_general = 'cg_edit_general';
-}
-
-echo "<form id='cgEditOptionsForm' action='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$galeryNR' method='post'  data-cg-submit-message='Options saved'  class='cg_load_backend_submit cg_load_backend_submit_save_data $cg_edit_general'>";
+echo "<form id='cgEditOptionsForm' action='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$galeryNR' method='post'  data-cg-submit-message='Options saved'  class='cg_load_backend_submit cg_load_backend_submit_save_data'>";
 
 echo '<input type="hidden" name="cgDbVersion" value="'.$galleryDbVersion.'" >';
 
@@ -1134,12 +1064,13 @@ if(empty($_POST['cg_edit_ecommerce']) && empty($_GET['cg_edit_ecommerce'])){
 		if(empty($CgEntriesOwnSlugNameGalleriesEcommerce)){$CgEntriesOwnSlugNameGalleriesEcommerce='';}
 
 	}else{
-		if (is_multisite()) {
-			$CgEntriesOwnSlugName = cg_get_blog_option( get_current_blog_id(),'CgEntriesOwnSlugName');
-		}else{
-			$CgEntriesOwnSlugName = get_option('CgEntriesOwnSlugName');
-		}
-		if(empty($CgEntriesOwnSlugName)){$CgEntriesOwnSlugName='';}
+if (is_multisite()) {
+    $CgEntriesOwnSlugName = cg_get_blog_option( get_current_blog_id(),'CgEntriesOwnSlugName');
+}else{
+    $CgEntriesOwnSlugName = get_option('CgEntriesOwnSlugName');
+}
+
+if(empty($CgEntriesOwnSlugName)){$CgEntriesOwnSlugName='';}
 	}
 }
 

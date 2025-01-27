@@ -151,15 +151,13 @@ foreach ($postMetaImageFiles as $postMetaImageFile){
     }
 }
 
-if($collectForAltFiles){
-    $postAttachedFileNameFiles = $wpdb->get_results( "SELECT post_id, meta_value FROM $tablenamePostMeta WHERE $collectForAltFiles");
+$postAttachedFileNameFiles = $wpdb->get_results( "SELECT post_id, meta_value FROM $tablenamePostMeta WHERE $collectForAltFiles");
 
-    foreach ($postAttachedFileNameFiles as $postFile){
-        foreach ($galleryFilesArray as $id => $galleryFileArray){
-            if($galleryFileArray['WpUploadToShow']==$postFile->post_id){
-                $galleryFilesArray[$id]['file'] = '/'.$postFile->meta_value;
-                break;
-            }
+foreach ($postAttachedFileNameFiles as $postFile){
+    foreach ($galleryFilesArray as $id => $galleryFileArray){
+        if($galleryFileArray['WpUploadToShow']==$postFile->post_id){
+            $galleryFilesArray[$id]['file'] = '/'.$postFile->meta_value;
+            break;
         }
     }
 }
@@ -178,12 +176,12 @@ foreach ($galleryFilesArray as $WpUpload => $galleryFile){
         if(empty($galleryFile['large'])){
             $galleryFile['large'] = '';// kurzfristige Lösung  12.10.2022
         }
-        $imageWidthAttribute = (!empty($galleryFile['Width'])) ? ' width="'.absint($galleryFile['Width']).'"' : '';
-        $imageHeightAttribute = (!empty($galleryFile['Height'])) ? ' height="'.absint($galleryFile['Height']).'"' : '';
         echo "<div class='cg_backend_image_full_size_target_container'>";
         //echo $galleryFile['id'];
         echo '<div class="cg_backend_image_full_size_target_container_drag"></div>';
-        echo '<div class="cg_backend_image_full_size_target"><div class="cg'.$galleryFile['rThumb'].'degree cg_backend_image" style="background: url('.$wp_upload_dir['baseurl'].$galleryFile['large'].') center center no-repeat;"></div></div>';
+        echo '<div class="cg'.$galleryFile['rThumb'].'degree cg_backend_image_full_size_target" 
+                    style="background: url('.$wp_upload_dir['baseurl'].$galleryFile['large'].') center center no-repeat;">
+                    </div>';
         echo "<input type='hidden' class='cg_position' data-cg-real-id=".$galleryFile['id']."  name='cg_position[".$galleryFile['id']."]' value='$order' >";
         echo "</div>";
     }else{
@@ -201,12 +199,12 @@ foreach ($galleryFilesArray as $WpUpload => $galleryFile){
                         </video></div>';
             echo "<input type='hidden' class='cg_position' data-cg-real-id=".$galleryFile['id']."  name='cg_position[".$galleryFile['id']."]' value='$order' >";
             echo "</div>";
-        }elseif($galleryFile['ImgTypeToShow']=='con'){
+        }else if($galleryFile['ImgTypeToShow']=='con'){
             echo "<div class='cg_backend_image_full_size_target_container'>";
             //echo $galleryFile['id'];
             echo '<div class="cg_backend_image_full_size_target_container_drag"></div>';
             echo '<div class="cg_backend_image_full_size_target cg_backend_image_full_size_target_container_'.$galleryFile['ImgTypeToShow'].'" style="display: flex;align-items: center;margin-top: 4px;" >';
-                        echo '<div class="cg_backend_image cg_backend_image_con_entry"><div style="font-size:12px;line-height:16px;font-weight:500;">Upload form entry<br>ID: '.$galleryFile['id'].'</div></div>';
+                        echo '<div class="cg_backend_image cg_backend_image_con_entry"><div style="font-size:12px;line-height:16px;font-weight:500;">Contact form entry<br>ID: '.$galleryFile['id'].'</div></div>';
                     echo '</div>';
                 echo '<div class="cg_backend_image_full_size_target_name" >'.$galleryFile['NamePic'].'</div>';
                 echo "<input type='hidden' class='cg_position' data-cg-real-id=".$galleryFile['id']." name='cg_position[".$galleryFile['id']."]' value='$order' >";

@@ -133,7 +133,8 @@ cgJsClassAdmin.options.functions.ecommerce = {
             }
         }
 
-        resultString = resultString.replace(/-+/g,'-');
+        resultString = resultString.replaceAll('---','-');
+        resultString = resultString.replaceAll('--','-');
 
         if(resultString.slice(0,1)=='-'){
             resultString = resultString.slice(1);
