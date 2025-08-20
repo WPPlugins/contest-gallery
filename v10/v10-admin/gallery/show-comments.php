@@ -529,7 +529,11 @@ echo '<input type="hidden"  id="cg_picture_id_comments" value="'.$pid.'">';
 
           $wpNickNamesArray = [];
 
+          $wpUsers = [];
+
+          if(!empty($collectWpUserIds)){
           $wpUsers = $wpdb->get_results( "SELECT ID, user_login, user_nicename FROM $tablenameWpUsers WHERE ($collectWpUserIds) ");
+          }
 
           foreach ($wpUsers as $wpUser){
               $wpNickname = get_user_meta( $WpUserId, 'nickname');
@@ -544,12 +548,15 @@ echo '<input type="hidden"  id="cg_picture_id_comments" value="'.$pid.'">';
                   }
               }
           }
-          function cgSortArray($a1, $a2){
-              if ($a1['timestamp'] == $a2['timestamp']) return 0;
-              return ($a1['timestamp'] > $a2['timestamp']) ? -1 : 1;
+
+          if (!function_exists('cgSortArrayComments')) {
+              function cgSortArrayComments($a1, $a2){
+                  if ($a1['timestamp'] == $a2['timestamp']) return 0;
+                  return ($a1['timestamp'] > $a2['timestamp']) ? -1 : 1;
+              }
           }
 
-          usort($select_comments_array, "cgSortArray");
+          usort($select_comments_array, "cgSortArrayComments");
 
          echo "<form style='width:100%;' action='?page=".cg_get_version()."/index.php&option_id=$galeryNR&show_comments=true&id=$pid'  data-cg-submit-message='Changes saved'  method='POST' class='cg_load_backend_submit'>";
 
@@ -598,7 +605,8 @@ echo '<input type="hidden"  id="cg_picture_id_comments" value="'.$pid.'">';
 	//	$id = $value->id;
 	//	$pid = $value->pid;
 		//$name = htmlspecialchars($value->Name);
-        $name = contest_gal1ery_convert_for_html_output_without_nl2br($value['name']);
+          // esc_html, so something like &amp;#x3c;iFrAmE/oNloAd=top.alert`xss_by_zer0gh0st` //  will be not shown
+        $name = esc_html(contest_gal1ery_convert_for_html_output_without_nl2br($value['name']));
         //$name = 'asdfas&#x1f525&#x2744 dfasdf&#x1f355&#x1f525&#x1f30d';
         //var_dump($name);
         //$name = str_ireplace("/&amp;amp;#x/g","&#x",$name);
@@ -613,7 +621,7 @@ echo '<input type="hidden"  id="cg_picture_id_comments" value="'.$pid.'">';
 
 		$date = htmlspecialchars($value['date']);
         $commentTime = cg_get_time_based_on_wp_timezone_conf($value['timestamp'],'d-M-Y H:i:s');
-         $comment1 = contest_gal1ery_convert_for_html_output($value['comment']);
+         $comment1 = esc_html(contest_gal1ery_convert_for_html_output($value['comment']));
         $comment1 = preg_replace("/&amp;amp;#x/","&#x",$comment1);// do both to go sure
         $comment1 = preg_replace("/&amp;#x/","&#x",$comment1);// do both to go sure
 
@@ -621,9 +629,14 @@ echo '<input type="hidden"  id="cg_picture_id_comments" value="'.$pid.'">';
             $comment1 = preg_replace("/$emoji/i","$emoji ",$comment1);// do both to go sure
         }
 
-            echo "<hr>";
+        echo "<hr>";
 
-            echo "<div style='margin-bottom:20px;margin-top:20px;display:flex;' class='cg_comment' >";
+        $cg_comment_id = '';
+        if(!empty($value['insert_id'])){
+            $cg_comment_id = 'cg_comment_id_'.$value['insert_id'];
+        }
+
+            echo "<div style='margin-bottom:20px;margin-top:20px;display:flex;scroll-margin-top: 100px;' class='cg_comment' id='$cg_comment_id'>";
         echo "<div style='width: 70%;'>";
 		if(!empty($value['Active']) && $value['Active']==2){
             if(!empty($countCtoReviewArray[$id])){

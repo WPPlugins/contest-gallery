@@ -168,6 +168,7 @@ echo <<<HEREDOC
 HEREDOC;
 
 if($galleryDbVersion>=24){
+    // GalleriesPageRedirectURL
 	$galleriesOptions['g']['GalleriesPageRedirectURL'] = contest_gal1ery_convert_for_html_output_without_nl2br($galleriesOptions['g']['GalleriesPageRedirectURL']);
 
 	$slugName = (!empty($CgEntriesOwnSlugNameGalleries)) ? $CgEntriesOwnSlugNameGalleries : 'contest-galleries';
@@ -192,7 +193,74 @@ if($galleryDbVersion>=24){
         </div>
     </div>
 HEREDOC;
+    // GalleryPageRedirectURL
+/*
+	$galleriesOptions['g']['GalleryPageRedirectURL'] = contest_gal1ery_convert_for_html_output_without_nl2br($galleriesOptions['g']['GalleryPageRedirectURL']);
+
+	$slugName = (!empty($CgEntriesOwnSlugNameGalleries)) ? $CgEntriesOwnSlugNameGalleries : 'contest-galleries';
+
+	$page = get_page_by_path( $slugName, OBJECT, 'page');
+	$pageGalleryExample = (!empty($page)) ? get_permalink($page->ID).'/contest-gallery-{gallery id}' : '/contest-gallery-{gallery id}';
+
+	echo <<<HEREDOC
+    <div class='cg_view_options_row'>
+        <div class='cg_view_option cg_view_option_full_width cg_border_top_none  '>
+            <div class='cg_view_option_title '>
+                <p>Redirect URL for all cg_gallery shortcode type of pages of Contest Gallery<br><span class="cg_view_option_title_note">The cg_gallery shortcodes type of pages are<br><b>$pageGalleryExample</b><br>(But you can place the cg_gallery_{gallery id} also on any other page)<br>If Redirect URL is set, then HTTP 301 redirect will be executed if a <b>$pageGalleryExample</b> URL gets called<br><span class="cg_font_weight_500">NOTE: </span> has to start with <span class="cg_font_weight_500">http://</span> or <span class="cg_font_weight_500">https://</span>, like https://www.example.com</span><br><b>"Redirect URL for parent site of Contest Gallery entries"</b> in <b>"Gallery view"</b> will overwrite this setting</p>
+            </div>
+            <div class='cg_view_option_input '>
+                <input type="text" name='cg_galleries[g][GalleryPageRedirectURL]' class="GalleryPageRedirectURL"  value="{$galleriesOptions['g']['GalleryPageRedirectURL']}"  >
+            </div>
+        </div>
+    </div>
+HEREDOC;*/
 }
+
+if(!empty($galleriesOptions['g']['GalleriesPagesNoIndex'])){
+	$GalleriesPagesNoIndex = 'checked';
+}else{
+	$GalleriesPagesNoIndex = '';
+}
+//<meta name="robots" content="noindex, nofollow">
+
+echo <<<HEREDOC
+       <div class="cg_view_options_row cg_border_top_none">
+            <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" id="GalleriesPagesNoIndexContainer">
+                <div class="cg_view_option_title">
+                    <p style="margin-right: -30px;">
+                    	Allow search engines like Google to index the /contest-galleries... pages and subpages
+                    	<br><span class="cg_view_option_title_note"><b>NOTE:</b> if unchecked ...meta name="robots" content="noindex"... is set<br><b>NOTE:</b> noindex tells a robot to not index a page, it is used to keep pages out of search results</span>
+                    </p>
+                </div>
+                <div class="cg_view_option_checkbox cg_view_option_checked">
+                    <input type="checkbox" name="cg_galleries[g][GalleriesPagesNoIndex]" id="GalleriesPagesNoIndex" $GalleriesPagesNoIndex>
+                </div>
+            </div>
+    </div>
+HEREDOC;
+
+if(!empty($galleriesOptions['g']['GalleriesPagesNoFollow'])){
+	$GalleriesPagesNoFollow = 'checked';
+}else{
+	$GalleriesPagesNoFollow = '';
+}
+//<meta name="robots" content="noindex, nofollow">
+
+echo <<<HEREDOC
+       <div class="cg_view_options_row cg_border_top_none">
+            <div class="cg_view_option cg_view_option_100_percent cg_border_top_none" id="GalleriesPagesNoIndexContainer">
+                <div class="cg_view_option_title">
+                    <p style="margin-right: -30px;">
+                    	Allow search engines like Google to follow links on the /contest-galleries... pages and subpages
+                    	<br><span class="cg_view_option_title_note"><b>NOTE:</b> if unchecked ...meta name="robots" content="nofollow"... is set<br><b>NOTE:</b> nofollow tells a robot not follow links on a page</span>
+                    </p>
+                </div>
+                <div class="cg_view_option_checkbox cg_view_option_checked">
+                    <input type="checkbox" name="cg_galleries[g][GalleriesPagesNoFollow]" id="GalleriesPagesNoFollow" $GalleriesPagesNoFollow>
+                </div>
+            </div>
+    </div>
+HEREDOC;
 
 echo <<<HEREDOC
 <div class="cg_view_options_row">

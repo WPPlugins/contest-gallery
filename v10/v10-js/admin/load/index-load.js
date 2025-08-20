@@ -18,7 +18,7 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
     }
 
     cgJsClassAdmin.index.vars.$cg_main_container.addClass('cg_pointer_events_none');
-
+    debugger
     // AJAX Call - Submit Form
     $.ajax({
         url: 'admin-ajax.php'+urlString,
@@ -191,6 +191,15 @@ cgJsClassAdmin.index.functions.cgLoadBackendAjax = function (urlString,formPostD
             $cg_nav_menu_row_container.find('#cgEditOptionsButton .cg_backend_button_general').addClass('cg_active');
         }else if(location.href.indexOf('cg_orders=true')>-1 || location.href.indexOf('cg_show_order=true')>-1){
             $cg_nav_menu_row_container.find('#cgNavMenuEcommerceOrders .cg_backend_button_general').addClass('cg_active');
+        }
+
+        if(location.href.indexOf('cg_comment_id=')>-1){
+            var cg_comment_id = location.href.split('cg_comment_id=')[1];
+            var $cg_comment = $('#cg_comment_id_'+cg_comment_id);
+            $cg_comment.addClass('cg_blink').get(0).scrollIntoView();
+            setTimeout(function (){
+                $cg_comment.removeClass('cg_blink');
+            },2000);
         }
 
         cgJsClassAdmin.index.functions.setCgNonce($);

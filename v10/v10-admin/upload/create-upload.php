@@ -68,7 +68,7 @@ echo '</select>';
 echo '<div id="cg_main_options" style="margin-top: 0;box-shadow: unset;" class="cg_main_options">';
 
 echo '<div id="cgUploadFieldsSelect">';
-echo '<p class="cg_edit_form_options_label">Contact form</p>';
+echo '<p class="cg_edit_form_options_label">Contact form<br><span style="margin-top: 0;display: block;font-size:16px;"><b>NOTE:</b> "Contact form" will be also <b>used for uploads</b></span></p>';
 //echo "<form name='defineUpload' enctype='multipart/form-data' action='?page='.cg_get_version().'/index.php&optionID=$GalleryID&defineUpload=true' id='form' method='post'>";
 
 $fbLikeTitleAndDesc = '';
@@ -383,7 +383,7 @@ echo "<input type='hidden' id='isFromEditContactFormIsForWpPageTitleChangedOrHas
 
             include (__DIR__.'/fields/html.php');
 
-            include (__DIR__.'/fields/htmlf.php');
+            //include (__DIR__.'/fields/htmlf.php');// ht not works if this is inserted, no clue where it comes from
 
             include (__DIR__.'/fields/simple-captcha.php');
 

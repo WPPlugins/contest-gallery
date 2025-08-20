@@ -39,4 +39,20 @@ if(!function_exists('cg1l_sanitize_post')){
 	}
 }
 
+if(!function_exists('cg1l_sanitize_atts')){
+	function cg1l_sanitize_atts ($atts) {
+
+		if(is_array($atts)){
+            $newAtts = [];
+			foreach($atts as $key => $value){
+                $newAtts[$key] = cg1l_sanitize_method($value);
+			}
+            return $newAtts;
+		}else{
+            return $atts;
+        }
+
+	}
+}
+
 

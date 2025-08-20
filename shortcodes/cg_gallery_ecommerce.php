@@ -4,7 +4,8 @@ if(!function_exists('contest_gal1ery_frontend_gallery_ecommerce')){
 
     function contest_gal1ery_frontend_gallery_ecommerce($atts){
 
-        // PLUGIN VERSION CHECK HERE
+
+	    // PLUGIN VERSION CHECK HERE
 
         contest_gal1ery_db_check();
 
@@ -16,8 +17,12 @@ if(!function_exists('contest_gal1ery_frontend_gallery_ecommerce')){
             'id' => '',
             'test' => ''
         ), $atts ) );
+        $atts = cg1l_sanitize_atts($atts);
 
-        $galeryID = trim($atts['id']);
+	    $galeryID = 0;
+	    if(!empty($atts['id'])){
+		    $galeryID = trim($atts['id']);
+	    }
 
         $entryId = 0;
         if(!empty($atts['entry_id'])){

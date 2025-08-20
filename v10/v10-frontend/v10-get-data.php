@@ -100,7 +100,7 @@ if(empty($isFromOrderSummary)){// to go sure is initiated
 	$isFromOrderSummary = false;
 }
 
-// will be used from a shortcode, but doing simply absint for fun :)
+// for sure, for security
 $galeryID = absint($galeryID);
 
 $realGid = $galeryID;
@@ -136,6 +136,11 @@ $ecommerceFilesData = '';
 if((!empty($_GET['test'])) || (!empty($atts) && !empty($atts['test']))){
 	$isEcommerceTest = true;
 }
+
+if(empty($hasUploadSell)){
+    $hasUploadSell = false;// so is set for sure
+}
+
 if($shortcode_name == 'cg_gallery_user'){
 	$shortcode_name_plural = 'cg_galleries_user';
     $isUserGallery = true; // will be used both :)
@@ -204,18 +209,16 @@ if($shortcode_name == 'cg_gallery_user'){
     if(!empty($_GET['test']) && $_GET['test']=='true'){
         $isEcommerceTest = true;
     }
-}else if(!empty($isReallyUploadForm)){
+}else if(!empty($isReallyUploadForm) || !empty($isReallyContactForm)){
     $isOnlyContactForm = true;
     $galeryIDshort = 'cf';
     $galeryIDuser = $galeryID.'-cf';
     $galeryIDuserForJs = $galeryIDuser;
     $cg_gallery_shortcode_type = 'cg_users_contact';
-}else if(!empty($isReallyContactForm)){
-    $isOnlyContactForm = true;
-    $galeryIDshort = 'cf';
-    $galeryIDuser = $galeryID.'-cf';
-    $galeryIDuserForJs = $galeryIDuser;
-    $cg_gallery_shortcode_type = 'cg_users_contact';
+    if(!empty($hasUploadSell) && !empty($OrderItemID)){
+        //$galeryIDuserForJs = $OrderItemID;
+        $galeryIDuserForJs = $OrderItemID.'itemId';
+    }
 }
 
 $is_user_logged_in = is_user_logged_in();
@@ -265,6 +268,11 @@ if(intval($options['general']['Version'])>=21){
 if(intval($options['general']['Version'])<22 && (!empty($isOnlyGalleryEcommerce) || !empty($isOnlyUploadFormEcommerce))){
         echo "<p style='margin: 40px auto;text-align: center;font-weight: bold;'>Ecommerce shortcodes are only allowed to be used for galleries created or copied in plugin version 22 and later</p>";
         return;
+}
+
+if(!empty($isOnlyGalleryNoVoting) || !empty($isOnlyGalleryWinner)){
+	$options['general']['HideUntilVote'] = 0;
+	$options['general']['ShowOnlyUsersVotes'] = 0;
 }
 
 $isModernOptions = (!empty($options[$galeryIDuser])) ? true : false;
@@ -660,7 +668,7 @@ if($isShowGallery == true){
         $cgHideDivContainerClass = 'cg_hide';
     }
 
-    if(!empty($entryId) && !empty($options['visual']['TextBeforeWpPageEntry'])){
+    if(!empty($entryId) && !empty($options['visual']['TextBeforeWpPageEntry']) && !empty($isCgWpPageEntryLandingPage)){
         echo contest_gal1ery_convert_for_html_output($options['visual']['TextBeforeWpPageEntry']);
     }
 
@@ -691,7 +699,7 @@ if($isShowGallery == true){
         echo "<input type='hidden' class='cg-loaded-gids' value='$galeryIDuserForJs' data-cg-short='$galeryIDshort'
  data-cg-real-gid='$realGid' data-cg-gid='$galeryIDuserForJs' >";
 
-    echo "<div id='mainCGdivContainer$galeryIDuserForJs' class='mainCGdivContainer $cgHideDivContainerClass' data-cg-gid='$galeryIDuserForJs'>";
+        echo "<div id='mainCGdivContainer$galeryIDuserForJs' class='mainCGdivContainer cg_overflow_hidden  $cgHideDivContainerClass' data-cg-gid='$galeryIDuserForJs'>";
     echo "<div id='mainCGdivHelperParent$galeryIDuserForJs' class='mainCGdivHelperParent cg_display_block $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
     echo "<div id='cgLdsDualRingDivGalleryHide$galeryIDuserForJs' class='cg_hide cg-lds-dual-ring-div-gallery-hide cg-lds-dual-ring-div-gallery-hide-parent $BorderRadiusClass $cgFeControlsStyle'><div class='cg-lds-dual-ring-gallery-hide $cgFeControlsStyle'></div></div>";
 
@@ -738,108 +746,8 @@ if($isShowGallery == true){
 
     include (__DIR__.'/gallery/gallery-upload-form-options.php');
 
-    if($isOnlyContactForm){
-        if($mainCGdivShowUncollapsed){
-            echo "<div class='cg_skeleton_loader_on_page_load_div cg_skeleton_loader_on_page_load_div_uncollapsed'>";
-                echo "<div class='cg_skeleton_loader_on_page_load_container'>";
-                echo "<div class='cg_skeleton_loader_on_page_load' style='height:220px;width:100%;'></div>";
-                echo "</div>";
-                echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:100%;'></div>";
-                echo "</div>";
-                echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:100%;'></div>";
-                echo "</div>";
-                echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:150px;'></div>";
-                echo "</div>";
-            echo "</div>";
-        }else{
-            echo "<div class='cg_skeleton_loader_on_page_load_div cg_skeleton_loader_on_page_load_div_form_collapsed'>";
-                echo "<div class='cg_skeleton_loader_on_page_load_container'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:60px;width:100%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:300px;width:100%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:25%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:50%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:75%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:100%;'></div>";
-                echo "</div>";
-            echo "</div>";
-        }
-    }else{
-
-        if(!empty($entryId) OR $currentLook=='blog' OR $currentLook=='slider'){
-            echo "<div class='cg_skeleton_loader_on_page_load_div cg_skeleton_loader_on_page_load_div_blog_and_slider_view'>";
-                echo "<div class='cg_skeleton_loader_on_page_load_container'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:60px;width:100%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:300px;width:100%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:25%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:50%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:75%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:30px;width:100%;'></div>";
-                echo "</div>";
-            echo "</div>";
-        }else if($currentLook=='thumb'){
-            echo "<div class='cg_skeleton_loader_on_page_load_div cg_skeleton_loader_on_page_load_div_thumb_view'>";
-                echo "<div class='cg_skeleton_loader_on_page_load_container'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:60px;width:100%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 32.3%;'></div>";
-                echo "</div>";
-            echo "</div>";
-        }else if($currentLook=='height'){
-            echo "<div class='cg_skeleton_loader_on_page_load_div cg_skeleton_loader_on_page_load_div_height_view'>";
-                echo "<div class='cg_skeleton_loader_on_page_load_container'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:60px;width:100%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 25%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 74%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' style='margin-bottom: 10px;'>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 74%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 25%;'></div>";
-                    echo "</div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load_container' >";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 25%;'></div>";
-                    echo "<div class='cg_skeleton_loader_on_page_load' style='height:250px;width: 74%;'></div>";
-                echo "</div>";
-            echo "</div>";
-        }
-   }
+        $cg_skeleton_loader_on_page_load_div_hide = 'cg_hide';
+        include("gallery/gallery-loaders.php");
 
     if(!empty($entryId) && !empty($options['visual']['ShowBackToGalleryButton'])){
 
@@ -863,11 +771,14 @@ if($isShowGallery == true){
                     }
                 }
             }
+
+            if(!empty($isCgWpPageEntryLandingPage)){
         echo "<div class='mainCGBackToGalleryButtonHrefContainer cg_hide'>";
             echo "<a href='$entryPermalink' class='mainCGBackToGalleryButtonHref' data-cg-gid='$galeryIDuserForJs'>";
                 echo "<div id='mainCGBackToGalleryButton$galeryIDuserForJs' class=' mainCGBackToGalleryButton'>".contest_gal1ery_convert_for_html_output_without_nl2br($options['visual']['BackToGalleryButtonText'])."</div>";
             echo "</a>";
         echo "</div>";
+            }
 
         }
 
@@ -888,8 +799,16 @@ if($isShowGallery == true){
                     echo "<div id='mainCGBackToGalleryButton$galeryIDuserForJs' class=' mainCGBackToGalleryButton isCGalleries'>$language_BackToGalleries</div>";
                 echo "</a>";
 	        echo "</div>";
-        }else if(!empty($isCgParentPage) && intval($options['general']['Version'])>=24){
+        }else if(!empty($isCgParentPage) && intval($options['general']['Version'])>=24 && (!isset($options['visual']['ShowBackToGalleriesButton']) || $options['visual']['ShowBackToGalleriesButton'] == 1)){
 		    //$galleriesOptions = cg_galleries_options($wp_upload_dir,$shortcode_name);
+            if(!empty($options['pro']['BackToGalleriesButtonURL'])){
+                $pageGalleries = $options['pro']['BackToGalleriesButtonURL'];
+                echo "<div class='mainCGBackToGalleryButtonHrefContainer'>";
+                    echo "<a href='$pageGalleries' class='mainCGBackToGalleryButtonHref' data-cg-gid='$galeryIDuserForJs'>";
+                    echo "<div id='mainCGBackToGalleryButton$galeryIDuserForJs' class='mainCGBackToGalleryButton'>$language_BackToGalleries</div>";
+                    echo "</a>";
+                echo "</div>";
+            }else{
 		    $slugName = cg_get_galleries_slug_name($shortcode_name);
 		    $page = get_page_by_path( $slugName, OBJECT, 'page');
             if(!empty($page)){
@@ -901,6 +820,7 @@ if($isShowGallery == true){
 		    echo "</div>";
             }
     }
+	    }
 
     if(is_user_logged_in()){
         if(current_user_can('manage_options')){
@@ -1015,7 +935,7 @@ if($isShowGallery == true){
 
     }
 
-    if(!empty($entryId) && !empty($options['visual']['TextAfterWpPageEntry'])){
+    if(!empty($entryId) && !empty($options['visual']['TextAfterWpPageEntry']) && !empty($isCgWpPageEntryLandingPage)){
         echo contest_gal1ery_convert_for_html_output($options['visual']['TextAfterWpPageEntry']);
     }
 

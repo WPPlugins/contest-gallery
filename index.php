@@ -1,10 +1,11 @@
 <?php
 /*
 Plugin Name: Contest Gallery
-Description: Contact form, files, photos and videos upload contest gallery plugin for WordPress. Create contact forms for entries with or without file/image upload. Create user registration form. Create login form. Create responsive galleries and allow to vote for any kind of entries.
-Version: 25.1.3
+Description: Contact form, files, photos and videos upload contest gallery plugin for WordPress. Create contact forms for entries with or without file/image upload. Create user registration form. Create login form. Create responsive galleries and allow to vote for any kind of entries. Sell entries via PayPal or Stripe API. Create or edit images via OpenAI API.
+Version: 26.1.2
 Author: Contest Gallery
-Author URI: http://www.contest-gallery.com/
+Plugin URI: https://www.contest-gallery.com
+Author URI: https://www.contest-gallery.com
 Text Domain: contest-gallery
 Domain Path: /languages
 */
@@ -112,13 +113,22 @@ include('functions/general/registry/create/cg-registry-create-functions.php');
 include('functions/general/registry/update/cg-registry-update-functions.php');
 include('ajax/ajax-functions-frontend.php');
 include('ajax/ajax-functions-backend.php');
+include('functions/backend/ajax/openai/cg-ai-general-functions.php');
+include('functions/backend/ajax/openai/post-cg-get-openai-prompts.php');
+include('functions/backend/ajax/openai/post-cg-check-openai-key.php');
+include('functions/backend/ajax/openai/post-cg-generate-openai-image.php');
+include('functions/backend/ajax/openai/post-cg-edit-openai-image.php');
+include('functions/backend/ajax/openai/post-cg-add-openai-image.php');
 include('functions/general/cg-check-file-types.php');
 include('functions/ecommerce/cg-ecommerce-include-functions.php');
+include('functions/ecommerce/general/cg-ecommerce-payment-processing-create-invoice.php');
+include('functions/ecommerce/general/cg-ecommerce-create-invoice-address-for-html-output.php');
+include('functions/ecommerce/general/cg-ecommerce-payment-processing-functions.php');
+include('functions/ecommerce/general/cg-ecommerce-payment-processing-data.php');
 
 /**###NORMAL###**/
 include('functions/general/normal/cg-update-to-pro.php');
 /**###NORMAL-END###**/
-
 
 if(!empty($_POST['cg_export_votes'])){
 
@@ -387,7 +397,7 @@ include('functions/general/json-data/cg-json-upload-form-info-data-files-new.php
 include('functions/general/json-data/cg-check-and-repair-image-data-file.php');
 include('functions/general/sql/cg-copy-rating.php');
 include('functions/general/sql/cg-copy-comments.php');
-include('functions/general/sanitize/cg-sanitize-post.php');
+include('functions/general/sanitize/cg-sanitize.php');
 include('functions/general/sanitize/cg-sanitize-files.php');
 include('functions/general/cg-copy-pre7-gallery-images.php');
 /**###NORMAL###**/
@@ -402,6 +412,7 @@ include('functions/general/cg-get-user-ip-type.php');
 include('functions/general/cg-edit-image.php');
 include('functions/general/cg-get-24-version-values.php');
 include('functions/general/cg-delete-images.php');
+include('functions/general/cg-delete-images-of-deleted-wp-uploads.php');
 include('functions/general/cg-deactivate-images.php');
 include('functions/general/cg-plugin-mce-css-to-add.php');
 include('functions/general/cg-remove-folder-recursively.php');
@@ -412,6 +423,7 @@ include('functions/backend/render/cg-shortcode-interval-configuration-container.
 include('functions/backend/render/cg-preview-images-to-delete-container.php');
 include('functions/backend/render/cg-multiple-files-for-post-container.php');
 include('functions/backend/render/cg-social-containers.php');
+include('functions/backend/render/openai/cg-openai-containers.php');
 include('functions/backend/render/cg-attach-to-another-user-container.php');
 include('functions/backend/render/cg-sort-gallery-files-container.php');
 include('functions/backend/render/cg-backend-background-drop.php');

@@ -18,6 +18,9 @@ $permalink = get_permalink($postId);
 $rowObject = null;
 global $cgShortCodeType;
 $shortCodeType = $cgShortCodeType;
+
+$wp_upload_dir = wp_upload_dir();
+
 /*
     $isParentPage = false;
     if(empty($postParent)){
@@ -107,6 +110,18 @@ if(!empty($cgEntryId)){
     }
 }
 
+$galleriesOptions = cg_galleries_options($wp_upload_dir,$shortCodeType,$post->post_mime_type);
+
+$metaRobots = '';
+
+if(empty($galleriesOptions['GalleriesPagesNoIndex']) && empty($galleriesOptions['GalleriesPagesNoFollow'])){
+	$metaRobots = '<meta name="robots" content="noindex, nofollow">'."\r\n";
+}else if(empty($galleriesOptions['GalleriesPagesNoIndex']) && !empty($galleriesOptions['GalleriesPagesNoFollow'])){
+	$metaRobots = '<meta name="robots" content="noindex">'."\r\n";
+}else if(!empty($galleriesOptions['GalleriesPagesNoIndex']) && empty($galleriesOptions['GalleriesPagesNoFollow'])){
+	$metaRobots = '<meta name="robots" content="nofollow">'."\r\n";
+}
+
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -128,9 +143,7 @@ if(!empty($cgEntryId)){
     ?>">
     <?php
 
-    if($shortCodeType == 'cg_gallery_user'){
-        echo '<meta name="robots" content="noindex, nofollow">'."\r\n";
-    }
+        echo $metaRobots;
 
     if(class_exists( 'QM_Plugin' )){
         ?>
@@ -145,6 +158,7 @@ if(!empty($cgEntryId)){
     <?php
     wp_enqueue_script('jquery');// will appear in footer so or so, because of wp_footer
     wp_enqueue_style( 'cg_entry_landing_page_style', plugins_url('/../v10/v10-css/cg_entry_landing_page_style.css', __FILE__), false, cg_get_version_for_scripts() );
+
 
     echo '<meta property="og:url" content="'.$permalink.'">'."\r\n";
     echo '<meta property="og:site_name" content="'.$blogname.'">'."\r\n";
@@ -172,17 +186,30 @@ if(!empty($cgEntryId)){
                 $WpUploadFilesPostMeta = unserialize($wpdb->get_var("SELECT WpUploadFilesPostMeta FROM $tablename_ecommerce_entries WHERE pid = '$realId'"));
 
                 if(isset($WpUploadFilesPostMeta[$WpUpload])){
-	                $attached_file_dir = substr($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file'],0,strrpos($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file'],'/'));// folder without / at the end
-	                $wp_upload_dir = wp_upload_dir();
-                    $fileName = $WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['file'];
-	                $largeSource = $wp_upload_dir['baseurl'].'/'.$attached_file_dir.((isset($WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['sizes']['large']['file'])) ? $WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['sizes']['large']['file'] : $fileName);
+                    if(!empty($rowObject->PdfPreview)){
+                        $largeSource=wp_get_attachment_image_src($rowObject->PdfPreview, 'large');
+                        $largeSource=$largeSource[0];
+                    }else{
+                        $attached_file_dir = substr($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file'],0,strrpos($WpUploadFilesPostMeta[$WpUpload]['_wp_attached_file'],'/'));// folder without / at the end
+                        $wp_upload_dir = wp_upload_dir();
+                        $fileName = $WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['file'];
+                        $largeSource = $wp_upload_dir['baseurl'].'/'.$attached_file_dir.((isset($WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['sizes']['large']['file'])) ? $WpUploadFilesPostMeta[$WpUpload]['_wp_attachment_metadata']['sizes']['large']['file'] : $fileName);
+                    }
 	                echo '<meta property="og:image" content="'.$largeSource.'">'."\r\n";
                 }else{
-	                $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
+                    if(!empty($rowObject->PdfPreview)){
+                        $imgSrcLarge=wp_get_attachment_image_src($rowObject->PdfPreview, 'large');
+                    }else{
+                        $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
+                    }
 	                echo '<meta property="og:image" content="'.$imgSrcLarge[0].'">'."\r\n";
                 }
             }else{
-                $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
+                if(!empty($rowObject->PdfPreview)){
+                    $imgSrcLarge=wp_get_attachment_image_src($rowObject->PdfPreview, 'large');
+                }else{
+                    $imgSrcLarge=wp_get_attachment_image_src($rowObject->WpUpload, 'large');
+                }
                 echo '<meta property="og:image" content="'.$imgSrcLarge[0].'">'."\r\n";
             }
         }else if(cg_is_alternative_file_type_video($ImgType)){
@@ -223,6 +250,17 @@ if(!empty($cgEntryId)){
         echo "</style>";
     }
 
+if(!empty($cgEntryId)){
+	echo "<style>";
+        echo "#mainCGdivEntryPageContainer{\r\n";
+        echo "max-width: 1000px;\r\n";
+        echo "max-width: 1000px;\r\n";
+        echo "margin-left: auto;\r\n";
+        echo "margin-right: auto;\r\n";
+        echo "}\r\n";
+	echo "</style>";
+}
+
     echo "<style>";
     echo "#wp-admin-bar-site-editor {display: none !important;}";
     echo "</style>";
@@ -239,6 +277,8 @@ if(!empty($cgEntryId)){
     <?php
     //the_title(); // for later integration
     the_content();
+    // https://stackoverflow.com/questions/71772319/stop-wordpress-php-javascript-function-adding-skip-link-code
+    remove_action( 'wp_footer', 'the_block_template_skip_link' );// other deprecated the_block_template_skip_link shown always
     wp_footer();
     ?>
 </div>

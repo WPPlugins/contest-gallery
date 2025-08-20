@@ -15,7 +15,12 @@ if(!function_exists('contest_gal1ery_frontend_gallery_user_images')){
         extract( shortcode_atts( array(
             'id' => ''
         ), $atts ) );
-        $galeryID = trim($atts['id']);
+        $atts = cg1l_sanitize_atts($atts);
+
+	    $galeryID = 0;
+	    if(!empty($atts['id'])){
+		    $galeryID = trim($atts['id']);
+	    }
 
         $entryId = 0;
         if(!empty($atts['entry_id'])){

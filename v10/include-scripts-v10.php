@@ -1,17 +1,23 @@
 <?php
 
+if(!empty($isReallyGalleryEcommerce)){
+	wp_enqueue_script( 'cg_v10_js_cg_stripe_url', 'https://js.stripe.com/v3/', [], false);
+}
+
 wp_enqueue_script( 'jquery-touch-punch' );
 wp_enqueue_script( 'jquery-ui-slider' );
 wp_enqueue_script( 'jquery-ui-datepicker' );
 wp_enqueue_script( 'jquery-ui-sortable' );
 
     wp_enqueue_style( 'cg_v10_css_cg_gallery', plugins_url('/v10-css-min/cg_gallery.min.css', __FILE__), false, cg_get_version_for_scripts() );
-    
+    wp_enqueue_style( 'cg_v10_css_loaders_cg_gallery', plugins_url('/v10-css/frontend/style_loaders.css', __FILE__), false, cg_get_version_for_scripts() );
+
     wp_enqueue_script( 'cg_v10_js_masonry', plugins_url( '/v10-js/libs/masonry.pkgd.min.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 
     wp_enqueue_script( 'cg_v10_js_cg_gallery', plugins_url( '/v10-js-min/cg_gallery.min.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
 
-// Achtung! Nicht von hier verschieben und die Reihenfolge beachten. Wp_enque kommt for wp_localize
+
+	// Achtung! Nicht von hier verschieben und die Reihenfolge beachten. Wp_enque kommt for wp_localize
     wp_localize_script( 'cg_v10_js_cg_gallery', 'post_cg_rate_v10_oneStar_wordpress_ajax_script_function_name', array(
         'cg_rate_v10_oneStar_ajax_url' => admin_url( 'admin-ajax.php' )
     ));
@@ -58,6 +64,10 @@ wp_enqueue_script( 'jquery-ui-sortable' );
         'cg_get_raw_data_from_galleries_ajax_url' => admin_url( 'admin-ajax.php' )
     ));
 
+    wp_localize_script( 'cg_v10_js_cg_gallery', 'post_cg_get_stripe_payment_intent_wordpress_ajax_script_function_name', array(
+        'cg_get_stripe_payment_intent_ajax_url' => admin_url( 'admin-ajax.php' )
+    ));
+
     wp_localize_script( 'cg_v10_js_cg_gallery', 'post_cg_check_if_online_wordpress_ajax_script_function_name', array(
         'cg_check_if_online_ajax_url' => admin_url( 'admin-ajax.php' )
     ));
@@ -73,14 +83,18 @@ if(empty($isFromOrderSummary)){
     $cgPreMinHeight = 650;
     if(!empty($shortcode_name) && $shortcode_name == 'cg_users_contact'){
         $cgPreMinHeight = 250;
-    }
-	echo "<pre class='cg_main_pre  cg_10 cg_20' style='overflow:hidden;visibility: hidden;height:".$cgPreMinHeight."px;' >";
+}
+	echo "<pre class='cg_main_pre  cg_10 cg_20' style='max-height:0 !important;overflow:hidden;visibility: hidden;height:".$cgPreMinHeight."px;' >";
 }
 
 include("v10-frontend/v10-get-data.php");
 
 if(empty($isFromOrderSummary)){
 	echo "</pre>";
+	if(empty($isAjax)){
+		$cg_skeleton_loader_on_page_load_div_hide = '';
+		include("v10-frontend/gallery/gallery-loaders.php");
+	}
 	if(empty($isCGalleriesAjax)){
 		$frontend_gallery = ob_get_clean();
 		apply_filters( 'cg_filter_frontend_gallery', $frontend_gallery );

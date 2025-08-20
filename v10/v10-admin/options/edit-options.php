@@ -121,11 +121,19 @@ $commentsNotificationOptions = $wpdb->get_results($wpdb->prepare( "SELECT * FROM
 if(floatval($galleryDbVersion)>=22){
 
     $selectSQLecommerceOptions = cg_get_ecommerce_options();
+	$PayPalApiActive = ($selectSQLecommerceOptions->PayPalApiActive==2) ? '' : 'checked';
+	$PayPalTestActive = ($selectSQLecommerceOptions->PayPalTestActive==1) ? 'checked' : '';
     $PayPalDisableFunding = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalDisableFunding);
     $PayPalSandboxClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalSandboxClientId);
     $PayPalLiveClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalLiveClientId);
     $PayPalLiveSecret = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalLiveSecret);
     $PayPalSandboxSecret = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PayPalSandboxSecret);
+	$StripeApiActive = ($selectSQLecommerceOptions->StripeApiActive==2) ? '' : 'checked';
+	$StripeTestActive = ($selectSQLecommerceOptions->StripeTestActive==1) ? 'checked' : '';
+    $StripeSandboxClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->StripeSandboxClientId);
+    $StripeLiveClientId = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->StripeLiveClientId);
+    $StripeLiveSecret = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->StripeLiveSecret);
+    $StripeSandboxSecret = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->StripeSandboxSecret);
     $CurrencyShort = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CurrencyShort);
     $CurrencyPosition = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->CurrencyPosition);
     $PriceDivider = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->PriceDivider);
@@ -308,6 +316,7 @@ foreach($selectSQL4 as $value4){
     $UploadRequiresCookieMessage = contest_gal1ery_convert_for_html_output_without_nl2br($value4->UploadRequiresCookieMessage);
     $RegUserUploadOnlyText = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegUserUploadOnlyText);
     $BackToGalleryButtonURL = contest_gal1ery_convert_for_html_output_without_nl2br($value4->BackToGalleryButtonURL);
+    $BackToGalleriesButtonURL = contest_gal1ery_convert_for_html_output_without_nl2br($value4->BackToGalleriesButtonURL);
     $WpPageParentRedirectURL = contest_gal1ery_convert_for_html_output_without_nl2br($value4->WpPageParentRedirectURL);
     $RedirectURLdeletedEntry = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RedirectURLdeletedEntry);
 
@@ -411,6 +420,9 @@ foreach($selectSQL4 as $value4){
 	$ConsentTwitter = ($value4->ConsentTwitter==1) ? 'checked' : '';
 	$ConsentInstagram = ($value4->ConsentInstagram==1) ? 'checked' : '';
 	$ConsentTikTok = ($value4->ConsentTikTok==1) ? 'checked' : '';
+
+	$PdfPreviewBackend = ($value4->PdfPreviewBackend==1) ? 'checked' : '';
+	$PdfPreviewFrontend = ($value4->PdfPreviewFrontend==1) ? 'checked' : '';
 
 }
 
@@ -733,10 +745,12 @@ foreach($selectSQL3 as $value3){
     $BackToGalleryButtonText = contest_gal1ery_convert_for_html_output_without_nl2br($value3->BackToGalleryButtonText);
     $TextDeactivatedEntry = contest_gal1ery_convert_for_html_output_without_nl2br($value3->TextDeactivatedEntry);
     $ShowBackToGalleryButton = ($value3->ShowBackToGalleryButton==1) ? 'checked' : '';
+    $ShowBackToGalleriesButton = ($value3->ShowBackToGalleriesButton==1) ? 'checked' : '';
 }
 
 $LogoutLink = '';
 $BackToGalleryLink = '';
+$OpenAiKey = '';
 
 if(intval($galleryDbVersion)>=14){
     $optionsForGeneralIDsinceV14 = cg_get_registry_and_login_options_v14();
@@ -754,6 +768,7 @@ if(intval($galleryDbVersion)>=14){
 
     $ForwardAfterLoginUrlCheck = $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginUrlCheck'];
     $ForwardAfterLoginUrlCheck = ($ForwardAfterLoginUrlCheck==1) ? 'checked' : '';
+    $OpenAiKey = $optionsForGeneralIDsinceV14['pro']['OpenAiKey'];
     $ForwardAfterLoginUrl = $optionsForGeneralIDsinceV14['pro']['ForwardAfterLoginUrl'];
     $ForwardAfterLoginUrl = contest_gal1ery_convert_for_html_output_without_nl2br($ForwardAfterLoginUrl);
 
@@ -1007,6 +1022,9 @@ if(floatval($galleryDbVersion)>=12.10){
 $galleriesOptions = cg_get_galleries_options_all();
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
+
+$cgPHPversionClient = phpversion();
+$cgGoogleSignInLibVersionClient = 'not installed';// is set because of normal version
 
 echo "<form id='cgEditOptionsForm' action='?page=".cg_get_version()."/index.php&edit_options=true&option_id=$galeryNR' method='post'  data-cg-submit-message='Options saved'  class='cg_load_backend_submit cg_load_backend_submit_save_data'>";
 

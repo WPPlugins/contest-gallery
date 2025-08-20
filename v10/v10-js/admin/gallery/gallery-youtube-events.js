@@ -13,11 +13,11 @@ jQuery(document).ready(function ($) {
         $mediaFrame = $(this).closest('.media-frame.cg_backend_area');
         $mediaFrame.find('.media-toolbar-primary.search-form').addClass('cg_hide');
         $mediaFrame.find('.media-menu-item.active').removeClass('active').addClass('cg_active');
+        $mediaFrame.find('.cg_media_menu_item.cg_active').removeClass('cg_active');
     });
 
     $(document).on('click','#cgAddYoutube',function (){
         var $mediaFrame = $(this).closest('.media-frame.cg_backend_area');
-        $mediaFrame.find('#cgYoutubeLibrary').removeClass('cg_active');
         $(this).addClass('cg_active');
         var $cgAddYoutubeContainer = $('#cgAddYoutubeContainer').clone().removeClass('cg_hide');
         var $mediaFrameContent =  $mediaFrame.find('.media-frame-content');
@@ -29,7 +29,6 @@ jQuery(document).ready(function ($) {
     $(document).on('click','#cgYoutubeLibrary,#cgYoutubeLibraryLoadMoreButton',function (e){
         debugger
         $mediaFrame = $('.media-frame.cg_backend_area');
-        $mediaFrame.find('#cgAddYoutube').removeClass('cg_active');
         $(this).addClass('cg_active');
         $mediaFrame.find('#cgYoutubeLibraryNewAddedCount').addClass('cg_hide').text('0');
         var $mediaFrameContent =  $mediaFrame.find('.media-frame-content');
@@ -549,6 +548,8 @@ jQuery(document).ready(function ($) {
             }
             cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Successfully added '+Type+'  to  library',true);
 
+            $mediaFrame.find('#cgYoutubeNoEntries').addClass('cg_hide');
+
             return;
 
         }).fail(function (xhr, status, error) {
@@ -792,10 +793,13 @@ jQuery(document).ready(function ($) {
     var isReclick = false;
 
     $(document).on('click','.media-frame.cg_backend_area #menu-item-browse.cg_active',function (){
+        debugger
         var $mediaFrame = $(this).closest('.media-frame.cg_backend_area');
         if($mediaFrame.find('.cg_media_menu_item.cg_active').length){
             $mediaFrame.find('.cg_media_menu_item.cg_active').removeClass('cg_active');
-            $mediaFrameContentSub.removeClass('cg_hide');
+            if($mediaFrameContentSub){
+                $mediaFrameContentSub.removeClass('cg_hide');
+            }
             $(this).removeClass('cg_active').addClass('active');
         }
     });
@@ -813,5 +817,37 @@ jQuery(document).ready(function ($) {
         $mediaFrame.find('.cg_media_container').remove();
         $mediaFrame.find('.cg_media_menu_item').removeClass('cg_active');
     });
+
+    cgJsClassAdmin.gallery.functions.loadAiCreateEvents($);
+    cgJsClassAdmin.gallery.functions.loadAiEditEvents($);
+
+    $(document).on('click','#menu-item-browse',function (){
+
+        if($(this).closest('.media-frame').hasClass('cg_openai_edit_clicked')){
+            $('.cg_upload_wp_images_button').removeClass('cg_openai_edit').click();
+        }else{
+            //$mediaFrame = $('.media-frame.cg_backend_area');
+            $mediaFrame = $(this).closest('.media-frame');
+            $mediaFrame.find('.media-frame-content').removeClass('cg_openai_edit');
+            $mediaFrame.find('.media-frame-content .attachments-browser.has-load-more').removeClass('cg_openai_edit cg_hide');
+            $(this).addClass('active');// is required when #cgEditViaOpenAI is clicked
+            $mediaFrame.find('#cgOpenAiSelectToEdit').remove();
+        }
+
+    });
+
+    $(document).on('click','#menu-item-upload',function (){
+
+        if($(this).closest('.media-frame').hasClass('cg_openai_edit_clicked')){
+            $('.cg_upload_wp_images_button').removeClass('cg_openai_edit').addClass('cg_openai_edit_upload_clicked').click();
+        }else{
+            $(this).addClass('active');
+            $mediaFrame = $(this).closest('.media-frame');
+            // might have class cg_hide
+            $mediaFrame.find('.media-frame-content').removeClass('cg_openai_edit');
+            $mediaFrame.find('.media-frame-content .uploader-inline').removeClass('cg_openai_edit cg_hide');
+            $mediaFrame.find('#cgOpenAiSelectToEdit').addClass('cg_hide');// somehow might be still there when a lot of clicking
+            $mediaFrame.find('#cgOpenAiSelectToEdit').remove();
+        }});
 
 });

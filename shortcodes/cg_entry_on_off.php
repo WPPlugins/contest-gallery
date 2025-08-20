@@ -17,10 +17,16 @@ if(!function_exists('contest_gal1ery_entry_on_off')){
         extract( shortcode_atts( array(
             'id' => ''
         ), $atts ) );
+        $atts = cg1l_sanitize_atts($atts);
+        if(empty($atts['id'])){
+            echo "<p style='text-align: center;'><br><br><br>Please provide gallery id<br>example: [cg_entry_on_off id=\"1\"]</p>";
+            return;
+        }
         $GalleryID = trim($atts['id']);
 
         // PLUGIN VERSION CHECK HERE --- END
             wp_enqueue_style( 'cg_v10_css_cg_gallery', plugins_url('/../v10/v10-css-min/cg_gallery.min.css', __FILE__), false, cg_get_version_for_scripts() );
+            wp_enqueue_style( 'cg_v10_css_loaders_cg_gallery', plugins_url('/../v10/v10-css/frontend/style_loaders.css', __FILE__), false, cg_get_version_for_scripts() );
             wp_enqueue_script( 'cg_v10_js_cg_gallery', plugins_url( '/../v10/v10-js-min/cg_gallery.min.js', __FILE__ ), array('jquery'), cg_get_version_for_scripts());
             wp_localize_script( 'cg_v10_js_cg_gallery', 'post_cg_pro_version_info_recognized_wordpress_ajax_script_function_name', array(
                 'cg_pro_version_info_recognized_ajax_url' => admin_url( 'admin-ajax.php' )
