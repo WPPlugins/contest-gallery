@@ -11,16 +11,28 @@ if(!$isOnlyPlaceHolder){
     else{
         $hideChecked = "";
     }
+    $selectFormInput[$key]->cbCount = $cbCount;
+    $RowNumber = $selectFormInput[$key]->RowNumber;
+    $ColNumber = $selectFormInput[$key]->ColNumber;
+    $RowCols = $selectFormInput[$key]->RowCols;
+}else{
+    $RowNumber = $RowNumberCount;
+    $ColNumber = 1;
+    $RowCols = 1;
 }
 
 $valueFieldTitle = 'Check agreement';
 
 // Anfang des Formularteils
-echo "<div id='$cbCount'  class='formField checkAgreementField'><input type='hidden' name='upload[$id][type]' value='cb'>";
-echo "<div class='cg_remove' title='Remove field' data-cg-id='$id'></div>";
-echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
+echo "<div id='$cbCount'  class='formField checkAgreementField cg_hide'><input type='hidden' name='upload[$id][type]' value='cb'>";
+echo "<div class='cg_remove cg_hide' title='Remove field' data-cg-id='$id'></div>";
+echo "<div class='cg_drag_area cg_hide' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
 echo "<input type='hidden' class='fieldOrder' name='upload[$id][order]' value='$fieldOrder'>";
+echo "<input type='hidden' class='RowNumber' name='upload[$id][RowNumber]' value='$RowNumber'>";
+echo "<input type='hidden' class='ColNumber' name='upload[$id][ColNumber]' value='$ColNumber'>";
+echo "<input type='hidden' class='RowCols' name='upload[$id][RowCols]' value='$RowCols'>";
+
 echo "<div class='formFieldInnerDiv'>";
 
 echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
@@ -67,11 +79,10 @@ if(!$isOnlyPlaceHolder){
 
 }
 
-
 echo <<<HEREDOC
-<div class="cg_view_options_row cg_view_options_row_title cg_view_options_row_collapse" title="Collapse">
+<div id="cgEditCheckAgreementField"  class="cg_view_options_row cg_view_options_row_title cg_view_options_row_collapse" title="Collapse">
             <div class="cg_view_options_row_marker cg_hide"><div class="cg_view_options_row_marker_title">Field title</div><div class="cg_view_options_row_marker_content"></div></div>
-        <div class="cg_view_option cg_view_option_not_disable cg_border_bottom_none cg_view_option_100_percent">
+        <div class="cg_view_option cg_border_left_none cg_border_top_none cg_view_option_not_disable cg_border_bottom_none cg_view_option_100_percent">
             <div class="cg_view_option_title cg_view_option_title_header">
                 <p>Check agreement</p>
             </div>
@@ -81,7 +92,7 @@ HEREDOC;
 
 echo <<<HEREDOC
 <div class='cg_view_options_row'>
-    <div  class='cg_view_option cg_view_option_33_percent   cg_border_right_none cg_border_bottom_none cg_view_option_flex_flow_column'>
+    <div  class='cg_view_option cg_view_option_100_percent  cg_border_bottom_none cg_view_option_flex_flow_column'>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Field title</p>
         </div>
@@ -89,7 +100,12 @@ echo <<<HEREDOC
             <input  class="cg_view_option_input_field_title" type="text" name="upload[$id][title]" value='$valueFieldTitle' size="30">
         </div>
     </div>
-     <div class='cg_view_option cg_view_option_67_percent  cg_border_bottom_none cg_view_option_flex_flow_column'>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+     <div class='cg_view_option cg_view_option_100_percent  cg_border_bottom_none cg_view_option_flex_flow_column'>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Text or HTML as agreement</p>
         </div>
@@ -113,7 +129,7 @@ echo <<<HEREDOC
     </div>
      <div class='cg_view_option cg_view_option_hide_upload_field cg_view_option_50_percent '>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in contact form</span></p>
+            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in upload form</span></p>
         </div>
         <div class="cg_view_option_checkbox" >
               <input type="checkbox" name="upload[$id][hide]" $hideChecked>

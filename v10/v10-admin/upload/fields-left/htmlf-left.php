@@ -14,7 +14,7 @@ if(!$isOnlyPlaceHolder){
 }
 
 // Anfang des Formularteils
-echo "<div id='$htCount'  class='formField htmlField'><input type='hidden' name='upload[$id][type]' value='ht'>";
+echo "<div id='$htfCount'  class='formField htmlField cg_hide'><input type='hidden' name='upload[$id][type]' value='htf'>";
 echo "<div class='cg_remove' title='Remove field' data-cg-id='$id'></div>";
 echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
@@ -47,14 +47,14 @@ if(!$isOnlyPlaceHolder){
         }
 
         if($key=='content'){
-            $editor_id = "htmlFieldTemplate$htCount";
+            $editor_id = "htmlFieldTemplate$htfCount";
             $valueFieldContent = contest_gal1ery_convert_for_html_output_without_nl2br($valueFieldContent);
             $valueFieldPlaceholder = $valueFieldContent;
         }
     }
 
-    $htCount++;
-    $htHiddenCount++;
+    $htfCount++;
+    $htfHiddenCount++;
 }
 
 echo <<<HEREDOC
@@ -62,7 +62,7 @@ echo <<<HEREDOC
             <div class="cg_view_options_row_marker cg_hide"><div class="cg_view_options_row_marker_title">Field title</div><div class="cg_view_options_row_marker_content"></div></div>
         <div class="cg_view_option cg_view_option_not_disable cg_border_bottom_none cg_view_option_100_percent">
             <div class="cg_view_option_title cg_view_option_title_header">
-                                <p>HTML - contact form<br><span class="cg_view_option_title_note">This HTML will be visible in contact form</span></p>
+                <p>HTML - frontend entry<br><span class="cg_view_option_title_note">Administrator is able to add additional HTML information to every entry in backend gallery which will be displayed in frontend</span></p>
             </div>
         </div>
 </div>
@@ -70,7 +70,7 @@ HEREDOC;
 
 echo <<<HEREDOC
 <div class='cg_view_options_row'>
-    <div  class='cg_view_option cg_view_option_33_percent   cg_border_right_none cg_border_bottom_none cg_view_option_flex_flow_column cg_hide'>
+    <div  class='cg_view_option cg_view_option_33_percent  cg_border_right_none cg_border_bottom_none cg_view_option_flex_flow_column cg_hide'>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Field title</p>
         </div>
@@ -100,7 +100,7 @@ echo <<<HEREDOC
     </div>
      <div class='cg_view_option cg_view_option_hide_upload_field cg_view_option_50_percent '>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in contact form</span></p>
+            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in frontend</span></p>
         </div>
         <div class="cg_view_option_checkbox" >
               <input type="checkbox" name="upload[$id][hide]" $hideChecked>

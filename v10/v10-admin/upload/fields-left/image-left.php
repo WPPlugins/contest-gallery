@@ -18,10 +18,20 @@ else{
 
 $idKey = "$id";
 
+$selectFormInput[$key]->bhCount = $bhCount;
+
+$RowNumber = 1;
+$ColNumber = 1;
+$RowCols = 1;
+
 // Anfang des Formularteils
-echo "<div id='$bhCount' class='formField imageUploadField' ><input type='hidden' name='upload[$id][type]' value='bh'>";
+echo "<div id='$bhCount' class='formField imageUploadField cg_hide' ><input type='hidden' name='upload[$id][type]' value='bh'>";
 
 echo "<input type='hidden' class='fieldOrder' name='upload[$id][order]' value='$fieldOrder'>";
+
+echo "<input type='hidden' class='RowNumber' name='upload[$id][RowNumber]' value='$RowNumber'>";
+echo "<input type='hidden' class='ColNumber' name='upload[$id][ColNumber]' value='$ColNumber'>";
+echo "<input type='hidden' class='RowCols' name='upload[$id][RowCols]' value='$RowCols'>";
 
 echo "<div class='formFieldInnerDiv' >";
 
@@ -260,11 +270,11 @@ foreach($fieldContent as $key => $valueFieldContent){
         ];
 
         echo <<<HEREDOC
-<div class="cg_view_options_row cg_view_options_row_title cg_view_options_row_collapse" title="Collapse">
+<div id="cgEditImageField" class="cg_view_options_row cg_view_options_row_title cg_view_options_row_collapse" title="Collapse">
         <div class="cg_view_options_row_marker cg_hide"><div class="cg_view_options_row_marker_title">Field title</div><div class="cg_view_options_row_marker_content"></div></div>
-            <div class="cg_view_option cg_view_option_not_disable cg_border_bottom_none cg_view_option_100_percent">
+            <div class="cg_view_option cg_border_top_none cg_view_option_not_disable cg_border_bottom_none cg_border_left_none  cg_view_option_100_percent">
                 <div class="cg_view_option_title cg_view_option_title_header">
-                    <p>File upload field<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE:</span> file upload field always at the top of the form<br><span class="cg_font_weight_500">NOTE:</span> hide this field if you like to use the form as simple contact form</span></p>
+                    <p>File upload field<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE:</span> file upload field always at the top of the form<br><span class="cg_font_weight_500">NOTE:</span> hide this field if you like to use the form as simple upload form</span></p>
                 </div>
             </div>
 </div>
@@ -274,7 +284,17 @@ HEREDOC;
 
         echo <<<HEREDOC
 <div class='cg_view_options_row'>
-    <div  class='cg_view_option cg_border_right_none cg_view_option_flex_flow_column'>
+  <div class='cg_view_option cg_view_option_flex_flow_column cg_view_option_100_percent cg_border_bottom_none'>
+        <div class='cg_view_option_title cg_view_option_title_full_width'>
+        <p>Field title</p>
+        </div>
+        <div class='cg_view_option_input cg_view_option_input_full_width'>
+        <input  class="cg_view_option_input_field_title" type="text" name="upload[$id][title]" value="$valueFieldContent" size='30'>
+        </div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div  class='cg_view_option cg_view_option_50_percent  cg_border_right_none cg_border_bottom_none cg_view_option_flex_flow_column'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
         <p>Allowed file types</p>
         </div>
@@ -293,15 +313,8 @@ HEREDOC;
         echo <<<HEREDOC
         </div>
     </div>
-     <div class='cg_view_option cg_view_option_flex_flow_column cg_border_right_none'>
-        <div class='cg_view_option_title cg_view_option_title_full_width'>
-        <p>Field title</p>
-        </div>
-        <div class='cg_view_option_input cg_view_option_input_full_width'>
-        <input  class="cg_view_option_input_field_title" type="text" name="upload[$id][title]" value="$valueFieldContent" size='30'>
-        </div>
-    </div>
-    <div  class='cg_view_option cg_view_option_flex_flow_column'>
+   
+    <div  class='cg_view_option cg_view_option_50_percent  cg_border_bottom_none cg_view_option_flex_flow_column'>
         <div  class='cg_view_option_title cg_view_option_input_full_width cg_view_option_title_flex_flow_column' >
         <p>
             Max file size and<br>allowed image  types
@@ -316,7 +329,7 @@ HEREDOC;
 
         echo <<<HEREDOC
 <div class='cg_view_options_row'>
-    <div  class='cg_view_option cg_border_top_none cg_border_right_none '>
+    <div  class='cg_view_option cg_view_option_image_required cg_view_option_100_percent  cg_border_bottom_none '>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Required<br><span class="cg_view_option_title_note"><b>NOTE:</b> if not required then form appears always uncollapsed</span></p>
         </div>
@@ -324,7 +337,9 @@ HEREDOC;
               <input type="checkbox" name="upload[$id][required]" $requiredChecked>
         </div>
     </div>
-    <div  class='cg_view_option cg_border_top_none cg_border_right_none '>
+</div>
+<div class='cg_view_options_row'>
+    <div  class='cg_view_option cg_view_option_100_percent  cg_border_bottom_none '>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Show collapsed if required<br><span class="cg_view_option_title_note"><b>NOTE:</b> Form appears collapsed.<br>Only upload form button is visible first,<br>after adding/dropping file,<br>form will be uncollapsed.</span></p>
         </div>
@@ -332,9 +347,11 @@ HEREDOC;
               <input type="checkbox" name="upload[$id][collapsed]" $collapsedChecked>
         </div>
     </div>
-    <div class='cg_view_option cg_border_top_none cg_view_option_hide_upload_field  '>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_100_percent  cg_border_bottom_none'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in contact form<br><b>use this form as normal contact form<br>without file upload</b></span></p>
+            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in upload form<br><b>use this form as normal upload form<br>without file upload</b></span></p>
         </div>
         <div class="cg_view_option_checkbox">
               <input type="checkbox" name="upload[$id][hide]" $hideChecked>

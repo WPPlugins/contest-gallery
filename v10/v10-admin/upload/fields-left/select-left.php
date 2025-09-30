@@ -13,16 +13,27 @@ if(!$isOnlyPlaceHolder){
     else{
         $hideChecked = "";
     }
+    $selectFormInput[$key]->seCount = $seCount;
+    $RowNumber = $selectFormInput[$key]->RowNumber;
+    $ColNumber = $selectFormInput[$key]->ColNumber;
+    $RowCols = $selectFormInput[$key]->RowCols;
+}else{
+    $RowNumber = $RowNumberCount;
+    $ColNumber = 1;
+    $RowCols = 1;
 }
 
 $valueFieldTitle = 'Select';
 
 // Anfang des Formularteils
-echo "<div id='$seCount'  class='formField selectField'><input type='hidden' name='upload[$id][type]' value='se'>";
-echo "<div class='cg_remove' title='Remove field' data-cg-id='$id'></div>";
-echo "<div class='cg_drag_area' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
+echo "<div id='$seCount'  class='formField selectField cg_hide'><input type='hidden' name='upload[$id][type]' value='se'>";
+echo "<div class='cg_remove cg_hide' title='Remove field' data-cg-id='$id'></div>";
+echo "<div class='cg_drag_area cg_hide' ><img class='cg_drag_area_icon' src='$cgDragIcon'></div>";
 
 echo "<input type='hidden' class='fieldOrder' name='upload[$id][order]' value='$fieldOrder'>";
+echo "<input type='hidden' class='RowNumber' name='upload[$id][RowNumber]' value='$RowNumber'>";
+echo "<input type='hidden' class='ColNumber' name='upload[$id][ColNumber]' value='$ColNumber'>";
+echo "<input type='hidden' class='RowCols' name='upload[$id][RowCols]' value='$RowCols'>";
 echo "<div class='formFieldInnerDiv'>";
 
 echo "<input type='hidden' value='$fieldOrder' class='fieldnumber'>";
@@ -124,9 +135,9 @@ if(!$isOnlyPlaceHolder){
 }
 
 echo <<<HEREDOC
-<div class="cg_view_options_row cg_view_options_row_title cg_view_options_row_collapse" title="Collapse">
+<div id="cgEditSelectField"  class="cg_view_options_row cg_view_options_row_title cg_view_options_row_collapse" title="Collapse">
             <div class="cg_view_options_row_marker cg_hide"><div class="cg_view_options_row_marker_title">Field title</div><div class="cg_view_options_row_marker_content"></div></div>
-        <div class="cg_view_option cg_view_option_not_disable cg_border_bottom_none cg_view_option_100_percent">
+        <div class="cg_view_option cg_border_left_none cg_view_option_not_disable cg_border_top_none cg_border_bottom_none cg_view_option_100_percent">
             <div class="cg_view_option_title cg_view_option_title_header">
                 <p>Select</p>
             </div>
@@ -134,9 +145,75 @@ echo <<<HEREDOC
 </div>
 HEREDOC;
 
+
 echo <<<HEREDOC
 <div class='cg_view_options_row'>
-     <div class='cg_view_option cg_view_option_25_percent cg_border_bottom_none cg_border_right_none cg_info_show_gallery'>
+<div  class='cg_view_option  cg_view_option_100_percent  cg_border_bottom_none cg_view_option_flex_flow_column'>
+        <div class='cg_view_option_title cg_view_option_title_full_width '>
+            <p>Field title</p>
+        </div>
+        <div class="cg_view_option_input cg_view_option_input_full_width" >
+            <input  class="cg_view_option_input_field_title" type="text" name="upload[$id][title]" value='$valueFieldTitle' size="30">
+        </div>
+    </div>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+<div class='cg_view_option cg_view_option_100_percent  cg_border_bottom_none  cg_view_option_flex_flow_column'>
+        <div class='cg_view_option_title cg_view_option_title_full_width '>
+            <p>Select<br>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> Each row one value</span><br><br></p>
+        </div>
+        <div class="cg_view_option_input_full_width" >
+            <textarea name='upload[$id][content]' maxlength='10000' style='width:100%;' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6'  rows='6'>$valueFieldPlaceholder</textarea>
+        </div>
+    </div>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_100_percent cg_border_bottom_none   cg_view_option_flex_flow_column'>
+        <div class='cg_view_option_title cg_view_option_title_full_width '>
+            <p>Field title gallery or entry view<br>
+            <span class="cg_view_option_title_note">
+            	<b>NOTE:</b> if set will be displayed in gallery or entry view instead of "Field title"
+			</span>
+            </p>
+        </div>
+        <div class="cg_view_option_input cg_view_option_input_full_width" >
+            <input type="text" name="upload[$id][FieldTitleGallery]" value='$FieldTitleGallery' size="30">
+        </div>
+    </div>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+    <div  class='cg_view_option cg_view_option_required cg_view_option_50_percent cg_border_right_none '>
+        <div class='cg_view_option_title cg_view_option_title_full_width '>
+            <p>Required</p>
+        </div>
+        <div class="cg_view_option_checkbox">
+              <input type="checkbox" name="upload[$id][required]" $requiredChecked>
+        </div>
+    </div>
+     <div class='cg_view_option cg_view_option_hide_upload_field cg_view_option_50_percent '>
+        <div class='cg_view_option_title cg_view_option_title_full_width'>
+            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in upload form</span></p>
+        </div>
+        <div class="cg_view_option_checkbox">
+              <input type="checkbox" name="upload[$id][hide]" $hideChecked>
+        </div>
+    </div>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+     <div class='cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_border_top_none cg_info_show_gallery'>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Show as main title in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> will be also displayed in single entry view instead of file if entry was done without file upload</span></p>
         </div>
@@ -144,15 +221,25 @@ echo <<<HEREDOC
               <input type="checkbox" name="upload[$id][infoInGallery]" $checked>
         </div>
     </div>
-     <div class='$cgProFalse  cg_view_option $cg_disabled_sub_and_third_title cg_view_option_25_percent cg_border_bottom_none cg_border_right_none cg_info_show_gallery_sub_title'>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+      <div class='$cgProFalse  cg_view_option $cg_disabled_sub_and_third_title cg_view_option_100_percent cg_border_bottom_none  cg_info_show_gallery_sub_title'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
             <p>Show as sub title in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> modern design, sub title will be displayed above main title in smaller font size</span></p>
         </div>
         <div class="cg_view_option_checkbox">
               <input type="checkbox" name="upload[$id][SubTitle]" $checkedSubTitle>
         </div>
-    </div>    
-     <div class=' cg_view_option $cg_disabled_sub_and_third_title cg_view_option_25_percent cg_border_bottom_none cg_border_right_none cg_info_show_gallery_third_title'>
+    </div>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+      <div class=' cg_view_option $cg_disabled_sub_and_third_title cg_view_option_100_percent cg_border_bottom_none  cg_info_show_gallery_third_title'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
             <p>Show as third title (description) in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> perfect to use as description, 20 text rows will be displayed as preview in masonry gallery view</span></p>
         </div>
@@ -160,7 +247,12 @@ echo <<<HEREDOC
               <input type="checkbox" name="upload[$id][ThirdTitle]" $checkedThirdTitle>
         </div>
     </div>
-     <div  class='cg_view_option cg_view_option_25_percent cg_border_bottom_none cg_tag_in_gallery  '>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+     <div  class='cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_tag_in_gallery  '>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
             <p>Show as HTML title attribute in gallery<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> appears when on hover with mouse</span></p>
         </div>
@@ -173,11 +265,7 @@ HEREDOC;
 
 echo <<<HEREDOC
 <div class='cg_view_options_row'>
-</div>
-HEREDOC;
-echo <<<HEREDOC
-<div class='cg_view_options_row'>
-    <div  class='cg_view_option cg_border_right_none cg_border_bottom_none '>
+  <div  class='cg_view_option cg_view_option_100_percent cg_border_bottom_none '>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
             <p>Show as info in single entry view</p>
         </div>
@@ -185,7 +273,12 @@ echo <<<HEREDOC
               <input type="checkbox" name="upload[$id][infoInSlider]" $checkedShow_Slider>
         </div>
     </div> 
-     <div class='cg_view_option $cgProFalse cg_view_option_watermark cg_border_bottom_none cg_border_right_none '>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+ <div class='cg_view_option $cgProFalse cg_view_option_100_percent cg_view_option_watermark cg_border_bottom_none  '>
         <div class='cg_view_option_title '>
             <p>Use as watermark for gallery images: (only 1 allowed)<br>
                 <span class="cg_view_option_title_note"><b>NOTE:</b> CSS based, original image source will be not watermarked</span>
@@ -195,7 +288,12 @@ echo <<<HEREDOC
               <input type="checkbox" name="upload[$id][watermarkChecked]" $checkedWatermark>
         </div>
     </div>
-     <div  class='cg_view_option  $cgProFalse cg_view_option_not_disable  cg_border_bottom_none cg_view_option_watermark_position cg_view_option_flex_flow_column $watermarkPositionDisabled'>
+</div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+ <div  class='cg_view_option  $cgProFalse cg_view_option_100_percent cg_view_option_not_disable  cg_border_bottom_none cg_view_option_watermark_position cg_view_option_flex_flow_column $watermarkPositionDisabled'>
         <div class='cg_view_option_title cg_border_left_none cg_view_option_title_full_width '>
             <p>Watermark position</p>
         </div>
@@ -209,61 +307,6 @@ echo <<<HEREDOC
                 </select>
         </div>
      </div>
-</div>
-HEREDOC;
-
-echo <<<HEREDOC
-<div class='cg_view_options_row'>
-    <div  class='cg_view_option    cg_border_right_none cg_border_bottom_none cg_view_option_flex_flow_column'>
-        <div class='cg_view_option_title cg_view_option_title_full_width '>
-            <p>Contact form field title<br><br><br></p>
-        </div>
-        <div class="cg_view_option_input cg_view_option_input_full_width" >
-            <input  class="cg_view_option_input_field_title" type="text" name="upload[$id][title]" value='$valueFieldTitle' size="30">
-        </div>
-    </div>
-     <div class='cg_view_option   cg_border_bottom_none cg_border_right_none cg_view_option_flex_flow_column'>
-        <div class='cg_view_option_title cg_view_option_title_full_width '>
-            <p>Select<br>
-                <span class="cg_view_option_title_note"><b>NOTE:</b> Each row one value</span><br><br></p>
-        </div>
-        <div class="cg_view_option_input_full_width" >
-            <textarea name='upload[$id][content]' maxlength='10000' style='width:100%;' placeholder='Each row one value - Example: &#10;value1&#10;value2&#10;value3&#10;value4&#10;value5&#10;value6'  rows='6'>$valueFieldPlaceholder</textarea>
-        </div>
-    </div>
-    <div class='cg_view_option cg_border_bottom_none   cg_view_option_flex_flow_column'>
-        <div class='cg_view_option_title cg_view_option_title_full_width '>
-            <p>Field title gallery or entry view<br>
-            <span class="cg_view_option_title_note">
-            	<b>NOTE:</b> if set will be displayed in gallery or entry view instead of "Contact form field title"
-			</span>
-            </p>
-        </div>
-        <div class="cg_view_option_input cg_view_option_input_full_width" >
-            <input type="text" name="upload[$id][FieldTitleGallery]" value='$FieldTitleGallery' size="30">
-        </div>
-    </div>
-</div>
-HEREDOC;
-
-echo <<<HEREDOC
-<div class='cg_view_options_row'>
-    <div  class='cg_view_option cg_view_option_50_percent cg_border_right_none '>
-        <div class='cg_view_option_title cg_view_option_title_full_width '>
-            <p>Required</p>
-        </div>
-        <div class="cg_view_option_checkbox">
-              <input type="checkbox" name="upload[$id][required]" $requiredChecked>
-        </div>
-    </div>
-     <div class='cg_view_option cg_view_option_hide_upload_field cg_view_option_50_percent '>
-        <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in contact form</span></p>
-        </div>
-        <div class="cg_view_option_checkbox">
-              <input type="checkbox" name="upload[$id][hide]" $hideChecked>
-        </div>
-    </div>
 </div>
 HEREDOC;
 
