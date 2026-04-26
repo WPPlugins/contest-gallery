@@ -46,8 +46,8 @@ msgid "Download invoice"
 msgstr "Factuur downloaden"
 
 #: check-language-ecommerce.php:53
-msgid "Billing address different from delivery address?"
-msgstr "Factuuradres verschilt van afleveradres?"
+msgid "Billing address different from delivery address"
+msgstr "Factuuradres verschilt van afleveradres"
 
 #: check-language-ecommerce.php:55
 msgid "Country"
@@ -863,8 +863,8 @@ msgid "You have already used all your votes"
 msgstr "Je hebt al je stemmen gebruikt"
 
 #: check-language.php:304
-msgid "It is not allowed to vote for your own file"
-msgstr "Het is niet toegestaan ​​om op je eigen bestand te stemmen"
+msgid "You cannot vote for your own entry"
+msgstr "Je kunt niet op je eigen inzending stemmen"
 
 #: check-language.php:306
 msgid "Only registered users are allowed to vote"

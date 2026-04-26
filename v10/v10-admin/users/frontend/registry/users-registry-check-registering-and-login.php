@@ -31,7 +31,53 @@ if (!defined('ABSPATH')) {
 
     include(__DIR__ . "/../../../../../check-language.php");
 
-    $cg_check = $_POST['cg_Fields'];
+    $cg_check = (!empty($_POST['cg_Fields']) && is_array($_POST['cg_Fields'])) ? $_POST['cg_Fields'] : array();
+    $cg_check = cg1l_prepare_registry_fields_for_storage($cg_check,$galleryDbVersion,$GalleryID);
+
+    if($cg_check===false){
+        ?>
+        <script  data-cg-processing="true"  data-cg-processing-error="true">
+            var cg_error = "Registration manipulation prevention code 334. Please contact Administrator if you have questions.";
+            var cg_registry_manipulation_error = cgJsClass.gallery.vars.$regFormContainer.find('#cg_registry_manipulation_error').text(cg_error).removeClass("cg_hide");
+            console.log(cg_error);
+        </script>
+        <?php
+        die;
+    }
+
+    $cg_main_mail_in_fields = '';
+    $cg_main_user_name_in_fields = '';
+    $cg_main_nick_name_in_fields = '';
+
+    foreach ($cg_check as $key => $value) {
+        if ($value["Field_Type"] == "main-mail") {
+            $cg_main_mail_in_fields = sanitize_email(strtolower($value["Field_Content"]));
+        }
+        if ($value["Field_Type"] == "main-user-name") {
+            $cg_main_user_name_in_fields = sanitize_text_field($value["Field_Content"]);
+        }
+        if ($value["Field_Type"] == "main-nick-name") {
+            $cg_main_nick_name_in_fields = sanitize_text_field($value["Field_Content"]);
+        }
+    }
+
+    if(
+        empty($cg_main_mail_in_fields) || $cg_main_mail_in_fields != $cg_main_mail
+        || (empty($cg_users_pin) && (empty($cg_main_user_name_in_fields) || $cg_main_user_name_in_fields != $cg_main_user_name))
+        || (intval($galleryDbVersion)>=14 && ($cg_main_nick_name_in_fields !== '' || $cg_main_nick_name !== '') && $cg_main_nick_name_in_fields != $cg_main_nick_name)
+    ){
+        ?>
+        <script  data-cg-processing="true"  data-cg-processing-error="true">
+            var cg_error = "Registration manipulation prevention code 335. Please contact Administrator if you have questions.";
+            var cg_registry_manipulation_error = cgJsClass.gallery.vars.$regFormContainer.find('#cg_registry_manipulation_error').text(cg_error).removeClass("cg_hide");
+            console.log(cg_error);
+        </script>
+        <?php
+        die;
+    }
+
+    $password = '';
+    $passwordConfirm = '';
 
     /*echo "<pre>";
     print_r($cg_check);
@@ -178,7 +224,7 @@ if (!defined('ABSPATH')) {
 
     }
     if($cg_users_pin){
-        $pin = random_int(1000, 9999);
+        $pin = wp_rand(1000, 9999);
         $Subject = str_ireplace($posPin, $pin, contest_gal1ery_convert_for_html_output_without_nl2br($proOptions->RegPinSubject));
         $pinHashed = password_hash($pin,PASSWORD_DEFAULT);
         $wpdb->query($wpdb->prepare(
@@ -301,32 +347,32 @@ if (!defined('ABSPATH')) {
         VALUES (%s,%d,%d,%d,%s,
         %s,%s,%d,%s,%d,%d)
     ",
-                '', $GalleryID, 0, 0, 'unconfirmed-mail',
+                '', $GalleryID, $newWpId, 0, 'unconfirmed-mail',
                 $user_email, $activation_key, 0, $Version, 1, $Tstamp
             ));
 
-            if(!empty($attach_id)){
-                cg_registry_add_profile_image('cg_input_image_upload_file',$newWpId,false,false,$attach_id);
-            }
+			if(!empty($attach_id)){
+				cg_registry_add_profile_image('cg_input_image_upload_file',$newWpId,false,false,$attach_id);
+			}
 
 			$cgGetLoggedInFrontendUserKey = wp_hash_password(wp_generate_password( 32, true, true ));
 			update_user_meta( $newWpId, 'cgGetLoggedInFrontendUserKey', $cgGetLoggedInFrontendUserKey);
 
-            //wp_set_auth_cookie( $newWpId,true );// will be done ajax
+			//wp_set_auth_cookie( $newWpId,true );// will be done ajax
 
 			$addOn = 'cg_gallery_id_registry='.$GalleryID.'&cg_login_user_after_registration=true';
 
-            $url = (strpos($currentPageUrl, '?')) ? $currentPageUrl . '&' .$addOn : $currentPageUrl . '?' .$addOn;
-            // if RegMailOptional and direct login after registration!!!
-            ?>
-            <script  data-cg-processing="true" data-cg-success="true">
+			$url = (strpos($currentPageUrl, '?')) ? $currentPageUrl . '&' .$addOn : $currentPageUrl . '?' .$addOn;
+			// if RegMailOptional and direct login after registration!!!
+			?>
+			<script  data-cg-processing="true" data-cg-success="true">
 				cgJsClass.gallery.vars.cgGetLoggedInFrontendUserKey = <?php echo json_encode($cgGetLoggedInFrontendUserKey);?>;
 				cgJsClass.gallery.vars.cgJustLoggedInWpUserId = <?php echo json_encode($newWpId);?>;
 				var result = cgJsClass.gallery.registry.functions.loginUserByKey(jQuery,0,cgJsClass.gallery.vars.cgGetLoggedInFrontendUserKey);
-                if(result){
+				if(result){
 					cgJsClass.gallery.function.general.tools.getCurrentNonce(jQuery);
-                    cgJsClass.gallery.vars.$regFormContainer.find('#cg_check_mail_name_value').val(0);// then success and can be reloaded, val(1) will be set when form submit
-                    var url = <?php echo json_encode($url);?>;
+					cgJsClass.gallery.vars.$regFormContainer.find('#cg_check_mail_name_value').val(0);// then success and can be reloaded, val(1) will be set when form submit
+					var url = <?php echo json_encode($url);?>;
                     window._cgLocationUrl = url;
                 }else{
                     var cg_error = "Login not possible. Please contact administrator.";
@@ -347,17 +393,17 @@ if (!defined('ABSPATH')) {
             die;
         }
 
-    }else{
+	}else{
 
-        if($cg_users_pin){
+		if($cg_users_pin){
 			$cgPinRequestKey = wp_generate_password(48, false, false);
 			set_transient('cg_pin_request_key_'.$cgPinRequestKey, $activation_key, DAY_IN_SECONDS);
-            ?>
-            <script  data-cg-processing="true" data-cg-success="true">
+			?>
+			<script  data-cg-processing="true" data-cg-success="true">
 				cgJsClass.gallery.vars.activationKey = <?php echo json_encode($cgPinRequestKey);?>;
-            </script>
-            <?php
-            die;
+			</script>
+			<?php
+			die;
         }else{
             $addOn = 'cg_gallery_id_registry='.$GalleryID.'&cg_forward_user_after_reg=true';
             $url = (strpos($currentPageUrl, '?')) ? $currentPageUrl . '&' .$addOn : $currentPageUrl . '?' .$addOn;
