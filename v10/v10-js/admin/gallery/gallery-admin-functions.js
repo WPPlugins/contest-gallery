@@ -451,7 +451,7 @@ cgJsClassAdmin.gallery.functions = {
         jQuery('.cg_backend_action_container').addClass('cg_hide');
         jQuery('#cg_main_container').removeClass('cg_active cg_pointer_events_none');
         var $cgBackendGalleryDynamicMessage = jQuery('#cgBackendGalleryDynamicMessage');
-        $cgBackendGalleryDynamicMessage.removeClass('cgMediaAssignProcess cg_overflow_y_scroll');// remove potential set classes before
+        $cgBackendGalleryDynamicMessage.removeClass('cgMediaAssignProcess cg_network_export_modal cg_overflow_y_scroll');// remove potential set classes before
         if ($cgBackendGalleryDynamicMessage.hasClass('cg_no_action_message')) {
             if (isHideSlow) {
                 jQuery('#cgBackendBackgroundDrop').addClass('cg_hide').removeClass('cg_active cg_pointer_events_none');
@@ -1148,7 +1148,14 @@ cgJsClassAdmin.gallery.functions = {
                     ImgType = 'ytb';
                 }
             } else {
-                var ImgType = attachment[i].url.split('.')[attachment[i].url.split('.').length - 1].toLowerCase()// short version of type (subtype in wordpress), relevant for classes search
+                var cleanAttachmentUrl = attachment[i].url ? attachment[i].url.split('#')[0].split('?')[0] : '';
+                var ImgType = (cleanAttachmentUrl.indexOf('.') > -1) ? cleanAttachmentUrl.split('.')[cleanAttachmentUrl.split('.').length - 1].toLowerCase() : '';// short version of type (subtype in wordpress), relevant for classes search
+                if (!ImgType && attachment[i].subtype) {
+                    ImgType = attachment[i].subtype.toLowerCase();
+                }
+                if (!ImgType && attachment[i].mime && attachment[i].mime.indexOf('/') > -1) {
+                    ImgType = attachment[i].mime.split('/')[1].toLowerCase();
+                }
             }
 
             if (cgJsClassAdmin.gallery.vars.allowedFileEndings.indexOf(ImgType) == -1) {
@@ -1689,6 +1696,7 @@ cgJsClassAdmin.gallery.functions = {
                 cg_start = 0;
             }
             data['cg_start'] = cg_start;
+            data['cg_nonce'] = CG1LBackendNonce.nonce;
 
             $.ajax({
                 url: 'admin-ajax.php',

@@ -92,6 +92,10 @@ if(empty($isAjaxCall)){
 
 
 include("get-data.php");
+$cgEntryWatermarkedWpUploadIdsSet = array();
+if(function_exists('cg_entry_watermark_collect_wp_upload_ids_from_rows') && !empty($selectSQL)){
+	$cgEntryWatermarkedWpUploadIdsSet = cg_entry_watermark_get_watermarked_wp_upload_ids(cg_entry_watermark_collect_wp_upload_ids_from_rows($selectSQL));
+}
 echo '<input type="hidden"  id="cgGalleryID" value="'. $GalleryID .'">';
 include(dirname(__FILE__) . "/../nav-gallery.php");
 include("header-1.php");
@@ -133,6 +137,10 @@ if($IsModernFiveStar==0 && (($AllowRating>=12 && $AllowRating<=20))){
 }
 
 include("header-2.php");
+
+if(function_exists('cg_network_export_modal_container')){
+	cg_network_export_modal_container();
+}
 
 
 if($isAjaxCall){
@@ -356,7 +364,7 @@ if($isAjaxCall){
 					$exifData = '';
 				}
 				if(!empty($exifData)){
-					$exifDataStringForInput = json_encode($exifData);
+					$exifDataStringForInput = wp_json_encode($exifData);
 				}
 			}else{
 				$exifData = false;
@@ -478,7 +486,7 @@ if($isAjaxCall){
 
 			if(function_exists('exif_read_data')){
 				if(!empty($exifData)){
-					$exifDataStringForInput = json_encode($exifData);
+					$exifDataStringForInput = wp_json_encode($exifData);
 				}else{
 					$exifData = false;
 				}
@@ -504,6 +512,38 @@ if($isAjaxCall){
 			$cg_is_for_sale = '';
 			$cg_ecom_not_ecom = 'cg_not_ecom';
 		}
+
+		$cgEntryWatermarkedWpUploadsArray = [];
+		$cgEntryHasWatermarkableImage = false;
+		if(function_exists('cg_entry_watermark_supported_type')){
+			if(!empty($MultipleFiles)){
+				foreach($MultipleFiles as $MultipleFile){
+					if(!empty($MultipleFile['isRealIdSource'])){
+						$cgEntryWatermarkWpUpload = $WpUpload;
+						$cgEntryWatermarkImgType = $ImgType;
+						$cgEntryWatermarkPdfPreview = $PdfPreview;
+					}else{
+						$cgEntryWatermarkWpUpload = !empty($MultipleFile['WpUpload']) ? $MultipleFile['WpUpload'] : 0;
+						$cgEntryWatermarkImgType = !empty($MultipleFile['ImgType']) ? $MultipleFile['ImgType'] : '';
+						$cgEntryWatermarkPdfPreview = !empty($MultipleFile['PdfPreview']) ? $MultipleFile['PdfPreview'] : 0;
+					}
+					if(!empty($cgEntryWatermarkWpUpload) && cg_entry_watermark_supported_type($cgEntryWatermarkImgType) && empty($cgEntryWatermarkPdfPreview)){
+						$cgEntryHasWatermarkableImage = true;
+						if(!empty($cgEntryWatermarkedWpUploadIdsSet[absint($cgEntryWatermarkWpUpload)])){
+							$cgEntryWatermarkedWpUploadsArray[] = absint($cgEntryWatermarkWpUpload);
+						}
+					}
+				}
+			}else{
+				if(!empty($WpUpload) && cg_entry_watermark_supported_type($ImgType) && empty($PdfPreview)){
+					$cgEntryHasWatermarkableImage = true;
+					if(!empty($cgEntryWatermarkedWpUploadIdsSet[absint($WpUpload)])){
+						$cgEntryWatermarkedWpUploadsArray[] = absint($WpUpload);
+					}
+				}
+			}
+		}
+		$cgEntryWatermarkedWpUploads = json_encode(array_values(array_unique($cgEntryWatermarkedWpUploadsArray)));
 
 		echo "<li id='div$id' data-cg-real-id='$id' class='cgSortableDiv cg_sortable_div $cg_is_for_sale $cg_sortable_div_status'>";
 
@@ -992,11 +1032,13 @@ if($isAjaxCall){
             $post_mime_type_fist_part = 'image';
         }
 
+		$exifDataStringForAttribute = esc_attr($exifDataStringForInput);
+
 		echo "<div class='cg_backend_info_container $cg_ecom_not_ecom' data-cg-real-id='$id' data-cg-post_name='$post_name'  data-cg-post_title='$post_title' 
              data-cg-post_content='$post_description'  data-cg-post_excerpt='$post_excerpt'   data-cg-post_mime_type='$post_mime_type'  
              data-cg-original-source='$image_url' data-cg-type-short='$ImgType'  data-cg-type='$post_mime_type_fist_part'
              data-cg-url-image-large='$imgSrcLargeRealIdSrc'  data-cg-url-image-medium='$imgSrcMediumRealIdSrc'  
-             data-cg-file-height='$fileHeight' data-cg-file-width='$fileWidth'  data-cg-exif='$exifDataStringForInput'  data-cg-pdf-preview='".$value->PdfPreview."' data-cg-pdf-original='".$image_url."'   data-cg-pdf-preview-image='$PdfPreviewImage' data-cg-pdf-preview-image-large='$PdfPreviewImageLarge' data-cg-wp-upload='$WpUpload' 
+             data-cg-file-height='$fileHeight' data-cg-file-width='$fileWidth'  data-cg-exif='$exifDataStringForAttribute'  data-cg-pdf-preview='".$value->PdfPreview."' data-cg-pdf-original='".$image_url."'   data-cg-pdf-preview-image='$PdfPreviewImage' data-cg-pdf-preview-image-large='$PdfPreviewImageLarge' data-cg-wp-upload='$WpUpload'
             >";
 
         $cg_sent_mails_hide = 'cg_hide';
@@ -1025,12 +1067,19 @@ if($isAjaxCall){
 		echo "<input type='hidden' class='cg_disabled_send cg_multiple_files_for_post cg_input_vars_count' name='cg_multiple_files_for_post[$id]' value='$MultipleFilesString' >";
 		echo "<input type='hidden' class='cg_disabled_send cg_input_vars_count cg_rThumb' name='cg_rThumb[$id]' value='$rThumb' >";
 
+		$cgEntryActionButtons = '';
 		if($ImgType!='con'){
 			if($ImgType=='ytb' || $ImgType=='twt' || $ImgType=='inst' || $ImgType=='tkt'){
 				$ytbHintText = $ImgType;
 				//$ytbHint = '<br><span class="cg_ytb_hint">Not available for '.$socialTypeName.' type entry so far</span>';
 			}
-			echo "<div class='cg_action_button cg_manage_multiple_files $ytbDisabled' >Add / manage / replace</div>";
+			$cgEntryActionButtons .= "<div class='cg_action_button cg_manage_multiple_files $ytbDisabled' >Add / manage / replace</div>";
+		}
+		if($cgEntryHasWatermarkableImage){
+			$cgEntryActionButtons .= "<div class='cg_action_button cg_entry_watermark'>Watermark</div>";
+		}
+		if(!empty($cgEntryActionButtons)){
+			echo "<div class='cg_entry_action_buttons_container'>$cgEntryActionButtons</div>";
 		}
 
 		// Add additional files released in v18 and available for all galleries copied or created since v17
@@ -1158,6 +1207,7 @@ if($isAjaxCall){
 		echo "<input type='hidden' class='CurrencyPosition' value='$CurrencyPosition'>";
 		echo "<input type='hidden' class='PriceDivider' value='$PriceDivider'>";
 		echo "<input type='hidden' class='WatermarkSettings' value='$WatermarkSettings'>";
+		echo "<input type='hidden' class='cgEntryWatermarkWpUploads' value='$cgEntryWatermarkedWpUploads'>";
 		echo "<input type='hidden' class='WpUploadFilesForSale' value='$WpUploadFilesForSale'>";
 		echo "<input type='hidden' class='SaleTitle' value='$SaleTitle'>";
 		echo "<input type='hidden' class='AllUploadsUsedText' value='$AllUploadsUsedText'>";
@@ -1187,7 +1237,7 @@ if($isAjaxCall){
                 $PdfPreviewImage = $anotherFirstMultipleFilePdfPreviewImage;
             }
             echo '<a href="'.$sourceOriginalImgShow.'?time='.time().'" target="_blank" title="'.$title.'" alt="'.$title.'">
-                <div class="cg_backend_image cg_backend_image_stage"><img class="cg0degree cg_backend_image_preview" src="'.($PdfPreviewImage.'?time='.time()).'" alt="'.$title.'" ></div></a>';
+                <div class="cg0degree cg_backend_image cg_backend_image_stage"><img class="cg_backend_image_preview" src="'.($PdfPreviewImage.'?time='.time()).'" alt="'.$title.'" ></div></a>';
         }elseif(empty($allWpPostsByWpUploadIdArray[$WpUpload]) && $ImgTypeToShow!='con'){
 			echo '<div class="cg_backend_image_full_size_target_empty" >';
 			echo "</div>";
@@ -1246,7 +1296,7 @@ if($isAjaxCall){
 			<?php
 		}else{
 			echo '<a href="'.$sourceOriginalImgShow.'?time='.time().'" target="_blank" title="Show full size" alt="Show full size">
-                <div class="cg_backend_image cg_backend_image_stage"><img class="cg'.$rThumbToShow.'degree cg_backend_image_preview" src="'.($imgSrcLargeToShow.'?time='.time()).'" width="'.absint($imgSrcFullWidth).'" height="'.absint($imgSrcFullHeight).'" alt="Show full size" ></div></a>';
+                <div class="cg'.$rThumbToShow.'degree cg_backend_image" style="background: url('.($imgSrcLargeToShow.'?time='.time()).') center center no-repeat;"></div></a>';
 		}
 		echo "</div>";
 
@@ -1277,13 +1327,13 @@ if($isAjaxCall){
 		if($isEcommerceEntryAndDownload){
 			if(!empty($value->MultipleFiles) && $value->MultipleFiles!='""' && count($EcommerceEntryAndWpUploadIds)){
 				echo '<a class="cg_image_action_href cg_download_multiple_files_zip" href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&cg_download_original_source_for_ecommerce_sale=true&cg_real_id='.$id.'&cg_download_cookie=cg_download_cookie_'.$id.'" data-cg-download-cookie="cg_download_cookie_'.$id.'" >';
-				echo '<div class="cg_image_action_span" style="width: fit-content; padding: 5px;margin: 5px auto;font-size: 12px;">';
+				echo '<div class="cg_image_action_span" style="width: fit-content; padding: 5px 10px;margin: 5px auto;font-size: 12px;">';
 				echo 'Download<br>originals';
 				echo "</div>";
 				echo "</a>";
 			}else{
 				echo '<a class="cg_image_action_href" href="?page='.cg_get_version().'/index.php&option_id='.$GalleryID.'&cg_download_original_source_for_ecommerce_sale=true&cg_real_id='.$id.'" >';
-				echo '<div class="cg_image_action_span" style="width: fit-content; padding: 5px;margin: 5px auto;font-size: 12px;">';
+				echo '<div class="cg_image_action_span" style="width: fit-content; padding: 5px 10px;margin: 5px auto;font-size: 12px;">';
 				echo 'Download<br>original';
 				echo "</div>";
 				echo "</a>";
@@ -2239,7 +2289,7 @@ if($isAjaxCall){
 					$DateTimeOriginal = str_replace(':','-',$DateTimeOriginal);
 				}
 
-				echo '<div class="'.((!empty($exifData['DateTimeOriginal'])) ? '' : 'cg_hide').' cg-exif cg-exif-date-time-original cg-exif '.$cgProFalse.'"><span class="cg-exif-date-time-original-img cg-exif-img"></span><span class="cg-exif-date-time-original-text cg-exif-text">'.contest_gal1ery_convert_for_html_output_without_nl2br($DateTimeOriginal).'</span></div>';
+				echo '<div class="'.((!empty($exifData['DateTimeOriginal'])) ? '' : 'cg_hide').' cg-exif cg-exif-date-time-original cg-exif '.$cgProFalse.'"><span class="cg-exif-date-time-original-img cg-exif-img"></span><span class="cg-exif-date-time-original-text cg-exif-text">'.esc_html(contest_gal1ery_convert_for_html_output_without_nl2br($DateTimeOriginal)).'</span></div>';
 
 				$MakeAndModel = '';
 				if(!empty($exifData['MakeAndModel'])){// Make And Model or only Model might be available
@@ -2248,16 +2298,16 @@ if($isAjaxCall){
 					$MakeAndModel = cg_backend_gallery_exif_value_to_string($exifData['Model']);
 				}
 
-				echo '<div class="'.((!empty($exifData['MakeAndModel'])) ? '' : 'cg_hide').' cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.contest_gal1ery_convert_for_html_output_without_nl2br($MakeAndModel).'</span></div>';
+				echo '<div class="'.((!empty($exifData['MakeAndModel'])) ? '' : 'cg_hide').' cg-exif cg-exif-model"><span class="cg-exif-model-img cg-exif-img"></span><span class="cg-exif-model-text cg-exif-text">'.esc_html(contest_gal1ery_convert_for_html_output_without_nl2br($MakeAndModel)).'</span></div>';
 
 				$ApertureFNumber = (!empty($exifData['ApertureFNumber'])) ? cg_backend_gallery_exif_value_to_string($exifData['ApertureFNumber']) : '';
 				$ExposureTime = (!empty($exifData['ExposureTime'])) ? cg_backend_gallery_exif_value_to_string($exifData['ExposureTime']) : '';
 				$ISOSpeedRatings = (!empty($exifData['ISOSpeedRatings'])) ? cg_backend_gallery_exif_value_to_string($exifData['ISOSpeedRatings']) : '';
 				$FocalLength = (!empty($exifData['FocalLength'])) ? cg_backend_gallery_exif_value_to_string($exifData['FocalLength']) : '';
-				echo '<div class="'.((!empty($ApertureFNumber)) ? '' : 'cg_hide').' cg-exif cg-exif-aperturefnumber cg-exif"><span class="cg-exif-aperturefnumber-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.contest_gal1ery_convert_for_html_output_without_nl2br($ApertureFNumber).'</span></div>';
-				echo '<div class="'.((!empty($ExposureTime)) ? '' : 'cg_hide').' cg-exif cg-exif-exposuretime cg-exif"><span class="cg-exif-exposuretime-img cg-exif-img"></span><span class="cg-exif-exposuretime-text cg-exif-text">'.contest_gal1ery_convert_for_html_output_without_nl2br($ExposureTime).'</span></div>';
-				echo '<div class="'.((!empty($ISOSpeedRatings)) ? '' : 'cg_hide').' cg-exif cg-exif-isospeedratings cg-exif"><span class="cg-exif-isospeedratings-img cg-exif-img"></span><span class="cg-exif-isospeedratings-text cg-exif-text">'.contest_gal1ery_convert_for_html_output_without_nl2br($ISOSpeedRatings).'</span></div>';
-				echo '<div class="'.((!empty($FocalLength)) ? '' : 'cg_hide').' cg-exif cg-exif-focallength cg-exif"><span class="cg-exif-focallength-img cg-exif-img"></span><span class="cg-exif-focallength-text cg-exif-text">'.contest_gal1ery_convert_for_html_output_without_nl2br($FocalLength).'</span></div>';
+				echo '<div class="'.((!empty($ApertureFNumber)) ? '' : 'cg_hide').' cg-exif cg-exif-aperturefnumber cg-exif"><span class="cg-exif-aperturefnumber-img cg-exif-img"></span><span class="cg-exif-aperturefnumber-text cg-exif-text">'.esc_html(contest_gal1ery_convert_for_html_output_without_nl2br($ApertureFNumber)).'</span></div>';
+				echo '<div class="'.((!empty($ExposureTime)) ? '' : 'cg_hide').' cg-exif cg-exif-exposuretime cg-exif"><span class="cg-exif-exposuretime-img cg-exif-img"></span><span class="cg-exif-exposuretime-text cg-exif-text">'.esc_html(contest_gal1ery_convert_for_html_output_without_nl2br($ExposureTime)).'</span></div>';
+				echo '<div class="'.((!empty($ISOSpeedRatings)) ? '' : 'cg_hide').' cg-exif cg-exif-isospeedratings cg-exif"><span class="cg-exif-isospeedratings-img cg-exif-img"></span><span class="cg-exif-isospeedratings-text cg-exif-text">'.esc_html(contest_gal1ery_convert_for_html_output_without_nl2br($ISOSpeedRatings)).'</span></div>';
+				echo '<div class="'.((!empty($FocalLength)) ? '' : 'cg_hide').' cg-exif cg-exif-focallength cg-exif"><span class="cg-exif-focallength-img cg-exif-img"></span><span class="cg-exif-focallength-text cg-exif-text">'.esc_html(contest_gal1ery_convert_for_html_output_without_nl2br($FocalLength)).'</span></div>';
 				echo '</div>';
 
 				echo '</div>';

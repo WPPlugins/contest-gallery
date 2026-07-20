@@ -91,9 +91,68 @@ if(!function_exists('contest_gal1ery_no_convert')){
     }
 }
 
+if(!function_exists('cg1l_convert_mixed_value_to_string')){
+    function cg1l_convert_mixed_value_to_string($content){
+        if(is_array($content)){
+            foreach($content as $value){
+                $value = cg1l_convert_mixed_value_to_string($value);
+                if($value !== ''){
+                    return $value;
+                }
+            }
+            return '';
+        }
+
+        if(is_object($content) || is_resource($content) || $content === null || $content === false){
+            return '';
+        }
+
+        if(is_bool($content)){
+            return ($content) ? '1' : '';
+        }
+
+        return (string)$content;
+    }
+}
+
+if(!function_exists('cg1l_decode_nested_entities_for_plain_text')){
+    function cg1l_decode_nested_entities_for_plain_text($content){
+        $content = cg1l_convert_mixed_value_to_string($content);
+
+        if($content===''){
+            return '';
+        }
+
+        $content = trim($content);
+        $content = str_replace(array('&zwj;','&#8205;','&#x200d;'), '', $content);
+        $content = str_replace(html_entity_decode('&#8205;', ENT_QUOTES, 'UTF-8'), '', $content);
+
+        for($i=0;$i<3;$i++){
+            $decoded = html_entity_decode($content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if($decoded===$content){
+                break;
+            }
+            $content = $decoded;
+        }
+
+        if(function_exists('wp_strip_all_tags')){
+            $content = wp_strip_all_tags($content,true);
+        }else{
+            $content = strip_tags($content);
+        }
+
+        $content = preg_replace('/\\\\/', '', $content);
+        $content = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $content);
+        $content = preg_replace('/\s+/', ' ', $content);
+
+        return trim($content);
+    }
+}
+
 if(!function_exists('cg_stripslashes_recursively')){
     function cg_stripslashes_recursively ($content){
         if(!empty($content)){
+            $content = cg1l_convert_mixed_value_to_string($content);
             $content=implode("",explode("\\",$content));
             return stripslashes(trim($content));
         }else{
@@ -105,7 +164,7 @@ if(!function_exists('cg_stripslashes_recursively')){
 if(!function_exists('contest_gal1ery_convert_for_html_output_without_nl2br')){
     function contest_gal1ery_convert_for_html_output_without_nl2br ($content){
         if(!empty($content)){
-            $content = trim($content);
+            $content = trim(cg1l_convert_mixed_value_to_string($content));
         }else{
             $content = '';
         }
@@ -252,6 +311,9 @@ if(!function_exists('cg1l_load_language_file_categorized')){
             echo "FILE NOT FOUND: $file<br>";
             return;
         }
+
+        // Frontend language payloads must respect custom frontend translations.
+        $is_frontend = true;
 
         // Lokale Variablen VOR dem Include
         $before = array_keys(get_defined_vars());

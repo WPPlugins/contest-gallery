@@ -70,6 +70,21 @@
         return '<div class="'.esc_attr($classes).'">'.$content.'</div>';
     };
 
+    $cg_get_gallery_video_preview_url = function($urlValue){
+        $urlValue = (string)$urlValue;
+
+        if($urlValue === ''){
+            return '';
+        }
+
+        $hashPosition = strpos($urlValue,'#');
+        if($hashPosition !== false){
+            $urlValue = substr($urlValue,0,$hashPosition);
+        }
+
+        return $urlValue.'#t=1';
+    };
+
     $cg_resolve_cgalleries_target_gallery_id = function($fullData){
         if(empty($fullData) || !is_array($fullData)){
             return 0;
@@ -314,6 +329,10 @@
             }
         }
 
+        if(!empty($options['visual']['BlogLookFullWindow']) && intval($options['visual']['BlogLookFullWindow']) === 1){
+            $cgGalleryForceEntryGuidLinksNewTab = false;
+        }
+
         $galleryMediaTargetAttr = '';
         if($isForwardToUrl && $isForwardToUrlNewTab){
             $galleryMediaTargetAttr = ' target="_blank" rel="noopener noreferrer"';
@@ -377,12 +396,27 @@
                 '.$cg_gallery_info.'
               </figure>';
         }elseif(cg_is_is_image($ImgType)){
-            $imageContent = '<img
+            if($rThumb === ' cg90degree' || $rThumb === ' cg270degree'){
+                $rotatedContainerRatioWidth = ($naturalHeight > 0) ? $naturalHeight : 1;
+                $rotatedContainerRatioHeight = ($naturalWidth > 0) ? $naturalWidth : 1;
+                $rotatedImageWidthPercent = ($naturalHeight > 0) ? round(($naturalWidth / $naturalHeight) * 100, 4) : 100;
+                $rotatedImageHeightPercent = ($naturalWidth > 0) ? round(($naturalHeight / $naturalWidth) * 100, 4) : 100;
+                $imageContent = '<div class="cg_append_container cg_rotated_image_container" style="width:100%; aspect-ratio: '.(int)$rotatedContainerRatioWidth.' / '.(int)$rotatedContainerRatioHeight.'; overflow:hidden;">
+                    <div
+                        role="img"
+                        aria-label="'.esc_attr($altAttr).'"
+                        class="cg_append cg_rotated_image_background skip-lazy'.$rThumb.'"
+                        itemprop="contentUrl"
+                        style="background: url('.esc_url($imgSrcLarge).') center center no-repeat; background-size: contain !important; width:'.$rotatedImageWidthPercent.'%; height:'.$rotatedImageHeightPercent.'%;" ></div>
+                </div>';
+            }else{
+                $imageContent = '<img
                     src="'.$imgSrcLarge.'" '.$WidthAttribute.' '.$HeightAttribute.'
                     alt="'.esc_attr($altAttr).'"
                     loading="lazy"
-                    class="'.$rThumb.'" 
+                    class="'.$rThumb.'"
                     itemprop="contentUrl" '.$imgStyle.' >';
+            }
             $figure = '<figure class="cg_figure" itemscope itemtype="https://schema.org/'.$itemTypeObject.'Object">
                 '.$meta.'
                 '.$metaComment.'
@@ -395,6 +429,7 @@
             if($isOnlyGalleryView){
                 $controls = 'controls';
             }
+            $videoSource = ($isOnlyGalleryView) ? $fullData['guid'] : $cg_get_gallery_video_preview_url($fullData['guid']);
             $videoContent = '<video id="cg_append'.$id.'" 
                     class="cg_append cg_append_alternative_file_type_video"
                     '.$controls.'
@@ -403,7 +438,7 @@
                     height="'.$fullData['Height'].'"
                     '.$mediaDescriptionAttribute.'
                   >
-                    <source src="'.$fullData['guid'].'" type="video/'.strtolower($ImgType).'">
+                    <source src="'.esc_url($videoSource).'" type="video/'.strtolower($ImgType).'">
                     <!-- Fallback text -->
                     Sorry, your browser doesn’t support embedded videos.
                   </video>';
@@ -456,7 +491,7 @@
                 }else if($ImgType=='inst' && $options['pro']['ConsentInstagram']=='1'){
                     $cg_append = cg1l_get_consent_inst($galeryIDuserForJs,$id,$fullData,$languageNames);
                 }else{
-                    $cg_append = '<div class="cg_append_container">'.$cg_append_overlay.'<iframe class="cg_append cg_append_social cg_append_'.$ImgType.'"  src="'.$fullData['guid'].'"  ></iframe></div>'.$embedHiddenLink;
+                    $cg_append = '<div class="cg_append_container">'.$cg_append_overlay.'<iframe class="cg_append cg_append_social cg_append_'.$ImgType.' skip-lazy" loading="lazy" data-skip-lazy="1" src="'.$fullData['guid'].'"  ></iframe></div>'.$embedHiddenLink;
                 }
             }
             //$blockquote = '';

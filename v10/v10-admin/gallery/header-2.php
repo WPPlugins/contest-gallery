@@ -118,7 +118,7 @@ echo '<input type="hidden" id="cg_admin_url" value="'. $admin_url .'">';
 <div class="cg_gallery_backend_upload_area">
     <!--<input type="number" value="" class="regular-text process_custom_images" id="process_custom_images" name="" max="10" min="1" step="10">-->
     <div class="cg_gallery_backend_upload_intro">
-        <div class="cg_gallery_backend_upload_intro_title">Upload files and media</div>
+        <div class="cg_gallery_backend_upload_intro_title">Add files and media to gallery</div>
         <div class="cg_gallery_backend_upload_intro_text">Add files, social embeds, or create images with OpenAI.</div>
     </div>
     <div id="cgAddImagesWpUploader">
@@ -149,6 +149,10 @@ if($cgVersion<7){
 echo "<div style='display:none;' id='cg_wp_upload_ids'></div>";
 echo "<div id='cg_wp_upload_div'></div>";
 echo "</div>";
+
+if(function_exists('cg_network_export_action_block_html')){
+	echo cg_network_export_action_block_html($GalleryID,'edit-gallery');
+}
 
 if(!empty($categories)){
 
@@ -352,6 +356,8 @@ cg_sell_ecommerce_entry_can_not_be_deleted();
 cg_sell_ecommerce_entry_can_not_be_moved();
 
 cg_sell_ecommerce_download_can_not_be_removed();
+
+cg_entry_watermark_container($GalleryID);
 
 cg_sell_ecommerce_container($GalleryID, $ecommerceOptions,$cgProFalse);
 
@@ -857,6 +863,16 @@ echo "<div class='cg_image_checkbox_container_view_control '>
 
 <div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_not_winner_all\">
 <div class=\"cg_image_checkbox_action\">Not winner all</div>
+<div class=\"cg_image_checkbox_icon\"></div>
+</div>
+
+<div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_watermark_all\">
+<div class=\"cg_image_checkbox_action\">Watermark all</div>
+<div class=\"cg_image_checkbox_icon\"></div>
+</div>
+
+<div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_unwatermark_all\">
+<div class=\"cg_image_checkbox_action\">Unwatermark all</div>
 <div class=\"cg_image_checkbox_icon\"></div>
 </div>
 

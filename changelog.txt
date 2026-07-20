@@ -1,5 +1,61 @@
 Contest Gallery
 
+= 30.0.7 =
+* FIXED: Security issues reported by the security community. Thanks to Muni Nitish Kumar Yaddala, Sai Praneeth Koti, Meher Sudhakar Abbireddi, and Jayant Kamble.
+
+= 30.0.6 =
+* IMPROVED: CSS improvements frontend.
+* FIXED: Security issue.
+
+= 30.0.5 =
+* FIXED: Reviewed comments now update frontend comment data, stats, recent markers and last-update files consistently after backend activation, deactivation or deletion.
+* FIXED: Pending review comments no longer increase the visible frontend comment counter or appear in the initial entry page comment render before activation.
+* IMPROVED: Backend comment review actions and status labels now use modern pill and badge controls.
+* IMPROVED: Backend vote removal and select-all checkboxes now use modern pill controls with synchronized selection states.
+* IMPROVED: Video gallery previews now use a later preview frame to reduce black thumbnails while keeping real video playback starting at the beginning.
+
+= 30.0.4 =
+* FIXED: Social share icon selections in Entry view options were not always saved and displayed correctly for all gallery shortcode types.
+
+= 30.0.3 =
+* FIXED: Security issue related to user role handling.
+* IMPROVED: Security hardening for frontend registration and Google Sign-In.
+
+= 30.0.2 =
+* NEW: Google Sign-In is now available in the free version.
+* NEW: Added real watermarking for gallery images, including protected original storage, restore/unwatermark handling, frontend cache refresh and support for multiple files per entry.
+* NEW: Added backend bulk actions to watermark and unwatermark visible entries with progress display.
+* NEW: Added real watermark options for upload forms and upload options so uploaded images can be watermarked automatically.
+* IMPROVED: Improved upload form builder workflow with faster field selection, clearer drag-and-drop targets and better preservation of empty layout columns.
+* IMPROVED: Real watermarking supports GIF files when server GD GIF support is available and shows clearer GD capability notices.
+* IMPROVED: Improved watermark compatibility with selling downloads, unified watermark size labels and added clearer admin notices.
+* IMPROVED: Hardened watermark handling with safer path validation, field whitelisting, permission handling, GD capability checks and Apache/IIS/Nginx protection guidance.
+
+= 30.0.1 =
+* IMPROVED: iOS Safari/WebKit compatibility for mobile full-window galleries, including more stable viewport, keyboard input, comments, overlays, and image zoom behavior.
+* IMPROVED: Mobile shopping cart scrolling and close handling when opened from full-window galleries.
+* IMPROVED: Security hardening.
+* FIXED: User gallery delete controls could disappear after uploading a new entry until the page was reloaded.
+* FIXED: Multiple-star rating details in user galleries now open read-only for own entries and show the correct own-gallery voting message.
+* FIXED: Multiple-star rating detail rows now match the displayed total when "Show only user votes" or manual vote corrections are used.
+* FIXED: Entry page URLs are cleaner for upload titles containing apostrophes or encoded characters.
+* FIXED: Upload field values with apostrophes are displayed correctly in frontend views.
+* FIXED: Potential security vulnerability.
+* FIXED: Small bugs.
+
+= 30.0.0 =
+* NEW: Added Contest Gallery Network publishing workflow for gallery listings, including update handling for already published galleries.
+* NEW: Added Gallery ZIP export and import to transfer galleries between sites, including entries, media files, votes, comments and user assignment options.
+* IMPROVED: Large gallery transfer handling with progress UI, temporary file cleanup and safer ZIP download/import processing.
+* IMPROVED: Backend user entry filtering can now show user related entry counts instead of only technical user IDs.
+* IMPROVED: Modernized backend option controls for a cleaner and more readable administration experience.
+* FIXED: Mobile full window browser back and edge gesture handling for the compact blog slider popover.
+* FIXED: Imported galleries could fail to render when video data was incomplete.
+* FIXED: "Thank you for voting" translation was not applied in all frontend voting message contexts.
+* FIXED: Registry/PIN form helper content could appear on gallery pages where it should not be visible.
+* FIXED: Backend sale image preview could appear empty in the selling activation area.
+* FIXED: Small bugs.
+
 = 29.0.2 =
 * NEW: Added a compact backend gallery dashboard with activity stats, trend graph and improved AJAX refresh behavior.
 * NEW: New galleries can now track whether entries were added from the frontend or backend.

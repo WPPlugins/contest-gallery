@@ -11,15 +11,15 @@ HEREDOC;
 if($cgBeforeSinceV14ExplanationRequired){
     echo <<<HEREDOC
         <p class="cg_view_options_rows_container_title ">
-                <strong>NOTE:</strong> For galleries created or copied in plugin version 14 or higher
-                 "Registration options"  are general<br>and valid for all galleries created or copied in plugin version 14 or higher.<br>
+                <strong class="cg_note_label">NOTE:</strong> <span class="cg_note_text">For galleries created or copied in plugin version 14 or higher
+                 "Registration options"  are general<br>and valid for all galleries created or copied in plugin version 14 or higher.</span><br>
         </p>
 HEREDOC;
 }else{
     if(intval($galleryDbVersion)>=14){// only if higher then 14 then this explanation required!
         echo <<<HEREDOC
         <p class="cg_view_options_rows_container_title ">
-                <strong>NOTE:</strong> Registration options are valid for all galleries.<br>
+                <strong class="cg_note_label">NOTE:</strong> <span class="cg_note_text">Registration options are valid for all galleries.</span><br>
         </p>
 HEREDOC;
     }
@@ -37,6 +37,15 @@ if(intval($galleryDbVersion)>=14){
                             <span class="cg_color_red">NOTE:</span> For galleries created or copied before version 14 old "Contest Gallery User" will be used.<br>
                             <b>Create a new gallery or copy the current to be able to use the new "Contest Gallery User since v14" role<br>with capability to edit user profile when logged in.</b>
                             </span>';
+}
+
+$RegistryUserRoleRaw = $RegistryUserRole;
+$RegistryUserRole = cg_get_safe_registry_user_role($RegistryUserRole,$galleryDbVersion);
+$cgRegistryUserRoleSelectDisabled = (!current_user_can('manage_options')) ? 'disabled' : '';
+$cgRegistryUserRoleSecurityNote = '<br><span class="cg_view_option_title_note"><b>This role setting can only be changed by administrators.</b></span><br><span class="cg_view_option_title_note">Only No role, Subscriber and Contest Gallery frontend roles are available for frontend registrations and Google sign in.</span>';
+
+if($RegistryUserRoleRaw !== '' && sanitize_key($RegistryUserRoleRaw) !== $RegistryUserRole){
+    $cgRegistryUserRoleSecurityNote .= '<br><span class="cg_view_option_title_note cg_color_red"><b>The previously saved role is not allowed anymore and will be replaced by a safe role on the next administrator save.</b></span>';
 }
 
 echo <<<HEREDOC
@@ -69,26 +78,26 @@ echo <<<HEREDOC
                         <br>
                         or Contest Gallery Google sign in button
                         $cgV14UserGroupRoleNote
+                        $cgRegistryUserRoleSecurityNote
                     </p>
                 </div>
                 <div class="cg_view_option_select">
-                    <select name='RegistryUserRole'>
+                    <select name='RegistryUserRole' $cgRegistryUserRoleSelectDisabled>
 HEREDOC;
-echo "<option value=''>No role</option>";
+$cgNoRegistryUserRoleSelected = ($RegistryUserRole === '') ? 'selected' : '';
+echo "<option value='' $cgNoRegistryUserRoleSelected>No role</option>";
 
 $roles = get_editable_roles();
 
+if(intval($galleryDbVersion)>=14 && empty($roles['contest_gallery_user_since_v14'])){
+    if(function_exists('cg_create_contest_gallery_user_role')){
+        cg_create_contest_gallery_user_role();
+        $roles = get_editable_roles();
+    }
 
-
-// show as last!!!!
-if(intval($galleryDbVersion)>=14){
-    $wordPressRolesAndContestGalleryRoleKeys = ["contest_gallery_user_since_v14","subscriber", "contributor", "editor", "author", "administrator"];
-    //$cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user_since_v14') ? 'selected' : '';
-    //echo "<option value='contest_gallery_user_since_v14' $cgRegistryUserRoleSelected>Contest Gallery User since v14</option>";
-}else{
-    $wordPressRolesAndContestGalleryRoleKeys = ["contest_gallery_user","subscriber", "contributor", "editor", "author", "administrator"];
-    //$cgRegistryUserRoleSelected = ($RegistryUserRole=='contest_gallery_user') ? 'selected' : '';
-    //echo "<option value='contest_gallery_user' $cgRegistryUserRoleSelected>Contest Gallery User</option>";
+    if(empty($roles['contest_gallery_user_since_v14'])){
+        $roles = array('contest_gallery_user_since_v14' => array('name' => 'Contest Gallery User since v14')) + $roles;
+    }
 }
 
 foreach($roles as $keyOfRole => $roleValues){
@@ -104,33 +113,12 @@ foreach($roles as $keyOfRole => $roleValues){
    // if(in_array($keyOfRole,$wordPressRolesAndContestGalleryRoleKeys)){
        // continue;
    // }
+    if(!cg_is_safe_registry_user_role($keyOfRole,$galleryDbVersion,false)){
+        continue;
+    }
     $otherRegistryUserRoleSelected = ($RegistryUserRole==$keyOfRole) ? 'selected' : '';
-    echo "<option value='$keyOfRole' $otherRegistryUserRoleSelected>".$roleValues['name']."</option>";
-    // subscriber, contributor, editor, author, administrator
+    echo "<option value='".esc_attr($keyOfRole)."' $otherRegistryUserRoleSelected>".esc_html($roleValues['name'])."</option>";
 }
-
-/*
-$subscriberRegistryUserRoleSelected = ($RegistryUserRole=='subscriber') ? 'selected' : '';
-echo "<option value='subscriber' $subscriberRegistryUserRoleSelected>Subscriber</option>";
-$contributorRegistryUserRoleSelected = ($RegistryUserRole=='contributor') ? 'selected' : '';
-echo "<option value='contributor' $contributorRegistryUserRoleSelected>Contributor</option>";
-$editorRegistryUserRoleSelected = ($RegistryUserRole=='editor') ? 'selected' : '';
-echo "<option value='editor' $editorRegistryUserRoleSelected>Editor</option>";
-$authorRegistryUserRoleSelected = ($RegistryUserRole=='author') ? 'selected' : '';
-echo "<option value='author' $authorRegistryUserRoleSelected>Author</option>";
-$administratorRegistryUserRoleSelected = ($RegistryUserRole=='administrator') ? 'selected' : '';
-echo "<option value='administrator' $administratorRegistryUserRoleSelected>Administrator</option>";
-
-if(empty($cgRegistryUserRoleSelected) and
-    empty($otherRegistryUserRoleSelected) and
-    empty($subscriberRegistryUserRoleSelected) and
-    empty($contributorRegistryUserRoleSelected) and
-    empty($editorRegistryUserRoleSelected) and
-    empty($authorRegistryUserRoleSelected) and
-    empty($administratorRegistryUserRoleSelected)
-){
-    echo "<option value='' selected>No role</option>";
-}*/
 
 echo <<<HEREDOC
                     </select>
@@ -145,7 +133,7 @@ $beforeSinceV14Disabled = '';
 
 if(intval($galleryDbVersion)<14){
     $beforeSinceV14Disabled = 'cg_disabled';
-    $beforeSinceV14Explanation = '<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE: </span> Available only for galleries created or copied in plugin version 14 or higher</span>';
+    $beforeSinceV14Explanation = '<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE: </span> <span class="cg_note_text">Available only for galleries created or copied in plugin version 14 or higher</span></span>';
 }
 
 
@@ -163,7 +151,7 @@ $beforeSinceV14Explanation
 HEREDOC;
 
 $rolesNewArray = [];
-$rolesNewArray['contest_gallery_user_since_v14'] = $roles['contest_gallery_user_since_v14'];
+$rolesNewArray['contest_gallery_user_since_v14'] = (!empty($roles['contest_gallery_user_since_v14'])) ? $roles['contest_gallery_user_since_v14'] : array('name' => 'Contest Gallery User since v14');
 
 foreach($roles as $keyOfRole => $roleValues){
     if($keyOfRole=='contest_gallery_user' OR $keyOfRole=='contest_gallery_user_since_v14'){// not selectable if gallery created after v14
@@ -186,6 +174,8 @@ foreach($rolesNewArray as $keyOfRole => $roleValues){
 
     if(!empty($roleValues['name'])){
         $roleName = $roleValues['name'];
+    }else{
+        $roleName = '';
     }
 
     $cg_border_right_none = 'cg_border_right_none';
@@ -217,9 +207,9 @@ foreach($rolesNewArray as $keyOfRole => $roleValues){
 HEREDOC;
     }else{
 
-        $checked = (array_key_exists($keyOfRole,$EditProfileGroups) !== false) ? 'checked' : '';
-
         if(!empty($roleValues)){
+            $checked = (array_key_exists($keyOfRole,$EditProfileGroups) !== false) ? 'checked' : '';
+
             echo <<<HEREDOC
     <div  class='cg_view_option cg_view_option_25_percent $cg_border_top_bottom_none $cg_border_left_none $cg_border_right_none $beforeSinceV14Disabled'>
         <div class='cg_view_option_title'>
@@ -230,7 +220,7 @@ HEREDOC;
         </div>
     </div>
 HEREDOC;
-        }else{// then must be placeholder
+        }else{
             echo <<<HEREDOC
     <div  class='cg_view_option cg_view_option_25_percent $cg_border_top_bottom_none $cg_border_left_none $cg_border_right_none cg_pointer_events_none $beforeSinceV14Disabled'>
         <div class='cg_view_option_title'>
@@ -552,5 +542,3 @@ HEREDOC;
 echo <<<HEREDOC
 </div>
 HEREDOC;
-
-

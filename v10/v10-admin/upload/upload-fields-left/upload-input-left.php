@@ -25,7 +25,7 @@ if(!$isOnlyPlaceHolder){
     $RowCols = 1;
 }
 
-$valueFieldTitle = 'Title';
+$valueFieldTitle = 'Title new';
 $FieldTitleGallery = '';
 
 
@@ -251,7 +251,7 @@ echo <<<HEREDOC
     </div>
      <div class='cg_view_option cg_view_option_hide_upload_field cg_view_option_50_percent '>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> will not be visible in upload form</span></p>
+            <p>Hide<br><span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">will not be visible in upload form</span></span></p>
         </div>
         <div class="cg_view_option_checkbox">
               <input type="checkbox" name="upload[$id][hide]" $hideChecked>
@@ -268,7 +268,7 @@ $useForEntry = <<<HEREDOC
         <div class='cg_view_option_title cg_view_option_title_full_width'>
             <p>
                 Use as entry page title (only 1 allowed)<br>
-                <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page title, <b>page link slug</b> and og page title<br>(og = open graph tag for social media share)</span>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">will be used for page title, <b>page link slug</b> and og page title<br>(og = open graph tag for social media share)</span></span>
                 <br>if not set file name or the word "entry" will be taken
             </p>
         </div>
@@ -283,7 +283,7 @@ $useForEntry = <<<HEREDOC
             <div class='cg_view_option_title cg_view_option_title_full_width'>
                 <p>
                     Use as entry page description (only 1 allowed)<br>
-                    <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page description and og page description<br>(og = open graph tag for social media share)</span>
+                    <span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">will be used for page description and og page description<br>(og = open graph tag for social media share)</span></span>
                 </p>
             </div>
             <div class="cg_view_option_checkbox">
@@ -296,7 +296,7 @@ $useForEntry = <<<HEREDOC
         <div class='cg_view_option_title cg_view_option_title_full_width'>
             <p>
                 Use as ecommerce title (only 1 allowed)<br>
-                <span class="cg_view_option_title_note"><b>NOTE:</b> appears as product title when basket is opened</span>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">appears as product title when basket is opened</span></span>
             </p>
         </div>
         <div class="cg_view_option_checkbox">
@@ -312,7 +312,7 @@ $useForEntry = <<<HEREDOC
         <div class='cg_view_option_title cg_view_option_title_full_width'>
             <p>
                 Use as entry page title (only 1 allowed)<br>
-                <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page title, <b>page link slug</b> and og page title<br>(og = open graph tag for social media share)</span>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">will be used for page title, <b>page link slug</b> and og page title<br>(og = open graph tag for social media share)</span></span>
                 <br>if not set file name or the word "entry" will be taken
             </p>
         </div>
@@ -327,7 +327,7 @@ $useForEntry = <<<HEREDOC
         <div class='cg_view_option_title cg_view_option_title_full_width'>
             <p>
                 Use as entry page description (only 1 allowed)<br>
-                <span class="cg_view_option_title_note"><b>NOTE:</b> will be used for page description and og page description<br>(og = open graph tag for social media share)</span>
+                <span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">will be used for page description and og page description<br>(og = open graph tag for social media share)</span></span>
             </p>
         </div>
         <div class="cg_view_option_checkbox">
@@ -344,7 +344,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
      <div class='cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_info_show_gallery'>
         <div class='cg_view_option_title cg_view_option_title_full_width '>
-            <p>Show as main title in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> will be also displayed in single entry view instead of file if entry was done without file upload</span></p>
+            <p>Show as main title in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">will be also displayed in single entry view instead of file if entry was done without file upload</span></span></p>
         </div>
         <div class="cg_view_option_checkbox">
               <input type="checkbox" name="upload[$id][infoInGallery]" $checked>
@@ -354,7 +354,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
      <div class='$cgProFalse  cg_view_option $cg_disabled_sub_and_third_title cg_view_option_100_percent cg_border_bottom_none cg_info_show_gallery_sub_title'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Show as sub title in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> modern design, sub title will be displayed above main title in smaller font size</span>$cg_disabled_sub_and_third_title_note</p>
+            <p>Show as sub title in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">modern design, sub title will be displayed above main title in smaller font size</span></span>$cg_disabled_sub_and_third_title_note</p>
         </div>
         <div class="cg_view_option_checkbox">
               <input type="checkbox" name="upload[$id][SubTitle]" $checkedSubTitle>
@@ -364,7 +364,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
      <div class=' cg_view_option $cg_disabled_sub_and_third_title cg_view_option_100_percent cg_border_bottom_none cg_info_show_gallery_third_title'>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Show as third title (description) in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> perfect to use as description, 20 text rows will be displayed as preview in masonry gallery view</span>$cg_disabled_sub_and_third_title_note</p>
+            <p>Show as third title (description) in gallery view<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">perfect to use as description, 20 text rows will be displayed as preview in masonry gallery view</span></span>$cg_disabled_sub_and_third_title_note</p>
         </div>
         <div class="cg_view_option_checkbox">
               <input type="checkbox" name="upload[$id][ThirdTitle]" $checkedThirdTitle>
@@ -374,7 +374,7 @@ echo <<<HEREDOC
 <div class='cg_view_options_row'>
      <div  class='cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_tag_in_gallery  '>
         <div class='cg_view_option_title cg_view_option_title_full_width'>
-            <p>Use as media description (SEO)<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> used as image ALT text and for video/audio accessibility</span></p>
+            <p>Use as media description (SEO)<br>(only 1 allowed)<br><span class="cg_view_option_title_note"><b>NOTE:</b> <span class="cg_note_text">used as image ALT text and for video/audio accessibility</span></span></p>
         </div>
         <div class="cg_view_option_checkbox">
               <input type="checkbox" name="upload[$id][tagInGallery]" $checkedShowTag>
@@ -428,33 +428,9 @@ echo <<<HEREDOC
     </div>
 HEREDOC;
 
-echo <<<HEREDOC
-     <div class='cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_border_left_none cg_view_option_watermark $cgProFalse'>
-        <div class='cg_view_option_title '>
-            <p>Use as watermark for gallery images:<br>(only 1 allowed)<br>
-                <span class="cg_view_option_title_note"><b>NOTE:</b> CSS based, original image source will be not watermarked</span>
-            </p>
-        </div>
-        <div class="cg_view_option_checkbox">
-              <input type="checkbox" name="upload[$id][watermarkChecked]" $checkedWatermark>
-        </div>
-    </div>
-     <div  class='cg_view_option cg_view_option_100_percent cg_border_bottom_none cg_border_left_none cg_view_option_not_disable  cg_view_option_watermark_position cg_view_option_flex_flow_column $cgProFalse $watermarkPositionDisabled'>
-        <div class='cg_view_option_title cg_border_left_none  cg_view_option_title_full_width '>
-            <p>Watermark position</p>
-        </div>
-          <div class="cg_view_option_select cg_view_option_input_full_width">
-                <select class='cg_watermark_position' name='upload[$id][watermarkPosition]'>
-                    <option value='top-left' $watermarkPositionTopLeftChecked>Top Left</option>
-                    <option value='top-right' $watermarkPositionTopRightChecked>Top Right</option>
-                    <option value='bottom-left' $watermarkPositionBottomLeftChecked>Bottom Left</option>
-                    <option value='bottom-right' $watermarkPositionBottomRightChecked>Bottom Right</option>
-                    <option value='center' $watermarkPositionCenterChecked>Center</option>
-                </select>
-        </div>
-     </div>
-</div>
-HEREDOC;
+echo "</div>";
+
+cg_upload_form_render_watermark_option($id, $value, $dbGalleryVersion, $cgProFalse, true);
 
 
 echo "</div>";
