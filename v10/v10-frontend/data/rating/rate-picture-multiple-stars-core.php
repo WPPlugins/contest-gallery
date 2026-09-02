@@ -133,17 +133,24 @@ else {
         return;
     }
 
-	if(isset($optionsSource[$galeryID.'-ec'])){
-		$RatingVisibleForGalleryEcommerce = (!empty($optionsSource[$galeryID.'-ec']['general']['RatingVisibleForGalleryEcommerce'])) ? 1 : 0;
-		$AllowRatingForGalleryEcommerce = (!empty($optionsSource[$galeryID.'-ec']['general']['AllowRatingForGalleryEcommerce'])) ? 1 : 0;
-	}else{
-		$RatingVisibleForGalleryEcommerce = (!empty($optionsSource['general']['RatingVisibleForGalleryEcommerce'])) ? 1 : 0;
-		$AllowRatingForGalleryEcommerce = (!empty($optionsSource['general']['AllowRatingForGalleryEcommerce'])) ? 1 : 0;
-	}
+    $shortcodeNameForVoting = cg1l_get_shortcode_name_from_gallery_id_user($explodeHash[1],$galeryID);
 
-	if(strpos($explodeHash[1],$galeryID.'-ec')!==false &&
-	   $RatingVisibleForGalleryEcommerce!=1  &&
-	   $AllowRatingForGalleryEcommerce!=1){
+    if($shortcodeNameForVoting === 'cg_gallery_winner'){
+        return;
+    }
+
+    $optionsForVotingPermission = $options;
+    if($shortcodeNameForVoting === 'cg_gallery_ecommerce' && isset($optionsSource[$galeryID.'-ec'])){
+        $optionsForVotingPermission = $optionsSource[$galeryID.'-ec'];
+    }elseif(isset($optionsSource[$galeryID])){
+        $optionsForVotingPermission = $optionsSource[$galeryID];
+    }
+
+    $ratingTypeForVoting = cg1l_get_rating_type($optionsForVotingPermission);
+    if(
+        !cg1l_is_voting_possible_for_shortcode($shortcodeNameForVoting,$optionsForVotingPermission) ||
+        ($ratingTypeForVoting !== 'average' && $ratingTypeForVoting !== 'five-stars')
+    ){
 		?>
         <script data-cg-processing="true">
             var galeryIDuser = <?php echo json_encode($galeryIDuser);?>;
@@ -158,10 +165,6 @@ else {
 		<?php
 		return;
 	}
-
-    if(strpos($explodeHash[1],$galeryID.'-w')!==false){
-        return;
-    }
 
     $intervalConf = cg_shortcode_interval_check($galeryID,$optionsSource,'cg_gallery');
     if(!$intervalConf['shortcodeIsActive']){
@@ -979,7 +982,7 @@ else {
             cgJsClass.gallery.rating.setRatingMultiStarByMode(pictureID,0,0,false,galeryIDuser,false,false,ratingFileData,isFromSingleView,undefined,undefined,true);
 
             if(cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive==1 && hasVoteMessageWarningTextContent){
-                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText);
+                cgJsClass.gallery.rating.showCustomVoteHtmlMessage(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText,'warning');
             }else{
                 if(cgJsData[galeryIDuser].vars.rawData[pictureID].MultipleFilesParsed){
                     cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouHaveAlreadyVotedThisPicture);
@@ -1019,9 +1022,9 @@ else {
             cgJsClass.gallery.rating.setRatingMultiStarByMode(pictureID,0,0,false,galeryIDuser,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
 
             if(cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive==1 && hasVoteMessageWarningTextContent){
-                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText);
+                cgJsClass.gallery.rating.showCustomVoteHtmlMessage(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText,'warning');
             }else if(hasVotesPerUserAllVotesUsedHtmlMessageContent){
-                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VotesPerUserAllVotesUsedHtmlMessage);
+                cgJsClass.gallery.rating.showCustomVoteHtmlMessage(galeryIDuser,cgJsData[galeryIDuser].options.pro.VotesPerUserAllVotesUsedHtmlMessage,'limit');
             }else{
                 cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].AllVotesUsed);
             }
@@ -1050,7 +1053,7 @@ else {
             cgJsClass.gallery.rating.setRatingMultiStarByMode(pictureID,0,0,false,galeryIDuser,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
 
             if(cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive==1 && hasVoteMessageWarningTextContent){
-                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText);
+                cgJsClass.gallery.rating.showCustomVoteHtmlMessage(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText,'warning');
             }else{
                 cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouHaveAlreadyVotedThisCategory);
             }
@@ -1085,7 +1088,7 @@ else {
             cgJsClass.gallery.rating.setRatingMultiStarByMode(pictureID,0,0,false,galeryIDuser,true,false,ratingFileData,isFromSingleView,undefined,undefined,true);
 
             if(cgJsData[galeryIDuser].options.pro.VoteMessageWarningActive==1 && hasVoteMessageWarningTextContent){
-                cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText);
+                cgJsClass.gallery.rating.showCustomVoteHtmlMessage(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageWarningText,'warning');
             }else{
                 cgJsClass.gallery.function.message.show(galeryIDuser,cgJsClass.gallery.language[galeryIDuser].YouHaveNoMoreVotesInThisCategory);
             }
@@ -1111,11 +1114,24 @@ else {
         $voteCommentFollowUpToken = '';
         if($cookieVotingJustActivated == false){
 
+            $paidVoteReservations = cg1l_prepare_paid_vote_reservations($options,$galeryID,$pictureID,$rateValue);
+            if(is_wp_error($paidVoteReservations)){
+				cg_paid_actions_output_frontend_error($galeryIDuser,cg1l_paid_action_error_type($paidVoteReservations),$paidVoteReservations);
+                cg1l_release_stats_lock($lockFp);
+                ?>
+                <script data-cg-processing="true">
+                    cgJsClass.gallery.rating.setRatingMultiStarByMode(<?php echo wp_json_encode($pictureID); ?>,0,0,false,<?php echo wp_json_encode($galeryIDuser); ?>,true,false,<?php echo wp_json_encode($ratingFileData); ?>,<?php echo wp_json_encode($isFromSingleView); ?>,undefined,undefined,true);
+                </script>
+                <?php
+                return;
+            }
+
             $voteCommentFollowUpRequested = (
                 cg1l_get_vote_comment_mode($options) === 'optional' &&
                 !empty($_REQUEST['voteCommentFollowUp'])
             );
-            if(!cg1l_process_vote_comment_request($options,$galeryID,$galeryIDuser,$pictureID,$galleryHash,$rateValue,$ratingFileData,$lockFp,$voteCommentWasSaved,$voteCommentInsertId)){
+            if(!cg1l_process_vote_comment_request($options,$galeryID,$galeryIDuser,$pictureID,$galleryHash,$rateValue,$ratingFileData,$lockFp,$voteCommentWasSaved,$voteCommentInsertId,$paidVoteReservations['comment'])){
+                cg1l_settle_paid_vote_reservations($paidVoteReservations,false,0,false,0);
                 cg1l_release_stats_lock($lockFp);
                 return;
             }
@@ -1126,19 +1142,30 @@ else {
 
                 // vote done!!! Save and forward
             $VoteDate = date('d-M-Y H:i:s', $Tstamp);
+			$paidVoteFlags = cg_paid_actions_reservation_flags($paidVoteReservations['vote']);
 
             // speichern in der IP Tabelle
             $voteInsertResult = $wpdb->query( $wpdb->prepare(
                 "
                         INSERT INTO $tablenameIP
-                        ( id, IP, GalleryID, pid, Rating, RatingS,WpUserId,VoteDate,Tstamp,OptionSet,CookieId,Category,CategoriesOn,CommentId)
-                        VALUES ( %s,%s,%d,%d,%d,%d,%d,%s,%d,%s,%s,%d,%d,%d )
+                        ( id, IP, GalleryID, pid, Rating, RatingS,WpUserId,VoteDate,Tstamp,OptionSet,CookieId,Category,CategoriesOn,CommentId,IsPaidAction,IsPaidActionPreview)
+                        VALUES ( %s,%s,%d,%d,%d,%d,%d,%s,%d,%s,%s,%d,%d,%d,%d,%d )
                     ",
-                '',$userIP,$galeryID,$pictureID,$rateValue,0,$wpUserId,$VoteDate,$Tstamp,$OptionSet,$CookieId,$imageData['Category'],$CategoriesOn,$voteCommentInsertId
+                '',$userIP,$galeryID,$pictureID,$rateValue,0,$wpUserId,$VoteDate,$Tstamp,$OptionSet,$CookieId,$imageData['Category'],$CategoriesOn,$voteCommentInsertId,$paidVoteFlags['isPaidAction'],$paidVoteFlags['isPaidActionPreview']
             ) );
+            $voteInsertId = ($voteInsertResult!==false) ? absint($wpdb->insert_id) : 0;
 
-            if($voteCommentFollowUpRequested && empty($voteCommentInsertId) && $voteInsertResult !== false && !empty($wpdb->insert_id)){
-                $voteCommentFollowUpToken = cg1l_create_vote_comment_follow_up_token($wpdb->insert_id,$galeryID,$pictureID,$rateValue);
+            if($voteInsertResult===false || empty($voteInsertId)){
+                cg1l_settle_paid_vote_reservations($paidVoteReservations,false,0,$voteCommentWasSaved,$voteCommentInsertId);
+                cg1l_release_stats_lock($lockFp);
+                cg1l_vote_comment_error_script($galeryIDuser,'storage_error');
+                return;
+            }
+
+            cg1l_settle_paid_vote_reservations($paidVoteReservations,true,$voteInsertId,$voteCommentWasSaved,$voteCommentInsertId);
+
+            if($voteCommentFollowUpRequested && empty($voteCommentInsertId)){
+                $voteCommentFollowUpToken = cg1l_create_vote_comment_follow_up_token($voteInsertId,$galeryID,$pictureID,$rateValue);
             }
 
             // save in main table and file
@@ -1239,6 +1266,10 @@ else {
              if(!cookieVotingJustActivated){
                 var rateValue = <?php echo json_encode($rateValue);?>;
 
+                 if(cgJsClass.gallery.paidActions && cgJsClass.gallery.paidActions.consumeLocalBalance){
+                     cgJsClass.gallery.paidActions.consumeLocalBalance(galeryIDuser,'vote',1);
+                 }
+
                  var isSomeMessageWillBeShown = undefined;
                  if(ThankVote==1){
                      isSomeMessageWillBeShown = true;
@@ -1257,7 +1288,7 @@ else {
                 }else if(voteCommentWasSaved){
                     cgJsClass.gallery.rating.showVoteCommentSuccess(galeryIDuser,pictureID,ThankVote,rateValue);
                 }else if(cgJsData[galeryIDuser].options.pro.VoteMessageSuccessActive==1){
-                    cgJsClass.gallery.function.message.showPro(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageSuccessText);
+                    cgJsClass.gallery.rating.showCustomVoteHtmlMessage(galeryIDuser,cgJsData[galeryIDuser].options.pro.VoteMessageSuccessText,'success');
                 }else{
 
                      if(ThankVote==1){

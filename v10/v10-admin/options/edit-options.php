@@ -160,11 +160,11 @@ if(floatval($galleryDbVersion)>=22 && $isEditEcommerceOnly){
 	$SendOrderConfirmationMail = ($selectSQLecommerceOptions->SendOrderConfirmationMail==1) ? 'checked' : '';
 	$OrderConfirmationMailHeader = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailHeader);
     $OrderConfirmationMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailReply);
+    $OrderConfirmationMailFrom = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailFrom);
     $OrderConfirmationMailBcc = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailBcc);
     $OrderConfirmationMailCc = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailCc);
     $OrderConfirmationMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OrderConfirmationMailSubject);
     $OCMailOrderSummaryURL = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->OCMailOrderSummaryURL);
-    $BorderRadiusOrder = ($selectSQLecommerceOptions->BorderRadiusOrder==1) ? 'checked' : '';
     $FeControlsStyleWhiteOrder = ($selectSQLecommerceOptions->FeControlsStyleOrder=='white' OR empty($selectSQLecommerceOptions->FeControlsStyleOrder)) ? 'checked' : '';
     $FeControlsStyleBlackOrder = ($selectSQLecommerceOptions->FeControlsStyleOrder=='black') ? 'checked' : '';
     $ForwardAfterPurchaseUrl = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLecommerceOptions->ForwardAfterPurchaseUrl);
@@ -297,6 +297,7 @@ foreach($commentsNotificationOptions as $commentsNotificationOption){
     $CommNoteCC = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteCC);
     $CommNoteBCC = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteBCC);
     $CommNoteReply = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteReply);
+    $CommNoteFrom = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteFrom);
     $CommNoteSubject = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteSubject);
     $CommNoteContent = contest_gal1ery_convert_for_html_output_without_nl2br($commentsNotificationOption->CommNoteContent);
 
@@ -323,6 +324,7 @@ foreach($selectSQL4 as $value4){
     $TextAfterPinConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($value4->TextAfterPinConfirmation);
     $RegMailAddressor = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailAddressor);
     $RegMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailReply);
+    $RegMailFrom = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailFrom);
 	$RegMailCC = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailCC);
 	$RegMailBCC = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailBCC);
     $RegMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($value4->RegMailSubject);
@@ -467,12 +469,19 @@ $ContentUserVoteMail = contest_gal1ery_convert_for_html_output_without_nl2br($Co
     $selectedCheckComments = ($selectSQL1->AllowComments==1) ? 'checked' : '';
     $AllowRating = $selectSQL1->AllowRating;
     $AllowRatingAverage = (!empty($selectSQL1->AllowRatingAverage)) ? 1 : 0;
+    $DisableVotingForGallery = isset($selectSQL1->DisableVotingForGallery) ? intval($selectSQL1->DisableVotingForGallery) : 0;
+    if(!in_array($DisableVotingForGallery,array(0,1,2),true)){
+        $DisableVotingForGallery = 0;
+    }
     if($AllowRating==1){// because of old logic, where 1 = 5 stars
         $AllowRating = 15;
     }
     $selectedCheckRating = (!$AllowRatingAverage && ($selectSQL1->AllowRating==1 OR ($selectSQL1->AllowRating>=12 && $selectSQL1->AllowRating<=20))) ? 'checked' : '';
     $selectedCheckRatingAverage = ($AllowRatingAverage && ($selectSQL1->AllowRating==1 OR ($selectSQL1->AllowRating>=12 && $selectSQL1->AllowRating<=20))) ? 'checked' : '';
     $selectedCheckRating2 = ($selectSQL1->AllowRating==2) ? 'checked' : '';
+    $selectedDisableVotingForGalleryEnabled = ($DisableVotingForGallery === 0) ? 'checked' : '';
+    $selectedDisableVotingForGalleryVisible = ($DisableVotingForGallery === 1) ? 'checked' : '';
+    $selectedDisableVotingForGalleryHidden = ($DisableVotingForGallery === 2) ? 'checked' : '';
     $VoteCommentMode = (!empty($selectSQL1->VoteCommentMode) && in_array($selectSQL1->VoteCommentMode, array('required','optional','disabled'), true)) ? $selectSQL1->VoteCommentMode : 'disabled';
     $VoteCommentModeRequired = ($VoteCommentMode === 'required') ? 'checked' : '';
     $VoteCommentModeOptional = ($VoteCommentMode === 'optional') ? 'checked' : '';
@@ -746,11 +755,8 @@ foreach($selectSQL3 as $value3){
     $ImageViewFullScreen = ($value3->ImageViewFullScreen==1) ? 'checked' : '';
     $SliderThumbNav = ($value3->SliderThumbNav==1) ? 'checked' : '';
     $BorderRadius = ($value3->BorderRadius==1) ? 'checked' : '';
-    $BorderRadiusUpload = ($value3->BorderRadiusUpload==1) ? 'checked' : '';
     $UploadRealWatermarkSettings = cg_upload_options_real_watermark_get_settings($value3);
     $UploadRealWatermarkChecked = cg_upload_options_real_watermark_is_active($value3->UploadRealWatermarkSettings) ? 'checked' : '';
-    $BorderRadiusRegistry = ($value3->BorderRadiusRegistry==1) ? 'checked' : '';
-    $BorderRadiusLogin = ($value3->BorderRadiusLogin==1) ? 'checked' : '';
     $CopyImageLink = ($value3->CopyImageLink==1) ? 'checked' : '';
     $CopyOriginalFileLink = ($value3->CopyOriginalFileLink==1) ? 'checked' : '';
     $ForwardOriginalFile = ($value3->ForwardOriginalFile==1) ? 'checked' : '';
@@ -781,13 +787,9 @@ $OpenAiKey = '';
 if(intval($galleryDbVersion)>=14){
     $optionsForGeneralIDsinceV14 = cg_get_registry_and_login_options_v14();
 
-    $BorderRadiusRegistry = $optionsForGeneralIDsinceV14['visual']['BorderRadiusRegistry'];
-    $BorderRadiusRegistry = ($BorderRadiusRegistry==1) ? 'checked' : '';
     $FeControlsStyleRegistry = $optionsForGeneralIDsinceV14['visual']['FeControlsStyleRegistry'];
     $FeControlsStyleWhiteRegistry = ($FeControlsStyleRegistry=='white' OR empty($FeControlsStyleRegistry)) ? 'checked' : '';
     $FeControlsStyleBlackRegistry = ($FeControlsStyleRegistry=='black') ? 'checked' : '';
-    $BorderRadiusLogin = $optionsForGeneralIDsinceV14['visual']['BorderRadiusLogin'];
-    $BorderRadiusLogin = ($BorderRadiusLogin==1) ? 'checked' : '';
     $FeControlsStyleLogin = $optionsForGeneralIDsinceV14['visual']['FeControlsStyleLogin'];
     $FeControlsStyleWhiteLogin = ($FeControlsStyleLogin=='white' OR empty($FeControlsStyleLogin)) ? 'checked' : '';
     $FeControlsStyleBlackLogin = ($FeControlsStyleLogin=='black') ? 'checked' : '';
@@ -832,6 +834,9 @@ if(intval($galleryDbVersion)>=14){
     $RegMailReply = $optionsForGeneralIDsinceV14['pro']['RegMailReply'];
     $RegMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailReply);
 
+    $RegMailFrom = isset($optionsForGeneralIDsinceV14['pro']['RegMailFrom']) ? $optionsForGeneralIDsinceV14['pro']['RegMailFrom'] : $RegMailReply;
+    $RegMailFrom = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailFrom);
+
     $RegMailSubject = $optionsForGeneralIDsinceV14['pro']['RegMailSubject'];
     $RegMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($RegMailSubject);
 
@@ -852,6 +857,7 @@ $BackToGalleryLink = contest_gal1ery_convert_for_html_output_without_nl2br($regi
 $LostPasswordMailActive = ($registryAndLoginOptions->LostPasswordMailActive==1) ? "checked" : "";
 $LostPasswordMailAddressor = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailAddressor);
 $LostPasswordMailReply = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailReply);
+$LostPasswordMailFrom = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailFrom);
 $LostPasswordMailSubject = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailSubject);
 $LostPasswordMailConfirmation = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->LostPasswordMailConfirmation);
 $TextBeforeLoginForm = contest_gal1ery_convert_for_html_output_without_nl2br($registryAndLoginOptions->TextBeforeLoginForm);
@@ -1066,6 +1072,8 @@ if(floatval($galleryDbVersion)>=12.10){
 $galleriesOptions = cg_get_galleries_options_all();
 
 require_once(dirname(__FILE__) . "/../nav-menu.php");
+
+cg_legacy_gallery_url_notice($GalleryID,$galleryDbVersion,'editor');
 
 $cgPHPversionClient = phpversion();
 $cgGoogleSignInLibVersionClient = 'built-in verifier';// legacy variable name for Google sign in test page

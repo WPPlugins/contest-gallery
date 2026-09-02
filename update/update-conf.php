@@ -2,9 +2,23 @@
 return array(
     $tablename_email => array(
         'Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
+        'FromMail' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),// Update 02.09.2026
     ),
     $tablename_email_admin => array(
         'Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
+        'FromMail' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),// Update 02.09.2026
+    ),
+    $tablename_mail_user_upload => array(
+        'FromMail' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 02.09.2026
+    ),
+    $tablename_mail_user_comment => array(
+        'FromMail' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 02.09.2026
+    ),
+    $tablename_mail_user_vote => array(
+        'FromMail' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 02.09.2026
+    ),
+    $tablename_comments_notification_options => array(
+        'CommNoteFrom' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 02.09.2026
     ),
     $tablename_options_input => array(
         'Confirmation_Text' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
@@ -16,7 +30,16 @@ return array(
         'WpUserId' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 07.01.2022
         'Vote' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 02.08.2026
         'ReviewTstamp' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 08.09.2022
-        'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update 08.09.2022
+        'Active' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 08.09.2022
+        'IsPaidAction' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 33.0.0
+        'IsPaidActionPreview' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionSource' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionPriceUnitGross' => array('COLUMN_TYPE' => 'DECIMAL(65,2)','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionCurrencyShort' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionCurrencyPosition' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionPriceDivider' => array('COLUMN_TYPE' => 'VARCHAR(1)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionParentOrder' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionOrderItem' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update 33.0.0
     ),
     $tablename_entries => array(
         'Long_Text' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
@@ -74,7 +97,16 @@ return array(
         'WpPageEcommerce' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 17.03.2023
         'OrderItem' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update ab 05.06.2024
         'PdfPreview' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update ab 10.04.2025
-        'Mails' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0)// Update ab 22.10.2025
+        'Mails' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update ab 22.10.2025
+        'IsPaidAction' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 33.0.0
+        'IsPaidActionPreview' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionSource' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionPriceUnitGross' => array('COLUMN_TYPE' => 'DECIMAL(65,2)','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionCurrencyShort' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionCurrencyPosition' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionPriceDivider' => array('COLUMN_TYPE' => 'VARCHAR(1)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionParentOrder' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionOrderItem' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update 33.0.0
     ),
     $tablename_ip => array(
         'RatingS' => array('COLUMN_TYPE' => 'INT(1)','DEFAULT' => 0),// Update ab 11.06.2016
@@ -86,7 +118,16 @@ return array(
         'CookieId' => array('COLUMN_TYPE' => 'VARCHAR(99)','DEFAULT' => '""'),// Update 11.06.2019
         'Category' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' =>0),// Update 27.01.2021
         'CategoriesOn' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' =>0),// Update 27.01.2021
-        'CommentId' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' =>0)// Update 03.08.2026
+        'CommentId' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' =>0),// Update 03.08.2026
+        'IsPaidAction' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 33.0.0
+        'IsPaidActionPreview' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionSource' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionPriceUnitGross' => array('COLUMN_TYPE' => 'DECIMAL(65,2)','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionCurrencyShort' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionCurrencyPosition' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionPriceDivider' => array('COLUMN_TYPE' => 'VARCHAR(1)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionParentOrder' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update 33.0.0
+        'PaidActionOrderItem' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0)// Update 33.0.0
     ),
     $tablename_options => array(
         'HideUntilVote' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0), // first update
@@ -101,6 +142,7 @@ return array(
         'CommentsOutGallery' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update ab 01.01.2016
         'RatingOutGallery' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),
         'AllowRatingAverage' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 21.07.2026
+        'DisableVotingForGallery' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 28.08.2026
         'VoteCommentMode' => array('COLUMN_TYPE' => 'VARCHAR(10)','DEFAULT' => '"disabled"'),// Update 02.08.2026
         'ForwardToURL' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),//  Update ab 05.02.2016
         'ForwardFrom' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),
@@ -251,6 +293,7 @@ return array(
         'Field_Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 23.02.2019
     ),
     $tablename_pro_options => array(
+        'RegMailFrom' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),// Update 02.09.2026
         'ShowOther' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),
         'CatWidget' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 22.07.2018,
         'Search' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 01.01.2019
@@ -350,9 +393,11 @@ return array(
     ),
     $tablename_mail_confirmation => array(
         'Content' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
-        'ConfirmationText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""')// Update ab 23.02.2019
+        'ConfirmationText' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 23.02.2019
+        'FromMail' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),// Update 02.09.2026
     ),
     $tablename_registry_and_login_options => array(
+        'LostPasswordMailFrom' => array('COLUMN_TYPE' => 'VARCHAR(200)','DEFAULT' => '""'),// Update 02.09.2026
         'TextBeforeLoginForm' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 22.12.2021
         'EditProfileGroups' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 28.12.2021
         'TextBeforeRegFormBeforeLoggedIn' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update ab 05.01.2022
@@ -367,6 +412,7 @@ return array(
 	    'GooglemailConvert' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0)// Update 25.01.2025
     ),
     $tablename_ecommerce_options => array(
+        'OrderConfirmationMailFrom' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 02.09.2026
         'PayPalApiActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 1),// Update 18.01.2025 // with 1 and 0 is activated, PayPalApiActive is 1 because it was activated by default before 26.0.0
         'StripeApiActive' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 2),// Update 18.01.2025 // with 2 is deactivated
         'StripeLiveClientId' => array('COLUMN_TYPE' => 'TEXT','DEFAULT' => '""'),// Update 18.01.2025
@@ -396,6 +442,11 @@ return array(
     $tablename_ecommerce_orders_items => array(
         'IsUpload' => array('COLUMN_TYPE' => 'TINYINT','DEFAULT' => 0),// Update 03.06.2024
         'Uploaded' => array('COLUMN_TYPE' => 'INT(11)','DEFAULT' => 0),// Update 03.06.2024
+        'PaidActionType' => array('COLUMN_TYPE' => 'VARCHAR(16)','DEFAULT' => "''"),// Update 33.0.0
+        'PaidActionScope' => array('COLUMN_TYPE' => 'VARCHAR(8)','DEFAULT' => "''"),// Update 33.0.0
+    ),
+    $tablename_paid_action_ledger => array(
+        'ReferenceLedgerId' => array('COLUMN_TYPE' => 'BIGINT(20)','DEFAULT' => 0),// Update 33.0.0
     )
 )
 

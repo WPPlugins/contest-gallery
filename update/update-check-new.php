@@ -38,6 +38,9 @@ $tablename_ecommerce_invoice_options = $wpdb->base_prefix . "$i"."contest_gal1er
 $tablename_ecommerce_options = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_options";
 $tablename_ecommerce_orders = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_orders";
 $tablename_ecommerce_orders_items = $wpdb->base_prefix . "$i"."contest_gal1ery_ecommerce_orders_items";
+$tablename_paid_action_settings = $wpdb->base_prefix . "$i"."contest_gal1ery_paid_action_settings";
+$tablename_paid_action_entitlements = $wpdb->base_prefix . "$i"."contest_gal1ery_paid_action_entitlements";
+$tablename_paid_action_ledger = $wpdb->base_prefix . "$i"."contest_gal1ery_paid_action_ledger";
 $tablename_wp_pages = $wpdb->base_prefix . "$i"."contest_gal1ery_wp_pages";
 $tablename_wp_pdf_previews = $wpdb->base_prefix . "$i"."contest_gal1ery_pdf_previews";
 
@@ -306,7 +309,8 @@ if(!function_exists('cg_update_check_new_handle_indexes')){
                         )
                     );
                 }else{
-                    $query = "ALTER TABLE ".cg_update_check_new_quote_identifier($tableName)." ADD INDEX ".cg_update_check_new_quote_identifier($indexName)." ($indexColumnsSql)";
+                    $indexTypeSql = !empty($indexData['unique']) ? 'UNIQUE INDEX' : 'INDEX';
+                    $query = "ALTER TABLE ".cg_update_check_new_quote_identifier($tableName)." ADD $indexTypeSql ".cg_update_check_new_quote_identifier($indexName)." ($indexColumnsSql)";
                     if(!$wpdb->query($query)){
                         $wpdb->show_errors();
                         ob_start();
@@ -338,6 +342,10 @@ $dtacaoo = $databaseTablesAndColumnsArrayOfObjects;
 
 $dtacaoo[$tablename_email] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_email" );
 $dtacaoo[$tablename_email_admin] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_email_admin" );
+$dtacaoo[$tablename_mail_user_upload] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_mail_user_upload" );
+$dtacaoo[$tablename_mail_user_comment] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_mail_user_comment" );
+$dtacaoo[$tablename_mail_user_vote] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_mail_user_vote" );
+$dtacaoo[$tablename_comments_notification_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_comments_notification_options" );
 $dtacaoo[$tablename_options_input] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_options_input" );
 $dtacaoo[$tablename_comments] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_comments" );
 $dtacaoo[$tablename_entries] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_entries" );
@@ -359,6 +367,9 @@ $dtacaoo[$tablename_ecommerce_options] = $wpdb->get_results( "SHOW COLUMNS FROM 
 $dtacaoo[$tablename_ecommerce_invoice_options] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ecommerce_invoice_options" );
 $dtacaoo[$tablename_ecommerce_orders] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ecommerce_orders" );
 $dtacaoo[$tablename_ecommerce_orders_items] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_ecommerce_orders_items" );
+$dtacaoo[$tablename_paid_action_settings] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_paid_action_settings" );
+$dtacaoo[$tablename_paid_action_entitlements] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_paid_action_entitlements" );
+$dtacaoo[$tablename_paid_action_ledger] = $wpdb->get_results( "SHOW COLUMNS FROM $tablename_paid_action_ledger" );
 
 
 /*
@@ -446,6 +457,65 @@ foreach($updateArray as $tableName => $tableData){
 }
 
 cg_update_check_new_handle_indexes($updateIndexArray,$dtacaoo,$isJustCheck,$columnsToRepairArray,$errorsArray);
+
+if(
+    empty($isJustCheck) &&
+    isset($p_cgal1ery_db_installed_ver) &&
+    floatval($p_cgal1ery_db_installed_ver) < 33.02
+){
+    $fromReplyMigrations = array(
+        array($tablename_email,'FromMail','Reply'),
+        array($tablename_email_admin,'FromMail','Reply'),
+        array($tablename_mail_user_upload,'FromMail','Reply'),
+        array($tablename_mail_user_comment,'FromMail','Reply'),
+        array($tablename_mail_user_vote,'FromMail','Reply'),
+        array($tablename_mail_confirmation,'FromMail','Reply'),
+        array($tablename_comments_notification_options,'CommNoteFrom','CommNoteReply'),
+        array($tablename_pro_options,'RegMailFrom','RegMailReply'),
+        array($tablename_registry_and_login_options,'LostPasswordMailFrom','LostPasswordMailReply'),
+        array($tablename_ecommerce_options,'OrderConfirmationMailFrom','OrderConfirmationMailReply')
+    );
+
+    foreach($fromReplyMigrations as $fromReplyMigration){
+        $tableName = cg_update_check_new_quote_identifier($fromReplyMigration[0]);
+        $fromColumn = cg_update_check_new_quote_identifier($fromReplyMigration[1]);
+        $replyColumn = cg_update_check_new_quote_identifier($fromReplyMigration[2]);
+        $wpdb->query("UPDATE $tableName SET $fromColumn = $replyColumn WHERE ($fromColumn IS NULL OR TRIM($fromColumn) = '') AND $replyColumn IS NOT NULL AND TRIM($replyColumn) != ''");
+    }
+}
+
+if(
+    empty($isJustCheck) &&
+    isset($p_cgal1ery_db_installed_ver) &&
+    floatval($p_cgal1ery_db_installed_ver) < 33.04
+){
+    $wpdb->query("UPDATE $tablename_paid_action_entitlements SET IsTest = 1 WHERE GrantType = 'sandbox_purchase'");
+    $wpdb->query(
+        "UPDATE $tablename_paid_action_entitlements entitlement
+         INNER JOIN $tablename_ecommerce_orders ecommerce_order ON ecommerce_order.id = entitlement.ParentOrder
+         SET entitlement.IsTest = 1, entitlement.GrantType = 'sandbox_admin'
+         WHERE ecommerce_order.IsTest = 1 AND entitlement.GrantType = 'admin'"
+    );
+}
+
+if(
+    empty($isJustCheck) &&
+    isset($p_cgal1ery_db_installed_ver) &&
+    floatval($p_cgal1ery_db_installed_ver) < 33.03 &&
+    function_exists('cg_get_version') &&
+    cg_get_version()==='contest-gallery'
+){
+    $wpdb->query("UPDATE $tablename_paid_action_settings SET CommentMode = 1 WHERE CommentMode = 2");
+}
+
+if(
+    empty($isJustCheck) &&
+    isset($p_cgal1ery_db_installed_ver) &&
+    floatval($p_cgal1ery_db_installed_ver) < 33.02 &&
+    function_exists('cg_paid_actions_backfill_action_snapshots')
+){
+    cg_paid_actions_backfill_action_snapshots();
+}
 
 $shouldBackfillVoteCommentLinks = $isVoteCommentIdAdded;
 if(isset($p_cgal1ery_db_installed_ver) && floatval($p_cgal1ery_db_installed_ver) < 32.02){

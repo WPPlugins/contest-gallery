@@ -183,7 +183,7 @@ HEREDOC;
 echo "<div class='td_gallery_info_shortcode'>
     <div>
          <div class='td_gallery_info_name_title'><span class='td_gallery_info_name_title_span $cg_v14_note_caret'>User form</span></div>
-    <div class='td_gallery_info_name_span td_gallery_info_name_span_user_form'><span class='td_gallery_info_name_span_box td_gallery_info_name_span_box_primary cg_shortcode_copy cg_tooltip'>[cg_users_reg]</span><span class='td_gallery_info_name_span_separator'>or</span><span class='td_gallery_info_name_span_box cg_shortcode_copy cg_tooltip'>[cg_users_pin]</span></div>
+    <div class='td_gallery_info_name_span td_gallery_info_name_span_user_form'><span class='td_gallery_info_name_span_box td_gallery_info_name_span_box_primary cg_shortcode_copy cg_tooltip'>[cg_users_reg]</span><span class='td_gallery_info_name_span_separator'>or</span><span class='td_gallery_info_name_span_box cg_shortcode_copy cg_tooltip' data-cg-shortcode='[cg_users_pin mode=\"access\"]'>[cg_users_pin]</span></div>
         <div class='cg-info-icon-parent'>
             <span class=\"cg-info-icon $cg_v14_note_caret\">read info</span>
 <span class=\"cg-info-container cg-info-container-gallery-user\" style=\"display: none;min-width: 350px;\">
@@ -200,6 +200,9 @@ Displays the <b>user registration form</b>.<br><b>Hidden</b> by default if <b>lo
 </ul>
     Configure which fields are also shown in the PIN form under<br>
     <b>\"Edit user form\"</b>.
+<br><br>
+    <b>PIN access mode</b><br>
+    <code>[cg_users_pin mode=&quot;access&quot;]</code> shows a compact email-only form for passwordless sign-in. Existing users sign in with the PIN. A new email address creates a minimal account after confirmation.
 $cg_v14_note_caret_text</span>
         </div>
     </div>

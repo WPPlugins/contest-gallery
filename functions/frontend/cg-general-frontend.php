@@ -1,4 +1,43 @@
 <?php
+if (!function_exists('cg1l_get_gallery_status_card_theme')) {
+    function cg1l_get_gallery_status_card_theme($options = array(), $galleriesOptions = array(), $isCGalleries = false)
+    {
+        $style = '';
+
+        if (!empty($isCGalleries) && !empty($galleriesOptions['FeControlsStyle'])) {
+            $style = $galleriesOptions['FeControlsStyle'];
+        } elseif (!empty($options['visual']['FeControlsStyle'])) {
+            $style = $options['visual']['FeControlsStyle'];
+        }
+
+        return ($style === 'black') ? 'cg_fe_controls_style_black' : 'cg_fe_controls_style_white';
+    }
+}
+
+if (!function_exists('cg1l_get_gallery_status_card')) {
+    function cg1l_get_gallery_status_card($content, $themeClass = 'cg_fe_controls_style_white', $additionalClasses = '')
+    {
+        $content = (string)$content;
+        if (trim($content) === '') {
+            return '';
+        }
+
+        if ($themeClass !== 'cg_fe_controls_style_black') {
+            $themeClass = 'cg_fe_controls_style_white';
+        }
+
+        $classes = array('cg-gallery-status-card', $themeClass);
+        foreach (preg_split('/\s+/', trim((string)$additionalClasses)) as $additionalClass) {
+            $additionalClass = sanitize_html_class($additionalClass);
+            if ($additionalClass !== '') {
+                $classes[] = $additionalClass;
+            }
+        }
+
+        return '<div class="'.esc_attr(implode(' ', array_unique($classes))).'" role="status">'.$content.'</div>';
+    }
+}
+
 if (!function_exists('cg_echo_closed_upload_form')) {
     function cg_echo_closed_upload_form()
     {
@@ -828,6 +867,23 @@ if (!function_exists('cg1l_include_scripts_reg_pin')) {
                 'ajax_url' => admin_url('admin-ajax.php'),
             ]);
         }
+    }
+}
+
+if (!function_exists('cg1l_include_scripts_login_form')) {
+    function cg1l_include_scripts_login_form()
+    {
+        if (cg_check_if_development()) {
+            wp_enqueue_script('cg_login', plugins_url('/../../contest-gallery-js-and-css/v10/v10-js/login/users-login.js', __FILE__), array('jquery'), cg_get_version_for_scripts());
+            $scriptHandle = 'cg_login';
+        } else {
+            wp_enqueue_script('cg_v10_js_cg_gallery', plugins_url('/../../v10/v10-js-min/cg_gallery.min.js', __FILE__), array('jquery'), cg_get_version_for_scripts());
+            $scriptHandle = 'cg_v10_js_cg_gallery';
+        }
+
+        wp_localize_script($scriptHandle, 'post_cg_login_wordpress_ajax_script_function_name', array(
+            'cg_login_ajax_url' => admin_url('admin-ajax.php')
+        ));
     }
 }
 

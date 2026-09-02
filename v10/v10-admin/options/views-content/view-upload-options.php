@@ -87,18 +87,8 @@ echo <<<HEREDOC
         <p class='cg_view_options_rows_container_title'>Upload form shortcode <b>visual</b> configuration<br><span class="cg_view_options_rows_container_title_note">Is not for "In gallery upload form". It is for upload form shortcode: 
          <span class='cg_shortcode_parent'><span class='cg_shortcode_copy_text cg_font_weight_bold' style="position:relative;">[cg_users_upload id="$galeryNR"]<span class='cg_shortcode_copy cg_shortcode_copy_mail_confirm cg_tooltip' style="margin-top: 8px;"></span></span></span>
         </span></p>
-        <div class="cg_view_options_row">
-            <div class="cg_view_option cg_view_option_100_percent" id="BorderRadiusContainer">
-                <div class="cg_view_option_title" >
-                    <p style="margin-right: -30px;">Round borders form container and field inputs</p>
-                </div>
-                <div class="cg_view_option_checkbox cg_view_option_checked">
-                    <input type="checkbox" name="BorderRadiusUpload" id="BorderRadiusUpload" $BorderRadiusUpload>
-                </div>
-            </div>
-    </div>
      <div class='cg_view_options_row '  >
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px'>
                     <div class='cg_view_option_title'>
                         <p>Background, fields and font color style</p>
                     </div>
@@ -675,11 +665,12 @@ echo <<<HEREDOC
                 </div>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_border_bottom_left_radius_unset cg_border_left_none cg_border_top_none' id="ShowPinFormUploadingContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show user-friendly PIN-based email verification form for unregistered users<br/>
+                        <p>Show passwordless access options for uploading<br/>
                             <span class="cg_view_option_title_note">
-                                When a not-logged-in user clicks on "In gallery upload form button", the [cg_users_pin] form appears.<br/>
-                                The user can enter an email address and receive a PIN.<br/>
-                                After entering the PIN, the <b>user can start uploading without reloading the page.</b>
+                                When a not-logged-in user clicks on "In gallery upload form button", the <code>[cg_users_pin mode="access"]</code> form appears.<br/>
+                                If Google Sign-In is configured, it is shown as an additional sign-in option.<br/>
+                                Existing users sign in by email and PIN. A new email address creates a minimal account after PIN confirmation.<br/>
+                                After PIN confirmation, the <b>user can start uploading without reloading the page.</b>
                             </span>
                         </p>
                     </div>
@@ -767,6 +758,7 @@ $InformUserUpload = ($selectSQLemailUserUpload->InformUserUpload==1) ? 'checked'
 $InformUserUploadHeader = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->Header);
 $InformUserUploadSubject = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->Subject);
 $InformUserUploadReply = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->Reply);
+$InformUserUploadFrom = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->FromMail);
 $InformUserUploadCC = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->CC);
 $InformUserUploadBCC = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->BCC);
 $ContentUserUploadContent = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->Content);
@@ -790,6 +782,16 @@ echo <<<HEREDOC
             </div>
         </div>
         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse cg_inform_user_upload' id="cgInformUserUploadFromMailContainer" >
+                    <div class='cg_view_option_title'>
+                        <p>From e-mail<br><span class="cg_view_option_title_note">Falls back to "Reply-To e-mail" when empty.</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="InformUserUploadFrom" id="cgInformUserUploadFromMail" value="$InformUserUploadFrom" maxlength="200" >
+                    </div>
+                </div>
+        </div>
+        <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse cg_inform_user_upload' id="cgInformUserUploadFromContainer" >
                     <div class='cg_view_option_title'>
                         <p>Header<br><span class="cg_view_option_title_note">Like your company name or something like that, not an e-mail</span></p>
@@ -802,7 +804,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse cg_inform_user_upload' id="cgInformUserUploadReplyContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Reply e-mail (address From)<br><span class="cg_view_option_title_note">Should not be empty</span>
+                        <p>Reply-To e-mail<br><span class="cg_view_option_title_note">Falls back to "From e-mail" when empty.</span>
                         </p>
                     </div>
                     <div class='cg_view_option_input'>

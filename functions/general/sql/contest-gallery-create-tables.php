@@ -66,7 +66,10 @@ if(!function_exists('cg_contest_gallery_get_required_table_names')){
             $tablePrefix . '_ecommerce_options',
             $tablePrefix . '_ecommerce_invoice_options',
             $tablePrefix . '_ecommerce_orders',
-            $tablePrefix . '_ecommerce_orders_items'
+            $tablePrefix . '_ecommerce_orders_items',
+            $tablePrefix . '_paid_action_settings',
+            $tablePrefix . '_paid_action_entitlements',
+            $tablePrefix . '_paid_action_ledger'
         );
     }
 }
@@ -229,6 +232,15 @@ if(!function_exists('contest_gal1ery_create_table')){
 		OrderItem INT(11) DEFAULT 0,
 		PdfPreview BIGINT(20) DEFAULT 0,
 		Mails INT(11) DEFAULT 0,
+		IsPaidAction TINYINT DEFAULT 0,
+		IsPaidActionPreview TINYINT DEFAULT 0,
+		PaidActionSource VARCHAR(16) DEFAULT '',
+		PaidActionPriceUnitGross DECIMAL(65,2) DEFAULT 0,
+		PaidActionCurrencyShort VARCHAR(16) DEFAULT '',
+		PaidActionCurrencyPosition VARCHAR(16) DEFAULT '',
+		PaidActionPriceDivider VARCHAR(1) DEFAULT '',
+		PaidActionParentOrder BIGINT(20) DEFAULT 0,
+		PaidActionOrderItem BIGINT(20) DEFAULT 0,
         INDEX WpUpload_index (WpUpload),
         INDEX WpUserId_index (WpUserId),
         INDEX GalleryID_index (GalleryID),
@@ -237,7 +249,8 @@ if(!function_exists('contest_gal1ery_create_table')){
         INDEX GalleryID_Active_id_index (GalleryID, Active, id),
         INDEX GalleryID_WpUserId_id_index (GalleryID, WpUserId, id),
         INDEX GalleryID_PositionNumber_id_index (GalleryID, PositionNumber, id),
-        INDEX GalleryID_Active_Category_index (GalleryID, Active, Category)
+        INDEX GalleryID_Active_Category_index (GalleryID, Active, Category),
+        INDEX GalleryID_IsPaidActionPreview_id_index (GalleryID, IsPaidActionPreview, id)
 		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -261,6 +274,15 @@ if(!function_exists('contest_gal1ery_create_table')){
         Category INT(11) DEFAULT 0,
         CategoriesOn TINYINT DEFAULT 0,
         CommentId BIGINT(20) DEFAULT 0,
+		IsPaidAction TINYINT DEFAULT 0,
+		IsPaidActionPreview TINYINT DEFAULT 0,
+		PaidActionSource VARCHAR(16) DEFAULT '',
+		PaidActionPriceUnitGross DECIMAL(65,2) DEFAULT 0,
+		PaidActionCurrencyShort VARCHAR(16) DEFAULT '',
+		PaidActionCurrencyPosition VARCHAR(16) DEFAULT '',
+		PaidActionPriceDivider VARCHAR(1) DEFAULT '',
+		PaidActionParentOrder BIGINT(20) DEFAULT 0,
+		PaidActionOrderItem BIGINT(20) DEFAULT 0,
         INDEX pid_index (pid),
         INDEX WpUserId_index (WpUserId),
         INDEX GalleryID_index (GalleryID),
@@ -269,7 +291,8 @@ if(!function_exists('contest_gal1ery_create_table')){
         INDEX GalleryID_CookieId_pid_id_index (GalleryID, CookieId(64), pid, id),
         INDEX GalleryID_IP_CookieId_pid_id_index (GalleryID, IP(64), CookieId(64), pid, id),
         INDEX GalleryID_Tstamp_index (GalleryID, Tstamp),
-        INDEX GalleryID_pid_CommentId_index (GalleryID, pid, CommentId)
+        INDEX GalleryID_pid_CommentId_index (GalleryID, pid, CommentId),
+        INDEX GalleryID_IsPaidActionPreview_id_index (GalleryID, IsPaidActionPreview, id)
 		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -289,13 +312,23 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Vote INT(11) DEFAULT 0,
 		ReviewTstamp INT(11) DEFAULT 0,
 		Active TINYINT DEFAULT 0,
+		IsPaidAction TINYINT DEFAULT 0,
+		IsPaidActionPreview TINYINT DEFAULT 0,
+		PaidActionSource VARCHAR(16) DEFAULT '',
+		PaidActionPriceUnitGross DECIMAL(65,2) DEFAULT 0,
+		PaidActionCurrencyShort VARCHAR(16) DEFAULT '',
+		PaidActionCurrencyPosition VARCHAR(16) DEFAULT '',
+		PaidActionPriceDivider VARCHAR(1) DEFAULT '',
+		PaidActionParentOrder BIGINT(20) DEFAULT 0,
+		PaidActionOrderItem BIGINT(20) DEFAULT 0,
         INDEX pid_index (pid),
         INDEX WpUserId_index (WpUserId),
         INDEX Active_index (Active),
         INDEX GalleryID_index (GalleryID),
         INDEX GalleryID_pid_id_index (GalleryID, pid, id),
         INDEX GalleryID_WpUserId_id_index (GalleryID, WpUserId, id),
-        INDEX GalleryID_Active_pid_index (GalleryID, Active, pid)
+        INDEX GalleryID_Active_pid_index (GalleryID, Active, pid),
+        INDEX GalleryID_IsPaidActionPreview_id_index (GalleryID, IsPaidActionPreview, id)
 		) $charset_collate;"; // WordPress $charset_collate was added in 21.0.1
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql);
@@ -310,6 +343,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Admin VARCHAR(200),
 		Header VARCHAR(200),
 		Reply VARCHAR(200),
+		FromMail VARCHAR(200),
 		CC VARCHAR(200),
 		BCC VARCHAR(200),
 		URL VARCHAR(2000),
@@ -369,6 +403,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		CommentsOutGallery TINYINT DEFAULT 0,
 		AllowRating TINYINT DEFAULT 0,
 		AllowRatingAverage TINYINT DEFAULT 0,
+		DisableVotingForGallery TINYINT DEFAULT 0,
 		VotesPerUser INT(5) DEFAULT 0,
 		RatingOutGallery TINYINT DEFAULT 0,
 		ShowAlways TINYINT DEFAULT 1,
@@ -465,6 +500,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		AdminMail VARCHAR(200),
 		Header VARCHAR(200),
 		Reply VARCHAR(200),
+		FromMail VARCHAR(200),
 		CC VARCHAR(200),
 		BCC VARCHAR(200),
 		URL TEXT,
@@ -490,14 +526,14 @@ if(!function_exists('contest_gal1ery_create_table')){
                         "
                                 INSERT INTO $tablename_email_admin
                                 ( id, GalleryID, Admin, AdminMail,
-                                Header,Reply,CC,
+                                Header,Reply,FromMail,CC,
                                 BCC,Url,Content)
                                 VALUES ( %s,%d,%s,%s,
-                                %s,%s,%s,
+                                %s,%s,%s,%s,
                                 %s,%s,%s)
                             ",
                         '',$value,$from,$AdminMail,
-                        $Header,'','',
+                        $Header,'','','',
                         '','',$ContentAdminMail
                     ));
 
@@ -514,6 +550,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Header TEXT NOT NULL,
 		Subject TEXT NOT NULL,
 		Reply TEXT NOT NULL,
+		FromMail TEXT NOT NULL,
 		CC TEXT NOT NULL,
 		BCC TEXT NOT NULL,
 		Content TEXT NOT NULL,
@@ -538,14 +575,14 @@ if(!function_exists('contest_gal1ery_create_table')){
                         "
                                 INSERT INTO $tablename_mail_user_upload
                                 ( id, GalleryID, InformUserUpload, Header, 
-                                Subject,Reply,CC,
+                                Subject,Reply,FromMail,CC,
                                 BCC,Content,ContentInfoWithoutFileSource)
                                 VALUES ( %s,%d,%d,%s,
-                                %s,%s,%s,
+                                %s,%s,%s,%s,
                                 %s,%s,%d)
                             ",
                         '',$value,0,$from,
-                        $Subject,$reply,'',
+                        $Subject,$reply,$reply,'',
                         '',$ContentAdminMail,0
                     ));
 
@@ -562,6 +599,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Header TEXT NOT NULL,
 		Subject TEXT NOT NULL,
 		Reply TEXT NOT NULL,
+		FromMail TEXT NOT NULL,
 		CC TEXT NOT NULL,
 		BCC TEXT NOT NULL,
 		Content TEXT NOT NULL,
@@ -587,14 +625,14 @@ if(!function_exists('contest_gal1ery_create_table')){
                         "
                                 INSERT INTO $tablename_mail_user_comment
                                 ( id, GalleryID, InformUserComment, Header, 
-                                Subject,Reply,CC,
+                                Subject,Reply,FromMail,CC,
                                 BCC,Content,URL,MailInterval)
                                 VALUES ( %s,%d,%s,%s,
-                                %s,%s,%s,
+                                %s,%s,%s,%s,
                                 %s,%s,%s,%s)
                             ",
                         '',$value,0,$from,
-                        $Subject,$reply,'',
+                        $Subject,$reply,$reply,'',
                         '',$Content,'','24h'
                     ));
 
@@ -611,6 +649,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		Header TEXT NOT NULL,
 		Subject TEXT NOT NULL,
 		Reply TEXT NOT NULL,
+		FromMail TEXT NOT NULL,
 		CC TEXT NOT NULL,
 		BCC TEXT NOT NULL,
 		Content TEXT NOT NULL,
@@ -636,14 +675,14 @@ if(!function_exists('contest_gal1ery_create_table')){
                         "
                                 INSERT INTO $tablename_mail_user_vote
                                 ( id, GalleryID, InformUserVote, Header, 
-                                Subject,Reply,CC,
+                                Subject,Reply,FromMail,CC,
                                 BCC,Content,URL,MailInterval)
                                 VALUES ( %s,%d,%d,%s,
-                                %s,%s,%s,
+                                %s,%s,%s,%s,
                                 %s,%s,%s,%s)
                             ",
                         '',$value,0,$from,
-                        $Subject,$reply,'',
+                        $Subject,$reply,$reply,'',
                         '',$Content,'','24h'
                     ));
 
@@ -692,6 +731,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 		CommNoteCC TEXT,
 		CommNoteBCC TEXT,
 		CommNoteReply TEXT,
+		CommNoteFrom TEXT,
 		CommNoteSubject TEXT,
 		CommNoteContent TEXT,
         INDEX GalleryID_index (GalleryID)
@@ -925,6 +965,7 @@ if(!function_exists('contest_gal1ery_create_table')){
 			TextAfterPinConfirmation TEXT,
 			RegMailAddressor VARCHAR(200),
 			RegMailReply VARCHAR(200),
+			RegMailFrom VARCHAR(200),
 			RegMailSubject VARCHAR(300),
 			RegPinSubject VARCHAR(300),
 			RegMailCC TEXT NOT NULL,
@@ -1041,7 +1082,7 @@ HEREDOC;
 
                 $GalleryUploadConfirmationText = "<p>Your entry was successful.<br/>We will activate your file soon.<br/>Your file has to be approved.</p>";
                 $GalleryUploadConfirmationText = htmlentities($GalleryUploadConfirmationText, ENT_QUOTES);
-                $ShowRefreshButtonAfterUpload = 1;
+                $ShowRefreshButtonAfterUpload = 0;
 
                 $ShowNickname = 0;
                 $MinusVote = 0;
@@ -1106,7 +1147,7 @@ HEREDOC;
                                 ForwardAfterLoginUrlCheck,ForwardAfterLoginUrl,
                                 ForwardAfterLoginTextCheck,ForwardAfterLoginText,
                                 TextEmailConfirmation,TextPinConfirmation,TextAfterEmailConfirmation,TextAfterPinConfirmation,
-                                RegMailAddressor,RegMailReply,RegMailSubject,RegPinSubject,RegUserUploadOnly,RegUserUploadOnlyText,
+                                RegMailAddressor,RegMailReply,RegMailFrom,RegMailSubject,RegPinSubject,RegUserUploadOnly,RegUserUploadOnlyText,
                                 Manipulate,ShowOther,CatWidget,Search,
                                 GalleryUpload,GalleryUploadTextBefore,GalleryUploadTextAfter,GalleryUploadConfirmationText,ShowRefreshButtonAfterUpload,ShowNickname,MinusVote,SlideTransition,
                                 VotesInTime,VotesInTimeQuantity,VotesInTimeIntervalReadable,VotesInTimeIntervalSeconds,VotesInTimeIntervalAlertMessage,ShowExif,
@@ -1124,7 +1165,7 @@ HEREDOC;
                                 %d,%s,
                                 %d,%s,
                                 %s,%s,%s,%s,
-                                %s,%s,%s,%s,%d,%s,
+                                %s,%s,%s,%s,%s,%d,%s,
                                 %d,%d,%d,%d,
                                 %d,%s,%s,%s,%d,%d,%d,%s,
                                 %d,%d,%s,%d,%s,%d,
@@ -1144,7 +1185,7 @@ HEREDOC;
                         0,'',
                         0,$ForwardAfterLoginText,
                         $TextEmailConfirmation,$TextPinConfirmation,$TextAfterEmailConfirmation,$TextAfterPinConfirmation,
-                        $RegMailAddressor,$RegMailReply,$RegMailSubject,$RegPinSubject,0,$RegUserUploadOnlyText,0,1,$CatWidget,$Search,
+                        $RegMailAddressor,$RegMailReply,$RegMailReply,$RegMailSubject,$RegPinSubject,0,$RegUserUploadOnlyText,0,1,$CatWidget,$Search,
                         $GalleryUpload,$GalleryUploadTextBefore,$GalleryUploadTextAfter,$GalleryUploadConfirmationText,$ShowRefreshButtonAfterUpload,$ShowNickname,$MinusVote,$SlideTransition,
                         $VotesInTime,$VotesInTimeQuantity,$VotesInTimeIntervalReadable,$VotesInTimeIntervalSeconds,$VotesInTimeIntervalAlertMessage,$ShowExif,
                         $HideRegFormAfterLogin,$HideRegFormAfterLoginShowTextInstead,$HideRegFormAfterLoginTextToShow,
@@ -1352,6 +1393,7 @@ HEREDOC;
 		Admin VARCHAR(200),
 		Header VARCHAR(200),
 		Reply VARCHAR(200),
+		FromMail VARCHAR(200),
 		CC VARCHAR(200),
 		BCC VARCHAR(200),
 		Content TEXT,
@@ -1379,16 +1421,16 @@ HEREDOC;
                         "
                         INSERT INTO $tablename_mail_confirmation
                         ( id, GalleryID, Admin,
-                        Header,Reply,CC,
+                        Header,Reply,FromMail,CC,
                         BCC,Content,SendConfirm,
                         ConfirmationText,URL)
                         VALUES ( %s,%d,%s,
-                        %s,%s,%s,
+                        %s,%s,%s,%s,
                         %s,%s,%d,
                         %s,%s)
                     ",
                         '',$value,$from,
-                        $HeaderConfirmationMail,$reply,$reply,
+                        $HeaderConfirmationMail,$reply,$reply,$reply,
                         $reply,$ContentConfirmationMail,0,
                         $ConfirmationTextConfirmationMail,''
                     ));
@@ -1505,6 +1547,7 @@ HEREDOC;
             LostPasswordMailActive TINYINT DEFAULT 0,
             LostPasswordMailAddressor VARCHAR(200) NOT NULL,
             LostPasswordMailReply VARCHAR(200) NOT NULL,
+            LostPasswordMailFrom VARCHAR(200) NOT NULL,
             LostPasswordMailSubject VARCHAR(200) NOT NULL,
             LostPasswordMailConfirmation TEXT NOT NULL,
             TextBeforeLoginForm TEXT NOT NULL,
