@@ -55,7 +55,7 @@ if(!$intervalConf['shortcodeIsActive']){
 
     echo "<div id='cg_user_registry_div' class='cg_user_registry_div mainCGdivUploadForm$cgUsersPinContainerModeClass $InGalleryRegistryHide $mainCGdivUploadFormType $cgHideUserAjaxLoginForm $BorderRadiusRegistry $FeControlsStyleRegistry' data-cg-gid='$galeryIDuser' >";
 
-    echo "<div class='cg_hover_effect cg-close-upload-form $FeControlsStyleRegistry $cgHideUserAjaxLoginFormCloseButton' data-cg-gid='$galeryIDuser' data-cg-tooltip='$language_Close'>";
+    echo "<div class='cg_hover_effect cg-close-upload-form $FeControlsStyleRegistry $cgHideUserAjaxLoginFormCloseButton' data-cg-gid='$galeryIDuser' data-cg-tooltip='".esc_attr($language_Close)."'>";
     echo "</div>";
 
     echo "<div style='visibility: hidden;' class='mainCGdivUploadFormContainer' >";
@@ -94,6 +94,8 @@ if(!$intervalConf['shortcodeIsActive']){
 
     echo "<span id='cg_user_registry_anchor'/></span>";
 
+    $cgRegistryRowLayouts = cg_upload_form_row_layouts($selectUserForm, true);
+
     // 1 Array
     $selectUserFormArray = json_decode(json_encode($selectUserForm), true);
 
@@ -120,6 +122,7 @@ if(!$intervalConf['shortcodeIsActive']){
 
     echo "<input type='hidden' name='cg_current_page_id' id='cg_current_page_id' value='$cg_current_page_id'>";
     echo "<input type='hidden' name='cg_check' class='cg_check_not_robot_simple' id='cg_check' value='$cg_login_check'>";
+    echo '<input type="hidden" name="cg_captcha_form" value="'.esc_attr(cg_captcha_registry_signature($GalleryID,$shortcode_name==='cg_users_pin')).'">';
     echo "<input type='hidden' name='action' value='post_cg_registry'>";// !important, otherwise wordpress post will not work!!!
 
     echo "<input type='hidden' name='cg_gallery_id_registry' id='cg_gallery_id_registry' value='$GalleryID'>";
@@ -131,22 +134,23 @@ if(!$intervalConf['shortcodeIsActive']){
     $isEmptyCol = false;// used only for registry form, because upload form has steps and not usable here
 
     foreach ($selectUserForm as $key => $value) {
+        $cgRowLayout = isset($cgRegistryRowLayouts[$value->RowNumber]) ? $cgRegistryRowLayouts[$value->RowNumber] : cg_upload_form_row_layout('', isset($value->RowCols) ? $value->RowCols : 1);
 
         $PinField = !empty($value->PinField) ? 1 : 0;
 
         // echo rows
         $echoRowClosed = false;
         $isEmptyCol = false;
-        if($previousRowNumber!=-1 && $value->RowNumber > $previousRowNumber){
+        if($previousRowNumber>0 && $value->RowNumber > $previousRowNumber){
             $echoRowClosed = true;
             cg_echo_closed_upload_form();
         }
 
         if($value->RowNumber == 0){// if first time load in 27.0.0
-            echo "<div class='cg_row'>";
+            echo "<div class='cg_row cg_registry_row_layout' data-cg-row-layout='".esc_attr($cgRowLayout)."'>";
             $echoRowClosed = true;
         }elseif($value->RowNumber != $previousRowNumber){
-            echo "<div class='cg_row'>";
+            echo "<div class='cg_row cg_registry_row_layout' data-cg-row-layout='".esc_attr($cgRowLayout)."'>";
             $echoRowClosed = false;
         }
 
@@ -181,13 +185,14 @@ if(!$intervalConf['shortcodeIsActive']){
         $cgCheckUsernameNicknameMail = '';
 
         if (($value->Field_Type == 'main-user-name' OR $value->Field_Type == 'main-nick-name' OR $value->Field_Type == 'main-mail')) {
-            $placeholder = cg1l_sanitize_method(contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content));
+            $placeholder = cg_form_editor_value($value->Field_Content);
             if ($value->Field_Type == 'main-user-name') {
                 $cgContentField = "<input type='text' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
                 $cgCheckUsernameNicknameMail = "id='cg_user_name_check_alert'";
             }
             if ($value->Field_Type == 'main-nick-name') {
-                $cgContentField = "<input type='text' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+                $cgNameEmailMessage = esc_attr(cg_member_t('Please use a display name instead of an email address.'));
+                $cgContentField = "<input type='text' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' data-name-email-message='$cgNameEmailMessage' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
                 $cgCheckUsernameNicknameMail = "id='cg_nick_name_check_alert'";
             }
             if ($value->Field_Type == 'main-mail') {
@@ -198,62 +203,61 @@ if(!$intervalConf['shortcodeIsActive']){
             }
         }
         if (($value->Field_Type == 'password' OR $value->Field_Type == 'password-confirm')) {
-            $placeholder = cg1l_sanitize_method(contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content));
+            $placeholder = cg_form_editor_value($value->Field_Content);
             $cgContentField = "<input type='password' maxlength='" . $value->Max_Char . "' placeholder='$placeholder' autocomplete='off' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]' readonly onfocus='this.removeAttribute(\"readonly\")';>";
         }
         if ($value->Field_Type == 'user-comment-field') {
-            $placeholder = contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content);
+            $placeholder = cg_form_editor_value($value->Field_Content);
             $cgContentField = "<textarea maxlength='" . $value->Max_Char . "' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]' rows='6' ></textarea>";
         }
 
         if ($value->Field_Type == 'profile-image') {
-            $placeholder = contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content);
-            $cgContentField = "<input type='file' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_input_image_upload_file[]'>";
+            $placeholder = cg_form_editor_value($value->Field_Content);
+            $cgContentField = "<input type='file' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_input_image_upload_file[]'".cg_profile_image_upload_attributes()."><p class='cg-profile-image-hint'>".cg_profile_image_upload_hint()."</p>";
         }
 
         if ($value->Field_Type == 'wpfn') {
-            $placeholder = contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content);
+            $placeholder = cg_form_editor_value($value->Field_Content);
             $cgContentField = "<input maxlength='" . $value->Max_Char . "' type='text' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
         }
 
         if ($value->Field_Type == 'wpln') {
-            $placeholder = contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content);
+            $placeholder = cg_form_editor_value($value->Field_Content);
             $cgContentField = "<input maxlength='" . $value->Max_Char . "' type='text' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
         }
 
-        if ($value->Field_Type == 'user-text-field') {
-            $placeholder = contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content);
-            $cgContentField = "<input maxlength='" . $value->Max_Char . "' type='text' placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
+        if ($value->Field_Type == 'user-text-field' || $value->Field_Type == 'user-url-field') {
+            $urlAttributes = $value->Field_Type == 'user-url-field' ? ' inputmode="url" autocomplete="url" data-url-message="'.esc_attr($language_URLnotValid).'"' : '';
+            $placeholder = cg_form_editor_value($value->Field_Content);
+            $cgContentField = "<input maxlength='" . $value->Max_Char . "' type='text'$urlAttributes placeholder='$placeholder' class='cg_registry_form_field cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]'>";
         }
 
         if ($value->Field_Type == 'user-check-field') {
-            $textAr = explode("\n", $value->Field_Content);// sanitazing happens after that in foreach
+            $textAr = cg_member_profile_choices($value);
             $cgContentField = '<div class="cg_check">';
                 foreach ($textAr as $optionKey => $optionValue) {
-                    $optionValue = sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($optionValue));
                     $cgContentField .= '<div class="cg_check_button">
-                            <label for="cg_reg_check_button_'.$value->id.$optionKey.'">'.$optionValue.'</label>
-                            <input type="checkbox" id="cg_reg_check_button_'.$value->id.$optionKey.'" value="'.$optionValue.'" class="cg_check_button_input">
+                            <label for="cg_reg_check_button_'.$value->id.$optionKey.'">'.cg_form_escape_value($optionValue).'</label>
+                            <input type="checkbox" id="cg_reg_check_button_'.$value->id.$optionKey.'" value="'.cg_form_escape_value($optionValue).'" class="cg_check_button_input">
                     </div>';
                 }
             $cgContentField .= '</div>';
         }
 
         if ($value->Field_Type == 'user-radio-field') {
-            $textAr = explode("\n", $value->Field_Content);// sanitazing happens after that in foreach
+            $textAr = cg_member_profile_choices($value);
             $cgContentField = '<div class="cg_radio">';
                 foreach ($textAr as $optionKey => $optionValue) {
-                    $optionValue = sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($optionValue));
                     $cgContentField .= '<div class="cg_radio_button">
-                            <label for="cg_reg_radio_button_'.$value->id.$optionKey.'">'.$optionValue.'</label>
-                            <input type="radio" id="cg_reg_radio_button_'.$value->id.$optionKey.'" name="cg_Fields['.$i.'][Field_Content]" value="'.$optionValue.'" class="cg_radio_button_input">
+                            <label for="cg_reg_radio_button_'.$value->id.$optionKey.'">'.cg_form_escape_value($optionValue).'</label>
+                            <input type="radio" id="cg_reg_radio_button_'.$value->id.$optionKey.'" name="cg_Fields['.$i.'][Field_Content]" value="'.cg_form_escape_value($optionValue).'" class="cg_radio_button_input">
                     </div>';
                 }
             $cgContentField .= '</div>';
         }
 
         if ($value->Field_Type == 'user-html-field') {
-            $content = contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content);
+            $content = cg_form_decode_value($value->Field_Content);
             $cgContentField = "<div class='cg-" . $value->Field_Type . "'>$content</div>";
         }
 
@@ -270,9 +274,9 @@ if(!$intervalConf['shortcodeIsActive']){
         if ($value->Field_Type != 'user-html-field' && $value->Field_Type != 'user-robot-recaptcha-field') {
 
             if ($value->Field_Type == 'user-robot-field') {
-                echo "<label for='cg_" . $cg_login_check . "_registry' >".cg1l_sanitize_method(contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Name))." *</label>";
+                echo "<label for='cg_" . $cg_login_check . "_registry' >".cg_form_editor_value($value->Field_Name)." *</label>";
             } else {
-                echo "<label for='cg_registry_form_field" . $value->id . "' >" .cg1l_sanitize_method(contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Name)) . " $required</label>";
+                echo "<label for='cg_registry_form_field" . $value->id . "' >" .cg_form_editor_value($value->Field_Name) . " $required</label>";
             }
 
             echo "<input type='hidden' name='cg_Fields[$i][Form_Input_ID]' value='" . $value->id . "'>";
@@ -285,7 +289,7 @@ if(!$intervalConf['shortcodeIsActive']){
         // Pr�fen ob check-agreement-feld ist ansonsten Text oder, Comment Felder anzeigen
         if ($value->Field_Type == 'user-check-agreement-field') {
 
-            $cgCheckContent = contest_gal1ery_convert_for_html_output_without_nl2br($value->Field_Content);
+            $cgCheckContent = cg_form_decode_value($value->Field_Content);
             echo "<div class='cg-check-agreement-container'>";
             echo "<div class='cg-check-agreement-checkbox'>";
             echo "<input type='checkbox' id='cg_registry_form_field" . $value->id . "' class='cg_check_f_checkbox' value='checked' name='cg_Fields[$i][Field_Content]'>";
@@ -300,16 +304,15 @@ if(!$intervalConf['shortcodeIsActive']){
 
             if ($value->Field_Type == 'user-select-field') {
 
-                $textAr = explode("\n", $value->Field_Content);// sanitazing happens after that in foreach
+                $textAr = cg_member_profile_choices($value);
 
                 echo "<select name='cg_Fields[$i][Field_Content]' class='cg-" . $value->Field_Type . "' id='cg_registry_form_field" . $value->id . "' name='cg_Fields[$i][Field_Content]' >";
 
-                echo "<option value=''>$language_pleaseSelect</option>";
+                echo "<option value=''>".esc_html($language_pleaseSelect)."</option>";
 
                 foreach ($textAr as $optionKey => $optionValue) {
 
-                    $optionValue = sanitize_text_field(contest_gal1ery_convert_for_html_output_without_nl2br($optionValue));
-                    echo "<option value='$optionValue'>$optionValue</option>";
+                    echo "<option value='".cg_form_escape_value($optionValue)."'>".cg_form_escape_value($optionValue)."</option>";
 
                 }
 
@@ -325,57 +328,7 @@ if(!$intervalConf['shortcodeIsActive']){
                 // NICHT ENTFERNEN!!!!
                 // Wichtig!!! Empty if clausel muss hier bleiben beim aktullen Aufbau sonst verschieben sich Felder.
 
-                if(!empty($GalleryID)){
-                    $GalleryIDrecaptcha = $GalleryID;
-                }else{
-                    $GalleryIDrecaptcha = 'v14';
-                }
-
-                echo "<div class='cg_recaptcha_reg_form' id='cgRecaptchaRegForm$GalleryIDrecaptcha'>";
-
-                echo "</div>";
-                echo "<p class='cg_input_error cg_hide cg_recaptcha_not_valid_reg_form_error' id='cgRecaptchaNotValidRegFormError$GalleryIDrecaptcha'></p>";
-
-                ?>
-
-                <script type="text/javascript">
-                    var ReCaKey = "<?php echo $value->ReCaKey; ?>";
-                    var cgRecaptchaNotValidRegFormError = "<?php echo 'cgRecaptchaNotValidRegFormError' . $GalleryIDrecaptcha . ''; ?>";
-                    var cgRecaptchaRegForm = "<?php echo 'cgRecaptchaRegForm' . $GalleryIDrecaptcha . ''; ?>";
-
-                    var cgRecaptchaCallbackRegistryFormRendered = false;
-
-                    if(typeof cgRecaptchaCallbackRendered == 'undefined'){
-
-                        cgRecaptchaCallbackRendered = true;
-                        cgRecaptchaCallbackRegistryFormRendered = true;
-
-                        var cgCaRoReRegCallback = function () {
-                            var element = document.getElementById(cgRecaptchaNotValidRegFormError);
-                            //element.parentNode.removeChild(element);
-                            element.classList.remove("cg_recaptcha_not_valid_reg_form_error");
-                            element.classList.add("cg_hide");
-                        };
-
-                        if(typeof cgRecaptchaFormNormalRendered == 'undefined'){
-                            cgRecaptchaFormNormalRendered = true;
-                            var cgOnloadRegCallback = function () {
-                                grecaptcha.render(cgRecaptchaRegForm, {
-                                    'sitekey': ReCaKey,
-                                    'callback': 'cgCaRoReRegCallback'
-                                });
-                            };
-                        }
-
-                    }
-
-
-                </script>
-                <script src="https://www.google.com/recaptcha/api.js?onload=cgOnloadRegCallback&render=explicit&hl=<?php echo $value->ReCaLang; ?>"
-                        async defer>
-                </script>
-
-                <?php
+                cg_captcha_render_widget($value->ReCaKey,$value->ReCaLang,true);
 
             } else {
 
@@ -389,6 +342,8 @@ if(!$intervalConf['shortcodeIsActive']){
             }
 
         }
+
+        echo cg_public_profile_field_hint($value);
 
         if ($value->Field_Type != 'user-robot-recaptcha-field' && $value->Field_Type != 'user-robot-field') {
             echo "<p class='cg_input_error cg_hide' $cgCheckUsernameNicknameMail></p>";// Fehlermeldung erscheint hier
@@ -426,7 +381,7 @@ if(!$intervalConf['shortcodeIsActive']){
     if($shortcode_name == 'cg_users_pin'){
         $submitText = $language_SendPin;
     }
-    echo '<button type="submit" name="cg_registry_submit" id="cg_users_registry_check" class="cg_users_registry_check cg_form_upload_submit" >' . $submitText . '</button>';
+    echo '<button type="submit" name="cg_registry_submit" id="cg_users_registry_check" class="cg_users_registry_check cg_form_upload_submit" >' . esc_html($submitText) . '</button>';
     echo "<p class='cg_input_error cg_hide' id='cg_registry_manipulation_error'></p>";
     echo '<div class="cg_form_div_image_upload_preview_loader_container cg_hide"><div class="cg_form_div_image_upload_preview_loader cg-lds-dual-ring-gallery-hide cg-lds-dual-ring-gallery-hide-mainCGallery"></div></div>';
     echo "</div>";
@@ -446,7 +401,7 @@ if(!$intervalConf['shortcodeIsActive']){
             <div class="cg_row cglPinContent" id="cglPinContent" >
                 <div class="cg_row_col cg_100">
                     <div class="cg_form_div">
-                        <label for="cglPin" style="text-align: center;">'.$language_EnterPin.'</label>
+                        <label for="cglPin" style="text-align: center;">'.esc_html($language_EnterPin).'</label>
                         <div class="cg-pin-wrapper">
                             <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*"
                                    class="cg-pin-digit" data-index="0">
@@ -468,9 +423,9 @@ if(!$intervalConf['shortcodeIsActive']){
                 </div>
                 <div class="cg_form_upload_submit_div cg_form_div" style="text-align: center;margin-top: 0;">
                     <button type="submit" id="cglPinSubmit" 
-                        class="cglPinSubmit cg_form_upload_submit">'.$language_ConfirmPin.'</button>
+                        class="cglPinSubmit cg_form_upload_submit">'.esc_html($language_ConfirmPin).'</button>
                     <button type="button" class="cglPinSendNewButton cglPinCooldown" data-cg-send-new-pin-label="'.esc_attr($language_SendNewPin).'" data-cg-send-new-pin-countdown="'.esc_attr($language_SendNewPinCountdown).'" data-cg-pin-resend-seconds="'.$cgPinResendSeconds.'" disabled aria-disabled="true">'.esc_html(strtr($language_SendNewPinCountdown,array('{seconds}'=>$cgPinResendSeconds))).'</button>
-                    <div class="cglPinAuthMessage" role="status" aria-live="polite">'.$language_PinSentToYourEmail.'</div>
+                    <div class="cglPinAuthMessage" role="status" aria-live="polite">'.esc_html($language_PinSentToYourEmail).'</div>
                         <p class="cg_input_error cg_hide cglPinSubmitError" id="cglPinSubmitError" style="text-align: center; margin-left: auto; margin-right: auto;"></p>
                 </div>
             </div>
@@ -481,13 +436,13 @@ if(!$intervalConf['shortcodeIsActive']){
             <div class="cg_row">
                 <div class="cg_row_col cg_100">
                     <div class="cg_form_div">
-                        <label for="cglResendPin" style="text-align: center;">'.$language_PinExpiredRequestNewOne.'</label>
+                        <label for="cglResendPin" style="text-align: center;">'.esc_html($language_PinExpiredRequestNewOne).'</label>
                     </div>
                 </div>
             </div>
             <div class="cg_form_upload_submit_div cg_form_div" style="text-align: center;margin-top: 0;">
                 <button type="submit" id="cglResendPinSubmit" 
-                        class="cg_form_upload_submit cglResendPinSubmit">'.$language_SendNewPin.'</button>
+                        class="cg_form_upload_submit cglResendPinSubmit">'.esc_html($language_SendNewPin).'</button>
                         <p class="cg_input_error cg_hide cglResendPinSubmitError" id="cglResendPinSubmitError"></p>
             </div>
         </form>';
@@ -500,53 +455,53 @@ if(!$intervalConf['shortcodeIsActive']){
     echo "<input type='hidden' id='cg_show_upload' value='1'>";
 
 //echo "language_ThisFileTypeIsNotAllowed: $language_ThisFileTypeIsNotAllowed";
-    echo "<input type='hidden' id='cg_file_not_allowed_1' value='$language_ThisFileTypeIsNotAllowed'>";
-    echo "<input type='hidden' id='cg_file_size_to_big' value='$language_TheFileYouChoosedIsToBigMaxAllowedSize'>";
+    echo "<input type='hidden' id='cg_file_not_allowed_1' value='".esc_attr($language_ThisFileTypeIsNotAllowed)."'>";
+    echo "<input type='hidden' id='cg_file_size_to_big' value='".esc_attr($language_TheFileYouChoosedIsToBigMaxAllowedSize)."'>";
 //echo "<input type='hidden' id='cg_post_size' value='$post_max_sizeMB'>";
 
-    echo "<input type='hidden' id='cg_to_high_resolution' value='$language_TheResolutionOfThisPicIs'>";
+    echo "<input type='hidden' id='cg_to_high_resolution' value='".esc_attr($language_TheResolutionOfThisPicIs)."'>";
 
-    echo "<input type='hidden' id='cg_max_allowed_resolution_jpg' value='$language_MaximumAllowedResolutionForJPGsIs'>";
-    echo "<input type='hidden' id='cg_max_allowed_width_jpg' value='$language_MaximumAllowedWidthForJPGsIs'>";
-    echo "<input type='hidden' id='cg_max_allowed_height_jpg' value='$language_MaximumAllowedHeightForJPGsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_resolution_jpg' value='".esc_attr($language_MaximumAllowedResolutionForJPGsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_width_jpg' value='".esc_attr($language_MaximumAllowedWidthForJPGsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_height_jpg' value='".esc_attr($language_MaximumAllowedHeightForJPGsIs)."'>";
 
-    echo "<input type='hidden' id='cg_max_allowed_resolution_png' value='$language_MaximumAllowedResolutionForPNGsIs'>";
-    echo "<input type='hidden' id='cg_max_allowed_width_png' value='$language_MaximumAllowedWidthForPNGsIs'>";
-    echo "<input type='hidden' id='cg_max_allowed_height_png' value='$language_MaximumAllowedHeightForPNGsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_resolution_png' value='".esc_attr($language_MaximumAllowedResolutionForPNGsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_width_png' value='".esc_attr($language_MaximumAllowedWidthForPNGsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_height_png' value='".esc_attr($language_MaximumAllowedHeightForPNGsIs)."'>";
 
-    echo "<input type='hidden' id='cg_max_allowed_resolution_gif' value='$language_MaximumAllowedResolutionForGIFsIs'>";
-    echo "<input type='hidden' id='cg_max_allowed_width_gif' value='$language_MaximumAllowedWidthForGIFsIs'>";
-    echo "<input type='hidden' id='cg_max_allowed_height_gif' value='$language_MaximumAllowedHeightForGIFsIs'>";
+    echo "<input type='hidden' id='cg_max_allowed_resolution_gif' value='".esc_attr($language_MaximumAllowedResolutionForGIFsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_width_gif' value='".esc_attr($language_MaximumAllowedWidthForGIFsIs)."'>";
+    echo "<input type='hidden' id='cg_max_allowed_height_gif' value='".esc_attr($language_MaximumAllowedHeightForGIFsIs)."'>";
 
-    echo "<input type='hidden' id='cg_check_agreement' value='$language_YouHaveToCheckThisAgreement '>";
-    echo "<input type='hidden' id='cg_check_email_upload' value='$language_EmailAddressHasToBeValid'>";
-    echo "<input type='hidden' id='cg_min_characters_text' value='$language_MinAmountOfCharacters'>";
-    echo "<input type='hidden' id='cg_max_characters_text' value='$language_MaxAmountOfCharacters'>";
-    echo "<input type='hidden' id='cg_no_picture_is_choosed' value='$language_ChooseYourImage'>";
+    echo "<input type='hidden' id='cg_check_agreement' value='".esc_attr($language_YouHaveToCheckThisAgreement." ")."'>";
+    echo "<input type='hidden' id='cg_check_email_upload' value='".esc_attr($language_EmailAddressHasToBeValid)."'>";
+    echo "<input type='hidden' id='cg_min_characters_text' value='".esc_attr($language_MinAmountOfCharacters)."'>";
+    echo "<input type='hidden' id='cg_max_characters_text' value='".esc_attr($language_MaxAmountOfCharacters)."'>";
+    echo "<input type='hidden' id='cg_no_picture_is_choosed' value='".esc_attr($language_ChooseYourImage)."'>";
 
-    echo "<input type='hidden' id='cg_language_BulkUploadQuantityIs' value='$language_BulkUploadQuantityIs'>";
-    echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='$language_BulkUploadLowQuantityIs'>";
+    echo "<input type='hidden' id='cg_language_BulkUploadQuantityIs' value='".esc_attr($language_BulkUploadQuantityIs)."'>";
+    echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='".esc_attr($language_BulkUploadLowQuantityIs)."'>";
 
-    echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='$language_BulkUploadLowQuantityIs'>";
-    echo "<input type='hidden' id='cg_language_ThisMailAlreadyExists' value='$language_ThisMailAlreadyExists'>";
-    echo "<input type='hidden' id='cg_language_ThisNicknameAlreadyExists' value='$language_ThisNicknameAlreadyExists'>";
-    echo "<input type='hidden' id='cg_language_ThisUsernameAlreadyExists' value='$language_ThisUsernameAlreadyExists'>";
+    echo "<input type='hidden' id='cg_language_BulkUploadLowQuantityIs' value='".esc_attr($language_BulkUploadLowQuantityIs)."'>";
+    echo "<input type='hidden' id='cg_language_ThisMailAlreadyExists' value='".esc_attr($language_ThisMailAlreadyExists)."'>";
+    echo "<input type='hidden' id='cg_language_ThisNicknameAlreadyExists' value='".esc_attr($language_ThisNicknameAlreadyExists)."'>";
+    echo "<input type='hidden' id='cg_language_ThisUsernameAlreadyExists' value='".esc_attr($language_ThisUsernameAlreadyExists)."'>";
 
-    echo "<input type='hidden' id='cg_language_PleaseFillOut' value='$language_PleaseFillOut'>";
-    echo "<input type='hidden' id='cg_language_Required' value='$language_Required'>";
-    echo "<input type='hidden' id='cg_language_youHaveNotSelected' value='$language_youHaveNotSelected'>";
+    echo "<input type='hidden' id='cg_language_PleaseFillOut' value='".esc_attr($language_PleaseFillOut)."'>";
+    echo "<input type='hidden' id='cg_language_Required' value='".esc_attr($language_Required)."'>";
+    echo "<input type='hidden' id='cg_language_youHaveNotSelected' value='".esc_attr($language_youHaveNotSelected)."'>";
 
-    echo "<input type='hidden' id='cg_language_PasswordsDoNotMatch' value='$language_PasswordsDoNotMatch'>";
-    echo "<input type='hidden' id='cg_language_ChooseYourImage' value='$language_ChooseYourImage'>";
+    echo "<input type='hidden' id='cg_language_PasswordsDoNotMatch' value='".esc_attr($language_PasswordsDoNotMatch)."'>";
+    echo "<input type='hidden' id='cg_language_ChooseYourImage' value='".esc_attr($language_ChooseYourImage)."'>";
 
-    echo "<input type='hidden' id='cg_language_pleaseConfirm' value='$language_pleaseConfirm'>";
-    echo "<input type='hidden' id='cg_language_ThisFileTypeIsNotAllowed' value='$language_ThisFileTypeIsNotAllowed'>";
-    echo "<input type='hidden' id='cg_language_TheFileYouChoosedIsToBigMaxAllowedSize' value='$language_TheFileYouChoosedIsToBigMaxAllowedSize'>";
+    echo "<input type='hidden' id='cg_language_pleaseConfirm' value='".esc_attr($language_pleaseConfirm)."'>";
+    echo "<input type='hidden' id='cg_language_ThisFileTypeIsNotAllowed' value='".esc_attr($language_ThisFileTypeIsNotAllowed)."'>";
+    echo "<input type='hidden' id='cg_language_TheFileYouChoosedIsToBigMaxAllowedSize' value='".esc_attr($language_TheFileYouChoosedIsToBigMaxAllowedSize)."'>";
 
-    echo "<input type='hidden' id='cg_language_ActivationKeyNotFound' value='$language_ActivationKeyNotFound'>";
+    echo "<input type='hidden' id='cg_language_ActivationKeyNotFound' value='".esc_attr($language_ActivationKeyNotFound)."'>";
 
-    echo "<input type='hidden' id='cg_users_registry_check_submit_language' value='$language_sendRegistry'>";
-    echo "<input type='hidden' id='cg_language_IncorrectPinPleaseTryAgain' value='$language_IncorrectPinPleaseTryAgain'>";
+    echo "<input type='hidden' id='cg_users_registry_check_submit_language' value='".esc_attr($language_sendRegistry)."'>";
+    echo "<input type='hidden' id='cg_language_IncorrectPinPleaseTryAgain' value='".esc_attr($language_IncorrectPinPleaseTryAgain)."'>";
 
     echo "</div>";
     echo "</div>";

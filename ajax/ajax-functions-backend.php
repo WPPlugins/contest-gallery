@@ -1,6 +1,10 @@
 <?php
 include_once(__DIR__.'/../v10/v10-admin/gallery-transfer/gallery-transfer.php');
 include_once(__DIR__.'/../functions/backend/gallery/cg-entry-watermark.php');
+include_once(__DIR__.'/../functions/backend/gallery/cg-entry-page-open.php');
+include_once(__DIR__.'/../functions/backend/gallery/cg-social-embed.php');
+include_once(__DIR__.'/../functions/backend/cg-mail-test.php');
+include_once(__DIR__.'/../functions/backend/cg-member-messages-admin.php');
 
 if (!function_exists('cg_backend_ajax_error_json')) {
     function cg_backend_ajax_error_json($message, $status = 400, $code = 'cg_backend_ajax_error') {
@@ -39,6 +43,7 @@ if (!function_exists('cg_backend_ajax_require_access_json')) {
 }
 
 include_once(__DIR__.'/../v10/v10-admin/export/user-data-export-jobs.php');
+include_once(__DIR__.'/../v10/v10-admin/export/gallery-export-jobs.php');
 
 if (!function_exists('cg_backend_ajax_validate_gallery_hash_json')) {
     function cg_backend_ajax_validate_gallery_hash_json($GalleryID, $galleryHash) {
@@ -59,44 +64,25 @@ add_action('wp_ajax_post_cg_get_current_permalinks', 'post_cg_get_current_permal
 if (!function_exists('post_cg_get_current_permalinks')) {
     function post_cg_get_current_permalinks() {
 
-        cg_require_backend_access();
+        $json = isset($_POST['response_format']) && $_POST['response_format']==='json';
+        if($json){cg_backend_ajax_require_access_json();}
+        else{cg_require_backend_access();}
+        nocache_headers();
 
         global $wpdb;
-        $tablename = $wpdb->prefix . "contest_gal1ery";
-        $realId = absint($_POST['cgRealId']);
-        $realIdRow = $wpdb->get_row( "SELECT * FROM $tablename WHERE id='$realId'" );
-
-        $entryPermalinks = [];
-        if(!empty($realIdRow->WpPage)){
-            $permalink = cg_get_guid($realIdRow->WpPage);
-            if(!empty($permalink)){
-                $entryPermalinks['cg_gallery'] = $permalink;
-            }
+        $realId = isset($_POST['cgRealId']) ? absint($_POST['cgRealId']) : 0;
+        $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM '.$wpdb->prefix.'contest_gal1ery WHERE id=%d',$realId));
+        if($json && !$row){cg_backend_ajax_error_json('This entry no longer exists. Reload the gallery in the backend.',404,'cg_entry_missing');}
+        $entryPermalinks = array(); $statuses = array();
+        foreach(cg_entry_page_fields() as $shortcode=>$field){
+            $pageId = $row && !empty($row->$field) ? absint($row->$field) : 0;
+            $statuses[$shortcode] = $pageId ? get_post_status($pageId) : false;
+            $permalink = $pageId ? cg_get_guid($pageId) : '';
+            if($permalink){$entryPermalinks[$shortcode]=$permalink;}
         }
-        if(!empty($realIdRow->WpPageWinner)){
-            $permalink = cg_get_guid($realIdRow->WpPageWinner);
-            if(!empty($permalink)){
-                $entryPermalinks['cg_gallery_winner'] = $permalink;
-            }
-        }
-        if(!empty($realIdRow->WpPageUser)){
-            $permalink = cg_get_guid($realIdRow->WpPageUser);
-            if(!empty($permalink)){
-                $entryPermalinks['cg_gallery_user'] = $permalink;
-            }
-        }
-        if(!empty($realIdRow->WpPageNoVoting)){
-            $permalink = cg_get_guid($realIdRow->WpPageNoVoting);
-            if(!empty($permalink)){
-                $entryPermalinks['cg_gallery_no_voting'] = $permalink;
-            }
-        }
-        if(!empty($realIdRow->WpPageEcommerce)){
-            $permalink = cg_get_guid($realIdRow->WpPageEcommerce);
-            if(!empty($permalink)){
-                $entryPermalinks['cg_gallery_ecommerce'] = $permalink.'?test=true';
-            }
-        }
+        if($json){wp_send_json_success(array('permalinks'=>$entryPermalinks,'statuses'=>$statuses));}
+        // Preserve the legacy script response for existing backend callers.
+        if(!empty($entryPermalinks['cg_gallery_ecommerce'])){$entryPermalinks['cg_gallery_ecommerce']=add_query_arg('test','true',$entryPermalinks['cg_gallery_ecommerce']);}
 
         ?>
         <script data-cg-processing-get-current-permalinks="true">
@@ -882,113 +868,7 @@ add_action('wp_ajax_post_cg_social_platform_input', 'post_cg_social_platform_inp
 if (!function_exists('post_cg_social_platform_input')) {
     function post_cg_social_platform_input()
     {
-        cg_require_backend_access();
-
-        contest_gal1ery_db_check();
-
-        $blockquote = '';
-        if(!empty($_POST['socialData']['html'])){
-	        $blockquote = 'blockquote: '.contest_gal1ery_htmlentities_and_preg_replace($_POST['socialData']['html']).';';
-        }
-	    $_POST = cg1l_sanitize_post($_POST);
-
-	    $isBackendCall = true;
-        $isAjaxCall = true;
-
-        $isAjaxCategoriesCall = true;
-
-        global $wp_version;
-        $sanitize_textarea_field = ($wp_version < 4.7) ? 'sanitize_text_field' : 'sanitize_textarea_field';
-
-	    $cgVersion = cg_get_version_for_scripts();
-
-        if (defined('DOING_AJAX') && DOING_AJAX) {
-
-            $user = wp_get_current_user();
-
-            if (
-                is_super_admin($user->ID) ||
-                in_array('administrator', (array)$user->roles) ||
-                in_array('editor', (array)$user->roles) ||
-                in_array('author', (array)$user->roles)
-            ) {
-
-                $post_mime_type = '';
-
-	            if($_POST['urlType']=='youtube'){
-		            $post_mime_type = 'contest-gallery-youtube';
-	            }
-	            if($_POST['urlType']=='twitter'){
-		            $post_mime_type = 'contest-gallery-twitter';
-	            }
-	            if($_POST['urlType']=='instagram'){
-		            $post_mime_type = 'contest-gallery-instagram';
-	            }
-	            if($_POST['urlType']=='tiktok'){
-		            $post_mime_type = 'contest-gallery-tiktok';
-	            }
-                $post_name = $_POST['urlPart'];
-	            $post_title = $_POST['socialData']['title'];
-	            $post_content = '';
-	            if(!empty($_POST['socialData']['author_name'])){
-	                $post_content = 'author_name: '.$_POST['socialData']['author_name'].'; author_url: '.$_POST['socialData']['author_url'].'; type: '.$_POST['socialData']['type'].'; version: '.$_POST['socialData']['version'].'; '.$blockquote;
-                }
-	            if($_POST['urlType']=='instagram'){
-		            $post_title = $post_name;
-		            $post_content = '';
-	            }
-	            $guid = $_POST['guid'];
-	            //$GalleryID = intval($_POST['gid']);
-
-	            global $wpdb;
-	            $table_posts = $wpdb->prefix . "posts";
-	            //$tablename_options = $wpdb->prefix . "contest_gal1ery_options";
-
-	            //$galleryDbVersion = $wpdb->get_var( "SELECT Version FROM $tablename_options WHERE id='$GalleryID'");
-
-                $post_type = 'contest-gallery';
-                //if(intval($galleryDbVersion)>=24){
-	                //$post_type = 'contest-galleries';
-                //}
-
-	            $post_title = substr(cg_pre_process_name_for_url_name($post_title),0,100);
-
-	            $array = [
-                    'post_title'=> $post_title,
-                    'post_name'=> $post_name,
-                    'guid'=> $guid,
-                    'post_type'=>$post_type,
-                    'post_content'=>$post_content,
-                    'post_mime_type'=>$post_mime_type,
-                    'post_status'=>'publish'
-                ];
-
-	            $postId = wp_insert_post($array);
-
-
-				// by default post_name will be converted to lowercase, so has to be update to original (which is with uppercases mostly) here
-	            // also wordpress replace post_name by adding -1 and so on if same by defaul
-	            $wpdb->update(
-		            "$table_posts",
-		            array('post_name' => $post_name),
-		            array('ID' => $postId),
-		            array('%s'),
-		            array('%d')
-	            );
-
-	            echo '###SOCIAL-PLATFORM-POST-TYPE-ADDED###';
-
-	            die;
-
-            } else {
-                echo "<div id='cgSaveCategoriesCouldNotBeChanged'><h2>MISSINGRIGHTS<br>post_cg_social_platform_input can be edited only as administrator, editor or author.</h2></div>";
-                exit();
-            }
-
-            exit();
-        } else {
-            exit();
-        }
+        cg_social_embed_save();
     }
 }
 // youtube input ---- END
@@ -1041,6 +921,17 @@ add_action('wp_ajax_post_cg_social_platforms_add_to_gallery', 'post_cg_social_pl
 if (!function_exists('post_cg_social_platforms_add_to_gallery')) {
     function post_cg_social_platforms_add_to_gallery()
     {
+
+        if (!empty($_POST['cg_social_direct'])) {
+            cg_backend_ajax_require_access_json();
+            global $wpdb;
+            $galleryId = isset($_POST['action2']) ? absint($_POST['action2']) : 0;
+            $ids = isset($_POST['cg_wp_post_ids']) && is_array($_POST['cg_wp_post_ids']) ? $_POST['cg_wp_post_ids'] : array();
+            $post = count($ids) === 1 ? get_post(absint(reset($ids))) : false;
+            if (!$galleryId || !$wpdb->get_var($wpdb->prepare('SELECT id FROM '.$wpdb->prefix.'contest_gal1ery_options WHERE id=%d', $galleryId)) || !$post || $post->post_type !== 'contest-gallery' || !in_array($post->post_mime_type, array('contest-gallery-youtube','contest-gallery-instagram','contest-gallery-twitter','contest-gallery-tiktok'), true)) {
+                cg_backend_ajax_error_json('The gallery or social post is no longer available. Reload the gallery.', 400, 'cg_social_gallery');
+            }
+        }
 	    cg_require_backend_access();
 
 	    contest_gal1ery_db_check();
@@ -1241,128 +1132,9 @@ if (!function_exists('post_cg_backend_gallery_user_filter_options')) {
 
 		cg_backend_ajax_validate_gallery_hash_json($GalleryID, $galleryHash);
 
-		global $wpdb;
-
-		$tablename = $wpdb->prefix . "contest_gal1ery";
-		$wpUsers = $wpdb->base_prefix . "users";
-
-		$formatEntryCountText = function($count){
-			$count = intval($count);
-			return $count . ' ' . (($count === 1) ? 'entry' : 'entries');
-		};
-
-		$totalEntriesCount = intval($wpdb->get_var($wpdb->prepare(
-			"SELECT COUNT(*) FROM $tablename WHERE GalleryID = %d",
-			array($GalleryID)
-		)));
-
-		$withoutUserCount = intval($wpdb->get_var($wpdb->prepare(
-			"SELECT COUNT(*) FROM $tablename WHERE GalleryID = %d AND WpUserId = 0",
-			array($GalleryID)
-		)));
-
-		$options = array();
-		$selectedOption = array(
-			'value' => '',
-				'label' => 'All user entries (' . $formatEntryCountText($totalEntriesCount) . ')'
-		);
-		$resolvedValue = '';
-		$seenValues = array();
-
-		$hasWithoutUser = ($withoutUserCount > 0);
-
-		$selectedUserId = 0;
-		if($selectedValue !== '0'){
-			$selectedUserId = absint($selectedValue);
-		}
-
-		$selectedUser = null;
-		if($selectedValue === '0' && $hasWithoutUser){
-			$resolvedValue = '0';
-			$selectedOption = array(
-				'value' => '0',
-					'label' => 'Without registered user (' . $formatEntryCountText($withoutUserCount) . ')'
-			);
-		} elseif(!empty($selectedUserId)) {
-			$selectedUser = $wpdb->get_row($wpdb->prepare(
-				"SELECT $wpUsers.ID, $wpUsers.user_login, COUNT($tablename.id) AS entries_count
-				FROM $tablename
-				INNER JOIN $wpUsers ON $wpUsers.ID = $tablename.WpUserId
-				WHERE $tablename.GalleryID = %d AND $tablename.WpUserId = %d
-				GROUP BY $wpUsers.ID, $wpUsers.user_login
-				LIMIT 1",
-				array($GalleryID, $selectedUserId)
-			));
-			if(!empty($selectedUser)){
-				$resolvedValue = (string)$selectedUser->ID;
-				$selectedOption = array(
-					'value' => $resolvedValue,
-					'label' => $selectedUser->user_login . ' (' . $formatEntryCountText($selectedUser->entries_count) . ')'
-				);
-			}
-		}
-
-		$options[] = array(
-			'value' => '',
-				'label' => 'All user entries (' . $formatEntryCountText($totalEntriesCount) . ')',
-			'selected' => ($resolvedValue === '')
-		);
-		$seenValues[] = '';
-
-		if($hasWithoutUser){
-			$options[] = array(
-				'value' => '0',
-				'label' => 'Without registered user (' . $formatEntryCountText($withoutUserCount) . ')',
-				'selected' => ($resolvedValue === '0')
-			);
-			$seenValues[] = '0';
-		}
-
-		$query = "SELECT $wpUsers.ID, $wpUsers.user_login, COUNT($tablename.id) AS entries_count
-			FROM $tablename
-			INNER JOIN $wpUsers ON $wpUsers.ID = $tablename.WpUserId
-			WHERE $tablename.GalleryID = %d AND $tablename.WpUserId > 0";
-
-		$queryArgs = array($GalleryID);
-
-		if(!empty($cgUserSearch)){
-			$like = '%' . $wpdb->esc_like($cgUserSearch) . '%';
-			$query .= " AND ($wpUsers.user_login LIKE %s OR $wpUsers.user_email LIKE %s OR $wpUsers.user_nicename LIKE %s OR $wpUsers.display_name LIKE %s)";
-			$queryArgs[] = $like;
-			$queryArgs[] = $like;
-			$queryArgs[] = $like;
-			$queryArgs[] = $like;
-		}
-
-		$query .= " GROUP BY $wpUsers.ID, $wpUsers.user_login ORDER BY $wpUsers.user_login ASC LIMIT 100";
-
-		$selectWPusers = $wpdb->get_results($wpdb->prepare($query, $queryArgs));
-
-		if(!empty($selectWPusers)){
-			foreach($selectWPusers as $user){
-				$userValue = (string)$user->ID;
-				$options[] = array(
-					'value' => $userValue,
-					'label' => $user->user_login . ' (' . $formatEntryCountText($user->entries_count) . ')',
-					'selected' => ($resolvedValue === $userValue)
-				);
-				$seenValues[] = $userValue;
-			}
-		}
-
-		if($resolvedValue !== '' && !in_array($resolvedValue, $seenValues, true) && !empty($selectedOption['label'])){
-			$options[] = array(
-				'value' => $selectedOption['value'],
-				'label' => $selectedOption['label'],
-				'selected' => true
-			);
-		}
-
-		wp_send_json_success(array(
-			'options' => $options,
-			'resolved_value' => $resolvedValue,
-			'selected_option' => $selectedOption
-		));
+		$result = cg_backend_gallery_user_filter_options($GalleryID,$cgUserSearch,$selectedValue);
+		if(is_wp_error($result)){cg_backend_ajax_error_json($result->get_error_message(),400,$result->get_error_code());}
+		wp_send_json_success($result);
 	}
 }
 // backend gallery user filter options --- END
@@ -1808,10 +1580,6 @@ if(!function_exists('post_cg_backend_image_upload')){
             die('do-nothing');
         }
 
-        if(!empty($_FILES) AND !empty($_FILES['cg_input_image_upload_file']) AND !empty($_FILES['cg_input_image_upload_file']['tmp_name']) AND !empty($_FILES['cg_input_image_upload_file']['tmp_name'][0])){
-            $_FILES = cg1l_sanitize_files($_FILES,'cg_input_image_upload_file',2100000);
-        }
-
         $isAdministrator = false;
 
         if(is_super_admin($user->ID) || in_array( 'administrator', (array) $user->roles )){
@@ -1823,24 +1591,30 @@ if(!function_exists('post_cg_backend_image_upload')){
             die('do-nothing');
         }
 
-        if(!empty($_POST['cg_input_image_upload_file_to_delete_wp_id'])){// then image must be removed!
-            $WpProfileImage = $wpdb->get_row($wpdb->prepare("SELECT WpUpload, WpUserId FROM $tablename WHERE WpUserId = %d && IsProfileImage = 1",[$WpUserId]));
-
-            if($WpProfileImage->WpUserId == $user->ID){
-                $wpdb->query($wpdb->prepare(
-                    "
-            DELETE FROM $tablename WHERE WpUserId = %d && IsProfileImage = %d
-        ",
-                    $WpUserId, 1
-                ));
-                // source and database _posts table entry  will be deleted
-                wp_delete_attachment($WpProfileImage->WpUpload);
+        $raw = isset($_FILES['cg_input_image_upload_file']) ? $_FILES['cg_input_image_upload_file'] : null;
+        $file = cg_profile_image_upload_file($raw);
+        $hasFile = $raw!==null && (!is_array($file) || !isset($file['error']) || $file['error']!==UPLOAD_ERR_NO_FILE);
+        if($hasFile){
+            $valid = cg_profile_image_validate_upload($file);
+            if(is_wp_error($valid)){wp_send_json_error(cg_profile_image_upload_response($valid),400);}
+        }
+        $oldRows = $wpdb->get_results($wpdb->prepare("SELECT id,WpUpload FROM $tablename WHERE WpUserId=%d AND IsProfileImage=1",$WpUserId));
+        // Keep the old image until the replacement has been accepted and associated.
+        if($hasFile){
+            $saved = cg_registry_add_profile_image('cg_input_image_upload_file',$WpUserId);
+            if(is_wp_error($saved) || !$saved){
+                $error=is_wp_error($saved) ? $saved : cg_profile_image_upload_error(new WP_Error('image','The profile image could not be saved.'));
+                wp_send_json_error(cg_profile_image_upload_response($error),400);
             }
         }
-
-        if(!empty($_FILES) AND !empty($_FILES['cg_input_image_upload_file']) AND !empty($_FILES['cg_input_image_upload_file']['tmp_name']) AND !empty($_FILES['cg_input_image_upload_file']['tmp_name'][0])){
-            cg_registry_add_profile_image('cg_input_image_upload_file',$WpUserId);
+        if($hasFile || !empty($_POST['cg_input_image_upload_file_to_delete_wp_id'])){
+            foreach($oldRows as $oldRow){
+                if($wpdb->delete($tablename,array('id'=>$oldRow->id,'WpUserId'=>$WpUserId,'IsProfileImage'=>1))===false){wp_send_json_error(array('message'=>cg_member_t('The profile image could not be saved.')),500);}
+                $post=get_post($oldRow->WpUpload);
+                if($post && $post->post_content==='Contest Gallery user profile image' && !$wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename WHERE WpUpload=%d OR MultipleFiles LIKE %s LIMIT 1",$oldRow->WpUpload,'%'.(int)$oldRow->WpUpload.'%'))){wp_delete_attachment($oldRow->WpUpload,true);}
+            }
         }
+        wp_send_json_success();
 
     }
 }

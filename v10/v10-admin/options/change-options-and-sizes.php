@@ -18,6 +18,18 @@ if(!is_user_logged_in() || !current_user_can('publish_posts') || !cg_user_has_ba
 }
 
 check_admin_referer('cg_admin');
+if(!empty($_POST['changeSize']) && cg_get_version()==='contest-gallery-pro' && isset($_POST['RegUserMaxUploadPerCategory'])){
+    $cgCategoryLimitInput = is_scalar($_POST['RegUserMaxUploadPerCategory']) ? trim((string)wp_unslash($_POST['RegUserMaxUploadPerCategory'])) : null;
+    if($cgCategoryLimitInput===null || ($cgCategoryLimitInput!=='' && (!preg_match('/^[0-9]+$/',$cgCategoryLimitInput) || (float)$cgCategoryLimitInput>2147483647))){
+        wp_die('Please enter a whole number of zero or greater for the upload limit per category.');
+    }
+    $_POST['RegUserMaxUploadPerCategory'] = $cgCategoryLimitInput==='' ? 0 : (int)$cgCategoryLimitInput;
+}elseif(cg_get_version()!=='contest-gallery-pro'){
+    unset($_POST['RegUserMaxUploadPerCategory']);
+}
+cg_member_sign_in_text_save();
+cg_registration_agreements_save();
+if(empty($_POST['cg_edit_translations']) && empty($_POST['cg_edit_ecommerce'])){cg_community_admin_save();}
 
 $id = absint($_GET['option_id']);
 
@@ -52,7 +64,13 @@ if(!empty($_POST['cg_edit_translations'])){
 
 // Save translations
 
+    cg_convert_previous_translation_to_general_translations($wp_upload_dir);
+    $translationsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/translations-previous.json';
     $translations = array();
+    if(file_exists($translationsFile)){
+        $translations = json_decode(file_get_contents($translationsFile),true);
+        if(!is_array($translations)){wp_die(esc_html__('Please try again.','contest-gallery'));}
+    }
     $postedTranslations = (!empty($_POST['translations']) && is_array($_POST['translations'])) ? $_POST['translations'] : array();
 
     foreach ($postedTranslations as $defaultKey => $translation) {
@@ -78,14 +96,13 @@ if(!empty($_POST['cg_edit_translations'])){
         }
     }*/
 
-	cg_convert_previous_translation_to_general_translations($wp_upload_dir);
-	//$translationsFile = $wp_upload_dir["basedir"] . "/contest-gallery/gallery-id-$id/json/$id-translations.json";
-	$translationsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/translations-previous.json';
 	file_put_contents($translationsFile,json_encode($translations));
 
     if(!empty( $postedTranslations['general'] )){
         if(is_array( $postedTranslations['general'])){
-            $translations= array();
+            $translationsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/translations.json';
+            $translations = file_exists($translationsFile) ? json_decode(file_get_contents($translationsFile),true) : array();
+            if(!is_array($translations)){wp_die(esc_html__('Please try again.','contest-gallery'));}
 
             foreach ($postedTranslations['general'] as $defaultKey => $translation) {
                 if(!is_string($translation)){
@@ -546,13 +563,12 @@ $wp_upload_dir = wp_upload_dir();
             unset($_POST['VotesPerUser']);// int $tablenameOptions $jsonOptions['general']['VotesPerUser']
             unset($_POST['VotesPerCategory']);// int $tablename_pro_options $jsonOptions['pro']['VotesPerCategory']
             unset($_POST['ShowOnlyUsersVotes']);// bool $tablenameOptions $jsonOptions['general']['ShowOnlyUsersVotes']
+            unset($_POST['RegUserMaxUploadPerCategory']);
             unset($_POST['RegUserMaxUpload']);// int $tablename_pro_options $jsonOptions['pro']['RegUserMaxUpload']
             unset($_POST['RegUserGalleryOnly']);// bool $tablename_pro_options $jsonOptions['pro']['RegUserGalleryOnly']
             unset($_POST['InformAdmin']);// bool $tablenameOptions $jsonOptions['general']['InformAdmin']
             unset($_POST['mConfirmSendConfirm']);// bool SendConfirm $tablename_mail_confirmation
             unset($_POST['InformUsers']);// bool Inform is column name $tablenameOptions $jsonOptions['general']['Inform']
-            unset($_POST['ShowNickname']);// bool $tablename_pro_options $jsonOptions['pro']['ShowNickname']
-            unset($_POST['ShowProfileImage']);// bool $tablename_pro_options $jsonOptions['pro']['ShowProfileImage']
             unset($_POST['ShowExifDateTimeOriginal']);// bool no table option $jsonOptions['general']['ShowExifDateTimeOriginal']
             unset($_POST['ShowExifDateTimeOriginalFormat']);// string - not reset
             unset($_POST['VoteMessageSuccessActive']);// bool $tablename_pro_options  $jsonOptions['pro']['VoteMessageSuccessActive']
@@ -584,7 +600,6 @@ $wp_upload_dir = wp_upload_dir();
             $_POST['ConfirmExpiry']=0;// added on 16.11.2025 // unset might break processing in this case
             $_POST['LoginAfterConfirm']=0;// added on 16.11.2025 // unset might break processing in this case
             $_POST['ShowPinFormVoting']=0;// added on 25.11.2025 // unset might break processing in this case
-            $_POST['ShowPinFormUploading']=0;// added on 25.11.2025 // unset might break processing in this case
             $_POST['AllowedUsersToVote']='';// added on 25.11.2025 // unset might break processing in this case
             //unset($_POST['ActivateBulkUpload']);// do not remove!!!! Because user has to be able to deactivate manually!!!! added on 28.04.2021 //
             unset($_POST['AllowUploadPNG']);// added on 03.05.2022 // bool
@@ -592,12 +607,6 @@ $wp_upload_dir = wp_upload_dir();
             unset($_POST['ReviewComm']);// added on 11.09.2022 // bool
             unset($_POST['InformAdminAllowActivateDeactivate']);// added on 03.03.2023 // bool
             $_POST['CustomImageNamePath'] = '';// string - not reset
-            $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowNickname'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowNickname']
-            $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowNickname'] = 0; // bool
-            $_POST['multiple-pics']['cg_gallery_winner']['pro']['ShowNickname'] = 0; // bool
-            $_POST['multiple-pics']['cg_gallery_user']['pro']['ShowProfileImage'] = 0; // bool $tablename_pro_options  $jsonOptions['pro']['ShowProfileImage']
-            $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['ShowProfileImage'] = 0; // bool
-            $_POST['multiple-pics']['cg_gallery_winner']['pro']['ShowProfileImage'] = 0; // bool
             $_POST['multiple-pics']['cg_gallery']['pro']['CheckLoginComment'] = 0;
             $_POST['multiple-pics']['cg_gallery_user']['pro']['CheckLoginComment'] = 0;
             $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['CheckLoginComment'] = 0;
@@ -721,9 +730,10 @@ $wp_upload_dir = wp_upload_dir();
             $PreviewInSlider = (isset($_POST['PreviewInSlider'])) ? '1' : '0';
         }
 
-        $ShowNickname = (!empty($_POST['ShowNickname'])) ? '1' : '0';
-
-        $ShowProfileImage = (!empty($_POST['ShowProfileImage'])) ? '1' : '0';
+        $cgUploaderOptionsSource = cg_member_replacement_source($id);
+        $cgUploaderMainOptions = cg_member_options_from_source($cgUploaderOptionsSource,$id,'cg_gallery');
+        $ShowProfileEntry = cg_uploader_profile_entry_posted($cgUploaderMainOptions,'cg_gallery',isset($_POST['multiple-pics']) ? $_POST['multiple-pics'] : array()) ? 1 : 0;
+        $ShowNickname = $ShowProfileImage = $ShowProfileEntry;
 
         /*    $BulkUploadType = intval($_POST['BulkUploadType']);
 
@@ -967,6 +977,10 @@ $wp_upload_dir = wp_upload_dir();
         $ThankVote = (!empty($_POST['ThankVote'])) ? 1 : 0;
         $ShowPinFormVoting = (!empty($_POST['ShowPinFormVoting'])) ? 1 : 0;
         $ShowPinFormUploading = (!empty($_POST['ShowPinFormUploading'])) ? 1 : 0;
+        // Hidden zero inputs distinguish an unchecked option from a partial/legacy save.
+        $MemberArea = isset($_POST['multiple-pics']['cg_gallery']['visual']['MemberArea']) ? (!empty($_POST['multiple-pics']['cg_gallery']['visual']['MemberArea']) ? 1 : 0) : (isset($_POST['MemberAreaPresent']) ? (!empty($_POST['MemberArea']) ? 1 : 0) : (cg_member_enabled($id,'cg_gallery') ? 1 : 0));
+        $MemberAreaNoVoting = isset($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['MemberArea']) ? (!empty($_POST['multiple-pics']['cg_gallery_no_voting']['visual']['MemberArea']) ? 1 : 0) : (cg_member_enabled($id,'cg_gallery_no_voting') ? 1 : 0);
+        $MemberAreaUser = isset($_POST['multiple-pics']['cg_gallery_user']['visual']['MemberArea']) ? (!empty($_POST['multiple-pics']['cg_gallery_user']['visual']['MemberArea']) ? 1 : 0) : (cg_member_enabled($id,'cg_gallery_user') ? 1 : 0);
         $AllowedUsersToVote = (isset($_POST['AllowedUsersToVote'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['AllowedUsersToVote']) : '';
         $CopyImageLink = (!empty($_POST['CopyImageLink'])) ? 1 : 0;
         $CopyOriginalFileLink = (!empty($_POST['CopyOriginalFileLink'])) ? 1 : 0;
@@ -1002,7 +1016,7 @@ $wp_upload_dir = wp_upload_dir();
         $TextDeactivatedEntry = (isset($_POST['TextDeactivatedEntry'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['TextDeactivatedEntry']) : '';
 
         $BackToGalleryButtonURL = (isset($_POST['BackToGalleryButtonURL'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['BackToGalleryButtonURL']) : '';
-        $BackToGalleriesButtonURL = (isset($_POST['BackToGalleriesButtonURL'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['BackToGalleriesButtonURL']) : '';
+        $BackToGalleriesButtonURL = (isset($_POST['BackToGalleriesButtonURL'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['BackToGalleriesButtonURL']) : (isset($cgUploaderMainOptions['pro']['BackToGalleriesButtonURL']) ? $cgUploaderMainOptions['pro']['BackToGalleriesButtonURL'] : '');
 
         $WpPageParentRedirectURL = (isset($_POST['WpPageParentRedirectURL'])) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['WpPageParentRedirectURL']) : '';
 
@@ -2203,6 +2217,11 @@ $wp_upload_dir = wp_upload_dir();
         $optionsForGeneralIDsinceV14['registry-login']['PermanentTextWhenLoggedIn'] = $PermanentTextWhenLoggedIn;
 
         if($dbVersion>=14){
+            foreach(array('AccountNavigationPresent','AccountNavigationRoles','AccountNavigationNoRole','LogoutRedirectMode','LogoutApplyToWpLinks','LogoutFallbackLink','BackToGalleryMode','BackToGalleryFallbackLink') as $accountNavigationKey){
+                if(isset($_POST[$accountNavigationKey])){
+                    $optionsForGeneralIDsinceV14['registry-login'][$accountNavigationKey] = wp_unslash($_POST[$accountNavigationKey]);
+                }
+            }
             cg_update_registry_and_login_options_v14($optionsForGeneralIDsinceV14);
         }else{
             cg_update_registry_and_login_options_v14($optionsForGeneralIDsinceV14,$id);
@@ -2548,12 +2567,12 @@ $wp_upload_dir = wp_upload_dir();
 	        }
 
             $_POST['multiple-pics']['cg_gallery']['pro']['BackToGalleriesButtonURL'] = $BackToGalleriesButtonURL;
-            $_POST['multiple-pics']['cg_gallery_user']['pro']['BackToGalleriesButtonURL'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_user']['pro']['BackToGalleriesButtonURL']);
-            $_POST['multiple-pics']['cg_gallery_no_voting']['pro']['BackToGalleriesButtonURL'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_no_voting']['pro']['BackToGalleriesButtonURL']);
-            $_POST['multiple-pics']['cg_gallery_winner']['pro']['BackToGalleriesButtonURL'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_winner']['pro']['BackToGalleriesButtonURL']);
-	        if($dbVersion>=22){
-		        $_POST['multiple-pics']['cg_gallery_ecommerce']['pro']['BackToGalleriesButtonURL'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_ecommerce']['pro']['BackToGalleriesButtonURL']);
-	        }
+            $cgBackToGalleriesShortcodes = array('cg_gallery_user','cg_gallery_no_voting','cg_gallery_winner');
+            if($dbVersion>=22){$cgBackToGalleriesShortcodes[] = 'cg_gallery_ecommerce';}
+            foreach($cgBackToGalleriesShortcodes as $cgBackToGalleriesShortcode){
+                $cgBackToGalleriesOptions = cg_member_options_from_source($cgUploaderOptionsSource,$id,$cgBackToGalleriesShortcode);
+                $_POST['multiple-pics'][$cgBackToGalleriesShortcode]['pro']['BackToGalleriesButtonURL'] = isset($_POST['multiple-pics'][$cgBackToGalleriesShortcode]['pro']['BackToGalleriesButtonURL']) ? contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics'][$cgBackToGalleriesShortcode]['pro']['BackToGalleriesButtonURL']) : (isset($cgBackToGalleriesOptions['pro']['BackToGalleriesButtonURL']) ? $cgBackToGalleriesOptions['pro']['BackToGalleriesButtonURL'] : '');
+            }
 
             $_POST['multiple-pics']['cg_gallery']['pro']['WpPageParentRedirectURL'] = $WpPageParentRedirectURL;
             $_POST['multiple-pics']['cg_gallery_user']['pro']['WpPageParentRedirectURL'] = contest_gal1ery_htmlentities_and_preg_replace($_POST['multiple-pics']['cg_gallery_user']['pro']['WpPageParentRedirectURL']);
@@ -3127,6 +3146,10 @@ $wp_upload_dir = wp_upload_dir();
             unset($jsonOptionsAllGalleryVariants[$GalleryID.'-ec']);
 	    }
 
+        cg_uploader_profile_store_entry_options($jsonOptionsAllGalleryVariants,$GalleryID,isset($_POST['multiple-pics']) ? $_POST['multiple-pics'] : array(),$cgUploaderOptionsSource);
+        cg_member_store_options($jsonOptionsAllGalleryVariants,$GalleryID,$MemberArea,$MemberAreaNoVoting,$MemberAreaUser);
+	    cg_page_store_header_options($jsonOptionsAllGalleryVariants,$GalleryID,isset($_POST['multiple-pics']) ? $_POST['multiple-pics'] : array());
+	    cg_member_replacement_save_options($jsonOptionsAllGalleryVariants,$GalleryID,isset($_POST['cg_member_replace']) ? $_POST['cg_member_replace'] : null);
 	    file_put_contents($galleryUploadFolder . '/json/' . $GalleryID . '-options.json',json_encode($jsonOptionsAllGalleryVariants));
 
 	    // save cg_galleries
@@ -3137,7 +3160,7 @@ $wp_upload_dir = wp_upload_dir();
             $namesString    = ['GalleriesPageRedirectURL','FeControlsStyle'];
             $namesTextarea  = ['HeaderWpPageGalleries','TextBeforeWpPageGalleries','TextAfterWpPageGalleries'];
 
-            $allowedKeys = array_merge($namesBool, $namesInt, $namesString, $namesTextarea);
+            $allowedKeys = array_merge($namesBool, $namesInt, $namesString, $namesTextarea, array_keys(cg_page_galleries_header_texts(array())), array('ShowGalleriesHeader','MemberArea'));
 
             foreach ($galleryTypes as $type) {
                 if (empty($_POST['cg_galleries'][$type]) || !is_array($_POST['cg_galleries'][$type])) {
@@ -3190,6 +3213,8 @@ $wp_upload_dir = wp_upload_dir();
             }
 
 	        $galleriesOptionsPath = $wp_upload_dir['basedir'].'/contest-gallery/gallery-general/json/galleries-options.json';
+	        cg_page_store_galleries_header_options($_POST['cg_galleries'],cg_get_galleries_options_all());
+	        cg_member_store_galleries_options($_POST['cg_galleries'],cg_get_galleries_options_all());
 	        file_put_contents($galleriesOptionsPath,json_encode($_POST['cg_galleries']));
         }
         // save cg_galleries --- END

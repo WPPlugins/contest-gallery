@@ -28,6 +28,16 @@ if(!empty($GoogleId) && !empty($GoogleEmail)){
     }
 
 	$payload['email'] = $GoogleEmailToSet;
+    $registration = cg_registration_agreements_google_begin($payload);
+    if(is_wp_error($registration)){
+        cg_google_sign_in_render_public_error($registration->get_error_message());
+        return;
+    }
+    if(is_array($registration) && !empty($registration['nextStep'])){
+        echo '<script data-cg-processing="true">cgJsClass.gallery.vars.registrationAgreementsResult='.wp_json_encode($registration).';</script>';
+        return;
+    }
+
 
 	$GoogleEmailToCheck1 = str_replace('@googlemail.com','@gmail.com',$GoogleEmail);
 	$GoogleEmailToCheck2 = str_replace('@gmail.com','@googlemail.com',$GoogleEmail);
@@ -45,15 +55,15 @@ if(!empty($GoogleId) && !empty($GoogleEmail)){
                 return;
             }
 
-            cg_google_sign_in_link_wp_user($payload,$WpUserId);
-
-            if(cg_check_headers_sent()){
+            if(!cg_google_sign_in_link_wp_user($payload,$WpUserId) || !cg_google_sign_in_set_auth_cookie($WpUserId)){
+                cg_google_sign_in_render_public_error('');
                 return;
             }
-            update_user_meta( $WpUserId, 'cgGoogleSignInJustSignedIn', 1);
-            wp_set_auth_cookie( $WpUserId,true  );
         }else{
-            cg_create_wp_user_from_google_user($payload,true);
+            if(!cg_create_wp_user_from_google_user($payload,true)){
+                cg_google_sign_in_render_public_error('');
+                return;
+            }
         }
 
     }else{
@@ -62,13 +72,15 @@ if(!empty($GoogleId) && !empty($GoogleEmail)){
         $WpUserId = $wpdb->get_var($wpdb->prepare("SELECT ID FROM $tablenameWpUsers WHERE ID = %d", $WpUserId));
 
         if(!empty($WpUserId)){
-            if(cg_check_headers_sent()){
+            if(!cg_google_sign_in_link_wp_user($payload,$WpUserId) || !cg_google_sign_in_set_auth_cookie($WpUserId)){
+                cg_google_sign_in_render_public_error('');
                 return;
             }
-            update_user_meta( $WpUserId, 'cgGoogleSignInJustSignedIn', 1);
-            wp_set_auth_cookie( $WpUserId,true );
         }else{
-	        cg_create_wp_user_from_google_user($payload,true);
+	        if(!cg_create_wp_user_from_google_user($payload,true)){
+                cg_google_sign_in_render_public_error('');
+                return;
+            }
         }
 
     }

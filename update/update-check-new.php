@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/functions/general/sql/cg-community-schema.php';
 
 global $wpdb;
 
@@ -88,7 +89,7 @@ if(!function_exists('cg_update_check_new_handle_collation')){
                     )
                 );
             }else{
-                if(!$wpdb->query("ALTER TABLE $tableName CONVERT TO CHARACTER SET utf8mb4 COLLATE $requiredCollation")){
+                if($wpdb->query("ALTER TABLE $tableName CONVERT TO CHARACTER SET utf8mb4 COLLATE $requiredCollation")===false){
                     $wpdb->show_errors();
                     ob_start();
                     $wpdb->print_error();
@@ -311,7 +312,7 @@ if(!function_exists('cg_update_check_new_handle_indexes')){
                 }else{
                     $indexTypeSql = !empty($indexData['unique']) ? 'UNIQUE INDEX' : 'INDEX';
                     $query = "ALTER TABLE ".cg_update_check_new_quote_identifier($tableName)." ADD $indexTypeSql ".cg_update_check_new_quote_identifier($indexName)." ($indexColumnsSql)";
-                    if(!$wpdb->query($query)){
+                    if($wpdb->query($query)===false){
                         $wpdb->show_errors();
                         ob_start();
                         $wpdb->print_error();
@@ -378,6 +379,10 @@ print_r($dtacaoo);
 echo "</pre>";*/
 
 
+foreach(cg_community_schema($wpdb->base_prefix."$i") as $cgCommunityTable=>$cgCommunityDefinition){
+    $dtacaoo[$cgCommunityTable]=$wpdb->get_results("SHOW COLUMNS FROM $cgCommunityTable");
+}
+
 foreach($updateArray as $tableName => $tableData){
 
     foreach($tableData as $columnName => $columnData){
@@ -410,10 +415,10 @@ foreach($updateArray as $tableName => $tableData){
             }else{
                 $columnType = trim(strtolower($columnData['COLUMN_TYPE']));
 
-                $DEFAULT = "DEFAULT ".$columnData['DEFAULT'];
+                $DEFAULT = isset($columnData['DEFAULT']) ? "DEFAULT ".$columnData['DEFAULT'] : '';
                 $query = "ALTER TABLE $tableName ADD COLUMN $columnName $columnType $DEFAULT";
 
-                if(!$wpdb->query($query)){
+                if($wpdb->query($query)===false){
                     $wpdb->show_errors();
                     ob_start();
                     $wpdb->print_error();
@@ -439,9 +444,9 @@ foreach($updateArray as $tableName => $tableData){
                 }else{
                     // check if type is same
                     // if not then modify
-                    $DEFAULT = "DEFAULT ".$columnData['DEFAULT'];
+                    $DEFAULT = isset($columnData['DEFAULT']) ? "DEFAULT ".$columnData['DEFAULT'] : '';
                     $query = "ALTER TABLE $tableName MODIFY COLUMN $columnName $columnType $DEFAULT";
-                    if(!$wpdb->query($query)){
+                    if($wpdb->query($query)===false){
                         $wpdb->show_errors();
                         ob_start();
                         $wpdb->print_error();
@@ -457,6 +462,9 @@ foreach($updateArray as $tableName => $tableData){
 }
 
 cg_update_check_new_handle_indexes($updateIndexArray,$dtacaoo,$isJustCheck,$columnsToRepairArray,$errorsArray);
+
+// Do not run data migrations or advance the stored DB version after failed DDL.
+if(!$isJustCheck && !empty($errorsArray)){return false;}
 
 if(
     empty($isJustCheck) &&

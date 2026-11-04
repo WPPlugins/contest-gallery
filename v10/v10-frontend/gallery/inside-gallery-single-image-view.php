@@ -3,6 +3,9 @@
 include_once(__DIR__.'/../../../vars/general/emojis.php');
 
 $emojisDiv = cg1l_render_emojis_div();
+$cgPreviousEntryLabel = esc_attr($languageNames['gallery']['PreviousImage']);
+$cgNextEntryLabel = esc_attr($languageNames['gallery']['NextImage']);
+$cgCloseViewLabel = esc_attr($languageNames['gallery']['CloseView']);
 
 $switchStyleGalleryButton = '';
 $addCommentTooltipAttribute = '';
@@ -31,26 +34,24 @@ echo <<<HEREDOC
     <div id="cgCenterDivChild$galeryIDuserForJs" class="cgCenterDivChild" data-cg-gid="$galeryIDuserForJs">
             <div id="cgCenterOrientation$galeryIDuserForJs" class="cg-center-orientation cg_hide"></div>
          <div id="cgCenterDivHelper$galeryIDuserForJs" class="cg-center-div-helper" data-cg-gid="$galeryIDuserForJs">
-             <div id="cgCenterSliderPositionInfo$galeryIDuserForJs" class="cg-center-slider-position-info">
-                    1 of 100
-             </div>
+             <div id="cgCenterSliderPositionInfo$galeryIDuserForJs" class="cg-center-slider-position-info cg_hide"></div>
              <div id="cgCenterImageDivButtons$galeryIDuserForJs" class="cg-center-image-div-buttons">
                     <div  class="cg-center-image-div-buttons-first-controls">
                         <div class="cg-center-go-up-button cg_hide" id="cgCenterGoUpButton$galeryIDuserForJs" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_GoToTopOfTheGallery" ></div>
                         <div class="cg_hover_effect cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterDivCenterImageFullWindowConfiguration$galeryIDuser" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_SearchOrSort"></div>
                          <div  class="cg-center-image-div-buttons-first-controls-arrows">
-                            <div class="cg-center-arrow cg-center-arrow-left" id="cgCenterArrowLeft$galeryIDuserForJs" data-cg-tooltip="$language_PreviousImage" ></div>
-                            <div class="cg-center-arrow cg-center-arrow-right" id="cgCenterArrowRight$galeryIDuserForJs" data-cg-tooltip="$language_NextImage" ></div>
+                            <div class="cg-center-arrow cg-center-arrow-left" id="cgCenterArrowLeft$galeryIDuserForJs" data-cg-tooltip="$cgPreviousEntryLabel" aria-label="$cgPreviousEntryLabel" ></div>
+                            <div class="cg-center-arrow cg-center-arrow-right" id="cgCenterArrowRight$galeryIDuserForJs" data-cg-tooltip="$cgNextEntryLabel" aria-label="$cgNextEntryLabel" ></div>
                         </div>
                     </div>
-                   <div class="cg-center-image-div-buttons-second-controls">
-                   <div class="cg_delete_user_image cg_hide" data-cg-gid="$galeryIDuserForJs" ></div>
+                   <div class="cg-center-image-div-buttons-second-controls cg-file-actions">
+                   <div class="cg_delete_user_image cg_hide" role="button" tabindex="0" aria-haspopup="menu" data-cg-gid="$galeryIDuserForJs" ></div>
                    $switchStyleGalleryButton
                           <div class="cg-image-image-href-to-copy cg_gallery_control_element cg_hide" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_CopyGalleryEntryLink"></div>
                          <div class="cg-center-image-download cg_hide"  data-cg-tooltip="$language_Download"></div>
                          <div class="cg-gallery-upload cg_gallery_control_element" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_ImageUpload"></div>
                         <div class="cg-fullscreen-button cg-header-controls-show-only-full-window cg_hide" id="cgCenterImageFullScreenButton$galeryIDuser" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_FullScreen"></div>
-                    <div id="cgCenterImageClose$galeryIDuserForJs" class="cg-center-image-close cg_hide"></div>
+                    <div id="cgCenterImageClose$galeryIDuserForJs" class="cg-center-image-close cg_hide" aria-label="$cgCloseViewLabel" title="$cgCloseViewLabel"></div>
                         <div class="cg-center-image-fullwindow cg-inside-center-image-div" id="cgCenterImageFullwindow$galeryIDuserForJs" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_FullWindow"></div>
                     </div>
             </div>
@@ -88,21 +89,26 @@ echo <<<HEREDOC
                              </div>
 HEREDOC;
 
+$cgFileCopy = cg1l_file_action_content('copyOriginal',$language_CopyOriginalFileSourceLink);
+$cgFileOpen = cg1l_file_action_content('openOriginal',$language_OpenOriginalFileInNewTab);
+$cgFileDownload = cg1l_file_action_content('download',$language_DownloadOriginalFile);
+$cgEntryCopy = cg1l_file_action_content('copyLink',$language_CopyGalleryEntryLink);
+
 echo <<<HEREDOC
                             <div id="cgCenterImageRatingAndButtonsDiv$galeryIDuserForJs" class="cg-center-image-rating-and-buttons-div">
                              <div id="cgCenterImageDivButtonsLeft$galeryIDuserForJs" class="cg-center-image-div-buttons-left">
-                                   <div class="cg-center-image-div-buttons-second-controls">
-                                        <div class="cg_delete_user_image cg_hide" data-cg-gid="$galeryIDuserForJs" ></div>
-                                         <div class="cg-copy-original-file-link cg_hide" data-cg-tooltip="$language_CopyOriginalFileSourceLink" title="$language_CopyOriginalFileSourceLink"></div>
-                                         <div class="cg-forward-original-file cg_hide" data-cg-tooltip="$language_OpenOriginalFileInNewTab" title="$language_OpenOriginalFileInNewTab"></div>
+                                   <div class="cg-center-image-div-buttons-second-controls cg-file-actions">
+                                        <div class="cg_delete_user_image cg_hide" role="button" tabindex="0" aria-haspopup="menu" data-cg-gid="$galeryIDuserForJs" ></div>
+                                         <button type="button" class="cg-copy-original-file-link cg-action-button cg-file-action cg_hide" data-cg-tooltip="$language_CopyOriginalFileSourceLink" title="$language_CopyOriginalFileSourceLink">$cgFileCopy</button>
+                                         <div class="cg-forward-original-file cg-action-button cg-file-action cg_hide" data-cg-tooltip="$language_OpenOriginalFileInNewTab" title="$language_OpenOriginalFileInNewTab">$cgFileOpen</div>
                                     </div>
                                 </div>
                                 <div id="cgCenterImageRatingDiv$galeryIDuserForJs" class="cg-center-image-rating-div">
                                 </div>
                                 <div id="cgCenterImageDivButtons$galeryIDuserForJs" class="cg-center-image-div-buttons">
-                                   <div class="cg-center-image-div-buttons-second-controls">
-                                         <div class="cg-center-image-download cg_hide" data-cg-tooltip="$language_DownloadOriginalFile" title="$language_DownloadOriginalFile"></div>
-                                          <div class="cg-image-image-href-to-copy cg_gallery_control_element cg_hide" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_CopyGalleryEntryLink" title="$language_CopyGalleryEntryLink"></div>
+                                   <div class="cg-center-image-div-buttons-second-controls cg-file-actions">
+                                         <div class="cg-center-image-download cg-action-button cg-file-action cg_hide" data-cg-tooltip="$language_DownloadOriginalFile" title="$language_DownloadOriginalFile">$cgFileDownload</div>
+                                          <button type="button" class="cg-image-image-href-to-copy cg-action-button cg-file-action cg_gallery_control_element cg_hide" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_CopyGalleryEntryLink" title="$language_CopyGalleryEntryLink">$cgEntryCopy</button>
                                     </div>
                                 </div>
                             </div>                 
@@ -171,11 +177,7 @@ HEREDOC;
 
 echo <<<HEREDOC
 <div id="cgCenterImageInfoSaveIconTextContainer$galeryIDuserForJs" class="cg-center-image-info-save-icon-text-container">
-                                    <div id="cgCenterImageInfoSaveIcon$galeryIDuserForJs" class="cg-center-image-info-save-icon">                                        
-                                    </div>
-                                    <div id="cgCenterImageInfoSaveText$galeryIDuserForJs" class="cg-center-image-info-save-text">
-                                        $language_Save                                        
-                                    </div>
+                                    <button type="button" id="cgCenterImageInfoSaveText$galeryIDuserForJs" class="cg-center-image-info-save-text cg-entry-save">$language_Save</button>
                                 </div>
                                 
                              <div id="cgCenterImageCommentsDivShowMoreInfo$galeryIDuserForJs" class="cg_hover_effect cg-center-image-comments-div-show-more cg-center-image-comments-div-show-more-info cg_hide">

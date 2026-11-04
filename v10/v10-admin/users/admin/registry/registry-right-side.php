@@ -10,6 +10,7 @@ echo "<div id='cgFieldsToCloneAndAppendCloneRight' class='cg_hide'>";
     include (__DIR__.'/registry-fields-right/reg-simple-captcha-right.php');
     include (__DIR__.'/registry-fields-right/reg-google-captcha-right.php');
     include (__DIR__.'/registry-fields-right/reg-input-right.php');
+    if($isOnlyPlaceHolder && intval($galleryDbVersion)>=14){include (__DIR__.'/registry-fields-right/reg-url-right.php');}
     include (__DIR__.'/registry-fields-right/reg-select-right.php');
     include (__DIR__.'/registry-fields-right/reg-check-right.php');
     include (__DIR__.'/registry-fields-right/reg-radio-right.php');
@@ -38,6 +39,7 @@ if(!function_exists('rowColsCheck')){
     }
 }
 
+$cgRegistryRowLayouts = cg_upload_form_row_layouts($selectFormInput, true);
 $selectFormInput = cg_sort_form_input($selectFormInput);
 /*
   echo "<pre>";
@@ -65,18 +67,19 @@ if(count($selectFormInput)==0){
     echo "<div class='cg_row cg_add_row'  title='Add row' ></div>";
 
     foreach ($selectFormInput as $key => $value) {
+        $cgRowLayout = isset($cgRegistryRowLayouts[$value->RowNumber]) ? $cgRegistryRowLayouts[$value->RowNumber] : cg_upload_form_row_layout('', $value->RowCols);
         $echoRowClosed = false;
-        if($previousRowNumber!=-1 && $value ->RowNumber>$previousRowNumber){
+        if($previousRowNumber>0 && $value ->RowNumber>$previousRowNumber){
             $echoRowClosed = true;
             cgEchoClosedRightSide();
         }
 
         if($value->RowNumber == 0){// if first time load in 27.0.0
-            echo "<div class='cg_row'>";
+            echo "<div class='cg_row' data-cg-row-layout='".esc_attr($cgRowLayout)."'>";
             echo "<div class='cg_add_col' title='Add column' ></div>";
             $echoRowClosed = true;
         }elseif($value ->RowNumber != $previousRowNumber){
-            echo "<div class='cg_row'>";
+            echo "<div class='cg_row' data-cg-row-layout='".esc_attr($cgRowLayout)."'>";
             $cg_hide = '';
             if($value->RowCols==3){
                 $cg_hide = 'cg_hide';
@@ -122,6 +125,8 @@ if(count($selectFormInput)==0){
         if($value->Field_Type == 'user-check-field'){
             include (__DIR__.'/registry-fields-right/reg-check-right.php');
         }
+
+        if($value->Field_Type == 'user-url-field'){include (__DIR__.'/registry-fields-right/reg-url-right.php');}
 
         if($value->Field_Type == 'user-text-field'){
             include (__DIR__.'/registry-fields-right/reg-input-right.php');

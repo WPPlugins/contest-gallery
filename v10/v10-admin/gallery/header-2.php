@@ -214,7 +214,7 @@ $editCategoriesLink
     foreach($categories as $category){
 
         $checked = '';
-        $checkedClass = "class='cg_checked'";
+        $checkedClass = 'cg_checked';
 
         $imagesInCategoryCount = 0;
 
@@ -247,12 +247,12 @@ $editCategoriesLink
             $imagesInCategoryCountColor = 'red';
         }
 
-        echo "<div class='cg_category_checkbox_images_area' >".$category->Name." (<span style='color:$imagesInCategoryCountColor;'>$imagesInCategoryCount</span>): <input class='cg-categories-check' data-cg-category-id='".$category->id."' data-cg-images-in-category-count='".$imagesInCategoryCount."' type='checkbox' name='Category[]' $checkedClass $checked value='".$category->id."' style='height:16px;width:16px;'/></div>";
+        echo "<label class='cg_category_checkbox_images_area'><span>".$category->Name." (<span style='color:$imagesInCategoryCountColor;'>$imagesInCategoryCount</span>):</span><input class='cg-categories-check $checkedClass' data-cg-category-id='".$category->id."' data-cg-images-in-category-count='".$imagesInCategoryCount."' type='checkbox' name='Category[]' $checked value='".$category->id."'/></label>";
 
         if($counterCategories==$countCategories){
 
             $checked = '';
-            $checkedClass = "class='cg_checked'";
+            $checkedClass = 'cg_checked';
 
             if($ShowOther==1){
                 $counterCheckedCategories++;
@@ -281,7 +281,7 @@ $editCategoriesLink
                 $imagesInCategoryCountColor = 'red';
             }
 
-            echo "<div class='cg_category_checkbox_images_area' >Other (<span style='color:$imagesInCategoryCountColor;'>$imagesInCategoryCount</span>): <input type='checkbox' class='cg-categories-check'  data-cg-category-id='0' data-cg-images-in-category-count='".$imagesInCategoryCount."' name='Category[ShowOther]' value='1' $checkedClass $checked style='height:16px;width:16px;'/></div> ";
+            echo "<label class='cg_category_checkbox_images_area'><span>Other (<span style='color:$imagesInCategoryCountColor;'>$imagesInCategoryCount</span>):</span><input type='checkbox' class='cg-categories-check $checkedClass' data-cg-category-id='0' data-cg-images-in-category-count='".$imagesInCategoryCount."' name='Category[ShowOther]' value='1' $checked /></label> ";
         }
 
         $counterCategories++;
@@ -379,6 +379,8 @@ cg_download_ecommerce_form($GalleryID, $ecommerceOptions);
 
 
 cg1l_email_backend_template();
+cg_participant_mail_container($GalleryID);
+cg_mail_history_container();
 
 cg_mails_list();
 
@@ -475,7 +477,9 @@ $cgVersionScripts = cg_get_version_for_scripts();
 
 echo "<input type='hidden' name='cgVersionScripts' id='cgVersionScripts' value='$cgVersionScripts'>";
 
-echo "<div class='cgViewControl $cg_hide_is_new_gallery' id='cgViewControl'>";
+echo "<div class='cgViewControl cg_pmail_view_control $cg_hide_is_new_gallery' id='cgViewControl'>";
+
+echo "<div class='cg_pmail_filter_content'>";
 
 echo "<div id='cg_view_control_top'>";
 
@@ -769,7 +773,7 @@ if($max_input_vars>=2000){
         var cgStep_BG = localStorage.getItem('cgStep_BG_'+gid);
 
         if(!cgStep_BG){
-            cgStep_BG = 10;
+            cgStep_BG = 20;
         }
 
         var id = 'cg_step_'+cgStep_BG;
@@ -862,6 +866,13 @@ echo "</div>";
 echo "<div id='cgShowOnlyInactive' class='cg_show_only'>";
 echo "<label class='cg_show_only_label' for='cgShowOnlyInactiveCheckbox'><span class='cg_show_only_text'>Show inactive only:</span><input type='checkbox' id='cgShowOnlyInactiveCheckbox' name='cg_show_only_inactive' value='true' /></label>";
 echo "</div>";
+echo '</div>';
+echo '<section class="cg_pmail_launch_card" aria-label="Participant emails">';
+echo '<button type="button" id="cgEmailParticipants" class="cg_backend_button_gallery_action" data-gallery-id="'.absint($GalleryID).'" aria-describedby="cgParticipantMailLaunchDescription cgParticipantMailCountDescription"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span><span class="cg_pmail_launch_label">Email participants</span><span class="cg_pmail_launch_count" aria-hidden="true">…</span></button>';
+echo '<span id="cgParticipantMailCountDescription" class="screen-reader-text" role="status" aria-live="polite">Loading the number of participants with a valid email address.</span>';
+echo '<p id="cgParticipantMailLaunchDescription">Keep your participants up to date</p>';
+echo '<button type="button" class="cg_mail_history_open" data-context="gallery" data-gallery-id="'.absint($GalleryID).'">Email history</button>';
+echo '</section>';
 
 echo "<div class='cg_image_checkbox_container_view_control '>
 <div class=\"cg_hover_effect cg_image_action_href cg_image_checkbox cg_image_checkbox_activate_all\">

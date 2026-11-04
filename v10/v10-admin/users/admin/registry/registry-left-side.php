@@ -15,6 +15,7 @@ $wplnCount = 110;
 $piCount = 120;
 $raCount = 130;
 $chkCount = 140;
+$urlCount = 150;
 
 // IDs of the right boxes
 $nfRightCount = 10;
@@ -31,6 +32,7 @@ $wplnRightCount = 110;
 $piRightCount = 120;
 $raRightCount = 130;
 $chkRightCount = 140;
+$urlRightCount = 150;
 
 // Further IDs of the div boxes
 $nfHiddenCount = 100;
@@ -47,6 +49,7 @@ $wplnHiddenCount = 1100;
 $piHiddenCount = 1200;
 $raHiddenCount = 1300;
 $chkHiddenCount = 1400;
+$urlHiddenCount = 1500;
 
 $id_for_editor = 0;
 
@@ -132,17 +135,17 @@ if(true){
     $enterKey = '';
     $ReCaKey = '';
     $enterKey .= "<div style='display:flex;align-items:center;flex-wrap: wrap;'><input type='text' name='ReCaKey' class='cg_reca_key' placeholder='Example Key: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' size='30' maxlength='1000' value='$ReCaKey'/>";// Titel und Delete M�glichkeit die oben bestimmt wurde
-    $enterKey .=  "<span  class='cg_recaptcha_icon' style='width: 100%;margin-left: 0;margin-top: 15px;margin-bottom: 10px;'>Insert Google reCAPTCHA test key</span>";
+    $enterKey .=  "<span  class='cg_recaptcha_icon' style='width: 100%;margin-left: 0;margin-top: 15px;margin-bottom: 10px;'>Insert Google reCAPTCHA test keys</span>";
     $enterKey .=  "</div>";
 
-    $captchaNote = "<span class='cg_recaptcha_test_note' ><span>NOTE:</span><br><b>Google reCAPTCHA test key</b> is provided from Google for testing purpose.
-                                        <br><b>Create your own \"Site key\"</b> here <a href='https://www.google.com/recaptcha/admin' target='_blank'>www.google.com/recaptcha/admin</a><br>Register your site, create a <b>V2 \"I am not a robot\"</b>  key.</span>";
+    $captchaNote = cg_captcha_setup_note();
 
     $RowNumberCount = 1;// in case of first time processing after update to 28.0.0
 
     include (__DIR__.'/registry-fields-left/reg-check-agreement-left.php');
 
     include (__DIR__.'/registry-fields-left/reg-input-left.php');
+    if($isOnlyPlaceHolder && intval($galleryDbVersion)>=14){include (__DIR__.'/registry-fields-left/reg-url-left.php');}
 
     include (__DIR__.'/registry-fields-left/reg-profile-image-left.php');
 
@@ -189,6 +192,11 @@ $RowNumberCount = 1;// in case of first time processing after update to 27.0.0
 
 foreach ($selectFormInput as $key => $value) {
 
+    // Saved fields have one stable DOM ID, independent of their type/count.
+    foreach(array('nf','kf','ef','ht','cb','se','caRo','caRoRe','wpfn','wpln','pi','ra','chk','url') as $cgFieldPrefix){
+        ${$cgFieldPrefix.'Count'} = 'field-'.(int)$value->id;
+    }
+
     if($value->Field_Type == 'main-mail'){
         include (__DIR__.'/registry-fields-left/wp-email-left.php');
     }
@@ -222,6 +230,8 @@ foreach ($selectFormInput as $key => $value) {
     if($value->Field_Type == 'wpln'){
         include (__DIR__.'/registry-fields-left/wp-last-name-left.php');
     }
+
+    if($value->Field_Type == 'user-url-field'){include (__DIR__.'/registry-fields-left/reg-url-left.php');}
 
     if($value->Field_Type == 'user-text-field'){
         include (__DIR__.'/registry-fields-left/reg-input-left.php');

@@ -81,6 +81,7 @@
 	cgJsClass.gallery.language[index].RatingAscend = <?php echo json_encode($language_RatingAscend); ?>;
 	cgJsClass.gallery.language[index].FullSize = <?php echo json_encode($language_FullSize); ?>;
 	cgJsClass.gallery.language[index].PictureComments = <?php echo json_encode($language_PictureComments); ?>;
+	cgJsClass.gallery.language[index].RatingsAndComments = <?php echo json_encode($language_RatingsAndComments); ?>;
 	cgJsClass.gallery.language[index].YourComment = <?php echo json_encode($language_YourComment); ?>;
 	cgJsClass.gallery.language[index].Name = <?php echo json_encode($language_Name); ?>;
 	cgJsClass.gallery.language[index].Comment = <?php echo json_encode($language_Comment); ?>;
@@ -166,6 +167,8 @@
 	cgJsClass.gallery.language[index].DeleteImagesConfirm = <?php echo json_encode($language_DeleteImagesConfirm); ?>;
 	cgJsClass.gallery.language[index].ImageDeleted = <?php echo json_encode($language_ImageDeleted); ?>;
 	cgJsClass.gallery.language[index].ImagesDeleted = <?php echo json_encode($language_ImagesDeleted); ?>;
+	cgJsClass.gallery.language[index].Cancel = <?php echo json_encode($language_Cancel); ?>;
+	cgJsClass.gallery.language[index].Delete = <?php echo json_encode($language_Delete); ?>;
 	cgJsClass.gallery.language[index].Yes = <?php echo json_encode($language_Yes); ?>;
 	cgJsClass.gallery.language[index].No = <?php echo json_encode($language_No); ?>;
 	cgJsClass.gallery.language[index].Edit = <?php echo json_encode($language_Edit); ?>;

@@ -1,12 +1,13 @@
 <?php
 
 $cgHideFurtherImagesDiv = '';
+$cgGalleriesMemberControlsClass=!empty($cgGalleriesParticipantControl) ? 'cg-galleries-member-controls' : '';
 if(!empty($entryId)){
     $cgHideFurtherImagesDiv = 'cg_hide';
 }
 
 echo <<<HEREDOC
-<div id="cgFurtherImagesAndTopControlsContainerDiv$galeryIDuserForJs" class='$cgHideFurtherImagesDiv cg_further_images_and_top_controls_container $cgFeControlsStyle'>
+<div id="cgFurtherImagesAndTopControlsContainerDiv$galeryIDuserForJs" class='$cgHideFurtherImagesDiv cg_further_images_and_top_controls_container $cgFeControlsStyle $cgGalleriesMemberControlsClass'>
 <div id="cgFurtherImagesContainerDiv$galeryIDuserForJs" class='cg_further_images_container $cgFeControlsStyle'>
 HEREDOC;
 
@@ -82,8 +83,10 @@ echo <<<HEREDOC
     <div class="cg_skeleton"></div>
 HEREDOC;
 #toDo cg_further_images_select_nav_none CSS setzen in js auch setzen
+$cgPreviousPageLabel = esc_attr($language_PreviousPage);
+$cgNextPageLabel = esc_attr($language_NextPage);
 echo <<<HEREDOC
-    <a $previousHref ><div class="cg_further_images_select_nav_prev" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_PreviousPage"></div></a>
+    <a $previousHref aria-label="$cgPreviousPageLabel"><div class="cg_further_images_select_nav_prev" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$cgPreviousPageLabel"></div></a>
 HEREDOC;
 echo <<<HEREDOC
     <div class="cg_further_images_select_nav_current">$start - $end</div>
@@ -91,13 +94,14 @@ echo <<<HEREDOC
     <div class="cg_further_images_select_nav_total">$imagesFullDataOriginalLength</div>
 HEREDOC;
 echo <<<HEREDOC
-    <a $nextPageHref ><div class="cg_further_images_select_nav_next" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$language_NextPage"></div></a>
+    <a $nextPageHref aria-label="$cgNextPageLabel"><div class="cg_further_images_select_nav_next" data-cg-gid="$galeryIDuserForJs" data-cg-tooltip="$cgNextPageLabel"></div></a>
 </div>
 HEREDOC;
 
 echo <<<HEREDOC
 </div>
-</div>
 HEREDOC;
+if(!empty($cgGalleriesParticipantControl)){echo $cgGalleriesParticipantControl;}
+echo '</div>';
 
 ?>

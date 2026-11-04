@@ -159,9 +159,7 @@ if (!function_exists('post_cg_set_frontend_cookie')) {
 
         if (defined('DOING_AJAX') && DOING_AJAX) {
 
-			if(!empty($_REQUEST['gid'])){
-				$galeryID = intval(sanitize_text_field($_REQUEST['gid']));// is gidReal
-			}
+			$galeryID = (!empty($_REQUEST['gid']) && is_scalar($_REQUEST['gid'])) ? absint($_REQUEST['gid']) : 0;
 
 	        if(!empty($_POST['cgIsUpload'])){
 		        if(!isset($_COOKIE['contest-gal1ery-'.$galeryID.'-upload'])) {
@@ -171,9 +169,11 @@ if (!function_exists('post_cg_set_frontend_cookie')) {
 	        }elseif(!empty($_POST['cgOrderIdHash'])){
 		        setcookie('cg_order',  cg_hash_function('---cg_order---'.sanitize_text_field($_POST['cgOrderIdHash'])), time() + ( 7 * 24 * 60 * 60), "/");
 	        }else{
-	            if(!isset($_COOKIE['contest-gal1ery-'.$galeryID.'-voting'])) {
-	                cg_set_cookie($galeryID,'voting');
-	                // thats it cookie is set... after that cookie is available in browser
+	            cg1l_ajax_reject_bad_origin();
+	            $optionsTable = $wpdb->prefix.'contest_gal1ery_options';
+	            $cookieVotingGallery = $galeryID ? $wpdb->get_var($wpdb->prepare("SELECT id FROM $optionsTable WHERE id = %d AND CheckCookie = 1",$galeryID)) : 0;
+	            if(!$cookieVotingGallery || cg_bootstrap_voting_cookie($galeryID)===''){
+	                cg1l_ajax_frontend_response(false,array('message'=>'cg_invalid_cookie','code'=>'cg_invalid_cookie'));
 	            }
 	        }
             exit();
@@ -218,131 +218,30 @@ if (!function_exists('cg1l_get_runtime_voted_user_pids')) {
     function cg1l_get_runtime_voted_user_pids($realGid, $options)
     {
         global $wpdb;
-
         $realGid = absint($realGid);
-        $votedUserPids = [];
-        $allowRating = (!empty($options['general']['AllowRating'])) ? absint($options['general']['AllowRating']) : 0;
-        $checkLogin = (!empty($options['general']['CheckLogin'])) ? 1 : 0;
-        $checkCookie = (!empty($options['general']['CheckCookie'])) ? 1 : 0;
-        $checkIp = (!empty($options['general']['CheckIp'])) ? 1 : 0;
+        $votedUserPids = array();
+        $allowRating = !empty($options['general']['AllowRating']) ? absint($options['general']['AllowRating']) : 0;
+        if(!$realGid || !($allowRating===1 || $allowRating===2 || $allowRating>=12)){return $votedUserPids;}
+        $checkLogin = !empty($options['general']['CheckLogin']);
+        $checkCookie = !empty($options['general']['CheckCookie']);
+        $checkIp = !empty($options['general']['CheckIp']);
         $viewerUserId = is_user_logged_in() ? get_current_user_id() : 0;
-        $cookieId = '';
-        $userIp = '';
-        $rows = [];
-        $tablenameIp = $wpdb->prefix . 'contest_gal1ery_ip';
-
-        if (empty($realGid) || !($allowRating === 1 || $allowRating === 2 || $allowRating >= 12)) {
-            return $votedUserPids;
-        }
-
-        if ($checkCookie) {
-            $cookieName = 'contest-gal1ery-' . $realGid . '-voting';
-            if (!empty($_COOKIE[$cookieName])) {
-                $cookieCandidate = wp_unslash($_COOKIE[$cookieName]);
-                if (function_exists('cg_is_valid_frontend_cookie_value') && cg_is_valid_frontend_cookie_value($cookieCandidate)) {
-                    $cookieId = $cookieCandidate;
-                }
-            }
-        }
-
-        if ($checkIp) {
-            $userIp = cg1l_sanitize_method(cg_get_user_ip());
-            if (empty($userIp) || $userIp === 'unknown') {
-                return $votedUserPids;
-            }
-        }
-
-        if ($allowRating === 2) {
-            if ($checkLogin && $viewerUserId) {
-                $rows = $wpdb->get_results($wpdb->prepare(
-                    "SELECT pid FROM $tablenameIp WHERE GalleryID = %d AND WpUserId = %d AND RatingS = %d",
-                    $realGid,
-                    $viewerUserId,
-                    1
-                ));
-            } elseif ($checkCookie && !$checkIp && $cookieId !== '') {
-                $rows = $wpdb->get_results($wpdb->prepare(
-                    "SELECT pid FROM $tablenameIp WHERE GalleryID = %d AND CookieId = %s AND RatingS = %d",
-                    $realGid,
-                    $cookieId,
-                    1
-                ));
-            } elseif ($checkIp && !$checkCookie) {
-                $rows = $wpdb->get_results($wpdb->prepare(
-                    "SELECT pid FROM $tablenameIp WHERE GalleryID = %d AND IP = %s AND RatingS = %d",
-                    $realGid,
-                    $userIp,
-                    1
-                ));
-            } elseif ($checkIp && $checkCookie && $cookieId !== '') {
-                $rows = $wpdb->get_results($wpdb->prepare(
-                    "SELECT pid FROM $tablenameIp WHERE GalleryID = %d AND IP = %s AND CookieId = %s AND RatingS = %d",
-                    $realGid,
-                    $userIp,
-                    $cookieId,
-                    1
-                ));
-            }
-
-            if (!empty($rows)) {
-                foreach ($rows as $row) {
-                    $votedUserPids[] = intval($row->pid);
-                }
-            }
-
-            return $votedUserPids;
-        }
-
-        $allowRatingMax = ($allowRating === 1) ? 5 : ($allowRating - 10);
-        if ($allowRatingMax < 1) {
-            return $votedUserPids;
-        }
-
-        if ($checkLogin && $viewerUserId) {
-            $rows = $wpdb->get_results($wpdb->prepare(
-                "SELECT pid, Rating FROM $tablenameIp WHERE GalleryID = %d AND WpUserId = %d AND Rating >= %d AND Rating <= %d",
-                $realGid,
-                $viewerUserId,
-                1,
-                $allowRatingMax
-            ));
-        } elseif ($checkCookie && !$checkIp && $cookieId !== '') {
-            $rows = $wpdb->get_results($wpdb->prepare(
-                "SELECT pid, Rating FROM $tablenameIp WHERE GalleryID = %d AND CookieId = %s AND Rating >= %d AND Rating <= %d",
-                $realGid,
-                $cookieId,
-                1,
-                $allowRatingMax
-            ));
-        } elseif ($checkIp && !$checkCookie) {
-            $rows = $wpdb->get_results($wpdb->prepare(
-                "SELECT pid, Rating FROM $tablenameIp WHERE GalleryID = %d AND IP = %s AND Rating >= %d AND Rating <= %d",
-                $realGid,
-                $userIp,
-                1,
-                $allowRatingMax
-            ));
-        } elseif ($checkIp && $checkCookie && $cookieId !== '') {
-            $rows = $wpdb->get_results($wpdb->prepare(
-                "SELECT pid, Rating FROM $tablenameIp WHERE GalleryID = %d AND IP = %s AND CookieId = %s AND Rating >= %d AND Rating <= %d",
-                $realGid,
-                $userIp,
-                $cookieId,
-                1,
-                $allowRatingMax
-            ));
-        }
-
-        if (!empty($rows)) {
-            foreach ($rows as $row) {
+        $cookieId = $checkCookie && !$checkLogin ? cg_get_valid_frontend_cookie($realGid,'voting') : '';
+        $userIp = cg_get_user_ip();
+        $ownerWhere = cg_get_voting_identity_where($realGid,$checkLogin,$checkCookie,$checkIp,$viewerUserId,$userIp,$cookieId);
+        $tablenameIp = $wpdb->prefix.'contest_gal1ery_ip';
+        if($allowRating===2){
+            $rows = $wpdb->get_results($wpdb->prepare("SELECT pid FROM $tablenameIp WHERE GalleryID = %d AND ($ownerWhere) AND RatingS = 1",$realGid));
+            foreach($rows as $row){$votedUserPids[] = intval($row->pid);}
+        }else{
+            $allowRatingMax = $allowRating===1 ? 5 : $allowRating-10;
+            $rows = $wpdb->get_results($wpdb->prepare("SELECT pid, Rating FROM $tablenameIp WHERE GalleryID = %d AND ($ownerWhere) AND Rating >= 1 AND Rating <= %d",$realGid,$allowRatingMax));
+            foreach($rows as $row){
                 $pid = intval($row->pid);
-                if (!isset($votedUserPids[$pid])) {
-                    $votedUserPids[$pid] = [];
-                }
+                if(!isset($votedUserPids[$pid])){$votedUserPids[$pid] = array();}
                 $votedUserPids[$pid][] = intval($row->Rating);
             }
         }
-
         return $votedUserPids;
     }
 }
@@ -477,6 +376,26 @@ if (!function_exists('cg1l_get_runtime_instance_state')) {
             }
         }
 
+        $options['pro']['RegUserMaxUploadPerCategory'] = cg_upload_category_limit(isset($options['pro']['RegUserMaxUploadPerCategory']) ? $options['pro']['RegUserMaxUploadPerCategory'] : 0);
+
+        // Viewer refreshes must not replace category counts with an empty map.
+        if(!empty($options['pro']['RegUserMaxUploadPerCategory'])){
+            global $wpdb;
+            $uploadMode = isset($options['pro']['RegUserUploadOnly']) ? (int)$options['pro']['RegUserUploadOnly'] : 0;
+            $uploadIdentity = ''; $uploadColumn = '';
+            if($uploadMode===1 && $viewerUserId){$uploadColumn='WpUserId';$uploadIdentity=$viewerUserId;}
+            elseif($uploadMode===2){$uploadColumn='CookieId';$uploadIdentity=cg_get_valid_frontend_cookie($realGid,'upload',true);$uploadState['CookieId']=$uploadIdentity;}
+            elseif($uploadMode===3){$uploadColumn='IP';$uploadIdentity=cg1l_sanitize_method(cg_get_user_ip());}
+            if($uploadColumn && $uploadIdentity && $uploadIdentity!=='unknown'){
+                $categoryCounts = $wpdb->get_results($wpdb->prepare("SELECT Category, COUNT(*) AS Amount FROM {$wpdb->prefix}contest_gal1ery WHERE GalleryID=%d AND $uploadColumn=%s GROUP BY Category",$realGid,$uploadIdentity));
+                foreach($categoryCounts as $categoryCount){$uploadState['UploadedUserFilesAmountPerCategoryArray'][(int)$categoryCount->Category]=(int)$categoryCount->Amount;}
+            }
+        }
+
+        if(!empty($context['participantUserId'])){
+            $allowedRealIds = array_values(array_intersect($allowedRealIds,array_keys(cg_participants_rows($realGid,$shortcodeName,$context['participantUserId']))));
+            $options = cg_participants_gallery_options($options);
+        }
         $state['allowedRealIds'] = $allowedRealIds;
         $state['options'] = $options;
         $state['formUploadFullData'] = $formUploadFullData;
@@ -1051,14 +970,33 @@ if (!function_exists('cg_show_set_comments_v10')) {
 // AJAX Script show comment Slider or out of Gallery ---- ENDE
 
 add_action( 'wp_ajax_nopriv_post_cg_login', 'post_cg_login' );
+add_action( 'wp_ajax_post_cg_login', 'post_cg_login' );
+add_action( 'wp_ajax_nopriv_post_cg_reset_password', 'post_cg_reset_password' );
+add_action( 'wp_ajax_post_cg_reset_password', 'post_cg_reset_password' );
+
+if(!function_exists('post_cg_reset_password')){
+    function post_cg_reset_password(){
+        // Keep the shared request checks, but allow only password reset processing.
+        post_cg_login(true);
+    }
+}
 
 if(!function_exists('post_cg_login')){
 
-    function post_cg_login(){
+    function post_cg_login($cgResetPasswordOnly = false){
 
         global $wpdb;
 
         if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+
+            nocache_headers();
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+            if(empty($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST'){
+                wp_send_json_error(array('message'=>'cg_login_post_required'),405);
+            }
+            if(is_user_logged_in()){
+                wp_send_json_error(array('message'=>'cg_login_session_changed'),409);
+            }
 
             cg_check_frontend_nonce();
 
@@ -1074,6 +1012,7 @@ if(!function_exists('post_cg_login')){
 }
 
 add_action( 'wp_ajax_nopriv_post_cg1l_resend_unconfirmed_mail_frontend', 'post_cg1l_resend_unconfirmed_mail_frontend' );
+add_action( 'wp_ajax_post_cg1l_resend_unconfirmed_mail_frontend', 'post_cg1l_resend_unconfirmed_mail_frontend' );
 
 if(!function_exists('post_cg1l_resend_unconfirmed_mail_frontend')){
     function post_cg1l_resend_unconfirmed_mail_frontend(){
@@ -1084,12 +1023,12 @@ if(!function_exists('post_cg1l_resend_unconfirmed_mail_frontend')){
             $tablenameProOptions = $wpdb->prefix . "contest_gal1ery_pro_options";
 
             $proOptions = $wpdb->get_row("SELECT * FROM $tablenameProOptions WHERE GeneralID = '1'");
-            $activationKey = sanitize_text_field(wp_unslash($_POST["cgl_activation_key"]));
+            $activationKey = isset($_POST['cgl_activation_key']) && is_string($_POST['cgl_activation_key']) ? sanitize_text_field(wp_unslash($_POST['cgl_activation_key'])) : '';
 
             $gid = 0;
             $pid = 0;
-            $ReceiverMail = sanitize_email($_POST['cgl_mail']);
-            $page_id = intval($_POST['cgl_page_id']);
+            $ReceiverMail = '';
+            $page_id = isset($_POST['cgl_page_id']) && !is_array($_POST['cgl_page_id']) ? absint($_POST['cgl_page_id']) : 0;
             $pageUrl = get_permalink($page_id);
             $FromName = html_entity_decode(strip_tags($proOptions->RegMailAddressor));
             $ReplyName = $FromName;
@@ -1100,11 +1039,13 @@ if(!function_exists('post_cg1l_resend_unconfirmed_mail_frontend')){
             $body = contest_gal1ery_convert_for_html_output_without_nl2br($proOptions->TextEmailConfirmation);
             $Subject = contest_gal1ery_convert_for_html_output_without_nl2br($proOptions->RegMailSubject);
 
-            $sent = cg1l_resend_unconfirmed_mail($gid,$pid,$ReceiverMail,$pageUrl,$ReplyMail,$FromName,$ReplyName,$FromMail,$RegMailCC,$RegMailBCC,$body,$Subject,$activationKey,true);
+            $details = array();
+            $sent = $pageUrl && $activationKey && $proOptions ? cg1l_resend_unconfirmed_mail($gid,$pid,$ReceiverMail,$pageUrl,$ReplyMail,$FromName,$ReplyName,$FromMail,$RegMailCC,$RegMailBCC,$body,$Subject,$activationKey,true,$details) : false;
 
             ?>
             <script data-cg-processing="true">
                 cgJsClass.gallery.vars.resendConfirmationMailSent = <?php echo json_encode($sent);?>;
+                cgJsClass.gallery.vars.resendConfirmationMailResult = <?php echo wp_json_encode($details);?>;
             </script>
             <?php
             die();
@@ -1173,6 +1114,10 @@ if(!function_exists('post_cg1l_verify_pin')){
                         cgJsClass.gallery.vars.pinMessage = <?php echo wp_json_encode($pinMessage);?>;
                     </script>
                     <?php
+                    exit();
+                }
+                if(is_array($cgPinResult) && !empty($cgPinResult['nextStep'])){
+                    echo '<script data-cg-processing="true">cgJsClass.gallery.vars.registrationAgreementsResult='.wp_json_encode($cgPinResult).';cgJsClass.gallery.vars.pinMessage="agreements";</script>';
                     exit();
                 }
                 if(is_array($cgPinResult) && !empty($cgPinResult['userId'])){
@@ -1398,6 +1343,17 @@ if(!function_exists('post_cg1l_get_gallery_data')){
                 }
             }
 
+            if($shortcode_name==='cg_gallery_user' && cg_member_enabled($gid)){
+                $privateTypes = array('images-main-data'=>'main','images-info-data'=>'info','images-query-data'=>'query','images-urls-data'=>'urls','images-stats-data'=>'stats','images-comments-data'=>'comments');
+                if(!isset($privateTypes[$type])){status_header(400); exit;}
+                $privateData = cg_member_owner_data($gid,isset($_POST['publicShortcode']) ? sanitize_key($_POST['publicShortcode']) : '');
+                nocache_headers();
+                header('Cache-Control: private, no-store, max-age=0');
+                header('Content-Type: application/json; charset=utf-8');
+                echo wp_json_encode($privateData[$privateTypes[$type]]);
+                exit;
+            }
+
             cg1l_migrate_image_stats_to_folder($gid, true);// correct first if needs to correct
 
             $imagesFullData = cg1l_build_images_main_data_gzip($gid, true);
@@ -1408,6 +1364,16 @@ if(!function_exists('post_cg1l_get_gallery_data')){
             $allowedRealIds = [];
             if(!empty($galleryDataUseAllowedRealIds)){
                 $allowedRealIds = cg1l_frontend_get_allowed_real_ids($imagesFullData, $shortcode_name, $categoriesFullData, $options, $viewerUserId, $formUploadFullData);
+            }
+
+            $participantContext = false;
+            if(!empty($_POST['participantContextToken']) && is_string($_POST['participantContextToken'])){
+                $participantContext = cg1l_verify_runtime_context_token(wp_unslash($_POST['participantContextToken']));
+                if(!$participantContext || empty($participantContext['participantUserId']) || $participantContext['realGid']!==$gid || $participantContext['shortcodeName']!==$shortcode_name || !cg_participants_context($participantContext)){
+                    cg1l_ajax_frontend_response(false,array('message'=>'cg_invalid_gallery_data_access'));
+                }
+                $galleryDataUseAllowedRealIds = 1;
+                $allowedRealIds = array_keys(cg_participants_rows($gid,$shortcode_name,$participantContext['participantUserId']));
             }
 
             $typeMap = [
@@ -1536,7 +1502,7 @@ if(!function_exists('post_cg1l_get_gallery_data')){
             nocache_headers();
             header('Content-Type: application/json; charset=utf-8');
             header('Vary: Accept-Encoding');
-            header('Cache-Control: no-transform');
+            header($participantContext ? 'Cache-Control: private, no-store, max-age=0, no-transform' : 'Cache-Control: no-transform');
 
             echo $json;
             exit;
