@@ -30,7 +30,7 @@ if(file_exists($translationsFile)){
     fclose($fp);
     if(count($translationsFromFile)){
         foreach($translationsFromFile as $translationKey => $translation) {
-            $translations[$translationKey] = contest_gal1ery_convert_for_html_output($translation);
+            $translations[$translationKey] = contest_gal1ery_convert_for_html_output_without_nl2br($translation);
         }
     }else{
         $translations = $translationsFromFile;
@@ -38,17 +38,21 @@ if(file_exists($translationsFile)){
 }
 
 // PROFILE translations for since v14 contest gallery user group
+__('Buy now');$l_BuyNow = "Buy now";$language_BuyNow = (!empty($translations[$l_BuyNow]) && $is_frontend) ? $translations[$l_BuyNow] : ((empty(trim(__($l_BuyNow,$domain)))) ? __($l_BuyNow,$domainDefault) : __($l_BuyNow,$domain)); if(empty($translations[$l_BuyNow])){$translations[$l_BuyNow]='';}
+
+__('Add to cart');$l_AddToShoppingCart = "Add to cart";$language_AddToShoppingCart = (!empty($translations[$l_AddToShoppingCart]) && $is_frontend) ? $translations[$l_AddToShoppingCart] : ((empty(trim(__($l_AddToShoppingCart,$domain)))) ? __($l_AddToShoppingCart,$domainDefault) : __($l_AddToShoppingCart,$domain)); if(empty($translations[$l_AddToShoppingCart])){$translations[$l_AddToShoppingCart]='';}
+
 __('Shopping cart');$l_ShoppingCart = "Shopping cart";$language_ShoppingCart = (!empty($translations[$l_ShoppingCart]) && $is_frontend) ? $translations[$l_ShoppingCart] : ((empty(trim(__($l_ShoppingCart,$domain)))) ? __($l_ShoppingCart,$domainDefault) : __($l_ShoppingCart,$domain)); if(empty($translations[$l_ShoppingCart])){$translations[$l_ShoppingCart]='';}
 
 __('Close shopping cart');$l_CloseShoppingCart = "Close shopping cart";$language_CloseShoppingCart = (!empty($translations[$l_CloseShoppingCart]) && $is_frontend) ? $translations[$l_CloseShoppingCart] : ((empty(trim(__($l_CloseShoppingCart,$domain)))) ? __($l_CloseShoppingCart,$domainDefault) : __($l_CloseShoppingCart,$domain)); if(empty($translations[$l_CloseShoppingCart])){$translations[$l_CloseShoppingCart]='';}
+
+__('Settings path','contest-gallery');$l_SettingsPath = "Settings path";$language_SettingsPath = (!empty($translations[$l_SettingsPath]) && $is_frontend) ? $translations[$l_SettingsPath] : ((empty(trim(__($l_SettingsPath,$domain)))) ? __($l_SettingsPath,$domainDefault) : __($l_SettingsPath,$domain)); if(empty($translations[$l_SettingsPath])){$translations[$l_SettingsPath]='';}
 
 __('Invoice');$l_Invoice = "Invoice";$language_Invoice = (!empty($translations[$l_Invoice]) && $is_frontend) ? $translations[$l_Invoice] : ((empty(trim(__($l_Invoice,$domain)))) ? __($l_Invoice,$domainDefault) : __($l_Invoice,$domain)); if(empty($translations[$l_Invoice])){$translations[$l_Invoice]='';}
 
 __('Download invoice');$l_DownloadInvoice = "Download invoice";$language_DownloadInvoice = (!empty($translations[$l_DownloadInvoice]) && $is_frontend) ? $translations[$l_DownloadInvoice] : ((empty(trim(__($l_DownloadInvoice,$domain)))) ? __($l_DownloadInvoice,$domainDefault) : __($l_DownloadInvoice,$domain)); if(empty($translations[$l_DownloadInvoice])){$translations[$l_DownloadInvoice]='';}
 
-
-__('Billing address different from delivery address?');$l_ShipToDifferentAddress = "Billing address different from delivery address?";$language_ShipToDifferentAddress = (!empty($translations[$l_ShipToDifferentAddress]) && $is_frontend) ? $translations[$l_ShipToDifferentAddress] : ((empty(trim(__($l_ShipToDifferentAddress,$domain)))) ? __($l_ShipToDifferentAddress,$domainDefault) : __($l_ShipToDifferentAddress,$domain)); if(empty($translations[$l_ShipToDifferentAddress])){$translations[$l_ShipToDifferentAddress]='';}
-
+__('Billing address different from delivery address');$l_ShipToDifferentAddress = "Billing address different from delivery address";$language_ShipToDifferentAddress = (!empty($translations[$l_ShipToDifferentAddress]) && $is_frontend) ? $translations[$l_ShipToDifferentAddress] : ((empty(trim(__($l_ShipToDifferentAddress,$domain)))) ? __($l_ShipToDifferentAddress,$domainDefault) : __($l_ShipToDifferentAddress,$domain)); if(empty($translations[$l_ShipToDifferentAddress])){$translations[$l_ShipToDifferentAddress]='';}
 
 __('Country');$l_Country = "Country";$language_Country = (!empty($translations[$l_Country]) && $is_frontend) ? $translations[$l_Country] : ((empty(trim(__($l_Country,$domain)))) ? __($l_Country,$domainDefault) : __($l_Country,$domain)); if(empty($translations[$l_Country])){$translations[$l_Country]='';}
 
@@ -91,9 +95,9 @@ __('Last Name');$l_LastName = "Last Name";$language_LastName = (!empty($translat
 
 __('Company');$l_Company = "Company";$language_Company = (!empty($translations[$l_Company]) && $is_frontend) ? $translations[$l_Company] : ((empty(trim(__($l_Company,$domain)))) ? __($l_Company,$domainDefault) : __($l_Company,$domain)); if(empty($translations[$l_Company])){$translations[$l_Company]='';}
 
-__('Address Line 1');$l_AddressLIneOne = "Address Line 1";$language_AddressLIneOne = (!empty($translations[$l_AddressLIneOne]) && $is_frontend) ? $translations[$l_AddressLIneOne] : ((empty(trim(__($l_AddressLIneOne,$domain)))) ? __($l_AddressLIneOne,$domainDefault) : __($l_AddressLIneOne,$domain)); if(empty($translations[$l_AddressLIneOne])){$translations[$l_AddressLIneOne]='';}
+__('Address Line 1');$l_AddressLineOne = "Address Line 1";$language_AddressLineOne = (!empty($translations[$l_AddressLineOne]) && $is_frontend) ? $translations[$l_AddressLineOne] : ((empty(trim(__($l_AddressLineOne,$domain)))) ? __($l_AddressLineOne,$domainDefault) : __($l_AddressLineOne,$domain)); if(empty($translations[$l_AddressLineOne])){$translations[$l_AddressLineOne]='';}
 
-__('Address Line 2');$l_AddressLIneTwo = "Address Line 2";$language_AddressLIneTwo = (!empty($translations[$l_AddressLIneTwo]) && $is_frontend) ? $translations[$l_AddressLIneTwo] : ((empty(trim(__($l_AddressLIneTwo,$domain)))) ? __($l_AddressLIneTwo,$domainDefault) : __($l_AddressLIneTwo,$domain)); if(empty($translations[$l_AddressLIneTwo])){$translations[$l_AddressLIneTwo]='';}
+__('Address Line 2');$l_AddressLineTwo = "Address Line 2";$language_AddressLineTwo = (!empty($translations[$l_AddressLineTwo]) && $is_frontend) ? $translations[$l_AddressLineTwo] : ((empty(trim(__($l_AddressLineTwo,$domain)))) ? __($l_AddressLineTwo,$domainDefault) : __($l_AddressLineTwo,$domain)); if(empty($translations[$l_AddressLineTwo])){$translations[$l_AddressLineTwo]='';}
 
 __('City');$l_City = "City";$language_City= (!empty($translations[$l_City]) && $is_frontend) ? $translations[$l_City] : ((empty(trim(__($l_City,$domain)))) ? __($l_City,$domainDefault) : __($l_City,$domain)); if(empty($translations[$l_City])){$translations[$l_City]='';}
 
@@ -110,6 +114,8 @@ __('Payment date');$l_PaymentDate = "Payment date";$language_PaymentDate = (!emp
 __('Paid via');$l_PaidVia = "Paid via";$language_PaidVia = (!empty($translations[$l_PaidVia]) && $is_frontend) ? $translations[$l_PaidVia] : ((empty(trim(__($l_PaidVia,$domain)))) ? __($l_PaidVia,$domainDefault) : __($l_PaidVia,$domain)); if(empty($translations[$l_PaidVia])){$translations[$l_PaidVia]='';}
 
 __('PayPal');$l_PayPal = "PayPal";$language_PayPal = (!empty($translations[$l_PayPal]) && $is_frontend) ? $translations[$l_PayPal] : ((empty(trim(__($l_PayPal,$domain)))) ? __($l_PayPal,$domainDefault) : __($l_PayPal,$domain)); if(empty($translations[$l_PayPal])){$translations[$l_PayPal]='';}
+
+__('Stripe');$l_Stripe = "Stripe";$language_Stripe = (!empty($translations[$l_Stripe]) && $is_frontend) ? $translations[$l_Stripe] : ((empty(trim(__($l_Stripe,$domain)))) ? __($l_Stripe,$domainDefault) : __($l_Stripe,$domain)); if(empty($translations[$l_Stripe])){$translations[$l_Stripe]='';}
 
 __('Nr.');$l_Nr = "Nr.";$language_Nr = (!empty($translations[$l_Nr]) && $is_frontend) ? $translations[$l_Nr] : ((empty(trim(__($l_Nr,$domain)))) ? __($l_Nr,$domainDefault) : __($l_Nr,$domain)); if(empty($translations[$l_Nr])){$translations[$l_Nr]='';}
 
@@ -147,6 +153,10 @@ __('Order number');$l_OrderNumber = "Order number";$language_OrderNumber = (!emp
 
 __('Your order was successful. You will be redirected.');$l_OrderSuccessfulYouWillBeRedirected = "Your order was successful. You will be redirected.";$language_OrderSuccessfulYouWillBeRedirected = (!empty($translations[$l_OrderSuccessfulYouWillBeRedirected]) && $is_frontend) ? $translations[$l_OrderSuccessfulYouWillBeRedirected] : ((empty(trim(__($l_OrderSuccessfulYouWillBeRedirected,$domain)))) ? __($l_OrderSuccessfulYouWillBeRedirected,$domainDefault) : __($l_OrderSuccessfulYouWillBeRedirected,$domain)); if(empty($translations[$l_OrderSuccessfulYouWillBeRedirected])){$translations[$l_OrderSuccessfulYouWillBeRedirected]='';}
 
+__('The payment was not completed. Please try again.');$l_PaymentNotCompletedTryAgain = "The payment was not completed. Please try again.";$language_PaymentNotCompletedTryAgain = (!empty($translations[$l_PaymentNotCompletedTryAgain]) && $is_frontend) ? $translations[$l_PaymentNotCompletedTryAgain] : ((empty(trim(__($l_PaymentNotCompletedTryAgain,$domain)))) ? __($l_PaymentNotCompletedTryAgain,$domainDefault) : __($l_PaymentNotCompletedTryAgain,$domain)); if(empty($translations[$l_PaymentNotCompletedTryAgain])){$translations[$l_PaymentNotCompletedTryAgain]='';}
+
+__('Payment canceled. You can try again.');$l_PaymentCanceledTryAgain = "Payment canceled. You can try again.";$language_PaymentCanceledTryAgain = (!empty($translations[$l_PaymentCanceledTryAgain]) && $is_frontend) ? $translations[$l_PaymentCanceledTryAgain] : ((empty(trim(__($l_PaymentCanceledTryAgain,$domain)))) ? __($l_PaymentCanceledTryAgain,$domainDefault) : __($l_PaymentCanceledTryAgain,$domain)); if(empty($translations[$l_PaymentCanceledTryAgain])){$translations[$l_PaymentCanceledTryAgain]='';}
+
 __('Order failed. Please contact administrator.');$l_OrderFailedContactAdministrator = "Order failed. Please contact administrator.";$language_OrderFailedContactAdministrator = (!empty($translations[$l_OrderFailedContactAdministrator]) && $is_frontend) ? $translations[$l_OrderFailedContactAdministrator] : ((empty(trim(__($l_OrderFailedContactAdministrator,$domain)))) ? __($l_OrderFailedContactAdministrator,$domainDefault) : __($l_OrderFailedContactAdministrator,$domain)); if(empty($translations[$l_OrderFailedContactAdministrator])){$translations[$l_OrderFailedContactAdministrator]='';}
 
 __('Checkout processing impossible. No internet connection.');$l_CheckoutImpossibleNoInternet = "Checkout processing impossible. No internet connection.";$language_CheckoutImpossibleNoInternet = (!empty($translations[$l_CheckoutImpossibleNoInternet]) && $is_frontend) ? $translations[$l_CheckoutImpossibleNoInternet] : ((empty(trim(__($l_CheckoutImpossibleNoInternet,$domain)))) ? __($l_CheckoutImpossibleNoInternet,$domainDefault) : __($l_CheckoutImpossibleNoInternet,$domain)); if(empty($translations[$l_CheckoutImpossibleNoInternet])){$translations[$l_CheckoutImpossibleNoInternet]='';}
@@ -157,4 +167,10 @@ __('Uploaded');$l_Uploaded = "Uploaded";$language_Uploaded = (!empty($translatio
 
 __('All uploads used');$l_AllUploadsUsed = "All uploads used";$language_AllUploadsUsed = (!empty($translations[$l_AllUploadsUsed]) && $is_frontend) ? $translations[$l_AllUploadsUsed] : ((empty(trim(__($l_AllUploadsUsed,$domain)))) ? __($l_AllUploadsUsed,$domainDefault) : __($l_AllUploadsUsed,$domain)); if(empty($translations[$l_AllUploadsUsed])){$translations[$l_AllUploadsUsed]='';}
 
-?>
+// New free-order wording uses the same global ecommerce overrides as existing checkout text.
+include_once(__DIR__.'/functions/ecommerce/general/cg-ecommerce-free-translations.php');
+foreach(cg_ecommerce_free_language_definitions() as $cgFreeLanguageKey=>$cgFreeLanguageDefinition){
+    $cgFreeLanguageDefault = $cgFreeLanguageDefinition['default'];
+    ${'language_'.$cgFreeLanguageKey} = !empty($translations[$cgFreeLanguageDefault]) && $is_frontend ? $translations[$cgFreeLanguageDefault] : $cgFreeLanguageDefinition['translated'];
+    if(!isset($translations[$cgFreeLanguageDefault])){$translations[$cgFreeLanguageDefault]='';}
+}

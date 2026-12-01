@@ -5,6 +5,8 @@ cgJsClassAdmin.gallery.vars = cgJsClassAdmin.gallery.vars|| {};
 cgJsClassAdmin.gallery.vars.ecommerce = cgJsClassAdmin.gallery.vars.ecommerce|| {};
 cgJsClassAdmin.gallery.functions = cgJsClassAdmin.gallery.functions|| {};
 cgJsClassAdmin.gallery.vars = {
+    cgOverlayObserver: undefined,
+    cgOverlayInterval: undefined,
     $cg_backend_info_container: null,
     allowedFileEndings: ['jpg','jpeg','gif','png','pdf','zip','txt','doc','docx','xls','xlsx','csv','mp3','m4a','ogg','wav','mp4','mov','webm','ppt','pptx','inst','tkt','twt','ytb'],// ico not allowed anymore since wp 6.0, status 02 Jul 2022
     multipleFilesNewAdded: {},
@@ -12,12 +14,30 @@ cgJsClassAdmin.gallery.vars = {
     multipleFilesForPostBeforeClone: {},
     addValue: 0,
     hasAdditionalFiles: false,
+    entryPermalinks: {},
     base64andAltFileValues: {},
     base64andAltFileTypes: {},
     embedById: {},
     moveContactFieldsAssigns: {},
+    openAiPrompt: '',
+    openAIImagesToEdit: null,
+    openAIImagesToEditById: null,
+    openAiPrompts: null,
     moveSelected: '',
+    pdfPreviewsCreated: 0,
+    WpUsersData: {},
     WpUploadFilesForSaleArrayLoaded: [],
+    $cg_backend_info_user_link_container: [],
+    draggableDragStartDragEnd: "draggable='true'\n" +
+        " ondragstart='cgJsClassAdmin.createUpload.dragAndDrop.drag(event)' ondragend='cgJsClassAdmin.createUpload.dragAndDrop.dragEnd(event)'  ondrop='cgJsClassAdmin.createUpload.dragAndDrop.drop(event)' ondragover='cgJsClassAdmin.createUpload.dragAndDrop.allowDrop(event)'  ondragenter='cgJsClassAdmin.createUpload.dragAndDrop.hoverOn(event)' ondragleave='cgJsClassAdmin.createUpload.dragAndDrop.hoverOff(event)' ",
+    dragAndDropEvents: 'ondrop="cgJsClassAdmin.createUpload.dragAndDrop.drop(event)" ondragover="cgJsClassAdmin.createUpload.dragAndDrop.allowDrop(event)"\n' +
+        'ondragenter="cgJsClassAdmin.createUpload.dragAndDrop.hoverOn(event)" ondragleave="cgJsClassAdmin.createUpload.dragAndDrop.hoverOff(event)"',
+    cg_row:
+        '        <div class="cg_row">\n' +
+        '            <div class="cg_upl_settings cg_clicked" title="Row settings"></div>\n' +
+        '            <div class="cg_row_col cg_upl_add" title="Add field"></div>\n' +
+      //  '            <div class="cg_del_row" title="Delete row"></div>\n' +
+        '        </div>\n',
     setStarOnStarOffSrc: function(){
         this.setStarOnSrc = jQuery('#cg_rating_star_on').val();
         this.setStarOffSrc = jQuery('#cg_rating_star_off').val();

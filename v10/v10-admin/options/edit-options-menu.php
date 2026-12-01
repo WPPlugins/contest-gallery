@@ -18,17 +18,47 @@ if(intval($galleryDbVersion)>=22) {
     $cg_v22_caret = 'cg_v22_caret';
 }
 
+$cgOpenAiOptionsTab = '';
+if(cg_user_can_manage_global_settings()){
+    $cgOpenAiOptionsTab = '<div class="cg_view_select cg_after_v14 '.$cg_v14_note_caret.' '.$cg_v22_caret.'" cg-data-view="#view21" data-count="21"><a class="cg_view_select_link" cg-data-view="#view21" cg-data-href="cgViewHelper21" id="cgOpenAiTabLink">OpenAI</a></div>';
+}
+
 $isEditOptionsOnly = false;
 $isEditTranslationsOnly = false;
 $isEditEcommerceOnly = false;
 if(empty($_POST['cg_edit_translations']) && empty($_POST['cg_edit_ecommerce']) && empty($_GET['cg_edit_translations']) && empty($_GET['cg_edit_ecommerce'])){
     $isEditOptionsOnly = true;
-}else if(!empty($_POST['cg_edit_translations']) || !empty($_GET['cg_edit_translations'])){
+}elseif(!empty($_POST['cg_edit_translations']) || !empty($_GET['cg_edit_translations'])){
     $isEditTranslationsOnly = true;
-}else if(!empty($_POST['cg_edit_ecommerce']) || !empty($_GET['cg_edit_ecommerce'])){
+}elseif(!empty($_POST['cg_edit_ecommerce']) || !empty($_GET['cg_edit_ecommerce'])){
     $isEditEcommerceOnly = true;
 }
-
+$cgOptionsSearchScope = $isEditTranslationsOnly ? 'translations' : ($isEditEcommerceOnly ? 'ecommerce' : 'options');
+$cgOptionsSearchLabel = $isEditTranslationsOnly ? 'Search translations' : ($isEditEcommerceOnly ? 'Search ecommerce options' : 'Search options');
+$cgOptionsSearchResultsLabel = $isEditTranslationsOnly ? 'Matching translations' : 'Matching options';
+$cgOptionsSearchEmptyLabel = $isEditTranslationsOnly ? 'No matching translations found. Try another keyword.' : 'No matching options found. Try another keyword.';
+$cgOptionsSearch = <<<HEREDOC
+                <div id="cgOptionsSearch" class="cg_options_search" role="search" aria-label="$cgOptionsSearchLabel" data-cg-search-scope="$cgOptionsSearchScope">
+                    <div class="cg_options_search_field">
+                        <span class="cg_options_search_icon" aria-hidden="true"></span>
+                        <label class="screen-reader-text" for="cgOptionsSearchInput">$cgOptionsSearchLabel</label>
+                        <input id="cgOptionsSearchInput" type="search" placeholder="{$cgOptionsSearchLabel}…" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cgOptionsSearchResults" aria-describedby="cgOptionsSearchStatus">
+                        <div class="cg_options_search_actions">
+                            <div id="cgOptionsSearchNavigation" hidden>
+                                <span id="cgOptionsSearchCount" aria-hidden="true"></span>
+                                <button id="cgOptionsSearchPrevious" class="cg_options_search_step" type="button" aria-label="Previous result" title="Previous result"><span aria-hidden="true">&uarr;</span></button>
+                                <button id="cgOptionsSearchNext" class="cg_options_search_step" type="button" aria-label="Next result" title="Next result"><span aria-hidden="true">&darr;</span></button>
+                            </div>
+                            <button id="cgOptionsSearchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+                        </div>
+                    </div>
+                    <div id="cgOptionsSearchPopup" class="cg_options_search_popup" hidden>
+                        <div id="cgOptionsSearchResults" role="listbox" aria-label="$cgOptionsSearchResultsLabel"></div>
+                        <p id="cgOptionsSearchEmpty" hidden>$cgOptionsSearchEmptyLabel</p>
+                    </div>
+                    <span id="cgOptionsSearchStatus" class="screen-reader-text" role="status" aria-live="polite"></span>
+                </div>
+HEREDOC;
 if($isEditOptionsOnly){
     if(intval($galleryDbVersion)>=14){
         $styleTabContents="style='border-radius:none !important;position:relative;'";
@@ -37,28 +67,34 @@ if($isEditOptionsOnly){
         <div id="cg_main_options_tab">
              <div id="cg_tabs_container" >
             <div class="tabs" data-persist="true">
+                $cgOptionsSearch
                   <div id="cg_main_options_tab_first_row" class="cg_main_options_tab_row" style="margin-bottom: 7px;border-bottom: thin solid #dedede;padding-bottom: 10px;">
                         <div class='cg_view_select cg_selected' cg-data-view="#view1" data-count="1" ><a class="cg_view_select_link" cg-data-view="#view1" cg-data-href="cgViewHelper1">Gallery view</a></div>
                         <div class='cg_view_select' cg-data-view="#view2" data-count="2"><a class="cg_view_select_link" cg-data-view="#view2" cg-data-href="cgViewHelper2">Entry view</a></div>
                         <div class='cg_view_select' cg-data-view="#view3" data-count="3"><a class="cg_view_select_link" cg-data-view="#view3" cg-data-href="cgViewHelper3">Gallery</a></div>
                         <div class='cg_view_select' cg-data-view="#view4" data-count="4"><a class="cg_view_select_link" cg-data-view="#view4" cg-data-href="cgViewHelper4">Voting</a></div>
-                        <div class='cg_view_select' cg-data-view="#view5" data-count="5"><a class="cg_view_select_link" cg-data-view="#view5" cg-data-href="cgViewHelper5">Contact</a></div>
+                        <div class='cg_view_select' cg-data-view="#view5" data-count="5"><a class="cg_view_select_link" cg-data-view="#view5" cg-data-href="cgViewHelper5">Upload</a></div>
                          <div class='cg_view_select' cg-data-view="#view6" data-count="6"><a class="cg_view_select_link" cg-data-view="#view6" cg-data-href="cgViewHelper6">Admin mail</a></div>
                         <div class='cg_view_select' cg-data-view="#view7" data-count="7"><a class="cg_view_select_link" cg-data-view="#view7" cg-data-href="cgViewHelper7">Activation mail</a></div>
-                          <div class='cg_view_select cg_view_select_icons' cg-data-view="#view8" data-count="8"><a class="cg_view_select_link" cg-data-view="#view8" cg-data-href="cgViewHelper8">Icons</a></div>
+                          <div class='cg_view_select cg_view_select_icons' cg-data-view="#view18" data-count="18"><a class="cg_view_select_link" cg-data-view="#view18" cg-data-href="cgViewHelper18">PDF</a></div>
                 </div>
 HEREDOC;
-        echo <<<HEREDOC
+// <div class='cg_view_select cg_view_select_icons' cg-data-view="#view8" data-count="8"><a class="cg_view_select_link" cg-data-view="#view8" cg-data-href="cgViewHelper8">Icons</a></div>
+
+    echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row">
                     <div id="cg_main_options_tab_second_row_inner" class="cg_main_options_tab_row">
                       <div class='cg_view_select cg_view_select_icons' cg-data-view="#view20" data-count="20"><a class="cg_view_select_link" cg-data-view="#view20" cg-data-href="cgViewHelper20">Social embed</a></div>
-                        <div class='cg_view_select cg_view_select_general cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view10" data-count="10"><a class="cg_view_select_link" cg-data-view="#view10" cg-data-href="cgViewHelper10">General</a></div>
+                        <div class='cg_view_select cg_view_select_general cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view10" data-count="10"><a class="cg_view_select_link" cg-data-view="#view10" cg-data-href="cgViewHelper10">Galleries</a></div>
                       <div class='cg_view_select cg_view_select_status_repair cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#statusRepairMail" data-count="16"><a class="cg_view_select_link" cg-data-view="#statusRepairMail" cg-data-href="statusRepairMail">Status, repair, mail</a></div>
+                      <div class='cg_view_select cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#cgMemberNotifications" data-count="34"><a class="cg_view_select_link" cg-data-view="#cgMemberNotifications" cg-data-href="cgMemberNotifications">Member notifications</a></div>
                       <div class='cg_view_select cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view11" data-count="11"><a class="cg_view_select_link" cg-data-view="#view11" cg-data-href="cgViewHelper11">Registration</a></div>
                       <div class='cg_view_select cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view12" data-count="12"><a class="cg_view_select_link" cg-data-view="#view12" cg-data-href="cgViewHelper12">Login</a></div>
 HEREDOC;
-        echo <<<HEREDOC
+echo <<<HEREDOC
                        <div class='cg_view_select cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view15" data-count="15"><a class="cg_view_select_link" cg-data-view="#view15" cg-data-href="cgViewHelper15" id="cgSignInOptionsTabLink">Login Google</a></div>
+
+                       $cgOpenAiOptionsTab
 
                       <div cg-data-view="#view17" data-count="17" id="cgSaveOptionsNavButton">
                         <span cg-data-view="#view17" cg-data-href="cgViewHelper17" class="cg_backend_button_gallery_action" ><strong>Save options</strong></span>
@@ -68,22 +104,24 @@ HEREDOC;
 HEREDOC;
     }else {
         $styleTabContents = "style='border-radius:none !important;position:relative;'";
-        echo <<<HEREDOC
+echo <<<HEREDOC
     <div id="cg_main_options" class="cg_main_options cg_hidden">
         <div id="cg_main_options_tab">
              <div id="cg_tabs_container" >
             <div class="tabs" data-persist="true">
+                $cgOptionsSearch
                   <div id="cg_main_options_tab_first_row" class="cg_main_options_tab_row" style="margin-bottom: 7px;border-bottom: thin solid black;padding-bottom: 10px;border-width: 0.5px;">
                         <div class='cg_view_select cg_selected' cg-data-view="#view1" data-count="1" ><a class="cg_view_select_link" cg-data-view="#view1" cg-data-href="cgViewHelper1">Gallery view</a></div>
                         <div class='cg_view_select' cg-data-view="#view2" data-count="2"><a class="cg_view_select_link" cg-data-view="#view2" cg-data-href="cgViewHelper2">Entry view</a></div>
                         <div class='cg_view_select' cg-data-view="#view3" data-count="3"><a class="cg_view_select_link" cg-data-view="#view3" cg-data-href="cgViewHelper3">Gallery</a></div>
                         <div class='cg_view_select' cg-data-view="#view4" data-count="4"><a class="cg_view_select_link" cg-data-view="#view4" cg-data-href="cgViewHelper4">Voting</a></div>
-                        <div class='cg_view_select' cg-data-view="#view5" data-count="5"><a class="cg_view_select_link" cg-data-view="#view5" cg-data-href="cgViewHelper5">Contact</a></div>
+                        <div class='cg_view_select' cg-data-view="#view5" data-count="5"><a class="cg_view_select_link" cg-data-view="#view5" cg-data-href="cgViewHelper5">Upload</a></div>
                          <div class='cg_view_select' cg-data-view="#view6" data-count="6"><a class="cg_view_select_link" cg-data-view="#view6" cg-data-href="cgViewHelper6">Admin mail</a></div>
                         <div class='cg_view_select' cg-data-view="#view7" data-count="7"><a class="cg_view_select_link" cg-data-view="#view7" cg-data-href="cgViewHelper7">Activation mail</a></div>
-                          <div class='cg_view_select' cg-data-view="#view8" data-count="8"><a class="cg_view_select_link" cg-data-view="#view8" cg-data-href="cgViewHelper8">Icons</a></div>
                 </div>
 HEREDOC;
+//<div class='cg_view_select' cg-data-view="#view8" data-count="8"><a class="cg_view_select_link" cg-data-view="#view8" cg-data-href="cgViewHelper8">Icons</a></div>
+
         echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row">
                     <div id="cg_main_options_tab_second_row_inner" class="cg_main_options_tab_row">
@@ -100,7 +138,7 @@ HEREDOC;
                 </div>
 HEREDOC;
     }
-}else if($isEditTranslationsOnly){
+}elseif($isEditTranslationsOnly){
 
     $styleTabContents = "style='border-radius:none !important;position:relative;'";
     echo <<<HEREDOC
@@ -108,12 +146,14 @@ HEREDOC;
         <div id="cg_main_options_tab">
              <div id="cg_tabs_container" >
             <div class="tabs" data-persist="true">
+                $cgOptionsSearch
 HEREDOC;
     echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row" class="cg_ecommerce">
                     <div id="cg_main_options_tab_second_row_inner" class="cg_main_options_tab_row">
-                        <div class='cg_view_select cg_view_select_translations' cg-data-view="#translations" data-count="9"><a class="cg_view_select_link" cg-data-view="#translations" cg-data-href="cgViewHelper9">Translations</a></div>
+                        <div class='cg_view_select cg_view_select_translations cg_v14_note_caret' cg-data-view="#translations" data-count="9"><a class="cg_view_select_link" cg-data-view="#translations" cg-data-href="cgViewHelper9">Translations</a></div>
                       <div class='cg_view_select cg_view_select_translations cg_v14_note_caret' cg-data-view="#translationsEcommerce" data-count="15"><a class="cg_view_select_link" cg-data-view="#translationsEcommerce" cg-data-href="translationsEcommerce">Translations ecommerce</a></div>
+                      <div class='cg_view_select cg_view_select_translations cg_v14_note_caret' cg-data-view="#translationsPaidActions" data-count="17"><a class="cg_view_select_link" cg-data-view="#translationsPaidActions" cg-data-href="translationsPaidActions">Translations paid actions</a></div>
                       <div cg-data-view="#view16" data-count="75" id="cgSaveOptionsNavButton">
                         <span cg-data-view="#view16" cg-data-href="cgViewHelper16" class="cg_backend_button_gallery_action" >Save options</span>
                       </div>
@@ -121,23 +161,27 @@ HEREDOC;
                 </div>
 HEREDOC;
 
-}else if($isEditEcommerceOnly){
+}elseif($isEditEcommerceOnly){
     $styleTabContents = "style='border-radius:none !important;position:relative;'";
     echo <<<HEREDOC
     <div id="cg_main_options" class="cg_main_options cg_hidden">
         <div id="cg_main_options_tab">
              <div id="cg_tabs_container" >
             <div class="tabs" data-persist="true">
+                $cgOptionsSearch
 HEREDOC;
 
     echo <<<HEREDOC
                 <div id="cg_main_options_tab_second_row">
                     <div id="cg_main_options_tab_second_row_inner" class="cg_main_options_tab_row">
 HEREDOC;
+	/*
+  <div class='cg_view_select $cg_v14_note_caret' cg-data-view="#view10" data-count="10"><a class="cg_view_select_link" cg-data-view="#view10" cg-data-href="cgViewHelper10" style="$cg_v14_email_confirmation_disabled_style">E-mail confirmation e-mail</a></div>
+	 */
 
     if(intval($galleryDbVersion)>=22) {
         echo <<<HEREDOC
-                 <div class='cg_view_select cg_view_select_general cg_view_select_ecommerce cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view13" data-count="13"><a class="cg_view_select_link" cg-data-view="#view13" cg-data-href="cgViewHelper13">General</a></div>
+                 <div class='cg_view_select  cg_view_select_ecommerce cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view13" data-count="13"><a class="cg_view_select_link" cg-data-view="#view13" cg-data-href="cgViewHelper13">Ecommerce</a></div>
                  <div class='cg_view_select cg_view_select_ecommerce cg_after_v14 $cg_v14_note_caret $cg_v22_caret' cg-data-view="#view14" data-count="14"><a class="cg_view_select_link" cg-data-view="#view14" cg-data-href="cgViewHelper14">Invoice</a></div>
                   <div cg-data-view="#view15" data-count="75" id="cgSaveOptionsNavButton">
                     <span cg-data-view="#view15" cg-data-href="cgViewHelper15" class="cg_backend_button_gallery_action" ><strong>Save options</strong></span>
@@ -163,7 +207,6 @@ echo <<<HEREDOC
         </div>
         <div id="cg_main_options_content" class="tabcontents" $styleTabContents>
 HEREDOC;
-
 if($isEditOptionsOnly){
 
 	$cg_short_code_multiple_pics_configuration_cg_gallery_ecommerce = '';
@@ -186,7 +229,7 @@ if($isEditOptionsOnly){
 
 <div class="cg_short_code_multiple_pics_configuration_note" >
 <div class="cg_arrow_up"></div>
-<b>NOTE:</b> "Gallery view options" can be configured for every gallery shortcode</div>
+<b>NOTE:</b> <span class="cg_note_text">"Gallery view options" can be configured for every gallery shortcode</span></div>
 HEREDOC;
 
     include(__DIR__.'/shortcodes-configuration/shortcodes-configuration-multiple-pics/shortcode-multiple-pics-cg-gallery.php');
@@ -214,7 +257,7 @@ HEREDOC;
                     
 <div class="cg_short_code_single_pic_configuration_note">
 <div class="cg_arrow_up"></div>
-<b>NOTE:</b> "Entry view options" can be configured for every gallery shortcode</div>               
+<b>NOTE:</b> <span class="cg_note_text">"Entry view options" can be configured for every gallery shortcode</span></div>
 
 HEREDOC;
 
@@ -268,11 +311,9 @@ This recognition method would not work for you.<br>Please contact support@contes
 
     echo <<<HEREDOC
  </div>
-             <h4 id="view5" class="cg_view_header">Contact options</h4>
-
+             <h4 id="view5" class="cg_view_header">Upload options</h4>
 			   <div class="cg_view cgUploadOptions cgViewHelper5">
 HEREDOC;
-
 
 // Maximal möglich eingestellter Upload wird ermittelt
     $upload_max_filesize = contest_gal1ery_return_mega_byte(ini_get('upload_max_filesize'));
@@ -283,7 +324,7 @@ HEREDOC;
     echo "</div>";
 
     /*echo <<<HEREDOC
-                <h4 id="view6" class="cg_view_header">Contact options</h4>
+                <h4 id="view6" class="cg_view_header">Upload options</h4>
         <div class="cg_view  cgViewHelper6">
     HEREDOC;
 
@@ -309,21 +350,27 @@ HEREDOC;
 
     echo "</div>";
 
-    echo <<<HEREDOC
+    if(intval($galleryDbVersion)>=14){
+        echo <<<HEREDOC
+            <h4 id="view18" class="cg_view_header">PDF</h4>
+            <div class="cg_view cgViewHelper18" >
+HEREDOC;
+        include(__DIR__.'/views-content/view-pdf-options.php');
+        echo "</div>";
+    }
 
+    /*echo <<<HEREDOC
             <h4 id="view8" class="cg_view_header">Icons</h4>
             <div class="cg_view cgViewHelper8" >
 HEREDOC;
-
     include(__DIR__.'/views-content/view-icons-options.php');
-
-    echo "</div>";
+    echo "</div>";*/
 
     echo <<<HEREDOC
             <h4 id="view20" class="cg_view_header">Social embed</h4>
             <div class="cg_view cgViewHelper20" >
 HEREDOC;
-	include(__DIR__.'/views-content/view-youtube-options.php');
+	include(__DIR__.'/views-content/view-social-embed-options.php');
 
     echo "</div>";
 
@@ -331,7 +378,7 @@ HEREDOC;
 
 if($isEditTranslationsOnly){
     echo <<<HEREDOC
-            <h4 id="translations" class="cg_view_header cg_view_header_translations">Translations</h4>
+            <h4 id="translations" class="cg_view_header cg_view_header_translations cg_v14_note_caret">Translations (general)</h4>
 	<div class="cg_view cg_view_translations  cgViewHelper9">
 HEREDOC;
     include(__DIR__.'/views-content/view-translations-options.php');
@@ -350,7 +397,7 @@ if(intval($galleryDbVersion)<14){
         echo <<<HEREDOC
                 <h4 id="view10" class="cg_view_header">E-mail confirmation e-mail</h4>
         <div class='cg_view cgEmailConfirmationEmail cgViewHelper10'>
-    HEREDOC;
+HEREDOC;
         include(__DIR__.'/views-content/view-email-confirmation-email-options.php');
         echo "</div>";
 
@@ -364,7 +411,7 @@ HEREDOC;
 HEREDOC;
         echo <<<HEREDOC
 <div class='cg_view_options_rows_container' style="margin-bottom:15px;">
-     <p class='cg_view_options_rows_container_title' style="line-height:25px;">Check database status, repair cached json files, check if sent mails were all ok</p>
+     <p class='cg_view_options_rows_container_title' style="line-height:25px;">Check database status, repair cached json files, check if sent mails were all ok.</p>
 </div>
 HEREDOC;
         echo "<div style='width:100%;display: flex;flex-flow: column;margin-bottom:15px;margin-top:15px;'>";
@@ -380,21 +427,21 @@ HEREDOC;
         echo <<<HEREDOC
                 <h4 id="view11" class="cg_view_header">Registration$cg_v14_general_options_title_string</h4>
         <div class="cg_view cgRegistrationOptions cgViewHelper11">
-    HEREDOC;
+HEREDOC;
         include(__DIR__.'/views-content/view-registration-options.php');
         echo "</div>";
 
         echo <<<HEREDOC
                 <h4 id="view12" class="cg_view_header">Login$cg_v14_general_options_title_string</h4>
     <div class="cg_view cgLoginOptions cgViewHelper12">
-    HEREDOC;
+HEREDOC;
         include(__DIR__.'/views-content/view-login-options.php');
         echo "</div>";
 
         echo <<<HEREDOC
                 <h4 id="view13" class="cg_view_header">Login via Google (general)</h4>
     <div class="cg_view cgGoogleSignInOptions cgViewHelper13">
-    HEREDOC;
+HEREDOC;
         include(__DIR__.'/views-content/view-google-sign-in-options.php');
         echo "</div>";
     }
@@ -412,10 +459,15 @@ HEREDOC;
 HEREDOC;
         include(__DIR__.'/views-content/view-translations-ecommerce-options.php');
         echo "</div>";
+        echo <<<HEREDOC
+        <h4 id="translationsPaidActions" class="cg_view_header cg_view_header_translations">Translations paid actions (general)</h4>
+<div class="cg_view cg_view_translations cgViewHelper17">
+HEREDOC;
+        include(__DIR__.'/views-content/view-translations-paid-actions-options.php');
+        echo "</div>";
     }
 
 }else{
-
     if($isEditOptionsOnly){
 
 
@@ -427,12 +479,12 @@ HEREDOC;
 
 
         echo <<<HEREDOC
-        <h4 id="view10" class="cg_view_header cg_view_header_general">General options</h4>
+        <h4 id="view10" class="cg_view_header cg_view_header_general">Galleries options</h4>
 <div class="cg_view cgGeneralOptions cgViewHelper10">
 HEREDOC;
         include(__DIR__.'/views-content/view-general-options.php');
 
-		echo "<p style='text-align: center; font-size: 18px; line-height: 26px;margin-bottom: 30px;'>General options for <b>cg_galleries shortcodes</b></p>";
+		echo "<p style='text-align: center; font-size: 18px; line-height: 26px;margin-bottom: 30px;'>Galleries options for <b>cg_galleries shortcodes</b></p>";
 
 	    echo <<<HEREDOC
 <div class="cg_short_code_galleries_configuration_buttons">
@@ -446,7 +498,7 @@ HEREDOC;
 </div>
 <div class="cg_short_code_galleries_configuration_note" >
 <div class="cg_arrow_up"></div>
-<b>NOTE:</b> "Gallery view options" can be configured for every gallery shortcode</div>
+<b>NOTE:</b> <span class="cg_note_text">"Gallery view options" can be configured for every gallery shortcode</span></div>
 HEREDOC;
 
 	    include(__DIR__.'/shortcodes-configuration/shortcodes-galleries/shortcode-cg-galleries.php');
@@ -459,7 +511,7 @@ HEREDOC;
 
         echo "</div>";
 
-        // status, repair, mail
+	    // status, repair, mail
         echo <<<HEREDOC
     <h4 id="statusRepairMail" class="cg_view_header">Status, repair, mail</h4>
 <div class="cg_view  statusRepairMail" style="padding-bottom:5px;">
@@ -469,7 +521,7 @@ HEREDOC;
 HEREDOC;
         echo <<<HEREDOC
 <div class='cg_view_options_rows_container' style="margin-bottom:15px;">
-     <p class='cg_view_options_rows_container_title' style="line-height:25px;">Check database status, repair cached json files, check if sent mails were all ok</p>
+     <p class='cg_view_options_rows_container_title' style="line-height:25px;">Check database status, repair cached json files, check if sent mails were all ok.</p>
 </div>
 HEREDOC;
         echo "<div style='width:100%;display: flex;flex-flow: column;margin-bottom:15px;margin-top:15px;'>";
@@ -481,6 +533,10 @@ HEREDOC;
 HEREDOC;
         echo "</div>";
         // status, repair, mail --- END
+
+        echo '<h4 id="cgMemberNotifications" class="cg_view_header">Member notifications (general)</h4><div class="cg_view cgMemberNotifications cgViewHelper34">';
+        cg_community_admin_render();
+        echo '</div>';
 
         echo <<<HEREDOC
         <h4 id="view11" class="cg_view_header">Registration$cg_v14_general_options_title_string</h4>
@@ -502,12 +558,21 @@ HEREDOC;
 HEREDOC;
         include(__DIR__.'/views-content/view-google-sign-in-options.php');
         echo "</div>";
+
+        if(intval($galleryDbVersion)>=14 && cg_user_can_manage_global_settings()){
+            echo <<<HEREDOC
+            <h4 id="view21" class="cg_view_header">OpenAI</h4>
+            <div class="cg_view cgViewHelper21" >
+HEREDOC;
+            include(__DIR__.'/views-content/view-openai-options.php');
+            echo "</div>";
+        }
     }
 
     if($isEditEcommerceOnly){
         if(intval($galleryDbVersion)>=22) {
             echo <<<HEREDOC
-        <h4 id="view13" class="cg_view_header cg_view_header_general">General</h4>
+        <h4 id="view13" class="cg_view_header cg_view_header_general">Ecommerce</h4>
 <div class="cg_view cgEcommerceGeneralOptions cgViewHelper13">
 HEREDOC;
             echo <<<HEREDOC
@@ -528,10 +593,11 @@ HEREDOC;
 <div class='cg_view_options_rows_container'>
 HEREDOC;
 	        include(__DIR__.'/views-content/view-ecommerce-invoice-options.php');
+	        // cg_save_all_options must have an extra div before it is placed.
 	        echo <<<HEREDOC
 </div>
 </div>
-HEREDOC;// cg_save_all_options must have extra div before placed
+HEREDOC;
 
         }else{
             echo <<<HEREDOC
@@ -565,6 +631,12 @@ HEREDOC;
 HEREDOC;
         include(__DIR__.'/views-content/view-translations-ecommerce-options.php');
         echo "</div>";
+        echo <<<HEREDOC
+        <h4 id="translationsPaidActions" class="cg_view_header cg_view_header_translations">Translations paid actions (general)</h4>
+<div class="cg_view cg_view_translations cgViewHelper17">
+HEREDOC;
+        include(__DIR__.'/views-content/view-translations-paid-actions-options.php');
+        echo "</div>";
     }
 
 }
@@ -585,6 +657,11 @@ HEREDOC;
 
 
 echo "</form>";
+
+if(!$isEditTranslationsOnly && !$isEditEcommerceOnly){
+    cg_member_upload_choice_container();
+    cg_view_choice_container();
+}
 
 
 

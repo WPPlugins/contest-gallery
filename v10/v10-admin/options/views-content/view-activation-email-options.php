@@ -13,6 +13,7 @@ if(strpos($mailExceptions,'Image activation e-mail frontend') !== false OR strpo
 
 $InformUsersAdmin = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->Admin);
 $InformUsersReply = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->Reply);
+$InformUsersFrom = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->FromMail);
 $InformUsersCC = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->CC);
 $InformUsersBCC = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->BCC);
 $InformUsersHeader = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->Header);
@@ -20,18 +21,38 @@ $InformUsersURL = contest_gal1ery_convert_for_html_output_without_nl2br($selectS
 $InformUsersContent = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemail->Content);
 
 
+$cgMailDeliveryCard = cg_mail_delivery_card('Entry activation',array(
+    'from'=>array('[name="from_user_mail_address"]',$InformUsersFrom),
+    'reply'=>array('[name="reply_user_mail"]',$InformUsersReply)
+),'The email address of the entry or its assigned user.');
+
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
+        <p class='cg_view_options_rows_container_title'>Activation email options</p>
+        $cgMailDeliveryCard
         $mailExceptionActivationMail
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px cg_view_option_100_percent $cgProFalse" id="InformUsersContainer">
                 <div class="cg_view_option_title">
-                    <p>Send this activation e-mail when activating user entries<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span></span></p>
+                    <p>Send this activation e-mail when activating user entries
+                        <br><span class="cg_view_option_title_note">Sends an e-mail when an entry is activated, including entries uploaded in the backend.
+                        <br>Requires an e-mail address for the entry or its assigned user.
+                        <br>Also applies to automatic activation after a frontend upload.</span></p>
                 </div>
                 <div class="cg_view_option_checkbox">
                     <input type="checkbox" name="InformUsers" id="InformUsers" value="1" $checkInform >
                 </div>
             </div>
+        </div>
+        <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_file_activation_email_option $cgProFalse' id="InformUsersFromContainer" >
+                    <div class='cg_view_option_title'>
+                        <p>From e-mail<br><span class="cg_view_option_title_note">Falls back to "Reply-To e-mail" when empty.</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="from_user_mail_address" id="InformUsersFrom" value="$InformUsersFrom" maxlength="200" >
+                    </div>
+                </div>
         </div>
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_file_activation_email_option $cgProFalse' id="InformUsersAdminContainer" >
@@ -46,7 +67,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_file_activation_email_option $cgProFalse' id="InformUsersReplyContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Reply e-mail (address From)<span class="cg_view_option_title_note">$replyMailNote</span></p>
+                        <p>Reply-To e-mail<span class="cg_view_option_title_note"><br>Falls back to "From e-mail" when empty.</span></p>
                     </div>
                     <div class='cg_view_option_input'>
                         <input type="text" name="reply_user_mail" id="InformUsersReply" value="$InformUsersReply"  maxlength="200" >
@@ -98,7 +119,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_file_activation_email_option $cgProFalse'  id="wp-InformUsersContent-wrap-Container" >
                     <div class='cg_view_option_title cg_copyable'>
-                        <p>Mail content<br><span class="cg_view_option_title_note">Put this variable in the mail content editor: <span style="font-weight:bold;user-select: all;">\$url$</span><br>Link to users file in confirmation mail will appear when the entry is activated<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a></span></p>
+                        <p>Email content<br><span class="cg_view_option_title_note">Put this variable in the email content editor: <span style="font-weight:bold;user-select: all;" class="cg_tooltip cg_copy_param">\$url$</span><br>Link to users file in confirmation mail will appear when the entry is activated<br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a></span></p>
                     </div>
                     <div class='cg_view_option_html'>
                         <textarea class='cg-wp-editor-template' id='InformUsersContent'  name='cgEmailImageActivating'>$InformUsersContent</textarea>
@@ -111,4 +132,3 @@ HEREDOC;
 echo <<<HEREDOC
 </div>
 HEREDOC;
-

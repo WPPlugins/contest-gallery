@@ -5,11 +5,47 @@ echo <<<HEREDOC
          <p class='cg_view_options_rows_container_title'>Registration form</p>
 HEREDOC;
 
+$cgMemberTranslationFields = array(
+    array($l_MemberRegisterSignIn, $language_MemberRegisterSignIn, 'Gallery button and sign-in dialog label', 100),
+    array($l_MemberIntro, $language_MemberIntro, 'Text beside the gallery registration button', 300),
+    array($l_MemberSignInTitle, $language_MemberSignInTitle, 'Sign-in dialog title', 100),
+    array($l_MemberSignInDescription, $language_MemberSignInDescription, 'Sign-in description with Google', 500),
+    array($l_MemberSignInDescriptionEmailOnly, $language_MemberSignInDescriptionEmailOnly, 'Sign-in description without Google', 500)
+);
+
+echo '<p class="cg_view_options_rows_container_title">Gallery registration / sign-in</p>';
+
+foreach($cgMemberTranslationFields as $cgMemberTranslationField){
+    $cgMemberTranslationKey = esc_attr($cgMemberTranslationField[0]);
+    $cgMemberTranslationLabel = esc_html($cgMemberTranslationField[1]);
+    $cgMemberTranslationValue = esc_attr($translations[$cgMemberTranslationField[0]]);
+    $cgMemberTranslationHint = esc_html($cgMemberTranslationField[2]);
+    $cgMemberTranslationMaxLength = intval($cgMemberTranslationField[3]);
+    echo <<<HEREDOC
+         <div class='cg_view_options_row'>
+            <div class='cg_view_option cg_view_option_full_width'>
+                <div class='cg_view_option_title'>
+                    <p>$cgMemberTranslationLabel$cgShortcodeCopy<br><span style='font-weight:normal;'>($cgMemberTranslationHint)</span></p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[general][$cgMemberTranslationKey]" maxlength="$cgMemberTranslationMaxLength" value="$cgMemberTranslationValue">
+                </div>
+            </div>
+         </div>
+HEREDOC;
+}
+
 
 $cgGoToEmailInputField = '<a 
                           href="?page='.cg_get_version().'/index.php&create_user_form=true&option_id='.$GalleryID.'&cg_go_to=cgGoToEmailInputField" target="_blank">Registration form</a>';
 
 echo <<<HEREDOC
+         <div class='cg_view_options_row'>
+            <div class='cg_view_option cg_view_option_full_width'>
+                <div class='cg_view_option_title'><p>$language_ThisUsernameAlreadyExists$cgShortcodeCopy</p></div>
+                <div class='cg_view_option_input'><input type="text" name="translations[$l_ThisUsernameAlreadyExists]" maxlength="100" value="$translations[$l_ThisUsernameAlreadyExists]"></div>
+            </div>
+         </div>
          <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width' >
                     <div class='cg_view_option_title'>
@@ -66,6 +102,224 @@ echo <<<HEREDOC
                     </div>
                 </div>
         </div>
+HEREDOC;
+
+echo <<<HEREDOC
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_ResendConfirmationEmail$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_ResendConfirmationEmail]" maxlength="100" value="$translations[$l_ResendConfirmationEmail]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_ConfirmationLinkExpired$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_ConfirmationLinkExpired]" maxlength="100" value="$translations[$l_ConfirmationLinkExpired]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_EmailSent$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_EmailSent]" maxlength="100" value="$translations[$l_EmailSent]">
+                    </div>
+                </div>
+        </div>
+         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                    <div class='cg_view_option_title'>
+                        <p>$language_ActivationKeyNotFound$cgShortcodeCopy</p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="translations[$l_ActivationKeyNotFound]" maxlength="100" value="$translations[$l_ActivationKeyNotFound]">
+                    </div>
+                </div>
+        </div>
+HEREDOC;
+
+echo <<<HEREDOC
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'>
+            <p>$language_PinSentToYourEmail$cgShortcodeCopy</p>
+        </div>
+        <div class='cg_view_option_input'>
+            <input type="text" name="translations[$l_PinSentToYourEmail]" maxlength="100" value="$translations[$l_PinSentToYourEmail]">
+        </div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'>
+            <p>$language_EnterPin$cgShortcodeCopy</p>
+        </div>
+        <div class='cg_view_option_input'>
+            <input type="text" name="translations[$l_EnterPin]" maxlength="100" value="$translations[$l_EnterPin]">
+        </div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'>
+            <p>$language_SendPin$cgShortcodeCopy</p>
+        </div>
+        <div class='cg_view_option_input'>
+            <input type="text" name="translations[$l_SendPin]" maxlength="100" value="$translations[$l_SendPin]">
+        </div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'>
+            <p>$language_ConfirmPin$cgShortcodeCopy</p>
+        </div>
+        <div class='cg_view_option_input'>
+            <input type="text" name="translations[$l_ConfirmPin]" maxlength="100" value="$translations[$l_ConfirmPin]">
+        </div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'>
+            <p>$language_SendNewPin$cgShortcodeCopy</p>
+        </div>
+        <div class='cg_view_option_input'>
+            <input type="text" name="translations[$l_SendNewPin]" maxlength="100" value="$translations[$l_SendNewPin]">
+        </div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_SendNewPinCountdown$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_SendNewPinCountdown]" maxlength="100" value="$translations[$l_SendNewPinCountdown]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_NewPinCouldNotBeSent$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_NewPinCouldNotBeSent]" maxlength="200" value="$translations[$l_NewPinCouldNotBeSent]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_PinCouldNotBeSent$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_PinCouldNotBeSent]" maxlength="200" value="$translations[$l_PinCouldNotBeSent]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_WaitBeforeAnotherPin$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_WaitBeforeAnotherPin]" maxlength="300" value="$translations[$l_WaitBeforeAnotherPin]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_TooManyPinsRequested$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_TooManyPinsRequested]" maxlength="300" value="$translations[$l_TooManyPinsRequested]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_EnterValidEmailAddress$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_EnterValidEmailAddress]" maxlength="200" value="$translations[$l_EnterValidEmailAddress]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_PinInvalidOrExpired$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_PinInvalidOrExpired]" maxlength="200" value="$translations[$l_PinInvalidOrExpired]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_TooManyPinAttempts$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_TooManyPinAttempts]" maxlength="200" value="$translations[$l_TooManyPinAttempts]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_PinIsIncorrect$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_PinIsIncorrect]" maxlength="200" value="$translations[$l_PinIsIncorrect]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_PinRequestNoLongerAvailable$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_PinRequestNoLongerAvailable]" maxlength="200" value="$translations[$l_PinRequestNoLongerAvailable]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_AccountConfirmationCouldNotBePrepared$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_AccountConfirmationCouldNotBePrepared]" maxlength="300" value="$translations[$l_AccountConfirmationCouldNotBePrepared]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_NoRegisteredUserForEmail$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_NoRegisteredUserForEmail]" maxlength="300" value="$translations[$l_NoRegisteredUserForEmail]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_UserAccountCouldNotBeFound$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_UserAccountCouldNotBeFound]" maxlength="300" value="$translations[$l_UserAccountCouldNotBeFound]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_PinDataNotFound$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_PinDataNotFound]" maxlength="300" value="$translations[$l_PinDataNotFound]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_UserAccountCouldNotBeCreated$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_UserAccountCouldNotBeCreated]" maxlength="300" value="$translations[$l_UserAccountCouldNotBeCreated]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_UserCouldNotBeSignedIn$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_UserCouldNotBeSignedIn]" maxlength="400" value="$translations[$l_UserCouldNotBeSignedIn]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'><p>$language_PinCouldNotBeConfirmed$cgShortcodeCopy</p></div>
+        <div class='cg_view_option_input'><input type="text" name="translations[$l_PinCouldNotBeConfirmed]" maxlength="400" value="$translations[$l_PinCouldNotBeConfirmed]"></div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'>
+            <p>$language_IncorrectPinPleaseTryAgain$cgShortcodeCopy</p>
+        </div>
+        <div class='cg_view_option_input'>
+            <input type="text" name="translations[$l_IncorrectPinPleaseTryAgain]" maxlength="100" value="$translations[$l_IncorrectPinPleaseTryAgain]">
+        </div>
+    </div>
+</div>
+<div class='cg_view_options_row'>
+    <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+        <div class='cg_view_option_title'>
+            <p>$language_PinExpiredRequestNewOne$cgShortcodeCopy</p>
+        </div>
+        <div class='cg_view_option_input'>
+            <input type="text" name="translations[$l_PinExpiredRequestNewOne]" maxlength="100" value="$translations[$l_PinExpiredRequestNewOne]">
+        </div>
+    </div>
+</div>
 HEREDOC;
 
 echo <<<HEREDOC

@@ -7,13 +7,47 @@ echo <<<HEREDOC
 HEREDOC;
 
 echo <<<HEREDOC
+    <div class="cg_view_options_rows_container">
+        <p class="cg_view_options_rows_container_title">Vote and comment at the same time</p>
+        <div class="cg_view_options_row cg_margin_bottom_30">
+            <div class="cg_view_option cg_view_option_full_width cg_border_radius_8_px">
+                <div class="cg_view_option_title">
+                    <p>Commenting while voting<br>
+                        <span class="cg_view_option_title_note">Applies to one-star, average and cumulative voting. Comments must be enabled in the corresponding gallery view.<br>
+                            <a class="cg_go_to_link" href="#" data-cg-go-to-link="AllowCommentsArea">Go to comment options</a>
+                        </span>
+                    </p>
+                </div>
+                <div class="cg_view_option_radio_multiple">
+                    <div class="cg_view_option_radio_multiple_container">
+                        <div class="cg_view_option_radio_multiple_title">Comment required</div>
+                        <div class="cg_view_option_radio_multiple_input">
+                            <input type="radio" name="VoteCommentMode" class="VoteCommentMode cg_view_option_radio_multiple_input_field" value="required" $VoteCommentModeRequired>
+                        </div>
+                    </div>
+                    <div class="cg_view_option_radio_multiple_container">
+                        <div class="cg_view_option_radio_multiple_title">Comment optional</div>
+                        <div class="cg_view_option_radio_multiple_input">
+                            <input type="radio" name="VoteCommentMode" class="VoteCommentMode cg_view_option_radio_multiple_input_field" value="optional" $VoteCommentModeOptional>
+                        </div>
+                    </div>
+                    <div class="cg_view_option_radio_multiple_container">
+                        <div class="cg_view_option_radio_multiple_title">No comment with voting</div>
+                        <div class="cg_view_option_radio_multiple_input">
+                            <input type="radio" name="VoteCommentMode" class="VoteCommentMode cg_view_option_radio_multiple_input_field" value="disabled" $VoteCommentModeDisabled>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
         <div class='cg_view_options_row cg_margin_bottom_30'>
             <div class='cg_view_option cg_view_option_100_percent cg_border_radius_8_px'>
                 <div class='cg_view_option_title'>
                     <p>Allow manipulate rating by administrator (you)<br>
                     <span class="cg_view_option_title_note">After activating and saving this option
-                    just go "Back to gallery" and you will
-                    be able to change rating of each file</span></p>
+                    just go "Back to gallery"<br>and you will be able to change rating of each file</span></p>
                 </div>
                 <div class='cg_view_option_checkbox'>
                     <input type="checkbox" name="Manipulate" id="Manipulate" $Manipulate>
@@ -26,7 +60,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent CheckMethodContainer' id="CheckIpContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Check by IP<br/><span class="cg_view_option_title_note">IP will be tracked always.$userIPunknown<br>A user can manipulate by switching IP.<br>A network of users, like an office for example, can have same IP.</span></p>
+                        <p>Voting without sign-in (IP address)<br/><span class="cg_view_option_title_note">No sign-in is required. Voting limits use the IP address.<br>People sharing an internet connection may share the same limit. Changing the IP address can allow voting again.<br>IP addresses are recorded for all votes.$userIPunknown</span></p>
                     </div>
                     <div class='cg_view_option_radio'>
                         <input type="radio" name="CheckMethod" class="CheckMethod" id="CheckIp" value="ip" $CheckIp>
@@ -36,7 +70,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent CheckMethodContainer cg_border_top_none $cgProFalse'  id="CheckCookieContainer"  >
                     <div class='cg_view_option_title'>
-                        <p>Check by cookie<br/><span class="cg_view_option_title_note">Cookie with unique cookie ID will be set and tracked if this option is activated.<br>A user can manpulate by deleting site cookies.</span></p>
+                        <p>Voting without sign-in (browser cookie)<br/><span class="cg_view_option_title_note">No sign-in is required. A browser cookie is set when this option is selected and is used for voting limits.<br>Clearing cookies or using another browser can allow voting again.</span></p>
                     </div>
                     <div class='cg_view_option_radio'>
                         <input type="radio" name="CheckMethod" class="CheckMethod" id="CheckCookie" value="cookie" $CheckCookie>
@@ -56,7 +90,7 @@ echo <<<HEREDOC
              <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none CheckMethodContainer $cgProFalse' id="CheckIpAndCookieContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Check by IP and Cookie<br/><span class="cg_view_option_title_note">IP will be tracked and cookie with unique cookie ID will be set and tracked<br>if this option is activated.<br>A user have to switch IP and to delete cookies to manipulate.</span></p>
+                        <p>Voting without sign-in (IP address and browser cookie)<br/><span class="cg_view_option_title_note">No sign-in is required. Voting limits use the combination of IP address and browser cookie.<br>Both must match to recognize previous votes.<br>Changing the IP address, clearing cookies or using another browser or a private window can allow voting again.</span></p>
                     </div>
                     <div class='cg_view_option_radio'>
                         <input type="radio" name="CheckMethod" class="CheckMethod" id="CheckIpAndCookie" value="ip-and-cookie" $CheckIpAndCookie>
@@ -64,10 +98,10 @@ echo <<<HEREDOC
                 </div>
             </div>
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_100_percent CheckMethodContainer cg_border_top_none $cgProFalse'   id="CheckLoginContainer"   >
+                <div class='cg_view_option cg_view_option_100_percent CheckMethodContainer cg_border_top_none cg_border_bottom_none $cgProFalse'   id="CheckLoginContainer"   >
                     <div class='cg_view_option_title'>
-                        <p>Check if is registered user<br/><span class="cg_view_option_title_note">User have to be registered and logged in to be able to vote.<br>User WordPress ID based voting  – uncheatable, can not be manipulated.<br>User WordPress ID will be always tracked if user is logged in.
-                        <br><strong>NEW!</strong> WordPress account can be easy created via Google sign in button now!<br>Check "Login via Google" options.</span>
+                        <p>Require sign-in before voting<br/><span class="cg_view_option_title_note">Only signed-in users can vote. Visitors must sign in or create an account first.<br>Voting limits apply to the user account.<br>The WordPress user ID is recorded whenever a user is signed in.
+                        </span>
                         </p>
                     </div>
                     <div class='cg_view_option_radio'>
@@ -75,17 +109,45 @@ echo <<<HEREDOC
                     </div>
                 </div>
             </div>
+            <div class='cg_view_options_row'>
+               <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="ShowPinFormVotingContainer" >
+                    <div class='cg_view_option_title'>
+                        <p>Show passwordless access options for voting<br/>
+                            <span class="cg_view_option_title_note">
+                                When a not-logged-in user clicks on voting, the <code>[cg_users_pin mode="access"]</code> form appears.<br/>
+                                If Google Sign-In is configured, it is shown as an additional sign-in option.<br/>
+                                Existing users sign in by email and PIN. A new email address creates a minimal account after PIN confirmation.<br/>
+                                After PIN confirmation, the <b>user can start voting without reloading the page.</b>
+                            </span>
+                        </p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" name="ShowPinFormVoting" id="ShowPinFormVoting" $ShowPinFormVoting>
+                    </div>
+                </div>
+            </div>
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse' id="AllowedUsersToVoteContainer">
+                    <div class='cg_view_option_title '>
+                        <p>Jury (allowed voters)<br><span class="cg_view_option_title_note">Add the email addresses of users who are allowed to vote.<br>Users must be registered and logged in.<br>Setting multiple voters example: mail1@example.com; mail2@example.com; mail3@example.com</span></p>
+                    </div>
+                    <div class='cg_view_option_textarea' >
+                        <textarea type="text" name="AllowedUsersToVote" rows="7" style="width:100%;" class="AllowedUsersToVote" placeholder="mail1@example.com;mail2@example.com;mail3@example.com"  >$AllowedUsersToVote</textarea>
+                    </div>
+                </div>
+            </div>
     </div>
 HEREDOC;
 
-echo <<<HEREDOC
+$VotesPerUserAllVotesUsedHtmlMessage = (!empty($jsonOptions[$GalleryID]['pro']['VotesPerUserAllVotesUsedHtmlMessage'])) ? contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID]['pro']['VotesPerUserAllVotesUsedHtmlMessage']) : '';
 
+echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Limit votes</p>
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_right_none cg_border_border_top_right_radius_unset' id="VotePerCategoryContainer" >
                     <div class='cg_view_option_title'>
-                        <p>One vote per category<br/><span class="cg_view_option_title_note">For every category can be voted only one time by a user. Categories field with categories has to be added in "Edit contact form".</span></p>
+                        <p>One vote per category<br/><span class="cg_view_option_title_note">For every category can be voted only one time by a user. Categories field with categories has to be added in "Edit upload form".</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VotePerCategory"  id="VotePerCategory" $VotePerCategory>
@@ -132,7 +194,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteMessageSuccessActiveContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show HTML message after every successful vote<span class="cg_view_option_title_note"><br>If <strong>voting limitation is not reached</strong> like "vote/votes per category, one vote per entry, votes per user" then HTML message appears.<br>"Show thank you for voting message after voting" message will be not used then.</span></p>
+                        <p>Show HTML message after every successful vote<span class="cg_view_option_title_note"><br>If <strong>voting limitation is not reached</strong> like "vote/votes per category,<br>one vote per entry, votes per user" then HTML message appears.<br>"Show thank you for voting message after voting" message will be not used then.</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteMessageSuccessActive"  id="VoteMessageSuccessActive" $VoteMessageSuccessActive>
@@ -152,7 +214,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteMessageWarningActiveContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Show HTML message if voting limitation reached<span class="cg_view_option_title_note"><br>If <strong>voting limitation is reached</strong> like "vote/votes per category, one vote per entry, votes per user" then HTML message appears.<br><strong>If deactivated corresponding translation messages for each case will be shown.</strong></span></p>
+                        <p>Show HTML message if voting limitation reached<span class="cg_view_option_title_note"><br>If <strong>voting limitation is reached</strong> like "vote/votes per category,<br>one vote per entry, votes per user" then HTML message appears.<br><strong>If deactivated corresponding translation messages for each case will be shown.</strong></span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteMessageWarningActive"  id="VoteMessageWarningActive" $VoteMessageWarningActive>
@@ -174,15 +236,19 @@ HEREDOC;
 
 $AllowRating3_disabled_class = '';
 
-if($AllowRating==2 || $AllowRating==0){
+if($AllowRatingAverage || $AllowRating==2 || $AllowRating==0){
     $AllowRating3_disabled_class = ' cg_disabled ';
 }
 
-if($AllowRating==2 || $AllowRating==0){
-    $AllowRating3_disabled_class = ' cg_disabled ';
+$AllowRatingAverage3_disabled_class = '';
+
+if(!$AllowRatingAverage){
+    $AllowRatingAverage3_disabled_class = ' cg_disabled ';
 }
 
 $AllowRatingOptions = '';
+$AllowRatingAverageOptions = '';
+$AllowRatingMultipleStarsSelectValue = ($AllowRating>=12 && $AllowRating<=20) ? intval($AllowRating) : 20;
 
 /**
  <option value="12">2 stars</option>
@@ -199,10 +265,11 @@ $AllowRatingOptions = '';
 for($i = 12;$i<=20;$i++){
     $iToShow = $i-10;
     $AllowRating3_selected = '';
-    if($AllowRating==$i){
+    if($AllowRatingMultipleStarsSelectValue==$i){
         $AllowRating3_selected = 'selected';
     }
     $AllowRatingOptions .= '<option value="'.$i.'" '.$AllowRating3_selected.'>'.$iToShow.' stars</option>';
+    $AllowRatingAverageOptions .= '<option value="'.$i.'" '.$AllowRating3_selected.'>'.$iToShow.' stars</option>';
 }
 
 $AllowRating3Select = <<<HEREDOC
@@ -211,10 +278,72 @@ $AllowRating3Select = <<<HEREDOC
     </select>
 HEREDOC;
 
-echo <<<HEREDOC
+$AllowRatingAverage3Select = <<<HEREDOC
+    <select name='AllowRatingAverage3' id="AllowRatingAverage3" class="$AllowRatingAverage3_disabled_class" data-cg-gid="$GalleryID">
+        $AllowRatingAverageOptions
+    </select>
+HEREDOC;
 
+$FeVotingIconTypeStar = (empty($FeVotingIconType) || $FeVotingIconType == 'star') ? 'checked' : '';
+$FeVotingIconTypeHeart = ($FeVotingIconType == 'heart') ? 'checked' : '';
+
+echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Voting configuration</p>
+            <div class='cg_view_options_row'  >
+                    <div class='cg_view_option cg_view_option_full_width cg_border_bottom_none'>
+                        <div class='cg_view_option_title'>
+                            <p>Voting icon style</p>
+                        </div>
+                        <div class='cg_view_option_radio_multiple'>
+                            <div class='cg_view_option_radio_multiple_container'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    Star
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                    <input type="radio" name="FeVotingIconType" class="FeControlsStyleWhiteRegistry cg_view_option_radio_multiple_input_field" $FeVotingIconTypeStar value="star"/>
+                                </div>
+                                <div class='cg_backend_star_on cg_options_show'></div>
+                            </div>
+                            <div class='cg_view_option_radio_multiple_container'>
+                                <div class='cg_view_option_radio_multiple_title'>
+                                    Heart
+                                </div>
+                                <div class='cg_view_option_radio_multiple_input'>
+                                    <input type="radio" name="FeVotingIconType" class="FeControlsStyleBlackRegistry cg_view_option_radio_multiple_input_field" $FeVotingIconTypeHeart value="heart">
+                                </div>
+                                <div class='cg_backend_star_on cg_options_show cgl_heart'></div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_bottom_none' id="DisableVotingForGalleryContainer" >
+                    <div class='cg_view_option_title'>
+                        <p>Voting for cg_gallery<br><span class="cg_view_option_title_note"><span class="cg_note_label">NOTE:</span> <span class="cg_note_text" style="font-style: normal;">Rating visibility for cg_gallery_no_voting and cg_gallery_ecommerce remains separately configurable. Voting via cg_gallery_ecommerce will still work if voting is enabled there.</span></span></p>
+                    </div>
+                    <div class='cg_view_option_radio_multiple'>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>Voting enabled</div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="DisableVotingForGallery" class="DisableVotingForGallery cg_view_option_radio_multiple_input_field" value="0" $selectedDisableVotingForGalleryEnabled>
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>Voting disabled, rating visible</div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="DisableVotingForGallery" class="DisableVotingForGallery cg_view_option_radio_multiple_input_field" value="1" $selectedDisableVotingForGalleryVisible>
+                            </div>
+                        </div>
+                        <div class='cg_view_option_radio_multiple_container'>
+                            <div class='cg_view_option_radio_multiple_title'>Voting disabled, rating hidden</div>
+                            <div class='cg_view_option_radio_multiple_input'>
+                                <input type="radio" name="DisableVotingForGallery" class="DisableVotingForGallery cg_view_option_radio_multiple_input_field" value="2" $selectedDisableVotingForGalleryHidden>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_50_percent cg_border_right_none cg_border_border_top_right_radius_unset' id="AllowRating2Container" >
                     <div class='cg_view_option_title'>
@@ -224,7 +353,7 @@ echo <<<HEREDOC
                         <input type="checkbox" name="AllowRating2" id="AllowRating2" $selectedCheckRating2>
                     </div>
                 </div>
-                <div class='cg_view_option cg_view_option_50_percent cg_border_border_top_right_radius_8_px' >
+                <div class='cg_view_option cg_view_option_50_percent' >
                     <div class='cg_view_option_content'>
                       <div>
                         <a class="cg-rating-reset cg-action " href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_votes2=true" id="cg_reset_votes2" >
@@ -238,6 +367,35 @@ echo <<<HEREDOC
                         </span>
                         <span class='cg-info-container' id='cg_reset_admin_votes2_explanation' style='display: none;'>
                         - 1 star votes counter will be not deleted<br>- All tracked users 1 star voting data for every file will be not deleted<br>- By administrator manually (via manipulation) added votes will be deleted
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none cg_border_bottom_none' id="AllowRatingAverageContainer" >
+                    <div class='cg_view_option_title' style="flex-flow: column;justify-content: center;">
+                        <p>Allow vote via average rating<br><span class="cg_view_option_title_note">Public entry pages can provide this average rating to Google when ratings are publicly visible.</span></p>
+                        <p style="margin-top: 10px;">$AllowRatingAverage3Select</p>
+                    </div>
+                    <div class='cg_view_option_checkbox'>
+                        <input type="checkbox" name="AllowRatingAverage" id="AllowRatingAverage" $selectedCheckRatingAverage>
+                    </div>
+                </div>
+                <div class='cg_view_option cg_view_option_50_percent cg_border_top_none cg_border_bottom_none' >
+                    <div class='cg_view_option_content'>
+                      <div>
+                        <a class="cg-rating-reset cg-action "
+                         href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_votes_average=true" id="cg_reset_votes_average">
+                        <button type="button">Reset votes completely (average rating)</button></a></div>
+                        <div>
+                        <a class="cg-rating-reset cg-action cg-rating-reset-administrator-votes"
+                          href="?page=$cg_get_version/index.php&edit_options=true&option_id=$galeryNR&reset_admin_votes_average=true" id="cg_reset_admin_votes_average">
+                        <button type="button">Reset manually added votes only (average rating)</button></a></div>
+                        <span class='cg-info-container' id='cg_reset_votes_average_explanation' style='display: none;'>
+                        - Average rating and multiple stars use the same stored star votes. This reset affects both modes<br>- Average rating votes counter will be deleted (starts with 0 again)<br>- All tracked users average rating voting data for every file will be also deleted<br>- By Administrator manually (via manipulation) added votes will be not deleted
+                        </span>
+                        <span class='cg-info-container' id='cg_reset_admin_votes_average_explanation' style='display: none;'>
+                        - Average rating and multiple stars use the same manually added star votes. This reset affects both modes<br>- Average rating votes counter will be not deleted<br>- All tracked users average rating voting data for every file will be not deleted<br>- By administrator manually (via manipulation) added votes will be deleted
                         </span>
                     </div>
                 </div>
@@ -287,7 +445,7 @@ echo <<<HEREDOC
                 </div>
             </div>
             <div class='cg_view_options_row'>
-                <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none' id="RatingOutGalleryContainer" >
+                <div class='cg_view_option cg_view_option_50_percent cg_border_top_right_none cg_go_to_target' id="RatingOutGalleryContainer" data-cg-go-to-target="RatingOutGalleryContainer" >
                     <div class='cg_view_option_title'>
                         <p>Allow vote out of gallery<br/><span class="cg_view_option_title_note">It is not necessary to open entry for voting, just vote out of gallery</span></p>
                     </div>
@@ -352,7 +510,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent cg_border_top_none $cgProFalse' id="VoteNotOwnImageContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Voting of self-added file is not allowed<br/><span class="cg_view_option_title_note">User can not vote own uploaded file. Works only for voting recognition methods:<br>- Check by IP (files added since version 10.9.3.7)<br> - Check by registration</span></p>
+                        <p>Voting on self-added files is not allowed<br/><span class="cg_view_option_title_note">Users can't vote on their own uploads.<br>Works only for voting recognition methods:<br>- Voting without sign-in (IP address) (files added since version 10.9.3.7)<br> - Require sign-in before voting</span></p>
                     </div>
                     <div class='cg_view_option_checkbox'>
                         <input type="checkbox" name="VoteNotOwnImage"  id="VoteNotOwnImage" $VoteNotOwnImage>
@@ -390,10 +548,10 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_border_border_bottom_left_radius_8_px cg_view_option_half_width cg_border_top_right_none $cgProFalse' id="VotesInTimeHoursMinutesContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Votes in time interval per user interval<br/><span class="cg_view_option_title_note">(Hours:Minutes)</span></p>
+                        <p>Votes in time interval per user interval<br/><span class="cg_view_option_title_note">(Hours : Minutes)</span></p>
                     </div>
                     <div class='cg_view_option_input'>
-                        <input type="number" id="cg_date_hours_vote_interval" class="cg_date_hours_unlimited" name="cg_date_hours_vote_interval" placeholder="0" min="-1" max="1000" value="$cg_date_hours_vote_interval" maxlength="3" style="width:60px;" >
+                        <input type="number" id="cg_date_hours_vote_interval" class="cg_date_hours_unlimited" name="cg_date_hours_vote_interval" placeholder="0" min="-1" max="1000" value="$cg_date_hours_vote_interval" maxlength="3" style="width:60px;margin-right: 15px;" >
                         <input type="number" id="cg_date_mins_vote_interval" class="cg_date_mins" name="cg_date_mins_vote_interval" placeholder="00" 
        min="-1" max="60" value="$cg_date_mins_vote_interval" style="width:60px;" >
                     </div>
@@ -489,5 +647,3 @@ HEREDOC;
 echo <<<HEREDOC
 </div>
 HEREDOC;
-
-

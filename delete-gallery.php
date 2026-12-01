@@ -3,6 +3,9 @@
 if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
 
     $optionID = absint($_GET["option_id"]);
+	if(!cg_participant_mail_history_delete_gallery($optionID)){
+		wp_die('Email processing is busy. Please try deleting this gallery again.');
+	}
 
     global $wpdb;
 
@@ -29,6 +32,13 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
     $tablename_user_comment_mails = $wpdb->prefix . "contest_gal1ery_user_comment_mails";
     $tablename_wp_pages = $wpdb->prefix . "contest_gal1ery_wp_pages";
 	$tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
+
+	if(function_exists('cg_entry_watermark_collect_wp_upload_ids_for_gallery')){
+		$watermarkWpUploadIds = cg_entry_watermark_collect_wp_upload_ids_for_gallery($optionID);
+		if(!empty($watermarkWpUploadIds)){
+			cg_entry_watermark_restore_wp_upload_ids($watermarkWpUploadIds,'restore_public');
+		}
+	}
 
 	$EcommerceDownloadEntries = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_entries WHERE GalleryID = '$optionID' AND IsDownload='1' ");
 
@@ -256,7 +266,9 @@ if (!empty($_GET['option_id']) AND !empty($_POST['cg_delete_gallery'])) {
         wp_delete_post($options->WpPageParentEcommerce,true);
     }
 
+    cg_participant_mail_composer_delete($optionID,0);
     $upload_dir = wp_upload_dir();
+    cg_ecommerce_sale_drafts_delete_gallery($optionID);
     cg_remove_folder_recursively($upload_dir['basedir'] . '/contest-gallery/gallery-id-' . $optionID . '');
 
 }

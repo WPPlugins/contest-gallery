@@ -6,8 +6,8 @@ HEREDOC;
 
 $cgNoteLoginFormNotVisible = <<<HEREDOC
 <p class="cg_view_options_rows_container_title">
-        <strong><span class="cg_color_red">NOTE:</span> Login form is not visible If user is already logged in.</strong><br>
-Use another browser where you are not logged in to test login form.<br>
+        <strong><span class="cg_color_red">NOTE:</span> <span class="cg_note_text">Login form is not visible If user is already logged in.</span></strong><br>
+<span class="cg_note_text">Use another browser where you are not logged in to test login form.</span><br>
 </p>
 HEREDOC;
 
@@ -15,8 +15,8 @@ if($cgBeforeSinceV14ExplanationRequired){
     echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class="cg_view_options_rows_container_title ">
-                <strong>NOTE:</strong> For galleries created or copied in plugin version 14 or higher "Login options" are general<br>and valid for all galleries  
-                created or copied in plugin version 14 or higher.<br>
+                <strong class="cg_note_label">NOTE:</strong> <span class="cg_note_text">For galleries created or copied in plugin version 14 or higher "Login options" are general<br>and valid for all galleries
+                created or copied in plugin version 14 or higher.</span><br>
         </p>
         $cgNoteLoginFormNotVisible
     </div>
@@ -26,7 +26,7 @@ HEREDOC;
         echo <<<HEREDOC
         <div class='cg_view_options_rows_container' id="cgGoogleOptionsRowsContainer">
             <p class="cg_view_options_rows_container_title ">
-                    <strong>NOTE:</strong> Login options are general and valid for all galleries.<br>
+                    <strong class="cg_note_label">NOTE:</strong> <span class="cg_note_text">Login options are general and valid for all galleries.</span><br>
             </p>
             $cgNoteLoginFormNotVisible
         </div>
@@ -37,18 +37,8 @@ HEREDOC;
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container cg_go_to_target'  data-cg-go-to-target="LoginFormShortcodeVisualConfiguration">
         <p class='cg_view_options_rows_container_title'>Login form shortcode <b>visual</b> configuration</p>
-        <div class="cg_view_options_row">
-            <div class="cg_view_option cg_view_option_100_percent" id="BorderRadiusContainer">
-                <div class="cg_view_option_title">
-                    <p style="margin-right: -30px;">Round borders form container and field inputs</p>
-                </div>
-                <div class="cg_view_option_checkbox cg_view_option_checked">
-                    <input type="checkbox" name="BorderRadiusLogin" id="BorderRadiusLogin" $BorderRadiusLogin>
-                </div>
-            </div>
-    </div>
      <div class='cg_view_options_row '  >
-                <div class='cg_view_option cg_view_option_full_width cg_border_top_none'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px'>
                     <div class='cg_view_option_title'>
                         <p>Background, fields and font color style</p>
                     </div>
@@ -127,23 +117,6 @@ echo <<<HEREDOC
             </div>
         </div>
 HEREDOC;
-/*
-$cgLogoutLinkNote = '';
-$cgLogoutLinkClass = '';
-
-if(intval($galleryDbVersion)<14){
-    $cgLogoutLinkNote = '<span class="cg_color_red">NOTE:</span> This option is only available for galleries created or copied after plugin version  14.<br>';
-    $cgLogoutLinkClass = 'cg_disabled';
-}*/
-
-$beforeSinceV14Explanation = '';
-$beforeSinceV14Disabled = '';
-
-if(intval($galleryDbVersion)<14){
-    $beforeSinceV14Disabled = 'cg_disabled';
-    $beforeSinceV14Explanation = '<span class="cg_color_red">NOTE: </span> Available only for galleries created or copied in plugin version 14 or higher<br>';
-}
-
 echo <<<HEREDOC
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse" id="wp-ForwardAfterLoginText-wrap-Container">
@@ -165,28 +138,10 @@ echo <<<HEREDOC
                 </div>
             </div>
         </div>
-        <div class='cg_view_options_row'>
-            <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse $beforeSinceV14Disabled">
-                <div class="cg_view_option_title">
-                    <p>Logout URL<br>works only for "Contest Gallery User since v14" roles<br>$beforeSinceV14Explanation<span class="cg_view_option_title_note">URL where will be redirected when logged in user click on logout<br>If empty then standard WordPress logout URL will be used</span></p>
-                </div>
-                <div class="cg_view_option_input">
-                    <input type="text" name="LogoutLink" maxlength="999" value="$LogoutLink"/>
-                </div>
-            </div>
-        </div>
-        <div class='cg_view_options_row'>
-            <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse $beforeSinceV14Disabled">
-                <div class="cg_view_option_title">
-                    <p>Back to gallery URL<br>works only for "Contest Gallery User since v14" roles<br>$beforeSinceV14Explanation<span class="cg_view_option_title_note">URL where where you user can be redirected if "Back to gallery" is clicked in "Edit profile" area<br>If empty "Back to gallery" does not appear in "Edit profile"</span></p>
-                </div>
-                <div class="cg_view_option_input">
-                    <input type="text" name="BackToGalleryLink" maxlength="999" value="$BackToGalleryLink"/>
-                </div>
-            </div>
-        </div>
 HEREDOC;
 
+include_once(__DIR__.'/../../../../functions/backend/render/cg-account-navigation.php');
+cg_account_navigation_options_container($registryAndLoginOptions,$galleryDbVersion,$cgProFalse);
 
 echo "</div>";
 
@@ -199,11 +154,15 @@ if($cgBeforeV14NotWorkNoteRequired && empty($cgProFalse)){
 HEREDOC;
 }*/
 
+$cgMailDeliveryCard = cg_mail_delivery_card('Password reset',array(
+    'from'=>array('[name="LostPasswordMailFrom"]',$LostPasswordMailFrom),
+    'reply'=>array('[name="LostPasswordMailReply"]',$LostPasswordMailReply)
+),'The email address of the existing account requesting a password reset.');
+
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
-        <p class='cg_view_options_rows_container_title'>Lost password e-mail options
-            <br><span class='cg_view_options_rows_container_title_note'><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span>
-        </p>
+        <p class='cg_view_options_rows_container_title'>Lost password e-mail options</p>
+        $cgMailDeliveryCard
 HEREDOC;
 
 
@@ -219,7 +178,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class="cg_view_option  cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px cg_view_option_100_percent $cgProFalse" id="LostPasswordMailActiveContainer">
                     <div class="cg_view_option_title">
-                        <p>Lost password reset option in login form<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span></span></p>
+                        <p>Lost password reset option in login form</p>
                     </div>
                     <div class="cg_view_option_checkbox">
                         <input type="checkbox" name="LostPasswordMailActive" id="LostPasswordMailActive" value="1" $LostPasswordMailActive >
@@ -237,9 +196,19 @@ echo <<<HEREDOC
             </div>
        </div>
         <div class='cg_view_options_row'>
+            <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse" id="LostPasswordMailFromContainer">
+                <div class="cg_view_option_title">
+                    <p>From e-mail<br><span class="cg_view_option_title_note">Falls back to "Reply-To e-mail" when empty.</span></p>
+                </div>
+                <div class="cg_view_option_input">
+                    <input type="text" name="LostPasswordMailFrom" value="$LostPasswordMailFrom" maxlength="200" >
+                </div>
+            </div>
+       </div>
+        <div class='cg_view_options_row'>
             <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse" id="LostPasswordMailReplyContainer">
                 <div class="cg_view_option_title">
-                    <p>Reply e-mail (address From)<br><span class="cg_view_option_title_note">Should not be empty</span></p>
+                    <p>Reply-To e-mail<br><span class="cg_view_option_title_note">Falls back to "From e-mail" when empty.</span></p>
                 </div>
                 <div class="cg_view_option_input">
                     <input type="text" name="LostPasswordMailReply" value="$LostPasswordMailReply"  maxlength="200" >
@@ -259,7 +228,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_view_option_full_width cg_border_top_none $cgProFalse" id="wp-LostPasswordMailConfirmation-wrap-Container">
                 <div class="cg_view_option_title cg_copyable">
-                    <p>Mail content<br><span class="cg_view_option_title_note">Put this variable in the mail content editor: <span style="font-weight:bold;user-select: all;">\$resetpasswordurl$</span><br>(Reset password link will appear in the e-mail<br>It will be the same page where your login shortcode is inserted)
+                    <p>Email content<br><span class="cg_view_option_title_note">Put this variable in the email content editor: <span style="font-weight:bold;user-select: all;">\$resetpasswordurl$</span><br>(Reset password link will appear in the e-mail<br>It will be the same page where your login shortcode is inserted)
 <br><a href="https://www.contest-gallery.com/documentation/#cgDisplayConfirmationURL" target="_blank" class="cg-documentation-link">Documentation: How to make the link clickable in e-mail</a></span></p>
                 </div>
                 <div class="cg_view_option_html">
@@ -275,5 +244,3 @@ HEREDOC;
 echo <<<HEREDOC
 </div>
 HEREDOC;
-
-

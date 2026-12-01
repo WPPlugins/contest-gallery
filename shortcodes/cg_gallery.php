@@ -4,7 +4,6 @@ if(!function_exists('contest_gal1ery_frontend_gallery')){
     function contest_gal1ery_frontend_gallery($atts){
 
         // PLUGIN VERSION CHECK HERE
-
         contest_gal1ery_db_check();
 
         if(is_admin()){
@@ -14,11 +13,16 @@ if(!function_exists('contest_gal1ery_frontend_gallery')){
         extract( shortcode_atts( array(
             'id' => ''
         ), $atts ) );
-        $galeryID = trim($atts['id']);
+        $atts = cg1l_sanitize_atts($atts);
+
+	    $galeryID = 0;
+	    if(!empty($atts['id'])){
+		    $galeryID = absint($atts['id']);
+	    }
 
         $entryId = 0;
         if(!empty($atts['entry_id'])){
-            $entryId = $atts['entry_id'];
+            $entryId = absint($atts['entry_id']);
         }
 
         $frontend_gallery = '';
@@ -29,11 +33,11 @@ if(!function_exists('contest_gal1ery_frontend_gallery')){
         $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
 
         if(file_exists($optionsFile)){
-
             $options = json_decode(file_get_contents($optionsFile),true);
             include(__DIR__.'/../v10/include-scripts-v10.php');
         }
         else{
+
             $usedShortcode = 'cg_gallery';
             include(__DIR__.'/../prev10/information.php');
         }

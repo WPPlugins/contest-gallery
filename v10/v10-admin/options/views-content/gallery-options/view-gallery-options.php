@@ -36,6 +36,32 @@ echo <<<HEREDOC
             </div>
         </div>
         $cgStartAndEndTimeNote
+    <div class='cg_view_options_rows_container'>
+        <p class='cg_view_options_rows_container_title'>Voting and comments number format</p>
+        <div class='cg_view_options_row cg_margin_bottom_30'>
+            <div class='cg_view_option cg_view_option_full_width cg_border_radius_8_px'>
+                <div class='cg_view_option_title'>
+                    <p>Decimal and thousands separators<br>
+                        <span class='cg_view_option_title_note'>Applies to visible rating and comment numbers in all frontend views.</span>
+                    </p>
+                </div>
+                <div class='cg_view_option_radio_multiple'>
+                    <div class='cg_view_option_radio_multiple_container'>
+                        <div class='cg_view_option_radio_multiple_title'>Decimal point<br><span class='cg_view_option_title_note'>1,234.5</span></div>
+                        <div class='cg_view_option_radio_multiple_input'>
+                            <input type='radio' name='VotingCommentNumberFormat' class='VotingCommentNumberFormat cg_view_option_radio_multiple_input_field' value='dot' $VotingCommentNumberFormatDotChecked>
+                        </div>
+                    </div>
+                    <div class='cg_view_option_radio_multiple_container'>
+                        <div class='cg_view_option_radio_multiple_title'>Decimal comma<br><span class='cg_view_option_title_note'>1.234,5</span></div>
+                        <div class='cg_view_option_radio_multiple_input'>
+                            <input type='radio' name='VotingCommentNumberFormat' class='VotingCommentNumberFormat cg_view_option_radio_multiple_input_field' value='comma' $VotingCommentNumberFormatCommaChecked>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class='cg_view_options_rows_container $cgHideStartEndTime'>
         <p class='cg_view_options_rows_container_title'>Contest start options for voting and uploading</p>
             <div class='cg_view_options_row'>
@@ -116,7 +142,7 @@ echo <<<HEREDOC
                         <p>
                             <span class="cg_view_option_title_note"><b>Manually end  recommendation:</b><br>
                                 <b>cg_gallery</b> shortcode can simply be used and then replaced with <b>cg_gallery_no_voting</b> 
-                                 when you decide that contest ends. In gallery contact form can be activated deactivated when required or cg_users_contact shortcode can be added and then removed.
+                                 when you decide that contest ends. In gallery upload form can be activated deactivated when required or cg_users_upload shortcode can be added and then removed.
                             </span>
                         </p>
                     </div>
@@ -133,7 +159,7 @@ if(floatval($galleryDbVersion)<12.10){
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_100_percent'>
                     <div class='cg_view_option_title'>
-                        <p>Show constantly (without hovering)<br>vote, comments and file title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>File title can be configured in "Edit contact form" >>> "Show as title in gallery view".<br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="ShowAlwaysContainer">here</a> now for each cg_gallery type of shortcode</span>
+                        <p>Show constantly (without hovering)<br>vote, comments and file title in gallery view<br><span class="cg_view_option_title_note">You see it by hovering if not activated.<br>File title can be configured in "Edit upload form" >>> "Show as title in gallery view".<br>Can be configured <a class="cg_go_to_link cg_no_outline_and_shadow_on_focus" href="#" data-cg-go-to-link="ShowAlwaysContainer">here</a> now for each cg_gallery type of shortcode</span>
                         </p>
                     </div>
                 </div>
@@ -141,7 +167,7 @@ if(floatval($galleryDbVersion)<12.10){
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none $deprecatedGalleryHoverDisabledForever'>
                     <div class='cg_view_option_title'>
-                        <p>Title position on gallery file image<br><span class="cg_view_option_title_note">If "Show as title in gallery view" in "Edit contact form" is activated </span></p>
+                        <p>Title position on gallery file image<br><span class="cg_view_option_title_note">If "Show as title in gallery view" in "Edit upload form" is activated </span></p>
                     </div>
                     <div class='cg_view_option_radio_multiple'>
                         <div class='cg_view_option_radio_multiple_container'>
@@ -187,6 +213,20 @@ HEREDOC;
 
 
 echo <<<HEREDOC
+    <div class='cg_view_options_rows_container'>
+        <p class='cg_view_options_rows_container_title'>Commenting out of gallery</p>
+        <div class='cg_view_options_row'>
+            <div class='cg_view_option cg_border_radius_8_px cg_view_option_100_percent cg_go_to_target' id="CommentsOutGalleryContainer" data-cg-go-to-target="CommentsOutGalleryContainer">
+                <div class='cg_view_option_title'>
+                    <p>Allow commenting out of gallery<br><span class="cg_view_option_title_note">It is not necessary to open an entry for commenting. Comment directly from the gallery.</span></p>
+                </div>
+                <div class='cg_view_option_checkbox'>
+                    <input type="checkbox" name="CommentsOutGallery" id="CommentsOutGallery" $selectedCommentsOutGallery>
+                </div>
+            </div>
+        </div>
+   </div>
+
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Review comments and activate them manually</p>
         <div class='cg_view_options_row'>

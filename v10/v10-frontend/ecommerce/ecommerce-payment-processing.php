@@ -1,10 +1,15 @@
 <?php
 
+$cgPaidActionsSandboxToken = !empty($_POST['cg_paid_actions_preview']) ? sanitize_text_field(wp_unslash($_POST['cg_paid_actions_preview'])) : '';
+$cgPaidActionsCheckoutMode = !empty($_POST['cg_paid_actions_checkout_mode']) ? sanitize_key(wp_unslash($_POST['cg_paid_actions_checkout_mode'])) : '';
+
 /*
 echo "<pre>";
 print_r($_POST);
 echo "<pre>";
-die;*/
+die;
+*/
+
 
 // because of esc_html and esc_attr json strings has to be converted first here to array
 foreach ($_POST['orderData']['purchase_units'][0]['items'] as $key => $item){
@@ -12,12 +17,14 @@ foreach ($_POST['orderData']['purchase_units'][0]['items'] as $key => $item){
 }
 
 $_POST = cg1l_sanitize_post($_POST);
+
 $SENT_POST = $_POST;
 $SENT_POST['ownKeys'] = [];
+unset($SENT_POST['cg_paid_actions_preview'],$SENT_POST['cg_paid_actions_checkout_mode'],$SENT_POST['cg_paid_actions_checkout_provider']);
+cg_ecommerce_remove_stripe_client_secret_from_array($SENT_POST);
 
-$beforeFilter = apply_filters( 'cg_filter_before_ecommerce_payment_processing', $SENT_POST);
-
-/*echo "<pre>";
+/*
+echo "<pre>";
 print_r($_POST);
 echo "<pre>";
 die;*/
@@ -30,6 +37,10 @@ $tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_o
 $tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 
 $wp_upload_dir = wp_upload_dir();
+$IsFullPaid = false;
+
+$VersionDb = floatval(cg_get_db_version());
+$VersionForScripts = cg_get_version_for_scripts();
 
 $year = date('Y');
 $month = date('m');
@@ -41,10 +52,261 @@ if(is_user_logged_in()){
 }
 $_POST = $_POST['orderData'];
 
+$sandboxRequested = !empty($_POST['isSandbox']) && $_POST['isSandbox']==='true';
+$IsTest = 0;
+$Environment = 'live';
+
+$Error = '';
+
+$PaymentStatus = '';
+$IsFullPaid = false;
+$StripePiPaymentMethodName = false;
+$StripeEmail = '';
+$StripePiClientSecret = '';
+$StripePiId = '';
+$StripePiPaymentMethodId = '';
+$StripePiPaymentMethodConfDetailsId = '';
+$PaymentTransactionLockName = '';
+
+$isFreeCheckout = !empty($GLOBALS['cgFreeCheckoutContext']);
+$PaymentType = $isFreeCheckout ? 'free' : ((!empty($_POST['StripePiClientSecret'])) ? 'stripe' : 'paypal');
+
+$ecommerce_options = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1");
+$ecommerce_options_array = json_decode(json_encode($ecommerce_options),true);
+
+$authoritativeCart = ($PaymentType==='stripe') ?
+	cg_ecommerce_build_authoritative_stripe_cart($_POST['purchase_units'],$ecommerce_options) :
+	cg_ecommerce_build_authoritative_checkout_cart($_POST['purchase_units'],$ecommerce_options);
+if(empty($authoritativeCart['success'])){
+	$Error = !empty($authoritativeCart['message']) ? $authoritativeCart['message'] : cg_ecommerce_get_reload_checkout_error();
+}
+
+if(empty($Error)){
+	$checkoutEnvironment = cg_ecommerce_resolve_checkout_environment($sandboxRequested,$PaymentType,$authoritativeCart);
+	if(empty($checkoutEnvironment['success'])){
+		$Error = $checkoutEnvironment['message'];
+	}else{
+		$IsTest = !empty($checkoutEnvironment['is_test']) ? 1 : 0;
+		$Environment = $IsTest ? 'sandbox' : 'live';
+		$_POST['isSandbox'] = $IsTest ? 'true' : 'false';
+	}
+}
+
+if(empty($Error) && !$isFreeCheckout && !cg_ecommerce_payment_provider_is_ready($ecommerce_options,$PaymentType,$IsTest)){
+	$Error = ucfirst($PaymentType).' is not available for the requested checkout environment.';
+}
+
+if(!empty($Error)){
+	?>
+	<script data-cg-processing="true">
+		cgJsClass.gallery.vars.ecommerce.TransactionError = <?php echo json_encode($Error);?>;
+	</script>
+	<?php
+	die;
+}
+
+if($isFreeCheckout){
+    if((float)$authoritativeCart['PriceTotalGrossItemsWithShipping']!=0 || !cg_hash_equals($GLOBALS['cgFreeCheckoutContext']['cart_hash'],$authoritativeCart['cart_hash'])){
+        cg_ecommerce_free_checkout_error('The cart has changed. Please reopen the checkout.');
+    }
+    cg_ecommerce_apply_authoritative_checkout_cart_to_post($_POST,$authoritativeCart,$ecommerce_options);
+    $_POST['payer']['email_address'] = $GLOBALS['cgFreeCheckoutContext']['email'];
+    $_POST['id'] = '';
+    $PaymentStatus = 'COMPLETED';
+    $IsFullPaid = true;
+}elseif($PaymentType == 'paypal'){
+	$requestedPayPalOrderId = !empty($_POST['id']) ? sanitize_text_field($_POST['id']) : '';
+
+	if($IsTest){
+		$accessToken = cg_paypal_get_access_token($ecommerce_options_array['PayPalSandboxClientId'],$ecommerce_options_array['PayPalSandboxSecret'],true);
+	}else{
+		$accessToken = cg_paypal_get_access_token($ecommerce_options_array['PayPalLiveClientId'],$ecommerce_options_array['PayPalLiveSecret']);
+	}
+
+	$PayPalOrderResponse = cg_get_paypal_order($accessToken,$_POST['id'],$IsTest);
+
+	if(empty($PayPalOrderResponse['id'])){
+		$Error = !empty($PayPalOrderResponse['message']) ? sanitize_text_field($PayPalOrderResponse['message']) : cg_ecommerce_get_reload_checkout_error();
+	}
+
+	if(
+		empty($Error) &&
+		!cg_hash_equals((string)sanitize_text_field($PayPalOrderResponse['id']),(string)$requestedPayPalOrderId)
+	){
+		$Error = cg_ecommerce_get_reload_checkout_error();
+	}
+
+	if(empty($Error) && !empty($PayPalOrderResponse['status'])){
+		$PaymentStatus = $PayPalOrderResponse['status'];
+	}
+
+	if(empty($Error)){
+		$payPalAuthoritativeCart = $authoritativeCart;
+		$payPalAmountValue = '';
+		$payPalCurrency = '';
+
+		if(!empty($PayPalOrderResponse['purchase_units'][0]['amount']['value'])){
+			$payPalAmountValue = cg_ecommerce_format_money_value($PayPalOrderResponse['purchase_units'][0]['amount']['value']);
+		}
+
+		if(!empty($PayPalOrderResponse['purchase_units'][0]['amount']['currency_code'])){
+			$payPalCurrency = strtolower(sanitize_text_field($PayPalOrderResponse['purchase_units'][0]['amount']['currency_code']));
+		}
+
+		$payPalExpectedAmountValue = cg_ecommerce_format_money_value($payPalAuthoritativeCart['PriceTotalGrossItemsWithShipping']);
+		$payPalExpectedCurrency = strtolower($payPalAuthoritativeCart['currency_short']);
+
+		if(
+			$PaymentStatus !== 'COMPLETED' ||
+			empty($payPalAmountValue) ||
+			empty($payPalCurrency) ||
+			$payPalAmountValue !== $payPalExpectedAmountValue ||
+			$payPalCurrency !== $payPalExpectedCurrency
+		){
+			$Error = cg_ecommerce_get_reload_checkout_error();
+		}else{
+			cg_ecommerce_apply_authoritative_checkout_cart_to_post($_POST, $payPalAuthoritativeCart, $ecommerce_options);
+			$_POST['id'] = $PayPalOrderResponse['id'];
+			if(!empty($PayPalOrderResponse['payer']['email_address'])){
+				$_POST['payer']['email_address'] = sanitize_email($PayPalOrderResponse['payer']['email_address']);
+			}
+			$IsFullPaid = true;
+		}
+	}
+
+	if(!empty($Error)){
+		?>
+        <script data-cg-processing="true">
+            cgJsClass.gallery.vars.ecommerce.TransactionError = <?php echo json_encode($Error);?>;
+        </script>
+		<?php
+		die;
+	}
+
+}elseif($PaymentType == 'stripe'){
+
+	$StripePiClientSecret = (isset($_POST['StripePiClientSecret'])) ? $_POST['StripePiClientSecret'] : '';
+	$StripePiId = (isset($_POST['StripePiId'])) ? $_POST['StripePiId'] : '';
+	$StripeEmail = (isset($_POST['StripeEmail'])) ? $_POST['StripeEmail'] : '';
+	$StripePiPaymentMethodId = '';
+	$StripePiPaymentMethodConfDetailsId = '';
+
+	if($IsTest){
+		$secret = $ecommerce_options->StripeSandboxSecret;
+	}else{
+		$secret = $ecommerce_options->StripeLiveSecret;
+	}
+
+	$ch = curl_init();
+
+	curl_setopt($ch, CURLOPT_URL, 'https://api.stripe.com/v1/payment_intents/'.rawurlencode($StripePiId));
+	curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+	curl_setopt($ch, CURLOPT_POST, 1);
+	curl_setopt($ch, CURLOPT_USERPWD, $secret . ':' . '');
+
+	$headers = array();
+	$headers[] = 'Content-Type: application/x-www-form-urlencoded';
+	curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+	$result = json_decode(curl_exec($ch),true);
+	if (curl_errno($ch)) {
+		$Error = 'Error payment_intent check:' . curl_error($ch);
+	}else{
+		if(!empty($result['error']['message'])){
+			$Error = 'Error payment_intent check:' . $result['error']['message'];
+		}else{
+			$StripePiPaymentMethodId = $result['payment_method'];
+			$StripePiPaymentMethodConfDetailsId = $result['payment_method_configuration_details']['id'];
+        }
+
+
+
+	}
+
+	curl_close($ch);
+
+	if(empty($Error)){
+		$stripeResultId = !empty($result['id']) ? sanitize_text_field($result['id']) : '';
+		$stripeResultClientSecret = !empty($result['client_secret']) ? sanitize_text_field($result['client_secret']) : '';
+
+		if(
+			empty($stripeResultId) ||
+			empty($stripeResultClientSecret) ||
+			!cg_hash_equals((string)$stripeResultId,(string)$StripePiId) ||
+			!cg_hash_equals((string)$stripeResultClientSecret,(string)$StripePiClientSecret)
+		){
+			$Error = cg_ecommerce_get_stripe_reload_checkout_error();
+		}else{
+			$StripePiId = $stripeResultId;
+			$StripePiClientSecret = $stripeResultClientSecret;
+		}
+	}
+
+	if(empty($Error)){
+		$stripeAuthoritativeCart = $authoritativeCart;
+		$stripeResultMetadata = !empty($result['metadata']) && is_array($result['metadata']) ? $result['metadata'] : [];
+		$stripeResultAmount = !empty($result['amount']) ? absint($result['amount']) : 0;
+		$stripeResultCurrency = !empty($result['currency']) ? strtolower(sanitize_text_field($result['currency'])) : '';
+		$stripeExpectedCurrency = strtolower($stripeAuthoritativeCart['currency_short']);
+		$stripeMetadataAmount = !empty($stripeResultMetadata['cg_amount_cents']) ? absint($stripeResultMetadata['cg_amount_cents']) : 0;
+		$stripeMetadataCurrency = !empty($stripeResultMetadata['cg_currency']) ? strtolower(sanitize_text_field($stripeResultMetadata['cg_currency'])) : '';
+		$stripeMetadataCartHash = !empty($stripeResultMetadata['cg_cart_hash']) ? sanitize_text_field($stripeResultMetadata['cg_cart_hash']) : '';
+
+		if(
+			empty($stripeMetadataCartHash) ||
+			empty($stripeMetadataAmount) ||
+			empty($stripeMetadataCurrency) ||
+			$stripeMetadataCartHash !== $stripeAuthoritativeCart['cart_hash'] ||
+			$stripeMetadataAmount !== $stripeAuthoritativeCart['amount_cents'] ||
+			$stripeMetadataCurrency !== $stripeExpectedCurrency ||
+			$stripeResultAmount !== $stripeAuthoritativeCart['amount_cents'] ||
+			$stripeResultCurrency !== $stripeExpectedCurrency
+		){
+			$Error = cg_ecommerce_get_stripe_reload_checkout_error();
+		}else{
+			cg_ecommerce_apply_authoritative_checkout_cart_to_post($_POST, $stripeAuthoritativeCart, $ecommerce_options);
+		}
+	}
+
+	if(empty($Error) && (empty($result['status']) || $result['status']!=='succeeded')){
+		$Error = cg_ecommerce_get_stripe_reload_checkout_error();
+	}
+
+	if(empty($Error)){
+		cg_ecommerce_remove_stripe_client_secret_from_array($_POST);
+		cg_ecommerce_remove_stripe_client_secret_from_array($SENT_POST);
+		$StripePiClientSecret = '';
+	}
+
+	if(!empty($Error)){
+		?>
+        <script data-cg-processing="true">
+            cgJsClass.gallery.vars.ecommerce.TransactionError = <?php echo json_encode($Error);?>;
+        </script>
+		<?php
+		die;
+	}else{
+		$PaymentStatus = 'succeeded';
+		$IsFullPaid = true;
+	}
+
+}else{
+	?>
+    <script data-cg-processing="true">
+        cgJsClass.gallery.vars.ecommerce.TransactionError = <?php echo json_encode("Not a PayPal and not a Stripe payment");?>;
+    </script>
+	<?php
+	die;
+}
+
+//$PaymentStatus = 'processing';
+//$IsFullPaid = false;
+
 $selectSQLecommerceOptions = cg_get_ecommerce_options();
-$CreateInvoice = $selectSQLecommerceOptions->CreateInvoice;
+$CreateInvoice = $isFreeCheckout ? 0 : $selectSQLecommerceOptions->CreateInvoice;
 $SendInvoice = $selectSQLecommerceOptions->SendInvoice;
 $PriceDivider = $selectSQLecommerceOptions->PriceDivider;
+$_POST['PriceDivider'] = $PriceDivider;
 $CurrencyPosition = $selectSQLecommerceOptions->CurrencyPosition;
 $TaxPercentage = $selectSQLecommerceOptions->TaxPercentageDefault;
 
@@ -53,6 +315,15 @@ $EUshortcodes = cg_get_eu_countries_shortcodes();
 include(__DIR__ ."/../../../check-language-ecommerce.php");
 
 $hasTaxToShow = false;
+$outputTransactionError = function ($Error) use ($isFreeCheckout) {
+    if($isFreeCheckout){cg_ecommerce_free_checkout_error($Error,500);}
+	?>
+    <script data-cg-processing="true">
+        cgJsClass.gallery.vars.ecommerce.TransactionError = <?php echo json_encode($Error);?>;
+    </script>
+	<?php
+	die;
+};
 
 $InvoiceAddressFirstName = (isset($_POST['cgInvoiceAddressFirstName'])) ? $_POST['cgInvoiceAddressFirstName'] : '';
 $InvoiceAddressLastName = (isset($_POST['cgInvoiceAddressLastName'])) ? $_POST['cgInvoiceAddressLastName'] : '';
@@ -67,28 +338,8 @@ $InvoiceAddressCountryShort = (isset($_POST['cgInvoiceAddressCountryShort'])) ? 
 $InvoiceAddressCountryTranslation = (isset($_POST['cgInvoiceAddressCountryTranslation'])) ? $_POST['cgInvoiceAddressCountryTranslation'] : '';
 
 $EcommerceTaxNr = (isset($_POST['cgEcommerceTaxNr'])) ? $_POST['cgEcommerceTaxNr'] : '';
-
-$InvoiceAddressForHtmlOutput = $InvoiceAddressFirstName.' '.$InvoiceAddressLastName;
-$InvoiceAddressForHtmlOutput .= ($InvoiceAddressCompany) ? '<br>'.$InvoiceAddressCompany : '';
-$InvoiceAddressForHtmlOutput .= '<br>'.$InvoiceAddressLine1;
-$InvoiceAddressForHtmlOutput .= ($InvoiceAddressLine2) ? '<br>'.$InvoiceAddressLine2 : '';
-if($InvoiceAddressStateShort){
-	if($InvoiceAddressCountryShort=='US'  || $InvoiceAddressCountryShort=='CA'){
-		$InvoiceAddressForHtmlOutput .= '<br>'.$InvoiceAddressCity.' '.$InvoiceAddressStateShort.' '.$InvoiceAddressPostalCode;
-	}else{
-		$InvoiceAddressForHtmlOutput .= '<br>'.$InvoiceAddressCity.' '.$InvoiceAddressStateTranslation.' '.$InvoiceAddressPostalCode;
-	}
-}else{
-	if(in_array($InvoiceAddressCountryShort,$EUshortcodes)!==false){
-		$InvoiceAddressForHtmlOutput .= '<br>'.$InvoiceAddressPostalCode.' '.$InvoiceAddressCity;
-	}else{
-		$InvoiceAddressForHtmlOutput .= '<br>'.$InvoiceAddressCity.' '.$InvoiceAddressPostalCode;
-	}
-}
-
-$InvoiceAddressForHtmlOutput .= ($InvoiceAddressCountryTranslation) ? '<br>'.$InvoiceAddressCountryTranslation : '';
-if($EcommerceTaxNr){
-	$InvoiceAddressForHtmlOutput .=  '<br>'.$language_VatNumber.': '.$EcommerceTaxNr;
+if(empty($InvoiceAddressCountryShort)){
+	$InvoiceAddressCountryTranslation = '';
 }
 
 $ShippingAddressFirstName = (isset($_POST['cgShippingAddressFirstName'])) ? $_POST['cgShippingAddressFirstName'] : '';
@@ -102,6 +353,9 @@ $ShippingAddressCity = (isset($_POST['cgShippingAddressCity'])) ? $_POST['cgShip
 $ShippingAddressPostalCode = (isset($_POST['cgShippingAddressPostalCode'])) ? $_POST['cgShippingAddressPostalCode'] : '';
 $ShippingAddressCountryShort = (isset($_POST['cgShippingAddressCountryShort'])) ? $_POST['cgShippingAddressCountryShort'] : '';
 $ShippingAddressCountryTranslation = (isset($_POST['cgShippingAddressCountryTranslation'])) ? $_POST['cgShippingAddressCountryTranslation'] : '';
+if(empty($ShippingAddressCountryShort)){
+	$ShippingAddressCountryTranslation = '';
+}
 
 $DefaultShipping = round(floatval($_POST['DefaultShipping']),2);
 $DefaultTax = round(floatval($_POST['TaxPercentageDefault']),2);
@@ -115,10 +369,12 @@ $alternativeShippingTotalTaxValue = round(floatval($_POST['alternativeShippingTo
 //$PriceTotalNet = $PriceTotalGrossItemsWithShipping - $TaxValueTotalItems;
 
 $itemHasDefaultShipping = false;
+$hasShippingAddressRequired = false;
 $PriceTotalNetItems = 0;
 foreach ($_POST['purchase_units'][0]['items'] as $key => $item){
 	if(!empty($item['IsShipping'])){
-		if(!empty($item['alternative_shipping_amount_value_gross'])){
+		$hasShippingAddressRequired = true;
+		if(cg_ecommerce_item_has_alternative_shipping($item)){
 		}else{
 			$itemHasDefaultShipping = true;
 		}
@@ -127,6 +383,40 @@ foreach ($_POST['purchase_units'][0]['items'] as $key => $item){
 	$PriceTotalNet = $PriceUnitNet*intval($item['quantity']);
 	$PriceTotalNetItems = $PriceTotalNetItems+$PriceTotalNet;
 }
+
+$billingAddressRequiredFields = array(
+	$InvoiceAddressFirstName,
+	$InvoiceAddressLastName,
+	$InvoiceAddressLine1,
+	$InvoiceAddressCity,
+	$InvoiceAddressPostalCode,
+	$InvoiceAddressCountryShort
+);
+
+foreach($isFreeCheckout ? array() : $billingAddressRequiredFields as $billingAddressRequiredField){
+	if(trim((string)$billingAddressRequiredField)===''){
+		$outputTransactionError('Please complete the required billing address fields.');
+	}
+}
+
+if($hasShippingAddressRequired){
+	$shippingAddressRequiredFields = array(
+		$ShippingAddressFirstName,
+		$ShippingAddressLastName,
+		$ShippingAddressLine1,
+		$ShippingAddressCity,
+		$ShippingAddressPostalCode,
+		$ShippingAddressCountryShort
+	);
+
+	foreach($shippingAddressRequiredFields as $shippingAddressRequiredField){
+		if(trim((string)$shippingAddressRequiredField)===''){
+			$outputTransactionError('Please complete the required shipping address fields.');
+		}
+	}
+}
+
+$InvoiceAddressForHtmlOutput = cg_ecommerce_create_invoice_address_for_html_output($InvoiceAddressFirstName,$InvoiceAddressLastName,$InvoiceAddressCompany,$InvoiceAddressLine1,$InvoiceAddressLine2,$InvoiceAddressStateShort,$InvoiceAddressCountryShort,$InvoiceAddressCity,$InvoiceAddressPostalCode,$InvoiceAddressStateTranslation,$EUshortcodes,$InvoiceAddressCountryTranslation,$EcommerceTaxNr,$language_VatNumber);
 
 if($itemHasDefaultShipping){
     //var_dump('$alternativeShippingTotalTaxValue');
@@ -159,13 +449,10 @@ if($itemHasDefaultShipping){
 //var_dump('($alternativeShippingTotal)');
 //var_dump(($alternativeShippingTotal));
 
-$PriceTotalNetItemsWithShipping = $PriceTotalNetItems+($alternativeShippingTotal-$alternativeShippingTotalTaxValue);
-$PriceTotalGrossItems = $PriceTotalGrossItemsWithShipping - $alternativeShippingTotal;
-
-if($itemHasDefaultShipping){
-	$PriceTotalNetItemsWithShipping = $PriceTotalNetItemsWithShipping+$ShippingNet;
-	$PriceTotalGrossItems = $PriceTotalGrossItems - $ShippingGross;
-}
+// Persist the same totals that were verified against the payment provider.
+$PriceTotalNetItems = $authoritativeCart['PriceTotalNetItems'];
+$PriceTotalNetItemsWithShipping = $authoritativeCart['PriceTotalNetItemsWithShipping'];
+$PriceTotalGrossItems = $authoritativeCart['PriceTotalGrossItems'];
 
 //var_dump('$PriceTotalNetItemsWithShipping');
 //var_dump($PriceTotalNetItemsWithShipping);
@@ -185,33 +472,73 @@ $ShippingTotal = round(floatval($_POST['purchase_units'][0]['amount']['breakdown
 $CurrencyShort = $_POST['purchase_units'][0]['amount']['currency_code'];
 $CurrencyPosition = $_POST['CurrencyPosition'];
 $TaxPercentageDefault = $_POST['TaxPercentageDefault'];
-$TaxPercentageDefaultToShow = number_format(floatval($TaxPercentageDefault),2,$PriceDivider);
+$ThousandsSeparator = '.';
+if($PriceDivider=='.'){
+    $ThousandsSeparator = ',';
+}
+$TaxPercentageDefaultToShow = number_format(floatval($TaxPercentageDefault),2,$PriceDivider,$ThousandsSeparator);
 //var_dump('$TaxPercentageDefaultToShow');
 //var_dump($TaxPercentageDefaultToShow);
-$PayerEmail = $_POST['payer']['email_address'];
+if($StripeEmail){
+	$PayerEmail = $StripeEmail;
+}else{
+	$PayerEmail = $_POST['payer']['email_address'];
+}
 
 $WpUserId = 0;
 if (is_user_logged_in()) {
     $WpUserId = get_current_user_id();
 }
 $IP = cg1l_sanitize_method(cg_get_user_ip());
+if(empty($_POST['id'])){// id is PayPalTransactionId
+	$_POST['id'] = '';
+}
 $PayPalTransactionId = $_POST['id'];
-$captureStatus = $_POST['status'];
 $LogFilePath = serialize($_POST);
 $OrderId = 0;
 
-$PaymentType = 'paypal';
-$PaymentOrderType = 'capture';
-
-$IsTest = 0;
-if($_POST['isSandbox']=='true'){// has to be checked this way because of mixed sent data (rawdata as string) the true is a string
-    $Environment = 'sandbox';
-    $IsTest = 1;
-}else{
-    $Environment = 'live';
+$ProviderTransactionId = ($PaymentType === 'stripe') ? $StripePiId : $PayPalTransactionId;
+$paymentTransactionGuard = $isFreeCheckout ? array('success'=>true,'lock_name'=>'') : cg_ecommerce_begin_payment_transaction_processing($PaymentType,$IsTest,$ProviderTransactionId,5);
+if(empty($paymentTransactionGuard['success'])){
+	if($paymentTransactionGuard['code'] === 'incomplete_order'){
+		$outputTransactionError('The payment was received, but the order is incomplete. Please contact the site administrator. Do not pay again.');
+	}elseif($paymentTransactionGuard['code'] === 'already_processed'){
+		$outputTransactionError('This payment has already been processed. Please use the order link from your confirmation email.');
+	}elseif($paymentTransactionGuard['code'] === 'transaction_busy'){
+		$outputTransactionError('This payment is currently being processed. Please wait a moment and check your confirmation email before trying again.');
+	}else{
+		$outputTransactionError(cg_ecommerce_get_reload_checkout_error());
+	}
 }
 
-$captureId = isset($_POST['id']) ? $_POST['id'] : 'no-capture-id' ;
+$PaymentTransactionLockName = $paymentTransactionGuard['lock_name'];
+$orderSaveLockName = $isFreeCheckout ? $GLOBALS['cgFreeCheckoutContext']['lock_name'] : $PaymentTransactionLockName;
+$orderSaveError = $isFreeCheckout ? 'The order could not be completed. Please contact the site administrator.' : 'The payment was received, but the order is incomplete. Please contact the site administrator. Do not pay again.';
+register_shutdown_function('cg_ecommerce_release_payment_transaction_lock',$PaymentTransactionLockName);
+
+$beforeFilter = array();
+if($IsFullPaid){
+	$paymentFilterData = cg_ecommerce_prepare_payment_filter_data($_POST,$SENT_POST,$WpUserId);
+	$beforeFilter = cg_ecommerce_apply_before_payment_processing_filter($paymentFilterData);
+}
+
+if($PaymentType === 'stripe'){
+	$StripeCustomer = cg_stripe_list_customers($StripeEmail,$secret);
+	if(empty($StripeCustomer)){
+		// create customer
+		$StripeCustomer = cg_stripe_create_customer($StripeEmail,$secret);
+	}else{
+		// update customers address
+		$StripeCustomer = cg_stripe_update_customers($StripeEmail,$secret,$StripeCustomer['id']);
+	}
+
+	//cg_stripe_attach_customer_to_payment_method($secret,$StripePiPaymentMethodId,$StripeCustomer['id']);
+	// $StripePiPaymentMethodName = cg_stripe_update_payment_method($secret,$StripePiPaymentMethodId,$StripeEmail);
+	$StripePiPaymentMethodName = cg_stripe_get_payment_method($secret,$StripePiPaymentMethodId);
+}
+
+$PaymentOrderType = $isFreeCheckout ? 'free' : 'capture';
+
 $captureId = $_POST['id'].time();
 if($Environment=='sandbox'){
     $databaseToSaveLogFilePathPart = '/contest-gallery/ecommerce/test-environment/logs/'.$year.'/'.$month;
@@ -232,8 +559,12 @@ $ecommerceLogsHtaccess = $ecommerceLogsFolder.'/.htaccess';
 if(!file_exists($ecommerceLogsHtaccess)){
     $denyFromAllContent = <<<HEREDOC
 <Files "*">
-order deny, allow
-deny from all
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
 </Files>
 HEREDOC;
     file_put_contents($ecommerceLogsHtaccess,$denyFromAllContent);
@@ -241,7 +572,7 @@ HEREDOC;
 }
 
 //$logName = 'log-'.$year.$month.$day.'-'.date('H').date('i').date('s').'.json';
-$logName = 'log-'.$year.$month.$day.'-'.date('H').date('i').date('s').'-'.$PayerEmail;
+$logName = 'log-'.$year.$month.$day.'-'.date('H').date('i').date('s').'-'.sanitize_file_name($PayerEmail);
 $databaseToSaveLogFilePath = $databaseToSaveLogFilePathPart.'/'.$logName.'-'.$captureId.'.json';
 $logFilePath = $ecommerceLogsFolder.'/'.$logName.'-'.$captureId.'.json';
 $soldDownloadsFolder = $wp_upload_dir['basedir'].'/contest-gallery/ecommerce/sold-downloads';
@@ -254,7 +585,7 @@ if(file_exists($logFilePath)){
         $i++;
     }while(file_exists($logFilePath));
 }
-// LOGS DOCH IN DER DATENBANK speichern zwecks adresse anzeigen dann nützlich, in der datenbank ist es immer und alles kann nachgebaut werden daraus
+// DO save LOGS IN THE DATABASE for the purpose of showing addresses later, it's always in the database and everything can be rebuilt from it
 //var_dump('$logFilePath');
 //var_dump($logFilePath);
 
@@ -264,18 +595,9 @@ file_put_contents($logFilePath,json_encode($_POST));
 
 //var_dump(123);
 
-//if(!empty($captureId)){
-if(true){
-
     //$OrderId = 1;
 
-    $isCaptureIdExists = $wpdb->get_var("SELECT COUNT(*) as NumberOfRows FROM $tablename_ecommerce_orders WHERE PayPalTransactionId = '$captureId' LIMIT 1");
-
 	//var_dump('done');
-
-    // to go sure that ecommerce processing is not done twice
-    //if(empty($isCaptureIdExists)){
-    if(true){
 
         /*
     echo "<pre>";
@@ -292,14 +614,17 @@ if(true){
     $CreatedYear = cg_get_time_based_on_wp_timezone_conf($time,'Y');
 
     // client
-    $wpdb->query( $wpdb->prepare(
+    if(!cg_ecommerce_payment_lock_is_owned($orderSaveLockName)){$outputTransactionError($orderSaveError);}
+    $orderInsertResult = $wpdb->query( $wpdb->prepare(
         "
                 INSERT INTO $tablename_ecommerce_orders  
                 ( id, GalleryID, PriceTotalNetItems, PriceTotalNetItemsWithShipping,PriceTotalGrossItems, PriceTotalGrossItemsWithShipping, ShippingTotal, 
                  ShippingNet, ShippingGross, ShippingTaxValue,TaxPercentageDefault,
                  CurrencyShort, CurrencyPosition, WpUserId, IP, IsTest, 
-                 PaymentType, PaymentOrderType, PayPalTransactionId,LogFilePath,
-                 LogForDatabase,OrderIdHash,Tstamp,
+                 StripePiClientSecret, StripePiId, StripePiPaymentMethodId,StripePiPaymentMethodConfDetailsId,StripePiPaymentMethodName,
+                 IsFullPaid,VersionDb,VersionScripts,
+                 PaymentType, PaymentStatus, PaymentOrderType, PayPalTransactionId,LogFilePath,
+                 LogForDatabase,OrderIdHash,Tstamp, 
                  PayerEmail,TaxNr,
                 InvoiceAddressFirstName,InvoiceAddressLastName,InvoiceAddressCompany,InvoiceAddressLine1,InvoiceAddressLine2,InvoiceAddressCity,InvoiceAddressPostalCode,InvoiceAddressStateShort,InvoiceAddressStateTranslation,InvoiceAddressCountryShort,InvoiceAddressCountryTranslation,
                 ShippingAddressFirstName,ShippingAddressLastName,ShippingAddressCompany,ShippingAddressLine1,ShippingAddressLine2,ShippingAddressCity,ShippingAddressPostalCode,ShippingAddressStateShort,ShippingAddressStateTranslation,ShippingAddressCountryShort,ShippingAddressCountryTranslation,
@@ -308,7 +633,9 @@ if(true){
                 VALUES ( %s,%d,%f,%f,%f,%f,%f,
                         %f,%f,%f,%f,
                         %s,%s,%d,%s,%d,
-                        %s,%s,%s,%s,
+                        %s,%s,%s,%s,%s,
+                        %d,%f,%s,
+                        %s,%s,%s,%s,%s,
                         %s,%s,%d,
                         %s,%s,
                         %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,
@@ -319,7 +646,9 @@ if(true){
         '',intval($_POST['usedGid']),$PriceTotalNetItems, $PriceTotalNetItemsWithShipping, $PriceTotalGrossItems, $PriceTotalGrossItemsWithShipping, $ShippingTotal,
 	    $ShippingNet, $ShippingGross, $ShippingTaxValue, $TaxPercentageDefault,
 	    $CurrencyShort,$CurrencyPosition,$WpUserId,$IP, $IsTest,
-        $PaymentType, $PaymentOrderType, $PayPalTransactionId,'WP_UPLOAD_DIR'.$databaseToSaveLogFilePath,
+	    '', $StripePiId, $StripePiPaymentMethodId,$StripePiPaymentMethodConfDetailsId,$StripePiPaymentMethodName,
+	    0,$VersionDb,$VersionForScripts,
+        $PaymentType, $PaymentStatus, $PaymentOrderType, $PayPalTransactionId,'WP_UPLOAD_DIR'.$databaseToSaveLogFilePath,
         serialize($LogForDatabase),'',$time,
         $PayerEmail,$EcommerceTaxNr,
 	    $InvoiceAddressFirstName,$InvoiceAddressLastName,$InvoiceAddressCompany,$InvoiceAddressLine1,$InvoiceAddressLine2,$InvoiceAddressCity,$InvoiceAddressPostalCode,$InvoiceAddressStateShort,$InvoiceAddressStateTranslation,$InvoiceAddressCountryShort,$InvoiceAddressCountryTranslation,
@@ -327,305 +656,92 @@ if(true){
 	    $Version,$CreatedMonth,$CreatedYear,$CreatedDateWP
     ));
 
+	if((int)$orderInsertResult !== 1 || empty($wpdb->insert_id)){
+		$outputTransactionError($orderSaveError);
+	}
+
 	//var_dump('$InvoiceAddressFirstName after insert');
 	//var_dump($InvoiceAddressFirstName);
-
-	 //  $wpdb->show_errors(); //setting the Show or Display errors option to true
-	//	var_dump(3344555);
-	   //var_dump('$wpdb-> ORDER print_error();');
-	    //var_dump($wpdb->print_error());
+/*
+	  $wpdb->show_errors(); //setting the Show or Display errors option to true
+		var_dump(3344555);
+	  var_dump('$wpdb-> ORDER print_error();');
+ var_dump($wpdb->print_error());
+*/
 
 	    $OrderId = $wpdb->insert_id;
     $ParentOrder = $OrderId;
     $createdOrderId =  $OrderId;
 
-    $OrderIdHash = md5($PayPalTransactionId.uniqid(time()).time());
+    if(
+        $IsTest && $cgPaidActionsSandboxToken!=='' && $cgPaidActionsCheckoutMode==='sandbox' &&
+        !empty($GLOBALS['cgPaidActionsSandboxCheckoutContext']) && function_exists('cg_paid_actions_mark_sandbox_order')
+    ){
+        cg_paid_actions_mark_sandbox_order($OrderId,$GLOBALS['cgPaidActionsSandboxCheckoutContext']);
+    }
 
-    $wpdb->update(
+    $OrderIdHash = '';
+    if(function_exists('random_bytes')){
+        try{
+            $OrderIdHash = bin2hex(call_user_func('random_bytes', 16));
+        }catch(Exception $e){
+            $OrderIdHash = '';
+        }
+    }
+    if(empty($OrderIdHash)){
+        $OrderIdHash = wp_generate_password(32,false,false);
+    }
+
+    $orderHashUpdateResult = $wpdb->update(
         "$tablename_ecommerce_orders",
         array('OrderIdHash' => $OrderIdHash, 'OrderNumber' => $OrderIdHash),
         array('id' => $OrderId),
         array('%s','%s'),
         array('%d')
     );
+    if((int)$orderHashUpdateResult !== 1){$outputTransactionError($orderSaveError);}
+
+    if($PaymentType=='stripe'){
+	    $_POST['payer']['email_address'] = $StripeEmail;
+    }
 
     $payer_email = $_POST['payer']['email_address'];
 
     //
     //if(true){
 
-        $itemHasTax = false;
-        $itemHasShipping = false;
         $hasDownload = false;
 
 	    $currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
 	    $CurrencySymbol = $currenciesArray[$CurrencyShort];
 
-	    $ordersummaryandpage = '<table>';
-	    $ordersummaryandpage .= '<tr><td><b>'.$language_OrderNumber.':</b><br><br></td><td style="padding-left:30px;">'.$OrderIdHash.'<br><br></td></tr>';
-
-        foreach ($_POST['purchase_units'][0]['items'] as $key => $item){
-
-	        //var_dump('$item');
-            /*echo "<pre>";
-                print_r($item);
-            echo "</pre>";*/
-
-	        $IsService = false;
-            $IsShipping = false;
-            $IsAlternativeShipping = false;
-            $IsDownload = false;
-	        $IsUpload = false;
-            $Shipping = 0;
-            $TaxValue = 0;
-            $DownloadKey = '';
-            $ServiceKey = '';
-            $entryId = intval($item['EcommerceEntryID']);
-            $WpUploads = serialize($item['WpUploads']);
-
-	        $WpUploadFilesForSale = $item['RawData']['ecommerceData']['WpUploadFilesForSale'];
-	        //var_dump('MultipleFilesParsed123');
-	        //var_dump('$WpUploadFilesForSale');
-	        //var_dump($WpUploadFilesForSale);
-            if(!empty($WpUploadFilesForSale)){
-	            $WpUploadFilesForSale = serialize($WpUploadFilesForSale);
-            }else{
-	            $WpUploadFilesForSale = '';
-            }
-	        //var_dump('raw data after');
-	        /*echo "<pre>";
-	        print_r($item['RawData']);
-	        echo "</pre>";*/
-
-	        //var_dump('realGid123');
-	        //var_dump($item['RawData']['realGid']);
-
-	        $GalleryID = intval($item['RawData']['realGid']);
-	        $RawData = serialize($item['RawData']);
-
-	        $AlternativeShippingGross = 0;
-	        $AlternativeShippingNet = 0;
-	        $AlternateShippingTaxValue = 0;
-
-            if(!empty($item['IsShipping'])){
-                $IsShipping = true;
-	            $itemHasShipping = true;
-                if(!empty($item['alternative_shipping_amount_value_gross'])){
-                    $IsAlternativeShipping = true;
-	                $AlternativeShippingGross = round(floatval($item['alternative_shipping_amount_value_gross']),2);
-	                $AlternativeShippingNet = round(floatval($item['alternative_shipping_amount_value_net']),2);
-	                //var_dump('$IsAlternativeShipping');
-	                //var_dump($IsAlternativeShipping);
-	                //var_dump($AlternativeShippingGross);
-	                //var_dump($AlternativeShippingNet);
-                    $AlternateShippingTaxValue = $AlternativeShippingGross - $AlternativeShippingNet;
-                }else{
-	                if(!empty($item['IsAlternativeShipping'])){// might be IsAlternativeShipping with alternative_shipping_amount_value_gross 0
-		                $IsAlternativeShipping = true;
-	                }
-                }
-            }else if($item['IsService']){
-	            //var_dump('$IsService123');
-	            //var_dump($IsService);
-	            $IsService = true;
-            }else if($item['IsUpload']){
-	            //var_dump('$IsService123');
-	            //var_dump($IsService);
-	            $IsUpload = true;
-            }else{
-	            $hasDownload = true;
-                $IsDownload = true;
-            }
-
-            if(!empty($item['tax'])){
-                $TaxValue = round(floatval($item['tax']['value']),2);
-            }
-
-	        $TaxPercentage = 0;
-
-	        if(!empty($item['tax_percentage'])){
-                $TaxPercentage = round(floatval($item['tax_percentage']),2);
-            }
-
-            $EcommerceEntryID = $item['EcommerceEntryID'];
-
-            $ecommerceEntryRow = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_entries WHERE id = '$EcommerceEntryID'  ORDER BY id DESC LIMIT 1");
-
-            $DownloadKeysCsvName = $ecommerceEntryRow->DownloadKeysCsvName;
-            $ServiceKeysCsvName = $ecommerceEntryRow->ServiceKeysCsvName;
-            $realId = $ecommerceEntryRow->pid;
-
-            if(!empty($DownloadKeysCsvName) && $IsDownload){
-                $DownloadKey = cg_get_set_key($GalleryID,$realId,$DownloadKeysCsvName,'',$PayerEmail,$captureId,$time);
-            }
-
-            if(!empty($ServiceKeysCsvName) && $IsService){
-                $ServiceKey = cg_get_set_key($GalleryID,$realId,'',$ServiceKeysCsvName,$PayerEmail,$captureId,$time);
-            }
-
-	        $PriceUnitNet = round(floatval($item['unit_amount']['value']),2);
-	        $_POST['purchase_units'][0]['items'][$key]['PriceUnitNet'] = $PriceUnitNet;
-	        $PriceTotalNet = $PriceUnitNet*intval($item['quantity']);
-	        $_POST['purchase_units'][0]['items'][$key]['PriceTotalNet'] = $PriceTotalNet;
-	        $PriceUnitGross = $PriceUnitNet + round(floatval($item['tax']['value']),2);
-	        $PriceTotalGross = $PriceUnitGross * intval($item['quantity']);
-	        $_POST['purchase_units'][0]['items'][$key]['PriceUnitGross'] = $PriceUnitGross;
-	        $_POST['purchase_units'][0]['items'][$key]['PriceTotalGross'] = $PriceTotalGross;
-	        $TaxValueUnit = round(floatval($item['tax']['value']),2);
-	        $_POST['purchase_units'][0]['items'][$key]['TaxValueUnit'] = $TaxValueUnit;
-	        $TaxValueTotal = $TaxValueUnit * intval($item['quantity']);
-	        $_POST['purchase_units'][0]['items'][$key]['TaxValueTotal'] = $TaxValueTotal;
-
-	        $_POST['purchase_units'][0]['items'][$key]['AlternativeShippingGross'] = $AlternativeShippingGross;
-	        $_POST['purchase_units'][0]['items'][$key]['AlternativeShippingNet'] = $AlternativeShippingNet;
-	        $_POST['purchase_units'][0]['items'][$key]['AlternateShippingTaxValue'] = $AlternateShippingTaxValue;
-	        $_POST['purchase_units'][0]['items'][$key]['TaxValue'] = $TaxValue;
-	        $_POST['purchase_units'][0]['items'][$key]['TaxPercentage'] = $TaxPercentage;
-
-	        $_POST['purchase_units'][0]['items'][$key]['TaxPercentageToShow']=cg_ecommerce_price_to_show($currenciesArray,'%','right',$PriceDivider,$TaxPercentage);
-
-	        if($TaxPercentage){
-	            $itemHasTax = true;
-            }
-
-	        //var_dump('$currenciesArray 123');
-	        //var_dump($currenciesArray);
-	        //var_dump('$PriceTotalGross 123');
-	        //var_dump($PriceTotalGross);
-	        //var_dump('$CurrencyShort 123');
-	        //var_dump($CurrencyShort);
-	        //var_dump('$CurrencyPosition 123');
-	        //var_dump($CurrencyPosition);
-	        //var_dump('$PriceDivider 123');
-	        //var_dump($PriceDivider);
-
-	        $PriceTotalGrossToShow = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$PriceTotalGross);
-
-            if(intval($item['quantity'])>1){
-	            $PriceUnitNetToShow = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$PriceUnitNet);
-	            $PriceTotalGrossToShow .= ' ('.$item['quantity'] .'*'. $PriceUnitNetToShow .')';
-            }
-
-	        //var_dump('$PriceTotalGrossToShow 123');
-	        //var_dump($PriceTotalGrossToShow);
-
-            $nameForMailToShow = ((strlen($item['name'])>70) ? substr($item['name'],0,70).'...' : $item['name']);
-
-	        $ordersummaryandpage .= '<tr><td><b>'.$nameForMailToShow.':</b> </td><td style="padding-left:30px;">'.$PriceTotalGrossToShow.'</td></tr>';
-            if(!empty($DownloadKey) && $IsDownload && $captureStatus=='COMPLETED' && empty($beforeFilter['ownKeys'][$realId]['DownloadKey'])){
-	            $SENT_POST['ownKeys'][$realId] = $DownloadKey;
-	            $ordersummaryandpage .= '<tr><td><b>'.$nameForMailToShow.' '.$language_Key.':</b> </td><td style="padding-left:30px;">'.$DownloadKey.'</td></tr>';
-            }else if(!empty($ServiceKey) && $IsService && $captureStatus=='COMPLETED' && empty($beforeFilter['ownKeys'][$realId]['ServiceKey'])){
-	            $SENT_POST['ownKeys'][$realId] = $ServiceKey;
-	            $ordersummaryandpage .= '<tr><td><b>'.$nameForMailToShow.' '.$language_Key.':</b> </td><td style="padding-left:30px;">'.$ServiceKey.'</td></tr>';
-            }else if(!empty($beforeFilter['ownKeys'][$realId]['DownloadKey'])){
-	            $DownloadKey = $beforeFilter['ownKeys'][$realId]['DownloadKey'];
-	            $SENT_POST['ownKeys'][$realId] = $DownloadKey;
-	            $ordersummaryandpage .= '<tr><td><b>'.$nameForMailToShow.' '.$language_Key.':</b> </td><td style="padding-left:30px;">'.$DownloadKey.'</td></tr>';
-            }else if(!empty($beforeFilter['ownKeys'][$realId]['ServiceKey'])){
-	            $ServiceKey = $beforeFilter['ownKeys'][$realId]['ServiceKey'];
-	            $SENT_POST['ownKeys'][$realId] = $ServiceKey;
-	            $ordersummaryandpage .= '<tr><td><b>'.$nameForMailToShow .' '.$language_Key.':</b> </td><td style="padding-left:30px;">'.$ServiceKey.'</td></tr>';
-            }
-
-			if(!empty($AlternativeShippingGross)){
-				$AlternativeShippingGrossToShow = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$AlternativeShippingGross);
-				$ordersummaryandpage .= '<tr><td><b>'.$language_AlternativeShipping.':</b> </td><td style="padding-left:30px;">'.$AlternativeShippingGrossToShow.'</td></tr>';
-			}
-
-	        $ordersummaryandpage .= '<tr><td>&nbsp;</td><td>&nbsp;</td></tr>';
-
-            $SaleTitle = contest_gal1ery_htmlentities_and_preg_replace($item['name']);
-            $SaleDescription = contest_gal1ery_htmlentities_and_preg_replace($item['description']);
-
-	        $wpdb->query( $wpdb->prepare(
-                "
-					INSERT INTO $tablename_ecommerce_orders_items  
-					(
-					 id, pid, GalleryID, ParentOrder,TaxValueUnit,TaxValueTotal,
-					 PriceUnitNet, PriceUnitGross, PriceTotalNet, PriceTotalGross, 
-					 Units, SaleTitle,SaleDescription,IsShipping,IsAlternativeShipping,IsDownload,IsService,IsUpload,
-					 AlternativeShippingGross,AlternativeShippingNet,AlternateShippingTaxValue,
-					 TaxPercentage,
-					 DownloadKey,ServiceKey,WpUploads,RawData,WpUploadFilesForSale)
-					VALUES ( 
-					        %s,%d,%d,%d,%f,%f,
-					        %f,%f,%f,%f,
-					        %d,%s,%s,%d,%d,%d,%d,%d,
-					        %f,%f,%f,
-					        %f,
-					        %s,%s,%s,%s,%s)
-				",
-                '',$realId,$GalleryID,$ParentOrder,$TaxValueUnit,$TaxValueTotal,
-                $PriceUnitNet, $PriceUnitGross, $PriceTotalNet, $PriceTotalGross,
-                intval($item['quantity']),$SaleTitle,$SaleDescription,$IsShipping,$IsAlternativeShipping,$IsDownload,$IsService,$IsUpload,
-                $AlternativeShippingGross,$AlternativeShippingNet,$AlternateShippingTaxValue,
-                $TaxPercentage,
-                $DownloadKey,$ServiceKey,$WpUploads,$RawData,$WpUploadFilesForSale
-            ));
-
-           $wpdb->show_errors(); //setting the Show or Display errors option to true
-
-	        //var_dump('$wpdb->print_error();');
-	        //var_dump($wpdb->print_error());
-
-            $itemId = $wpdb->insert_id;
-
-	        //var_dump('$itemId');
-	        //var_dump($itemId);
-
-	        //var_dump('$IsDownload');
-	        //var_dump($IsDownload);
-
-            // copy sold wp uploads to sold folder so always available
-	        /*
-            if($IsDownload){
-                foreach (unserialize($WpUploads) as $WpUpload){
-	                //var_dump('$WpUpload sold');
-	                //var_dump($WpUpload);
-                    $soldDownloadsFolderWpUpload = $soldDownloadsFolder.'/wp-upload-id-'.$WpUpload;
-	                //var_dump('$soldDownloadsFolderWpUpload');
-	                //var_dump($soldDownloadsFolderWpUpload);
-                    if(!is_dir($soldDownloadsFolderWpUpload)){// then must already exist for wp upload id
-	                    mkdir($soldDownloadsFolderWpUpload,0755,true);
-	                    $ecommerceFileFolder = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/ecommerce/real-id-'.$realId.'/wp-upload-id-'.$WpUpload;
-	                    //var_dump('$ecommerceFileFolder');
-	                    //var_dump($ecommerceFileFolder);
-                        $folderData = scandir($ecommerceFileFolder);
-                        foreach ($folderData as $filename){
-                            if($filename!='.' && $filename!='..'){
-	                            //var_dump('copy');
-                                copy($ecommerceFileFolder.'/'.$filename, $soldDownloadsFolderWpUpload.'/'.$filename);
-                            }
-                        }
-                    }
-                }
-            }*/
-        }
-
-	    if(!empty($ShippingGross) && $itemHasDefaultShipping){
-		    $ShippingGrossToShow = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$ShippingGross);
-		    $ordersummaryandpage .= '<tr><td><b>'.$language_StandardShippingCosts.':</b> </td><td style="padding-left:30px;">'.$ShippingGrossToShow.'</td></tr>';
+	    $processingData = cg_ecommerce_payment_processing_data($LogForDatabase, $OrderIdHash,$PayerEmail,$PayPalTransactionId,$time,$PriceDivider,$PaymentStatus,$ParentOrder, $PriceTotalGrossItemsWithShipping,true,false,0,$IsFullPaid,$OrderIdHash,$beforeFilter);
+	    if(is_wp_error($processingData) || !cg_ecommerce_complete_saved_order($OrderId,$OrderIdHash,$processingData['LogForDatabase'],$PaymentStatus,$orderSaveLockName)){
+	        $outputTransactionError($orderSaveError);
 	    }
 
-	    $totalPriceToShow = cg_ecommerce_price_to_show($currenciesArray,$CurrencyShort,$CurrencyPosition,$PriceDivider,$PriceTotalGrossItemsWithShipping);
+	    if($IsFullPaid && function_exists('cg_paid_actions_grant_order')){
+		    cg_paid_actions_grant_order($OrderId);
+	    }
 
-	    $ordersummaryandpage .= '<tr><td><br><b>'.$language_TotalGross.':</b></td><td style="padding-left:30px;"><br>'.$totalPriceToShow.'</td></tr>';
-
-	    $ordersummaryandpage .= '</table>';
-
-        if($itemHasTax || ($itemHasShipping && $TaxPercentageDefault)){
-	        $hasTaxToShow = true;
-        }
+	    $hasDownload = $processingData['hasDownload'];
+        $itemHasShipping = $processingData['itemHasShipping'];
+        $ordersummaryandpage = $processingData['ordersummaryandpage'];
 
         $invoiceFilePath = '';
-        $HasInvoice = false;
 	    $cgProVersion = contest_gal1ery_key_check();
 
+        $invoiceData = [
+            'InvoiceNumber' => '',
+            'ecommerceInvoicesFolder' => '',
+            'invoiceFilePath' => ''
+        ];
+
 	    ###PRO###
-	    if($CreateInvoice && $cgProVersion && cg_get_version()=='contest-gallery-pro'){
-		    $HasInvoice = true;
-		    include ('ecommerce-payment-processing-create-invoice.php');
+	    if($CreateInvoice && $cgProVersion && cg_get_version()=='contest-gallery-pro' && $IsFullPaid){
+            $invoiceData = cg_ecommerce_payment_processing_create_invoice($createdOrderId);
+		    // order might be modified, by adding invoice
+		    $Order = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE id = '$OrderId' LIMIT 1");
 	    }
 	    ###PRO-END###
 
@@ -633,92 +749,34 @@ if(true){
 	    //var_dump(        '$OrderId');
 	    //var_dump(        $OrderId);
 
-	    $ecommerce_options = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1");
-
-	    $SendOrderConfirmationMail = $ecommerce_options->SendOrderConfirmationMail;
-        $header = $ecommerce_options->OrderConfirmationMailHeader;
-        $reply = $ecommerce_options->OrderConfirmationMailReply;
-        $cc = $ecommerce_options->OrderConfirmationMailCc;
-        $bcc = $ecommerce_options->OrderConfirmationMailBcc;
-        $CreateInvoice = $ecommerce_options->CreateInvoice;
-        $subject = contest_gal1ery_convert_for_html_output($ecommerce_options->OrderConfirmationMailSubject);
-        $Msg = contest_gal1ery_convert_for_html_output_without_nl2br($ecommerce_options->OrderConfirmationMail);
-        $url = trim(sanitize_text_field($ecommerce_options->OCMailOrderSummaryURL))."?order_id=$OrderId";
-
-        $replacePosUrl = '$order$';
-
-	    $ordersummaryandpage .= '<br><a href="'.$ecommerce_options->ForwardAfterPurchaseUrl.'?cg_order='.$OrderIdHash.'" target="_blank" >'.$language_FullOrderDetails.(($hasDownload) ? ' ('.$language_Download.')' : '').'</a><br>';
-
-        if(stripos($Msg,$replacePosUrl)!==false){
-            $Msg = str_ireplace($replacePosUrl, $ordersummaryandpage, $Msg);
+        if($isFreeCheckout){
+            cg_ecommerce_free_checkout_complete($OrderIdHash);
         }
+        $SendOrderConfirmationMail = $ecommerce_options->SendOrderConfirmationMail;
 
-        $headers = array();
-        $headers[] = "From: $header <". html_entity_decode(strip_tags($reply)) . ">\r\n";
-        $headers[] = "Reply-To: ". strip_tags($reply) . "\r\n";
+        $CreateInvoice = $isFreeCheckout ? 0 : $ecommerce_options->CreateInvoice;
 
-        if(strpos($cc,';')){
-            $cc = explode(';',$cc);
-            foreach($cc as $ccValue){
-                $ccValue = trim($ccValue);
-                $headers[] = "CC: $ccValue\r\n";
-            }
-        }else{
-            $headers[] = "CC: $cc\r\n";
-        }
+        // to do here
+        $mailData = cg_ecommerce_prepare_payment_mail($ecommerce_options, $OrderId, $OrderIdHash, $ordersummaryandpage,$hasDownload,$language_FullOrderDetails,$language_Download);
 
-        if(strpos($bcc,';')){
-            $bcc = explode(';',$bcc);
-            foreach($bcc as $bccValue){
-                $bccValue = trim($bccValue);
-                $headers[] = "BCC: $bccValue\r\n";
-            }
-        }
-        else{
-            $headers[] = "BCC: $bcc\r\n";
-        }
-
-        $headers[] = "MIME-Version: 1.0\r\n";
-        $headers[] = "Content-Type: text/html; charset=utf-8\r\n";
-
-        global $cgMailAction;
-        global $cgMailGalleryId;
-        global $cgIsGeneral;
-        $cgMailAction = "Order confirmation e-mail";
-        $cgMailGalleryId = 0;
-        $cgIsGeneral = true;
-        add_action( 'wp_mail_failed', 'cg_on_wp_mail_error', 10, 1 );
-
-	    if($CreateInvoice && $SendInvoice && $SendOrderConfirmationMail == 1){
-            if($InvoiceNumber){
-	            $invoiceFilePathForUser = $ecommerceInvoicesFolder."/invoice-".$InvoiceNumber.'.pdf';
-	            copy($invoiceFilePath, $invoiceFilePathForUser);
-	            $attachments = array($invoiceFilePathForUser);
-            }else{
-	            $attachments = array($invoiceFilePath);
-            }
-		    //var_dump('before wp mail');
-            wp_mail($payer_email, $subject, $Msg, $headers, $attachments);
-		    if($InvoiceNumber){
-                unlink($invoiceFilePathForUser);
-		    }
-        }else{
-		    if($SendOrderConfirmationMail == 1){
-			    wp_mail($payer_email, $subject, $Msg, $headers);
-		    }
-        }
+        cg_ecommerce_payment_processing_mail($CreateInvoice, $SendInvoice, $SendOrderConfirmationMail, $IsFullPaid,$invoiceData['InvoiceNumber'],$invoiceData['ecommerceInvoicesFolder'],$invoiceData['invoiceFilePath'],$payer_email, $mailData['subject'], $mailData['Msg'], $mailData['headers']);
 
         //$attachments = array(ABSPATH . '/uploads/abc.png');
         //wp_mail($email, 'Testing Attachment' , 'This is subscription','This is for header',$attachments);
 	    //var_dump('ForwardAfterPurchaseUrl');
 	    //var_dump($ecommerce_options->ForwardAfterPurchaseUrl."?cg_order=$OrderIdHash");
 
-	    apply_filters( 'cg_filter_after_ecommerce_payment_processing', $SENT_POST);
+	    if($IsFullPaid){
+		    $afterFilterData = cg_ecommerce_prepare_after_payment_processing_filter_data($processingData['LogForDatabase'],$beforeFilter,$processingData['ownKeys'],$WpUserId);
+		    apply_filters( 'cg_filter_after_ecommerce_payment_processing', $afterFilterData);
+	    }
 
+		if(!empty($PaymentTransactionLockName)){
+			cg_ecommerce_release_payment_transaction_lock($PaymentTransactionLockName);
+			$PaymentTransactionLockName = '';
+		}
+
+		if($isFreeCheckout){wp_send_json_success(cg_ecommerce_free_checkout_result($OrderIdHash));}
 		echo "###ORDERIDHASH###$OrderIdHash###ORDERIDHASH###";
-
-    }
-}
-
 
 ?>

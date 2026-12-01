@@ -149,11 +149,24 @@ cgJsClassAdmin.createRegistry.functions = {
             }
         });
 
+        // setDragAndDropEvents
         cgJsClassAdmin.options.vars.cg_registry_form_container_offset = $('#ausgabe1.cg_registry_form_container').offset().top;
+        cgJsClassAdmin.options.vars.cg_create_upload_registry_container_offset = cgJsClassAdmin.options.vars.cg_registry_form_container_offset;
+
         cgJsClassAdmin.options.vars.$cgRegFormSelect = $('#cgRegFormSelect');
         cgJsClassAdmin.options.vars.$wpadminbar = $('#wpadminbar');
         cgJsClassAdmin.options.vars.$cg_registry_form_container = $('#ausgabe1.cg_registry_form_container');
+        cgJsClassAdmin.options.vars.$cgCreateUploadSortableArea = $('#cgCreateUploadSortableArea');
         cgJsClassAdmin.options.vars.wpadminbarHeight  = cgJsClassAdmin.options.vars.$wpadminbar.height();
+
+        // setDragAndDropEvents
+        cgJsClassAdmin.createUpload.functions.setDragAndDropEvents($);
+
+        cgJsClassAdmin.index.vars.$cgCreateUploadSortableArea = cgJsClassAdmin.options.vars.$cgCreateUploadSortableArea;
+        cgJsClassAdmin.index.vars.$ausgabe1 = $('#ausgabe1');
+        cgJsClassAdmin.index.vars.$cgRightSide = $('#cgRightSide');
+
+        cgJsClassAdmin.createUpload.functions.addRightFieldOrderAndAddRowsAndColumns(jQuery);
 
     },
     collapseFields: function () {
@@ -173,13 +186,22 @@ cgJsClassAdmin.createRegistry.functions = {
     cgSortOrder: function ($) {
 
         var v = 0;
+        // Core field IDs also exist in the hidden templates. Only index live fields.
+        var $fields = $("#cg_create_user_form #cgCreateUploadSortableArea").children(".formField");
 
-        $("#ausgabe1.cg_registry_form_container .formField").each(function (i) {
+        $("#cg_create_user_form #cgRightSide .cg_row_col.cg_el[id]").map(function () {
+            var fieldId = this.id.replace(/^right/, "");
+            return $fields.filter(function () { return this.id === fieldId; }).get(0);
+        }).filter(".formField").each(function (i) {
 
             v++;
 
             $(this).find('.Field_Type').attr("name", "Field_Type[" + v + "]");
-            $(this).find('.Field_Order').attr("name", "Field_Order[" + v + "]");
+            $(this).find('.Field_Order').attr("name", "Field_Order[" + v + "]").val(v);
+            $(this).find('.RowNumber').attr("name", "RowNumber[" + v + "]");
+            $(this).find('.RowCols').attr("name", "RowCols[" + v + "]");
+            $(this).find('.RowLayout').attr("name", "RowLayout[" + v + "]");
+            $(this).find('.ColNumber').attr("name", "ColNumber[" + v + "]");
             $(this).find('.Field_Name').attr("name", "Field_Name[" + v + "]");
             $(this).find('.Field_Id').attr("name", "Field_Id[" + v + "]");
             $(this).find('.Field_Content').attr("name", "Field_Content[" + v + "]");
@@ -187,18 +209,20 @@ cgJsClassAdmin.createRegistry.functions = {
             $(this).find('.Max_Char').attr("name", "Max_Char[" + v + "]");
             $(this).find('.necessary-check').attr("name", "Necessary[" + v + "]");
             $(this).find('.necessary-hide').attr("name", "Hide[" + v + "]");
+            $(this).find('.cg_pin_field').attr("name", "PinField[" + v + "]");
+            $(this).find('.cg_public_profile_field').attr("name", "PublicProfile[" + v + "]");
 
         });
 
     },
     fDeleteFieldAndData: function ($, fieldContainerId, idToDelete) {
 
-        $("#" + fieldContainerId + "").remove();
-        $("#ausgabe1.cg_registry_form_container").append("<input type='hidden' name='deleteFieldnumber' value=" + idToDelete + ">");
+        $("#cgCreateUploadSortableArea #" + fieldContainerId + "").remove();
+        $("#ausgabe1.cg_registry_form_container").append("<input type='hidden' name='deleteFieldnumber[]' value=" + idToDelete + ">");
 
-        this.cgSortOrder($);
+        // The caller removes the preview before recalculating row/index data.
 
-        $('#submitForm').click();
+        // $('#submitForm').click();
 
     },
     cgCheckHideField: function ($) {

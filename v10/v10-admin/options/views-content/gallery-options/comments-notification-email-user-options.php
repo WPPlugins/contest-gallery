@@ -12,16 +12,23 @@ $InformUserComment = ($selectSQLemailUserComment->InformUserComment==1) ? 'check
 $InformUserCommentHeader = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->Header);
 $InformUserCommentMailInterval = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->MailInterval);
 $InformUserCommentSubject = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->Subject);
+$InformUserCommentFrom = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->FromMail);
 $InformUserCommentReply = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->Reply);
 $InformUserCommentCC = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->CC);
 $InformUserCommentBCC = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->BCC);
 $InformUserCommentURL = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->URL);
 $ContentUserCommentContent = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserComment->Content);
 
+$cgMailDeliveryCard = cg_mail_delivery_card('Entry comment notification',array(
+    'from'=>array('[name="InformUserCommentFrom"]',$InformUserCommentFrom),
+    'reply'=>array('[name="InformUserCommentReply"]',$InformUserCommentReply)
+),'The email address associated with the entry receiving a comment.');
+
 echo <<<HEREDOC
     <div class='cg_view_options_rows_container'>
         <p class='cg_view_options_rows_container_title'>Comments notification e-mail options for frontend user
-        <br><span class="cg_view_options_rows_container_title_note"><span class="cg_color_red">NOTE:</span> relating testing - e-mail where is send to should not contain $cgYourDomainName.<br>Many servers can not send to own domain.</span></span></p>
+        </p>
+        $cgMailDeliveryCard
         $mailExceptionUserCommentMail
         <div class='cg_view_options_row'>
             <div class="cg_view_option cg_view_option_100_percent $cgProFalse  cg_border_border_top_left_radius_8_px cg_border_border_top_right_radius_8_px" id="cgInformUserCommentContainer">
@@ -81,9 +88,19 @@ echo <<<HEREDOC
                 </div>
         </div>
         <div class='cg_view_options_row'>
+                <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_inform_user_comment $cgProFalse' id="cgInformUserCommentFromContainer" >
+                    <div class='cg_view_option_title'>
+                        <p>From e-mail<br><span class="cg_view_option_title_note">Falls back to "Reply-To e-mail" when empty.</span></p>
+                    </div>
+                    <div class='cg_view_option_input'>
+                        <input type="text" name="InformUserCommentFrom" id="cgInformUserCommentFromMail" value="$InformUserCommentFrom" maxlength="200" >
+                    </div>
+                </div>
+        </div>
+        <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_inform_user_comment $cgProFalse' id="cgInformUserCommentReplyContainer" >
                     <div class='cg_view_option_title'>
-                        <p>Reply e-mail (address From)<br><span class="cg_view_option_title_note">Should not be empty</span>
+                        <p>Reply-To e-mail<br><span class="cg_view_option_title_note">Falls back to "From e-mail" when empty.</span>
                         </p>
                     </div>
                     <div class='cg_view_option_input'>
@@ -138,7 +155,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_full_width cg_border_top_none cg_inform_user_comment $cgProFalse'  id="wp-InformUserCommentContent-wrap-Container" >
                     <div class='cg_view_option_title cg_copyable'>
-                        <p>Mail content<br><span class="cg_view_option_title_note">Use <span style="font-weight:bold;">\$info$</span>
+                        <p>Email content<br><span class="cg_view_option_title_note">Use <span style="font-weight:bold;">\$info$</span>
                          in the editor if you like to display added number of comments in the interval and to attach URLs to files where comments were done.<br>Maximum 10 URLs will be displayed in a mail.<br>
                         <span class="$cgHideUrlEntryFieldsForMails"><span style="font-weight: bold;">NOTE: </span> Do not forget to setup URL where gallery shortcode is inserted (above).</span></span></p>
                     </div>
@@ -149,4 +166,3 @@ echo <<<HEREDOC
         </div>
 </div>
 HEREDOC;
-

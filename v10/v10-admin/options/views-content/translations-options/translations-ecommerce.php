@@ -6,12 +6,53 @@ $beforeSinceV22Explanation = '';
 if(intval($galleryDbVersion)<22){
     $beforeSinceV22Disabled = 'cg_disabled';
     $beforeSinceV22Explanation =  <<<HEREDOC
-        <br><br><strong><span class="cg_color_red">NOTE:</span> available only for galleries created or copied in plugin version 22 or higher</strong>
+        <br><br><strong><span class="cg_color_red cg_note_label">NOTE:</span> <span class="cg_note_text">available only for galleries created or copied in plugin version 22 or higher</span></strong>
 HEREDOC;
 }
 
 echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
+HEREDOC;
+
+foreach(cg_ecommerce_free_language_definitions() as $cgFreeLanguageKey=>$cgFreeLanguageDefinition){
+    $cgFreeLanguageDefault = $cgFreeLanguageDefinition['default'];
+    echo '<div class="cg_view_options_row"><div class="cg_view_option cg_view_option_full_width"><div class="cg_view_option_title"><p>'.esc_html($cgFreeLanguageDefinition['translated']).$cgShortcodeCopy.'</p></div><div class="cg_view_option_input"><input type="text" name="translations[ecommerce]['.esc_attr($cgFreeLanguageDefault).']" maxlength="1000" value="'.esc_attr(isset($translations[$cgFreeLanguageDefault]) ? $translations[$cgFreeLanguageDefault] : '').'"></div></div></div>';
+}
+
+$cgSettingsPathLabel = esc_html($language_SettingsPath);
+$cgSettingsPathValue = esc_attr($translations[$l_SettingsPath]);
+echo <<<HEREDOC
+      <div class='cg_view_options_row'>
+            <div class='cg_view_option cg_view_option_full_width'>
+                <div class='cg_view_option_title'><p>$cgSettingsPathLabel$cgShortcodeCopy</p></div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[ecommerce][Settings path]" maxlength="300" value="$cgSettingsPathValue">
+                </div>
+            </div>
+      </div>
+HEREDOC;
+
+echo <<<HEREDOC
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width' >
+                <div class='cg_view_option_title'>
+                    <p>$language_BuyNow$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[ecommerce][$l_BuyNow]" maxlength="100" value="$translations[$l_BuyNow]">
+                    </div>
+            </div>
+      </div>
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width' >
+                <div class='cg_view_option_title'>
+                    <p>$language_AddToShoppingCart$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[ecommerce][$l_AddToShoppingCart]" maxlength="100" value="$translations[$l_AddToShoppingCart]">
+                    </div>
+            </div>
+      </div>
 HEREDOC;
 
 echo <<<HEREDOC
@@ -62,16 +103,6 @@ echo <<<HEREDOC
                 </div>
                 <div class='cg_view_option_input'>
                     <input type="text" name="translations[ecommerce][$l_Shipping]" maxlength="100" value="$translations[$l_Shipping]">
-                    </div>
-                </div>
-      </div>
-      <div class='cg_view_options_row' >
-            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
-                <div class='cg_view_option_title'>
-                    <p>$language_AlternativeShipping$cgShortcodeCopy</p>
-                </div>
-                <div class='cg_view_option_input'>
-                    <input type="text" name="translations[ecommerce][$l_AlternativeShipping]" maxlength="100" value="$translations[$l_AlternativeShipping]">
                     </div>
                 </div>
       </div>
@@ -227,20 +258,20 @@ echo <<<HEREDOC
       <div class='cg_view_options_row' >
             <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                 <div class='cg_view_option_title'>
-                    <p>$language_AddressLIneOne$cgShortcodeCopy</p>
+                    <p>$language_AddressLineOne$cgShortcodeCopy</p>
                 </div>
                 <div class='cg_view_option_input'>
-                    <input type="text" name="translations[ecommerce][$l_AddressLIneOne]" maxlength="100" value="$translations[$l_AddressLIneOne]">
+                    <input type="text" name="translations[ecommerce][$l_AddressLineOne]" maxlength="100" value="$translations[$l_AddressLineOne]">
                     </div>
                 </div>
       </div>
       <div class='cg_view_options_row' >
             <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
                 <div class='cg_view_option_title'>
-                    <p>$language_AddressLIneTwo$cgShortcodeCopy</p>
+                    <p>$language_AddressLineTwo$cgShortcodeCopy</p>
                 </div>
                 <div class='cg_view_option_input'>
-                    <input type="text" name="translations[ecommerce][$l_AddressLIneTwo]" maxlength="100" value="$translations[$l_AddressLIneTwo]">
+                    <input type="text" name="translations[ecommerce][$l_AddressLineTwo]" maxlength="100" value="$translations[$l_AddressLineTwo]">
                     </div>
                 </div>
       </div>
@@ -377,6 +408,16 @@ echo <<<HEREDOC
                 </div>
                 <div class='cg_view_option_input'>
                     <input type="text" name="translations[ecommerce][$l_PayPal]" maxlength="100" value="$translations[$l_PayPal]">
+                    </div>
+            </div>
+      </div>
+      <div class='cg_view_options_row' >
+            <div class='cg_view_option cg_view_option_full_width cg_border_top_none' >
+                <div class='cg_view_option_title'>
+                    <p>$language_Stripe$cgShortcodeCopy</p>
+                </div>
+                <div class='cg_view_option_input'>
+                    <input type="text" name="translations[ecommerce][$l_Stripe]" maxlength="100" value="$translations[$l_Stripe]">
                     </div>
             </div>
       </div>

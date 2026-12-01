@@ -2,6 +2,8 @@
 if(!function_exists('cg_ecommerce_change_options_and_sizes')){
     function cg_ecommerce_change_options_and_sizes($GalleryID){
 
+        cg_require_global_settings_access();
+
         global $wpdb;
 
         $tablenameEcommerceOptions = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
@@ -12,6 +14,10 @@ if(!function_exists('cg_ecommerce_change_options_and_sizes')){
         $PayPalSandboxSecret = $unsavingValues->PayPalSandboxSecret;
         $PayPalLiveClientId = $unsavingValues->PayPalLiveClientId;
         $PayPalLiveSecret = $unsavingValues->PayPalLiveSecret;
+	    $StripeSandboxClientId = $unsavingValues->StripeSandboxClientId;
+	    $StripeSandboxSecret = $unsavingValues->StripeSandboxSecret;
+	    $StripeLiveClientId = $unsavingValues->StripeLiveClientId;
+	    $StripeLiveSecret = $unsavingValues->StripeLiveSecret;
         $CurrencyShort = $unsavingValues->CurrencyShort;
         $CurrencyPosition = $unsavingValues->CurrencyPosition;
         $PriceDivider = $unsavingValues->PriceDivider;
@@ -27,6 +33,7 @@ if(!function_exists('cg_ecommerce_change_options_and_sizes')){
         $CheckoutNoteBottom = $unsavingValues->CheckoutNoteBottom;
         $OrderConfirmationMail = $unsavingValues->OrderConfirmationMail;
         $OrderConfirmationMailHeader = $unsavingValues->OrderConfirmationMailHeader;
+        $OrderConfirmationMailFrom = $unsavingValues->OrderConfirmationMailFrom;
         $OrderConfirmationMailReply = $unsavingValues->OrderConfirmationMailReply;
         $OrderConfirmationMailBcc = $unsavingValues->OrderConfirmationMailBcc;
         $OrderConfirmationMailCc = $unsavingValues->OrderConfirmationMailCc;
@@ -58,15 +65,25 @@ if(!function_exists('cg_ecommerce_change_options_and_sizes')){
 	    $InvoiceNumberLogicCustomNumberTest = $unsavingValues->InvoiceNumberLogicCustomNumberTest;
 	    $InvoiceNumberLogicCustomNumberLive = $unsavingValues->InvoiceNumberLogicCustomNumberLive;
 
-        $PayPalSandboxClientId = sanitize_text_field(isset($_POST['PayPalSandboxClientId']) ? $_POST['PayPalSandboxClientId'] : $PayPalSandboxClientId);
-        $PayPalSandboxSecret = sanitize_text_field(isset($_POST['PayPalSandboxSecret']) ? $_POST['PayPalSandboxSecret'] : $PayPalSandboxSecret);
+	    $PayPalApiActive = isset($_POST['PayPalApiActive']) ? 1 : 2;
+	    $PayPalTestActive = !empty($_POST['PayPalTestActive']) ? 1 : 0;
+	    $PayPalSandboxClientId = sanitize_text_field(isset($_POST['PayPalSandboxClientId']) ? $_POST['PayPalSandboxClientId'] : $PayPalSandboxClientId);
+        $PayPalSandboxSecret = cg_get_global_secret_post_value($PayPalSandboxSecret,'PayPalSandboxSecret');
         $PayPalLiveClientId = sanitize_text_field(isset($_POST['PayPalLiveClientId']) ? $_POST['PayPalLiveClientId'] : $PayPalLiveClientId);
-        $PayPalLiveSecret = sanitize_text_field(isset($_POST['PayPalLiveSecret']) ? $_POST['PayPalLiveSecret'] : $PayPalLiveSecret);
+        $PayPalLiveSecret = cg_get_global_secret_post_value($PayPalLiveSecret,'PayPalLiveSecret');
+
+	    $StripeApiActive = isset($_POST['StripeApiActive']) ? 1 : 2;
+	    $StripeTestActive = !empty($_POST['StripeTestActive']) ? 1 : 0;
+	    $StripeSandboxClientId = sanitize_text_field(isset($_POST['StripeSandboxClientId']) ? $_POST['StripeSandboxClientId'] : $StripeSandboxClientId);
+        $StripeSandboxSecret = cg_get_global_secret_post_value($StripeSandboxSecret,'StripeSandboxSecret');
+        $StripeLiveClientId = sanitize_text_field(isset($_POST['StripeLiveClientId']) ? $_POST['StripeLiveClientId'] : $StripeLiveClientId);
+        $StripeLiveSecret = cg_get_global_secret_post_value($StripeLiveSecret,'StripeLiveSecret');
+		
         $CurrencyShort = sanitize_text_field(isset($_POST['CurrencyShort']) ? $_POST['CurrencyShort'] : $CurrencyShort);
         $CurrencyPosition = sanitize_text_field(isset($_POST['CurrencyPosition']) ? $_POST['CurrencyPosition'] : $CurrencyPosition);
         $PriceDivider = sanitize_text_field(isset($_POST['PriceDivider']) ? $_POST['PriceDivider'] : $PriceDivider);
         $Environment = sanitize_text_field(isset($_POST['Environment']) ? $_POST['Environment'] : $Environment);
-        $BorderRadiusOrder = isset($_POST['BorderRadiusOrder']) ? 1 : 0;
+        $BorderRadiusOrder = 1;
         $ForwardAfterPurchaseUrl = sanitize_text_field(isset($_POST['ForwardAfterPurchaseUrl']) ? $_POST['ForwardAfterPurchaseUrl'] : $ForwardAfterPurchaseUrl);
 
 	    $RegUserPurchaseOnly = isset($_POST['RegUserPurchaseOnly']) ? 1 : 0;
@@ -86,6 +103,7 @@ if(!function_exists('cg_ecommerce_change_options_and_sizes')){
 
         $SendOrderConfirmationMail = isset($_POST['SendOrderConfirmationMail']) ? 1 : 0;
         $OrderConfirmationMailHeader = sanitize_text_field(isset($_POST['OrderConfirmationMailHeader']) ? $_POST['OrderConfirmationMailHeader'] : $OrderConfirmationMailHeader);
+        $OrderConfirmationMailFrom = sanitize_text_field(isset($_POST['OrderConfirmationMailFrom']) ? $_POST['OrderConfirmationMailFrom'] : $OrderConfirmationMailFrom);
         $OrderConfirmationMailReply = sanitize_text_field(isset($_POST['OrderConfirmationMailReply']) ? $_POST['OrderConfirmationMailReply'] : $OrderConfirmationMailReply);
         $OrderConfirmationMailBcc = sanitize_text_field(isset($_POST['OrderConfirmationMailBcc']) ? $_POST['OrderConfirmationMailBcc'] : $OrderConfirmationMailBcc);
         $OrderConfirmationMailCc = sanitize_text_field(isset($_POST['OrderConfirmationMailCc']) ? $_POST['OrderConfirmationMailCc'] : $OrderConfirmationMailCc);
@@ -147,14 +165,18 @@ if(!function_exists('cg_ecommerce_change_options_and_sizes')){
 	    $wpdb->update(
             $tablenameEcommerceOptions,
             array(
+                'PayPalApiActive' => $PayPalApiActive,'PayPalTestActive' => $PayPalTestActive,
                 'PayPalSandboxClientId' => $PayPalSandboxClientId,'PayPalSandboxSecret' => $PayPalSandboxSecret,
                 'PayPalLiveClientId' => $PayPalLiveClientId, 'PayPalLiveSecret' => $PayPalLiveSecret,
+                'StripeApiActive' => $StripeApiActive,'StripeTestActive' => $StripeTestActive,
+                'StripeSandboxClientId' => $StripeSandboxClientId,'StripeSandboxSecret' => $StripeSandboxSecret,
+                'StripeLiveClientId' => $StripeLiveClientId, 'StripeLiveSecret' => $StripeLiveSecret,
                 'CurrencyShort' => $CurrencyShort, 'CurrencyPosition' => $CurrencyPosition, 'PriceDivider' => $PriceDivider,
                 'CreateInvoice' => $CreateInvoice, 'SendInvoice' => $SendInvoice,'Environment' => $Environment,
                  'TaxPercentageDefault' => $TaxPercentageDefault,'ShippingGross'=>$ShippingGross,
                 'CheckoutAgreementOne'=>$CheckoutAgreementOne,'CheckoutAgreementTwo'=>$CheckoutAgreementTwo,
                 'CheckoutAgreementThree'=>$CheckoutAgreementThree,'CheckoutNoteBottom'=>$CheckoutNoteBottom,'CheckoutNoteTop'=>$CheckoutNoteTop,
-                'SendOrderConfirmationMail'=>$SendOrderConfirmationMail,'OrderConfirmationMailHeader'=>$OrderConfirmationMailHeader,'OrderConfirmationMailReply'=>$OrderConfirmationMailReply,'OrderConfirmationMailBcc'=>$OrderConfirmationMailBcc,'OrderConfirmationMailCc'=>$OrderConfirmationMailCc,'OrderConfirmationMailSubject'=>$OrderConfirmationMailSubject,'OCMailOrderSummaryURL'=>$OCMailOrderSummaryURL,'OrderConfirmationMail'=>$OrderConfirmationMail,
+                'SendOrderConfirmationMail'=>$SendOrderConfirmationMail,'OrderConfirmationMailHeader'=>$OrderConfirmationMailHeader,'OrderConfirmationMailFrom'=>$OrderConfirmationMailFrom,'OrderConfirmationMailReply'=>$OrderConfirmationMailReply,'OrderConfirmationMailBcc'=>$OrderConfirmationMailBcc,'OrderConfirmationMailCc'=>$OrderConfirmationMailCc,'OrderConfirmationMailSubject'=>$OrderConfirmationMailSubject,'OCMailOrderSummaryURL'=>$OCMailOrderSummaryURL,'OrderConfirmationMail'=>$OrderConfirmationMail,
                 'ForwardAfterPurchaseUrl'=>$ForwardAfterPurchaseUrl,'AllowedCountriesTranslations'=>$AllowedCountriesTranslations,
                 'AllowedCountries'=>$AllowedCountries,'BorderRadiusOrder'=>$BorderRadiusOrder,'FeControlsStyleOrder'=>$FeControlsStyleOrder,'PayPalDisableFunding'=>$PayPalDisableFunding,
                 'RegUserPurchaseOnlyText'=>$RegUserPurchaseOnlyText,'RegUserOrderSummaryOnlyText'=>$RegUserOrderSummaryOnlyText,
@@ -162,6 +184,10 @@ if(!function_exists('cg_ecommerce_change_options_and_sizes')){
             ),
             array('GeneralID' => 1),
             array(
+                '%d','%d',
+                '%s','%s',
+                '%s', '%s',
+                '%d','%d',
                 '%s','%s',
                 '%s', '%s',
                 '%s', '%s', '%s',
@@ -169,7 +195,7 @@ if(!function_exists('cg_ecommerce_change_options_and_sizes')){
                 '%f', '%f',
                 '%s', '%s',
                 '%s', '%s', '%s',
-                '%d','%s','%s','%s','%s','%s','%s','%s',
+                '%d','%s','%s','%s','%s','%s','%s','%s','%s',
                 '%s','%s',
                 '%s', '%d', '%s', '%s',
                 '%s', '%s',

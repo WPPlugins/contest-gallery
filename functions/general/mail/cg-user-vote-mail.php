@@ -3,15 +3,16 @@
 if (!function_exists('contest_gal1ery_user_vote_mail'))   {
     function contest_gal1ery_user_vote_mail($selectSQLemailUserVote,$Msg,$galeryID,$to) {
 
-        $Subject = contest_gal1ery_convert_for_html_output($selectSQLemailUserVote->Subject);
+        $Subject = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserVote->Subject);
         $Header = $selectSQLemailUserVote->Header;
+        $FromMail = $selectSQLemailUserVote->FromMail;
         $Reply = $selectSQLemailUserVote->Reply;
         $cc = $selectSQLemailUserVote->CC;
         $bcc = $selectSQLemailUserVote->BCC;
 
         $headers = array();
-        $headers[] = "From: $Header <". html_entity_decode(strip_tags($Reply)) . ">\r\n";
-        $headers[] = "Reply-To: ". strip_tags($Reply) . "\r\n";
+        $mailAddresses = cg_add_mail_from_reply_headers($headers,$Header,$FromMail,$Reply);
+        $headers = $mailAddresses['headers'];
 
         if(strpos($cc,';')){
             $cc = explode(';',$cc);

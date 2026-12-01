@@ -13,15 +13,15 @@ $gallerySlideOutDeprecated = '';
 
 if(floatval($galleryDbVersion)<15.05){
 
-    $gallerySlideOutDeprecated = '<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> deprecated,<br>not available in future galleries</span>';
+    $gallerySlideOutDeprecated = '<br><span class="cg_view_option_title_note"><span class="cg_color_red">NOTE:</span> <span class="cg_note_text">deprecated,<br>not available in future galleries</span></span>';
 
     echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
 
-        <p class='cg_view_options_rows_container_title'>Gallery slide out, slider view or blog view</p>
+        <p class='cg_view_options_rows_container_title'>Gallery slide out or blog view</p>
         
         <div class='cg_view_options_row'>
-                <div class='cg_view_option  cg_view_option_full_width'>
+                <div class='cg_view_option  cg_view_option_full_width cg_border_bottom_none'>
                     <div class='cg_view_option_title'>
                         <p>Open entry style<br><span class="cg_view_option_title_note">Select how a file image should be opened on click in a gallery</span></p>
                     </div>
@@ -32,14 +32,6 @@ if(floatval($galleryDbVersion)<15.05){
                             </div>
                             <div class='cg_view_option_radio_multiple_input'>
                                 <input type="radio" name="multiple-pics[cg_gallery_ecommerce][general][AllowGalleryScript]" class="AllowGalleryScript cg_view_option_radio_multiple_input_field"  $AllowGalleryScript  />
-                            </div>
-                        </div>
-                        <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
-                            <div class='cg_view_option_radio_multiple_title'>
-                                Full window slider
-                            </div>
-                            <div class='cg_view_option_radio_multiple_input'>
-                                <input type="radio" name="multiple-pics[cg_gallery_ecommerce][pro][SliderFullWindow]" class="SliderFullWindow cg_view_option_radio_multiple_input_field"  $SliderFullWindow   />
                             </div>
                         </div>
                         <div class='cg_view_option_radio_multiple_container BlogLookFullWindowContainer'>
@@ -60,8 +52,10 @@ HEREDOC;
     $TextBeforeWpPageEntryRow = '';
     $TextAfterWpPageEntryRow = '';
     $EventuallyPadding = '';
+    $AvailableEntryViewOptions = 'Blog view';
     $ForwardToWpPageEntryInNewTabOptions = '';
     if(floatval($galleryDbVersion)>=21){
+        $AvailableEntryViewOptions = 'Blog view or forward to entry landing page';
         $ForwardToWpPageEntry = (!empty($jsonOptions[$GalleryID.'-ec']['visual']['ForwardToWpPageEntry'])) ? 'checked' : '';
         $ForwardToWpPageEntryInNewTab = (!empty($jsonOptions[$GalleryID.'-ec']['visual']['ForwardToWpPageEntryInNewTab'])) ? '1' : '0';
         $EventuallyPadding = 'padding-bottom:20px;';
@@ -91,10 +85,10 @@ HEREDOC;
     echo <<<HEREDOC
 <div class='cg_view_options_rows_container'>
 
-        <p class='cg_view_options_rows_container_title'>Gallery slide out, slider view or blog view</p>
+        <p class='cg_view_options_rows_container_title'>$AvailableEntryViewOptions</p>
         
         <div class='cg_view_options_row'>
-                <div class='cg_view_option  cg_view_option_full_width'>
+                <div class='cg_view_option  cg_view_option_full_width cg_border_bottom_none'>
                     <div class='cg_view_option_title'>
                         <p>Open entry style<br><span class="cg_view_option_title_note">Select how a file image should be opened on click in a gallery</span></p>
                     </div>
@@ -105,14 +99,6 @@ HEREDOC;
                             </div>
                             <div class='cg_view_option_radio_multiple_input'>
                                 <input type="radio" name="multiple-pics[cg_gallery_ecommerce][visual][BlogLookFullWindow]" class="BlogLookFullWindow cg_view_option_radio_multiple_input_field"  $BlogLookFullWindow  />
-                            </div>
-                        </div>
-                        <div class='cg_view_option_radio_multiple_container SliderFullWindowContainer'>
-                            <div class='cg_view_option_radio_multiple_title'>
-                                Full window slider
-                            </div>
-                            <div class='cg_view_option_radio_multiple_input'>
-                                <input type="radio" name="multiple-pics[cg_gallery_ecommerce][pro][SliderFullWindow]" class="SliderFullWindow cg_view_option_radio_multiple_input_field"  $SliderFullWindow   />
                             </div>
                         </div>
                         $ForwardToWpPageEntryOptions
@@ -188,16 +174,15 @@ if(empty($jsonOptions[$GalleryID.'-ec']['visual']['CommentsDateFormat'])){
     $CommentsDateFormat = $jsonOptions[$GalleryID.'-ec']['visual']['CommentsDateFormat'];
 }
 
-foreach($CommentsDateFormatNamePathSelectedValuesArray as $CommentsDateFormatNamePathSelectedValuesArrayValue){
+foreach($CommentsDateFormatNamePathSelectedValuesArray as  $key => $CommentsDateFormatNamePathSelectedValuesArrayValue){
     $CommentsDateFormatNamePathSelectedValuesArrayValueSelected = '';
-    if($CommentsDateFormatNamePathSelectedValuesArrayValue==$CommentsDateFormat){
+    if($key==$CommentsDateFormat){
         $CommentsDateFormatNamePathSelectedValuesArrayValueSelected = 'selected';
     }
-    echo "<option value='$CommentsDateFormatNamePathSelectedValuesArrayValue' $CommentsDateFormatNamePathSelectedValuesArrayValueSelected >$CommentsDateFormatNamePathSelectedValuesArrayValue</option>";
+    echo "<option value='$key' $CommentsDateFormatNamePathSelectedValuesArrayValueSelected >$CommentsDateFormatNamePathSelectedValuesArrayValue</option>";
 }
 
 echo <<<HEREDOC
-                        <option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="DD-MM-YYYY">DD-MM-YYYY</option><option value="MM-DD-YYYY">MM-DD-YYYY</option><option value="YYYY/MM/DD">YYYY/MM/DD</option><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="MM/DD/YYYY">MM/DD/YYYY</option><option value="YYYY.MM.DD">YYYY.MM.DD</option><option value="DD.MM.YYYY">DD.MM.YYYY</option><option value="MM.DD.YYYY">MM.DD.YYYY</option>
                                </select>
         </div>
     </div>
@@ -236,7 +221,7 @@ echo <<<HEREDOC
                         <span class="cg_view_option_title_note">
                         Only comment textarea will be visible and required to enter<br>Comment form translations (for name, comment etc.)<br>can be found
 <a class=" cg_no_outline_and_shadow_on_focus" href="{$editTranslationLink}TranslationsCommentFormArea"   target="_blank">here</a>
-<br><strong><span class="cg_color_red">NOTE:</span> If logged in user comment then "Nickname" (WordPress profile field) and "Profile image" (available in "Edit registration form") will be shown</strong>
+<br><strong><span class="cg_color_red cg_note_label">NOTE:</span> <span class="cg_note_text">If logged in user comment then "Nickname" (WordPress profile field)<br>and "Profile image" (available in "Edit registration form") will be shown</span></strong>
 </span></p>
                     </div>
                     <div class="cg_view_option_checkbox cg_view_option_checked">
@@ -330,6 +315,9 @@ HEREDOC;
 if(!isset($jsonOptions[$GalleryID.'-ec']['visual']['ShareButtons'])){
     $jsonOptions[$GalleryID.'-ec']['visual']['ShareButtons'] = $ShareButtons;
 }
+if($jsonOptions[$GalleryID.'-ec']['visual']['ShareButtons'] === '0' || $jsonOptions[$GalleryID.'-ec']['visual']['ShareButtons'] === 0){
+    $jsonOptions[$GalleryID.'-ec']['visual']['ShareButtons'] = '';
+}
 
 echo <<<HEREDOC
 <div class="cg_view_options_row ShareButtonsHiddenRow" >
@@ -410,7 +398,7 @@ echo <<<HEREDOC
             <input type="checkbox" $FacebookChecked class="cg_share_button" value="facebook">
         </div>
     </div>
-    <div class="cg_view_option  $cgProFalse cg-pro-false-small  cg_view_option_20_percent cg_border_top_bottom_none cg_border_left_none cg_border_right_none cg_share_button_option">
+    <div class="cg_view_option   cg_view_option_20_percent cg_border_top_bottom_none cg_border_left_none cg_border_right_none cg_share_button_option">
         <div class="cg_view_option_title">
             <p>WhatsApp</p>
         </div>
@@ -564,7 +552,7 @@ echo <<<HEREDOC
     <div class='cg_view_options_row'>
         <div class='cg_view_option  cg_view_option_50_percent cg_border_right_none  cg_border_bottom_none  CopyOriginalFileLinkContainer'>
             <div class='cg_view_option_title cg_view_option_title_full_width'>
-                <p>Copy original file source link button<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span>not available for cg_gallery_ecommerce shortcode</span></p>
+                <p>Copy original file source link button<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text"> </span><span class="cg_note_text">not available for cg_gallery_ecommerce shortcode</span></span></p>
             </div>
             <div class='cg_view_option_checkbox cg_hide'>
                 <input type="checkbox" name="multiple-pics[cg_gallery_ecommerce][visual][CopyOriginalFileLink]" checked="{$jsonOptions[$GalleryID.'-ec']['visual']['CopyOriginalFileLink']}" class="cg_shortcode_checkbox CopyOriginalFileLink"   />
@@ -572,7 +560,7 @@ echo <<<HEREDOC
         </div>
         <div class='cg_view_option  cg_view_option_50_percent  cg_border_bottom_none ForwardOriginalFileContainer'>
             <div class='cg_view_option_title cg_view_option_title_full_width'>
-                <p>Forward to original file source button<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span>not available for cg_gallery_ecommerce shortcode</span></p>
+                <p>Forward to original file source button<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text"> </span><span class="cg_note_text">not available for cg_gallery_ecommerce shortcode</span></span></p>
             </div>
             <div class='cg_view_option_checkbox cg_hide'>
                 <input type="checkbox" name="multiple-pics[cg_gallery_ecommerce][visual][ForwardOriginalFile]" checked="{$jsonOptions[$GalleryID.'-ec']['visual']['ForwardOriginalFile']}" class="cg_shortcode_checkbox ForwardOriginalFile"   />
@@ -585,7 +573,7 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option   cg_view_option_50_percent cg_border_right_none  OriginalSourceLinkInSliderContainer'>
                     <div class='cg_view_option_title cg_view_option_title_full_width'>
-                        <p>Download original file button<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span>not available for cg_gallery_ecommerce shortcode</span></p>
+                        <p>Download original file button<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text"> </span><span class="cg_note_text">not available for cg_gallery_ecommerce shortcode</span></span></p>
                     </div>
                     <div class='cg_view_option_checkbox cg_hide'>
                         <input type="checkbox" name="multiple-pics[cg_gallery_ecommerce][visual][OriginalSourceLinkInSlider]" checked="{$jsonOptions[$GalleryID.'-ec']['visual']['OriginalSourceLinkInSlider']}" class="cg_shortcode_checkbox OriginalSourceLinkInSlider">
@@ -638,7 +626,7 @@ HEREDOC;
 $showExifDateTimeRepairFrontendNote = '';
 
 if(floatval($galleryDbVersion)<floatval(cg_get_db_version())){
-    $showExifDateTimeRepairFrontendNote = '<br><strong>NOTE:</strong> to display original date of images added before 12.2.3 version<br>please use "Status, repair ...." button at the top and click "Repair frontend".<br>Original image date will be added to activated images if EXIF data contains some.';
+    $showExifDateTimeRepairFrontendNote = '<br><span class="cg_note_label">NOTE:</span> <span class="cg_note_text">to display original date of images added before 12.2.3 version<br>please use "Status, repair ...." button at the top and click "Repair frontend".<br>Original image date will be added to activated images if EXIF data contains some.</span>';
 }
 
 
@@ -744,65 +732,26 @@ echo <<<HEREDOC
 
 HEREDOC;
 
-echo <<<HEREDOC
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option $cgProFalse cg_view_option_100_percent  ShowNicknameContainer $cgProFalse'>
-                    <div class='cg_view_option_title '>
-                        <p>Show "Nickname" who added entry<br><span class="cg_view_option_title_note">If a registered user uploaded a file</span></p>
-                    </div>
-                    <div class='cg_view_option_checkbox '>
-                        <input type="checkbox" name="multiple-pics[cg_gallery_ecommerce][pro][ShowNickname]" checked="{$jsonOptions[$GalleryID.'-ec']['pro']['ShowNickname']}" class="cg_shortcode_checkbox ShowNickname">
-                    </div>
-                </div>
-            </div>
-HEREDOC;
-
-$beforeSinceV14Explanation = '';
-$beforeSinceV14Disabled = '';
-
-// is ok if it works for old galleries also, only registered user has to have new since v14 role  or role configured in reg options since v14
-if(intval($galleryDbVersion)<14 AND empty($cgProFalse)){
-    //  $beforeSinceV14Disabled = 'cg_disabled';
-    //  $beforeSinceV14Explanation = '<br><span class="cg_color_red">NOTE: </span> Available only for galleries created or copied in plugin version 14 or higher';
-}
-
-
-if(!isset($jsonOptions[$GalleryID.'-ec']['pro']['ShowProfileImage'])){
-    $jsonOptions[$GalleryID.'-ec']['pro']['ShowProfileImage'] = 0;
-}
-
-echo <<<HEREDOC
-            <div class='cg_view_options_row'>
-                <div class='cg_view_option $cgProFalse cg_view_option_100_percent cg_border_top_none  ShowProfileImageContainer $cgProFalse$beforeSinceV14Disabled'>
-                    <div class='cg_view_option_title '>
-                        <p>Show "Profile image" who added entry<br><span class="cg_view_option_title_note">If a registered user uploaded a file<br>"Profile image" form field has to be added in "Edit registration form"$beforeSinceV14Explanation</span></p>
-                    </div>
-                    <div class='cg_view_option_checkbox '>
-                        <input type="checkbox" name="multiple-pics[cg_gallery_ecommerce][pro][ShowProfileImage]" checked="{$jsonOptions[$GalleryID.'-ec']['pro']['ShowProfileImage']}" class="cg_shortcode_checkbox ShowProfileImage">
-                    </div>
-                </div>
-            </div>
-        </div>
-HEREDOC;
+echo '</div>';
 
 if(floatval($galleryDbVersion)>=21){
     if(!isset($jsonOptions[$GalleryID.'-ec']['visual']['BackToGalleryButtonText'])){
         $jsonOptions[$GalleryID.'-ec']['visual']['BackToGalleryButtonText'] = $BackToGalleryButtonText;
     }
     if(!isset($jsonOptions[$GalleryID.'-ec']['pro']['BackToGalleryButtonURL'])){
-        $jsonOptions[$GalleryID.'-ec']['pro']['BackToGalleryButtonURL'] = $BackToGalleryButtonURL;
+        $jsonOptions[$GalleryID.'-ec']['pro']['BackToGalleryButtonURL'] = '';
     }else{
         $jsonOptions[$GalleryID.'-ec']['pro']['BackToGalleryButtonURL'] = contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID.'-ec']['pro']['BackToGalleryButtonURL']);
     }
     if(!isset($jsonOptions[$GalleryID.'-ec']['visual']['TextBeforeWpPageEntry'])){
         $jsonOptions[$GalleryID.'-ec']['visual']['TextBeforeWpPageEntry'] = $TextBeforeWpPageEntry;
     }else{
-        $jsonOptions[$GalleryID.'-ec']['visual']['TextBeforeWpPageEntry'] = contest_gal1ery_convert_for_html_output($jsonOptions[$GalleryID.'-ec']['visual']['TextBeforeWpPageEntry']);
+        $jsonOptions[$GalleryID.'-ec']['visual']['TextBeforeWpPageEntry'] = contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID.'-ec']['visual']['TextBeforeWpPageEntry']);
     }
     if(!isset($jsonOptions[$GalleryID.'-ec']['visual']['TextAfterWpPageEntry'])){
         $jsonOptions[$GalleryID.'-ec']['visual']['TextAfterWpPageEntry'] = $TextAfterWpPageEntry;
     }else{
-        $jsonOptions[$GalleryID.'-ec']['visual']['TextAfterWpPageEntry'] = contest_gal1ery_convert_for_html_output($jsonOptions[$GalleryID.'-ec']['visual']['TextAfterWpPageEntry']);
+        $jsonOptions[$GalleryID.'-ec']['visual']['TextAfterWpPageEntry'] = contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID.'-ec']['visual']['TextAfterWpPageEntry']);
     }
     if(!isset($jsonOptions[$GalleryID.'-ec']['visual']['ShowBackToGalleryButton'])){
         $jsonOptions[$GalleryID.'-ec']['visual']['ShowBackToGalleryButton'] = 0;
@@ -810,7 +759,7 @@ if(floatval($galleryDbVersion)>=21){
     if(!isset($jsonOptions[$GalleryID.'-ec']['visual']['TextDeactivatedEntry'])){
         $jsonOptions[$GalleryID.'-ec']['visual']['TextDeactivatedEntry'] = $TextDeactivatedEntry;
     }else{
-        $jsonOptions[$GalleryID.'-ec']['visual']['TextDeactivatedEntry'] = contest_gal1ery_convert_for_html_output($jsonOptions[$GalleryID.'-ec']['visual']['TextDeactivatedEntry']);
+        $jsonOptions[$GalleryID.'-ec']['visual']['TextDeactivatedEntry'] = contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID.'-ec']['visual']['TextDeactivatedEntry']);
     }
     if(!isset($jsonOptions[$GalleryID.'-ec']['pro']['RedirectURLdeletedEntry'])){
         $jsonOptions[$GalleryID.'-ec']['pro']['RedirectURLdeletedEntry'] = $RedirectURLdeletedEntry;
@@ -831,9 +780,9 @@ if(floatval($galleryDbVersion)>=21){
 </div>
 HEREDOC;
 
-    $BackToGalleryButtonTextRow = <<<HEREDOC
+	$BackToGalleryButtonTextRow = <<<HEREDOC
 <div class='cg_view_options_row'>
-    <div class='cg_view_option  cg_view_option_full_width  cg_border_top_none '>
+    <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
         <div class='cg_view_option_title '>
             <p>Back to gallery button text<br>
             <span class="cg_view_option_title_note">Translation can be found <a class="cg_no_outline_and_shadow_on_focus" href="{$editTranslationLink}l_BackToGallery"  target="_blank">here</a></span>
@@ -847,7 +796,7 @@ HEREDOC;
 <div class='cg_view_options_row'>
     <div class='cg_view_option  cg_view_option_full_width cg_border_top_none   '>
         <div class='cg_view_option_title '>
-            <p>Back to gallery button custom URL<br><span class="cg_view_option_title_note">If not set then parent site URL will be used<br><span class="cg_font_weight_500">NOTE: </span> has to start with <span class="cg_font_weight_500">http://</span> or <span class="cg_font_weight_500">https://</span>, like https://www.example.com</span></p>
+            <p>Back to gallery button custom URL<br><span class="cg_view_option_title_note">If not set then parent site URL will be used<br><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text">has to start with <span class="cg_font_weight_500">http://</span> or <span class="cg_font_weight_500">https://</span>, like https://www.example.com</span></span></p>
         </div>
         <div class='cg_view_option_input '>
             <input type="text" name="multiple-pics[cg_gallery_ecommerce][pro][BackToGalleryButtonURL]" class="BackToGalleryButtonURL"  value="{$jsonOptions[$GalleryID.'-ec']['pro']['BackToGalleryButtonURL']}"   >
@@ -856,12 +805,32 @@ HEREDOC;
 </div>
 HEREDOC;
 
+    // only json option, not in database available
+    if(!isset($jsonOptions[$GalleryID.'-ec']['visual']['HeaderWpPageEntry'])){
+        $HeaderWpPageEntry = "";
+    }else{
+        $HeaderWpPageEntry = contest_gal1ery_convert_for_html_output_without_nl2br($jsonOptions[$GalleryID.'-ec']['visual']['HeaderWpPageEntry']);
+    }
+
+    $HeaderWpPageEntryRow = <<<HEREDOC
+    <div class='cg_view_options_row'>
+        <div class='cg_view_option cg_view_option_full_width  cg_border_top_none '>
+            <div class='cg_view_option_title '>
+                <p>Header tracking code on entry landing page<br><span class="cg_view_option_title_note">Paste your tracking scripts here —<br>for example Google Tag Manager, Google Analytics, or Meta Pixel.<br>The code will be added inside the &lt;head&gt; section of entry landing pages.</span></p>
+            </div>
+            <div class='cg_view_option_textarea' >
+                <textarea type="text" name="multiple-pics[cg_gallery_ecommerce][visual][HeaderWpPageEntry]" rows="7" style="width:100%;" class="HeaderWpPageEntry"  >$HeaderWpPageEntry</textarea>
+            </div>
+        </div>
+    </div>
+HEREDOC;
+
     $TextBeforeWpPageEntryRow = <<<HEREDOC
 <div class='cg_view_options_row'>
     <div class='cg_view_option  cg_view_option_full_width cg_border_top_none' id="wp-TextBeforeWpPageEntryEcommerce-wrap-Container">
         <div class='cg_view_option_title'>
             <p>General text on entry landing page before an activated entry
-            <br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span>appears only on entry landing page, not if cg_gallery shortcode with entry_id is copied on some other page</span>
+            <br><span class="cg_view_option_title_note">Add general text or tracking code. &lt;noscript&gt; tags are also supported.<br>The code will be inserted inside the &lt;body&gt; section of entry landing pages.<br><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text">appears only on entry landing page, not if cg_gallery... shortcode with entry_id is used on another page.</span></span>
             </p>
         </div>
         <div class='cg_view_option_html'>
@@ -876,7 +845,7 @@ HEREDOC;
     <div class='cg_view_option  cg_view_option_full_width cg_border_top_none' id="wp-TextAfterWpPageEntryEcommerce-wrap-Container">
         <div class='cg_view_option_title'>
             <p>General text on entry landing page after an activated entry
-            <br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span>appears only on entry landing page, not if cg_gallery shortcode with entry_id is copied on some other page</span>
+            <br><span class="cg_view_option_title_note">Add general text or tracking code. &lt;noscript&gt; tags are also supported.<br>The code will be inserted inside the &lt;body&gt; section of entry landing pages.<br><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text">appears only on entry landing page, not if cg_gallery... shortcode with entry_id is used on another page.</span></span>
             </p>
         </div>
         <div class='cg_view_option_html'>
@@ -890,7 +859,7 @@ HEREDOC;
 <div class='cg_view_options_row'>
     <div class='cg_view_option  cg_view_option_full_width cg_border_top_none' id="wp-TextDeactivatedEntryEcommerce-wrap-Container">
         <div class='cg_view_option_title'>
-            <p>Text on entry landing page if entry is deactivated</p>
+            <p>Text on entry landing page if entry is deactivated<br>The code will be inserted inside the &lt;body&gt; section of entry landing pages.<br><span class="cg_view_option_title_note">Add general text or tracking code. &lt;noscript&gt; tags are also supported.<br><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text">appears only on entry landing page, not if cg_gallery... shortcode with entry_id is used on another page.</span></span></p>
         </div>
         <div class='cg_view_option_html'>
             <textarea class='cg-wp-editor-template' name='multiple-pics[cg_gallery_ecommerce][visual][TextDeactivatedEntry]'  id='TextDeactivatedEntryEcommerce'>{$jsonOptions[$GalleryID.'-ec']['visual']['TextDeactivatedEntry']}</textarea>
@@ -939,6 +908,7 @@ HEREDOC;
             $ShowBackToGalleryButtonRow
             $BackToGalleryButtonTextRow
             $BackToGalleryButtonURLRow
+            $HeaderWpPageEntryRow
             $TextBeforeWpPageEntryRow
             $TextAfterWpPageEntryRow
             $TextDeactivatedEntryRow
@@ -966,7 +936,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
             <div class='cg_view_option  cg_view_option_100_percent FullSizeImageOutGalleryContainer'>
                 <div class='cg_view_option_title'>
-                    <p>Forward directly to original source after clicking an entry from in a gallery<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span>not available for cg_gallery_ecommerce shortcode</span></p>
+                    <p>Forward directly to original source after clicking an entry from in a gallery<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text"> </span><span class="cg_note_text">not available for cg_gallery_ecommerce shortcode</span></span></p>
                 </div>
                 <div class='cg_view_option_radio cg_margin_top_5 cg_hide'>
                     <input type="radio" name="multiple-pics[cg_gallery_ecommerce][general][FullSizeImageOutGallery]" checked="{$jsonOptions[$GalleryID.'-ec']['general']['FullSizeImageOutGallery']}" class="FullSizeImageOutGallery">
@@ -983,7 +953,7 @@ echo <<<HEREDOC
         <div class='cg_view_options_row'>
             <div class='cg_view_option  cg_view_option_100_percent OnlyGalleryViewContainer'>
                 <div class='cg_view_option_title'>
-                    <p>Make entries unclickable<br>Good for displaying entries only<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span>not available for cg_gallery_ecommerce shortcode</span></p>
+                    <p>Make entries unclickable<br>Good for displaying entries only<br><span class="cg_view_option_title_note"><span class="cg_font_weight_500">NOTE: </span> <span class="cg_note_text"> </span><span class="cg_note_text">not available for cg_gallery_ecommerce shortcode</span></span></p>
                 </div>
                 <div class='cg_view_option_radio cg_margin_top_5 cg_hide'>
                        <input type="radio" name="multiple-pics[cg_gallery_ecommerce][general][OnlyGalleryView]" checked="{$jsonOptions[$GalleryID.'-ec']['general']['OnlyGalleryView']}" class="OnlyGalleryView">
@@ -999,5 +969,3 @@ echo <<<HEREDOC
     </div>
 </div>
 HEREDOC;
-
-

@@ -1,17 +1,17 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Contest Gallery\n"
-"POT-Creation-Date: 2024-11-13 15:36+0100\n"
-"PO-Revision-Date: 2024-11-13 15:36+0100\n"
+"POT-Creation-Date: 2025-11-30 19:53+0100\n"
+"PO-Revision-Date: 2026-07-25 07:19+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.4.3\n"
-"X-Poedit-Basepath: ..\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 3.4.2\n"
+"X-Poedit-Basepath: ..\n"
 "X-Poedit-Flags-xgettext: --add-comments=translators:\n"
 "X-Poedit-WPHeader: index.php\n"
 "X-Poedit-SourceCharset: UTF-8\n"
@@ -22,226 +22,238 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-0: *.js\n"
 
 #: check-language-ecommerce.php:41
-msgid "Shopping cart"
-msgstr "Panier"
+msgid "Buy now"
+msgstr "Acheter maintenant"
 
 #: check-language-ecommerce.php:43
+msgid "Add to cart"
+msgstr "Ajouter au panier"
+
+#: check-language-ecommerce.php:45
+msgid "Shopping cart"
+msgstr "Carro de la compra"
+
+#: check-language-ecommerce.php:47
 msgid "Close shopping cart"
 msgstr "Fermer le panier"
 
-#: check-language-ecommerce.php:45
+#: check-language-ecommerce.php:49
 msgid "Invoice"
 msgstr "Facture"
 
-#: check-language-ecommerce.php:47
+#: check-language-ecommerce.php:51
 msgid "Download invoice"
 msgstr "Télécharger la facture"
 
-#: check-language-ecommerce.php:49
-msgid "Billing address different from delivery address?"
-msgstr "Adresse de facturation différente de l'adresse de livraison ?"
+#: check-language-ecommerce.php:53
+msgid "Billing address different from delivery address"
+msgstr "L'adresse de facturation est différente de l'adresse de livraison"
 
-#: check-language-ecommerce.php:51
+#: check-language-ecommerce.php:55
 msgid "Country"
 msgstr "Pays"
 
-#: check-language-ecommerce.php:53
+#: check-language-ecommerce.php:57
 msgid "Price"
 msgstr "Prix"
 
-#: check-language-ecommerce.php:55
+#: check-language-ecommerce.php:59
 msgid "Quantity"
 msgstr "Quantité"
 
-#: check-language-ecommerce.php:57
+#: check-language-ecommerce.php:61
 msgid "Shipping"
 msgstr "Expédition"
 
-#: check-language-ecommerce.php:59 check-language-ecommerce.php:61
+#: check-language-ecommerce.php:63 check-language-ecommerce.php:65
 msgid "Alternative shipping"
 msgstr "Expédition alternative"
 
-#: check-language-ecommerce.php:63
+#: check-language-ecommerce.php:67
 msgid "Alternative shipping costs"
 msgstr "Frais d'expédition alternatifs"
 
-#: check-language-ecommerce.php:65
+#: check-language-ecommerce.php:69
 msgid "Standard shipping costs"
 msgstr "Frais d'expédition standards"
 
-#: check-language-ecommerce.php:67
+#: check-language-ecommerce.php:71
 msgid "Free shipping"
 msgstr "Frais d'expédition standards"
 
-#: check-language-ecommerce.php:69 check-language.php:126
+#: check-language-ecommerce.php:73 check-language.php:128
 msgid "Download"
 msgstr "Download"
 
-#: check-language-ecommerce.php:71
+#: check-language-ecommerce.php:75
 msgid "Please check agreement"
 msgstr "Veuillez vérifier l'accord"
 
-#: check-language-ecommerce.php:73
+#: check-language-ecommerce.php:77
 msgid "Shipping country not allowed"
 msgstr "Pays d'expédition non autorisé"
 
-#: check-language-ecommerce.php:76
+#: check-language-ecommerce.php:80
 msgid "Select country"
 msgstr "Choisissez le pays"
 
-#: check-language-ecommerce.php:78
+#: check-language-ecommerce.php:82
 msgid "Shipping only possible for the following countries"
 msgstr "Expédition possible uniquement pour les pays suivants"
 
-#: check-language-ecommerce.php:80
+#: check-language-ecommerce.php:84
 msgid "Shipping address"
 msgstr "Adresse de livraison"
 
-#: check-language-ecommerce.php:84
+#: check-language-ecommerce.php:88
 msgid "Billing address"
 msgstr "Billing address"
 
-#: check-language-ecommerce.php:86
+#: check-language-ecommerce.php:90
 msgid "First Name"
 msgstr "Prénom"
 
-#: check-language-ecommerce.php:88
+#: check-language-ecommerce.php:92
 msgid "Last Name"
 msgstr "Nom de famille"
 
-#: check-language-ecommerce.php:90
+#: check-language-ecommerce.php:94
 msgid "Company"
 msgstr "Entreprise"
 
-#: check-language-ecommerce.php:92
+#: check-language-ecommerce.php:96
 msgid "Address Line 1"
 msgstr "Adresse Ligne 1"
 
-#: check-language-ecommerce.php:94
+#: check-language-ecommerce.php:98
 msgid "Address Line 2"
 msgstr "Address Line 2"
 
-#: check-language-ecommerce.php:96
+#: check-language-ecommerce.php:100
 msgid "City"
 msgstr "Ville"
 
-#: check-language-ecommerce.php:98
+#: check-language-ecommerce.php:102
 msgid "Postal Code"
 msgstr "Code Postal"
 
-#: check-language-ecommerce.php:100
+#: check-language-ecommerce.php:104
 msgid "Select state/territory"
 msgstr "Sélectionnez l'état/le territoire"
 
-#: check-language-ecommerce.php:102
+#: check-language-ecommerce.php:106
 msgid "Billing address identical to delivery address"
 msgstr "Adresse de facturation identique à l'adresse de livraison"
 
-#: check-language-ecommerce.php:104
+#: check-language-ecommerce.php:108
 msgid "Date of invoice"
 msgstr "Date de facture"
 
-#: check-language-ecommerce.php:106
+#: check-language-ecommerce.php:110
 msgid "Payment date"
 msgstr "Date de paiement"
 
-#: check-language-ecommerce.php:108
+#: check-language-ecommerce.php:112
 msgid "Paid via"
 msgstr "Payé via"
 
-#: check-language-ecommerce.php:110
+#: check-language-ecommerce.php:114
 msgid "PayPal"
 msgstr "PayPal"
 
-#: check-language-ecommerce.php:112
+#: check-language-ecommerce.php:116
+msgid "Stripe"
+msgstr "Stripe"
+
+#: check-language-ecommerce.php:118
 msgid "Nr."
 msgstr "No."
 
-#: check-language-ecommerce.php:114
+#: check-language-ecommerce.php:120
 msgid "Tax rate"
 msgstr "Taux d'imposition"
 
-#: check-language-ecommerce.php:116
+#: check-language-ecommerce.php:122
 msgid "VAT Number"
 msgstr "Numéro de TVA"
 
-#: check-language-ecommerce.php:118
+#: check-language-ecommerce.php:124
 msgid "optional"
 msgstr "facultative"
 
-#: check-language-ecommerce.php:120
+#: check-language-ecommerce.php:126
 msgid "Price unit net"
 msgstr "Prix ​​unitaire net"
 
-#: check-language-ecommerce.php:122
+#: check-language-ecommerce.php:128
 msgid "Price total net"
 msgstr "Prix ​​total net"
 
-#: check-language-ecommerce.php:124
+#: check-language-ecommerce.php:130
 msgid "Total net"
 msgstr "Total net"
 
-#: check-language-ecommerce.php:126
+#: check-language-ecommerce.php:132
 msgid "Total gross"
 msgstr "Total brut"
 
-#: check-language-ecommerce.php:128
+#: check-language-ecommerce.php:134
 msgid "Total price"
 msgstr "Prix ​​total"
 
-#: check-language-ecommerce.php:130
+#: check-language-ecommerce.php:136
 msgid "Added to shopping cart"
 msgstr "Ajouté au panier"
 
-#: check-language-ecommerce.php:132
+#: check-language-ecommerce.php:138
 msgid "To shopping cart"
 msgstr "Vers le panier"
 
-#: check-language-ecommerce.php:134
+#: check-language-ecommerce.php:140
 msgid "Title"
 msgstr "Titre"
 
-#: check-language-ecommerce.php:136
+#: check-language-ecommerce.php:142
 msgid "Key"
 msgstr "Clé"
 
-#: check-language-ecommerce.php:138
+#: check-language-ecommerce.php:144
 msgid "Copy Key"
 msgstr "Copier la clé"
 
-#: check-language-ecommerce.php:140
+#: check-language-ecommerce.php:146
 msgid "No products selected"
 msgstr "Aucun produit sélectionné"
 
-#: check-language-ecommerce.php:142
+#: check-language-ecommerce.php:148
 msgid "Full order details"
 msgstr "Détails complets de la commande"
 
-#: check-language-ecommerce.php:144
+#: check-language-ecommerce.php:150
 msgid "Order number"
 msgstr "Numéro de commande"
 
-#: check-language-ecommerce.php:146
+#: check-language-ecommerce.php:152
 msgid "Your order was successful. You will be redirected."
 msgstr "Votre commande a réussi. Vous serez redirigé."
 
-#: check-language-ecommerce.php:148
+#: check-language-ecommerce.php:154
 msgid "Order failed. Please contact administrator."
 msgstr "La commande a échoué. Veuillez contacter l'administrateur."
 
-#: check-language-ecommerce.php:150
+#: check-language-ecommerce.php:156
 msgid "Checkout processing impossible. No internet connection."
 msgstr "Traitement du paiement impossible. Pas de connexion Internet."
 
-#: check-language-ecommerce.php:152
+#: check-language-ecommerce.php:158
 msgid "Maximum uploads"
 msgstr "Téléchargements maximum"
 
-#: check-language-ecommerce.php:154
+#: check-language-ecommerce.php:160
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: check-language-ecommerce.php:156
+#: check-language-ecommerce.php:162
 msgid "All uploads used"
 msgstr "Tous les téléchargements utilisés"
 
@@ -251,18 +263,16 @@ msgid "Account"
 msgstr "Compte"
 
 #: check-language-general.php:42
-#, fuzzy
 #| msgid "Edit Profile"
 msgid "Edit profile"
 msgstr "Editer le profil"
 
 #: check-language-general.php:44
-#, fuzzy
 #| msgid "Log Out"
 msgid "Log out"
 msgstr "Se déconnecter"
 
-#: check-language-general.php:46 check-language.php:369
+#: check-language-general.php:46 check-language.php:400
 msgid "This nickname is already taken"
 msgstr "Ce pseudo est déjà pris"
 
@@ -274,11 +284,11 @@ msgstr "Informations sur la galerie"
 msgid "Remove profile image"
 msgstr "Supprimer l'image de profil"
 
-#: check-language-general.php:52 check-language.php:277
+#: check-language-general.php:52 check-language.php:308
 msgid "This file type is not allowed"
 msgstr "Ce type de fichier n'est pas autorisé"
 
-#: check-language-general.php:54 check-language.php:279
+#: check-language-general.php:54 check-language.php:310
 msgid "The selected file is too large, max allowed size"
 msgstr "Le fichier sélectionné est trop gros, maximum autorisé"
 
@@ -296,7 +306,7 @@ msgstr "Retirer"
 
 #: check-language-general.php:62
 msgid "content blocked"
-msgstr "Jusqu'à ce que l'onglet actuel soit fermé"
+msgstr "contenido bloqueado"
 
 #: check-language-general.php:64
 msgid "To view the content you must agree privacy policy"
@@ -334,6 +344,54 @@ msgstr "Retour aux galeries"
 msgid "No gallery entries"
 msgstr "Aucune entrée dans la galerie"
 
+#: check-language-general.php:80
+msgid "Resend confirmation email"
+msgstr "Renvoyer l’e-mail de confirmation"
+
+#: check-language-general.php:82
+msgid "Confirmation link expired"
+msgstr "Bekreftelseslenken er utløpt"
+
+#: check-language-general.php:84
+msgid "E-mail sent"
+msgstr "E-post sendt"
+
+#: check-language-general.php:86
+msgid "Activation key not found"
+msgstr "Aktiveringsnøkkel ikke funnet"
+
+#: check-language-general.php:88
+msgid "A PIN has been sent to your email"
+msgstr "Un code PIN a été envoyé à votre e-mail"
+
+#: check-language-general.php:90
+msgid "Enter PIN"
+msgstr "Entrer le code PIN"
+
+#: check-language-general.php:92
+msgid "Send PIN"
+msgstr "Envoyer PIN"
+
+#: check-language-general.php:94
+msgid "Confirm PIN"
+msgstr "Confirmer PIN"
+
+#: check-language-general.php:96
+msgid "Send new PIN"
+msgstr "Envoyer un nouveau PIN"
+
+#: check-language-general.php:98
+msgid "Incorrect PIN. Please try again."
+msgstr "PIN incorrect. Veuillez réessayer."
+
+#: check-language-general.php:100
+msgid "PIN has expired. Please request a new one."
+msgstr "Le PIN a expiré. Veuillez en demander un nouveau."
+
+#: check-language-general.php:102
+msgid "Only jury members can vote"
+msgstr "Seuls les membres du jury peuvent voter"
+
 #: check-language.php:56
 msgid "Participation form"
 msgstr "Formulaire de participation"
@@ -367,667 +425,751 @@ msgid "Show less categories"
 msgstr "Montrer moins de catégories"
 
 #: check-language.php:72
-msgid "Height view"
-msgstr "Height view"
+msgid "Masonry"
+msgstr "Maçonnerie"
 
 #: check-language.php:74
-msgid "Thumb view"
-msgstr "Thumb view"
-
-#: check-language.php:76
-msgid "Row view"
-msgstr "Row view"
-
-#: check-language.php:78
 msgid "Slider view"
 msgstr "Slider view"
 
-#: check-language.php:80
+#: check-language.php:76
 msgid "Blog view"
 msgstr "Vue type blog"
 
+#: check-language.php:78
+msgid "Thumb view"
+msgstr "Thumb view"
+
+#: check-language.php:80
+msgid "Height view"
+msgstr "Height view"
+
 #: check-language.php:82
+msgid "Row view"
+msgstr "Row view"
+
+#: check-language.php:84
 msgid "Dark style"
 msgstr "Style sombre"
 
-#: check-language.php:84
+#: check-language.php:86
 msgid "Bright style"
 msgstr "Style clair"
 
-#: check-language.php:86
+#: check-language.php:88
 msgid "Select page"
 msgstr "Select page"
 
-#: check-language.php:88
+#: check-language.php:90
 msgid "Previous page"
 msgstr "Page précédente"
 
-#: check-language.php:90
+#: check-language.php:92
 msgid "Next page"
 msgstr "Page suivante"
 
-#: check-language.php:92
+#: check-language.php:94
 msgid "Previous entry"
 msgstr "Entrée précédente"
 
-#: check-language.php:94
+#: check-language.php:96
 msgid "Next entry"
 msgstr "Entrée suivante"
 
-#: check-language.php:96
+#: check-language.php:98
 msgid "Previous file in entry"
 msgstr "Fichier précédent dans l'entrée"
 
-#: check-language.php:98
+#: check-language.php:100
 msgid "Next file in entry"
 msgstr "Fichier suivant dans l'entrée"
 
-#: check-language.php:100
+#: check-language.php:102
 msgid "Go to top of the gallery"
 msgstr "Aller en haut de la galerie"
 
-#: check-language.php:102
+#: check-language.php:104
 msgid "Search or sort"
 msgstr "Recherche ou tri"
 
-#: check-language.php:104
+#: check-language.php:106
 msgid "Close"
 msgstr "Fermer"
 
-#: check-language.php:106
+#: check-language.php:108
 msgid "Open gallery in full window"
 msgstr "Ouvrir la galerie en pleine fenêtre"
 
-#: check-language.php:108
+#: check-language.php:110
 msgid "Close view"
 msgstr "Fermer la vue"
 
-#: check-language.php:110
+#: check-language.php:112
 msgid "Full screen mode"
 msgstr "Mode plein écran"
 
-#: check-language.php:112
+#: check-language.php:114
 msgid "Close full screen mode"
 msgstr "Fermer le mode plein écran"
 
-#: check-language.php:114
+#: check-language.php:116
 msgid "Copy gallery file link"
 msgstr "Copier le lien du fichier de la galerie"
 
-#: check-language.php:116
+#: check-language.php:118
 msgid "Copy gallery entry link"
 msgstr "Copier le lien d'entrée de la galerie"
 
-#: check-language.php:118
+#: check-language.php:120
 msgid "Copy original file source link"
 msgstr "Copier le lien source du fichier d'origine"
 
-#: check-language.php:120
+#: check-language.php:122
 msgid "Share to"
 msgstr "Partager à"
 
-#: check-language.php:122
+#: check-language.php:124
 msgid "Open original file in new tab"
 msgstr "Ouvrir le fichier d'origine dans un nouvel onglet"
 
-#: check-language.php:124
+#: check-language.php:126
 msgid "Download original file"
 msgstr "Télécharger le fichier d'origine"
 
-#: check-language.php:128
+#: check-language.php:130
 msgid "Service"
 msgstr "Service"
 
-#: check-language.php:130
+#: check-language.php:132
 msgid "Delete entry"
 msgstr "Supprimer l'entrée"
 
-#: check-language.php:132
+#: check-language.php:134
 msgid "Delete entries"
 msgstr "Supprimer des entrées"
 
-#: check-language.php:134
+#: check-language.php:136
 msgid "Show more info"
 msgstr "Afficher plus d'informations"
 
-#: check-language.php:136
+#: check-language.php:138
 msgid "Show less info"
 msgstr "Montrer moins d'informations"
 
-#: check-language.php:138
+#: check-language.php:140
 msgid "Add comment"
 msgstr "Ajouter un commentaire"
 
-#: check-language.php:140
+#: check-language.php:142
 msgid "Show more comments"
 msgstr "Afficher plus de commentaires"
 
-#: check-language.php:142
+#: check-language.php:144
 msgid "Show less comments"
 msgstr "Montrer moins de commentaires"
 
-#: check-language.php:144
+#: check-language.php:146
 msgid "Add an emoji"
 msgstr "Ajouter un emoji"
 
-#: check-language.php:146
+#: check-language.php:148
 msgid "Hide emojis"
 msgstr "Cacher les emojis"
 
-#: check-language.php:148
+#: check-language.php:150
 msgid "Vote"
 msgstr "Vote"
 
-#: check-language.php:150
+#: check-language.php:152
 msgid "Thank you for voting"
 msgstr "Merci pour votre vote"
 
-#: check-language.php:152
+#: check-language.php:154
 msgid "Undo your last vote"
 msgstr "Annuler votre dernier vote"
 
-#: check-language.php:155
+#: check-language.php:157
 msgid "of"
 msgstr "de"
 
-#: check-language.php:157
+#: check-language.php:159
 msgid "No files found"
 msgstr "Aucun fichier trouvé"
 
-#: check-language.php:159
+#: check-language.php:161
 msgid "No entries found"
 msgstr "Aucune entrée trouvée"
 
-#: check-language.php:161
+#: check-language.php:163
 msgid "Random"
 msgstr "Aléatoire"
 
-#: check-language.php:163
+#: check-language.php:165
 msgid "Custom"
 msgstr "Personnalisé"
 
-#: check-language.php:165
+#: check-language.php:167
 msgid "Date descend"
 msgstr "Date décroissante"
 
-#: check-language.php:167
+#: check-language.php:169
 msgid "Date ascend"
 msgstr "Date croissante"
 
-#: check-language.php:169
+#: check-language.php:171
 msgid "Comments descend"
 msgstr "Commentaires descendants"
 
-#: check-language.php:171
+#: check-language.php:173
 msgid "Comments ascend"
 msgstr "Commentaires ascendants"
 
-#: check-language.php:173
+#: check-language.php:175
 msgid "Rating descend"
 msgstr "Notation descendante"
 
-#: check-language.php:175
+#: check-language.php:177
 msgid "Rating ascend"
 msgstr "Notation ascendante"
 
-#: check-language.php:177
+#: check-language.php:179
 msgid "Rating quantity descend"
 msgstr "Total des votants décroissant"
 
-#: check-language.php:179
+#: check-language.php:181
 msgid "Rating quantity ascend"
 msgstr "Total des votants croissant"
 
-#: check-language.php:181
+#: check-language.php:183
+msgid "Rating average descend"
+msgstr "Note moyenne décroissante"
+
+#: check-language.php:185
+msgid "Rating average ascend"
+msgstr "Note moyenne croissante"
+
+#: check-language.php:183
 msgid "Rating sum descend"
 msgstr "Cumul des notes décroissant"
 
-#: check-language.php:183
+#: check-language.php:185
 msgid "Rating sum ascend"
 msgstr "Cumul des notes croissant"
 
-#: check-language.php:185
+#: check-language.php:187
 msgid "Full size"
 msgstr "Taille maximum"
 
-#: check-language.php:187
+#: check-language.php:189
 msgid "Picture comments"
 msgstr "Commentaires photos"
 
-#: check-language.php:189
+#: check-language.php:191
 msgid "Comments"
 msgstr "Commentaires"
 
-#: check-language.php:191
+#: check-language.php:193
 msgid "Your comment"
 msgstr "Votre commentaire"
 
-#: check-language.php:193
+#: check-language.php:195
 msgid "Name"
 msgstr "Nom"
 
-#: check-language.php:195
+#: check-language.php:197
 msgid "Comment"
 msgstr "Commentaire"
 
-#: check-language.php:197
+#: check-language.php:199
 msgid "I am not a robot"
 msgstr "Je ne suis pas un robot"
 
-#: check-language.php:199
+#: check-language.php:201
 msgid "You can not vote in own gallery"
 msgstr "Vous ne pouvez pas voter dans votre propre galerie"
 
-#: check-language.php:201
+#: check-language.php:203
 msgid "You can not comment in own gallery"
 msgstr "Vous ne pouvez pas commenter dans votre propre galerie"
 
-#: check-language.php:203
+#: check-language.php:205
 msgid "You have to be logged in to comment"
 msgstr "Vous devez être connecté pour commenter"
 
-#: check-language.php:205
+#: check-language.php:207
 msgid "Please use available emojis"
 msgstr "Veuillez utiliser les emojis disponibles"
 
-#: check-language.php:207
+#: check-language.php:209
 msgid "Emojis are not allowed"
 msgstr "Les emojis ne sont pas autorisés"
 
-#: check-language.php:209
+#: check-language.php:211
 msgid "Send"
 msgstr "Envoi"
 
-#: check-language.php:212
+#: check-language.php:214
 msgid "File was deleted"
 msgstr "Le fichier à été supprimé"
 
-#: check-language.php:215
+#: check-language.php:217
 msgid "Files were deleted"
 msgstr "Les fichiers ont été supprimés"
 
-#: check-language.php:218
+#: check-language.php:220
 msgid "Successfully logged in via Google. Page will be reloaded..."
 msgstr "Connexion réussie via Google. La page va être rechargée..."
 
-#: check-language.php:223
+#: check-language.php:224
+msgid "Second"
+msgstr "Deuxième"
+
+#: check-language.php:226
+msgid "Seconds"
+msgstr "Secondes"
+
+#: check-language.php:228
+msgid "Minute"
+msgstr "Minute"
+
+#: check-language.php:230
+msgid "Minutes"
+msgstr "Minutes"
+
+#: check-language.php:232
+msgid "Hour"
+msgstr "Heure"
+
+#: check-language.php:234
+msgid "Hours"
+msgstr "Heures"
+
+#: check-language.php:236
+msgid "Day"
+msgstr "Jour"
+
+#: check-language.php:238
+msgid "Days"
+msgstr "Jours"
+
+#: check-language.php:240
+msgid "Week"
+msgstr "Semaine"
+
+#: check-language.php:242
+msgid "Weeks"
+msgstr "Semaines"
+
+#: check-language.php:244
+msgid "Month"
+msgstr "Mois"
+
+#: check-language.php:246
+msgid "Months"
+msgstr "Mois"
+
+#: check-language.php:248
+msgid "Year"
+msgstr "Année"
+
+#: check-language.php:250
+msgid "Years"
+msgstr "Années"
+
+#: check-language.php:254
 msgid "Delete entry?"
 msgstr "Supprimer l'entrée ?"
 
-#: check-language.php:225
+#: check-language.php:256
 msgid "Delete entries?"
 msgstr "Supprimer les entrées ?"
 
-#: check-language.php:227
+#: check-language.php:258
 msgid "Entry successfully deleted"
 msgstr "Entrée supprimée avec succès"
 
-#: check-language.php:229
+#: check-language.php:260
 msgid "Entries successfully deleted"
 msgstr "Entrées supprimées avec succès"
 
-#: check-language.php:231
+#: check-language.php:262
 msgid "Edit"
 msgstr "Éditer"
 
-#: check-language.php:232
+#: check-language.php:263
 msgid "Save"
 msgstr "Enregistrer"
 
-#: check-language.php:234
+#: check-language.php:265
 msgid "Data saved"
 msgstr "Données sauvegardées"
 
-#: check-language.php:236
+#: check-language.php:267
 msgid "Only visible to registered and logged in owner of the entry"
 msgstr ""
 "Visible uniquement par le propriétaire enregistré et connecté de l'entrée"
 
-#: check-language.php:238
+#: check-language.php:269
 msgid "Original file source link copied"
 msgstr "Lien vers la source du fichier d'origine copié"
 
-#: check-language.php:240
+#: check-language.php:271
 msgid "Gallery file link copied"
 msgstr "Lien vers le fichier de la galerie copié"
 
-#: check-language.php:242
+#: check-language.php:273
 msgid "Gallery entry link copied"
 msgstr "Lien d'entrée de la galerie copié"
 
-#: check-language.php:244
+#: check-language.php:275
 msgid "Sum"
 msgstr "Somme"
 
-#: check-language.php:246
+#: check-language.php:277
 msgid "Your vote"
 msgstr "Votre vote"
 
-#: check-language.php:249
+#: check-language.php:283
+msgid "A comment is required to vote"
+msgstr "Un commentaire est requis pour voter"
+
+#: check-language.php:287
+msgid "Leave a comment"
+msgstr "Laisser un commentaire"
+
+#: check-language.php:280
 msgid "The name field must contain two characters or more"
 msgstr "Le pseudo doit comporter au moins 2 caractères"
 
-#: check-language.php:251
+#: check-language.php:282
 msgid "The comment field must contain three characters or more"
 msgstr "Le commentaire doit comporter au moins 3 caractères"
 
-#: check-language.php:253
+#: check-language.php:284
 msgid "Plz check the checkbox to prove that you are not a robot"
 msgstr "Merci de cocher la case pour prouver que vous n'êtes pas un robot"
 
-#: check-language.php:255
+#: check-language.php:286
 msgid "Your comment will be reviewed"
 msgstr "Votre commentaire sera examiné"
 
-#: check-language.php:257 check-language.php:259
+#: check-language.php:288 check-language.php:290
 msgid "Thank you for your comment"
 msgstr "Merci pour votre commentaire"
 
-#: check-language.php:261
+#: check-language.php:292
 msgid "You have already voted for this entry"
 msgstr "Vous avez déjà voté pour cette entrée"
 
-#: check-language.php:263
+#: check-language.php:294
 msgid "This entry is not a winner"
 msgstr "Cette entrée n'est pas gagnante"
 
-#: check-language.php:265
+#: check-language.php:296
 msgid "You have already voted for this category"
 msgstr "Vous avez déjà voté pour cette catégorie"
 
-#: check-language.php:267
+#: check-language.php:298
 msgid "You have no more votes in this category"
 msgstr "Vous n'avez plus de votes dans cette catégorie"
 
-#: check-language.php:269
+#: check-language.php:300
 msgid "You have already used all your votes"
 msgstr "Vous avez épuisé votre droit de votes"
 
-#: check-language.php:273
-msgid "It is not allowed to vote for your own file"
-msgstr "Il n'est pas permis de voter pour votre propre dossier"
+#: check-language.php:304
+msgid "You cannot vote for your own entry"
+msgstr "Vous ne pouvez pas voter pour votre propre participation"
 
-#: check-language.php:275
+#: check-language.php:306
 msgid "Only registered users are allowed to vote"
 msgstr "Seuls les utilisateurs enregistrés ont le droit de vote"
 
-#: check-language.php:281
+#: check-language.php:312
 msgid "The resolution of this image is"
 msgstr "La résolution de cette image est"
 
-#: check-language.php:283
+#: check-language.php:314
 msgid "Maximum number of files for one upload is"
 msgstr "Le nombre maximum de fichiers pour un téléchargement est"
 
-#: check-language.php:284
+#: check-language.php:315
 msgid "Minimum number of files for one upload is"
 msgstr "Le nombre minimum de fichiers pour un téléchargement est"
 
-#: check-language.php:286
+#: check-language.php:317
 msgid "Maximum allowed resolution for JPG is"
 msgstr "La résolution maximale autorisée pour les JPG est de"
 
-#: check-language.php:288
+#: check-language.php:319
 msgid "Maximum allowed width for JPG is"
 msgstr "La largeur maximale autorisée pour les JPG est de"
 
-#: check-language.php:290
+#: check-language.php:321
 msgid "Maximum allowed height for JPG is"
 msgstr "La hauteur maximale autorisée pour les JPG est de"
 
-#: check-language.php:292
+#: check-language.php:323
 msgid "Minimum required width for JPG is"
 msgstr "La largeur minimale requise pour JPG est"
 
-#: check-language.php:294
+#: check-language.php:325
 msgid "Minimum required height for JPG is"
 msgstr "La hauteur minimale requise pour JPG est"
 
-#: check-language.php:296
+#: check-language.php:327
 msgid "Maximum allowed resolution for PNG is"
 msgstr "La résolution maximale autorisée pour les PNG est de"
 
-#: check-language.php:298
+#: check-language.php:329
 msgid "Maximum allowed width for PNG is"
 msgstr "La largeur maximale autorisée pour les PNG est de"
 
-#: check-language.php:300
+#: check-language.php:331
 msgid "Maximum allowed height for PNG is"
 msgstr "La hauteur maximale autorisée pour les PNG est de"
 
-#: check-language.php:302
+#: check-language.php:333
 msgid "Minimum required width for PNG is"
 msgstr "La largeur minimale requise pour PNG est"
 
-#: check-language.php:304
+#: check-language.php:335
 msgid "Minimum required height for PNG is"
 msgstr "La hauteur minimale requise pour PNG est"
 
-#: check-language.php:306
+#: check-language.php:337
 msgid "Maximum allowed resolution for GIF is"
 msgstr "La résolution maximale autorisée pour les GIF est de"
 
-#: check-language.php:308
+#: check-language.php:339
 msgid "Maximum allowed width for GIF is"
 msgstr "La largeur maximale autorisée pour les GIF est de"
 
-#: check-language.php:310
+#: check-language.php:341
 msgid "Maximum allowed height for GIF is"
 msgstr "La hauteur maximale autorisée pour les GIF est de"
 
-#: check-language.php:312
+#: check-language.php:343
 msgid "Minimum required width for GIF is"
 msgstr "La largeur minimale requise pour le GIF est"
 
-#: check-language.php:314
+#: check-language.php:345
 msgid "Minimum required height for GIF is"
 msgstr "La hauteur minimale requise pour le GIF est"
 
-#: check-language.php:316
+#: check-language.php:347
 msgid "Maximum allowed width for ICO is"
 msgstr "La largeur maximale autorisée pour les ICO est de"
 
-#: check-language.php:318
+#: check-language.php:349
 msgid "Maximum allowed height for ICO is"
 msgstr "La hauteur maximale autorisée pour les ICO est de"
 
-#: check-language.php:320
+#: check-language.php:351
 msgid "You have to check this agreement"
 msgstr "Vous devez donner votre accord"
 
-#: check-language.php:322
+#: check-language.php:353
 msgid "This email is not valid"
 msgstr "Cet adresse email n'est pas valide"
 
-#: check-language.php:324
+#: check-language.php:355
 msgid "Reset password link is not valid anymore"
 msgstr "Le lien de réinitialisation du mot de passe n'est plus valide"
 
-#: check-language.php:326
+#: check-language.php:357
 msgid "Password successfully changed"
 msgstr "Mot de passe changé avec succès"
 
-#: check-language.php:328
+#: check-language.php:359
 msgid "Back to login form"
 msgstr "Retour au formulaire de connexion"
 
-#: check-language.php:330
+#: check-language.php:361
 msgid "Min amount of characters"
 msgstr "Minimum de caractères"
 
-#: check-language.php:332
+#: check-language.php:363
 msgid "Max amount of characters"
 msgstr "Maximum de caractères"
 
-#: check-language.php:334
+#: check-language.php:365
 msgid "Select your file"
 msgstr "Sélectionnez votre fichier"
 
-#: check-language.php:336
+#: check-language.php:367
 msgid "The photo contest has not started yet"
 msgstr "Le concours photo n'a pas encore commencé"
 
-#: check-language.php:338
+#: check-language.php:369
 msgid "The photo contest is over"
 msgstr "Le concours est terminé"
 
-#: check-language.php:340
+#: check-language.php:371
 msgid "Hold left mouse to see user info"
 msgstr "Clic gauche pour voir les informations sur l'utilisateur"
 
-#: check-language.php:342
+#: check-language.php:373
 msgid "Maximum amount of uploads per user is"
 msgstr "Le nombre maximum de téléchargements par utilisateur est de"
 
-#: check-language.php:344
-msgid "Maximum amount of uploads per category is"
-msgstr "Le nombre maximum de téléchargements par catégorie est"
+#: check-language.php:375
+msgid "Maximum number of uploads for this category"
+msgstr "Nombre maximal de téléversements pour cette catégorie"
 
-#: check-language.php:346
+#: check-language.php:377
 msgid "You have already uploaded"
 msgstr "Vous avez déjà téléchargé"
 
-#: check-language.php:348
+#: check-language.php:379
 msgid "You have already uploaded in category"
 msgstr "Vous avez déjà téléchargé dans la catégorie"
 
-#: check-language.php:350
+#: check-language.php:381
 msgid "Maximum amount of uploads left for you"
 msgstr "Quantité maximale de téléchargements restants pour vous"
 
-#: check-language.php:355
+#: check-language.php:386
 msgid "Lost password?"
 msgstr "Mot de passe perdu?"
 
-#: check-language.php:357
+#: check-language.php:388
 msgid "This email address is already registered"
 msgstr "Cette adresse est déjà enregistrée"
 
-#: check-language.php:359
+#: check-language.php:390
 msgid "This username is already taken"
 msgstr "Ce nom d'utilisateur est déjà pris"
 
-#: check-language.php:361
+#: check-language.php:392
 msgid "Username or email"
 msgstr "Identifiant ou adresse email"
 
-#: check-language.php:363
+#: check-language.php:394
 msgid "Username or email required"
 msgstr "Identifiant ou adresse email requis"
 
-#: check-language.php:365
+#: check-language.php:396
 msgid "Username or email does not exist"
 msgstr "Cet identifiant ou cette adresse email n'existe pas"
 
-#: check-language.php:367
+#: check-language.php:398
 msgid "This username already exists"
 msgstr "Cet identifiant existe déjà"
 
-#: check-language.php:371
+#: check-language.php:402
 msgid "Email"
 msgstr "Email"
 
-#: check-language.php:373
+#: check-language.php:404
 msgid "An email was sent to reset password"
 msgstr "Un e-mail a été envoyé pour réinitialiser le mot de passe"
 
-#: check-language.php:375
+#: check-language.php:406
 msgid "Type in your e-mail to receive link for resetting your password"
 msgstr ""
 "Indiquez votre email afin de recevoir le lien de réinitialisation de votre "
 "mot de passe"
 
-#: check-language.php:377
+#: check-language.php:408
 msgid "Email required"
 msgstr "Email requis"
 
-#: check-language.php:379
+#: check-language.php:410
 msgid "Password"
 msgstr "Mot de passe"
 
-#: check-language.php:381
+#: check-language.php:412
 msgid "Current Password"
 msgstr "Mot de passe actuel"
 
-#: check-language.php:383
+#: check-language.php:414
 msgid "New Password"
 msgstr "Nouveau mot de passe"
 
-#: check-language.php:385
+#: check-language.php:416
 msgid "New Password repeat"
 msgstr "Répéter le nouveau mot de passe"
 
-#: check-language.php:387
+#: check-language.php:418
 msgid "Password required"
 msgstr "Mot de passe requis"
 
-#: check-language.php:389
+#: check-language.php:420
 msgid "Email and password do not match"
 msgstr "Email et mot de passe ne correspondent pas"
 
-#: check-language.php:391
+#: check-language.php:422
 msgid "Login and password do not match"
 msgstr "Login et mot de passe ne correspondent pas"
 
-#: check-language.php:393
+#: check-language.php:424
 msgid "Please fill out"
 msgstr "Merci de remplir"
 
-#: check-language.php:395
+#: check-language.php:426
 msgid "Passwords do not match"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: check-language.php:397
+#: check-language.php:428
 msgid "Upload"
 msgstr "Téléversement"
 
-#: check-language.php:399
+#: check-language.php:430
 msgid "Register"
 msgstr "Enregistrement"
 
-#: check-language.php:401
+#: check-language.php:432
 msgid "Login"
 msgstr "Login"
 
-#: check-language.php:403
+#: check-language.php:434
 msgid "Please select"
 msgstr "Sélectionnez svp"
 
-#: check-language.php:405
+#: check-language.php:436
 msgid "You have not selected"
 msgstr "Vous n'avez pas sélectionné"
 
-#: check-language.php:407
+#: check-language.php:438
 msgid "Please confirm"
 msgstr "Confirmer SVP"
 
-#: check-language.php:409
+#: check-language.php:440
 msgid "File is not activated"
 msgstr "Le fichier n'est pas activé"
 
-#: check-language.php:411
+#: check-language.php:442
 msgid "Your email could not be confirmed."
 msgstr "Votre email ne peut pas être confirmé."
 
-#: check-language.php:413
+#: check-language.php:444
 msgid "Please enter a valid URL"
 msgstr "SVP, entrez une URL valide"
 
-#: check-language.php:415
+#: check-language.php:446
 msgid "Other"
 msgstr "Autres"
 
-#: check-language.php:418
+#: check-language.php:449
 msgid "Yes"
 msgstr "Oui"
 
-#: check-language.php:419
+#: check-language.php:450
 msgid "No"
 msgstr "Non"
 
 #: functions/general/registry/cg-registry-functions.php:75
 msgid "Logout?"
 msgstr "Déconnexion ?"
+
+#: functions/general/registry/cg-registry-functions.php:356
+msgid "Please enter a nickname."
+msgstr "Veuillez saisir un pseudonyme."
+
+#: functions/general/registry/cg-registry-functions.php:382
+msgid "This nickname is already in use. Please choose another one."
+msgstr "Ce pseudonyme est déjà utilisé. Veuillez en choisir un autre."
 
 #: functions/general/registry/create/cg-registry-create-functions.php:7
 msgid "Contest Gallery User since v14"
@@ -1086,40 +1228,19 @@ msgstr ""
 msgid "No contest gallery pages found."
 msgstr ""
 
-#. Plugin Name of the plugin/theme
-msgid "Contest Gallery - PRO Version"
-msgstr "Contest Gallery - PRO Version"
+#, fuzzy
+#~| msgid "Contest Gallery - PRO"
+#~ msgid "Contest Gallery"
+#~ msgstr "Contest Gallery - PRO"
 
-#. Description of the plugin/theme
-msgid ""
-"Contact form, files, photos and videos upload contest gallery plugin for "
-"WordPress. Create contact forms for entries with or without file/image "
-"upload. Create user registration form. Create login form. Create responsive "
-"galleries and allow to vote for any kind of entries."
-msgstr ""
-
-#. Author of the plugin/theme
-msgid "Contest Gallery - PRO"
-msgstr "Contest Gallery - PRO"
-
-#. Author URI of the plugin/theme
-msgid "http://www.contest-gallery.com/"
-msgstr ""
-
-#~ msgid "Rating average descend"
-#~ msgstr "Note moyenne décroissante"
-
-#~ msgid "Rating average ascend"
-#~ msgstr "Note moyenne croissante"
+#~ msgid "Contest Gallery - PRO Version"
+#~ msgstr "Contest Gallery - PRO Version"
 
 #~ msgid "Same as Billing address"
 #~ msgstr "Identique à l'adresse de facturation"
 
 #~ msgid "Date"
 #~ msgstr "Date"
-
-#~ msgid "Added to basket"
-#~ msgstr "Ajouté au panier"
 
 #~ msgid "Go to basket"
 #~ msgstr "Aller au panier"
@@ -1201,3 +1322,1894 @@ msgstr ""
 
 #~ msgid "Vote first"
 #~ msgstr "Vote first"
+#: check-language.php
+msgid "rating"
+msgstr "évaluation"
+
+#: check-language.php
+msgid "ratings"
+msgstr "évaluations"
+
+#: check-language-paid-actions.php
+msgid "Uploads"
+msgstr "Téléchargements"
+
+#: check-language-paid-actions.php
+msgid "Votes"
+msgstr "Votes"
+
+#: check-language-paid-actions.php
+msgid "Upload credits"
+msgstr "Crédits de téléversement"
+
+#: check-language-paid-actions.php
+msgid "Voting credits"
+msgstr "Crédits de vote"
+
+#: check-language-paid-actions.php
+msgid "Comment credits"
+msgstr "Crédits de commentaire"
+
+#: check-language-paid-actions.php
+msgid "upload credit"
+msgstr "crédit de téléversement"
+
+#: check-language-paid-actions.php
+msgid "voting credit"
+msgstr "crédit de vote"
+
+#: check-language-paid-actions.php
+msgid "comment credit"
+msgstr "crédit de commentaire"
+
+#: check-language-paid-actions.php
+msgid "Credits for {type} in gallery {number}"
+msgstr "Crédits pour {type} dans la galerie {number}"
+
+#: check-language-paid-actions.php
+msgid "credit"
+msgstr "crédit"
+
+#: check-language-paid-actions.php
+msgid "credits"
+msgstr "crédits"
+
+#: check-language-paid-actions.php
+msgid "each"
+msgstr "chacun"
+
+#: check-language-paid-actions.php
+msgid "Loading"
+msgstr "Chargement"
+
+#: check-language-paid-actions.php
+msgid "or"
+msgstr "ou"
+
+#: check-language-paid-actions.php check-language.php
+msgid "Cancel"
+msgstr "Annuler"
+
+#: check-language-paid-actions.php
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: check-language-paid-actions.php
+msgid "Try again"
+msgstr "Réessayez"
+
+#: check-language-paid-actions.php
+msgid "Continue to gallery"
+msgstr "Continuer vers la galerie"
+
+#: check-language-paid-actions.php
+msgid "Return to gallery"
+msgstr "Retour à la galerie"
+
+#: check-language-paid-actions.php
+msgid "Private payment preview"
+msgstr "Aperçu du paiement privé"
+
+#: check-language-paid-actions.php
+msgid "Sandbox checkout test"
+msgstr "Test de vérification du bac à sable"
+
+#: check-language-paid-actions.php
+msgid "Your gallery credits"
+msgstr "Vos crédits de galerie"
+
+#: check-language-paid-actions.php
+msgid "Real test actions are saved and visible until reset"
+msgstr "Les actions de test réelles sont enregistrées et visibles jusqu'à la réinitialisation"
+
+#: check-language-paid-actions.php
+msgid "Real sandbox orders grant persistent gallery credits"
+msgstr "Les vraies commandes sandbox accordent des crédits de galerie persistants"
+
+#: check-language-paid-actions.php
+msgid "Buy only what you want to use"
+msgstr "Achetez uniquement ce que vous souhaitez utiliser"
+
+#: check-language-paid-actions.php
+msgid "Add test credits"
+msgstr "Ajouter des crédits de test"
+
+#: check-language-paid-actions.php
+msgid "Sandbox checkout"
+msgstr "Paiement du bac à sable"
+
+#: check-language-paid-actions.php
+msgid "Get credits"
+msgstr "Obtenir des crédits"
+
+#: check-language-paid-actions.php
+msgid "Buy credits in sandbox"
+msgstr "Acheter des crédits dans le bac à sable"
+
+#: check-language-paid-actions.php
+msgid "Buy gallery credits"
+msgstr "Acheter des crédits de galerie"
+
+#: check-language-paid-actions.php
+msgid "Reset test actions"
+msgstr "Réinitialiser les actions de test"
+
+#: check-language-paid-actions.php
+msgid "{count} used here"
+msgstr "{count} utilisé ici"
+
+#: check-language-paid-actions.php
+msgid "Get credits: {credits}"
+msgstr "Obtenir des crédits : {credits}"
+
+#: check-language-paid-actions.php
+msgid "Your credits are ready. You can continue in the gallery."
+msgstr "Vos crédits sont prêts. Vous pouvez continuer dans la galerie."
+
+#: check-language-paid-actions.php
+msgid "Sandbox test link unavailable"
+msgstr "Lien de test Sandbox indisponible"
+
+#: check-language-paid-actions.php
+msgid "This link has expired, is invalid, or belongs to another test user. Create a new sandbox test link in the gallery settings."
+msgstr "Ce lien a expiré, n'est pas valide ou appartient à un autre utilisateur test. Créez un nouveau lien de test sandbox dans les paramètres de la galerie."
+
+#: check-language-paid-actions.php
+msgid "Credits temporarily unavailable"
+msgstr "Crédits temporairement indisponibles"
+
+#: check-language-paid-actions.php
+msgid "Please try again in a moment"
+msgstr "Veuillez réessayer dans un instant"
+
+#: check-language-paid-actions.php
+msgid "Purchasing credits is temporarily unavailable. Please contact the gallery administrator."
+msgstr "L'achat de crédits est temporairement indisponible. Veuillez contacter l'administrateur de la galerie."
+
+#: check-language-paid-actions.php
+msgid "CREDIT REQUIRED"
+msgstr "CRÉDIT REQUIS"
+
+#: check-language-paid-actions.php
+msgid "TEST CREDITS USED"
+msgstr "CRÉDITS DE TEST UTILISÉS"
+
+#: check-language-paid-actions.php
+msgid "Upload credit required"
+msgstr "Crédit de téléchargement requis"
+
+#: check-language-paid-actions.php
+msgid "Voting credit required"
+msgstr "Crédit de vote requis"
+
+#: check-language-paid-actions.php
+msgid "Comment credit required"
+msgstr "Un crédit est requis pour commenter"
+
+#: check-language-paid-actions.php
+msgid "Buy upload credits to upload an entry to this gallery."
+msgstr "Achetez des crédits de téléchargement pour télécharger une entrée dans cette galerie."
+
+#: check-language-paid-actions.php
+msgid "Buy voting credits to vote in this gallery."
+msgstr "Achetez des crédits de vote pour voter dans cette galerie."
+
+#: check-language-paid-actions.php
+msgid "Buy comment credits to comment in this gallery."
+msgstr "Achetez des crédits de commentaires pour commenter dans cette galerie."
+
+#: check-language-paid-actions.php
+msgid "All test upload credits used"
+msgstr "Tous les crédits de téléchargement de test utilisés"
+
+#: check-language-paid-actions.php
+msgid "All test voting credits used"
+msgstr "Tous les crédits de vote test utilisés"
+
+#: check-language-paid-actions.php
+msgid "All test comment credits used"
+msgstr "Tous les crédits de commentaires de test utilisés"
+
+#: check-language-paid-actions.php
+msgid "You have used all test upload credits for this gallery. Add more to keep testing."
+msgstr "Vous avez utilisé tous les crédits de test de téléchargement pour cette galerie. Ajoutez-en davantage pour continuer à tester."
+
+#: check-language-paid-actions.php
+msgid "You have used all test voting credits for this gallery. Add more to keep testing."
+msgstr "Vous avez utilisé tous les crédits de vote test pour cette galerie. Ajoutez-en davantage pour continuer à tester."
+
+#: check-language-paid-actions.php
+msgid "You have used all test comment credits for this gallery. Add more to keep testing."
+msgstr "Vous avez utilisé tous les crédits de commentaires de test pour cette galerie. Ajoutez-en davantage pour continuer à tester."
+
+#: check-language-paid-actions.php
+msgid "Add more test credits"
+msgstr "Ajouter plus de crédits de test"
+
+#: check-language-paid-actions.php
+msgid "Buy credits"
+msgstr "Acheter des crédits"
+
+#: check-language-paid-actions.php
+msgid "COMMENT CREDITS"
+msgstr "CRÉDITS DE COMMENTAIRES"
+
+#: check-language-paid-actions.php
+msgid "Checking comment credits"
+msgstr "Vérifier les crédits des commentaires"
+
+#: check-language-paid-actions.php
+msgid "Please wait while your comment credits are checked."
+msgstr "Veuillez patienter pendant la vérification de vos crédits de commentaire."
+
+#: check-language-paid-actions.php
+msgid "Comment credits temporarily unavailable"
+msgstr "Crédits de commentaires temporairement indisponibles"
+
+#: check-language-paid-actions.php
+msgid "Your comment credits could not be checked. Please try again."
+msgstr "Vos crédits de commentaire n’ont pas pu être vérifiés. Veuillez réessayer."
+
+#: check-language-paid-actions.php
+msgid "YOUR CURRENT TEST CREDITS"
+msgstr "VOS CRÉDITS DE TEST ACTUELS"
+
+#: check-language-paid-actions.php
+msgid "YOUR CURRENT CREDITS"
+msgstr "VOS CRÉDITS ACTUELS"
+
+#: check-language-paid-actions.php
+msgid "{count} {type} available"
+msgstr "{count} {type} disponible"
+
+#: check-language-paid-actions.php
+msgid "{count} {type} available, {selected} selected for checkout"
+msgstr "{count} {type} disponible, {selected} sélectionné pour le paiement"
+
+#: check-language-paid-actions.php
+msgid "{count} {type} available, {selected} selected for test checkout"
+msgstr "{count} {type} disponible, {selected} sélectionné pour le test de paiement"
+
+#: check-language-paid-actions.php
+msgid "PRIVATE PAYMENT PREVIEW"
+msgstr "APERÇU DU PAIEMENT PRIVÉ"
+
+#: check-language-paid-actions.php
+msgid "Reset saved test actions?"
+msgstr "Réinitialiser les actions de test enregistrées ?"
+
+#: check-language-paid-actions.php
+msgid "This removes every paid preview action in this gallery, including tests from other preview tabs and administrators."
+msgstr "Cela supprime toutes les actions d'aperçu payantes dans cette galerie, y compris les tests d'autres onglets d'aperçu et administrateurs."
+
+#: check-language-paid-actions.php
+msgid "TEST ACTIONS IN THIS GALLERY"
+msgstr "TESTEZ LES ACTIONS DANS CETTE GALERIE"
+
+#: check-language-paid-actions.php
+msgid "Test upload"
+msgstr "Tester le téléchargement"
+
+#: check-language-paid-actions.php
+msgid "Test uploads"
+msgstr "Tester les téléchargements"
+
+#: check-language-paid-actions.php
+msgid "Test vote"
+msgstr "Vote test"
+
+#: check-language-paid-actions.php
+msgid "Test votes"
+msgstr "Votes tests"
+
+#: check-language-paid-actions.php
+msgid "Test comment"
+msgstr "Commentaire du test"
+
+#: check-language-paid-actions.php
+msgid "Test comments"
+msgstr "Commentaires sur les tests"
+
+#: check-language-paid-actions.php
+msgid "saved test action will be removed"
+msgstr "l'action de test enregistrée sera supprimée"
+
+#: check-language-paid-actions.php
+msgid "saved test actions will be removed"
+msgstr "les actions de test enregistrées seront supprimées"
+
+#: check-language-paid-actions.php
+msgid "test credit will be restored to its original credit type"
+msgstr "le crédit de test sera restauré à son type de crédit d'origine"
+
+#: check-language-paid-actions.php
+msgid "test credits will be restored to their original credit types"
+msgstr "les crédits de test seront restaurés à leurs types de crédits d'origine"
+
+#: check-language-paid-actions.php
+msgid "Preview uploads and their files are deleted completely. Everything attached to those entries is removed as well. Test credits used in this gallery are restored."
+msgstr "Prévisualisez les téléchargements et leurs fichiers sont complètement supprimés. Tout ce qui est attaché à ces entrées est également supprimé. Les crédits de test utilisés dans cette galerie sont restaurés."
+
+#: check-language-paid-actions.php
+msgid "SECURE TEST CHECKOUT"
+msgstr "PAIEMENT SÉCURISÉ DES TESTS"
+
+#: check-language-paid-actions.php
+msgid "Choose your free test credits"
+msgstr "Choisissez vos crédits de test gratuits"
+
+#: check-language-paid-actions.php
+msgid "Set the quantity directly in each checkout item. No money or payment details are used."
+msgstr "Définissez la quantité directement dans chaque article de caisse. Aucun argent ni aucun détail de paiement ne sont utilisés."
+
+#: check-language-paid-actions.php
+msgid "PRIVATE PREVIEW"
+msgstr "APERÇU PRIVÉ"
+
+#: check-language-paid-actions.php
+msgid "Visible only to you"
+msgstr "Visible uniquement par vous"
+
+#: check-language-paid-actions.php
+msgid "No real charge"
+msgstr "Pas de frais réels"
+
+#: check-language-paid-actions.php
+msgid "Payment data is never requested"
+msgstr "Les données de paiement ne sont jamais demandées"
+
+#: check-language-paid-actions.php
+msgid "Persistent credits"
+msgstr "Crédits persistants"
+
+#: check-language-paid-actions.php
+msgid "Available after reload"
+msgstr "Disponible après rechargement"
+
+#: check-language-paid-actions.php
+msgid "Choose a quantity above to continue."
+msgstr "Sélectionnez une quantité dans le champ ci-dessus pour continuer."
+
+#: check-language-paid-actions.php
+msgid "Choose a test payment method"
+msgstr "Choisissez un mode de paiement test"
+
+#: check-language-paid-actions.php
+msgid "Clicking a method simulates approval and adds the selected credits."
+msgstr "Cliquer sur une méthode simule l’approbation et ajoute les crédits sélectionnés."
+
+#: check-language-paid-actions.php
+msgid "Simulate secure payment"
+msgstr "Simuler un paiement sécurisé"
+
+#: check-language-paid-actions.php
+msgid "TEST MODE · {amount} {currency} will not be charged"
+msgstr "MODE TEST · {amount} {currency} ne seront pas facturés"
+
+#: check-language-paid-actions.php
+msgid "Added test credits"
+msgstr "Crédits de test ajoutés"
+
+#: check-language-paid-actions.php
+msgid "TEST PAYMENT APPROVED"
+msgstr "PAIEMENT TEST APPROUVÉ"
+
+#: check-language-paid-actions.php
+msgid "Your test credits are ready"
+msgstr "Vos crédits de test sont disponibles"
+
+#: check-language-paid-actions.php
+msgid "{count} credit was added after the simulated {provider} approval."
+msgstr "Le crédit {count} a été ajouté après l'approbation simulée de {provider}."
+
+#: check-language-paid-actions.php
+msgid "{count} credits were added after the simulated {provider} approval."
+msgstr "Des crédits {count} ont été ajoutés après l'approbation simulée de {provider}."
+
+#: check-language-paid-actions.php
+msgid "No real order or payment was created. The credits remain available after reloading this gallery."
+msgstr "Aucune commande ou paiement réel n'a été créé. Les crédits restent disponibles après rechargement de cette galerie."
+
+#: check-language-paid-actions.php
+msgid "Approving secure {provider} test payment…"
+msgstr "Approbation du paiement test sécurisé {provider}…"
+
+#: check-language-paid-actions.php
+msgid "The test payment could not be approved."
+msgstr "Le paiement test n’a pas pu être approuvé."
+
+#: check-language-paid-actions.php
+msgid "REAL SANDBOX CHECKOUT"
+msgstr "VRAIE CAISSE SANDBOX"
+
+#: check-language-paid-actions.php
+msgid "SECURE CHECKOUT"
+msgstr "PAIEMENT SÉCURISÉ"
+
+#: check-language-paid-actions.php
+msgid "Choose persistent test credits"
+msgstr "Choisissez des crédits de test persistants"
+
+#: check-language-paid-actions.php
+msgid "Choose your gallery credits"
+msgstr "Choisissez vos crédits de galerie"
+
+#: check-language-paid-actions.php
+msgid "Set the quantity directly in each checkout item. The total updates immediately."
+msgstr "Définissez la quantité directement dans chaque article de caisse. Le total est mis à jour immédiatement."
+
+#: check-language-paid-actions.php
+msgid "SANDBOX CHECKOUT"
+msgstr "CAISSE DU BAC À SABLE"
+
+#: check-language-paid-actions.php
+msgid "Sign in to test buying credits"
+msgstr "Connectez-vous pour tester l’achat de crédits"
+
+#: check-language-paid-actions.php
+msgid "Sign in to continue the sandbox checkout. You can test buying credits and participating in this gallery without a real payment."
+msgstr "Connectez-vous pour continuer la commande sandbox. Vous pouvez tester l'achat de crédits et la participation à cette galerie sans paiement réel."
+
+#: check-language-paid-actions.php
+msgid "Sign in to buy credits"
+msgstr "Connectez-vous pour acheter des crédits"
+
+#: check-language-paid-actions.php
+msgid "You need an account to buy credits and participate in this gallery. Continue with Google or receive a six-digit PIN by email."
+msgstr "Vous avez besoin d'un compte pour acheter des crédits et participer à cette galerie. Continuez avec Google ou recevez un code PIN à six chiffres par e-mail."
+
+#: check-language-paid-actions.php
+msgid "You need an account to buy credits and participate in this gallery. Receive a six-digit PIN by email."
+msgstr "Vous avez besoin d’un compte pour acheter des crédits et participer à cette galerie. Recevez un code PIN à six chiffres par e-mail."
+
+#: check-language-paid-actions.php
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+#: check-language-paid-actions.php
+msgid "Email me a PIN"
+msgstr "Envoyer un PIN"
+
+#: check-language-paid-actions.php
+msgid "Six-digit PIN"
+msgstr "Code PIN à six chiffres"
+
+#: check-language-paid-actions.php
+msgid "PIN digit {number}"
+msgstr "Chiffre du code {number}"
+
+#: check-language-paid-actions.php
+msgid "Send a new PIN"
+msgstr "Envoyer un nouveau code PIN"
+
+#: check-language-paid-actions.php
+msgid "Send a new PIN in {seconds}s"
+msgstr "Envoyer un nouveau code PIN dans {seconds}s"
+
+#: check-language-paid-actions.php
+msgid "PIN confirmed. Preparing your checkout…"
+msgstr "Code PIN confirmé. Préparer votre commande…"
+
+#: check-language-paid-actions.php
+msgid "Sign-in successful. Reloading the gallery…"
+msgstr "Connexion réussie. Rechargement de la galerie…"
+
+#: check-language-paid-actions.php
+msgid "The sign-in form could not be loaded."
+msgstr "Le formulaire de connexion n'a pas pu être chargé."
+
+#: check-language-paid-actions.php
+msgid "Google sign-in is currently unavailable. Please use email instead."
+msgstr "La connexion avec Google est actuellement indisponible. Veuillez utiliser votre adresse e-mail à la place."
+
+#: check-language-paid-actions.php
+msgid "PIN CONFIRMED"
+msgstr "PIN CONFIRMÉ"
+
+#: check-language-paid-actions.php
+msgid "Sign-in successful"
+msgstr "Connexion réussie"
+
+#: check-language-paid-actions.php
+msgid "Continue to buy credits"
+msgstr "Poursuivre l’achat de crédits"
+
+#: check-language-paid-actions.php
+msgid "Please wait {seconds} {secondsLabel} before requesting another PIN."
+msgstr "Veuillez patienter {seconds} {secondsLabel} avant de demander un autre code PIN."
+
+#: check-language-paid-actions.php
+msgid "second"
+msgstr "seconde"
+
+#: check-language-paid-actions.php
+msgid "seconds"
+msgstr "secondes"
+
+#: check-language-paid-actions.php
+msgid "Too many PINs were requested. Please try again later."
+msgstr "Trop de codes PIN ont été demandés. Veuillez réessayer plus tard."
+
+#: check-language-paid-actions.php
+msgid "The PIN could not be sent."
+msgstr "Le code PIN n'a pas pu être envoyé."
+
+#: check-language-paid-actions.php
+msgid "Enter a valid email address."
+msgstr "Entrez une adresse e-mail valide."
+
+#: check-language-paid-actions.php
+msgid "The PIN is invalid or expired."
+msgstr "Le code PIN est invalide ou a expiré."
+
+#: check-language-paid-actions.php
+msgid "Too many attempts. Request a new PIN."
+msgstr "Trop de tentatives. Demandez un nouveau code PIN."
+
+#: check-language-paid-actions.php
+msgid "The PIN is incorrect."
+msgstr "Le code PIN est incorrect."
+
+#: check-language-paid-actions.php
+msgid "Enter all six PIN digits."
+msgstr "Saisissez les six chiffres du code PIN."
+
+#: check-language-paid-actions.php
+msgid "A new PIN could not be sent."
+msgstr "Un nouveau code PIN n'a pas pu être envoyé."
+
+#: check-language-paid-actions.php
+msgid "The PIN request is no longer available."
+msgstr "La demande de code PIN n'est plus disponible."
+
+#: check-language-paid-actions.php
+msgid "SANDBOX PAYMENT"
+msgstr "PAIEMENT SANDBOX"
+
+#: check-language-paid-actions.php
+msgid "SECURE PAYMENT"
+msgstr "PAIEMENT SÉCURISÉ"
+
+#: check-language-paid-actions.php
+msgid "Finalizing your sandbox credits"
+msgstr "Finalisation de vos crédits sandbox"
+
+#: check-language-paid-actions.php
+msgid "Finalizing your credits"
+msgstr "Finaliser vos crédits"
+
+#: check-language-paid-actions.php
+msgid "Your test payment was approved. We are adding your credits now. You will return to the gallery automatically."
+msgstr "Votre paiement test a été approuvé. Nous ajoutons vos crédits maintenant. Vous reviendrez automatiquement à la galerie."
+
+#: check-language-paid-actions.php
+msgid "Your payment was approved. We are adding your credits now. You will return to the gallery automatically."
+msgstr "Votre paiement a été approuvé. Nous ajoutons vos crédits maintenant. Vous reviendrez automatiquement à la galerie."
+
+#: check-language-paid-actions.php
+msgid "Your test payment was approved. We are securely adding your credits now. You will return to the gallery automatically."
+msgstr "Votre paiement test a été approuvé. Nous ajoutons vos crédits en toute sécurité maintenant. Vous reviendrez automatiquement à la galerie."
+
+#: check-language-paid-actions.php
+msgid "Your payment was approved. We are securely adding your credits now. You will return to the gallery automatically."
+msgstr "Votre paiement a été approuvé. Nous ajoutons vos crédits en toute sécurité maintenant. Vous reviendrez automatiquement à la galerie."
+
+#: check-language-paid-actions.php
+msgid "Do not start another payment while this payment is being finalized."
+msgstr "Ne commencez pas un autre paiement pendant que ce paiement est en cours de finalisation."
+
+#: check-language-paid-actions.php
+msgid "Try finalizing again"
+msgstr "Essayez à nouveau de finaliser"
+
+#: check-language-paid-actions.php
+msgid "Your credits are ready"
+msgstr "Vos crédits sont prêts"
+
+#: check-language-paid-actions.php
+msgid "Your credits were added successfully. Returning to the gallery now."
+msgstr "Vos crédits ont été ajoutés avec succès. Revenons maintenant à la galerie."
+
+#: check-language-paid-actions.php
+msgid "PAYMENT NEEDS ATTENTION"
+msgstr "LE PAIEMENT DOIT ATTENTION"
+
+#: check-language-paid-actions.php
+msgid "We could not finish adding your credits"
+msgstr "Nous n'avons pas pu terminer l'ajout de vos crédits"
+
+#: check-language-paid-actions.php
+msgid "The payment could not be finalized automatically. You can safely try finalizing this same payment again."
+msgstr "Le paiement n'a pas pu être finalisé automatiquement. Vous pouvez réessayer en toute sécurité de finaliser ce même paiement."
+
+#: check-language-paid-actions.php
+msgid "Your credit selection changed. Please review it and try again."
+msgstr "La sélection de crédits a changé. Vérifiez-la et réessayez."
+
+#: check-language-paid-actions.php
+msgid "The requested gallery is not available."
+msgstr "La galerie demandée n'est pas disponible."
+
+#: check-language-paid-actions.php
+msgid "Paid actions are not available for this gallery."
+msgstr "Les actions payantes ne sont pas disponibles pour cette galerie."
+
+#: check-language-paid-actions.php
+msgid "The private payment preview is invalid or expired."
+msgstr "L'aperçu du paiement privé est invalide ou a expiré."
+
+#: check-language-paid-actions.php
+msgid "This private preview session has ended. Open \"Try it now\" again from the gallery settings."
+msgstr "Cette session de prévisualisation privée est terminée. Ouvrez à nouveau « Essayez-le maintenant » dans les paramètres de la galerie."
+
+#: check-language-paid-actions.php
+msgid "Activate pay for {type} before adding its test credits."
+msgstr "Activez le paiement pour {type} avant d'ajouter ses crédits de test."
+
+#: check-language-paid-actions.php
+msgid "Test credits are being updated. Please try again."
+msgstr "Les crédits de test sont en cours de mise à jour. Veuillez réessayer."
+
+#: check-language-paid-actions.php
+msgid "Demo credits could not be added."
+msgstr "Les crédits de démonstration n'ont pas pu être ajoutés."
+
+#: check-language-paid-actions.php
+msgid "Preview actions are being reset. Please try again."
+msgstr "Les actions d'aperçu sont en cours de réinitialisation. Veuillez réessayer."
+
+#: check-language-paid-actions.php
+msgid "Demo credits could not be reserved."
+msgstr "Les crédits de démonstration n'ont pas pu être réservés."
+
+#: check-language-paid-actions.php
+msgid "Not enough demo credits are available."
+msgstr "Il n'y a pas assez de crédits de démonstration disponibles."
+
+#: check-language-paid-actions.php
+msgid "Purchasing credits for this action is temporarily unavailable."
+msgstr "L'achat de crédits pour cette action est temporairement indisponible."
+
+#: check-language-paid-actions.php
+msgid "Sign in to purchase and use gallery credits."
+msgstr "Connectez-vous pour acheter et utiliser les crédits de la galerie."
+
+#: check-language-paid-actions.php
+msgid "Invalid credit reservation."
+msgstr "Réservation de crédits non valide."
+
+#: check-language-paid-actions.php
+msgid "This paid action is temporarily unavailable."
+msgstr "Cette action payante est temporairement indisponible."
+
+#: check-language-paid-actions.php
+msgid "This action does not require paid credits."
+msgstr "Cette action ne nécessite pas de crédits payants."
+
+#: check-language-paid-actions.php
+msgid "Credits are being updated. Please try again."
+msgstr "Les crédits sont en cours de mise à jour. Veuillez réessayer."
+
+#: check-language-paid-actions.php
+msgid "Credits could not be reserved."
+msgstr "Les crédits n'ont pas pu être réservés."
+
+#: check-language-paid-actions.php
+msgid "Not enough credits are available."
+msgstr "Il n'y a pas assez de crédits disponibles."
+
+#: check-language-paid-actions.php
+msgid "This sandbox test link is invalid, expired or already belongs to another test user."
+msgstr "Ce lien de test sandbox n'est pas valide, a expiré ou appartient déjà à un autre utilisateur test."
+
+#: check-language-paid-actions.php
+msgid "A preview action is still running. Please try the reset again."
+msgstr "Une action de prévisualisation est toujours en cours. Veuillez réessayer la réinitialisation."
+
+#: check-language-paid-actions.php
+msgid "Some preview uploads could not be removed. Run the reset again."
+msgstr "Certains téléchargements d'aperçu n'ont pas pu être supprimés. Exécutez à nouveau la réinitialisation."
+
+#: check-language-paid-actions.php
+msgid "Preview actions were reset and their demo credits were restored."
+msgstr "Les actions d'aperçu ont été réinitialisées et leurs crédits de démonstration ont été restaurés."
+
+#: check-language-paid-actions.php
+msgid "A six-digit PIN was sent to your email address."
+msgstr "Un code PIN à six chiffres a été envoyé à votre adresse e-mail."
+
+#: check-language-paid-actions.php
+msgid "A new six-digit PIN was sent to your email address."
+msgstr "Un nouveau code PIN à six chiffres a été envoyé à votre adresse e-mail."
+
+#: check-language-paid-actions.php
+msgid "The private payment preview is busy. Please try again."
+msgstr "L'aperçu du paiement privé est occupé. Veuillez réessayer."
+
+#: check-language-paid-actions.php
+msgid "The test actions could not be reset."
+msgstr "Les actions de test n'ont pas pu être réinitialisées."
+
+#: check-language-paid-actions.php
+msgid "The saved test actions were reset."
+msgstr "Les actions de test enregistrées ont été réinitialisées."
+
+#: check-language-paid-actions.php
+msgid "The test credits could not be added."
+msgstr "Les crédits de test n'ont pas pu être ajoutés."
+
+#: check-language-paid-actions.php
+msgid "Resetting…"
+msgstr "Réinitialisation…"
+
+#: check-language-paid-actions.php
+msgid "The code could not be sent."
+msgstr "Le code n'a pas pu être envoyé."
+
+#: check-language-paid-actions.php
+msgid "The code is invalid."
+msgstr "Le code n'est pas valide."
+
+#: check-language-paid-actions.php
+msgid "Gallery {number}"
+msgstr "Galerie {number}"
+
+#: check-language-paid-actions.php
+msgid "Purchase a credit to continue."
+msgstr "Achetez un crédit pour continuer."
+
+#: check-language-general.php
+msgid "Send new PIN in {seconds}s"
+msgstr "Envoyer un nouveau code PIN dans {seconds}s"
+
+#: check-language-general.php
+msgid "The account confirmation could not be prepared."
+msgstr "La confirmation du compte n'a pas pu être préparée."
+
+#: check-language-general.php
+msgid "No registered user was found for this email address."
+msgstr "Aucun utilisateur enregistré n'a été trouvé pour cette adresse e-mail."
+
+#: check-language-general.php
+msgid "The user account could not be found."
+msgstr "Le compte utilisateur est introuvable."
+
+#: check-language-general.php
+msgid "PIN data was not found. Please contact the administrator."
+msgstr "Les données PIN n'ont pas été trouvées. Veuillez contacter l'administrateur."
+
+#: check-language-general.php
+msgid "The user account could not be created. Please contact the administrator."
+msgstr "Le compte utilisateur n'a pas pu être créé. Veuillez contacter l'administrateur."
+
+#: check-language-general.php
+msgid "The user could not be signed in after the PIN check. Please contact the administrator."
+msgstr "L'utilisateur n'a pas pu être connecté après la vérification du code PIN. Veuillez contacter l'administrateur."
+
+#: check-language-general.php
+msgid "The PIN could not be confirmed. Please contact the administrator."
+msgstr "Le code PIN n'a pas pu être confirmé. Veuillez contacter l'administrateur."
+
+#: check-language-paid-actions.php
+msgid "Checkout could not be started."
+msgstr "Le paiement n'a pas pu être démarré."
+
+#: check-language-paid-actions.php
+msgid "Processing…"
+msgstr "Traitement en cours…"
+
+#: check-language-paid-actions.php
+msgid "Processing payment"
+msgstr "Traitement du paiement"
+
+#: check-language-paid-actions.php
+msgid "You may be redirected to complete the payment. You will return automatically."
+msgstr "Vous pouvez être redirigé pour effectuer le paiement. Vous reviendrez automatiquement."
+
+#: check-language-paid-actions.php
+msgid "This browser could not access the saved checkout data. Return to the gallery and contact the site owner before making another payment."
+msgstr "Ce navigateur n'a pas pu accéder aux données de paiement enregistrées. Retournez à la galerie et contactez le propriétaire du site avant d'effectuer un autre paiement."
+
+#: check-language-paid-actions.php
+msgid "The saved checkout data could not be opened. You can safely try finalizing this same payment again."
+msgstr "Les données de paiement enregistrées n'ont pas pu être ouvertes. Vous pouvez réessayer de finaliser ce même paiement en toute sécurité."
+
+#: check-language-paid-actions.php
+msgid "Another browser tab is currently using the saved checkout data. Close the other tab and try finalizing this same payment again."
+msgstr "Un autre onglet du navigateur utilise actuellement les données de paiement enregistrées. Fermez l'autre onglet et réessayez de finaliser ce même paiement."
+
+#: check-language-paid-actions.php
+msgid "The saved checkout data could not be read. You can safely try finalizing this same payment again."
+msgstr "Les données de paiement enregistrées n'ont pas pu être lues. Vous pouvez réessayer de finaliser ce même paiement en toute sécurité."
+
+#: check-language-paid-actions.php
+msgid "Your test payment was approved. We are creating the gallery order and adding your credits now. You will return to the gallery automatically."
+msgstr "Votre paiement test a été approuvé. Nous créons la commande de la galerie et ajoutons vos crédits maintenant. Vous retournerez automatiquement à la galerie."
+
+#: check-language-paid-actions.php
+msgid "Your payment was approved. We are creating the gallery order and adding your credits now. You will return to the gallery automatically."
+msgstr "Votre paiement a été approuvé. Nous créons la commande de la galerie et ajoutons vos crédits maintenant. Vous retournerez automatiquement à la galerie."
+
+#: check-language-paid-actions.php
+msgid "The saved checkout data was not found in this browser. Return to the gallery and contact the site owner before making another payment."
+msgstr "Les données de paiement enregistrées n'ont pas été trouvées dans ce navigateur. Retournez à la galerie et contactez le propriétaire du site avant d'effectuer un autre paiement."
+
+#: check-language-paid-actions.php
+msgid "Payment processing could not be started. You can safely try finalizing this same payment again."
+msgstr "Le traitement des paiements n'a pas pu être démarré. Vous pouvez réessayer de finaliser ce même paiement en toute sécurité."
+
+#: check-language-paid-actions.php
+msgid "uploads"
+msgstr "téléversements"
+
+#: check-language-paid-actions.php
+msgid "votes"
+msgstr "votes"
+
+#: check-language-paid-actions.php
+msgid "comments"
+msgstr "commentaires"
+
+#: check-language-paid-actions.php
+msgid "Your upload credits"
+msgstr "Vos crédits d’envoi"
+
+#: check-language-paid-actions.php
+msgid "One credit is used for each submitted entry."
+msgstr "Un crédit est utilisé pour chaque participation envoyée."
+
+#: check-language-paid-actions.php
+msgid "UPLOAD CREDITS"
+msgstr "CRÉDITS D’ENVOI"
+
+#: check-language-paid-actions.php
+msgid "UPLOAD ACCESS"
+msgstr "ACCÈS À L’ENVOI"
+
+#: check-language-paid-actions.php
+msgid "Checking upload credits"
+msgstr "Vérification des crédits d’envoi"
+
+#: check-language-paid-actions.php
+msgid "Please wait while your upload credits are checked."
+msgstr "Veuillez patienter pendant la vérification de vos crédits d’envoi."
+
+#: check-language-paid-actions.php
+msgid "Sign in to upload"
+msgstr "Se connecter pour envoyer"
+
+#: check-language-paid-actions.php
+msgid "Sign in to buy upload credits and submit an entry to this gallery."
+msgstr "Connectez-vous pour acheter des crédits d’envoi et soumettre une participation à cette galerie."
+
+#: check-language-paid-actions.php
+msgid "Sign in to continue"
+msgstr "Se connecter pour continuer"
+
+#: check-language-paid-actions.php
+msgid "Upload credits temporarily unavailable"
+msgstr "Crédits d’envoi temporairement indisponibles"
+
+#: check-language-paid-actions.php
+msgid "Your upload credits could not be checked. Please try again."
+msgstr "Vos crédits d’envoi n’ont pas pu être vérifiés. Veuillez réessayer."
+
+#: check-language-paid-actions.php
+msgid "More upload credits required"
+msgstr "Crédits d’envoi supplémentaires requis"
+
+#: check-language-paid-actions.php
+msgid "This selection needs {required} upload credits. You currently have {available}."
+msgstr "Cette sélection nécessite {required} crédits d’envoi. Vous en avez actuellement {available}."
+
+#: check-language-ecommerce.php
+msgid "The payment was not completed. Please try again."
+msgstr "Le paiement n’a pas été effectué. Veuillez réessayer."
+
+#: check-language-ecommerce.php
+msgid "Payment canceled. You can try again."
+msgstr "Paiement annulé. Vous pouvez réessayer."
+
+#: check-language-general.php:140
+msgid "Register / Sign in"
+msgstr "Inscription / Connexion"
+
+#: check-language-general.php:142
+msgid "Your images. Your gallery."
+msgstr "Vos images. Votre galerie."
+
+#: check-language-general.php:144
+msgid "Continue with Google or a code sent to your email. New here? Your account is created when you sign in."
+msgstr "Continuez avec Google ou avec un code envoyé par e-mail. Première visite ? Votre compte est créé lorsque vous vous connectez."
+
+#: check-language-general.php:146
+msgid "Sign in with a code sent to your email. New here? Confirm your email to create your account."
+msgstr "Connectez-vous avec un code envoyé par e-mail. Première visite ? Confirmez votre adresse e-mail pour créer votre compte."
+
+#: check-language-general.php:142
+msgid "All images"
+msgstr "Toutes les images"
+
+#: check-language-general.php:144
+msgid "My images"
+msgstr "Mes images"
+
+#: check-language-general.php:146
+msgid "Join and show your own images."
+msgstr "Inscrivez-vous et partagez vos propres images."
+
+#: check-language-general.php:148
+msgid "Show your first image"
+msgstr "Partagez votre première image"
+
+#: check-language-general.php:150
+msgid "Your uploads will appear here."
+msgstr "Vos images ajoutées apparaîtront ici."
+
+#: check-language-general.php:146
+msgid "Not published"
+msgstr "Non publié"
+
+#: check-language.php
+msgid "Delete"
+msgstr "Supprimer"
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Entry actions"
+msgstr "Actions de la publication"
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Replace image"
+msgstr "Remplacer l’image"
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Choose the image to replace."
+msgstr "Choisissez l’image à remplacer."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Replace"
+msgstr "Remplacer"
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Replacing…"
+msgstr "Remplacement en cours…"
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "This entry will need approval again after replacement."
+msgstr "Cette publication devra être approuvée à nouveau après le remplacement."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Image replaced."
+msgstr "Image remplacée."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Image replacement is not allowed."
+msgstr "Le remplacement des images n’est pas autorisé."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Entries offered for sale cannot be changed here."
+msgstr "Les publications en vente ne peuvent pas être modifiées ici."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "This entry already has votes. Its images cannot be replaced."
+msgstr "Cette publication a déjà reçu des votes. Ses images ne peuvent pas être remplacées."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "The time allowed for replacing this image has ended."
+msgstr "Le délai pour remplacer cette image est écoulé."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "The upload period is closed."
+msgstr "La période d’envoi est terminée."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "This entry has changed. Reload it and try again."
+msgstr "Cette publication a été modifiée. Rechargez-la et réessayez."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "The image does not meet the gallery upload requirements."
+msgstr "L’image ne respecte pas les conditions d’envoi de la galerie."
+
+#: functions/frontend/cg-member-entry-actions.php
+msgid "Delete this entry and all its files?"
+msgstr "Supprimer cette publication et tous ses fichiers ?"
+
+#: functions/frontend/render/cg1l-render-frontend-elements.php
+msgid "Share this image"
+msgstr "Partager cette image"
+
+#: functions/frontend/render/cg1l-render-frontend-elements.php
+msgid "Take a look at this image"
+msgstr "Regardez cette image"
+
+#: functions/frontend/render/cg1l-render-frontend-elements.php
+msgid "Copy link"
+msgstr "Copier le lien"
+
+#: functions/frontend/render/cg1l-render-frontend-elements.php
+msgid "More apps…"
+msgstr "Autres applications…"
+
+#: functions/frontend/render/cg1l-render-frontend-elements.php
+msgid "Link copied"
+msgstr "Lien copié"
+
+#: functions/frontend/render/cg1l-render-frontend-elements.php
+msgid "Copy this link:"
+msgstr "Copiez ce lien :"
+
+#: functions/frontend/render/cg1l-render-frontend-elements.php
+msgid "Sharing is unavailable. You can copy the link instead."
+msgstr "Le partage est indisponible. Vous pouvez copier le lien."
+
+#: functions/frontend/render/cg1l-render-frontend-elements.php
+msgid "File actions"
+msgstr "Actions du fichier"
+
+#: functions/frontend/cg-member-profile.php
+msgid "My profile"
+msgstr "Mon profil"
+
+#: functions/frontend/cg-member-profile.php
+msgid "Additional information"
+msgstr "Informations complémentaires"
+
+#: functions/frontend/cg-member-profile.php
+msgid "Display name"
+msgstr "Nom affiché"
+
+#: functions/frontend/cg-member-profile.php
+msgid "This name is displayed across this website."
+msgstr "Ce nom est affiché sur tout le site."
+
+#: functions/frontend/cg-member-profile.php
+msgid "Choose profile image"
+msgstr "Choisir une image de profil"
+
+#: functions/frontend/cg-member-profile.php
+msgid "JPG, PNG or GIF. Maximum {size} MB."
+msgstr "JPG, PNG ou GIF. Maximum {size} Mo."
+
+#: functions/frontend/cg-member-profile.php
+msgid "Save profile"
+msgstr "Enregistrer le profil"
+
+#: functions/frontend/cg-member-profile.php
+msgid "Save information"
+msgstr "Enregistrer les informations"
+
+#: functions/frontend/cg-member-profile.php
+msgid "Profile saved."
+msgstr "Profil enregistré."
+
+#: functions/frontend/cg-member-profile.php
+msgid "Information saved."
+msgstr "Informations enregistrées."
+
+#: functions/frontend/cg-member-profile.php
+msgid "Please enter a display name."
+msgstr "Veuillez saisir un nom à afficher."
+
+#: functions/frontend/cg-member-profile.php
+msgid "Please complete the required fields."
+msgstr "Veuillez remplir les champs obligatoires."
+
+#: functions/frontend/cg-member-profile.php
+msgid "Please choose a valid option."
+msgstr "Veuillez choisir une option valide."
+
+#: functions/frontend/cg-member-profile.php
+msgid "Your profile has changed. Close and reopen it before saving."
+msgstr "Votre profil a changé. Fermez-le et rouvrez-le avant de sauvegarder."
+
+#: functions/frontend/cg-member-profile.php
+msgid "Discard unsaved profile changes?"
+msgstr "Abandonner les modifications du profil non enregistrées ?"
+
+#: functions/frontend/cg-member-profile.php
+msgid "The profile image could not be saved."
+msgstr "Impossible d’enregistrer l’image de profil."
+
+#: functions/frontend/cg-member-profile.php
+msgid "You cannot edit these profile fields."
+msgstr "Vous ne pouvez pas modifier ces champs du profil."
+
+#: check-language-general.php
+msgid "Share this entry"
+msgstr "Partager cette contribution"
+
+#: check-language-general.php
+msgid "My entries"
+msgstr "Mes contributions"
+
+#: check-language-general.php
+msgid "All entries"
+msgstr "Toutes les contributions"
+
+#: check-language-general.php
+msgid "Your entries. Your gallery."
+msgstr "Vos contributions. Votre galerie."
+
+#: check-language-general.php
+msgid "Join and show your own entries."
+msgstr "Participez et présentez vos propres contributions."
+
+#: check-language-general.php
+msgid "Show your first entry"
+msgstr "Présentez votre première contribution"
+
+#: check-language-general.php
+msgid "Take a look at this entry"
+msgstr "Découvrez cette contribution"
+
+#: check-language-general.php
+msgid "Gallery view"
+msgstr "Vue de la galerie"
+
+#: check-language-general.php
+msgid "Please try again."
+msgstr "Veuillez réessayer."
+
+#: check-language-general.php
+msgid "The connection failed. Please try again."
+msgstr "La connexion a échoué. Veuillez réessayer."
+
+#: check-language-general.php
+msgid "Please reload the page and try again."
+msgstr "Veuillez recharger la page et réessayer."
+
+#: check-language-general.php
+msgid "This gallery is not available."
+msgstr "Cette galerie n’est pas disponible."
+
+#: check-language-general.php
+msgid "Please allow cookies to sign in."
+msgstr "Veuillez autoriser les cookies pour vous connecter."
+
+#: check-language-general.php
+msgid "Please sign in."
+msgstr "Veuillez vous connecter."
+
+#: check-language-general.php
+msgid "Check your email for your code."
+msgstr "Consultez vos e-mails pour trouver votre code."
+
+#: check-language-general.php
+msgid "Please wait {seconds} seconds before requesting another code."
+msgstr "Veuillez attendre {seconds} secondes avant de demander un autre code."
+
+#: check-language-general.php
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: check-language-general.php
+msgid "Saved"
+msgstr "Enregistré"
+
+#: check-language-general.php
+msgid "Visible on your public profile"
+msgstr "Visible sur votre profil public"
+
+#: check-language-general.php
+msgid "View profile"
+msgstr "Voir le profil"
+
+#: check-language-general.php
+msgid "View profile of {name}"
+msgstr "Voir le profil de {name}"
+
+#: check-language-general.php
+msgid "Entry owner"
+msgstr "Auteur de la contribution"
+
+#: check-language-general.php
+msgid "Participants"
+msgstr "Participants"
+
+#: check-language-general.php
+msgid "Back to participants"
+msgstr "Retour aux participants"
+
+#: check-language-general.php
+msgid "Search names and profile information"
+msgstr "Rechercher dans les noms et les informations de profil"
+
+#: check-language-general.php
+msgid "Name A–Z"
+msgstr "Nom A–Z"
+
+#: check-language-general.php
+msgid "Name Z–A"
+msgstr "Nom Z–A"
+
+#: check-language-general.php
+msgid "No participants found."
+msgstr "Aucun participant trouvé."
+
+#: check-language-general.php
+msgid "No participants with a profile yet. Published entries with a profile will appear here."
+msgstr "Aucun participant avec un profil pour le moment. Les contributions publiées associées à un profil apparaîtront ici."
+
+#: check-language-general.php
+msgid "This profile is no longer available in this gallery."
+msgstr "Ce profil n’est plus disponible dans cette galerie."
+
+#: check-language-general.php
+msgid "1 entry"
+msgstr "1 contribution"
+
+#: check-language-general.php
+#, php-format
+msgid "%s entries"
+msgstr "%s contributions"
+
+#: check-language-general.php
+msgid "Rating average"
+msgstr "Note moyenne"
+
+#: check-language-general.php
+msgid "Rating sum"
+msgstr "Total des notes"
+
+#: check-language-general.php
+msgid "Gallery"
+msgstr "Galerie"
+
+#: check-language-general.php
+msgid "Galleries"
+msgstr "Galeries"
+
+#: check-language-general.php
+msgid "Entries"
+msgstr "Contributions"
+
+#: check-language-general.php
+msgid "Discover galleries"
+msgstr "Découvrir les galeries"
+
+#: check-language-general.php
+msgid "Explore the gallery"
+msgstr "Découvrez la galerie"
+
+#: check-language-general.php
+msgid "Explore galleries and their entries."
+msgstr "Découvrez les galeries et leurs contributions."
+
+#: check-language-general.php
+msgid "Explore the entries in this gallery."
+msgstr "Découvrez les contributions de cette galerie."
+
+#: check-language-general.php
+msgid "This participant in this gallery"
+msgstr "Ce participant dans cette galerie"
+
+#: check-language-general.php
+msgid "Replace file"
+msgstr "Remplacer le fichier"
+
+#: check-language-general.php
+msgid "Choose the file to replace."
+msgstr "Choisissez le fichier à remplacer."
+
+#: check-language-general.php
+msgid "Replaced"
+msgstr "Remplacé"
+
+#: check-language-general.php
+msgid "File replaced."
+msgstr "Fichier remplacé."
+
+#: check-language-general.php
+msgid "The preview could not be refreshed."
+msgstr "L’aperçu n’a pas pu être actualisé."
+
+#: check-language-general.php
+msgid "The file does not meet the gallery upload requirements."
+msgstr "Le fichier ne respecte pas les conditions d’envoi de la galerie."
+
+#: check-language-general.php
+msgid "The PDF preview could not be created. Please try again."
+msgstr "L’aperçu du PDF n’a pas pu être créé. Veuillez réessayer."
+
+#: check-language-general.php
+msgid "Too many replacement attempts. Please try again later."
+msgstr "Trop de tentatives de remplacement. Veuillez réessayer plus tard."
+
+#: check-language-general.php
+msgid "Your replacement storage limit has been reached. Please contact the gallery administrator."
+msgstr "Votre limite de stockage pour les fichiers de remplacement est atteinte. Veuillez contacter l’administrateur de la galerie."
+
+#: functions/frontend/cg-upload-jobs.php
+msgid "Continuing image processing…"
+msgstr "Poursuite du traitement de l’image…"
+
+#: functions/frontend/cg-upload-jobs.php
+msgid "Check status"
+msgstr "Vérifier le statut"
+
+#: check-language-general.php
+msgid "Upload completed."
+msgstr "Envoi terminé."
+
+#: check-language-general.php
+msgid "Refresh"
+msgstr "Actualiser"
+
+#: check-language.php
+msgid "Slow down, you are too fast. Please wait a moment before sending another comment."
+msgstr "Veuillez patienter un instant avant d’envoyer un autre commentaire."
+
+#: check-language-general.php
+msgid "Your public profile"
+msgstr "Votre profil public"
+
+#: check-language-general.php
+msgid "Public profile"
+msgstr "Profil public"
+
+#: check-language-general.php
+msgid "View public profile"
+msgstr "Voir le profil public"
+
+
+#: functions/frontend/cg-participants.php check-language-general.php
+msgid "Votes descend"
+msgstr "Nombre de votes décroissant"
+
+#: functions/frontend/cg-participants.php check-language-general.php
+msgid "Votes ascend"
+msgstr "Nombre de votes croissant"
+
+msgid "Please use a display name instead of an email address."
+msgstr "Veuillez utiliser un nom d’affichage plutôt qu’une adresse e-mail."
+
+
+#: check-language-general.php
+msgid "Member area"
+msgstr "Espace membre"
+
+
+#: check-language-general.php
+msgid "Overview"
+msgstr "Aperçu"
+
+
+#: check-language-general.php
+msgid "Messages"
+msgstr "Messages"
+
+
+#: check-language-general.php
+msgid "Friends"
+msgstr "Amis"
+
+
+#: check-language-general.php
+msgid "Latest entries"
+msgstr "Dernières contributions"
+
+
+#: check-language-general.php
+msgid "Back"
+msgstr "Retour"
+
+
+#: check-language-general.php
+msgid "Back to friends"
+msgstr "Retour aux amis"
+
+
+#: check-language-general.php
+msgid "Back to overview"
+msgstr "Retour à l’aperçu"
+
+
+#: check-language-general.php
+msgid "Back to received requests"
+msgstr "Retour aux demandes reçues"
+
+
+#: check-language-general.php
+msgid "Load more"
+msgstr "Charger plus"
+
+
+#: check-language-general.php
+msgid "Contact"
+msgstr "Contact"
+
+
+#: check-language-general.php
+msgid "Message"
+msgstr "Message"
+
+
+#: check-language-general.php
+msgid "Send message"
+msgstr "Envoyer un message"
+
+
+#: check-language-general.php
+msgid "Write a message…"
+msgstr "Écrire un message…"
+
+
+#: check-language-general.php
+msgid "Up to 5,000 characters"
+msgstr "Jusqu’à 5 000 caractères"
+
+
+#: check-language-general.php
+msgid "Earlier messages"
+msgstr "Messages précédents"
+
+
+#: check-language-general.php
+msgid "Your conversations"
+msgstr "Vos conversations"
+
+
+#: check-language-general.php
+msgid "You"
+msgstr "Vous"
+
+
+#: check-language-general.php
+msgid "Sending…"
+msgstr "Envoi en cours…"
+
+
+#: check-language-general.php
+msgid "Saving…"
+msgstr "Enregistrement en cours…"
+
+
+#: check-language-general.php
+msgid "No messages yet. Open a participant’s profile to start a conversation."
+msgstr "Aucun message pour le moment. Ouvrez le profil d’un participant pour commencer une conversation."
+
+
+#: check-language-general.php
+msgid "Discard your unsent message?"
+msgstr "Abandonner votre message non envoyé ?"
+
+
+#: check-language-general.php
+msgid "{count} new messages and requests"
+msgstr "{count} nouveaux messages et demandes"
+
+
+#: check-language-general.php
+msgid "Add friend"
+msgstr "Ajouter un ami"
+
+
+#: check-language-general.php
+msgid "Add friend - {name}"
+msgstr "Ajouter un ami - {name}"
+
+
+#: check-language-general.php
+msgid "Remove friend"
+msgstr "Retirer un ami"
+
+
+#: check-language-general.php
+msgid "Remove friend - {name}"
+msgstr "Retirer un ami - {name}"
+
+
+#: check-language-general.php
+msgid "Remove this friend?"
+msgstr "Retirer cet ami ?"
+
+
+#: check-language-general.php
+msgid "Remove this friend - {name}?"
+msgstr "Retirer cet ami - {name} ?"
+
+
+#: check-language-general.php
+msgid "Accept request"
+msgstr "Accepter la demande"
+
+
+#: check-language-general.php
+msgid "Decline"
+msgstr "Refuser"
+
+
+#: check-language-general.php
+msgid "Cancel request"
+msgstr "Annuler la demande"
+
+
+#: check-language-general.php
+msgid "Received requests"
+msgstr "Demandes reçues"
+
+
+#: check-language-general.php
+msgid "Sent requests"
+msgstr "Demandes envoyées"
+
+
+#: check-language-general.php
+msgid "Blocked"
+msgstr "Bloqués"
+
+
+#: check-language-general.php
+msgid "Unblock"
+msgstr "Débloquer"
+
+
+#: check-language-general.php
+msgid "Block"
+msgstr "Bloquer"
+
+
+#: check-language-general.php
+msgid "Review request"
+msgstr "Voir la demande"
+
+
+#: check-language-general.php
+msgid "Request sent"
+msgstr "Demande envoyée"
+
+
+#: check-language-general.php
+msgid "Friend request sent."
+msgstr "Demande d’amitié envoyée."
+
+
+#: check-language-general.php
+msgid "Friend request received."
+msgstr "Demande d’amitié reçue."
+
+
+#: check-language-general.php
+msgid "Block this member? This stops messages and requests and ends your friendship."
+msgstr "Bloquer ce membre ? Cela empêche les messages et les demandes et met fin à votre amitié."
+
+
+#: check-language-general.php
+msgid "Block this member? This stops messages and requests and ends your friendship. Public entries remain visible."
+msgstr "Bloquer ce membre ? Cela empêche les messages et les demandes et met fin à votre amitié. Les contributions publiques restent visibles."
+
+
+#: check-language-general.php
+msgid "Unblock this member? This allows messages and friend requests again. Your previous friendship will not be restored."
+msgstr "Débloquer ce membre ? Cela permet à nouveau les messages et les demandes d’amitié. Votre amitié précédente ne sera pas rétablie."
+
+
+#: check-language-general.php
+msgid "No accessible entries yet."
+msgstr "Aucune contribution accessible pour le moment."
+
+
+#: check-language-general.php
+msgid "No accessible galleries yet."
+msgstr "Aucune galerie accessible pour le moment."
+
+
+#: check-language-general.php
+msgid "No friends yet."
+msgstr "Aucun ami pour le moment."
+
+
+#: check-language-general.php
+msgid "No friends yet. Send a request from a participant’s profile."
+msgstr "Aucun ami pour le moment. Envoyez une demande depuis le profil d’un participant."
+
+
+#: check-language-general.php
+msgid "No participants with a profile yet."
+msgstr "Aucun participant avec un profil pour le moment."
+
+
+#: check-language-general.php
+msgid "Nothing here yet."
+msgstr "Rien ici pour le moment."
+
+
+#: check-language-general.php
+msgid "Account unavailable"
+msgstr "Compte indisponible"
+
+
+#: check-language-general.php
+msgid "Enter a message of 1 to 5,000 characters."
+msgstr "Saisissez un message de 1 à 5 000 caractères."
+
+
+#: check-language-general.php
+msgid "Invalid page."
+msgstr "Page non valide."
+
+
+#: check-language-general.php
+msgid "Messaging is unavailable for this contact."
+msgstr "La messagerie est indisponible pour ce contact."
+
+
+#: check-language-general.php
+msgid "Please reopen the conversation and try again."
+msgstr "Veuillez rouvrir la conversation et réessayer."
+
+
+#: check-language-general.php
+msgid "Please sign in to view friends."
+msgstr "Veuillez vous connecter pour voir les amis."
+
+
+#: check-language-general.php
+msgid "Please wait before sending more messages."
+msgstr "Veuillez patienter avant d’envoyer d’autres messages."
+
+
+#: check-language-general.php
+msgid "Please wait before sending more requests."
+msgstr "Veuillez patienter avant d’envoyer d’autres demandes."
+
+
+#: check-language-general.php
+msgid "The entry could not be loaded. Please try again."
+msgstr "La contribution n’a pas pu être chargée. Veuillez réessayer."
+
+
+#: check-language-general.php
+msgid "The member area is not available."
+msgstr "L’espace membre est indisponible."
+
+
+#: check-language-general.php
+msgid "The message could not be saved. Please try again."
+msgstr "Le message n’a pas pu être enregistré. Veuillez réessayer."
+
+
+#: check-language-general.php
+msgid "This action is not available."
+msgstr "Cette action est indisponible."
+
+
+#: check-language-general.php
+msgid "This entry is no longer available."
+msgstr "Cette contribution n’est plus disponible."
+
+
+#: check-language-general.php
+msgid "This member is no longer available."
+msgstr "Ce membre n’est plus disponible."
+
+
+#: check-language-general.php
+msgid "This participant list is no longer available."
+msgstr "Cette liste de participants n’est plus disponible."
+
+
+#: check-language-general.php
+msgid "This request has already been used."
+msgstr "Cette demande a déjà été utilisée."
+
+
+#: check-language-general.php
+msgid "The PIN request is being processed. Please try again."
+msgstr "La demande de PIN est en cours de traitement. Veuillez réessayer."
+
+
+#: check-language-general.php
+msgid "Gallery entries"
+msgstr "Contributions de la galerie"
+
+
+#: check-language-general.php
+msgid "View gallery entries"
+msgstr "Voir les contributions de la galerie"
+
+
+#: check-language-general.php
+msgid "View gallery entries: {name}"
+msgstr "Voir les contributions de la galerie : {name}"
+
+
+#: check-language-general.php
+msgid "Browse entries"
+msgstr "Parcourir les contributions"
+
+
+#: check-language-general.php
+msgid "Entry"
+msgstr "Contribution"
+
+
+#: check-language-general.php
+msgid "{entries} by {name}"
+msgstr "{entries} par {name}"
+
+
+#: check-language-general.php
+msgid "Paid actions are available on the entry page."
+msgstr "Les actions payantes sont disponibles sur la page de la contribution."
+
+
+#: check-language-general.php
+msgid "Open entry page"
+msgstr "Ouvrir la page de la contribution"
+
+
+#: check-language-general.php
+msgid "Open entry page in a new tab"
+msgstr "Ouvrir la page de la contribution dans un nouvel onglet"
+
+
+#: check-language-general.php
+msgid "Maximum resolution"
+msgstr "Résolution maximale"
+
+
+#: check-language-general.php
+msgid "Please allow cookies and reload the page to be able to vote."
+msgstr "Veuillez autoriser les cookies et recharger la page pour pouvoir voter."
+
+
+#: check-language-general.php
+msgid "Your vote could not be saved. Please try again."
+msgstr "Votre vote n’a pas pu être enregistré. Veuillez réessayer."
+
+
+#: check-language-general.php
+msgid "Vote and linked comment could not be removed."
+msgstr "Le vote et le commentaire associé n’ont pas pu être supprimés."
+
+
+#: check-language-general.php
+msgid "An administrator has disabled your ability to send messages and friend requests."
+msgstr "Un administrateur a désactivé votre possibilité d’envoyer des messages et des demandes d’amitié."
+
+#: check-language.php
+msgid "Ratings and comments"
+msgstr "Évaluations et commentaires"
+
+
+#: check-language-ecommerce.php
+msgid "Settings path"
+msgstr "Chemin des paramètres"
+
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Free"
+msgstr "Gratuit"
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Get for free"
+msgstr "Obtenir gratuitement"
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Order now"
+msgstr "Commander maintenant"
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Place free order"
+msgstr "Passer une commande gratuite"
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Placing order…"
+msgstr "Commande en cours…"
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "The order could not be completed. Please try again."
+msgstr "La commande n’a pas pu être finalisée. Veuillez réessayer."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Enter a valid email address and complete the required fields and agreements."
+msgstr "Saisissez une adresse e-mail valide, remplissez les champs obligatoires et acceptez les accords requis."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "The order was created, but its confirmation could not be saved. Please contact the site administrator."
+msgstr "La commande a été créée, mais sa confirmation n’a pas pu être enregistrée. Veuillez contacter l’administration du site."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Your cart is empty."
+msgstr "Votre panier est vide."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Please reload the checkout."
+msgstr "Veuillez recharger la page de commande."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Please reload the gallery before ordering."
+msgstr "Veuillez recharger la galerie avant de commander."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "This product is no longer available."
+msgstr "Ce produit n’est plus disponible."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "The cart has changed. Please reload the checkout."
+msgstr "Le panier a changé. Veuillez recharger la page de commande."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "This product has not been offered for free."
+msgstr "Ce produit n’est pas proposé gratuitement."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Please sign in before ordering."
+msgstr "Veuillez vous connecter avant de commander."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "The order summary page is not configured."
+msgstr "La page récapitulative de la commande n’est pas configurée."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "The order confirmation email is not configured."
+msgstr "L’e-mail de confirmation de commande n’est pas configuré."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Please enable cookies and reload the checkout."
+msgstr "Veuillez activer les cookies et recharger la page de commande."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Please reopen the checkout."
+msgstr "Veuillez rouvrir la page de commande."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Your order is being processed. Please wait."
+msgstr "Votre commande est en cours de traitement. Veuillez patienter."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "This order is already being processed. Please check your order confirmation before trying again."
+msgstr "Cette commande est déjà en cours de traitement. Vérifiez votre confirmation de commande avant de réessayer."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Please accept the checkout agreements."
+msgstr "Veuillez accepter les accords de la commande."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Complete the shipping address."
+msgstr "Complétez l’adresse de livraison."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Select an allowed shipping country."
+msgstr "Sélectionnez un pays de livraison autorisé."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Select a shipping state."
+msgstr "Sélectionnez un état ou une région de livraison."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Sandbox checkout is available only to administrators or through a valid Paid Actions sandbox link."
+msgstr "La commande en environnement de test est réservée aux administrateurs ou aux utilisateurs d’un lien de test Paid Actions valide."
+
+#: functions/ecommerce/general/cg-ecommerce-free-translations.php
+msgid "Available in test mode. Live purchases require PRO."
+msgstr "Disponible en mode test. Les achats réels nécessitent PRO."
+
+#: v10/v10-admin/options/views-content/translations-options/translations-upload-registry.php
+msgid "This batch is too large. Please upload fewer photos at once."
+msgstr "Cet envoi est trop volumineux. Veuillez envoyer moins de photos à la fois."
+
+#: v10/v10-admin/options/views-content/translations-options/translations-upload-registry.php
+msgid "The connection failed. Please check the gallery before uploading again."
+msgstr "La connexion a échoué. Veuillez vérifier la galerie avant d’envoyer à nouveau vos photos."

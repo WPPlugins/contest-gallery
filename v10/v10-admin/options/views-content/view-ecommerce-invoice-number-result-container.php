@@ -21,13 +21,13 @@ echo <<<HEREDOC
         <div  class='cg_view_option cg_view_option_50_percent cg_border_top_right_bottom_none cg_justify_content_center cg_border_radius_unset'>
             <div class='cg_view_option_title cg_flex_flow_column '>
                 <p><span style="display: inline-block;margin: 10px auto 15px auto;font-size:18px;">Invoice number logic "Test Environment"</span></p>
-                 <p style="margin-top:-10px;margin-bottom:20px;">Previous invoice number: $lastInvoiceNumberTest</p>
+                 <p class="cg_options_search_ignore" style="margin-top:-10px;margin-bottom:20px;">Previous invoice number: $lastInvoiceNumberTest</p>
             </div>
         </div>
          <div  class='cg_view_option cg_view_option_50_percent cg_border_top_bottom_none cg_border_border_bottom_left_radius_unset cg_border_border_bottom_right_radius_unset cg_justify_content_center'>
                 <div class='cg_view_option_title cg_flex_flow_column '>
                     <p><span style="display: inline-block;margin: 10px auto 15px auto;font-size:18px;">Invoice number logic "Live Environment"</span></p>
-                 <p style="margin-top:-10px;margin-bottom:20px;">Previous invoice number: $lastInvoiceNumberLive</p>
+                 <p class="cg_options_search_ignore" style="margin-top:-10px;margin-bottom:20px;">Previous invoice number: $lastInvoiceNumberLive</p>
                 </div>
         </div>
 </div>
@@ -37,12 +37,11 @@ echo <<<HEREDOC
             <div class='cg_view_options_row'>
                 <div class='cg_view_option cg_view_option_flex_flow_column cg_view_option_25_percent cg_border_top_none  cg_border_top_right_none cg_border_bottom_none' >
                     <div class='cg_view_option_title cg_view_option_title_full_width'>
-                        <p>Logic
-                             <br><span class="cg_view_option_title_note cg_ecommerce_option_logic_select_note" >&nbsp;<br><br></span>
+                        <p>Logic<span class="cg_view_option_title_note cg_ecommerce_option_logic_select_note" >&nbsp;<br><br></span>
                          </p>
                     </div>
                     <div class='cg_view_option_select'>
-                            <select id="InvoiceNumberLogicSelectTest" name="InvoiceNumberLogicSelectTest" class="cg_ecommerce_option_logic_select_new" style="width: 100%;"  >
+                            <select id="InvoiceNumberLogicSelectTest" name="InvoiceNumberLogicSelectTest" class="cg_ecommerce_option_logic_select_new" style="width: 100%; margin-top: 0;"  >
 $InvoiceNumberLogicSelectOptionsTest
                             </select>
                     </div>
@@ -57,12 +56,11 @@ $InvoiceNumberLogicSelectOptionsTest
                 </div>
                 <div class='cg_view_option cg_view_option_flex_flow_column cg_view_option_25_percent cg_border_top_none  cg_border_top_right_none cg_border_bottom_none cg_border_right_none' >
                     <div class='cg_view_option_title cg_view_option_title_full_width'>
-                        <p>Logic
-                             <br><span class="cg_view_option_title_note cg_ecommerce_option_logic_select_note" >&nbsp;<br><br></span>
+                        <p>Logic<span class="cg_view_option_title_note cg_ecommerce_option_logic_select_note" >&nbsp;<br><br></span>
                          </p>
                     </div>
                     <div class='cg_view_option_select'>
-                            <select id="InvoiceNumberLogicSelectLive" name="InvoiceNumberLogicSelectLive" class="cg_ecommerce_option_logic_select_new" style="width: 100%;"  >
+                            <select id="InvoiceNumberLogicSelectLive" name="InvoiceNumberLogicSelectLive" class="cg_ecommerce_option_logic_select_new" style="width: 100%;margin-top: 0;"  >
 $InvoiceNumberLogicSelectOptionsLive
                             </select>
                     </div>

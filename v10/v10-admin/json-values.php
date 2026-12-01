@@ -51,10 +51,13 @@ $FullSizeSlideOutStart = 0;
 
 $AllowSort = 1;
 $RandomSort = 0;
-$RandomSortButton = 1;
+$RandomSortButton = 0;
 $AllowComments = 1;
-$CommentsOutGallery = 1;
-$AllowRating = 2;
+$VoteCommentMode = 'optional';
+$CommentsOutGallery = 0;
+$AllowRating = 15;
+$AllowRatingAverage = 1;
+$DisableVotingForGallery = 0;
 $VotesPerUser = 0;
 $RatingOutGallery = 0;
 $ShowAlways = 3;
@@ -74,7 +77,6 @@ $FullSizeImageOutGallery = 0;
 $FullSizeImageOutGalleryNewTab = 0;
 $Inform = 0;
 $InformAdmin = 0;
-$TimestampPicDownload = 0;
 
 $ThumbLook = 1;
 $AdjustThumbLook = 1;
@@ -130,6 +132,7 @@ $CommentsAlignGallery = 'left';
 $RatingAlignGallery = 'left';
 
 $Field1IdGalleryView = '';
+$Field1IdFullWindowBlogView = '';
 $Field1AlignGalleryView = 'left';
 $Field2IdGalleryView = '';
 $Field2AlignGalleryView = 'left';
@@ -188,7 +191,7 @@ $ForwardAfterLoginUrl = '';
 $ForwardAfterLoginTextCheck = 1;
 
 
-$RegUserUploadOnly = 3;// IP tracking
+$RegUserUploadOnly = 1;// Registered uploaders own and manage their entries
 $Manipulate = 1;
 $ShowOther = 1;
 $CatWidget = 1;
@@ -227,7 +230,7 @@ $FbLikeNoShare = 0;
 $FbLikeOnlyShare = 0;
 $VoteNotOwnImage = 0;
 
-$PreselectSort = 'custom';
+$PreselectSort = 'date_descend';
 
 $UploadRequiresCookieMessage = 'Please allow cookies to upload';
 
@@ -247,6 +250,7 @@ $VotesPerCategory = 0;
 
 $BorderRadius = 1;
 $BorderRadiusUpload = 1;
+$UploadRealWatermarkSettings = '';
 $BorderRadiusRegistry = 1;
 $BorderRadiusLogin = 1;
 $CopyImageLink = 1;
@@ -264,9 +268,14 @@ $ConsentYoutube = 0;
 $ConsentTwitter = 0;
 $ConsentInstagram = 0;
 $ConsentTikTok = 0;
+$PdfPreviewBackend = 0;
+$PdfPreviewFrontend = 0;
 ###NORMAL---END###
+
+
 $ShowExifDateTimeOriginalFormat = 'YYYY-MM-DD';
-$CommentsDateFormat = 'YYYY-MM-DD';
+$CommentsDateFormat = 'modern';
+$ShowDateFormat = 'modern';
 
 $VoteMessageSuccessActive = 0;
 $VoteMessageWarningActive = 0;
@@ -278,10 +287,10 @@ $AllowRatingForGalleryEcommerce = 1;
 $VoteMessageSuccessText = '';
 $VoteMessageWarningText = '';
 
+$VotesPerUserAllVotesUsedHtmlMessage = '';
+
 // JSON only, no database option
-$ShowTextUntilAnImageAdded = '<p><b>This text is visible until first entry appears in the gallery.</b>
-<br/>This text can be configurated in "Edit options" >>> "Gallery view options" >>> "This text is visible until first entry appears in the gallery"
-</p>';
+$ShowTextUntilAnImageAdded = '<p style="text-align: center;">Be the first to add an entry to this gallery.</p>';
 $ShowTextUntilAnImageAdded = htmlentities($ShowTextUntilAnImageAdded, ENT_QUOTES);
 // JSON only, no database option --- END
 
@@ -296,10 +305,15 @@ $EnableSwitchStyleImageViewButton = 1;
 $SwitchStyleImageViewButtonOnlyImageView = 0;
 
 $ThankVote = 1;
+$ShowPinFormVoting = 0;
+$ShowPinFormUploading = 1;
+$MemberArea = 1;
+$AllowedUsersToVote = '';
 
 $GoogleSignInUserUploadOnlyText = 'Please sign in via Google to upload your files.';
 
 $EnableEmojis = 1;
+$ShowDate = 1;
 $CheckLoginComment = 0;// only json option, not in database
 
 $AllowUploadJPG = 1;
@@ -318,4 +332,4 @@ if(cg_get_version()=='contest-gallery-pro'){$AdditionalFilesCount = 9;}
 
 
 // version 21 release values here
-include ('json-values-21-version-release.php');
+include ('json-values-21-version-release-and-later.php');

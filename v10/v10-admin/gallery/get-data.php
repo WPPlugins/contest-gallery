@@ -11,6 +11,7 @@ $tablename = $wpdb->prefix . "contest_gal1ery";
 $tablenameEcommerceEntries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 $tablenameOptions = $wpdb->prefix . "contest_gal1ery_options";
 $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
+$tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_google_users = $wpdb->prefix . "contest_gal1ery_google_users";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $tablename_ecommerce_options = $wpdb->base_prefix ."contest_gal1ery_ecommerce_options";
@@ -19,6 +20,8 @@ $tablename_ecommerce_orders_items = $wpdb->prefix . "contest_gal1ery_ecommerce_o
 $tablename_ecommerce_entries = $wpdb->prefix . "contest_gal1ery_ecommerce_entries";
 
 $isNewGallery = false;
+$selectSQL = array();
+$countSelectSQL = 0;
 
 $thumbSizesWp = array();
 $thumbSizesWp['thumbnail_size_w'] = get_option("thumbnail_size_w");
@@ -29,6 +32,29 @@ $search = '';
 if(!empty($_POST['cg_search'])){
     if(!empty(trim($_POST['cg_search']))){
         $search = trim(sanitize_text_field($_POST['cg_search']));
+    }
+}
+
+if($search === '' && !empty($_GET['cg_sale_entry']) && is_scalar($_GET['cg_sale_entry'])){$search = (string)absint($_GET['cg_sale_entry']);}
+
+$cgWpUserIdFilterValue = '';
+$cgWpUserIdFilterSql = '';
+$cgWpUserIdFilterRaw = '';
+
+if(isset($_POST['cg_wp_user_id_filter']) && !is_array($_POST['cg_wp_user_id_filter'])){
+    $cgWpUserIdFilterRaw = sanitize_text_field($_POST['cg_wp_user_id_filter']);
+} elseif(isset($_GET['cg_wp_user_id_filter']) && !is_array($_GET['cg_wp_user_id_filter'])){
+    $cgWpUserIdFilterRaw = sanitize_text_field($_GET['cg_wp_user_id_filter']);
+}
+
+if($cgWpUserIdFilterRaw === '0'){
+    $cgWpUserIdFilterValue = '0';
+    $cgWpUserIdFilterSql = " AND $tablename.WpUserId = 0 ";
+} else {
+    $cgWpUserIdFilterUserId = absint($cgWpUserIdFilterRaw);
+    if(!empty($cgWpUserIdFilterUserId)){
+        $cgWpUserIdFilterValue = (string)$cgWpUserIdFilterUserId;
+        $cgWpUserIdFilterSql = " AND $tablename.WpUserId = $cgWpUserIdFilterUserId ";
     }
 }
 
@@ -47,7 +73,7 @@ if(!empty($_GET['option_id'])){
 }
 
 $start = 0; // Startwert setzen (0 = 1. Zeile)
-$step =10;
+$step =20;
 $order ='date_desc';
 
 
@@ -78,7 +104,7 @@ if(isset($_POST['cgStepsChanged'])){
 if (isset($_GET["step"])) {
     $muster = "/^[0-9]+$/"; // reg. Ausdruck f�r Zahlen
     if (preg_match($muster, (isset($_GET["start"]) ? $_GET["start"] : 1)) == 0) {
-        $step = 10; // Bei Manipulation R�ckfall auf 0
+        $step = 20; // Bei Manipulation R�ckfall auf 0
     } else {
         $step = absint(sanitize_text_field($_GET["step"]));
     }
@@ -86,7 +112,7 @@ if (isset($_GET["step"])) {
     if(isset($_POST['cg_step'])){
         $step = absint(sanitize_text_field($_POST['cg_step']));
     }else{
-        $step = 10;
+        $step = 20;
     }
 }
 
@@ -96,22 +122,8 @@ if(isset($_POST['cg_order'])){
     $order = 'date_desc';
 }
 
-// since point based system sorting by average is deprecated
-/*if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $checkTablenameIPentries>=1){
-    $orderByAverage = '<option value="rating_desc_average" id="cg_rating_desc_average">Rating average descend without manipulation (longer loading possible if many images or votes)</option>
-        <option value="rating_asc_average" id="cg_rating_asc_average">Rating average ascend without manipulation (longer loading possible if many images or votes)</option>';
-}*/
-
-// since point based system sorting by average is deprecated
-/*if(($AllowRating==1 OR ($AllowRating >= 12 AND $AllowRating <=20)) && $Manipulate==1 && $checkTablenameIPentries>=1){
-    $orderByAverageWithManip = '<option value="rating_desc_average_with_manip" id="cg_rating_desc_average_with_manip">Rating average descend with manipulation (longer loading possible if many images or votes)</option>
-        <option value="rating_asc_average_with_manip" id="cg_rating_asc_average_with_manip">Rating average ascend with manipulation (longer loading possible if many images or votes)</option>';
-}*/
-
-// fallback to go sure if empty or old order options are activated
+// fallback to go sure if empty
 if(empty(trim($order))){
-    $order = 'date_desc';
-}else if($order=='rating_desc_average' OR $order=='rating_asc_average' OR $order=='rating_desc_average_with_manip' OR $order=='rating_asc_average_with_manip'){
     $order = 'date_desc';
 }
 
@@ -127,15 +139,28 @@ $pro_options = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_pro_opti
     $GalleryID
 ]));
 
+$visual_options = $wpdb->get_row($wpdb->prepare( "SELECT * FROM $tablename_options_visual WHERE GalleryID = %d"  ,[
+    $GalleryID
+]));
+
+echo "<input type='hidden' id='cglHeart' value='".$visual_options->FeVotingIconType."' >";
+
 $Manipulate = $pro_options->Manipulate;
 $ShowOther = $pro_options->ShowOther;
 $IsModernFiveStar = $pro_options->IsModernFiveStar;
 $RegUserUploadOnly = $pro_options->RegUserUploadOnly;
 $FbLikeOnlyShare = $pro_options->FbLikeOnlyShare;
+$PdfPreviewBackend = $pro_options->PdfPreviewBackend;
+if(cg_get_version()=='contest-gallery'){
+    $PdfPreviewBackend = 0;
+}
+$OpenAiKeyConfigured = !empty(
+    $wpdb->get_var("SELECT OpenAiKey FROM $tablename_pro_options WHERE GeneralID = 1")
+) ? 1 : 0;
 $CatWidgetColor = ($pro_options->CatWidget==1) ? "background-color:#ffffff" : 'background-color:#ffffff';
 $CatWidgetChecked = ($pro_options->CatWidget==1) ? "checked='checked'" : '';
 $ShowCatsUnchecked = ($pro_options->ShowCatsUnchecked==1) ? "checked='checked'" : '';
-$ShowCatsUnfolded = ($pro_options->ShowCatsUnfolded==1) ? "checked='checked'" : '';
+$ShowCatsUnfolded = "checked='checked'";
 
 //$rowType = $wpdb->get_var("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = '$tablename' AND column_name = 'Rating'");
 //var_dump($rowType);
@@ -223,7 +248,195 @@ $AllowRating = $optionsSQL->AllowRating;
 if($AllowRating==1){// this is required for the coming for loops
     $AllowRating = 15;
 }
+$AllowRatingAverage = (!empty($optionsSQL->AllowRatingAverage)) ? 1 : 0;
+
+$averageRatingOrderValues = array(
+    'rating_desc_average',
+    'rating_asc_average',
+    'rating_desc_average_with_manip',
+    'rating_asc_average_with_manip'
+);
+
+if(in_array($order,$averageRatingOrderValues,true)){
+    if(empty($AllowRatingAverage) || $AllowRating < 12 || $AllowRating > 20){
+        $order = 'date_desc';
+    }elseif(
+        empty($Manipulate) &&
+        ($order === 'rating_desc_average_with_manip' || $order === 'rating_asc_average_with_manip')
+    ){
+        $order = str_replace('_with_manip','',$order);
+    }
+}
 $galleryDbVersion = $optionsSQL->Version;
+
+$cgGalleryDashboardDbVersion = 0;
+if(!empty($optionsSQL->VersionDecimal)){
+    $cgGalleryDashboardDbVersion = floatval($optionsSQL->VersionDecimal);
+}
+if(empty($cgGalleryDashboardDbVersion) && !empty($optionsSQL->Version)){
+    if(function_exists('cg_format_options_version')){
+        $cgGalleryDashboardDbVersion = floatval(cg_format_options_version($optionsSQL->Version));
+    }else{
+        $cgGalleryDashboardDbVersion = floatval($optionsSQL->Version);
+    }
+}
+
+$cgGalleryDashboardIsFreshNewGallery = (!empty($isNewGalleryCreated));
+
+if($cgGalleryDashboardIsFreshNewGallery){
+    $cgGalleryDashboardUploadsTotal = 0;
+    $cgGalleryDashboardActiveUploads = 0;
+    $cgGalleryDashboardInactiveUploads = 0;
+    $cgGalleryDashboardCommentsTotal = 0;
+    $cgGalleryDashboardCommentsToReview = 0;
+    $cgGalleryDashboardVotesTotal = 0;
+    $cgGalleryDashboardActiveShown = 0;
+}else{
+    $cgGalleryDashboardStatsRow = $wpdb->get_row($wpdb->prepare(
+        "SELECT COUNT(*) AS UploadsTotal,
+            SUM(CASE WHEN Active = 1 THEN 1 ELSE 0 END) AS ActiveUploads,
+            SUM(CASE WHEN Active = 0 THEN 1 ELSE 0 END) AS InactiveUploads,
+            SUM(CountC) AS CommentsTotal,
+            SUM(CountCtoReview) AS CommentsToReview
+        FROM $tablename
+        WHERE GalleryID = %d",
+        [$GalleryID]
+    ));
+
+    $cgGalleryDashboardUploadsTotal = (!empty($cgGalleryDashboardStatsRow->UploadsTotal)) ? intval($cgGalleryDashboardStatsRow->UploadsTotal) : 0;
+    $cgGalleryDashboardActiveUploads = (!empty($cgGalleryDashboardStatsRow->ActiveUploads)) ? intval($cgGalleryDashboardStatsRow->ActiveUploads) : 0;
+    $cgGalleryDashboardInactiveUploads = (!empty($cgGalleryDashboardStatsRow->InactiveUploads)) ? intval($cgGalleryDashboardStatsRow->InactiveUploads) : 0;
+    $cgGalleryDashboardCommentsTotal = (!empty($cgGalleryDashboardStatsRow->CommentsTotal)) ? intval($cgGalleryDashboardStatsRow->CommentsTotal) : 0;
+    $cgGalleryDashboardCommentsToReview = (!empty($cgGalleryDashboardStatsRow->CommentsToReview)) ? intval($cgGalleryDashboardStatsRow->CommentsToReview) : 0;
+    $cgGalleryDashboardVotesTotal = intval($wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $tablenameIP WHERE GalleryID = %d",[$GalleryID])));
+
+    $cgGalleryDashboardActiveShown = $cgGalleryDashboardActiveUploads;
+    if(!empty($categories)){
+        $cgGalleryDashboardCategoryIds = [];
+        foreach($categories as $category){
+            if(!empty($category->Active)){
+                $cgGalleryDashboardCategoryIds[] = absint($category->id);
+            }
+        }
+        if(!empty($ShowOther)){
+            $cgGalleryDashboardCategoryIds[] = 0;
+        }
+        $cgGalleryDashboardCategoryIds = array_values(array_unique($cgGalleryDashboardCategoryIds));
+        if(!empty($cgGalleryDashboardCategoryIds)){
+            $cgGalleryDashboardCategoryPlaceholders = implode(',',array_fill(0,count($cgGalleryDashboardCategoryIds),'%d'));
+            $cgGalleryDashboardCategoryArgs = array_merge([$GalleryID],$cgGalleryDashboardCategoryIds);
+            $cgGalleryDashboardActiveShown = intval($wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(*) FROM $tablename WHERE GalleryID = %d AND Active = 1 AND Category IN ($cgGalleryDashboardCategoryPlaceholders)",
+                $cgGalleryDashboardCategoryArgs
+            )));
+        }else{
+            $cgGalleryDashboardActiveShown = 0;
+        }
+    }
+}
+
+$cgGalleryDashboardStats = [
+    'dbVersion' => $cgGalleryDashboardDbVersion,
+    'uploadsTotal' => $cgGalleryDashboardUploadsTotal,
+    'activeUploads' => $cgGalleryDashboardActiveUploads,
+    'activeShown' => $cgGalleryDashboardActiveShown,
+    'inactiveUploads' => $cgGalleryDashboardInactiveUploads,
+    'votesTotal' => $cgGalleryDashboardVotesTotal,
+    'commentsTotal' => $cgGalleryDashboardCommentsTotal,
+    'commentsToReview' => $cgGalleryDashboardCommentsToReview,
+    'frontendUploads' => 0,
+    'backendUploads' => 0,
+    'unknownUploads' => $cgGalleryDashboardUploadsTotal,
+    'canSplitUploads' => false
+];
+
+$cgGalleryDashboardFrontendUploadColumnExists = false;
+if(!$cgGalleryDashboardIsFreshNewGallery && $cgGalleryDashboardDbVersion >= 29.02){
+    $cgGalleryDashboardFrontendUploadColumnExists = $wpdb->get_var("SHOW COLUMNS FROM $tablename LIKE 'FrontendUpload'");
+}
+
+if(!$cgGalleryDashboardIsFreshNewGallery && $cgGalleryDashboardDbVersion >= 29.02 && !empty($cgGalleryDashboardFrontendUploadColumnExists)){
+    $cgGalleryDashboardSourceStats = $wpdb->get_row($wpdb->prepare(
+        "SELECT
+            SUM(CASE WHEN FrontendUpload = 1 THEN 1 ELSE 0 END) AS FrontendUploads,
+            SUM(CASE WHEN FrontendUpload = 0 THEN 1 ELSE 0 END) AS BackendUploads,
+            SUM(CASE WHEN FrontendUpload IS NULL THEN 1 ELSE 0 END) AS UnknownUploads
+        FROM $tablename
+        WHERE GalleryID = %d",
+        [$GalleryID]
+    ));
+    $cgGalleryDashboardStats['frontendUploads'] = (!empty($cgGalleryDashboardSourceStats->FrontendUploads)) ? intval($cgGalleryDashboardSourceStats->FrontendUploads) : 0;
+    $cgGalleryDashboardStats['backendUploads'] = (!empty($cgGalleryDashboardSourceStats->BackendUploads)) ? intval($cgGalleryDashboardSourceStats->BackendUploads) : 0;
+    $cgGalleryDashboardStats['unknownUploads'] = (!empty($cgGalleryDashboardSourceStats->UnknownUploads)) ? intval($cgGalleryDashboardSourceStats->UnknownUploads) : 0;
+    if(empty($cgGalleryDashboardStats['unknownUploads'])){
+        $cgGalleryDashboardStats['canSplitUploads'] = true;
+    }
+}
+
+$cgGalleryDashboardTrendDaysCount = 30;
+$cgGalleryDashboardTrendOffsetSeconds = intval(round(floatval(get_option('gmt_offset')) * 3600));
+$cgGalleryDashboardTrendTodayDayIndex = intval(floor((time() + $cgGalleryDashboardTrendOffsetSeconds) / 86400));
+$cgGalleryDashboardTrendStartDayIndex = $cgGalleryDashboardTrendTodayDayIndex - ($cgGalleryDashboardTrendDaysCount - 1);
+$cgGalleryDashboardTrendStartTimestamp = ($cgGalleryDashboardTrendStartDayIndex * 86400) - $cgGalleryDashboardTrendOffsetSeconds;
+
+$cgGalleryDashboardTrendRows = [];
+if(!$cgGalleryDashboardIsFreshNewGallery){
+    $cgGalleryDashboardTrendRows = $wpdb->get_results($wpdb->prepare(
+        "SELECT DayIndex, SUM(ActivityCount) AS ActivityCount
+        FROM (
+            SELECT FLOOR((Timestamp + %d) / 86400) AS DayIndex, COUNT(*) AS ActivityCount
+            FROM $tablename
+            WHERE GalleryID = %d AND Timestamp >= %d
+            GROUP BY DayIndex
+            UNION ALL
+            SELECT FLOOR((Tstamp + %d) / 86400) AS DayIndex, COUNT(*) AS ActivityCount
+            FROM $tablenameIP
+            WHERE GalleryID = %d AND Tstamp >= %d
+            GROUP BY DayIndex
+            UNION ALL
+            SELECT FLOOR((CAST(Timestamp AS UNSIGNED) + %d) / 86400) AS DayIndex, COUNT(*) AS ActivityCount
+            FROM $tablenameComments
+            WHERE GalleryID = %d AND Timestamp REGEXP '^[0-9]+$' AND CAST(Timestamp AS UNSIGNED) >= %d
+            GROUP BY DayIndex
+        ) AS cgDashboardActivity
+        WHERE DayIndex >= %d AND DayIndex <= %d
+        GROUP BY DayIndex
+        ORDER BY DayIndex ASC",
+        [
+            $cgGalleryDashboardTrendOffsetSeconds,$GalleryID,$cgGalleryDashboardTrendStartTimestamp,
+            $cgGalleryDashboardTrendOffsetSeconds,$GalleryID,$cgGalleryDashboardTrendStartTimestamp,
+            $cgGalleryDashboardTrendOffsetSeconds,$GalleryID,$cgGalleryDashboardTrendStartTimestamp,
+            $cgGalleryDashboardTrendStartDayIndex,$cgGalleryDashboardTrendTodayDayIndex
+        ]
+    ));
+}
+
+$cgGalleryDashboardTrendByDay = [];
+foreach($cgGalleryDashboardTrendRows as $cgGalleryDashboardTrendRow){
+    $cgGalleryDashboardTrendByDay[intval($cgGalleryDashboardTrendRow->DayIndex)] = intval($cgGalleryDashboardTrendRow->ActivityCount);
+}
+
+$cgGalleryDashboardTrend = [];
+$cgGalleryDashboardTrendTotal = 0;
+$cgGalleryDashboardTrendMax = 0;
+for($cgGalleryDashboardTrendDayIndex = $cgGalleryDashboardTrendStartDayIndex; $cgGalleryDashboardTrendDayIndex <= $cgGalleryDashboardTrendTodayDayIndex; $cgGalleryDashboardTrendDayIndex++){
+    $cgGalleryDashboardTrendCount = (!empty($cgGalleryDashboardTrendByDay[$cgGalleryDashboardTrendDayIndex])) ? intval($cgGalleryDashboardTrendByDay[$cgGalleryDashboardTrendDayIndex]) : 0;
+    $cgGalleryDashboardTrendTotal = $cgGalleryDashboardTrendTotal + $cgGalleryDashboardTrendCount;
+    if($cgGalleryDashboardTrendCount > $cgGalleryDashboardTrendMax){
+        $cgGalleryDashboardTrendMax = $cgGalleryDashboardTrendCount;
+    }
+    $cgGalleryDashboardTrend[] = [
+        'label' => date('M j',$cgGalleryDashboardTrendDayIndex * 86400),
+        'count' => $cgGalleryDashboardTrendCount
+    ];
+}
+
+$cgGalleryDashboardStats['trend'] = [
+    'days' => $cgGalleryDashboardTrend,
+    'total' => $cgGalleryDashboardTrendTotal,
+    'max' => $cgGalleryDashboardTrendMax,
+    'today' => (!empty($cgGalleryDashboardTrendByDay[$cgGalleryDashboardTrendTodayDayIndex])) ? intval($cgGalleryDashboardTrendByDay[$cgGalleryDashboardTrendTodayDayIndex]) : 0
+];
 
 //echo "$GalleryID";
 
@@ -234,8 +447,8 @@ $galleryDbVersion = $optionsSQL->Version;
 
 $fieldsToSelectString = "id, rowid, Timestamp, NamePic, ImgType, CountC, CountCtoReview, CountR, CountS, Rating, GalleryID, Active, Informed, WpUpload,
              Width, Height, WpUserId, rSource, rThumb, addCountS, addCountR1, addCountR2, addCountR3, addCountR4, addCountR5, addCountR6, addCountR7, 
-             addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, 
-             Version, CheckSet, CookieId, Winner, MultipleFiles, WpPage, WpPageUser, WpPageNoVoting, WpPageWinner, WpPageEcommerce, OrderItem, EcommerceEntry";
+             addCountR8, addCountR9, addCountR10,Category, Exif, IP, CountR1, CountR2, CountR3, CountR4, CountR5, CountR6, CountR7, CountR8, CountR9, CountR10, 
+             Version, CheckSet, CookieId, Winner, MultipleFiles, WpPage, WpPageUser, WpPageNoVoting, WpPageWinner, WpPageEcommerce, OrderItem, EcommerceEntry, PdfPreview, Mails, IsPaidAction";
 if($isAjaxCall){
     // dann wurde die seite gerade aufgerufen oder ein reload gemacht nach dem neue gallery kreiert worden ist
     if($isNewGallery){
@@ -245,26 +458,43 @@ if($isAjaxCall){
         ]));
 
     }else{
-        // since point based system sorting by average is deprecated
-        if($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip'){
-            $order = 'date_desc';
-        }
+        $isAverageRatingOrder = in_array($order,$averageRatingOrderValues,true);
+        $isSumRatingOrder = (
+            $order=='rating_desc_sum' ||
+            $order=='rating_asc_sum' ||
+            $order=='rating_desc_sum_with_manip' ||
+            $order=='rating_asc_sum_with_manip'
+        );
+
         // dann muss es ein ajax call sein!!!
-        if($search==='' && !($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip' || $order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
-            include ('order-gallery/order-without-search-and-average.php');
-        }/*else if(($order=='rating_desc_average' || $order=='rating_asc_average' || $order=='rating_desc_average_with_manip' || $order=='rating_asc_average_with_manip') && strpos($order, '_for_id_') === false){
-            include ('order-gallery/order-by-average-with-and-without-search.php');// will not be used anymore, just average example
-        }*/else if(($order=='rating_desc_sum' || $order=='rating_asc_sum' || $order=='rating_desc_sum_with_manip' || $order=='rating_asc_sum_with_manip') && strpos($order, '_for_id_') === false){
-            include ('order-gallery/order-by-sum-with-and-without-search.php');
-        }else if(strpos($order, '_for_id_') !== false){
-            include ('order-gallery/order-custom-fields-with-and-without-search.php');
+        if($search==='' && !$isSumRatingOrder && !$isAverageRatingOrder && strpos($order, '_for_id_') === false){
+	        include ('order-gallery/order-without-search-and-average.php');
+        }elseif($isAverageRatingOrder && strpos($order, '_for_id_') === false){
+            include ('order-gallery/order-by-average-with-and-without-search.php');
+        }elseif($isSumRatingOrder && strpos($order, '_for_id_') === false){
+	        include ('order-gallery/order-by-sum-with-and-without-search.php');
+        }elseif(strpos($order, '_for_id_') !== false){
+	        include ('order-gallery/order-custom-fields-with-and-without-search.php');
         }else{
-            include ('order-gallery/order-with-search-and-without-average.php');
+	        include ('order-gallery/order-with-search-and-without-average.php');
         }
+    }
+
+    if(empty($selectSQL)){// might be NULL or so if voting is deactivated
+        $selectSQL = [];
     }
 
     $countSelectSQL = count($selectSQL);
 
+}
+
+$cgPaidActionUploadDetails = array();
+if(!empty($selectSQL) && function_exists('cg_paid_actions_get_action_payment_details')){
+    $cgPaidActionUploadIds = array();
+    foreach($selectSQL as $cgPaidActionUploadRow){
+        if(!empty($cgPaidActionUploadRow->IsPaidAction)){$cgPaidActionUploadIds[] = absint($cgPaidActionUploadRow->id);}
+    }
+    $cgPaidActionUploadDetails = cg_paid_actions_get_action_payment_details($GalleryID,'upload',$cgPaidActionUploadIds);
 }
 
 $saleItemsCountArray = [];
@@ -289,30 +519,24 @@ if(!empty($selectSQL)){
 }
 // check if an tablename ip entry exists
 // seems to be fastest query https://stackoverflow.com/questions/1676551/best-way-to-test-if-a-row-exists-in-a-mysql-table#answer-10688065
-$checkTablenameIPentries = count($wpdb->get_results( "SELECT 1 FROM $tablenameIP WHERE id >0 LIMIT 1" ));
+$checkTablenameIPentries = 0;
+if(!$cgGalleryDashboardIsFreshNewGallery){
+    $checkTablenameIPentries = count($wpdb->get_results( "SELECT 1 FROM $tablenameIP WHERE id >0 LIMIT 1" ));
+}
 
-if($search===''){
+if($cgGalleryDashboardIsFreshNewGallery){
 
-    $selectWinnersOnly = '';
-    if(!empty($_POST['cg_show_only_winners'])){
-        $selectWinnersOnly = " AND Winner = 1 ";
-    }
+    $rows = 0;
 
-    $selectActiveOnly = '';
+}elseif($search===''){
 
-    if(!empty($_POST['cg_show_only_active'])){
-        $selectActiveOnly = " AND Active = 1 ";
-    }
-
-    $selectInactiveOnly = '';
-
-    if(!empty($_POST['cg_show_only_inactive'])){
-        $selectInactiveOnly = " AND Active = 0 ";
-    }
-
-    $rows = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) AS NumberOfRows FROM $tablename WHERE GalleryID = %d $selectWinnersOnly$selectActiveOnly$selectInactiveOnly" ,[
-        $GalleryID
-    ]));
+    $cgGalleryCountFilters = cg_backend_gallery_filters($_POST);
+    $cgGalleryCountFilters['user'] = $cgWpUserIdFilterValue;
+    $cgGalleryCountQuery = cg_backend_gallery_filter_query($GalleryID,$cgGalleryCountFilters);
+    $rows = $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM $tablename AS cgGallery WHERE cgGallery.GalleryID = %d ".$cgGalleryCountQuery['filter_sql'],
+        array($GalleryID)
+    ));
 
 }else{
     $rows = $countSearchSQL;
@@ -323,9 +547,12 @@ if($search===''){
 
 // Pr�fen ob ein bestimmtes input Feld als Forward URL dienen soll
 
-$Use_as_URL_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_f_input WHERE GalleryID = %d AND Use_as_URL = '1' " ,[
-    $GalleryID
-]));
+$Use_as_URL_id = 0;
+if(!$cgGalleryDashboardIsFreshNewGallery){
+    $Use_as_URL_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM $tablename_f_input WHERE GalleryID = %d AND Use_as_URL = '1' " ,[
+        $GalleryID
+    ]));
+}
 
 // Pr�fen ob ein bestimmtes input Feld als Forward URL dienen soll --- ENDE
 
@@ -358,7 +585,7 @@ foreach ($selectFormInput as $value) {
 
 //$optionsSQL = $wpdb->get_row( "SELECT * FROM $tablename_f_input WHERE id = '$GalleryID'" );
 
-$selectFormInput = $wpdb->get_results($wpdb->prepare("SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = %d AND (Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f'  OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" ,[
+$selectFormInput = $wpdb->get_results($wpdb->prepare("SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = %d AND (Field_Type = 'check-f' OR Field_Type = 'text-f' OR Field_Type = 'radio-f' OR Field_Type = 'chk-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f'  OR Field_Type ='selectc-f' OR Field_Type ='url-f' OR Field_Type ='date-f') ORDER BY Field_Order ASC" ,[
     $GalleryID
 ]));
 
@@ -373,26 +600,61 @@ echo "</pre>";
 
 if($isAjaxCall){
 
-    // entries select here
-    $selectEntriesQuery = "SELECT * FROM $tablenameentries WHERE";
-
-    foreach($selectFormInput as $selectFormInputRow){
-
-        foreach($selectSQL as $imageRow){
-            $selectEntriesQuery .= " (pid = $imageRow->id AND f_input_id = $selectFormInputRow->id) OR";
-        }
-
-    }
-
-    $selectEntriesQuery = substr($selectEntriesQuery,0,-3);
-    $selectEntriesQuery .= " ORDER BY pid DESC, Field_Order DESC";
-    $allEntries = $wpdb->get_results("$selectEntriesQuery");
-
     $allEntriesByImageIdArrayWithContent = array();
+    $allEntriesByImageAndFieldId = array();
     $wpUsersIdsArray = array();
     $ecommerceFilesArray = array();
     $googleUsersIdsArray = array();
     $wpUsersIdsWithNotConfirmedMailArray = array();
+
+    $cgSelectedImageIds = array();
+    foreach($selectSQL as $imageRow){
+        $cgSelectedImageIds[] = absint($imageRow->id);
+    }
+
+    $cgSelectedFormInputIds = array();
+    foreach($selectFormInput as $selectFormInputRow){
+        $cgSelectedFormInputIds[] = absint($selectFormInputRow->id);
+    }
+
+    if(!empty($cgSelectedImageIds) && !empty($cgSelectedFormInputIds)){
+        $cgSelectedImagePlaceholders = implode(',',array_fill(0,count($cgSelectedImageIds),'%d'));
+        $cgSelectedFormInputPlaceholders = implode(',',array_fill(0,count($cgSelectedFormInputIds),'%d'));
+        $selectEntriesQuery = "
+            SELECT *
+            FROM $tablenameentries
+            WHERE GalleryID = %d
+            AND pid IN ($cgSelectedImagePlaceholders)
+            AND f_input_id IN ($cgSelectedFormInputPlaceholders)
+            ORDER BY pid DESC, Field_Order DESC, id ASC
+        ";
+        $selectEntriesParameters = array_merge(
+            array($GalleryID),
+            $cgSelectedImageIds,
+            $cgSelectedFormInputIds
+        );
+        $allEntries = $wpdb->get_results(
+            $wpdb->prepare($selectEntriesQuery,$selectEntriesParameters)
+        );
+
+        foreach($allEntries as $entryRow){
+            $textColumn = 'Short_Text';
+            if($entryRow->Field_Type == 'comment-f' OR $entryRow->Field_Type == 'check-f'){
+                $textColumn = 'Long_Text';
+            }
+            if($entryRow->Field_Type == 'date-f'){
+                $textColumn = 'InputDate';
+            }
+            if(empty($allEntriesByImageAndFieldId[$entryRow->pid])){
+                $allEntriesByImageAndFieldId[$entryRow->pid] = array();
+            }
+            $allEntriesByImageAndFieldId[$entryRow->pid][$entryRow->f_input_id] = array(
+                'Content' => $entryRow->$textColumn,
+                'Checked' => $entryRow->Checked,
+                'ConfMailId' => $entryRow->ConfMailId
+            );
+        }
+    }
 
     $querySETrowLongText = 'UPDATE ' . $tablenameentries . ' SET Long_Text = CASE';
     $querySETaddRowLongText = ' ELSE Long_Text END WHERE (pid,f_input_id) IN (';
@@ -413,21 +675,9 @@ if($isAjaxCall){
         }
 
         foreach($selectFormInput as $selectFormInputRow){
-            foreach($allEntries as $entryRow){
-                if($entryRow->pid==$imageRow->id && $entryRow->f_input_id==$selectFormInputRow->id){
-                    $textColumn = 'Short_Text';
-                    if($entryRow->Field_Type == 'comment-f' OR $entryRow->Field_Type == 'check-f'){
-                        $textColumn = 'Long_Text';
-                    }
-                    if($entryRow->Field_Type == 'date-f'){
-                        $textColumn = 'InputDate';
-                    }
-                    $allEntriesByImageIdArrayWithContent[$imageRow->id][$selectFormInputRow->id]['Content'] = $entryRow->$textColumn;
-                    $allEntriesByImageIdArrayWithContent[$imageRow->id][$selectFormInputRow->id]['Checked'] = $entryRow->Checked;
-                    $allEntriesByImageIdArrayWithContent[$imageRow->id][$selectFormInputRow->id]['ConfMailId'] = $entryRow->ConfMailId;
-                }
-            }
-            if(empty($allEntriesByImageIdArrayWithContent[$imageRow->id][$selectFormInputRow->id])){
+            if(!empty($allEntriesByImageAndFieldId[$imageRow->id][$selectFormInputRow->id])){
+                $allEntriesByImageIdArrayWithContent[$imageRow->id][$selectFormInputRow->id] = $allEntriesByImageAndFieldId[$imageRow->id][$selectFormInputRow->id];
+            }else{
                 $allEntriesByImageIdArrayWithContent[$imageRow->id][$selectFormInputRow->id]['Content']  = '';
                 $allEntriesByImageIdArrayWithContent[$imageRow->id][$selectFormInputRow->id]['Checked'] = 0;
                 $allEntriesByImageIdArrayWithContent[$imageRow->id][$selectFormInputRow->id]['ConfMailId'] = 0;
@@ -491,7 +741,7 @@ if($isAjaxCall){
                                         // preg match example from https://stackoverflow.com/questions/23343087/php-preg-match-return-position-of-last-match
                                         preg_match('/content="(.*?)" \/>/', (string)$line, $match);
                                         if(!empty($match)){
-                                            $fbLikeContentArray[$imageId]['description'] = $match[1];
+                                            $fbLikeContentArray[$imageId]['description'] = html_entity_decode($match[1],ENT_QUOTES,'UTF-8');
                                         }else{
                                             $fbLikeContentArray[$imageId]['description'] = '';
                                         }
@@ -503,7 +753,7 @@ if($isAjaxCall){
                                     // preg match example from https://stackoverflow.com/questions/23343087/php-preg-match-return-position-of-last-match
                                     preg_match('/content="(.*?)" \/>/', (string)$line, $match);
                                     if(!empty($match)){
-                                        $fbLikeContentArray[$imageId]['title'] = $match[1];
+                                        $fbLikeContentArray[$imageId]['title'] = html_entity_decode($match[1],ENT_QUOTES,'UTF-8');
                                     }else{
                                         $fbLikeContentArray[$imageId]['title'] = '';
                                     }
@@ -784,52 +1034,6 @@ $i=0;
 
 
 $nr1 = $start + 1;
-
-
-
-// Configuration link urls ----->
-
-//$content_url  = content_url();
-
-$content_url = wp_upload_dir();
-$content_url = $content_url['baseurl']; // Pfad zum Bilderordner angeben
-
-$pathPlugin = plugins_url();
-$pageURL = 'http';
-if ( !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] == "on") {$pageURL .= "s";}
-$pageURL .= "://";
-
-$path = $_SERVER['REQUEST_URI'];
-
-$host = $_SERVER['HTTP_HOST'];
-
-/*echo "<br/>";
-echo "$path";
-echo "<br/>";
-echo "$host";
-echo "<br/>";*/
-
-$siteUrlOff = (strpos($path,'?')) ? $host.$path.'&' : $host.$path.'?';
-
-// echo "<b>$siteUrlOff</b>";
-
-$siteURL = $pageURL.$siteUrlOff;
-
-//echo $siteURL;
-
-// Wenn der zweite Teil des Explodes existiert, dann die URL wieder zur�ck machen
-
-$siteURL = (strpos($siteURL,'&&')) ? str_replace("&&", "&","$siteURL") : $siteURL;
-
-$explode = explode('&',$siteURL);
-
-if(!$isAjaxCall){
-    $siteURLdauswahl = ($explode[2]) ? $explode[0].'&'. $explode[1].'&'.'dauswahl' : $siteURL.'dauswahl';
-}
-
-//echo "$siteURLdauswahl";
-
-// Configuration link urls -----> END
 
 
 

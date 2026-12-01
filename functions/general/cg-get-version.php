@@ -10,14 +10,14 @@ if(!function_exists('cg_get_version')){
 
 if(!function_exists('cg_get_db_version')){
     function cg_get_db_version () {
-        return '24.07';// has to be floatval, especially after 21.0 update!
+        return '34.05';// Decimal schema version. Increase only when a database update is required.
     }
 }
 
 if(!function_exists('cg_get_version_for_scripts')){
     function cg_get_version_for_scripts () {
         /**###NORMAL###**/
-        return '24.0.9';
+        return '34.0.6';
         /**###NORMAL-END###**/
     }
 }

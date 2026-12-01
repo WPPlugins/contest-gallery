@@ -6,7 +6,7 @@ if(empty($_POST['chooseAction1'])){
     $_POST['chooseAction1'] = false;
 }
 
-if(!empty($_POST['changeSize']) OR !empty($_GET['reset_users_votes']) OR !empty($_GET['reset_users_votes2']) OR !empty($_GET['reset_votes']) OR !empty($_GET['reset_votes2']) OR !empty($_GET['reset_admin_votes']) OR !empty($_GET['reset_admin_votes2'])){
+if(!empty($_POST['changeSize']) OR !empty($_GET['reset_users_votes']) OR !empty($_GET['reset_users_votes2']) OR !empty($_GET['reset_votes']) OR !empty($_GET['reset_votes_average']) OR !empty($_GET['reset_votes2']) OR !empty($_GET['reset_admin_votes']) OR !empty($_GET['reset_admin_votes_average']) OR !empty($_GET['reset_admin_votes2'])){
     require_once('v10-admin/options/change-options-and-sizes.php');
 }
 
@@ -58,9 +58,7 @@ if (!empty($_GET['cg_change_invoice']) && !empty($_GET['cg_order']) && !empty($_
 // ----------------------------------------------------------- Create an Upload Form ----------------------------------------------------------
 //------------------------------------------------------------
 
-
 if (!empty($_GET['define_upload'])) {
-
     add_filter( 'mce_css', 'cg_plugin_mce_css_to_add' );
     require_once('v10-admin/upload/create-upload.php');
 }
@@ -68,7 +66,6 @@ if (!empty($_GET['define_upload'])) {
 //------------------------------------------------------------
 // ----------------------------------------------------------- Create an User reg Form ----------------------------------------------------------
 //------------------------------------------------------------
-
 
 if (!empty($_GET['create_user_form'])) {
 
@@ -80,11 +77,9 @@ if (!empty($_GET['create_user_form'])) {
 // ----------------------------------------------------------- WordPress users management ----------------------------------------------------------
 //------------------------------------------------------------
 
-
 if (!empty($_GET['users_management'])) {
     include('v10-admin/users/admin/users/management.php');
 }
-
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- WordPress show sale orders or sale order ----------------------------------------------------------
@@ -97,28 +92,6 @@ if (!empty($_GET['cg_orders'])) {
 if (!empty($_GET['cg_order_id'])) {
     include('v10-admin/ecommerce/show-order.php');
 }
-
-//------------------------------------------------------------
-// ----------------------------------------------------------- Change email text for informing users ----------------------------------------------------------
-//------------------------------------------------------------
-
-if (!empty($_POST['inform_user'] ) OR !empty($_GET['inform_user'])) {
-
-    require_once('v10-admin/email/change-text-inform-user.php');
-
-}
-
-
-//------------------------------------------------------------
-// ----------------------------------------------------------- User per Email informieren oder nicht informieren Ã¤ndern/ SPEICHERN ----------------------------------------------------------
-//------------------------------------------------------------
-
-//if (@$_POST['submit'] == true AND @$_POST['informId'] == true) {
-
-//require_once('v10/v10-admin/email/inform-user.php');
-
-//}
-
 
 //------------------------------------------------------------
 // ----------------------------------------------------------- Reset informed for all pictures ----------------------------------------------------------
@@ -165,7 +138,6 @@ if (!empty($_GET['edit_gallery'])) {
 
 if(!empty($_GET['show_comments'])){
     require_once('v10-admin/gallery/show-comments.php');
-
 }
 
 

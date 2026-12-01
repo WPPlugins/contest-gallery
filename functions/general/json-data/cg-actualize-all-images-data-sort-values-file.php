@@ -1,5 +1,115 @@
 <?php
 
+if(!function_exists('cg_correct_entry_count')){
+    function cg_correct_entry_count($pid,$GalleryID = 0){
+
+        global $wpdb;
+        $tablename = $wpdb->prefix ."contest_gal1ery";
+        $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
+
+        $pid = absint($pid);
+        $GalleryID = absint($GalleryID);
+
+        if(empty($pid)){
+            return false;
+        }
+
+        if(!empty($GalleryID)){
+            $entryExists = $wpdb->get_var($wpdb->prepare(
+                "SELECT id FROM $tablename WHERE id = %d AND GalleryID = %d LIMIT 1",
+                $pid,
+                $GalleryID
+            ));
+            if(empty($entryExists)){
+                return false;
+            }
+
+            $RatingOverview = $wpdb->get_results( $wpdb->prepare(
+                "
+                                        SELECT RatingS, Rating
+                                        FROM $tablenameIP
+                                        WHERE pid = %d AND GalleryID = %d AND (RatingS = %d OR (Rating >= %d AND Rating <= %d))
+                                    ",
+                $pid,$GalleryID,1,1,10
+            ) );
+        }else{
+            $entryExists = $wpdb->get_var($wpdb->prepare(
+                "SELECT id FROM $tablename WHERE id = %d LIMIT 1",
+                $pid
+            ));
+            if(empty($entryExists)){
+                return false;
+            }
+
+            $RatingOverview = $wpdb->get_results( $wpdb->prepare(
+                "
+                                        SELECT RatingS, Rating
+                                        FROM $tablenameIP
+                                        WHERE pid = %d AND (RatingS = %d OR (Rating >= %d AND Rating <= %d))
+                                    ",
+                $pid,1,1,10
+            ) );
+        }
+
+        if($RatingOverview === null){
+            return false;
+        }
+
+        $ratingCounts = array(
+            'CountR' => 0,
+            'CountS' => 0,
+            'Rating' => 0,
+            'CountR1' => 0,
+            'CountR2' => 0,
+            'CountR3' => 0,
+            'CountR4' => 0,
+            'CountR5' => 0,
+            'CountR6' => 0,
+            'CountR7' => 0,
+            'CountR8' => 0,
+            'CountR9' => 0,
+            'CountR10' => 0
+        );
+
+        foreach($RatingOverview as $row){
+            if(intval($row->RatingS) === 1){
+                $ratingCounts['CountS']++;
+                continue;
+            }
+
+            $ratingValue = intval($row->Rating);
+            if($ratingValue < 1 || $ratingValue > 10){
+                continue;
+            }
+
+            $ratingCounts['CountR'.$ratingValue]++;
+            $ratingCounts['CountR']++;
+            $ratingCounts['Rating'] += $ratingValue;
+        }
+
+        $where = array('id' => $pid);
+        $whereFormat = array('%d');
+        if(!empty($GalleryID)){
+            $where['GalleryID'] = $GalleryID;
+            $whereFormat[] = '%d';
+        }
+
+        $updated = $wpdb->update(
+            $tablename,
+            $ratingCounts,
+            $where,
+            array('%d','%d','%d','%d','%d','%d','%d','%d','%d','%d','%d','%d','%d'),
+            $whereFormat
+        );
+
+        if($updated === false){
+            return false;
+        }
+
+        return $ratingCounts;
+    }
+}
+
 if(!function_exists('cg_get_correct_rating_overview')){
     function cg_get_correct_rating_overview($GalleryID){
 
@@ -8,6 +118,14 @@ if(!function_exists('cg_get_correct_rating_overview')){
         global $wpdb;
         $tablenameIP = $wpdb->prefix ."contest_gal1ery_ip";
         $tablenameComments = $wpdb->prefix . "contest_gal1ery_comments";
+
+        $wp_upload_dir = wp_upload_dir();
+
+        $options = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/'.$GalleryID.'-options.json';
+        $options = json_decode(file_get_contents($options),true);
+        if(!empty($options[$GalleryID])){
+            $options = $options[$GalleryID];
+        }
 
         $RatingOverview = $wpdb->get_results( $wpdb->prepare(
             "
@@ -109,6 +227,16 @@ if(!function_exists('cg_get_correct_rating_overview')){
             }
         }
 
+        // this condition added later in version 28.1.2.2
+        // then $CommentsOverview has to be added. Because before version 16 comments might be inserted
+        // But with and after 16 no comments inserted in database till version 23.1.2. In 23.1.3 inserted again.
+        // Between 16 and 23.1.2 $CommentsOverview will be always 0, but also good for case if before 16.
+        // comments will be inserted since 23.1.3, because of allocation correction, but also in dir, so what in dir counts in generally
+        $toAdd = false;
+        if(cg_format_options_version($options['general']['Version'])>16 && cg_format_options_version($options['general']['Version'])<23.13){
+            $toAdd = true;
+        }
+
         // process now comments data since 16.0.0
         //$fileImageComment = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/ids/'.$row->pid.'/'.$commentId.'.json';
         if(is_dir($wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$GalleryID.'/json/image-comments/ids')){
@@ -129,7 +257,7 @@ if(!function_exists('cg_get_correct_rating_overview')){
                     }
 
                     // add database entries if existed
-                    if(!empty($processedDatabaseComments[$imageId])){
+                    if(!empty($processedDatabaseComments[$imageId]) && $toAdd){
                         $RatingOverviewArray[$imageId]['CountC'] = $fileImageCommentDirCount+$processedDatabaseComments[$imageId];
                     }
 

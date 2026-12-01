@@ -6,15 +6,16 @@ if(!defined('ABSPATH')){exit;}
 if (!function_exists('contest_gal1ery_mail_user_upload'))   {
     function contest_gal1ery_mail_user_upload($selectSQLemailUserUpload,$Msg,$galeryID,$userMail) {
 
-        $Subject = contest_gal1ery_convert_for_html_output($selectSQLemailUserUpload->Subject);
+        $Subject = contest_gal1ery_convert_for_html_output_without_nl2br($selectSQLemailUserUpload->Subject);
         $Header = $selectSQLemailUserUpload->Header;
+        $FromMail = $selectSQLemailUserUpload->FromMail;
         $Reply = $selectSQLemailUserUpload->Reply;
         $cc = $selectSQLemailUserUpload->CC;
         $bcc = $selectSQLemailUserUpload->BCC;
 
         $headers = array();
-        $headers[] = "From: $Header <". html_entity_decode(strip_tags($Reply)) . ">\r\n";
-        $headers[] = "Reply-To: ". strip_tags($Reply) . "\r\n";
+        $mailAddresses = cg_add_mail_from_reply_headers($headers,$Header,$FromMail,$Reply);
+        $headers = $mailAddresses['headers'];
 
         if(strpos($cc,';')){
             $cc = explode(';',$cc);
@@ -47,7 +48,7 @@ if (!function_exists('contest_gal1ery_mail_user_upload'))   {
         $cgMailGalleryId = $galeryID;
         add_action( 'wp_mail_failed', 'cg_on_wp_mail_error', 10, 1 );
 
-        wp_mail($userMail, $Subject, $Msg, $headers);
+        cg_upload_job_mail($userMail, $Subject, $Msg, $headers);
 
     }
 }
@@ -60,7 +61,7 @@ $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
 $selectSQLemailUserUpload = $wpdb->get_row( "SELECT * FROM $tablename_mail_user_upload WHERE GalleryID = '$galeryID'" );
 
 
-// Alle image IDs werden durchgegangen die gerade neu angelegt wurden
+// Iterate through all image IDs that were just newly created
 foreach($collectImageIDs as $key => $imageID){
 
     $UserEntries = '<br/>';
@@ -77,20 +78,20 @@ foreach($collectImageIDs as $key => $imageID){
 
     if(stripos($contentMail,$posUserInfo)!==false){
 
-        $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='url-f') ORDER BY Field_Order ASC" );
+        $selectFormInput = $wpdb->get_results( "SELECT id, Field_Type, Field_Order, Field_Content FROM $tablename_f_input WHERE GalleryID = '$galeryID' AND (Field_Type = 'text-f' OR Field_Type = 'comment-f' OR Field_Type ='email-f' OR Field_Type ='select-f' OR Field_Type ='radio-f' OR Field_Type = 'chk-f' OR Field_Type ='url-f') ORDER BY Field_Order ASC" );
 
         $selectContentFieldArray = array();
 
         foreach ($selectFormInput as $value) {
 
-            // 1. Feld Typ
-            // 2. ID des Feldes in F_INPUT
-            // 3. Feld Reihenfolge
-            // 4. Feld Content
+            // 1. Field Type
+            // 2. ID of the field in F_INPUT
+            // 3. Field Order
+            // 4. Field Content
 
             $selectFieldType = 	$value->Field_Type;
-            $id = $value->id;// prim�re unique id der form wird auch gespeichert und sp�ter in entries inserted zur erkennung des verwendeten formular feldes
-            $fieldOrder = $value->Field_Order;// Die originale Field order in f_input Tabelle. Zwecks Vereinheitlichung.
+            $id = $value->id;// primary unique id of the form is also saved and later inserted in entries to recognize the used form field
+            $fieldOrder = $value->Field_Order;// The original Field order in f_input table. For standardization purposes.
             $selectContentFieldArray[] = $selectFieldType;
             $selectContentFieldArray[] = $id;
             $selectContentFieldArray[] = $fieldOrder;
@@ -103,10 +104,10 @@ foreach($collectImageIDs as $key => $imageID){
 
             //	echo "<br>$i<br>";
 
-            // 1. Feld Typ
-            // 2. ID des Feldes in F_INPUT
-            // 3. Feld Reihenfolge
-            // 4. Feld Content
+            // 1. Field Type
+            // 2. ID of the field in F_INPUT
+            // 3. Field Order
+            // 4. Field Content
 
 
 
@@ -162,7 +163,49 @@ foreach($collectImageIDs as $key => $imageID){
             if($fieldtype=="se" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
             if ($fieldtype=='se' AND $n==3) {
 
+                $getEntries = $wpdb->get_var( $wpdb->prepare(
+                    "
+															SELECT Short_Text
+															FROM $tablenameentries 
+															WHERE pid = %d and f_input_id = %d
+														",
+                    $imageID,$formFieldId
+                ) );
 
+                $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
+                $UserEntries .= "$getEntries<br/>";
+
+                $fieldtype='';
+                $i=0;
+
+            }
+
+            if($formvalue=='radio-f'){$fieldtype="ra";  $n=1; continue;}
+            if($fieldtype=="ra" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+            if($fieldtype=="ra" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+            if ($fieldtype=='ra' AND $n==3) {
+
+                $getEntries = $wpdb->get_var( $wpdb->prepare(
+                    "
+															SELECT Short_Text
+															FROM $tablenameentries 
+															WHERE pid = %d and f_input_id = %d
+														",
+                    $imageID,$formFieldId
+                ) );
+
+                $UserEntries .= "<br/><strong>$formvalue:</strong><br/>";
+                $UserEntries .= "$getEntries<br/>";
+
+                $fieldtype='';
+                $i=0;
+
+            }
+
+            if($formvalue=='chk-f'){$fieldtype="chk";  $n=1; continue;}
+            if($fieldtype=="chk" AND $n==1){$formFieldId=$formvalue; $n=2; continue;}
+            if($fieldtype=="chk" AND $n==2){$fieldOrder=$formvalue; $n=3; continue;}
+            if ($fieldtype=='chk' AND $n==3) {
 
                 $getEntries = $wpdb->get_var( $wpdb->prepare(
                     "
@@ -232,7 +275,7 @@ foreach($collectImageIDs as $key => $imageID){
 
         }
 
-        // Daten zur User URL sammeln
+        // Collect data for User URL
 
         $wpImgId = $wpdb->get_var("SELECT WpUpload FROM $tablename1 WHERE GalleryID = '$galeryID' AND  id = '$imageID'");
         $selectImageData = $wpdb->get_var( "SELECT guid FROM $table_posts WHERE ID = '$wpImgId' ");

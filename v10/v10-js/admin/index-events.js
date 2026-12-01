@@ -2,6 +2,7 @@ jQuery(document).ready(function($){
 
     var $wpBodyContent = jQuery('#wpbody-content');
     var $cg_main_container = jQuery('#cg_main_container');
+    cgJsClassAdmin.index.vars.$cg_main_container = $cg_main_container;
     var $cgGoTopOptions = jQuery('#cgGoTopOptions');
 
     cgJsClassAdmin.index.functions.cgSetVersionForUrlJs($('#cgGetVersionForUrlJs').val());
@@ -15,6 +16,9 @@ jQuery(document).ready(function($){
     $( window ).resize(function(e) {
         cgJsClassAdmin.index.vars.windowHeight = $(window).height();
         cgJsClassAdmin.index.functions.resize(cgJsClassAdmin.index.vars.$wpBodyContent,cgJsClassAdmin.index.vars.$cg_main_container);
+        if(cgJsClassAdmin.index.vars.resizeLeftSideIsActive){
+            cgJsClassAdmin.index.vars.$cgCreateUploadSortableArea.css('width',cgJsClassAdmin.index.vars.$ausgabe1.width()+'px');
+        }
     });
 
     // if user click on wordpress collapse menu
@@ -45,7 +49,7 @@ jQuery(document).ready(function($){
         var formPostData = new FormData();
         formPostData.append('action', 'post_contest_gallery_action_ajax');
         formPostData.append('cgBackendHash',cgBackendHashVal);
-
+        debugger
         cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php&'+location.hash.split('#')[1],formPostData);
 
     }else{// then must be main menu load
@@ -55,7 +59,7 @@ jQuery(document).ready(function($){
         var formPostData = new FormData();
         formPostData.append('action', 'post_contest_gallery_action_ajax');
         formPostData.append('cgBackendHash',cgBackendHashVal);
-
+        debugger
         if(location.search.indexOf('option_id') >= 0 && location.search.indexOf('index.php&') >= 0){
             cgJsClassAdmin.gallery.vars.isHashJustChanged = true;
             cgJsClassAdmin.index.functions.cgLoadBackendAjax('?page='+cgJsClassAdmin.index.functions.cgGetVersionForUrlJs()+'/index.php&'+location.search.split('index.php&')[1],formPostData);
@@ -70,6 +74,7 @@ jQuery(document).ready(function($){
             cgJsClassAdmin.gallery.vars.isHashJustChanged = false;
             return;
         }else{
+            debugger
             var formPostData = new FormData();
             formPostData.append('action', 'post_contest_gallery_action_ajax');
             formPostData.append('cgBackendHash',$('#cgBackendHash').val());
@@ -81,6 +86,24 @@ jQuery(document).ready(function($){
         }
     };
 
+    $(document).on('submit','.cg_load_backend_create_gallery',function (e) {
+        var $form = $(this);
+        var $container = $('#cgDatabaseInstallationContainer');
+        if(
+            $container.length &&
+            $container.attr('data-cg-pending') === '1' &&
+            !$form.data('cg-database-install-complete')
+        ){
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            cgJsClassAdmin.index.functions.showDatabaseInstallation($form,300);
+        }
+    });
+
+    $(document).on('click','#cgDatabaseInstallationReload',function () {
+        window.location.reload();
+    });
+
     $(document).on('submit','.cg_load_backend_submit',function (e) {
         e.preventDefault();
         $(window).scrollTop(0);
@@ -91,6 +114,51 @@ jQuery(document).ready(function($){
     $(document).on('click','.cg_load_backend_link',function (e) {
         e.preventDefault();
         cgJsClassAdmin.index.functions.cgLoadBackend($(this));
+    });
+
+    tinymce.on('AddEditor', function(e) {
+        if (e.editor.id === 'cgMailBodyToSend') {
+            e.editor.on('init', function() {
+                var content = localStorage.getItem('cgMailBodyToSend');
+                if(content){
+                    e.editor.setContent(content);
+                }else{
+                    e.editor.setContent('Hello!');
+                }
+                e.editor.theme.resizeTo(null, 200);
+                $('#cgMailBodyToSendContainer').css('visibility', 'visible').css('min-height', 'unset');
+                $('#cgMailSendButtonContainer').css('visibility', 'visible');
+            });
+            // When user types or content changes
+            e.editor.on('input paste change SetContent Undo Redo', function () {
+                clearTimeout(e.editor._cgSaveTimeout);
+                e.editor._cgSaveTimeout = setTimeout(function () {
+                    var content = e.editor.getContent();
+                    localStorage.setItem('cgMailBodyToSend', content);
+                }, 300);
+            });
+        }
+        if (e.editor.id === 'cgMailBodyToSendUnconfirmed') {
+            e.editor.on('init', function() {
+                var content = localStorage.getItem('cgMailBodyToSendUnconfirmed');
+                if(content){
+                    e.editor.setContent(content);
+                }else{
+                    e.editor.setContent($('#cgMailBodyConfirmationText').val());
+                }
+                e.editor.theme.resizeTo(null, 200);
+                $('#cgMailBodyToSendContainer').css('visibility', 'visible').css('min-height', 'unset');
+                $('#cgMailSendButtonContainer').css('visibility', 'visible');
+            });
+            // When user types or content changes
+            e.editor.on('input paste change SetContent Undo Redo', function () {
+                clearTimeout(e.editor._cgSaveTimeout);
+                e.editor._cgSaveTimeout = setTimeout(function () {
+                    var content = e.editor.getContent();
+                    localStorage.setItem('cgMailBodyToSendUnconfirmed', content);
+                }, 300);
+            });
+        }
     });
 
 

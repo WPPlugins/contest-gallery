@@ -225,30 +225,36 @@
 
             $RatingOverviewArray = cg_get_correct_rating_overview($GalleryID);
 
+			$infoPidsStillToProcess = [];
+
             // add all json files and generate images array
             foreach($picsSQL as $object){
 
                 $imageArray = cg_create_json_files_when_activating($GalleryID,$object,$thumbSizesWp,$uploadFolder,$imageArray,$galeryrow->Version,$RatingOverviewArray);
 
+				if(in_array($object->id,$infoPidsArray)===false){
+					$infoPidsStillToProcess[] = $object->id;
+				}
+
                 $isAlternativeFile=false;
 
                 if($object->post_mime_type=="application/pdf"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="application/zip"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="text/plain"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="application/msword"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="application/vnd.ms-excel"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="text/csv"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="audio/mpeg"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="audio/wav"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="audio/ogg"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="video/mp4"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="video/avi"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="video/x-ms-wmv"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="video/quicktime"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="video/webm"){$isAlternativeFile=true;}
-                else if($object->post_mime_type=="contest-gallery-youtube"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="application/zip"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="text/plain"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="application/msword"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="application/vnd.ms-excel"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="text/csv"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="audio/mpeg"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="audio/wav"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="audio/ogg"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="video/mp4"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="video/avi"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="video/x-ms-wmv"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="video/quicktime"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="video/webm"){$isAlternativeFile=true;}
+                elseif($object->post_mime_type=="contest-gallery-youtube"){$isAlternativeFile=true;}
 
                 if(!$isAlternativeFile && intval($galeryrow->Version)<17){
                     include('4_2_fb-creation.php');
@@ -256,6 +262,9 @@
 
             }
 
+			if(!empty($infoPidsStillToProcess)){
+				cg_json_upload_form_info_data_files_new($GalleryID,$infoPidsStillToProcess,true);
+			}
 
         }
 

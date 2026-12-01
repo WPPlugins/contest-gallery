@@ -1,35 +1,45 @@
 jQuery(document).ready(function ($) {
 
     var $mediaFrame;
-    var youtubeData;
-    var tiktokdata;
-    var urlPart;
-    var embed;
-    var instagramData;
 
     var $mediaFrameContentSub;
 
     $(document).on('click','.cg_media_menu_item',function (){
         $mediaFrame = $(this).closest('.media-frame.cg_backend_area');
+        $mediaFrame.removeClass('cg_media_assign_fields_mode');
         $mediaFrame.find('.media-toolbar-primary.search-form').addClass('cg_hide');
         $mediaFrame.find('.media-menu-item.active').removeClass('active').addClass('cg_active');
+        $mediaFrame.find('.cg_media_menu_item.cg_active').removeClass('cg_active').attr('aria-pressed', 'false');
     });
 
-    $(document).on('click','#cgAddYoutube',function (){
-        var $mediaFrame = $(this).closest('.media-frame.cg_backend_area');
-        $mediaFrame.find('#cgYoutubeLibrary').removeClass('cg_active');
-        $(this).addClass('cg_active');
-        var $cgAddYoutubeContainer = $('#cgAddYoutubeContainer').clone().removeClass('cg_hide');
-        var $mediaFrameContent =  $mediaFrame.find('.media-frame-content');
-        $mediaFrameContentSub =  $mediaFrame.find('.media-frame-content > *');
+    $(document).on('click','#cgAssignFields',function (event){
+        event.preventDefault();
+        var $tab = $(this);
+        var $mediaFrame = $tab.closest('.media-frame.cg_backend_area');
+        var $mediaFrameContent = $mediaFrame.find('.media-frame-content');
+        var gid = $tab.attr('data-cg-gid');
+        var $panel;
+
+        $mediaFrame.find('.cg_media_assign_fields_tab_panel.cg_cloned').remove();
+        $mediaFrameContentSub = $mediaFrameContent.children();
         $mediaFrameContentSub.addClass('cg_hide');
-        $mediaFrameContent.append($cgAddYoutubeContainer);
+        $mediaFrameContent.removeAttr('style');
+        $panel = cgJsClassAdmin.gallery.functions.createMediaAssignFieldsPanel(gid);
+
+        if (!$panel.length) {
+            $mediaFrame.find('#menu-item-browse').trigger('click');
+            return;
+        }
+
+        $tab.addClass('cg_active').attr('aria-pressed', 'true');
+        $mediaFrame.addClass('cg_media_assign_fields_mode');
+        $mediaFrameContent.append($panel);
+        $panel.find('.cg_media_assign_fields_tab_title').trigger('focus');
     });
 
     $(document).on('click','#cgYoutubeLibrary,#cgYoutubeLibraryLoadMoreButton',function (e){
         debugger
         $mediaFrame = $('.media-frame.cg_backend_area');
-        $mediaFrame.find('#cgAddYoutube').removeClass('cg_active');
         $(this).addClass('cg_active');
         $mediaFrame.find('#cgYoutubeLibraryNewAddedCount').addClass('cg_hide').text('0');
         var $mediaFrameContent =  $mediaFrame.find('.media-frame-content');
@@ -61,6 +71,7 @@ jQuery(document).ready(function ($) {
         e.preventDefault();
         var data = {};
         data['action'] = 'post_cg_social_platforms_query';
+        data['cg_nonce'] = CG1LBackendNonce.nonce;
         data['gid'] = $(this).closest('#cgYoutubeLibraryContainer').attr('data-cg-gid');
         data['cg_start'] = 0;
 
@@ -149,398 +160,6 @@ jQuery(document).ready(function ($) {
 
     var urlType = '';
 
-    $(document).on('input','#cgAddYoutubeInput',function (e){
-        urlType = '';
-        var $cgAddYoutubeInput = $(this);
-        var $cgAddYoutubePreview = $mediaFrame.find('#cgAddYoutubePreview');
-        var $cgAddYoutubeLoader = $mediaFrame.find('#cgAddYoutubeLoader');
-        var $cgNoUrlMatch = $mediaFrame.find('#cgNoUrlMatch');
-        var $cgAddYoutubeSubmit = $mediaFrame.find('#cgAddYoutubeSubmit');
-        $cgAddYoutubeSubmit.addClass('cg_disabled_one');
-        var url = $(this).val();
-        youtubeData = null;
-        tiktokdata = null;
-        instagramData = null;
-        debugger
-        if(url.trim()==''){
-            $cgAddYoutubeLoader.addClass('cg_hide');
-            $cgNoUrlMatch.addClass('cg_hide');
-            $cgAddYoutubePreview.empty().addClass('cg_hide');
-        }else{
-            embed = '';
-            urlPart = '';
-            $cgAddYoutubePreview.empty().addClass('cg_hide');
-            $cgAddYoutubeLoader.removeClass('cg_hide');
-            $cgNoUrlMatch.addClass('cg_hide');
-            if(url.indexOf('x.com/')>-1 || url.indexOf('twitter.com/')>-1){
-                urlType = 'twitter';
-                var cgCallTwitter = async function () {
-
-                    e.preventDefault();
-                    var data = {};
-                    data['action'] = 'post_cg_twitter_get';
-                    data['post_cg_twitter_url'] = url;
-                    cgJsClassAdmin.gallery.vars.twitterData = null;
-
-                    $.ajax({
-                        url: 'admin-ajax.php',
-                        method: 'post',
-                        data: data
-                    }).done(function (response) {
-                        embed = url;
-                        if(url.indexOf('x.com')>-1){
-                            urlPart = url.split('x.com/')[1];
-                        }
-                        if(url.indexOf('twitter.com')>-1){
-                            urlPart = url.split('twitter.com/')[1];
-                        }
-
-                        var $response = jQuery(new DOMParser().parseFromString(response, 'text/html'));
-                        $response.find('script[data-cg-processing="true"]').each(function () {
-                            var script = jQuery(this).html();
-                            eval(script);
-                        });
-                        console.log('cgJsClassAdmin.gallery.vars.twitterData')
-                        console.log(cgJsClassAdmin.gallery.vars.twitterData)
-
-                        if(cgJsClassAdmin.gallery.vars.twitterData){
-                            $cgAddYoutubeLoader.removeClass('cg_hide');
-                            $cgNoUrlMatch.addClass('cg_hide');
-                            $cgAddYoutubePreview.addClass('cg_opacity_0').removeClass('cg_hide');
-                            $cgAddYoutubePreview.empty().html(cgJsClassAdmin.gallery.vars.twitterData.html);
-                            $cgAddYoutubeInput.addClass('cg_disabled_one');
-                            setTimeout(function (){
-                                $cgAddYoutubeLoader.addClass('cg_hide');
-                                $cgAddYoutubeInput.removeClass('cg_disabled_one');
-                                $cgAddYoutubePreview.removeClass('cg_opacity_0');
-                                $cgAddYoutubeSubmit.removeClass('cg_disabled_one');
-                            },1500);
-                        }else{
-
-                            $cgAddYoutubeInput.removeClass('cg_disabled_one');
-                            $cgAddYoutubeLoader.addClass('cg_hide');
-                            $cgNoUrlMatch.removeClass('cg_hide');
-                            $cgAddYoutubePreview.empty().addClass('cg_hide');
-                            $cgAddYoutubeSubmit.addClass('cg_disabled_one');
-                        }
-
-                    }).fail(function (xhr, status, error) {
-                        debugger
-                        console.log('response error');
-                        console.log(xhr);
-                        console.log('status error');
-                        console.log(status);
-                        console.log('error error');
-                        console.log(error);
-                        $cgAddYoutubeLoader.addClass('cg_hide');
-                        $cgNoUrlMatch.removeClass('cg_hide');
-
-                        return;
-
-                    }).always(function () {
-
-                        var test = 1;
-
-                    });
-
-                }
-
-                cgCallTwitter();
-
-            }else if(url.indexOf('instagram.com/')>-1){
-                urlType = 'instagram';
-                $cgAddYoutubeLoader.addClass('cg_hide');
-                $cgNoUrlMatch.addClass('cg_hide');
-                $cgAddYoutubePreview.empty().removeClass('cg_hide');
-
-                instagramData = {};
-                instagramData.title = '';
-                if(url.indexOf('instagram.com/p/')>-1){
-                    urlPart = url.split('instagram.com/p/')[1];
-                }else if(url.indexOf('instagram.com/')>-1){
-                    urlPart = url.split('instagram.com/')[1];
-                }
-                // order important, first check question mark then last char /
-                if(url.indexOf('?')>-1){
-                    url = url.split('?')[0];
-                }
-                var lastChar = url.substring ((url.length - 1));
-                if(lastChar=='/'){
-                    url = url.substring (0,(url.length - 1));
-                }
-                url = url+'/embed';
-                embed = url;
-                $cgAddYoutubePreview.append('<iframe width="420" height="236"' +
-                    ' src="'+url+'">' +
-                    '</iframe>');
-                $cgAddYoutubeSubmit.removeClass('cg_disabled_one');
-            }else if(url.indexOf('youtube.com/')>-1){
-                urlType = 'youtube';
-                /**
-                 https://stackoverflow.com/questions/28735459/how-to-validate-youtube-url-in-client-side-in-text-box
-                 * Normal Url: https://www.youtube.com/watch?v=12345678901
-                 * Share Url: https://youtu.be/12345678901
-                 * Share Url with start time: https://youtu.be/12345678901?t=6
-                 * Mobile browser url: https://m.youtube.com/watch?v=12345678901&list=RD12345678901&start_radio=1
-                 * Long url: https://www.youtube.com/watch?v=12345678901&list=RD12345678901&start_radio=1&rv=smKgVuS
-                 * Long url with start time: https://www.youtube.com/watch?v=12345678901&list=RD12345678901&start_radio=1&rv=12345678901&t=38
-                 * YouTube Shorts: https://youtube.com/shorts/12345678901
-                 */
-                var cgValidateYouTubeUrl =  function (url)
-                {
-                    if (url != undefined || url != '') {
-                        var regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|\?v=)([^#\&\?]*).*/;
-                        var match = url.match(regExp);
-                        if (match && match[2].length == 11) {
-                            // Do anything for being valid
-                            // if need to change the url to embed url then use below line
-                            //$('#ytplayerSide').attr('src', 'https://www.youtube.com/embed/' + match[2] + '?autoplay=0');
-                            return match[2];
-                        }
-                        else {
-                            // Do anything for not being valid
-                            return '';
-                        }
-                    }
-                }
-
-                urlPart = cgValidateYouTubeUrl(url);
-
-                if(urlPart){
-                    var vidurl = 'https://www.youtube.com/watch?v='+urlPart;
-
-                    var cgGetSecondsStartTime = function (url) {
-
-                        //console.log('url to check')
-                        //console.log(url)
-
-                        //var url ="https://www.youtube.com/watch?v=RG9TMn1FJzc?lala=33&t=2h5m16s&blabla=3";
-                        var timeStamp = new RegExp('t=(.)*?[&|(\s)]', 'i').exec(url);
-
-                        //console.log('timeStamp')
-                        //console.log(timeStamp)
-
-                        var totalTimeInSeconds = 0;
-
-                        if(timeStamp){
-
-                            var hours = new RegExp(/(\d)+h/, 'i').exec(timeStamp[0]);
-
-                            //console.log('hours')
-                            //console.log(hours)
-
-                            var minutes = new RegExp(/(\d)+m/, 'i').exec(timeStamp[0]);
-
-                            //console.log('minutes')
-                            //console.log(minutes)
-
-                            var seconds = new RegExp(/(\d)+s/, 'i').exec(timeStamp[0]);
-
-                            //console.log('seconds')
-                            //console.log(seconds)
-
-                            if (hours) {
-                                totalTimeInSeconds += parseInt(hours[0]) * 60 * 60;
-                            }
-
-                            if (minutes) {
-                                totalTimeInSeconds += parseInt(minutes[0]) * 60;
-                            }
-
-                            if (seconds) {
-                                totalTimeInSeconds += parseInt(seconds[0]) * 1;
-                            }
-
-                        }
-
-                        return totalTimeInSeconds;
-
-                    }
-
-                    var secondsStartTime = cgGetSecondsStartTime(url);
-
-                    //console.log('secondsStartTime')
-                    //console.log(secondsStartTime)
-
-                    var cgAsyncCallYoutube = async function () {
-                        try {
-                            await fetch('https://noembed.com/embed?dataType=json&url='+vidurl )
-                                .then(res => res.json())
-                                .then(function (data){
-                                    //debugger
-                                    //console.log('urlPart')
-                                    //console.log(urlPart)
-                                    embed =  'https://www.youtube.com/embed/'+urlPart;
-                                    if(secondsStartTime){
-                                        embed += '?start='+secondsStartTime;
-                                    }
-                                    //console.log('embed done')
-                                    //console.log(embed)
-                                    if(data.title){
-                                        //console.log('youtube data')
-                                        //console.log(data)
-                                        $cgAddYoutubeLoader.addClass('cg_hide');
-                                        $cgNoUrlMatch.addClass('cg_hide');
-                                        $cgAddYoutubePreview.empty().removeClass('cg_hide');
-                                        $cgAddYoutubePreview.append('<iframe width="420" height="236"' +
-                                            ' src="'+embed+'">' +
-                                            '</iframe>');
-                                        youtubeData = data;
-                                        $cgAddYoutubeSubmit.removeClass('cg_disabled_one');
-                                    }else{
-                                        $cgAddYoutubeLoader.addClass('cg_hide');
-                                        $cgNoUrlMatch.removeClass('cg_hide');
-                                        $cgAddYoutubePreview.empty().addClass('cg_hide');
-                                    }
-                                });
-                        } catch (error) {
-                            // TypeError: Failed to fetch
-                            $cgAddYoutubeLoader.addClass('cg_hide');
-                            $cgNoUrlMatch.removeClass('cg_hide');
-                            //cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('There was an error calling YouTube URL service noembed.com: '+error);
-                        }
-                    }
-
-                    cgAsyncCallYoutube();
-
-                }else{
-                    $cgAddYoutubeLoader.addClass('cg_hide');
-                    $cgNoUrlMatch.removeClass('cg_hide');
-                    $cgAddYoutubePreview.empty().addClass('cg_hide');
-                }
-
-            }else if(url.indexOf('tiktok.com/')>-1){
-                urlType = 'tiktok';
-                var cgAsyncCallTikTok = async function () {
-                    try {
-                        await fetch('https://www.tiktok.com/oembed?url='+url)
-                            .then(res => res.json())
-                            .then(function (data){
-                                console.log('data tik tok')
-                                console.log(data)
-                                embed =  url;
-                                if(data.title){
-                                    tiktokdata = data;
-                                    urlPart = url.split('tiktok.com/')[1];
-                                    $cgAddYoutubeLoader.removeClass('cg_hide');
-                                    $cgNoUrlMatch.addClass('cg_hide');
-                                    $cgAddYoutubePreview.addClass('cg_opacity_0').removeClass('cg_hide');
-                                    $cgAddYoutubePreview.empty().html(data.html);
-                                    $cgAddYoutubeInput.addClass('cg_disabled_one');
-                                    setTimeout(function (){
-                                        $cgAddYoutubeLoader.addClass('cg_hide');
-                                        $cgAddYoutubeInput.removeClass('cg_disabled_one');
-                                        $cgAddYoutubePreview.removeClass('cg_opacity_0');
-                                        $cgAddYoutubeSubmit.removeClass('cg_disabled_one');
-                                    },1500);
-                                }else{
-                                    $cgAddYoutubeInput.removeClass('cg_disabled_one');
-                                    $cgAddYoutubeLoader.addClass('cg_hide');
-                                    $cgNoUrlMatch.removeClass('cg_hide');
-                                    $cgAddYoutubePreview.empty().addClass('cg_hide');
-                                    $cgAddYoutubeSubmit.addClass('cg_disabled_one');
-                                }
-                            });
-                    } catch (error) {
-                        // TypeError: Failed to fetch
-                        $cgAddYoutubeLoader.addClass('cg_hide');
-                        $cgNoUrlMatch.removeClass('cg_hide');
-                        //cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('There was an error calling TikTok URL service tiktok.com/oembed: '+error);
-                    }
-                }
-
-                cgAsyncCallTikTok();
-
-            }else{
-                $cgAddYoutubeLoader.addClass('cg_hide');
-                $cgNoUrlMatch.removeClass('cg_hide');
-                $cgAddYoutubePreview.empty().addClass('cg_hide');
-            }
-
-        }
-    });
-
-    $(document).on('click','#cgAddYoutubeSubmit',function (e){
-        e.preventDefault();
-        debugger
-        var $cgAddYoutubeContainer = $(this).closest('#cgAddYoutubeContainer');
-        var $mediaFrame = $(this).closest('.media-frame.cg_backend_area');
-        var data = {};
-        data['action'] = 'post_cg_social_platform_input';
-        data['urlType'] = urlType;
-        if(urlType=='youtube'){
-            data['socialData'] = youtubeData;
-        }else if(urlType=='twitter'){
-            data['socialData'] = cgJsClassAdmin.gallery.vars.twitterData;
-            data['socialData']['title'] = jQuery(cgJsClassAdmin.gallery.vars.twitterData.html).text();
-        }else if(urlType=='tiktok'){
-            data['socialData'] = tiktokdata;
-            data['socialData']['title'] = jQuery(tiktokdata.html).text();
-        }else if(urlType=='instagram'){
-            data['socialData'] = instagramData;
-        }
-        data['guid'] = embed;
-        // order important, first check question mark then last char /
-        if(urlPart.indexOf('?')>-1){// remove eventual parameters in link
-            urlPart = urlPart.split('?')[0];
-        }
-        var lastChar = urlPart.substring ((urlPart.length - 1));
-        if(lastChar=='/'){
-            urlPart = urlPart.substring (0,(urlPart.length - 1));
-        }
-        data['urlPart'] = urlPart;
-        data['action2'] = $cgAddYoutubeContainer.attr('data-cg-gid');
-
-        var $cgAddYoutubeLoader = $cgAddYoutubeContainer.find('#cgAddYoutubeLoader');
-        $cgAddYoutubeLoader.removeClass('cg_hide');
-        $cgAddYoutubeContainer.find('#cgAddYoutubePreview').empty();
-        $(this).addClass('cg_disabled_one');
-        //formPostData.append('cg_position['+$(this).attr('data-cg-real-id')+']', $(this).val());
-
-        $.ajax({
-            url: 'admin-ajax.php',
-            method: 'post',
-            data: data
-        }).done(function (response) {
-
-            var $count = $mediaFrame.find('#cgYoutubeLibraryNewAddedCount');
-            var newValue = parseInt($count.text());
-            newValue++;
-            $count.text('+'+newValue);
-            $count.removeClass('cg_hide');
-            $cgAddYoutubeLoader.addClass('cg_hide');
-
-            $cgAddYoutubeContainer.find('#cgAddYoutubeInput').val('').focus();
-            var Type = 'YouTube';
-            if(urlType=='twitter'){
-                Type = 'Twitter';
-            }else if(urlType=='instagram'){
-                Type = 'Instagram';
-            }else if(urlType=='tiktok'){
-                Type = 'TikTok';
-            }
-            cgJsClassAdmin.gallery.functions.setAndAppearBackendGalleryDynamicMessage('Successfully added '+Type+'  to  library',true);
-
-            return;
-
-        }).fail(function (xhr, status, error) {
-            debugger
-            console.log('response error');
-            console.log(xhr);
-            console.log('status error');
-            console.log(status);
-            console.log('error error');
-            console.log(error);
-
-            return;
-
-        }).always(function () {
-
-            var test = 1;
-
-        });
-    });
-
     $(document).on('click','.cg_ytb_media_select:not(.cg_add)',function (e){
 
         if($(this).closest('.cg_is_replace').length){
@@ -607,6 +226,7 @@ jQuery(document).ready(function ($) {
 
         var data = {};
         data['action'] = 'post_cg_social_platforms_add_to_gallery';
+        data['cg_nonce'] = CG1LBackendNonce.nonce;
         data['action2'] = $(this).closest('.media-frame-content').find('#cgYoutubeLibraryContainer').attr('data-cg-gid');
         data['cg_wp_post_ids'] = [];
         var cg_assign_category = 0;
@@ -719,6 +339,7 @@ jQuery(document).ready(function ($) {
         var data = {};
         data['action'] = 'post_cg_youtube_delete_from_library';
         data['action2'] = $(this).closest('.media-frame-content').find('#cgYoutubeLibraryContainer').attr('data-cg-gid');
+        data['cg_nonce'] = CG1LBackendNonce.nonce;
         data['cg_wp_post_ids'] = [];
         $mediaFrame.find('.cg_ytb_media_container').addClass('cg_hide');
         $mediaFrame.find('#cgYoutubeLibraryLoader').removeClass('cg_hide');
@@ -764,10 +385,13 @@ jQuery(document).ready(function ($) {
     var isReclick = false;
 
     $(document).on('click','.media-frame.cg_backend_area #menu-item-browse.cg_active',function (){
+        debugger
         var $mediaFrame = $(this).closest('.media-frame.cg_backend_area');
         if($mediaFrame.find('.cg_media_menu_item.cg_active').length){
             $mediaFrame.find('.cg_media_menu_item.cg_active').removeClass('cg_active');
-            $mediaFrameContentSub.removeClass('cg_hide');
+            if($mediaFrameContentSub){
+                $mediaFrameContentSub.removeClass('cg_hide');
+            }
             $(this).removeClass('cg_active').addClass('active');
         }
     });
@@ -781,9 +405,42 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click','.media-frame.cg_backend_area .media-menu-item',function (){
         var $mediaFrame = $(this).closest('.media-frame.cg_backend_area');
+        $mediaFrame.removeClass('cg_media_assign_fields_mode');
         $mediaFrame.find('.media-toolbar-primary.search-form').removeClass('cg_hide');
         $mediaFrame.find('.cg_media_container').remove();
-        $mediaFrame.find('.cg_media_menu_item').removeClass('cg_active');
+        $mediaFrame.find('.cg_media_menu_item').removeClass('cg_active').attr('aria-pressed', 'false');
     });
+
+    cgJsClassAdmin.gallery.functions.loadAiCreateEvents($);
+    cgJsClassAdmin.gallery.functions.loadAiEditEvents($);
+
+    $(document).on('click','#menu-item-browse',function (){
+
+        if($(this).closest('.media-frame').hasClass('cg_openai_edit_clicked')){
+            $('.cg_upload_wp_images_button').removeClass('cg_openai_edit').click();
+        }else{
+            //$mediaFrame = $('.media-frame.cg_backend_area');
+            $mediaFrame = $(this).closest('.media-frame');
+            $mediaFrame.find('.media-frame-content').removeClass('cg_openai_edit');
+            $mediaFrame.find('.media-frame-content .attachments-browser.has-load-more').removeClass('cg_openai_edit cg_hide');
+            $(this).addClass('active');// is required when #cgEditViaOpenAI is clicked
+            $mediaFrame.find('#cgOpenAiSelectToEdit').remove();
+        }
+
+    });
+
+    $(document).on('click','#menu-item-upload',function (){
+
+        if($(this).closest('.media-frame').hasClass('cg_openai_edit_clicked')){
+            $('.cg_upload_wp_images_button').removeClass('cg_openai_edit').addClass('cg_openai_edit_upload_clicked').click();
+        }else{
+            $(this).addClass('active');
+            $mediaFrame = $(this).closest('.media-frame');
+            // might have class cg_hide
+            $mediaFrame.find('.media-frame-content').removeClass('cg_openai_edit');
+            $mediaFrame.find('.media-frame-content .uploader-inline').removeClass('cg_openai_edit cg_hide');
+            $mediaFrame.find('#cgOpenAiSelectToEdit').addClass('cg_hide');// somehow might be still there when a lot of clicking
+            $mediaFrame.find('#cgOpenAiSelectToEdit').remove();
+        }});
 
 });

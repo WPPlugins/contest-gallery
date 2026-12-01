@@ -10,28 +10,29 @@ if(floatval($options['general']['Version'])>=21.1){
     $ContestEnd = 0;
 }
 $ContestEndTime = $options['general']['ContestEndTime'];
-$ContestStart = $options['general']['ContestStart'];
+$ContestStart = isset($options['general']['ContestStart']) ? $options['general']['ContestStart'] : 0;
 if(floatval($options['general']['Version'])>=21.1){
     $ContestStart = 0;
 }
-$ContestStartTime = $options['general']['ContestStartTime'];
+$ContestStartTime = isset($options['general']['ContestStartTime']) ? $options['general']['ContestStartTime'] : '';
 $AllowSort = $options['general']['AllowSort'];
 $FullSizeGallery = $options['general']['FullSizeGallery'];// full window mode
 $FullSize = $options['general']['FullSize'];// full window mode
 $FullScreenGallery = 0;
 $Search = $options['pro']['Search'];
 $GalleryUpload = $options['pro']['GalleryUpload'];
-$CatWidget = $options['pro']['CatWidget'];
-$ShowOther = $options['pro']['ShowOther'];
+$CatWidget = isset($options['pro']['CatWidget']) ? $options['pro']['CatWidget'] : 0;
+$ShowOther = isset($options['pro']['ShowOther']) ? $options['pro']['ShowOther'] : 0;
 
 $categoriesCheck = false;
 $categoriesCount = 0;
+$isCategoryUploadFieldActive = (!empty($isCategoryUploadFieldActive)) ? true : false;
 
-if($ShowOther==1){
+if($isCategoryUploadFieldActive && $ShowOther==1){
     $categoriesCount++;
 }
 
-if(!empty($jsonCategories) && $CatWidget==1){
+if($isCategoryUploadFieldActive && !empty($jsonCategories) && $CatWidget==1){
     foreach($jsonCategories as $categoryID => $category){
         if($category['Active']==1){
             $categoriesCount++;
@@ -70,6 +71,8 @@ if(($GalleryUpload==1 && !$isUserGallery) OR ($GalleryUpload==1 && $isUserGaller
 
 // Order of views will be determined
 
+$isEntryOnlyEcommerceHeaderOnlyBasket = !empty($entryId) && !empty($isOnlyGalleryEcommerce) && !empty($isGalleryShortcode);
+$cgMemberIsEmpty = false;
 
 if($isOnlyUploadForm || $isOnlyContactForm){
     echo "<div class='cg_thumbs_and_categories_control cg_gallery_control_element'>";
@@ -77,33 +80,69 @@ if($isOnlyUploadForm || $isOnlyContactForm){
     echo "</div>";
 }else{
 
+if(empty($isCGalleries) && empty($entryId) && empty($cgParticipantUserId)){
+    $cgMemberIsEmpty = cg_member_render_header($realGid,$galeryIDuserForJs,$shortcode_name,$options,!empty($cgMemberPublicInstance) ? $cgMemberPublicInstance : '',!empty($cgMemberPublicShortcode) ? $cgMemberPublicShortcode : '',$WpUserIdsData,!empty($cgMemberInitialOwnView) ? $cgMemberInitialPublicPage : 0);
+}
+$cgMemberEmptyControlsClass = $cgMemberIsEmpty ? ' cg_hide' : '';
+
+if($isEntryOnlyEcommerceHeaderOnlyBasket){
+    echo "<div class='cg_gallery_view_sort_control' id='cgGalleryViewSortControl$galeryIDuserForJs' >";
+        echo "<div class='cg_sort_div'>";
+            echo'<div class="cg-sale-basket-open-parent" >';
+                echo'<div class="cg-sale-basket-open" data-cg-tooltip="'.$language_ShoppingCart.'" data-cg-gid="'.$galeryIDuserForJs.'">';
+                    echo'<div class="cg-sale-basket-icon"></div>';
+                    echo'<div class="cg-sale-items-count-container cg-sale-items-count-container-pending"><span class="cg-sale-items-count-value"></span></div>';
+                echo'</div>';
+            echo'</div>';
+        echo "</div>";
+    echo "</div>";
+}else{
 
 if(true){
 //if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $categoriesCheck or $Search==1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1){
+    // cgCenterImageClose will be used to be cloned and te be inserted in cg_sort_div_mobile_right via JS
+    $cgCloseViewLabel = esc_attr(cg_member_t('Close view'));
+    echo "<div class='cg_hover_effect cg-center-image-close-fullwindow cg_hide $cgFeControlsStyle' id='cgCenterImageClose$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$cgCloseViewLabel' aria-label='$cgCloseViewLabel' title='$cgCloseViewLabel'></div>";
 
-    if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1 or $Search==1 OR !empty($isOnlyGalleryEcommerce)){
+    if($GalleryUpload==1 OR $AllowSort == 1 OR $LooksCount>1 or $FullSizeGallery==1 OR $options['general']['RandomSortButton']==1 or $Search==1 OR !empty($isOnlyGalleryEcommerce) OR !empty($options['visual']['EnableSwitchStyleGalleryButton'])){
 
         echo "<div class='cg_gallery_view_sort_control' id='cgGalleryViewSortControl$galeryIDuserForJs' >";
 
         $pluginsUrl = plugins_url();
 
+        $jsonFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-form-upload.json';
+        $jsonContactForm = json_decode(file_get_contents($jsonFile),true);
+
+        $fileUploadField = [];
+        foreach ($jsonContactForm as $jsonContactFormField){
+            if ($jsonContactFormField['Field_Type'] == 'image-f') {
+                $Field_Content = $jsonContactFormField['Field_Content'];
+                $imageFieldFieldTitle = contest_gal1ery_convert_for_html_output_without_nl2br($Field_Content['titel']);
+                break;
+            }
+        }
+
         echo "<div class='cg_sort_div'>";
         if($isInGalleryUpload  && empty($isOnlyGalleryWinner) && empty($isOnlyGalleryEcommerce)){
-            echo "<div data-cg-tooltip='$language_ImageUpload' class='cg-gallery-upload cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
+            //echo "<div data-cg-tooltip='$language_ImageUpload' class='cg-gallery-upload cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
+            echo "<div class='cg-gallery-upload cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
+                echo '<div class="cg_skeleton"></div>';
+                echo $imageFieldFieldTitle;
             echo "</div>";
         }
 
         if(!empty($isOnlyGalleryEcommerce)){
-            echo'<div class="cg-sale-basket-open-parent" >';
+	        echo'<div class="cg-sale-basket-open-parent" >';
                 echo'<div class="cg-sale-basket-open" data-cg-tooltip="'.$language_ShoppingCart.'" data-cg-gid="'.$galeryIDuserForJs.'">';
                 echo'<div class="cg-sale-basket-icon"></div>';
-                echo'<div class="cg-sale-items-count" >&nbsp;(<span id="cgSaleBasketItemsCount cg-sale-items-count" >0</span>)</div>';
+                echo'<div class="cg-sale-items-count-container cg-sale-items-count-container-pending"><span class="cg-sale-items-count-value"></span></div>';
                 echo'</div>';
             echo'</div>';
         }
 
         if($Search==1){
-            echo "<div id='cgSearchInputDiv$galeryIDuserForJs' class='cg_search_input_div cg_gallery_control_element $cgFeControlsStyle'>";
+            echo "<div id='cgSearchInputDiv$galeryIDuserForJs' class='cg_search_input_div cg_gallery_control_element $cgFeControlsStyle$cgMemberEmptyControlsClass'>";
+            echo '<div class="cg_skeleton"></div>';
             echo "<input  type='text' id='cgSearchInput$galeryIDuserForJs' autocomplete='off' placeholder='$language_Search' class='cg_search_input' data-cg-gid='$galeryIDuserForJs' />";
             echo "</div>";
         }
@@ -114,12 +153,7 @@ if(true){
             if($AllowSort == 1){
 
                 $selected = '';
-                echo '<label class="cg_select_order_label cg_gallery_control_element cg_hover_effect"><select data-cg-tooltip="'.$language_SortBy.'" id="cg_select_order'.$galeryIDuserForJs.'" class="cg_select_order cg_gallery_control_element '.$cgFeControlsStyle.'">';
-
-
-                if(in_array('custom',$AllowSortOptionsArray) && !$isUserGallery){// no custom in user gallery, might be included when new gallery created, correction here, might be already set in galleries
-                    echo '<option value="custom" class="cg_custom" '.$selected.'>'.$language_Custom.'</option>';
-                }
+                echo '<label class="cg_select_order_label cg_gallery_control_element cg_hover_effect'.$cgMemberEmptyControlsClass.'"><div class="cg_skeleton"></div><select data-cg-tooltip="'.$language_SortBy.'" id="cg_select_order'.$galeryIDuserForJs.'" class="cg_select_order cg_gallery_control_element '.$cgFeControlsStyle.'">';
 
                 if(in_array('date-desc',$AllowSortOptionsArray)){
                     echo '<option value="date-desc" class="cg_date_descend" '.$selected.'>'.$language_DateDescend.'</option>';
@@ -131,7 +165,7 @@ if(true){
 
                 // if($options['general']['RandomSortButton']==1){
              if($options['general']['HideUntilVote']!=1){
-                        if($options['general']['AllowRating']==2 || ($options['pro']['IsModernFiveStar']==0 && ($options['general']['AllowRating']==1 OR $options['general']['AllowRating']>=12))){
+                        if($options['general']['AllowRating']==2 || ((!isset($options['pro']['IsModernFiveStar']) || $options['pro']['IsModernFiveStar']==0) && ($options['general']['AllowRating']==1 OR $options['general']['AllowRating']>=12))){
                             if(
                                 empty($isOnlyGalleryNoVoting) ||
                                 ($isOnlyGalleryNoVoting && $RatingVisibleForGalleryNoVoting)
@@ -156,12 +190,22 @@ if(true){
                                     echo '<option value="rate-asc"  class="cg_rating_ascend" >'.$language_RatingAscend.'</option>';
                                 }
 
-                                if(in_array('rate-sum-desc',$AllowSortOptionsArray)){
-                                    echo '<option value="rate-sum-desc" class="cg_rating_descend_sum" '.$selected.'>'.$language_RatingSumDescend.'</option>';
-                                }
+                                if(!empty($options['general']['AllowRatingAverage'])){
+                                    if(in_array('rate-average-desc',$AllowSortOptionsArray) || in_array('rate-sum-desc',$AllowSortOptionsArray)){
+                                        echo '<option value="rate-average-desc" class="cg_rating_descend_average" '.$selected.'>'.$language_RatingAverageDescend.'</option>';
+                                    }
 
-                                if(in_array('rate-sum-asc',$AllowSortOptionsArray)){
-                                    echo '<option value="rate-sum-asc"  class="cg_rating_ascend_sum" '.$selected.'>'.$language_RatingSumAscend.'</option>';
+                                    if(in_array('rate-average-asc',$AllowSortOptionsArray) || in_array('rate-sum-asc',$AllowSortOptionsArray)){
+                                        echo '<option value="rate-average-asc" class="cg_rating_ascend_average" '.$selected.'>'.$language_RatingAverageAscend.'</option>';
+                                    }
+                                }else{
+                                    if(in_array('rate-sum-desc',$AllowSortOptionsArray)){
+                                        echo '<option value="rate-sum-desc" class="cg_rating_descend_sum" '.$selected.'>'.$language_RatingSumDescend.'</option>';
+                                    }
+
+                                    if(in_array('rate-sum-asc',$AllowSortOptionsArray)){
+                                        echo '<option value="rate-sum-asc"  class="cg_rating_ascend_sum" '.$selected.'>'.$language_RatingSumAscend.'</option>';
+                                    }
                                 }
 
                             }
@@ -180,6 +224,9 @@ if(true){
                         }
 
                     }
+                    if(in_array('custom',$AllowSortOptionsArray) && !$isUserGallery){// no custom in user gallery, might be included when new gallery created, correction here, might be already set in galleries
+                        echo '<option value="custom" class="cg_custom" '.$selected.'>'.$language_Custom.'</option>';
+                    }
                     if(in_array('random',$AllowSortOptionsArray)){
 
                         if($options['general']['RandomSort']==1){
@@ -196,10 +243,18 @@ if(true){
             }
 
             if($options['general']['RandomSortButton']==1){
-                echo "<div class='cg-lds-dual-ring cg_random_button_loader $cgFeControlsStyle cg_gallery_control_element'></div>";
-                echo "<span data-cg-tooltip='$language_RandomSortIcon' class='cg_random_button cg_hover_effect cg_hide cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'></span>";
+                echo "<div class='cg-lds-dual-ring cg_random_button_loader $cgFeControlsStyle cg_gallery_control_element$cgMemberEmptyControlsClass'><div class='cg_skeleton'></div></div>";
+                echo "<div data-cg-tooltip='$language_RandomSortIcon' class='cg_random_button cg_hover_effect cg_hide cg_gallery_control_element $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'><div class='cg_skeleton'></div></div>";
             }
 
+        }
+
+        if(!empty($options['visual']['EnableSwitchStyleGalleryButton'])){
+            $switchColorsTooltipStyleText = $language_BrightStyle;
+            if($cgFeControlsStyle == 'cg_fe_controls_style_white'){
+                $switchColorsTooltipStyleText = $language_DarkStyle;
+            }
+            echo "<div class='cg_switch_colors cg_gallery_control_element cg_hover_effect$cgMemberEmptyControlsClass'  data-cg-tooltip='$switchColorsTooltipStyleText' data-cg-gid='$galeryIDuserForJs'><div class='cg_skeleton'></div></div>";
         }
 
 
@@ -217,9 +272,11 @@ if(true){
     }
 
 
-    echo "<div class='cg_thumbs_and_categories_control cg_gallery_control_element'>";
+    echo "<div class='cg_thumbs_and_categories_control cg_gallery_control_element$cgMemberEmptyControlsClass'>";
 
-    include('categories-container.php');
+    if($isCategoryUploadFieldActive){
+        include('categories-container.php');
+    }
 
     $showThumbsControl = false;
 
@@ -227,7 +284,8 @@ if(true){
         $showThumbsControl = true;
     }
 
-    if(count($orderGalleries)>1){
+    // not available since version 29.0.0
+    if(false && count($orderGalleries)>1){
 
         foreach($orderGalleries as $key => $value){
 
@@ -255,7 +313,7 @@ if(true){
         }
 
         $i = 0;
-        if($showThumbsControl){
+        if(false && $showThumbsControl){// since 29.0.0 not available
 
             echo "<div class='cg_gallery_thumbs_control'>";
 
@@ -277,8 +335,8 @@ if(true){
 
                     //echo "<option value='1' $selected_look_thumb>View $i</option>";
                     //echo "<a href='$siteURL&1=1&2=".$getOrder."&3=".$start."'><img title='Thumb view' src='$selected_look_thumb' style='float:left;margin-left:5px;' /></a> ";
-                    echo "<span data-cg-tooltip='$language_ThumbView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_thumb cg_view_switcher_off $cg_hide_off' ></span>";
-                    echo "<span  id='cg_view_switcher_on_$key' data-cg-tooltip='$language_ThumbView' class='$cgFeControlsStyle cg_hover_effect cg_view_switcher cg_view_thumb cg_view_switcher_on $cg_hide_on' ></span>";
+                    echo "<span data-cg-tooltip='$language_MasonryView' class='$cgFeControlsStyle cg_view_switcher cg_hover_effect cg_view_thumb cg_view_switcher_off $cg_hide_off' ></span>";
+                    echo "<span  id='cg_view_switcher_on_$key' data-cg-tooltip='$language_MasonryView' class='$cgFeControlsStyle cg_hover_effect cg_view_switcher cg_view_thumb cg_view_switcher_on $cg_hide_on' ></span>";
                 }
                 if($value=="HeightLookOrder" AND $options['general']['HeightLook'] == 1 AND ($options['general']['ThumbLook'] == 1 or $options['general']['RowLook'] == 1 or $options['general']['SliderLook'] == 1 or $options['visual']['BlogLook'] == 1)){
                     $i++;
@@ -307,16 +365,6 @@ if(true){
 
             }
 
-            if(!empty($options['visual']['EnableSwitchStyleGalleryButton'])){
-
-                $switchColorsTooltipStyleText = $language_BrightStyle;
-                if($cgFeControlsStyle == 'cg_fe_controls_style_white'){
-                    $switchColorsTooltipStyleText = $language_DarkStyle;
-                }
-
-                echo "<div class='cg_switch_colors cg_gallery_control_element cg_hover_effect'  data-cg-tooltip='$switchColorsTooltipStyleText' data-cg-gid='$galeryIDuserForJs'></div>";
-            }
-
             //echo "<span class='cg_view_switcher_stabilize' style='width:40px;height:40px;display:inline-block;margin:0;padding:0;'></span>";
             echo "</div>";
 
@@ -325,8 +373,8 @@ if(true){
 
     }
 
-
-    if($FullScreenGallery == 1 or $FullSizeGallery==1 or $SliderFullWindow=1){
+    // not available since version 29.0.0
+    if(false && ($FullScreenGallery == 1 or $FullSizeGallery==1 or $SliderFullWindow=1)){
 
         echo "<div class='cg-fullsize-div'>";
 
@@ -334,7 +382,6 @@ if(true){
             echo  "<div class='cg_hover_effect cg-center-image-fullscreen' data-cg-gid='$galeryIDuserForJs'></div>";
         }
 
-        echo "<div class='cg_hover_effect cg-center-image-close-fullwindow cg_hide $cgFeControlsStyle' id='cgCenterImageClose$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$language_CloseView'></div>";
 
         if($FullSizeGallery==1){
             echo "<div class='cg_hover_effect cg-center-image-fullwindow cg_hover_effect cg_gallery_control_element $cgFeControlsStyle' id='cgCenterImageFullwindowHeader$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$language_FullWindow'></div>";
@@ -346,7 +393,7 @@ if(true){
         }
 
         // because of float right at the end
-        echo "<div class='cg_hover_effect cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' id='cgCenterImageFullWindowConfiguration$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$language_SearchOrSort'></div>";
+        echo "<div class='cg_hover_effect cg-fullwindow-configuration-button cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' id='cgCenterImageFullWindowConfiguration$galeryIDuserForJs' data-cg-gid='$galeryIDuserForJs' data-cg-tooltip='$language_SearchOrSort'><div class='cg_skeleton'></div></div>";
 
        /* if($isInGalleryUpload){
             echo "<div class='cg-gallery-upload cg-header-controls-show-only-full-window cg_hide $cgFeControlsStyle' data-cg-gid='$galeryIDuserForJs'>";
@@ -361,8 +408,14 @@ if(true){
         include('gallery-upload-form.php');
     }
 
+    include(__DIR__.'/pin-form.php');
+
     echo "</div>";
 
 }
 }
+}
 
+if($cgMemberIsEmpty){
+    cg_member_render_empty();
+}

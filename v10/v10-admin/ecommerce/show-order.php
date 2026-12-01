@@ -29,47 +29,54 @@ if(empty($Order)){
 </div>";
 }else{
 
-    $OrderIdHash = $Order->OrderIdHash;
-    $OrderNumber = $Order->OrderNumber;
-    $LogForDatabase = unserialize($Order->LogForDatabase);
-    $wp_upload_dir = wp_upload_dir();
+	$OrderIdHash = $Order->OrderIdHash;
+	$OrderNumber = $Order->OrderNumber;
+	$LogForDatabase = unserialize($Order->LogForDatabase);
+	$wp_upload_dir = wp_upload_dir();
+	$hasToBeCompleted = false;
+	$PayPalOrderResponse = [];
 
-    $PayPalTransactionId = $Order->PayPalTransactionId;
-    $PayerEmail = $Order->PayerEmail;
+	$StripePiId = $Order->StripePiId;
+	$PayPalTransactionId = $Order->PayPalTransactionId;
+	$PayerEmail = $Order->PayerEmail;
 
-    $OrderItems = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_orders_items WHERE ParentOrder = '$OrderId' ");
+	$OrderItems = $wpdb->get_results("SELECT * FROM $tablename_ecommerce_orders_items WHERE ParentOrder = '$OrderId' ");
 
-    $RawData = [];
-    $ecommerceFilesDataArray = [];
-    $GalleryIDs = [];
+	$RawData = [];
+	$ecommerceFilesDataArray = [];
+	$GalleryIDs = [];
 	$uploadedEntries = [];
 	$uploadedEntriesData = [];
+	$status = '';
 
-    foreach ($OrderItems as $OrderItem){
-        if(in_array($OrderItem->GalleryID,$GalleryIDs)===false){
-            $GalleryIDs[] = $OrderItem->GalleryID;
-        }
-    }
+	$StripePiPaymentMethodConfDetailsId = '';
+    $StripePiPaymentMethodId = '';
+    $StripePiId = '';
 
-    $jsonInfoData = [];
-    $dataForOrder = [];
-    $queryDataArray = [];
-    $options = [];
-    foreach ($GalleryIDs as $GalleryID){
-        $dataForOrder[$GalleryID] = cg_get_query_data_and_options($wp_upload_dir,$GalleryID);
-        $queryDataArray[$GalleryID]  = $dataForOrder[$GalleryID]['queryDataArray'];
-        $options[$GalleryID]  = $dataForOrder[$GalleryID]['options'];
-    }
+	foreach ($OrderItems as $OrderItem){
+		if(in_array($OrderItem->GalleryID,$GalleryIDs)===false){
+			$GalleryIDs[] = $OrderItem->GalleryID;
+		}
+	}
+
+	$jsonInfoData = [];
+	$dataForOrder = [];
+	$queryDataArray = [];
+	$options = [];
+	foreach ($GalleryIDs as $GalleryID){
+		$dataForOrder[$GalleryID] = cg_get_query_data_and_options($wp_upload_dir,$GalleryID);
+		$queryDataArray[$GalleryID]  = $dataForOrder[$GalleryID]['queryDataArray'];
+		$options[$GalleryID]  = $dataForOrder[$GalleryID]['options'];
+	}
 
 	$OrderItemsByEntryPid = [];
 
-    foreach ($OrderItems as $OrderItem){
+	foreach ($OrderItems as $OrderItem){
 
 		$OrderItemID = $OrderItem->id;
 		$OrderItemsByEntryPid[$OrderItem->pid] = $OrderItem;
-        $RawDataWhenBuyed[$OrderItem->pid] = unserialize($OrderItem->RawData);
-
-        $dataForOrder = cg_get_data_for_order($wp_upload_dir,$OrderItem,$RawData);
+		$RawDataWhenBuyed[$OrderItem->pid] = unserialize($OrderItem->RawData);
+		$dataForOrder = cg_get_data_for_order($wp_upload_dir,$OrderItem,$RawData);
 
 		if(!empty($OrderItem->Uploaded)){
 			$uploaded = $wpdb->get_results("SELECT * FROM $tablename WHERE OrderItem = '$OrderItemID' ORDER BY id DESC");
@@ -81,105 +88,267 @@ if(empty($Order)){
 			}
 		}
 
-        if(empty($dataForOrder['RawData'])){// then gallery must be deleted
-            $jsonInfoData[$OrderItem->pid]  = [];
-            $RawData[$OrderItem->pid] = $RawDataWhenBuyed[$OrderItem->pid] ;
-            $RawData[$OrderItem->pid]['isRemovedRealIdOrGallery'] = true;
-            $RawDataWhenBuyed[$OrderItem->pid]['isRemovedRealIdOrGallery'] = true;// also important to set will be set for shipping or service in cgJsClass.gallery.ecommerce.functions.showSaleOrder condition
-        }else{
-            if(!empty($dataForOrder['RawData'][$OrderItem->pid])){
-                $RawData[$OrderItem->pid] = $dataForOrder['RawData'][$OrderItem->pid];
-            }
-            if(!empty($dataForOrder['jsonInfoData'][$OrderItem->pid])){
-                $jsonInfoData[$OrderItem->pid] = $dataForOrder['jsonInfoData'][$OrderItem->pid];
-            }else{
-                $jsonInfoData[$OrderItem->pid]  = [];
-            }
-        }
+		if(empty($dataForOrder['RawData'])){// then gallery must be deleted
+			$jsonInfoData[$OrderItem->pid]  = [];
+			$RawData[$OrderItem->pid] = $RawDataWhenBuyed[$OrderItem->pid] ;
+			$RawData[$OrderItem->pid]['isRemovedRealIdOrGallery'] = true;
+			$RawDataWhenBuyed[$OrderItem->pid]['isRemovedRealIdOrGallery'] = true;// also important to set will be set for shipping or service in cgJsClass.gallery.ecommerce.functions.showSaleOrder condition
+		}else{
+			if(!empty($dataForOrder['RawData'][$OrderItem->pid])){
+				$RawData[$OrderItem->pid] = $dataForOrder['RawData'][$OrderItem->pid];
+			}
+			if(!empty($dataForOrder['jsonInfoData'][$OrderItem->pid])){
+				$jsonInfoData[$OrderItem->pid] = $dataForOrder['jsonInfoData'][$OrderItem->pid];
+			}else{
+				$jsonInfoData[$OrderItem->pid]  = [];
+			}
+		}
 
-        $ecommerceFilesData = cg_get_ecommerce_files_data($OrderItem->GalleryID,$OrderItem->pid);
-        if(!empty($ecommerceFilesData[$OrderItem->pid])){
-            $ecommerceFilesDataArray[$OrderItem->pid] = $ecommerceFilesData[$OrderItem->pid];
-        }
+		$ecommerceFilesData = cg_get_ecommerce_files_data($OrderItem->GalleryID,$OrderItem->pid);
+		if(!empty($ecommerceFilesData[$OrderItem->pid])){
+			$ecommerceFilesDataArray[$OrderItem->pid] = $ecommerceFilesData[$OrderItem->pid];
+		}
 
-        foreach ($LogForDatabase['purchase_units'][0]['items'] as $key => $item){
-            if($OrderItem->pid==$item['realId']){
-                if(!empty($OrderItem->DownloadKey)){
-                    $LogForDatabase['purchase_units'][0]['items'][$key]['DownloadKey'] = $OrderItem->DownloadKey;
-                }
-                if(!empty($OrderItem->ServiceKey)){
-                    $LogForDatabase['purchase_units'][0]['items'][$key]['ServiceKey'] = $OrderItem->ServiceKey;
-                }
-                if(!empty($OrderItem->WpUploadFilesForSale)){
-                    $LogForDatabase['purchase_units'][0]['items'][$key]['WpUploadFilesForSale'] = unserialize($OrderItem->WpUploadFilesForSale);
-                }
-            }
-        }
-    }
+		foreach ($LogForDatabase['purchase_units'][0]['items'] as $key => $item){
+			if($OrderItem->pid==$item['realId']){
+				if(!empty($OrderItem->DownloadKey)){
+					$LogForDatabase['purchase_units'][0]['items'][$key]['DownloadKey'] = $OrderItem->DownloadKey;
+				}
+				if(!empty($OrderItem->ServiceKey)){
+					$LogForDatabase['purchase_units'][0]['items'][$key]['ServiceKey'] = $OrderItem->ServiceKey;
+				}
+				if(!empty($OrderItem->WpUploadFilesForSale)){
+					$LogForDatabase['purchase_units'][0]['items'][$key]['WpUploadFilesForSale'] = unserialize($OrderItem->WpUploadFilesForSale);
+				}
+			}
+		}
+	}
 
 	if(!empty($uploadedEntries)){
 		$uploadedEntriesData = cg_get_data_for_order_items($uploadedEntries);
 	}
 
-    if(!empty($LogForDatabase)){
+	if(!empty($LogForDatabase)){
 
-        $ecommerceOptions = json_decode(json_encode($wpdb->get_row( "SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1")),true);
-        $currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
-        $ecommerceCountries = cg_get_countries();
+		$ecommerce_options = $wpdb->get_row( "SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = 1");
+		$ecommerceOptions = json_decode(json_encode($ecommerce_options),true);
+		$ecommerceOptions['BorderRadiusOrder'] = 1;
 
-//var_dump('$SaleOrder->IsTest');
-//var_dump($SaleOrder->IsTest);
-//die;
-        if($Order->IsTest){
-            $accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalSandboxClientId'],$ecommerceOptions['PayPalSandboxSecret'],true);
-        }else{
-            $accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalLiveClientId'],$ecommerceOptions['PayPalLiveSecret']);
-        }
+		if($Order->PaymentType == 'free'){
+            $status = $Order->PaymentStatus;
+            $explanation = 'Free order. No payment required.';
+            if(empty($Order->IsFullPaid) || $status!=='COMPLETED'){echo '<p>This order has not been completed.</p>';return;}
+        }elseif($Order->PaymentType == 'stripe'){
+			if($Order->IsTest){
+				$secret = $ecommerceOptions['StripeSandboxSecret'];
+			}else{
+				$secret = $ecommerceOptions['StripeLiveSecret'];
+			}
 
-        if($accessToken=='no-internet'){
-            // Access Token could not be created. Wrong client id or wrong secret
-			echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer'>
-<p style='text-align: center;margin:10px;'>No internet connection</p>
+			$params = [
+				'expand' => ['latest_charge']//  to check refund
+			];
+
+			$ch = curl_init();
+
+			curl_setopt($ch, CURLOPT_URL, 'https://api.stripe.com/v1/payment_intents/'.rawurlencode((string)$Order->StripePiId));
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+			curl_setopt($ch, CURLOPT_POST, 1);
+			curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
+			curl_setopt($ch, CURLOPT_USERPWD, $secret . ':' . '');
+
+			$headers = array();
+			$headers[] = 'Content-Type: application/x-www-form-urlencoded';
+			curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+			$result = json_decode(curl_exec($ch),true);
+
+			if (curl_errno($ch)) {
+				$Error = 'Error:' . curl_error($ch);
+			}else{
+				if(!empty($result['error']['message'])){
+					$Error = 'Error:' . $result['error']['message'];
+				}
+			}
+
+			if(!empty($Error)){
+				echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer' >
+<p style='text-align: center;margin:10px;'>$Error</p>
+</div>";
+				return;
+			}else{
+				$status = $result['status'];
+
+				$amountRefunded = !empty($result['latest_charge']['amount_refunded']) ? absint($result['latest_charge']['amount_refunded']) : 0;
+				$amountCaptured = !empty($result['latest_charge']['amount_captured']) ? absint($result['latest_charge']['amount_captured']) : (!empty($result['amount']) ? absint($result['amount']) : 0);
+				if($amountRefunded && $amountCaptured && $amountRefunded >= $amountCaptured){
+	                $status = 'refunded';
+				}elseif($amountRefunded){
+	                $status = 'partially refunded';
+				}
+
+				$explanation = 'Status unknown';
+				// status explanation source // https://docs.stripe.com/payments/paymentintents/lifecycle
+				if($status=='succeeded'){
+					if(!$Order->IsFullPaid && $Order->VersionDb >= 26){
+						$hasToBeCompleted = true;
+					}
+					$explanation = 'the funds for this captured payment were credited to the payee\'s Stripe account';
+				}
+				if($status=='requires_action'){
+					$explanation = 'checkout wasn\'t completed';
+				}
+				if($status=='requires_payment_method'){
+					$explanation = 'payment method failed';
+				}
+				if($status=='processing'){
+					$explanation = 'your order is beeing processed.';
+				}
+				if($status=='canceled'){
+					$explanation = 'your order was canceled';
+				}
+				if($status=='requires_action'){
+					$explanation = 'order required additional action';
+				}
+				if($status=='requires_capture'){
+					$explanation = 'order has to be captured';
+				}
+
+				if($status=='partially refunded'){
+					$explanation = 'an amount less than this captured payment\'s amount was partially refunded or is in the process being refunded to the payer';
+				}
+
+				if($status=='refunded'){
+					$explanation = 'an amount greater than or equal to this captured payment\'s amount was refunded or is in the process being refunded to the payer';
+				}
+
+				if($Order->VersionDb >= 26 && $Order->PaymentStatus != $status){
+					$wpdb->update(
+						"$tablename_ecommerce_orders",
+						array('PaymentStatus' => cg1l_sanitize_method($status)),
+						array('id' => $OrderId),
+						array('%s'),
+						array('%d')
+					);
+				}
+				if($status==='refunded' && function_exists('cg_paid_actions_revoke_refunded_order')){
+					cg_paid_actions_revoke_refunded_order($OrderId);
+				}
+
+				if($status!='succeeded'){
+					echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer'>
+<p style='text-align: center;'><b>Status:</b> $status ($explanation)</p>
+</div>";
+					if($status==='partially refunded' && function_exists('cg_paid_actions_order_card')){
+						cg_paid_actions_order_card($OrderId,$Order);
+					}
+					return;
+				}
+
+			}
+		}elseif($Order->PaymentType == 'paypal'){
+
+            if($Order->IsTest){
+                $accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalSandboxClientId'],$ecommerceOptions['PayPalSandboxSecret'],true);
+            }else{
+                $accessToken = cg_paypal_get_access_token($ecommerceOptions['PayPalLiveClientId'],$ecommerceOptions['PayPalLiveSecret']);
+            }
+
+            if($accessToken=='no-internet'){
+                // Access Token could not be created. Wrong client id or wrong secret
+                echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer'>
+    <p style='text-align: center;margin:10px;'>No internet connection</p>
+    </div>"; return;
+            }elseif($accessToken=='error'){
+                //Access Token could not be created. Wrong client id or wrong secret.
+                echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer' >
+    <p style='text-align: center;margin:10px;'>PayPal client authentication failed</p>
+    </div>"; return;
+            }
+
+            $PayPalOrderResponse = cg_get_paypal_order($accessToken,$Order->PayPalTransactionId,$Order->IsTest);
+            if(empty($PayPalOrderResponse['status'])){
+                echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer'>
+    <p style='text-align: center;margin-bottom: 0;'><b>Error getting PayPal order. Reload this page to try again.</b></p>
+    </div>"; return;
+            }
+            $status = $PayPalOrderResponse['status'];
+            if(!empty($PayPalOrderResponse['purchase_units'][0]['payments']['captures'][0]['status'])){
+                $status = $PayPalOrderResponse['purchase_units'][0]['payments']['captures'][0]['status'];
+            }
+            $explanation = 'Status unknown';
+            // status explanation source // https://developer.paypal.com/docs/api/payments/v2/
+            if($status=='COMPLETED'){
+                if(!$Order->IsFullPaid && $Order->VersionDb >= 26){
+                    $hasToBeCompleted = true;
+                }
+                $explanation = 'the funds for this captured payment were credited to the payee\'s PayPal account';
+            }
+            if($status=='DECLINED'){
+                $explanation = 'the funds could not be captured';
+            }
+            if($status=='PARTIALLY_REFUNDED'){
+                $explanation = 'an amount less than this captured payment\'s amount was partially refunded to the payer';
+            }
+            if($status=='PENDING'){
+                $explanation = 'the funds for this captured payment was not yet credited to the payee\'s PayPal account. For more information, see status.details';
+            }
+            if($status=='REFUNDED'){
+                $explanation = 'an amount greater than or equal to this captured payment\'s amount was refunded to the payer';
+            }
+            if($status=='FAILED'){
+                $explanation = 'there was an error while capturing payment';
+            }
+
+			if($Order->VersionDb >= 26 && $Order->PaymentStatus != $status){
+				$wpdb->update(
+					"$tablename_ecommerce_orders",
+					array('PaymentStatus' => cg1l_sanitize_method($status)),
+					array('id' => $OrderId),
+					array('%s'),
+					array('%d')
+				);
+			}
+			if($status==='REFUNDED' && function_exists('cg_paid_actions_revoke_refunded_order')){
+				cg_paid_actions_revoke_refunded_order($OrderId);
+			}
+
+			if($status!='COMPLETED'){
+				$isPayPalResponseError = true;
+				echo "<div  id='mainCGdivOrderContainer'  class='mainCGdivOrderContainer'>
+<p style='text-align: center;'><b>Status:</b> $status ($explanation)</p>
+</div>";
+				if($status==='PARTIALLY_REFUNDED' && function_exists('cg_paid_actions_order_card')){
+					cg_paid_actions_order_card($OrderId,$Order);
+				}
+				return;
+			}
+
+    }else{
+			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer mainCGdiv'>
+Payment type not set
 </div>"; return;
-        }else if($accessToken=='error'){
-            //Access Token could not be created. Wrong client id or wrong secret.
-			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer' >
-<p style='text-align: center;margin:10px;'>PayPal client authentication failed</p>
-</div>"; return;
-        }
+    }
 
-        $PayPalOrderResponse = cg_get_paypal_order($accessToken,$Order->PayPalTransactionId,$Order->IsTest);
-        if(empty($PayPalOrderResponse['status'])){
-			echo "<div  id='mainCGdivOrderContainer' class='mainCGdivOrderContainer'>
-<p style='text-align: center;margin-bottom: 0;'><b>Error getting PayPal order. Reload this page to try again.</b></p>
-</div>"; return;
-        }
-        $status = $PayPalOrderResponse['status'];
-        $explanation = 'Status unknown';
-        // status explanation source // https://developer.paypal.com/docs/api/payments/v2/
-        if($status=='COMPLETED'){
-            $explanation = 'the funds for this captured payment were credited to the payee\'s PayPal account';
-        }
-        if($status=='DECLINED'){
-            $explanation = 'the funds could not be captured';
-        }
-        if($status=='PARTIALLY_REFUNDED'){
-            $explanation = 'an amount less than this captured payment\'s amount was partially refunded to the payer';
-        }
-        if($status=='PENDING'){
-            $explanation = 'the funds for this captured payment was not yet credited to the payee\'s PayPal account. For more information, see status.details';
-        }
-        if($status=='REFUNDED'){
-            $explanation = 'an amount greater than or equal to this captured payment\'s amount was refunded to the payer';
-        }
-        if($status=='FAILED'){
-            $explanation = 'there was an error while capturing payment';
-        }
+		if($hasToBeCompleted){
+	        cg_ecommerce_processing_afterwards($Order,$OrderIdHash,$status,$ecommerce_options);
+	        $LogForDatabase = cg_ecommerce_get_log_modified($LogForDatabase,$OrderId);
+            // order might be modified, by adding invoice
+			$Order = $wpdb->get_row("SELECT * FROM $tablename_ecommerce_orders WHERE id = '$OrderId' LIMIT 1");
+		}
 
-        unset($ecommerceOptions['PayPalLiveSecret']);
-        unset($ecommerceOptions['PayPalSandboxSecret']);
+		$Order = cg_ecommerce_scrub_order_payment_secrets_for_output($Order,$LogForDatabase);
 
-        ?>
+		unset($ecommerceOptions['PayPalLiveSecret']);
+		unset($ecommerceOptions['PayPalSandboxSecret']);
+        unset($ecommerceOptions['StripeLiveSecret']);
+		unset($ecommerceOptions['StripeSandboxSecret']);
+
+		$currenciesArray = cg_get_ecommerce_currencies_array_formatted_by_short_key();
+		$ecommerceCountries = cg_get_countries();
+
+
+		?>
         <script data-cg-processing="true">
 
             if(typeof cgJsData == 'undefined' ){ // required in JavaScript for first initialisation cgJsData = cgJsData || {}; would not work
@@ -266,47 +435,77 @@ if(empty($Order)){
             cgJsClass.gallery.vars.ecommerce.ecommerceCountries = <?php echo json_encode($ecommerceCountries); ?>;
             cgJsClass.gallery.vars.ecommerce.LogForDatabase = <?php echo json_encode($LogForDatabase);?>;
         </script>
-        <?php
-    } else {
-        ?>
+		<?php
+	} else {
+		?>
         <script data-cg-processing="true">
             var gid = <?php echo json_encode($GalleryID);?>;
             cgJsClass.gallery.function.message.show(gid,'Order id could not be found');
         </script>
-        <?php
-        return;
-    }
+		<?php
+		return;
+	}
 
     $environment = ' (live environment)';
-    if($Order->IsTest){
-        $environment = ' (test environment)';
-    }
+	if($Order->IsTest){
+		$environment = ' (test environment)';
+	}
+    $TransactionLabel = "PayPal Transaction ID$environment";
+    $TransactionValue = $PayPalTransactionId;
+    $paymentStatusTextAndUrl = "All possible captured payment statuses can be found <a target='_blank' href='https://developer.paypal.com/docs/api/payments/v2/#definition-capture_status'>...developer.paypal.com/docs/api/payments...</a>";
 
+	if($Order->PaymentType == 'free'){
+        $TransactionLabel = 'Free order'.$environment;
+        $TransactionValue = 'No payment required';
+        $paymentStatusTextAndUrl = '';
+    }elseif($Order->PaymentType == 'stripe'){
+		$paymentStatusTextAndUrl = "All possible payment intents statuses can be found <a target='_blank' href='https://docs.stripe.com/payments/paymentintents/lifecycle'>...docs.stripe.com/payments/paymentintents/lifecycle...</a>";
+		$StripePiId = $Order->StripePiId;
+		$StripePiPaymentMethodId = $Order->StripePiPaymentMethodId;
+		$StripePiPaymentMethodConfDetailsId = $Order->StripePiPaymentMethodConfDetailsId;
+		$TransactionLabel = "Stripe Payment Intent ID$environment";
+		$TransactionValue = $StripePiId;
+	}
 
-	echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer' class='mainCGdivOrderContainer' >
-<p style='text-align: center;margin-bottom: 0;'><b>Status:</b> $status ($explanation)<br>
-All possible captured payment status can be found <a target='_blank' href='https://developer.paypal.com/docs/api/payments/v2/#definition-capture_status'>...developer.paypal.com/docs/api/payments...</a> </p>
-<div style='display:flex; text-align: center; justify-content: space-around;  max-width: 600px;margin: 0 auto;'>
-    <div>
-    <p><b>PayPal Transaction ID$environment</b><br>$PayPalTransactionId</p>
+	echo "<div style='visibility: hidden;' id='mainCGdivOrderContainer' class='mainCGdivOrderContainer cg_backend_order_cards' >
+<div class='cg_backend_order_header'>
+    <div class='cg_backend_order_status_card'>
+        <div class='cg_backend_order_card_eyebrow'>Payment status</div>
+        <div class='cg_backend_order_status_value'><b>Status:</b> ".esc_html($status)."</div>
+        <div class='cg_backend_order_status_explanation'>".esc_html($explanation)."</div>
+        <div class='cg_backend_order_status_help'>$paymentStatusTextAndUrl</div>
     </div>
-    <div>
-    <p ><b>Payer email</b><br>$PayerEmail</p>
+    <div class='cg_backend_order_meta_grid'>
+        <div class='cg_backend_order_meta_card cg_backend_order_meta_card_transaction'>
+            <div class='cg_backend_order_card_eyebrow'>Transaction</div>
+            <div class='cg_backend_order_meta_label'>".esc_html($TransactionLabel)."</div>
+            <div class='cg_backend_order_meta_value'>".esc_html($TransactionValue)."</div>
+        </div>
+        <div class='cg_backend_order_meta_card cg_backend_order_meta_card_payer'>
+            <div class='cg_backend_order_card_eyebrow'>Buyer</div>
+            <div class='cg_backend_order_meta_label'>Payer email</div>
+            <div class='cg_backend_order_meta_value'>".esc_html($PayerEmail)."</div>
+        </div>
     </div>
 </div>
 </div>";
 
-    cg_ecommerce_show_api_response();
+	if(function_exists('cg_paid_actions_order_card')){
+		cg_paid_actions_order_card($OrderId,$Order);
+	}
 
-    $galeryIDuserForJs = $GalleryID;
+	cg_ecommerce_show_api_response();
 
-    include(__DIR__ . "/../../../check-language.php");
-    include(__DIR__ . "/../../../check-language-ecommerce.php");
+	$galeryIDuserForJs = $GalleryID;
 
-    include(__DIR__.'/../../../v10/v10-frontend/data/check-language-javascript.php');
-    include(__DIR__.'/../../../v10/v10-frontend/data/check-language-javascript-ecommerce.php');
+	include(__DIR__ . "/../../../check-language.php");
+	include(__DIR__ . "/../../../check-language-general.php");
+	include(__DIR__ . "/../../../check-language-ecommerce.php");
 
-    ?>
+	include(__DIR__.'/../../../v10/v10-frontend/data/check-language-javascript.php');
+	include(__DIR__.'/../../../v10/v10-frontend/data/check-language-javascript-ecommerce.php');
+
+	?>
 
     <script data-cg-processing="true">
         cgJsClass.gallery.vars.ecommerce.cgVersion = <?php echo json_encode(cg_get_version());?>;
@@ -319,6 +518,10 @@ All possible captured payment status can be found <a target='_blank' href='https
         cgJsClass.gallery.vars.ecommerce.EUshortcodes = <?php echo json_encode(cg_get_eu_countries_shortcodes());?>;
         cgJsClass.gallery.vars.ecommerce.isShowSaleOrder = true;
         cgJsClass.gallery.vars.ecommerce.is_admin = <?php echo json_encode(is_admin()); ?>;
+        cgJsClass.gallery.vars.ecommerce.StripePiId = <?php echo json_encode($StripePiId);?>;
+        cgJsClass.gallery.vars.ecommerce.StripePiPaymentMethodId = <?php echo json_encode($StripePiPaymentMethodId);?>;
+        cgJsClass.gallery.vars.ecommerce.StripePiPaymentMethodConfDetailsId = <?php echo json_encode($StripePiPaymentMethodConfDetailsId);?>;
+
         cgJsClass.gallery.language.ecommerce.OrderSuccessfulYouWillBeRedirected = <?php echo json_encode($language_OrderSuccessfulYouWillBeRedirected); ?>;
         cgJsClass.gallery.language.ecommerce.OrderFailedContactAdministrator = <?php echo json_encode($language_OrderFailedContactAdministrator); ?>;
 
@@ -326,7 +529,7 @@ All possible captured payment status can be found <a target='_blank' href='https
             cgJsClass.gallery.ecommerce.functions.showSaleOrder();
         }
     </script>
-    <?php
+	<?php
 
 
 }

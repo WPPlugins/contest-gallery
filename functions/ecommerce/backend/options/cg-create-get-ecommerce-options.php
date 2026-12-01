@@ -12,6 +12,7 @@ if(!function_exists('cg_create_ecommerce_options')){
 		    // Determine email of blog admin and variables for email table
 		    $OrderConfirmationMailHeader = get_option('blogname');
 		    $OrderConfirmationMailReply = get_option('admin_email');
+		    $OrderConfirmationMailFrom = $OrderConfirmationMailReply;
 		    $OrderConfirmationMailSubject = 'Your order';
 		    $OrderConfirmationMail = 'Dear Sir or Madam<br/>Thank for your order<br>$order$';
 		    $AllowedCountries = serialize(['DE','US','ES','FR','GB','IT','NL','PL','PT']);
@@ -19,41 +20,53 @@ if(!function_exists('cg_create_ecommerce_options')){
                 "
 					INSERT INTO $tablename_ecommerce_options
 					( id, GeneralID,
+					PayPalApiActive,PayPalTestActive,
 					PayPalSandboxClientId,PayPalSandboxSecret,
-					PayPalLiveClientId,PayPalLiveSecret,Environment,
+					PayPalLiveClientId,PayPalLiveSecret,
+					StripeApiActive,StripeTestActive,
+					StripeSandboxClientId,StripeSandboxSecret,
+					StripeLiveClientId,StripeLiveSecret,
+					Environment,
 					CurrencyShort,CurrencyPosition,PriceDivider,
 					CreateInvoice,SendInvoice,
 					BorderRadiusOrder,FeControlsStyleOrder,
-                    SendOrderConfirmationMail,OrderConfirmationMailHeader,OrderConfirmationMailReply,
+                    SendOrderConfirmationMail,OrderConfirmationMailHeader,OrderConfirmationMailReply,OrderConfirmationMailFrom,
                     OrderConfirmationMailSubject,OrderConfirmationMail,
                     AllowedCountries, TaxPercentageDefault, ShippingGross,
-                    RegUserPurchaseOnlyText,
-                    RegUserOrderSummaryOnlyText
+                    RegUserPurchaseOnlyText, RegUserOrderSummaryOnlyText
 					)
 					VALUES (
 					%s,%d,
+					%d,%d,
 					%s,%s,
-					%s,%s,%s,
+					%s,%s,
+					%d,%d,
+					%s,%s,
+					%s,%s,
+			        %s,
 					%s,%s,%s,
 					%d,%d,
 					%d,%s,
-					%d,%s,%s,
+					%d,%s,%s,%s,
 					%s,%s,
 					%s,%d,%d,
-					%s,
-					%s
+					%s,%s
 					)",
                 '',1,
+                2,0,
                 '','',
-                '','','sandbox',
+                '','',
+                2,0,
+                '','',
+                '','',
+                'sandbox',
                 'USD','left','.',
                 0,0,
                 1,'white',
-                0,$OrderConfirmationMailHeader,$OrderConfirmationMailReply,
+                0,$OrderConfirmationMailHeader,$OrderConfirmationMailReply,$OrderConfirmationMailFrom,
                 $OrderConfirmationMailSubject,$OrderConfirmationMail,
                 $AllowedCountries,15,5,
-                'You have to be registered and logged in to be able to purchase.',
-                'You have to be registered and logged in to see the order summary.'
+                'You have to be registered and logged in to be able to purchase.','You have to be registered and logged in to see the order summary.'
             ) );
         }
 
@@ -96,6 +109,9 @@ if(!function_exists('cg_get_ecommerce_options')){
 
         $tablename_ecommerce_options = $wpdb->prefix . "contest_gal1ery_ecommerce_options";
         $selectSQLecommerceOptions = $wpdb->get_row( "SELECT * FROM $tablename_ecommerce_options WHERE GeneralID = '1'" );
+        if(!empty($selectSQLecommerceOptions)){
+            $selectSQLecommerceOptions->BorderRadiusOrder = 1;
+        }
 
         return $selectSQLecommerceOptions;
     }

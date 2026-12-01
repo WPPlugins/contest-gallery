@@ -26,6 +26,7 @@ $tablename_pro_options = $wpdb->prefix . "contest_gal1ery_pro_options";
 $tablenameentries = $wpdb->prefix . "contest_gal1ery_entries";
 $tablename_options_visual = $wpdb->prefix . "contest_gal1ery_options_visual";
 $tablename_form_input = $wpdb->prefix . "contest_gal1ery_f_input";
+$tablename_wp_pdf_previews = $wpdb->base_prefix . "contest_gal1ery_pdf_previews";
 
 $selectSQL1 = $wpdb->get_row( "SELECT * FROM $tablenameOptions WHERE id = '$galeryID'" );
 $cgVersion = $selectSQL1->Version;
@@ -35,10 +36,17 @@ $proOptions = $wpdb->get_row( "SELECT * FROM $tablename_pro_options WHERE Galler
 $DataShare = ($proOptions->FbLikeNoShare==1) ? 'false' : 'true';
 $DataClass = ($proOptions->FbLikeOnlyShare==1) ? 'fb-share-button' : 'fb-like';
 $DataLayout = ($proOptions->FbLikeOnlyShare==1) ? 'button' : 'button_count';
+$PdfPreviewBackend = $proOptions->PdfPreviewBackend;
+
+if(cg_get_version()=='contest-gallery'){
+    $PdfPreviewBackend = 0;
+}
 
 $addedWpUploadsArray = [];
 $newEntryIdsArray = [];
 $addedWpUploadsContentArray = [];
+
+$PdfPreviewsToCreate = '';
 
 //var_dump("asdfsad");die;
 foreach($cg_wp_upload_ids as $key => $value){
@@ -61,6 +69,17 @@ if(!empty($image_url)){
     $fullFilePathEnd = end($fullFilePathExploded);
 }
 
+$pdfFileExtension = '';
+$attachedFilePath = get_attached_file($wp_image_id);
+if(!empty($attachedFilePath)){
+    $pdfFileExtension = strtolower(pathinfo($attachedFilePath, PATHINFO_EXTENSION));
+}elseif(!empty($image_url)){
+    $imageUrlPath = parse_url($image_url, PHP_URL_PATH);
+    if(!empty($imageUrlPath)){
+        $pdfFileExtension = strtolower(pathinfo($imageUrlPath, PATHINFO_EXTENSION));
+    }
+}
+
 // Notwendig: wird in convert-several-pics so verabeitet. Darf keine Sonderzeichen enthalten! Simple example only
 //$search = array(" ", "!", '"', "#", "$", "%", "&", "'", "(", ")", "*", "+", ",", "/", ":", ";", "=", "?", "@", "[","]","‘");
 //$post_title = str_replace($search,"_",$post_title);
@@ -78,12 +97,12 @@ $isOnlyProVersionFile = false;
     $file["type"]!='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' && $file["type"] != 'text/csv'
 
     */
-if($post_type=="application/pdf" && $cgProFalse){$isOnlyProVersionFile=true;}
-else if($post_type=="application/zip" && $cgProFalse){$isOnlyProVersionFile=true;}
-else if($post_type=="audio/mpeg" && $fullFilePathEnd=='mp3' && $cgProFalse){$isOnlyProVersionFile=true;}
-else if($post_type=="audio/wav" && $cgProFalse){$isOnlyProVersionFile=true;}
-else if($post_type=="video/mp4" && $cgProFalse){$isOnlyProVersionFile=true;}
-else if($post_type=="video/quicktime" && $cgProFalse){$isOnlyProVersionFile=true;}
+if(cg_get_version()=='contest-gallery' && ($post_type=="application/pdf" || $pdfFileExtension=="pdf")){$isOnlyProVersionFile=true;$doNotProcess=1;}
+elseif($post_type=="application/zip" && $cgProFalse){$isOnlyProVersionFile=true;}
+elseif($post_type=="audio/mpeg" && $fullFilePathEnd=='mp3' && $cgProFalse){$isOnlyProVersionFile=true;}
+elseif($post_type=="audio/wav" && $cgProFalse){$isOnlyProVersionFile=true;}
+elseif($post_type=="video/mp4" && $cgProFalse){$isOnlyProVersionFile=true;}
+elseif($post_type=="video/quicktime" && $cgProFalse){$isOnlyProVersionFile=true;}
 
 include ('post-type-check.php');
 
@@ -152,7 +171,13 @@ if($doNotProcess!=1){
     }
 
     $Category = 0;
+    $PdfPreview = 0;
     if(!empty($cg_assign_category)){$Category = $cg_assign_category;}
+
+    // $post_type will be detected in post-type-check.php above
+    if($post_type=="pdf"){
+        $PdfPreview = $wpdb->get_var("SELECT WpUploadPreview FROM $tablename_wp_pdf_previews WHERE WpUpload = '$value'");
+    }
 
      // updating string after all the 0 at the end does not work. That is why version is not inserted there
     // default 0 to countr1-5 was added lately on 15.05.2020
@@ -162,20 +187,50 @@ if($doNotProcess!=1){
 			( id, rowid, Timestamp, NamePic,
 			ImgType, 
 			GalleryID,WpUpload,Width,Height,WpUserId,IP,
-			Category)
+			Category,PdfPreview)
 			VALUES (%s,%d,%d,%s,
 			%s,
 			%d,%d,%d,%d,%d,%s,
-			%d
+			%d,%d
 			 )
 		", 
 			'',0,$unixadd,$NamePic,
 			$post_type,
 			$galeryID,$wp_image_id,$current_width,$current_height,$WpUserId,$userIP,
-            $Category
+            $Category,$PdfPreview
 	 ) );
 
 	$nextId = $wpdb->insert_id;
+    // $post_type will be detected in post-type-check.php above
+    if($post_type=="pdf" && $PdfPreviewBackend == 1){
+        if(empty($PdfPreview)){
+            if(empty($PdfPreviewsToCreate)){
+                $PdfPreviewsToCreate = 'cg-pdf-previews-to-create###'.$nextId.';'.$value.';'.$image_url;
+            }else{
+                $PdfPreviewsToCreate .= ','.$nextId.';'.$value.';'.$image_url;
+            }
+        }else{
+            $PdfPreviewImage = wp_get_attachment_image_src($PdfPreview, 'large');
+            if(!empty($PdfPreviewImage)){
+                if(empty($PdfPreviewsToCreate)){
+                    $PdfPreviewsToCreate = 'cg-pdf-previews-to-create###'.$nextId.';'.$value.';'.$image_url.';'.$PdfPreviewImage[0];
+                }else{
+                    $PdfPreviewsToCreate .= ','.$nextId.';'.$value.';'.$image_url.';'.$PdfPreviewImage[0];
+                }
+            }else{
+                // then update back to 0!!!
+                $wpdb->query("UPDATE $tablename SET PdfPreview=0 WHERE id = $nextId");
+                // delete row in $tablename_wp_pdf_previews
+                $wpdb->query("DELETE FROM $tablename_wp_pdf_previews WHERE WpUpload = $value");
+                if(empty($PdfPreviewsToCreate)){
+                    $PdfPreviewsToCreate = 'cg-pdf-previews-to-create###'.$nextId.';'.$value.';'.$image_url;
+                }else{
+                    $PdfPreviewsToCreate .= ','.$nextId.';'.$value.';'.$image_url;
+                }
+            }
+        }
+    }
+
     $addedWpUploadsArray[$nextId] = $wp_image_id;
     $newEntryIdsArray[] = $nextId;
 	if($post_type!='ytb' && $post_type!='twt' && $post_type!='inst' && $post_type!='tkt'){
@@ -185,11 +240,17 @@ if($doNotProcess!=1){
     //echo "nextId $nextId<br>";
 
     // updating string after all the 0 at the end does not work at the top insert query. That is why version have to be inserted here
+    $cgUpdateEntryData = array('Version' => $Version);
+    $cgUpdateEntryFormats = array('%s');
+    if($wpdb->get_var("SHOW COLUMNS FROM $tablename LIKE 'FrontendUpload'")){
+        $cgUpdateEntryData['FrontendUpload'] = 0;
+        $cgUpdateEntryFormats[] = '%d';
+    }
     $wpdb->update(
 		"$tablename",
-		array('Version' => $Version),
+		$cgUpdateEntryData,
 		array('id' => $nextId), 
-		array('%s'),
+		$cgUpdateEntryFormats,
 		array('%d')
 	);
 
@@ -279,6 +340,7 @@ if($doNotProcess!=1){
         }
 
     }
+
     // do not remove!!!!, sentence will be checked to scroll and display message
     echo 'cg-images-added';
 
@@ -295,4 +357,7 @@ else{
 	
 }
 
-
+if(!empty($PdfPreviewsToCreate)){
+    $PdfPreviewsToCreate .= '###cg-pdf-previews-to-create-end';
+    echo $PdfPreviewsToCreate;
+}

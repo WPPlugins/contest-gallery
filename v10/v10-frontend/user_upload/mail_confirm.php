@@ -1,7 +1,7 @@
 <?php
 if(!defined('ABSPATH')){exit;}
 
-global $wpdb;// Wichtig! Nicht entfernen!
+global $wpdb;// Important! Do not remove!
 
 $checkCGMailResult = 0;
 
@@ -19,12 +19,13 @@ if(!empty($checkWpMail)){
 if(empty($checkWpMail) AND $checkCGMailResult==0){
 
 
-        $Subject = contest_gal1ery_convert_for_html_output($mailConfSettings->Header);
+        $Subject = contest_gal1ery_convert_for_html_output_without_nl2br($mailConfSettings->Header);
         $Admin = $mailConfSettings->Admin;
+        $FromMail = $mailConfSettings->FromMail;
         $Reply = $mailConfSettings->Reply;
         $cc = $mailConfSettings->CC;
         $bcc = $mailConfSettings->BCC;
-        $contentMail = contest_gal1ery_convert_for_html_output(@$mailConfSettings->Content);
+        $contentMail = contest_gal1ery_convert_for_html_output_without_nl2br(@$mailConfSettings->Content);
         $Msg = $contentMail;
 
         $url = $mailConfSettings->URL;
@@ -46,8 +47,8 @@ if(empty($checkWpMail) AND $checkCGMailResult==0){
 
 
         $headers = array();
-        $headers[] = "From: $Admin <". html_entity_decode(strip_tags(@$Reply)) . ">\r\n";
-        $headers[] = "Reply-To: ". strip_tags(@$Reply) . "\r\n";
+        $mailAddresses = cg_add_mail_from_reply_headers($headers,$Admin,$FromMail,$Reply);
+        $headers = $mailAddresses['headers'];
 
         if(strpos($cc,';')){
             $cc = explode(';',$cc);
@@ -80,7 +81,7 @@ if(empty($checkWpMail) AND $checkCGMailResult==0){
         $cgMailGalleryId = $galeryID;
         add_action( 'wp_mail_failed', 'cg_on_wp_mail_error', 10, 1 );
 
-        wp_mail($userMail, $Subject, $Msg, $headers);
+        cg_upload_job_mail($userMail, $Subject, $Msg, $headers);
      //   var_dump($Subject);
 
         if(!empty($checkCgMail)){

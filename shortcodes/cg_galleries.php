@@ -13,33 +13,67 @@ if(!function_exists('cg_load_galleries_shortcode')){
 	    $galleriesIds = [];
 	    $is_from_single_view_for_cg_galleries = 0;
 	    $hasGalleriesIds = false;
-        if(!empty($atts['ids'])){
-            $galleriesIds = explode(',',$atts['ids']);
-            $hasGalleriesIds = true;
-        }else if(!empty($atts['id'])){
-            $galleriesIds = explode(',',$atts['id']);
-            $hasGalleriesIds = true;
+        $search = ['”', '“', '„', '"', "'"];
+	    if(!empty($atts['ids'])){
+            $atts['ids'] = str_replace($search, '', $atts['ids']);
+		    $galleriesIds = explode(',',$atts['ids']);
+		    $hasGalleriesIds = true;
+	    }elseif(!empty($atts['id'])){
+            $atts['id'] = str_replace($search, '', $atts['id']);
+		    $galleriesIds = explode(',',$atts['id']);
+		    $hasGalleriesIds = true;
+	    }
+        $galleriesIds = cg1l_normalize_positive_int_id_list(array_map('trim', $galleriesIds));
+        $hasGalleriesIds = (!empty($hasGalleriesIds) && !empty($galleriesIds));
+
+	    global $wpdb;
+	    $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
+	    $wp_upload_dir = wp_upload_dir();
+	    $galeryID = 0;
+
+	    if($hasGalleriesIds){
+	        foreach($galleriesIds as $galleryIdToCheck){
+	            $galleryIdToCheck = absint($galleryIdToCheck);
+	            $galleryOptionsFileToCheck = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galleryIdToCheck.'/json/'.$galleryIdToCheck.'-options.json';
+	            if(file_exists($galleryOptionsFileToCheck)){
+	                $galeryID = $galleryIdToCheck;
+	                break;
+	            }
+	        }
+	    }
+
+	    if(empty($galeryID)){
+	        $galeryID = absint($wpdb->get_var( "SELECT id FROM $tablename_options ORDER BY id DESC LIMIT 0, 1" ));
+	    }
+
+        $requestedGalleryId = absint(get_query_var('cgl_gallery'));
+        if(empty($requestedGalleryId) && !empty($_GET['cg_gallery_id'])){
+            $requestedGalleryId = absint($_GET['cg_gallery_id']);
         }
 
-	    if(!empty($_GET['cg_gallery_id'])){
-		    $galeryID = intval($_GET['cg_gallery_id']);
-		    $isCGalleries = 0;
-		    $is_from_single_view_for_cg_galleries = 1;
-	    }else{
-		    global $wpdb;
-		    $tablename_options = $wpdb->prefix . "contest_gal1ery_options";
-		    $galeryID = $wpdb->get_var( "SELECT id FROM $tablename_options ORDER BY id DESC LIMIT 0, 1" );
-	    }
+        if(
+            !empty($requestedGalleryId) &&
+            (
+                !$hasGalleriesIds ||
+                in_array($requestedGalleryId, $galleriesIds, true)
+            )
+        ){
+            $requestedOptionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$requestedGalleryId.'/json/'.$requestedGalleryId.'-options.json';
+            if(file_exists($requestedOptionsFile)){
+                $galeryID = $requestedGalleryId;
+                $isCGalleries = 0;
+                $is_from_single_view_for_cg_galleries = 1;
+            }
+        }
 
 	    $frontend_gallery = '';
 
-	    $wp_upload_dir = wp_upload_dir();
 	    $optionsFile = $wp_upload_dir['basedir'].'/contest-gallery/gallery-id-'.$galeryID.'/json/'.$galeryID.'-options.json';
 
 	    if(file_exists($optionsFile)){
-            if($shortcode_name=='cg_gallery_ecommerce'){
-                $isReallyGalleryEcommerce = true;
-            }
+			if($shortcode_name=='cg_gallery_ecommerce'){
+				$isReallyGalleryEcommerce = true;
+			}
 		    $options = json_decode(file_get_contents($optionsFile),true);
 		    include(__DIR__.'/../v10/include-scripts-v10.php');
 	    }else{
@@ -61,6 +95,7 @@ if(!function_exists('contest_gal1ery_frontend_galleries')){
 	    }
 	    extract( shortcode_atts( array(
 	    ), $atts ) );
+        $atts = cg1l_sanitize_atts($atts);
 
 	    return  cg_load_galleries_shortcode($atts);
 
@@ -76,6 +111,7 @@ if(!function_exists('contest_gal1ery_frontend_galleries_user')){
 	    }
 	    extract( shortcode_atts( array(
 	    ), $atts ) );
+        $atts = cg1l_sanitize_atts($atts);
 
 	    return  cg_load_galleries_shortcode($atts,'cg_gallery_user');
 
@@ -91,6 +127,7 @@ if(!function_exists('contest_gal1ery_frontend_galleries_no_voting')){
 	    }
 	    extract( shortcode_atts( array(
 	    ), $atts ) );
+        $atts = cg1l_sanitize_atts($atts);
 
 	    return  cg_load_galleries_shortcode($atts,'cg_gallery_no_voting');
 
@@ -106,6 +143,7 @@ if(!function_exists('contest_gal1ery_frontend_galleries_winner')){
 	    }
 	    extract( shortcode_atts( array(
 	    ), $atts ) );
+        $atts = cg1l_sanitize_atts($atts);
 
 	    return  cg_load_galleries_shortcode($atts,'cg_gallery_winner');
 
@@ -121,6 +159,7 @@ if(!function_exists('contest_gal1ery_frontend_galleries_ecommerce')){
 	    }
 	    extract( shortcode_atts( array(
 	    ), $atts ) );
+        $atts = cg1l_sanitize_atts($atts);
 
 	    return  cg_load_galleries_shortcode($atts,'cg_gallery_ecommerce');
 

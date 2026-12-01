@@ -34,6 +34,9 @@ if(!function_exists('cg_create_exif_data')){
     function cg_create_exif_data($wpImageId){
 
         $exifDataForImage = array();
+        $fullFilePath = '';
+        $fullFilePathEnd = '';
+        $supportedExifFileTypes = array('jpg','jpeg','tif','tiff');
 
         if(function_exists('exif_read_data')){
 
@@ -41,52 +44,67 @@ if(!function_exists('cg_create_exif_data')){
 
                 // simply the fastest processing way, to check the string end, instead do some database request again
                 $fullFilePath = get_attached_file($wpImageId);
-                $fullFilePathExploded = explode('.',$fullFilePath);
-                $fullFilePathEnd = end($fullFilePathExploded);
 
-                if(cg_is_alternative_file_type(trim(strtolower($fullFilePathEnd)))){
+                if(empty($fullFilePath) || !is_string($fullFilePath) || !file_exists($fullFilePath) || !is_readable($fullFilePath)){
                     return $exifDataForImage;
                 }
 
-                $wpImageExifData = exif_read_data($fullFilePath,0,1);
+                $fullFilePathEnd = trim(strtolower(pathinfo($fullFilePath, PATHINFO_EXTENSION)));
+
+                if(empty($fullFilePathEnd)){
+                    return $exifDataForImage;
+                }
+
+                if(cg_is_alternative_file_type($fullFilePathEnd)){
+                    return $exifDataForImage;
+                }
+
+                if(!in_array($fullFilePathEnd,$supportedExifFileTypes,true)){
+                    return $exifDataForImage;
+                }
+
+				$wpImageExifData = @exif_read_data($fullFilePath,0,1);
+
+				if(!is_array($wpImageExifData)){
+					return $exifDataForImage;
+				}
 
                 if(!empty($wpImageExifData['IFD0'])){
 
                     if(!empty($wpImageExifData['IFD0']['Model']) && !empty($wpImageExifData['IFD0']['Make'])){
-                        $exifDataForImage['MakeAndModel'] = $wpImageExifData['IFD0']['Make'].' '.$wpImageExifData['IFD0']['Model'];
+                        $exifMake = cg1l_decode_nested_entities_for_plain_text($wpImageExifData['IFD0']['Make']);
+                        $exifModel = cg1l_decode_nested_entities_for_plain_text($wpImageExifData['IFD0']['Model']);
+                        $exifDataForImage['MakeAndModel'] = trim($exifMake.' '.$exifModel);
                     }
 
                     if(!empty($wpImageExifData['IFD0']['Model'])){
-                        $exifDataForImage['Model'] = $wpImageExifData['IFD0']['Model'];
+                        $exifDataForImage['Model'] = cg1l_decode_nested_entities_for_plain_text($wpImageExifData['IFD0']['Model']);
                     }
 
                     // future update eventually
                     /*if(!empty($wpImageExifData['IFD0']['DateTime'])){
-                        $exifDataForImage['DateTime'] = $wpImageExifData['IFD0']['DateTime'];
+                        $exifDataForImage['DateTime'] = cg1l_sanitize_method($wpImageExifData['IFD0']['DateTime']);
                     }*/
 
                 }
 
                 if(!empty($wpImageExifData['COMPUTED'])){
                     if(!empty($wpImageExifData['COMPUTED']['ApertureFNumber'])){
-                        $exifDataForImage['ApertureFNumber'] = $wpImageExifData['COMPUTED']['ApertureFNumber'];
+                        $exifDataForImage['ApertureFNumber'] = cg1l_decode_nested_entities_for_plain_text($wpImageExifData['COMPUTED']['ApertureFNumber']);
                     }
                 }
 
                 if(!empty($wpImageExifData['EXIF'])){
                     if(!empty($wpImageExifData['EXIF']['ExposureTime'])){
-                        $exifDataForImage['ExposureTime'] = $wpImageExifData['EXIF']['ExposureTime'];
+                        $exifDataForImage['ExposureTime'] = cg1l_decode_nested_entities_for_plain_text($wpImageExifData['EXIF']['ExposureTime']);
                     }
                 }
 
                 if(!empty($wpImageExifData['EXIF'])){
                     if(!empty($wpImageExifData['EXIF']['ISOSpeedRatings'])){
-                        if(!empty($wpImageExifData['EXIF']['ISOSpeedRatings'][0])){
-                            $exifDataForImage['ISOSpeedRatings'] = $wpImageExifData['EXIF']['ISOSpeedRatings'][0];
-                        }else if(!empty($wpImageExifData['EXIF']['ISOSpeedRatings'][1])){
-                            $exifDataForImage['ISOSpeedRatings'] = $wpImageExifData['EXIF']['ISOSpeedRatings'][1];
-                        }else{
-                            $exifDataForImage['ISOSpeedRatings'] = $wpImageExifData['EXIF']['ISOSpeedRatings'];
+                        $isoSpeedRatings = cg1l_convert_mixed_value_to_string($wpImageExifData['EXIF']['ISOSpeedRatings']);
+                        if($isoSpeedRatings !== ''){
+                            $exifDataForImage['ISOSpeedRatings'] = cg1l_decode_nested_entities_for_plain_text($isoSpeedRatings);
                         }
                     }
                 }
@@ -94,25 +112,25 @@ if(!function_exists('cg_create_exif_data')){
                 if(!empty($wpImageExifData['EXIF'])){
                     if(!empty($wpImageExifData['EXIF']['FocalLength'])){
 
-                        $focal_length = explode('/',$wpImageExifData["EXIF"]["FocalLength"]);
+                        $focalLengthRaw = cg1l_convert_mixed_value_to_string($wpImageExifData["EXIF"]["FocalLength"]);
+                        $focal_length = explode('/',$focalLengthRaw);
 
-                        if(count($focal_length)){
+                        if(count($focal_length) >= 2 && intval($focal_length[1]) !== 0){
                             $focal_length = intval($focal_length[0]/intval($focal_length[1]));
-                            $exifDataForImage['FocalLength'] = $focal_length.'mm';
+                            $exifDataForImage['FocalLength'] = cg1l_decode_nested_entities_for_plain_text($focal_length).'mm';
+                        }elseif($focalLengthRaw !== ''){
+                            $exifDataForImage['FocalLength'] = cg1l_decode_nested_entities_for_plain_text($focalLengthRaw);
                         }
                     }
                 }
 
                 if(!empty($wpImageExifData['EXIF'])){
                     if(!empty($wpImageExifData['EXIF']['DateTimeOriginal'])){
-                        $exifDataForImage['DateTimeOriginal'] = $wpImageExifData['EXIF']['DateTimeOriginal'];
+                        $exifDataForImage['DateTimeOriginal'] = cg1l_decode_nested_entities_for_plain_text($wpImageExifData['EXIF']['DateTimeOriginal']);
                     }
                 }
 
             }catch (Exception $e) {
-
-                echo $e->getMessage();
-
             }
 
         }
